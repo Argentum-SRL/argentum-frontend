@@ -30,6 +30,7 @@ interface ProyeccionCuotasCardProps {
   onHorizonteChange?: (h: '6' | '12') => void
   vistaInternaExterna?: 'grafico' | 'planes'
   onVistaInternaChange?: (v: 'grafico' | 'planes') => void
+  ocultarControlesHeader?: boolean
   collapsible?: boolean
 }
 
@@ -42,6 +43,7 @@ export default function ProyeccionCuotasCard({
   onHorizonteChange,
   vistaInternaExterna,
   onVistaInternaChange,
+  ocultarControlesHeader = false,
   collapsible = false,
 }: ProyeccionCuotasCardProps) {
   const { theme } = useTheme()
@@ -134,55 +136,59 @@ export default function ProyeccionCuotasCard({
     <section className={styles.card} aria-label="Proyección de tarjetas y cuotas futuras">
       <header className={styles.header}>
         <div className={styles.titleGroup}>
-          <div className={styles.iconWrap}>
-            <Calendar size={18} />
-          </div>
-          <div>
+          <div className={styles.titleLine}>
+            <Calendar size={18} className={styles.titleIcon} aria-hidden="true" />
             <h2 className={styles.title}>Proyección de Cuotas y Suscripciones</h2>
-            <p className={styles.subtitle}>
-              <span className={styles.subtitleDesktop}>
-                Lo que ya tenés comprometido en cuotas y suscripciones, y cuándo se te libera.
-              </span>
-              <span className={styles.subtitleMobile}>
-                Compromisos futuros y cuándo se liberan
-              </span>
-            </p>
           </div>
+          <p className={styles.subtitle}>
+            <span className={styles.subtitleDesktop}>
+              Lo que ya tenés comprometido en cuotas y suscripciones, y cuándo se te libera.
+            </span>
+            <span className={styles.subtitleMobile}>
+              Compromisos futuros y cuándo se liberan
+            </span>
+          </p>
         </div>
 
-        <div className={styles.controlsRow}>
-          <SegmentedControl
-            options={[
-              { value: '6', label: '6 meses' },
-              { value: '12', label: '12 meses' },
-            ]}
-            value={horizonte}
-            onChange={(v: string) => handleCambiarHorizonte(v as '6' | '12')}
-            ariaLabel="Horizonte de proyección"
-            layout="inline"
-            size="sm"
-          />
+        {(!ocultarControlesHeader || collapsible) && (
+          <div className={styles.controlsRow}>
+            {!ocultarControlesHeader && (
+              <>
+                <SegmentedControl
+                  options={[
+                    { value: '6', label: '6 meses' },
+                    { value: '12', label: '12 meses' },
+                  ]}
+                  value={horizonte}
+                  onChange={(v: string) => handleCambiarHorizonte(v as '6' | '12')}
+                  ariaLabel="Horizonte de proyección"
+                  layout="inline"
+                  size="sm"
+                />
 
-          <SegmentedControl
-            options={[
-              { value: 'grafico', label: 'Por ciclo' },
-              { value: 'planes', label: 'Planes activos' },
-            ]}
-            value={vistaInterna}
-            onChange={(v: string) => handleCambiarVistaInterna(v as 'grafico' | 'planes')}
-            ariaLabel="Modo de vista de proyección"
-            layout="inline"
-            size="sm"
-          />
+                <SegmentedControl
+                  options={[
+                    { value: 'grafico', label: 'Por ciclo' },
+                    { value: 'planes', label: 'Planes activos' },
+                  ]}
+                  value={vistaInterna}
+                  onChange={(v: string) => handleCambiarVistaInterna(v as 'grafico' | 'planes')}
+                  ariaLabel="Modo de vista de proyección"
+                  layout="inline"
+                  size="sm"
+                />
+              </>
+            )}
 
-          {collapsible && (
-            <CollapseToggle
-              expanded={isExpanded}
-              onToggle={() => setIsExpanded((prev) => !prev)}
-              ariaLabel={isExpanded ? 'Ocultar proyección de cuotas' : 'Mostrar proyección de cuotas'}
-            />
-          )}
-        </div>
+            {collapsible && (
+              <CollapseToggle
+                expanded={isExpanded}
+                onToggle={() => setIsExpanded((prev) => !prev)}
+                ariaLabel={isExpanded ? 'Ocultar proyección de cuotas' : 'Mostrar proyección de cuotas'}
+              />
+            )}
+          </div>
+        )}
       </header>
 
       {isExpanded && (
@@ -215,7 +221,7 @@ export default function ProyeccionCuotasCard({
                 <div className={styles.reliefBanner}>
                   <Sparkles size={14} />
                   <span>
-                    En <strong>{alivio.etiqueta}</strong> terminás{' '}
+                    En <strong>{alivio.mes_texto}</strong> terminás{' '}
                     <strong>
                       {alivio.planes_finalizados}{' '}
                       {alivio.planes_finalizados === 1 ? 'compra' : 'compras'}
@@ -416,7 +422,7 @@ export default function ProyeccionCuotasCard({
                           <span className={styles.planTitle} title={plan.descripcion}>{plan.descripcion}</span>
                           <span className={styles.planSub}>
                             {plan.tarjeta_nombre} · Restan {plan.cuotas_restantes} de {plan.cantidad_cuotas}{' '}
-                            cuotas · Termina en <strong>{plan.ultimo_mes_etiqueta}</strong>
+                            cuotas · Termina en <strong>{plan.ultimo_mes_texto}</strong>
                           </span>
                           <div className={styles.progressTrack}>
                             <div

@@ -229,6 +229,10 @@ export default function NumerosPrincipales({
           <span className={styles.fraseMobile}>{formatearFraseMobile(kpis.frase_resumen)}</span>
         </p>
       )}
+
+      {data.pesos_de_hoy?.aplicado && data.pesos_de_hoy.texto && (
+        <p className={styles.fraseResumen}>{data.pesos_de_hoy.texto}</p>
+      )}
     </div>
   )
 }

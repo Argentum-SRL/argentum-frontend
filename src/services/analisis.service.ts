@@ -107,9 +107,31 @@ export interface AnalisisFiltrosDisponibles {
   }>
 }
 
+export interface AnalisisPesosDeHoy {
+  disponible: boolean
+  aplicado: boolean
+  texto: string | null
+}
+
+export interface AnalisisComercioItem {
+  clave: string | null
+  nombre: string
+  monto: number
+  porcentaje_del_total: number
+  ancho_barra_pct: number
+  cantidad_movimientos: number
+  detalle: string | null
+}
+
+export interface AnalisisInflacionInfo {
+  frase: string
+  nota: string
+}
+
 export interface AnalisisResumenResponse {
   moneda_modo: MonedaModoAnalisis
   moneda_visual: 'ARS' | 'USD'
+  pesos_de_hoy?: AnalisisPesosDeHoy
   cotizacion_referencia: AnalisisCotizacionRef
   movimientos_sin_cotizacion?: number
   aviso_cotizacion: string | null
@@ -118,6 +140,7 @@ export interface AnalisisResumenResponse {
   insights: AnalisisInsight[]
   serie_ciclos: AnalisisCicloPunto[]
   desglose_categorias: AnalisisCategoriaItem[]
+  desglose_comercios?: AnalisisComercioItem[]
   totales_terminados?: {
     ingresos: number | null
     gastos: number
@@ -153,6 +176,7 @@ export interface AnalisisQueryParams {
   tarjeta_id?: string
   categoria_id?: string
   naturaleza?: NaturalezaGastoFiltro
+  pesos_de_hoy?: boolean
 }
 
 export interface ExportarExcelParams extends AnalisisQueryParams {
@@ -168,6 +192,7 @@ export interface ExportarExcelParams extends AnalisisQueryParams {
 export interface ComparativaCicloMeta {
   clave: string
   etiqueta: string
+  mes_texto?: string
   nombre_corto?: string
   rango_texto: string
   es_actual?: boolean
@@ -189,6 +214,9 @@ export interface ComparativaCategoriaItem {
 
 export interface ComparativaCiclosResponse {
   moneda_visual: 'ARS' | 'USD'
+  pesos_de_hoy?: AnalisisPesosDeHoy
+  inflacion?: AnalisisInflacionInfo | null
+  ciclo_anio_pasado?: string | null
   ciclos_disponibles: ComparativaCicloMeta[]
   ciclo_a: ComparativaCicloMeta
   ciclo_b: ComparativaCicloMeta
@@ -226,6 +254,7 @@ export interface ComparativaCiclosResponse {
 export interface ProyeccionMesPunto {
   clave: string
   etiqueta: string
+  mes_texto?: string
   nombre_corto?: string
   rango_texto: string
   mes_nombre?: string
@@ -247,6 +276,7 @@ export interface ProyeccionPlanActivo {
   saldo_pendiente: number
   ultimo_vencimiento: string
   ultimo_mes_etiqueta: string
+  ultimo_mes_texto?: string
   ultimo_mes_nombre_corto?: string
   progreso_pct: number
 }
@@ -261,6 +291,7 @@ export interface ProyeccionCompromisosResponse {
     cantidad_planes_activos: number
     mes_mayor_alivio: {
       etiqueta: string
+      mes_texto?: string
       rango_texto?: string
       mes_nombre?: string
       monto_liberado: number

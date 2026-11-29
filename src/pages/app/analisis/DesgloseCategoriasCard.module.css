@@ -13,7 +13,7 @@
 .header {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
@@ -27,27 +27,22 @@
 
 .titleGroup {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  flex-direction: column;
+  gap: 2px;
   min-width: 0;
   max-width: 100%;
 }
 
-.titleGroup > div {
-  min-width: 0;
-  flex: 1;
-}
-
-.iconWrap {
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
-  background: var(--surface-alt);
-  color: var(--primary);
+.titleLine {
   display: flex;
   align-items: center;
-  justify-content: center;
+  gap: 8px;
+}
+
+.titleIcon {
+  color: var(--primary);
   flex-shrink: 0;
+  display: block;
 }
 
 .backBtn {
@@ -85,6 +80,7 @@
 .title {
   font-size: 1rem;
   font-weight: 700;
+  line-height: 1.25;
   color: var(--text);
   margin: 0;
 }
@@ -92,7 +88,7 @@
 .subtitle {
   font-size: 0.8125rem;
   color: var(--text-2);
-  margin: 2px 0 0;
+  margin: 0;
   min-width: 0;
 }
 
@@ -610,13 +606,16 @@
   }
 
   .titleGroup {
+    gap: 2px;
+  }
+
+  .titleLine {
     gap: 6px;
   }
 
-  .iconWrap {
-    width: 28px;
-    height: 28px;
-    border-radius: 8px;
+  .titleIcon {
+    width: 15px;
+    height: 15px;
   }
 
   .title {
@@ -648,6 +647,14 @@
 }
 
 @media (min-width: 768px) {
+  .titleGroup {
+    flex: 1 1 260px;
+  }
+
+  .title {
+    white-space: nowrap; /* nowrap-ok: título breve en un único renglón alineado al ícono */
+  }
+
   .donutLayout {
     grid-template-columns: 240px 1fr;
   }

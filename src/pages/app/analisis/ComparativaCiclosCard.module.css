@@ -27,43 +27,37 @@
 
 .titleGroup {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  flex-direction: column;
+  gap: 2px;
   min-width: 0;
   max-width: 100%;
 }
 
-.titleGroup > div {
-  min-width: 0;
-  flex: 1;
-}
-
-.iconWrap {
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
-  background: var(--surface-alt);
-  color: var(--primary);
+.titleLine {
   display: flex;
   align-items: center;
-  justify-content: center;
+  gap: 8px;
+}
+
+.titleIcon {
+  color: var(--primary);
   flex-shrink: 0;
+  display: block;
 }
 
 .title {
   margin: 0;
   font-size: 1rem;
   font-weight: 700;
+  line-height: 1.25;
   color: var(--text);
 }
 
 .subtitle {
-  margin: 2px 0 0;
+  margin: 0;
   font-size: 0.8125rem;
   color: var(--text-2);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.35;
 }
 
 .subtitleDesktop {
@@ -124,6 +118,46 @@
   flex-shrink: 0;
 }
 
+.anioPasadoBtn {
+  position: relative;
+  height: var(--control-h-sm);
+  min-width: unset;
+  padding: 0 14px;
+  font-size: 13px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.anioPasadoBtn::before {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+
+.inflacionBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.inflacionFrase {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.4;
+}
+
+.inflacionNota {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--text-2);
+  line-height: 1.4;
+}
+
 .summaryStrip {
   display: flex;
   flex-direction: column;
@@ -136,7 +170,7 @@
 
 .summaryKpis {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   gap: 24px;
   flex-wrap: wrap;
 }
@@ -144,12 +178,15 @@
 .summaryItem {
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   gap: 2px;
   min-width: 120px;
 }
 
 .summaryCaption {
   font-size: 12px;
+  line-height: 1.3;
+  overflow-wrap: break-word;
   color: var(--text-2);
 }
 
@@ -477,13 +514,16 @@
   }
 
   .titleGroup {
+    gap: 2px;
+  }
+
+  .titleLine {
     gap: 6px;
   }
 
-  .iconWrap {
-    width: 28px;
-    height: 28px;
-    border-radius: 8px;
+  .titleIcon {
+    width: 15px;
+    height: 15px;
   }
 
   .title {
@@ -557,6 +597,26 @@
     border: none;
   }
 
+  .anioPasadoBtn {
+    grid-column: 1 / -1;
+    width: 100%;
+    height: auto;
+    min-height: 44px;
+  }
+
+  .inflacionBlock {
+    padding-top: 6px;
+    border-top: 1px dashed var(--border);
+  }
+
+  .inflacionFrase {
+    font-size: 11.5px;
+  }
+
+  .inflacionNota {
+    font-size: 11px;
+  }
+
   .summaryStrip {
     padding: 10px 10px;
     gap: 8px;
@@ -565,7 +625,7 @@
 
   .summaryKpis {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 8px;
   }
 
@@ -582,9 +642,6 @@
 
   .summaryCaption {
     font-size: 11px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 
   .summaryVal,
@@ -636,11 +693,25 @@
 
   .deltaRight {
     flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
+    gap: 6px 8px;
     width: 100%;
+    min-width: 0;
     padding-left: 36px;
     box-sizing: border-box;
+  }
+
+  .amountsPair {
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+
+  .badgeGood,
+  .badgeBad,
+  .badgeNeutral {
+    margin-left: auto;
   }
 
   .verMasBtn {
@@ -650,6 +721,14 @@
 }
 
 @media (min-width: 768px) {
+  .titleGroup {
+    flex: 1 1 280px;
+  }
+
+  .title {
+    white-space: nowrap; /* nowrap-ok: título breve en un único renglón alineado al ícono */
+  }
+
   .chartWrap {
     height: clamp(280px, 42dvh, 460px);
     min-height: 280px;

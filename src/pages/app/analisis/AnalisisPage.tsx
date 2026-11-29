@@ -19,6 +19,7 @@ import analisisService, {
 import { useNotificaciones } from '@/hooks/useNotificaciones'
 import { useViewport } from '@/hooks/useViewport'
 import type { VistaActivaAnalisis } from './filtrosAnalisis'
+import { paramsResumenVista } from './analisisAgregados'
 import { armarPedidoDescarga, type PedidoDescarga } from './descargaAnalisis'
 import styles from './AnalisisPage.module.css'
 
@@ -41,12 +42,16 @@ export default function AnalisisPage() {
 
   // Estado de vistas y tarjetas
   const [modoEvolucion, setModoEvolucion] = useState<'combinado' | 'barras' | 'lineas'>('combinado')
+  const [modoBarrasCustom, setModoBarrasCustom] = useState<'separadas' | 'apiladas'>('separadas')
   const [seriesPersonalizadas, setSeriesPersonalizadas] = useState<SerieEvolucionPersonalizada[]>([])
   const [modoCategorias, setModoCategorias] = useState<'barras' | 'dona' | 'ranking'>('barras')
   const [modoComparativa, setModoComparativa] = useState<'diferencias' | 'grafico'>('diferencias')
   const [cicloA, setCicloA] = useState<string | undefined>(undefined)
   const [cicloB, setCicloB] = useState<string | undefined>(undefined)
   const [horizonteProyeccion, setHorizonteProyeccion] = useState<'6' | '12'>('6')
+  const [vistaProyeccion, setVistaProyeccion] = useState<'grafico' | 'planes'>('grafico')
+  const [pesosDeHoy, setPesosDeHoy] = useState<boolean>(false)
+  const [agruparPor, setAgruparPor] = useState<'rubro' | 'comercio'>('rubro')
 
   // Estado informe activo (desde MisInformesTab)
   const [pedidoInforme, setPedidoInforme] = useState<PedidoDescarga | null>(null)
@@ -73,6 +78,11 @@ export default function AnalisisPage() {
     [monedaModo, ciclosCount, billeteraId, tarjetaId, categoriaId]
   )
 
+  const resumenParams = useMemo<AnalisisQueryParams>(
+    () => paramsResumenVista(queryParams, vistaActiva, pesosDeHoy),
+    [queryParams, vistaActiva, pesosDeHoy]
+  )
+
   const fetchResumen = useCallback(
     async (signal?: AbortSignal) => {
       setLoading(true)
@@ -86,7 +96,7 @@ export default function AnalisisPage() {
 
       try {
         const [res] = await Promise.all([
-          analisisService.getResumen(queryParams, signal),
+          analisisService.getResumen(resumenParams, signal),
           minLoaderDelay,
         ])
         if (!signal?.aborted) {
@@ -100,7 +110,7 @@ export default function AnalisisPage() {
         }
       }
     },
-    [queryParams]
+    [resumenParams]
   )
 
   useEffect(() => {
@@ -169,9 +179,21 @@ export default function AnalisisPage() {
         ciclo_b: cicloB,
         meses: horizonteProyeccion === '12' ? 12 : 6,
       },
+      pesosDeHoy,
+      agruparPor,
       datosResumen: data ?? undefined,
     })
-  }, [vistaActiva, pedidoInforme, queryParams, cicloA, cicloB, horizonteProyeccion, data])
+  }, [
+    vistaActiva,
+    pedidoInforme,
+    queryParams,
+    cicloA,
+    cicloB,
+    horizonteProyeccion,
+    pesosDeHoy,
+    agruparPor,
+    data,
+  ])
 
   return (
     <div className={styles.page}>
@@ -311,24 +333,33 @@ export default function AnalisisPage() {
                 promedioHistoricoGastos={data?.kpis.promedio_gasto_ciclo ?? null}
                 modoGrafico={modoEvolucion}
                 onModoGraficoChange={setModoEvolucion}
+                modoBarrasCustomExterno={modoBarrasCustom}
+                onModoBarrasCustomChange={setModoBarrasCustom}
                 seriesPersonalizadas={seriesPersonalizadas}
                 loading={loading}
                 onOpenEditorSeries={() => setEditorSeriesOpen(true)}
                 onResetSeries={() => setSeriesPersonalizadas([])}
-                ocultarControlesHeader={mostrarSidebar}
+                ocultarControlesHeader
                 collapsible={false}
+                pesosDeHoy={pesosDeHoy}
+                onPesosDeHoyChange={setPesosDeHoy}
+                pesosDeHoyInfo={data?.pesos_de_hoy}
               />
             )}
 
             {vistaActiva === 'categorias' && (
               <DesgloseCategoriasCard
                 categorias={data?.desglose_categorias ?? []}
+                comercios={data?.desglose_comercios ?? []}
+                agruparPor={agruparPor}
+                onAgruparPorChange={setAgruparPor}
                 monedaVisual={monedaVisual}
                 gastoTotal={data?.kpis.gastos_totales ?? 0}
                 queryParams={queryParams}
                 vistaModoExterno={modoCategorias}
                 onVistaModoChange={setModoCategorias}
                 loading={loading}
+                ocultarControlesHeader
                 collapsible={false}
               />
             )}
@@ -345,6 +376,9 @@ export default function AnalisisPage() {
                   setCicloA(a)
                   setCicloB(b)
                 }}
+                pesosDeHoy={pesosDeHoy}
+                onPesosDeHoyChange={setPesosDeHoy}
+                ocultarControlesHeader
                 collapsible={false}
               />
             )}
@@ -357,6 +391,9 @@ export default function AnalisisPage() {
                 tarjetaId={queryParams.tarjeta_id}
                 horizonteExterno={horizonteProyeccion}
                 onHorizonteChange={setHorizonteProyeccion}
+                vistaInternaExterna={vistaProyeccion}
+                onVistaInternaChange={setVistaProyeccion}
+                ocultarControlesHeader
                 collapsible={false}
               />
             )}
@@ -387,9 +424,25 @@ export default function AnalisisPage() {
           onClose={() => setSidebarOpen(false)}
           modoEvolucion={modoEvolucion}
           onModoEvolucionChange={setModoEvolucion}
+          modoBarrasCustom={modoBarrasCustom}
+          onModoBarrasCustomChange={setModoBarrasCustom}
+          cantidadSeriesPersonalizadas={seriesPersonalizadas.length}
           onOpenEditorSeries={() => setEditorSeriesOpen(true)}
           esModoPersonalizado={seriesPersonalizadas.length > 0}
           onResetSeries={() => setSeriesPersonalizadas([])}
+          agruparPor={agruparPor}
+          onAgruparPorChange={setAgruparPor}
+          modoCategorias={modoCategorias}
+          onModoCategoriasChange={setModoCategorias}
+          modoComparativa={modoComparativa}
+          onModoComparativaChange={setModoComparativa}
+          horizonteProyeccion={horizonteProyeccion}
+          onHorizonteProyeccionChange={setHorizonteProyeccion}
+          vistaProyeccion={vistaProyeccion}
+          onVistaProyeccionChange={setVistaProyeccion}
+          pesosDeHoy={pesosDeHoy}
+          onPesosDeHoyChange={setPesosDeHoy}
+          pesosDeHoyDisponible={Boolean(data?.pesos_de_hoy?.disponible)}
         />
       </div>
 

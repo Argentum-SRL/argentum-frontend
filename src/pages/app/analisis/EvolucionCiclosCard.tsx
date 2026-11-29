@@ -6,10 +6,17 @@ import {
 import { TrendingUp, Activity, Sparkles } from '@/components/ui/icons'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import { CollapseToggle, MontoFit } from '@/components/ui'
-import type { AnalisisCicloPunto, SerieEvolucionPersonalizada } from '@/services/analisis.service'
+import type {
+  AnalisisCicloPunto,
+  AnalisisPesosDeHoy,
+  SerieEvolucionPersonalizada,
+} from '@/services/analisis.service'
 import { formatMonto, formatPorcentaje, formatMontoCorto } from '@/utils/format'
 import { useTheme } from '@/hooks/useTheme'
 import ChartLoadingState from './ChartLoadingState'
+import EvolucionLeyenda from './EvolucionLeyenda'
+import SelectorMontos from './SelectorMontos'
+import selectorStyles from './SelectorMontos.module.css'
 import styles from './EvolucionCiclosCard.module.css'
 
 interface EvolucionChartItem extends AnalisisCicloPunto {
@@ -23,12 +30,17 @@ interface EvolucionCiclosCardProps {
   promedioHistoricoGastos: number | null
   modoGrafico?: 'combinado' | 'barras' | 'lineas'
   onModoGraficoChange?: (m: 'combinado' | 'barras' | 'lineas') => void
+  modoBarrasCustomExterno?: 'separadas' | 'apiladas'
+  onModoBarrasCustomChange?: (m: 'separadas' | 'apiladas') => void
   seriesPersonalizadas?: SerieEvolucionPersonalizada[]
   loading?: boolean
   onOpenEditorSeries?: () => void
   onResetSeries?: () => void
   ocultarControlesHeader?: boolean
   collapsible?: boolean
+  pesosDeHoy?: boolean
+  onPesosDeHoyChange?: (valor: boolean) => void
+  pesosDeHoyInfo?: AnalisisPesosDeHoy
 }
 
 /**
@@ -50,12 +62,17 @@ export default function EvolucionCiclosCard({
   promedioHistoricoGastos,
   modoGrafico = 'combinado',
   onModoGraficoChange,
+  modoBarrasCustomExterno,
+  onModoBarrasCustomChange,
   seriesPersonalizadas = [],
   loading = false,
   onOpenEditorSeries,
   onResetSeries,
   ocultarControlesHeader = false,
   collapsible = false,
+  pesosDeHoy = false,
+  onPesosDeHoyChange,
+  pesosDeHoyInfo,
 }: EvolucionCiclosCardProps) {
   const { theme } = useTheme()
   const isDark = theme === 'dark'
@@ -63,7 +80,12 @@ export default function EvolucionCiclosCard({
 
   const [hiddenKeys, setHiddenKeys] = useState<string[]>([])
   const [isExpanded, setIsExpanded] = useState(true)
-  const [modoBarrasCustom, setModoBarrasCustom] = useState<'separadas' | 'apiladas'>('separadas')
+  const [modoBarrasCustomInterno, setModoBarrasCustomInterno] = useState<'separadas' | 'apiladas'>('separadas')
+  const modoBarrasCustom = modoBarrasCustomExterno ?? modoBarrasCustomInterno
+  const setModoBarrasCustom = (m: 'separadas' | 'apiladas') => {
+    setModoBarrasCustomInterno(m)
+    onModoBarrasCustomChange?.(m)
+  }
 
   const visibleSeries = useMemo(() => {
     const filtered = seriesPersonalizadas.filter((s) => !hiddenKeys.includes(s.key))
@@ -207,34 +229,30 @@ export default function EvolucionCiclosCard({
       <header className={styles.header}>
         <div className={styles.headerTopRow}>
           <div className={styles.titleGroup}>
-            <div className={styles.iconWrap}>
-              <TrendingUp size={18} />
+            <div className={styles.titleLine}>
+              <TrendingUp size={18} className={styles.titleIcon} aria-hidden="true" />
+              <h2 className={styles.title}>
+                {esModoPersonalizado
+                  ? `Evolución Personalizada (${visibleSeries.length} de ${seriesPersonalizadas.length})`
+                  : 'Evolución por Ciclos'}
+              </h2>
+              {sharedParentName && (
+                <span className={styles.parentCategoryBadge}>{sharedParentName}</span>
+              )}
             </div>
-            <div>
-              <div className={styles.titleLine}>
-                <h2 className={styles.title}>
-                  {esModoPersonalizado
-                    ? `Evolución Personalizada (${visibleSeries.length} de ${seriesPersonalizadas.length})`
-                    : 'Evolución por Ciclos'}
-                </h2>
-                {sharedParentName && (
-                  <span className={styles.parentCategoryBadge}>{sharedParentName}</span>
-                )}
-              </div>
-              <p className={styles.subtitle}>
-                {esModoPersonalizado ? (
-                  <MontoFit
-                    completo={`Promedio selección: ${formatMonto(avgCustomSeries, monedaVisual)}/ciclo`}
-                    corto={`Promedio selección: ${formatMontoCorto(avgCustomSeries, monedaVisual)}/ciclo`}
-                  />
-                ) : promedioHistoricoGastos !== null ? (
-                  <MontoFit
-                    completo={`Promedio de gastos: ${formatMonto(promedioHistoricoGastos, monedaVisual)}`}
-                    corto={`Promedio de gastos: ${formatMontoCorto(promedioHistoricoGastos, monedaVisual)}`}
-                  />
-                ) : null}
-              </p>
-            </div>
+            <p className={styles.subtitle}>
+              {esModoPersonalizado ? (
+                <MontoFit
+                  completo={`Promedio selección: ${formatMonto(avgCustomSeries, monedaVisual)}/ciclo`}
+                  corto={`Promedio selección: ${formatMontoCorto(avgCustomSeries, monedaVisual)}/ciclo`}
+                />
+              ) : promedioHistoricoGastos !== null ? (
+                <MontoFit
+                  completo={`Promedio de gastos: ${formatMonto(promedioHistoricoGastos, monedaVisual)}`}
+                  corto={`Promedio de gastos: ${formatMontoCorto(promedioHistoricoGastos, monedaVisual)}`}
+                />
+              ) : null}
+            </p>
           </div>
 
           {(!ocultarControlesHeader || collapsible) && (
@@ -290,6 +308,20 @@ export default function EvolucionCiclosCard({
 
       {isExpanded && (
         <>
+          {!ocultarControlesHeader && onPesosDeHoyChange ? (
+            <SelectorMontos
+              pesosDeHoy={pesosDeHoy}
+              onChange={onPesosDeHoyChange}
+              disponible={pesosDeHoyInfo?.disponible}
+              aplicado={pesosDeHoyInfo?.aplicado}
+              texto={pesosDeHoyInfo?.texto}
+              labelTalCual="Tal cual"
+              labelPesosHoy="En pesos de hoy"
+            />
+          ) : pesosDeHoyInfo?.aplicado && pesosDeHoyInfo?.texto ? (
+            <p className={selectorStyles.nota}>{pesosDeHoyInfo.texto}</p>
+          ) : null}
+
           {serie.length === 0 && loading ? (
         <ChartLoadingState
           label="Cargando evolución"
@@ -653,63 +685,19 @@ export default function EvolucionCiclosCard({
       )}
 
       {/* Leyenda centrada al pie del gráfico */}
-      <div className={styles.legend}>
-        {esModoPersonalizado ? (
-          <>
-            {seriesPersonalizadas.map((s) => {
-              const isHidden = hiddenKeys.includes(s.key)
-              const shortLabel = sharedParentName
-                ? s.nombre
-                : s.categoriaPadreNombre
-                  ? `${s.categoriaPadreNombre} · ${s.nombre}`
-                  : s.nombre
-
-              return (
-                <button
-                  key={s.key}
-                  type="button"
-                  className={`${styles.legendChip} ${isHidden ? styles.legendChipMuted : ''}`}
-                  onClick={() => toggleSerieVisibility(s.key)}
-                  title={
-                    isHidden
-                      ? `Mostrar serie ${shortLabel}`
-                      : `Ocultar serie ${shortLabel}`
-                  }
-                >
-                  <span
-                    className={styles.legendDot}
-                    style={{ backgroundColor: s.color }}
-                  />
-                  <span>{shortLabel}</span>
-                </button>
-              )
-            })}
-          </>
-        ) : (
-          <>
-            <div className={styles.legendItemStatic}>
-              <span className={styles.legendDot} style={{ backgroundColor: incomeColor }} />
-              <span>Ingresos</span>
-            </div>
-            <div className={styles.legendItemStatic}>
-              <span className={styles.legendDot} style={{ backgroundColor: expenseColor }} />
-              <span>Gastos</span>
-            </div>
-            {modoGrafico !== 'barras' && (
-              <div className={styles.legendItemStatic}>
-                <span className={styles.legendDot} style={{ backgroundColor: balanceLineColor }} />
-                <span>Te quedó</span>
-              </div>
-            )}
-            {promedioHistoricoGastos !== null && promedioHistoricoGastos > 0 && (
-              <div className={styles.legendItemStatic}>
-                <span className={styles.legendDash} style={{ color: avgLineColor }} />
-                <span>Promedio gastos</span>
-              </div>
-            )}
-          </>
-        )}
-      </div>
+      <EvolucionLeyenda
+        esModoPersonalizado={esModoPersonalizado}
+        seriesPersonalizadas={seriesPersonalizadas}
+        hiddenKeys={hiddenKeys}
+        sharedParentName={sharedParentName}
+        onToggleSerieVisibility={toggleSerieVisibility}
+        incomeColor={incomeColor}
+        expenseColor={expenseColor}
+        balanceLineColor={balanceLineColor}
+        avgLineColor={avgLineColor}
+        modoGrafico={modoGrafico}
+        promedioHistoricoGastos={promedioHistoricoGastos}
+      />
         </>
       )}
     </section>

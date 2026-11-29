@@ -1,8 +1,15 @@
 import type { ConfiguracionInforme, TipoBloqueInforme } from '@/services/analisis.service'
+import { armarPedidoPestana } from './analisisAgregados'
+
+export type TipoBloqueDescarga = TipoBloqueInforme | 'desglose_comercios'
 
 export type BloqueItemDescarga =
-  | TipoBloqueInforme
-  | { id?: string; tipo: TipoBloqueInforme; titulo?: string }
+  | TipoBloqueDescarga
+  | {
+      id?: string
+      tipo: TipoBloqueDescarga
+      titulo?: string
+    }
 
 export interface PedidoDescargaParams {
   moneda_modo?: string
@@ -14,6 +21,7 @@ export interface PedidoDescargaParams {
   ciclo_a?: string
   ciclo_b?: string
   meses?: number
+  pesos_de_hoy?: boolean
 }
 
 export interface PedidoDescarga {
@@ -32,6 +40,8 @@ export interface ContextoDescarga {
   cicloB?: string | null
   mesesProyeccion?: number
   meses?: number
+  pesosDeHoy?: boolean
+  agruparPor?: 'rubro' | 'comercio'
   informeAbierto?: {
     nombre: string
     configuracion: ConfiguracionInforme
@@ -46,7 +56,7 @@ export interface ContextoDescarga {
   datosVisor?: unknown
 }
 
-export function obtenerTipoBloque(b: BloqueItemDescarga): TipoBloqueInforme {
+export function obtenerTipoBloque(b: BloqueItemDescarga): TipoBloqueDescarga {
   return typeof b === 'string' ? b : b.tipo
 }
 
@@ -153,21 +163,9 @@ export function armarPedidoDescarga(contexto: ContextoDescarga): PedidoDescarga 
   const cicloB = contexto.cicloB ?? f.ciclo_b
   const meses = contexto.mesesProyeccion ?? contexto.meses ?? f.meses ?? 6
 
-  if (tab === 'evolucion') {
-    const p = baseParams(f)
-    return { tipo: 'tab', titulo: 'Análisis - Evolución', bloques: ['kpis', 'evolucion_ciclos'], params: p, filtros: p }
-  }
-  if (tab === 'categorias') {
-    const p = baseParams(f)
-    return { tipo: 'tab', titulo: 'Análisis - Categorías', bloques: ['kpis', 'desglose_categorias'], params: p, filtros: p }
-  }
-  if (tab === 'comparar' || tab === 'comparativa') {
-    const p = { ...baseParams(f), ...(cicloA ? { ciclo_a: cicloA } : {}), ...(cicloB ? { ciclo_b: cicloB } : {}) }
-    return { tipo: 'tab', titulo: 'Análisis - Comparar', bloques: ['comparativa_ciclos'], params: p, filtros: p }
-  }
-  if (tab === 'proyeccion') {
-    const p = { ...baseParams(f), meses: meses === 12 ? 12 : 6 }
-    return { tipo: 'tab', titulo: 'Análisis - Proyección', bloques: ['proyeccion_cuotas'], params: p, filtros: p }
+  const pedidoTab = armarPedidoPestana(tab, baseParams(f), contexto, cicloA, cicloB, meses)
+  if (pedidoTab !== null) {
+    return pedidoTab
   }
 
   if (tab === 'informes' || tab === 'mis_informes') {

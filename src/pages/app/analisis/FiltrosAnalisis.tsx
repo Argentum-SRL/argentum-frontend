@@ -1,6 +1,6 @@
 import {
   TrendingUp, SlidersHorizontal, PieChart, ArrowLeftRight,
-  Calendar, X, Sparkles,
+  Calendar, X,
 } from '@/components/ui/icons'
 import { SelectInput, type SelectOption } from '@/components/ui'
 import SegmentedControl, { type SegmentedControlOption } from '@/components/ui/SegmentedControl'
@@ -8,10 +8,10 @@ import Modal from '@/components/ui/Modal/Modal'
 import { useViewport } from '@/hooks/useViewport'
 import type { MonedaModoAnalisis } from '@/services/analisis.service'
 import { filtrosVisibles, etiquetaBilletera, type VistaActivaAnalisis } from './filtrosAnalisis'
+import FiltrosVistaAnalisis, { type FiltrosVistaAnalisisProps } from './FiltrosVistaAnalisis'
 import styles from './FiltrosAnalisis.module.css'
 
-export interface FiltrosAnalisisProps {
-  vista: VistaActivaAnalisis
+export interface FiltrosAnalisisProps extends FiltrosVistaAnalisisProps {
   onVistaChange: (v: VistaActivaAnalisis) => void
   ciclos: number
   onCiclosChange: (c: number) => void
@@ -27,11 +27,6 @@ export interface FiltrosAnalisisProps {
   textoCotizacionRef?: string | null
   isOpen: boolean
   onClose: () => void
-  modoEvolucion?: 'combinado' | 'barras' | 'lineas'
-  onModoEvolucionChange?: (m: 'combinado' | 'barras' | 'lineas') => void
-  onOpenEditorSeries?: () => void
-  esModoPersonalizado?: boolean
-  onResetSeries?: () => void
 }
 
 const OPCIONES_PERIODO: SegmentedControlOption<string>[] = [
@@ -61,8 +56,8 @@ export default function FiltrosAnalisis({
   tarjetaId, onTarjetaIdChange, billeteras, tarjetas,
   avisoCotizacion, textoCotizacionRef,
   isOpen, onClose,
-  modoEvolucion, onModoEvolucionChange,
-  onOpenEditorSeries, esModoPersonalizado = false, onResetSeries,
+  pesosDeHoy = false, onPesosDeHoyChange,
+  ...vistaProps
 }: FiltrosAnalisisProps) {
   const { esCelular: isMobile } = useViewport()
 
@@ -82,13 +77,15 @@ export default function FiltrosAnalisis({
     monedaModo !== 'solo_ars' ||
     ciclos !== 6 ||
     billeteraId !== 'todos' ||
-    tarjetaId !== 'todos'
+    tarjetaId !== 'todos' ||
+    pesosDeHoy
 
   const handleClear = () => {
     onMonedaModoChange('solo_ars')
     onCiclosChange(6)
     onBilleteraIdChange('todos')
     onTarjetaIdChange('todos')
+    onPesosDeHoyChange?.(false)
   }
 
   const renderFilterBlocks = () => (
@@ -113,42 +110,12 @@ export default function FiltrosAnalisis({
         </div>
       </div>
 
-      {vista === 'evolucion' && onModoEvolucionChange && (
-        <div className={styles.sideBlock}>
-          <span className={styles.sideBlockTitle}>Tipo de visualización</span>
-          <SegmentedControl<'combinado' | 'barras' | 'lineas'>
-            options={[
-              { value: 'combinado', label: 'Combinado' },
-              { value: 'barras', label: 'Barras' },
-              { value: 'lineas', label: 'Líneas' },
-            ]}
-            value={modoEvolucion ?? 'combinado'}
-            onChange={onModoEvolucionChange}
-            ariaLabel="Tipo de gráfico de evolución"
-            fullWidth
-            size="sm"
-          />
-          {onOpenEditorSeries && (
-            <button
-              type="button"
-              className={styles.sidebarSeriesBtn}
-              onClick={onOpenEditorSeries}
-            >
-              <Sparkles size={14} />
-              <span>{esModoPersonalizado ? 'Editar series' : 'Elegir categorías'}</span>
-            </button>
-          )}
-          {esModoPersonalizado && onResetSeries && (
-            <button
-              type="button"
-              className={styles.sidebarResetSeriesBtn}
-              onClick={onResetSeries}
-            >
-              Ver general
-            </button>
-          )}
-        </div>
-      )}
+      <FiltrosVistaAnalisis
+        vista={vista}
+        pesosDeHoy={pesosDeHoy}
+        onPesosDeHoyChange={onPesosDeHoyChange}
+        {...vistaProps}
+      />
 
       {visibles.includes('periodo') && (
         <div className={styles.sideBlock}>

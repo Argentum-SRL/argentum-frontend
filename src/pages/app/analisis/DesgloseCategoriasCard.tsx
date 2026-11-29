@@ -12,36 +12,57 @@ import { SubcategoriaIcon } from '@/components/ui/SubcategoriaIcon'
 import { MovimientoAvatar } from '@/components/ui/MovimientoAvatar'
 import analisisService, {
   type AnalisisCategoriaItem,
+  type AnalisisComercioItem,
   type AnalisisMovimientoDrilldown,
   type AnalisisQueryParams,
 } from '@/services/analisis.service'
 import { formatMonto, formatMontoCorto, formatFecha, formatPorcentaje } from '@/utils/format'
 import { getCategoriaColor, getSubcategoriaColor } from '@/lib/utils/categoriaColores'
 import ChartLoadingState from './ChartLoadingState'
+import ComerciosLista from './ComerciosLista'
+import comerciosStyles from './ComerciosLista.module.css'
 import styles from './DesgloseCategoriasCard.module.css'
 
 interface DesgloseCategoriasCardProps {
   categorias: AnalisisCategoriaItem[]
+  comercios?: AnalisisComercioItem[]
+  agruparPor?: 'rubro' | 'comercio'
+  onAgruparPorChange?: (modo: 'rubro' | 'comercio') => void
   monedaVisual: 'ARS' | 'USD'
   gastoTotal: number
   queryParams: AnalisisQueryParams
   vistaModoExterno?: 'barras' | 'dona' | 'ranking'
   onVistaModoChange?: (modo: 'barras' | 'dona' | 'ranking') => void
   loading?: boolean
+  ocultarControlesHeader?: boolean
   collapsible?: boolean
 }
 
 export default function DesgloseCategoriasCard({
   categorias,
+  comercios = [],
+  agruparPor,
+  onAgruparPorChange,
   monedaVisual,
   gastoTotal,
   queryParams,
   vistaModoExterno,
   onVistaModoChange,
   loading = false,
+  ocultarControlesHeader = false,
   collapsible = false,
 }: DesgloseCategoriasCardProps) {
   const [vistaModoInterno, setVistaModoInterno] = useState<'barras' | 'dona' | 'ranking'>('barras')
+  const [agruparInterno, setAgruparInterno] = useState<'rubro' | 'comercio'>('rubro')
+  const modoAgrupacion = agruparPor ?? agruparInterno
+  const handleCambiarAgrupacion = (nuevo: 'rubro' | 'comercio') => {
+    setAgruparInterno(nuevo)
+    onAgruparPorChange?.(nuevo)
+    if (nuevo === 'comercio') {
+      setSelectedCatKey(null)
+      setSelectedSubId(null)
+    }
+  }
   const vistaModo = vistaModoExterno ?? vistaModoInterno
   const handleCambiarVista = (nuevo: 'barras' | 'dona' | 'ranking') => {
     setVistaModoInterno(nuevo)
@@ -68,11 +89,11 @@ export default function DesgloseCategoriasCard({
   }, [])
 
   const selectedCat = useMemo(() => {
-    if (!selectedCatKey) return null
+    if (modoAgrupacion === 'comercio' || !selectedCatKey) return null
     return (
       categorias.find((c) => (c.categoria_id ?? 'sin-categoria') === selectedCatKey) ?? null
     )
-  }, [categorias, selectedCatKey])
+  }, [categorias, selectedCatKey, modoAgrupacion])
 
   const animKey = useMemo(
     () =>
@@ -139,72 +160,113 @@ export default function DesgloseCategoriasCard({
     <section className={styles.card} aria-label="Desglose por categorías y subcategorías">
       <header className={styles.header}>
         <div className={styles.titleGroup}>
-          {selectedCat ? (
-            <button
-              type="button"
-              className={styles.backBtn}
-              onClick={handleBack}
-              aria-label="Volver a todas las categorías"
-            >
-              <ArrowLeft size={16} />
-            </button>
-          ) : (
-            <div className={styles.iconWrap}>
-              <PieChartIcon size={18} />
-            </div>
-          )}
+          <div className={styles.titleLine}>
+            {selectedCat ? (
+              <button
+                type="button"
+                className={styles.backBtn}
+                onClick={handleBack}
+                aria-label="Volver a todas las categorías"
+              >
+                <ArrowLeft size={16} />
+              </button>
+            ) : (
+              <PieChartIcon size={18} className={styles.titleIcon} aria-hidden="true" />
+            )}
 
-          <div>
             <h2 className={styles.title}>
               {selectedCat ? selectedCat.categoria_nombre : 'Desglose por Categorías'}
             </h2>
-            {selectedCat && (
-              <p className={styles.subtitle}>
-                <span className={styles.subtitleDesktop}>
-                  <MontoFit
-                    completo={`${formatMonto(selectedCat.monto, monedaVisual)} (${formatPorcentaje(selectedCat.porcentaje_del_total)} del total)`}
-                    corto={`${formatMontoCorto(selectedCat.monto, monedaVisual)} (${formatPorcentaje(selectedCat.porcentaje_del_total)} del total)`}
-                  />
-                </span>
-                <span className={styles.subtitleMobile}>
-                  <MontoFit
-                    completo={`${formatMonto(selectedCat.monto, monedaVisual)} · ${formatPorcentaje(selectedCat.porcentaje_del_total)}`}
-                    corto={`${formatMontoCorto(selectedCat.monto, monedaVisual)} · ${formatPorcentaje(selectedCat.porcentaje_del_total)}`}
-                  />
-                </span>
-              </p>
+          </div>
+
+          {selectedCat && (
+            <p className={styles.subtitle}>
+              <span className={styles.subtitleDesktop}>
+                <MontoFit
+                  completo={`${formatMonto(selectedCat.monto, monedaVisual)} (${formatPorcentaje(selectedCat.porcentaje_del_total)} del total)`}
+                  corto={`${formatMontoCorto(selectedCat.monto, monedaVisual)} (${formatPorcentaje(selectedCat.porcentaje_del_total)} del total)`}
+                />
+              </span>
+              <span className={styles.subtitleMobile}>
+                <MontoFit
+                  completo={`${formatMonto(selectedCat.monto, monedaVisual)} · ${formatPorcentaje(selectedCat.porcentaje_del_total)}`}
+                  corto={`${formatMontoCorto(selectedCat.monto, monedaVisual)} · ${formatPorcentaje(selectedCat.porcentaje_del_total)}`}
+                />
+              </span>
+            </p>
+          )}
+        </div>
+
+        {((!ocultarControlesHeader && !selectedCat && isExpanded && modoAgrupacion === 'rubro') || collapsible) && (
+          <div className={styles.headerRightActions}>
+            {!ocultarControlesHeader && !selectedCat && isExpanded && modoAgrupacion === 'rubro' && (
+              <SegmentedControl
+                options={[
+                  { value: 'barras', label: 'Barras' },
+                  { value: 'dona', label: 'Dona' },
+                  { value: 'ranking', label: 'Ranking' },
+                ]}
+                value={vistaModo}
+                onChange={(v: string) => handleCambiarVista(v as typeof vistaModo)}
+                ariaLabel="Modo de visualización de categorías"
+                layout="inline"
+                size="sm"
+              />
+            )}
+
+            {collapsible && (
+              <CollapseToggle
+                expanded={isExpanded}
+                onToggle={() => setIsExpanded((prev) => !prev)}
+                ariaLabel={isExpanded ? 'Ocultar desglose de categorías' : 'Mostrar desglose de categorías'}
+              />
             )}
           </div>
-        </div>
-
-        <div className={styles.headerRightActions}>
-          {!selectedCat && isExpanded && (
-            <SegmentedControl
-              options={[
-                { value: 'barras', label: 'Barras' },
-                { value: 'dona', label: 'Dona' },
-                { value: 'ranking', label: 'Ranking' },
-              ]}
-              value={vistaModo}
-              onChange={(v: string) => handleCambiarVista(v as typeof vistaModo)}
-              ariaLabel="Modo de visualización de categorías"
-              layout="inline"
-              size="sm"
-            />
-          )}
-
-          {collapsible && (
-            <CollapseToggle
-              expanded={isExpanded}
-              onToggle={() => setIsExpanded((prev) => !prev)}
-              ariaLabel={isExpanded ? 'Ocultar desglose de categorías' : 'Mostrar desglose de categorías'}
-            />
-          )}
-        </div>
+        )}
       </header>
 
-      {isExpanded &&
-        (categorias.length === 0 && loading ? (
+      {isExpanded && (
+        <>
+          {!ocultarControlesHeader && !selectedCat && (
+            <div className={comerciosStyles.selectorRow}>
+              <SegmentedControl<'rubro' | 'comercio'>
+                options={[
+                  { value: 'rubro', label: 'Por rubro' },
+                  { value: 'comercio', label: 'Por comercio' },
+                ]}
+                value={modoAgrupacion}
+                onChange={handleCambiarAgrupacion}
+                ariaLabel="Agrupar gastos"
+                layout="inline"
+                size="sm"
+              />
+            </div>
+          )}
+
+          {modoAgrupacion === 'comercio' ? (
+            comercios.length === 0 && loading ? (
+              <ChartLoadingState
+                label="Cargando comercios"
+                sublabel="Agrupando gastos del período..."
+              />
+            ) : comercios.length === 0 ? (
+              <div className={styles.emptyWrap}>
+                <PieChartIcon size={28} />
+                <p className={styles.emptyText}>Sin gastos registrados en el período seleccionado.</p>
+              </div>
+            ) : (
+              <div className={styles.bodyContentWrap}>
+                {loading && (
+                  <ChartLoadingState
+                    overlay
+                    label="Actualizando comercios"
+                    sublabel="Recalculando gastos del período..."
+                  />
+                )}
+                <ComerciosLista comercios={comercios} monedaVisual={monedaVisual} />
+              </div>
+            )
+          ) : categorias.length === 0 && loading ? (
           <ChartLoadingState
             label="Cargando categorías"
             sublabel="Agrupando gastos del período..."
@@ -506,7 +568,9 @@ export default function DesgloseCategoriasCard({
         </div>
           )}
         </div>
-      ))}
+      )}
+        </>
+      )}
     </section>
   )
 }

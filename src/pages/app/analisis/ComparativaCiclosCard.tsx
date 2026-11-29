@@ -11,7 +11,7 @@ import {
 } from 'recharts'
 import { ArrowLeftRight, TrendingDown, TrendingUp } from '@/components/ui/icons'
 import SegmentedControl from '@/components/ui/SegmentedControl'
-import { SelectInput, CollapseToggle, type SelectOption } from '@/components/ui'
+import { SelectInput, CollapseToggle, Button, type SelectOption } from '@/components/ui'
 import { CategoriaIcon } from '@/components/ui/CategoriaIcon'
 import analisisService, {
   type AnalisisQueryParams,
@@ -21,7 +21,10 @@ import { formatMonto, formatMontoCorto, formatPorcentaje } from '@/utils/format'
 import { useTheme } from '@/hooks/useTheme'
 import { useViewport } from '@/hooks/useViewport'
 import { MontoFit } from '@/components/ui'
+import { mostrarAtajoAnioPasado } from './analisisAgregados'
 import ChartLoadingState from './ChartLoadingState'
+import SelectorMontos from './SelectorMontos'
+import selectorStyles from './SelectorMontos.module.css'
 import styles from './ComparativaCiclosCard.module.css'
 
 interface ComparativaCiclosCardProps {
@@ -29,10 +32,13 @@ interface ComparativaCiclosCardProps {
   monedaVisual: 'ARS' | 'USD'
   vistaModoExterno?: 'diferencias' | 'grafico'
   onVistaModoChange?: (modo: 'diferencias' | 'grafico') => void
+  ocultarControlesHeader?: boolean
   collapsible?: boolean
   cicloA?: string
   cicloB?: string
   onCiclosChange?: (cicloA: string, cicloB: string) => void
+  pesosDeHoy?: boolean
+  onPesosDeHoyChange?: (valor: boolean) => void
 }
 
 export default function ComparativaCiclosCard({
@@ -40,10 +46,13 @@ export default function ComparativaCiclosCard({
   monedaVisual,
   vistaModoExterno,
   onVistaModoChange,
+  ocultarControlesHeader = false,
   collapsible = false,
   cicloA,
   cicloB,
   onCiclosChange,
+  pesosDeHoy = false,
+  onPesosDeHoyChange,
 }: ComparativaCiclosCardProps) {
   const { theme } = useTheme()
   const isDark = theme === 'dark'
@@ -92,6 +101,7 @@ export default function ComparativaCiclosCard({
               ...queryParams,
               ciclo_a: cicloAKey || undefined,
               ciclo_b: cicloBKey || undefined,
+              ...(pesosDeHoy ? { pesos_de_hoy: true } : {}),
             },
             signal
           ),
@@ -113,7 +123,7 @@ export default function ComparativaCiclosCard({
         }
       }
     },
-    [queryParams, cicloAKey, cicloBKey, onCiclosChange]
+    [queryParams, cicloAKey, cicloBKey, pesosDeHoy, onCiclosChange]
   )
 
   useEffect(() => {
@@ -129,6 +139,8 @@ export default function ComparativaCiclosCard({
 
   const etiquetaA = data?.ciclo_a.etiqueta ?? 'Ciclo A'
   const etiquetaB = data?.ciclo_b.etiqueta ?? 'Ciclo B'
+  const mesTextoA = data?.ciclo_a.mes_texto ?? etiquetaA
+  const mesTextoB = data?.ciclo_b.mes_texto ?? etiquetaB
 
   const cicloOptions = useMemo<SelectOption[]>(() => {
     if (!data?.ciclos_disponibles) return []
@@ -148,47 +160,63 @@ export default function ComparativaCiclosCard({
     <section className={styles.card} aria-label="Comparar dos ciclos">
       <header className={styles.header}>
         <div className={styles.titleGroup}>
-          <div className={styles.iconWrap}>
-            <ArrowLeftRight size={18} />
-          </div>
-          <div>
+          <div className={styles.titleLine}>
+            <ArrowLeftRight size={18} className={styles.titleIcon} aria-hidden="true" />
             <h2 className={styles.title}>Comparar dos ciclos</h2>
-            <p className={styles.subtitle}>
-              <span className={styles.subtitleDesktop}>
-                Qué cambió entre dos ciclos, rubro por rubro.
-              </span>
-              <span className={styles.subtitleMobile}>
-                Qué cambió rubro por rubro
-              </span>
-            </p>
           </div>
+          <p className={styles.subtitle}>
+            <span className={styles.subtitleDesktop}>
+              Qué cambió entre dos ciclos, rubro por rubro.
+            </span>
+            <span className={styles.subtitleMobile}>
+              Qué cambió rubro por rubro
+            </span>
+          </p>
         </div>
 
-        <div className={styles.headerRightActions}>
-          <SegmentedControl
-            options={[
-              { value: 'diferencias', label: 'Diferencias' },
-              { value: 'grafico', label: 'Barras' },
-            ]}
-            value={vistaModo}
-            onChange={(v: string) => handleCambiarVista(v as typeof vistaModo)}
-            ariaLabel="Modo de vista comparativa"
-            layout="inline"
-            size="sm"
-          />
+        {(!ocultarControlesHeader || collapsible) && (
+          <div className={styles.headerRightActions}>
+            {!ocultarControlesHeader && (
+              <SegmentedControl
+                options={[
+                  { value: 'diferencias', label: 'Diferencias' },
+                  { value: 'grafico', label: 'Barras' },
+                ]}
+                value={vistaModo}
+                onChange={(v: string) => handleCambiarVista(v as typeof vistaModo)}
+                ariaLabel="Modo de vista comparativa"
+                layout="inline"
+                size="sm"
+              />
+            )}
 
-          {collapsible && (
-            <CollapseToggle
-              expanded={isExpanded}
-              onToggle={() => setIsExpanded((prev) => !prev)}
-              ariaLabel={isExpanded ? 'Ocultar comparación de ciclos' : 'Mostrar comparación de ciclos'}
-            />
-          )}
-        </div>
+            {collapsible && (
+              <CollapseToggle
+                expanded={isExpanded}
+                onToggle={() => setIsExpanded((prev) => !prev)}
+                ariaLabel={isExpanded ? 'Ocultar comparación de ciclos' : 'Mostrar comparación de ciclos'}
+              />
+            )}
+          </div>
+        )}
       </header>
 
       {isExpanded && (
         <>
+          {!ocultarControlesHeader && onPesosDeHoyChange ? (
+            <SelectorMontos
+              pesosDeHoy={pesosDeHoy}
+              onChange={onPesosDeHoyChange}
+              disponible={data?.pesos_de_hoy?.disponible}
+              aplicado={data?.pesos_de_hoy?.aplicado}
+              texto={data?.pesos_de_hoy?.texto}
+              labelTalCual="Tal cual"
+              labelPesosHoy="En pesos de hoy"
+            />
+          ) : data?.pesos_de_hoy?.aplicado && data?.pesos_de_hoy?.texto ? (
+            <p className={selectorStyles.nota}>{data.pesos_de_hoy.texto}</p>
+          ) : null}
+
           {/* Selectores de Ciclo A vs Ciclo B */}
           {data && data.ciclos_disponibles.length > 0 && (
         <div className={styles.selectorBar}>
@@ -229,6 +257,23 @@ export default function ComparativaCiclosCard({
               placeholder="Ciclo B..."
             />
           </div>
+
+          {mostrarAtajoAnioPasado(data, cicloBKey || data.ciclo_b.clave) && (
+            <Button
+              variant="secondary"
+              className={styles.anioPasadoBtn}
+              onClick={() => {
+                const claveAnt = data.ciclo_anio_pasado
+                if (!claveAnt) {
+                  return
+                }
+                setCicloBKey(claveAnt)
+                onCiclosChange?.(cicloAKey || data.ciclo_a.clave, claveAnt)
+              }}
+            >
+              Contra el año pasado
+            </Button>
+          )}
         </div>
       )}
 
@@ -237,7 +282,7 @@ export default function ComparativaCiclosCard({
         <div className={styles.summaryStrip}>
           <div className={styles.summaryKpis}>
             <div className={styles.summaryItem}>
-              <span className={styles.summaryCaption} title={`Gastos en ${etiquetaA}`}>Gastos en {etiquetaA}</span>
+              <span className={styles.summaryCaption} title={`Gastos en ${mesTextoA}`}>Gastos en {mesTextoA}</span>
               <span className={styles.summaryVal}>
                 <MontoFit
                   completo={formatMonto(data.resumen.gasto_a, monedaVisual)}
@@ -247,7 +292,7 @@ export default function ComparativaCiclosCard({
             </div>
 
             <div className={styles.summaryItem}>
-              <span className={styles.summaryCaption} title={`Gastos en ${etiquetaB}`}>Gastos en {etiquetaB}</span>
+              <span className={styles.summaryCaption} title={`Gastos en ${mesTextoB}`}>Gastos en {mesTextoB}</span>
               <span className={styles.summaryValMuted}>
                 <MontoFit
                   completo={formatMonto(data.resumen.gasto_b, monedaVisual)}
@@ -273,6 +318,13 @@ export default function ComparativaCiclosCard({
               </span>
             </div>
           </div>
+
+          {data.inflacion && (
+            <div className={styles.inflacionBlock}>
+              <p className={styles.inflacionFrase}>{data.inflacion.frase}</p>
+              <p className={styles.inflacionNota}>{data.inflacion.nota}</p>
+            </div>
+          )}
 
           {(data.resumen.mayor_ahorro || data.resumen.mayor_aumento) && (
             <div className={styles.summaryHighlights}>

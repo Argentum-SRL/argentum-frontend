@@ -48,7 +48,10 @@ const BilleteraCard = memo(({
   const { esCelular } = useViewport()
   const [menuOpen, setMenuOpen] = useState(false)
   const [logoErr, setLogoErr] = useState(false)
+  const kebabRef = useRef<HTMLDivElement>(null)
   const kebabBtnRef = useRef<HTMLButtonElement>(null)
+  const overlayBtnRef = useRef<HTMLButtonElement>(null)
+  const suppressNextOverlayClickRef = useRef(false)
 
   useEffect(() => {
     if (kebabBtnRef.current) {
@@ -82,12 +85,30 @@ const BilleteraCard = memo(({
 
   const bgRef = useRef<HTMLDivElement>(null)
 
-  // Cerrar dropdown al hacer click fuera
+  // Cerrar dropdown al hacer click/tap fuera o presionar Escape
   useEffect(() => {
     if (!menuOpen) return
-    const handleClick = () => setMenuOpen(false)
-    document.addEventListener('click', handleClick)
-    return () => document.removeEventListener('click', handleClick)
+    const handlePointerDown = (e: PointerEvent) => {
+      const target = e.target as Node | null
+      if (kebabRef.current && target && kebabRef.current.contains(target)) {
+        return
+      }
+      if (overlayBtnRef.current && target === overlayBtnRef.current) {
+        suppressNextOverlayClickRef.current = true
+      }
+      setMenuOpen(false)
+    }
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMenuOpen(false)
+      }
+    }
+    document.addEventListener('pointerdown', handlePointerDown)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
   }, [menuOpen])
 
   // Set background variable via ref to avoid inline style lint errors
@@ -199,8 +220,20 @@ const BilleteraCard = memo(({
 
       <div className={`${styles.wcInner} wcInner`}>
         <button
+          ref={overlayBtnRef}
+          type="button"
           className={styles.overlayBtn}
           onClick={(e) => {
+            if (suppressNextOverlayClickRef.current) {
+              suppressNextOverlayClickRef.current = false
+              e.preventDefault()
+              return
+            }
+            if (menuOpen) {
+              e.preventDefault()
+              setMenuOpen(false)
+              return
+            }
             if (disableNavigation) return
             // En mobile, el primer tap trae la tarjeta al frente si no lo está.
             // El segundo tap (cuando ya está al frente) navega al detalle.
@@ -278,13 +311,14 @@ const BilleteraCard = memo(({
           </div>
 
           {/* Kebab — opciones de gestión */}
-          <div className={`${styles.wcKebab} wcKebab`}>
+          <div ref={kebabRef} className={`${styles.wcKebab} wcKebab`}>
             <button
+              type="button"
               ref={kebabBtnRef}
               className={styles.kebabBtn}
               onClick={(e) => { e.stopPropagation(); setMenuOpen(p => !p) }}
               aria-label="Opciones"
-              aria-haspopup="true"
+              aria-haspopup="menu"
             >
               <div className={styles.dot} />
               <div className={styles.dot} />
@@ -293,8 +327,8 @@ const BilleteraCard = memo(({
 
             {menuOpen && (
               <div className={styles.dropdown} role="menu">
-                <button className={styles.dropdownItem} role="menuitem"
-                  onClick={() => { onEditar?.(billetera); setMenuOpen(false) }}>
+                <button type="button" className={styles.dropdownItem} role="menuitem"
+                  onClick={(e) => { e.stopPropagation(); onEditar?.(billetera); setMenuOpen(false) }}>
                   <Edit2 size={13} strokeWidth={1.75} /> Editar
                 </button>
 
@@ -302,20 +336,20 @@ const BilleteraCard = memo(({
                   <>
                     {/* Reglas de Archivo / Eliminación */}
                     {billetera.es_efectivo ? (
-                      <button className={styles.dropdownItem} role="menuitem"
-                        onClick={() => { onArchivar?.(billetera.id); setMenuOpen(false) }}>
+                      <button type="button" className={styles.dropdownItem} role="menuitem"
+                        onClick={(e) => { e.stopPropagation(); onArchivar?.(billetera.id); setMenuOpen(false) }}>
                         <Archive size={13} strokeWidth={1.75} /> Archivar
                       </button>
                     ) : (
                       <>
                         {billetera.tiene_transacciones ? (
-                          <button className={styles.dropdownItem} role="menuitem"
-                            onClick={() => { onArchivar?.(billetera.id); setMenuOpen(false) }}>
+                          <button type="button" className={styles.dropdownItem} role="menuitem"
+                            onClick={(e) => { e.stopPropagation(); onArchivar?.(billetera.id); setMenuOpen(false) }}>
                             <Archive size={13} strokeWidth={1.75} /> Archivar
                           </button>
                         ) : (
-                          <button className={`${styles.dropdownItem} ${styles.deleteItem}`} role="menuitem"
-                            onClick={() => { onEliminar?.(billetera.id); setMenuOpen(false) }}>
+                          <button type="button" className={`${styles.dropdownItem} ${styles.deleteItem}`} role="menuitem"
+                            onClick={(e) => { e.stopPropagation(); onEliminar?.(billetera.id); setMenuOpen(false) }}>
                             <Trash2 size={13} strokeWidth={1.75} /> Eliminar
                           </button>
                         )}
@@ -325,15 +359,15 @@ const BilleteraCard = memo(({
                 ) : (
                   <>
                     {/* Estado Archivada */}
-                    <button className={styles.dropdownItem} role="menuitem"
-                      onClick={() => { onDesarchivar?.(billetera.id); setMenuOpen(false) }}>
+                    <button type="button" className={styles.dropdownItem} role="menuitem"
+                      onClick={(e) => { e.stopPropagation(); onDesarchivar?.(billetera.id); setMenuOpen(false) }}>
                       <RotateCcw size={13} strokeWidth={1.75} /> Desarchivar
                     </button>
                     
                     {/* Solo eliminar si no es efectivo y no tiene transacciones */}
                     {!billetera.es_efectivo && !billetera.tiene_transacciones && (
-                      <button className={`${styles.dropdownItem} ${styles.deleteItem}`} role="menuitem"
-                        onClick={() => { onEliminar?.(billetera.id); setMenuOpen(false) }}>
+                      <button type="button" className={`${styles.dropdownItem} ${styles.deleteItem}`} role="menuitem"
+                        onClick={(e) => { e.stopPropagation(); onEliminar?.(billetera.id); setMenuOpen(false) }}>
                         <Trash2 size={13} strokeWidth={1.75} /> Eliminar
                       </button>
                     )}

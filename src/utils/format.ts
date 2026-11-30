@@ -17,7 +17,10 @@ export function formatMoneda(moneda?: string | null): string {
   return m === 'USD' || m === 'DOLARES' || m === 'DÓLARES' ? 'Dólares' : 'Pesos'
 }
 
-export function formatFecha(fecha: string | Date): string {
+export function formatFecha(
+  fecha: string | Date,
+  opciones?: { incluirAnio?: boolean }
+): string {
   let d: Date
   if (typeof fecha === 'string') {
     if (fecha.includes('T')) {
@@ -29,6 +32,16 @@ export function formatFecha(fecha: string | Date): string {
     }
   } else {
     d = fecha
+  }
+
+  if (isNaN(d.getTime())) return ''
+
+  const incluirAnio = opciones?.incluirAnio ?? true
+
+  if (!incluirAnio) {
+    const day = String(d.getDate()).padStart(2, '0')
+    const month = String(d.getMonth() + 1).padStart(2, '0')
+    return `${day}/${month}`
   }
 
   return new Intl.DateTimeFormat('es-AR', {

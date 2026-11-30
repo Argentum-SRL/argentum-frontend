@@ -174,7 +174,7 @@ export default function MetasPage() {
 
     confirm({
       title: `¿Eliminar "${g.nombre}"?`,
-      description: 'Se borrará permanentemente la meta y todo su historial de movimientos. Esta acción no se puede deshacer.',
+      description: 'Se va a borrar la meta junto con su historial de aportes y retiros. Los movimientos de tus billeteras no cambian.',
       variant: 'danger',
       confirmLabel: 'Eliminar meta',
       cancelLabel: 'Cancelar',

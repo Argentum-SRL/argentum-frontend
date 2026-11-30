@@ -217,7 +217,7 @@ const SuscripcionesPage: React.FC = () => {
   const handleDelete = async (s: Suscripcion) => {
     confirm({
       title: '¿Eliminás esta suscripción?',
-      description: 'Se va a borrar junto con sus recordatorios.',
+      description: 'Se va a borrar junto con sus recordatorios. Tus pagos anteriores quedan en tu historial.',
       variant: 'danger',
       confirmLabel: 'Eliminar',
       onConfirm: async () => {

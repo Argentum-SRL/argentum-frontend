@@ -20,6 +20,7 @@ import {
 import { BadgePercent } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import { useTheme } from '@/hooks/useTheme'
+import { useViewport } from '@/hooks/useViewport'
 import { sileo } from 'sileo'
 import { useNotificaciones } from '@/hooks/useNotificaciones'
 import { useModal } from '@/hooks/useModal'
@@ -512,6 +513,7 @@ AppleCalendarIcon.displayName = 'AppleCalendarIcon'
 export default function DashboardPage() {
   const { usuario } = useAuth()
   const { lastDataUpdate } = useNotificaciones()
+  const { esCelular } = useViewport()
   const navigate = useNavigate()
   const [data, setData] = useState<DashboardResumen | null>(null)
   const [billeteras, setBilleteras] = useState<Billetera[]>([])
@@ -1194,7 +1196,7 @@ export default function DashboardPage() {
                               {m.titulo || m.descripcion || m.subcategoria_nombre || 'Sin descripción'}
                             </p>
                             <p className={styles.itemSub}>
-                              {formatFecha(m.fecha)} • {m.billetera_nombre}
+                              {formatFecha(m.fecha, { incluirAnio: !esCelular })} • {m.billetera_nombre}
                               {isAporte && ' • Aporte a meta'}
                               {isRetiro && ' • Retiro de meta'}
                             </p>

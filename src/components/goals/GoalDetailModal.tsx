@@ -24,6 +24,7 @@ import type { Billetera } from '@/types'
 import { formatMonto, formatFecha } from '@/utils/format'
 import { sileo } from 'sileo'
 import { useModal } from '@/hooks/useModal'
+import { useViewport } from '@/hooks/useViewport'
 import { getErrorMessage } from '@/utils/errorMessages'
 import styles from './GoalDetailModal.module.css'
 
@@ -43,6 +44,7 @@ export default function GoalDetailModal({
   onSuccess
 }: GoalDetailModalProps) {
   const { open: openModal, confirm } = useModal()
+  const { esCelular } = useViewport()
   const [freshGoal, setFreshGoal] = useState<Goal | null>(null)
   const [showAllMovements, setShowAllMovements] = useState(false)
 
@@ -194,7 +196,7 @@ export default function GoalDetailModal({
 
     confirm({
       title: `¿Eliminar "${goal.nombre}"?`,
-      description: 'Se borrará permanentemente la meta y todo su historial de movimientos. Esta acción no se puede deshacer.',
+      description: 'Se va a borrar la meta junto con su historial de aportes y retiros. Los movimientos de tus billeteras no cambian.',
       variant: 'danger',
       confirmLabel: 'Eliminar meta',
       cancelLabel: 'Cancelar',
@@ -396,9 +398,12 @@ export default function GoalDetailModal({
                           >
                             {isAporte ? 'Aporte a la meta' : 'Retiro de fondos'}
                           </span>
-                          <span className={styles.movMeta}>
+                          <span
+                            className={styles.movMeta}
+                            title={`${m.billetera?.nombre ? `${m.billetera.nombre} · ` : ''}${formatFecha(m.fecha || m.fecha_creacion)}`}
+                          >
                             {m.billetera?.nombre ? `${m.billetera.nombre} · ` : ''}
-                            {formatFecha(m.fecha || m.fecha_creacion)}
+                            {formatFecha(m.fecha || m.fecha_creacion, { incluirAnio: !esCelular })}
                           </span>
                         </div>
 

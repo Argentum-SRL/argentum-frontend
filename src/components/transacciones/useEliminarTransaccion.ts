@@ -46,8 +46,10 @@ export function useEliminarTransaccion({
     }
 
     confirm({
-      title: '¿Eliminar transacción?',
-      description: 'Esta acción no se puede deshacer y restaurará el saldo correspondiente.',
+      title: '¿Eliminás esta transacción?',
+      description: transaccion.tarjeta_id
+        ? 'Se va a borrar para siempre y no hay forma de recuperarla.'
+        : 'Se va a borrar para siempre y se ajustará el saldo si corresponde.',
       variant: 'danger',
       confirmLabel: 'Eliminar',
       onConfirm: async () => {

@@ -25,6 +25,7 @@ import type { Presupuesto, PeriodoPresupuesto, Categoria, Billetera, Transaccion
 import { formatMonto, formatFecha } from '@/utils/format'
 import { sileo } from 'sileo'
 import { useModal } from '@/hooks/useModal'
+import { useViewport } from '@/hooks/useViewport'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { SubcategoriaIcon } from '@/components/ui/SubcategoriaIcon'
 import { EmptyState, Skeleton } from '@/components/ui'
@@ -52,6 +53,7 @@ export default function PresupuestoDetailModal({
   onSuccess
 }: PresupuestoDetailModalProps) {
   const { open: openModal, confirm } = useModal()
+  const { esCelular } = useViewport()
   const [freshPresupuesto, setFreshPresupuesto] = useState<Presupuesto | null>(null)
   const [step, setStep] = useState<1 | 2>(1)
   const [animClass, setAnimClass] = useState('')
@@ -752,7 +754,7 @@ export default function PresupuestoDetailModal({
                                   title={`${billeteraName ? `${billeteraName} · ` : ''}${formatFecha(t.fecha)}`}
                                 >
                                   {billeteraName ? `${billeteraName} · ` : ''}
-                                  {formatFecha(t.fecha)}
+                                  {formatFecha(t.fecha, { incluirAnio: !esCelular })}
                                 </span>
                               </div>
                             </div>

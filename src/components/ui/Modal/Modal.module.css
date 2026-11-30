@@ -157,7 +157,7 @@
 
 .title {
   margin: 0;
-  font-size: 18px;
+  font-size: var(--modal-title-size);
   font-weight: 700;
   color: var(--text);
   line-height: 1.2;

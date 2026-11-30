@@ -538,12 +538,12 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
 
   const handleDeleteClick = (id: string) => {
     const grupo = grupos.find(g => g.id === id) || selectedGrupo
-    const esSingular = grupo?.cantidad_pendientes === 1
+    const tienePagadas = (grupo?.cantidad_pagadas ?? 0) > 0
     confirm({
       title: '¿Eliminás esta compra en cuotas?',
-      description: esSingular
-        ? 'Se borrará la cuota pendiente. Las ya pagadas quedan en tu historial.'
-        : 'Se borran todas las cuotas pendientes. Las ya pagadas quedan en tu historial.',
+      description: tienePagadas
+        ? 'Se borra la compra completa con todas sus cuotas, incluidas las ya pagadas. Esta acción no se puede deshacer.'
+        : 'Se va a borrar toda la compra junto con sus cuotas para siempre. Esta acción no se puede deshacer.',
       variant: 'danger',
       confirmLabel: 'Eliminar',
       onConfirm: async () => {

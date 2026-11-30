@@ -341,7 +341,7 @@ const BilleteraDetallePage: React.FC = () => {
     const cambio = -montoNum
     const cambioTexto = montoNum !== 0
       ? `El saldo de ${nombreBilletera} cambia en ${cambio > 0 ? '+' : ''}${formatMonto(cambio, billetera.moneda)}.`
-      : ''
+      : 'Este control no modificó el saldo de la billetera.'
 
     confirm({
       title: '¿Borrar este control?',
@@ -445,8 +445,8 @@ const BilleteraDetallePage: React.FC = () => {
 
   const handleDeleteTarjeta = async (tarjeta: TarjetaCredito) => {
     confirm({
-      title: 'Eliminar tarjeta',
-      description: `¿Estás seguro de que querés eliminar "${tarjeta.nombre}"? Esta acción no se puede deshacer y fallará si la tarjeta tiene transacciones.`,
+      title: '¿Eliminás esta tarjeta?',
+      description: `Se va a borrar "${tarjeta.nombre}" para siempre. Solo se puede eliminar si no tiene transacciones registradas; si tiene, podés archivarla.`,
       variant: 'danger',
       confirmLabel: 'Eliminar',
       onConfirm: async () => {

@@ -108,7 +108,7 @@
 }
 
 .headerTitle {
-  font-size: 20px;
+  font-size: var(--modal-title-size);
   font-weight: 700;
   color: var(--text);
   margin: 0;

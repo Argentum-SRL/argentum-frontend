@@ -248,7 +248,7 @@ export default function BilleterasPage() {
 
     confirm({
       title: '¿Eliminás esta billetera?',
-      description: 'Se borran también todas sus transacciones asociadas.',
+      description: 'Se va a borrar para siempre y no hay forma de recuperarla.',
       variant: 'danger',
       confirmLabel: 'Eliminar',
       onConfirm: async () => {

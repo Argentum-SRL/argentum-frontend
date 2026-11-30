@@ -17,6 +17,7 @@ import analisisService, {
   type AnalisisQueryParams,
 } from '@/services/analisis.service'
 import { formatMonto, formatMontoCorto, formatFecha, formatPorcentaje } from '@/utils/format'
+import { useViewport } from '@/hooks/useViewport'
 import { getCategoriaColor, getSubcategoriaColor } from '@/lib/utils/categoriaColores'
 import ChartLoadingState from './ChartLoadingState'
 import ComerciosLista from './ComerciosLista'
@@ -52,6 +53,7 @@ export default function DesgloseCategoriasCard({
   ocultarControlesHeader = false,
   collapsible = false,
 }: DesgloseCategoriasCardProps) {
+  const { esCelular } = useViewport()
   const [vistaModoInterno, setVistaModoInterno] = useState<'barras' | 'dona' | 'ranking'>('barras')
   const [agruparInterno, setAgruparInterno] = useState<'rubro' | 'comercio'>('rubro')
   const modoAgrupacion = agruparPor ?? agruparInterno
@@ -381,7 +383,9 @@ export default function DesgloseCategoriasCard({
             ) : (
               <div className={styles.movsList}>
                 {movimientos.map((mov) => {
-                  const movSubTexto = `${formatFecha(mov.fecha)} · ${mov.billetera_nombre}${mov.tarjeta_nombre ? ` (${mov.tarjeta_nombre})` : ''}${mov.cuota_texto ? ` · ${mov.cuota_texto}` : ''}`
+                  const detalleMov = `${mov.billetera_nombre}${mov.tarjeta_nombre ? ` (${mov.tarjeta_nombre})` : ''}${mov.cuota_texto ? ` · ${mov.cuota_texto}` : ''}`
+                  const movSubTexto = `${formatFecha(mov.fecha, { incluirAnio: !esCelular })} · ${detalleMov}`
+                  const movSubTextoCompleto = `${formatFecha(mov.fecha)} · ${detalleMov}`
                   return (
                     <div key={mov.id} className={styles.movRow}>
                       <div className={styles.movAvatarWrap}>
@@ -397,7 +401,7 @@ export default function DesgloseCategoriasCard({
                       </div>
                       <div className={styles.movInfo}>
                         <span className={styles.movDesc} title={mov.descripcion}>{mov.descripcion}</span>
-                        <span className={styles.movSub} title={movSubTexto}>
+                        <span className={styles.movSub} title={movSubTextoCompleto}>
                           {movSubTexto}
                         </span>
                       </div>

@@ -19,10 +19,11 @@
 }
 
 .headerTitle {
-  font-size: 16px;
+  font-size: var(--modal-title-size);
   font-weight: 700;
   color: var(--text);
   margin: 0;
+  line-height: 1.2;
   letter-spacing: -0.2px;
 }
 
@@ -51,10 +52,11 @@
 }
 
 .headerTitle {
-  font-size: 16px;
+  font-size: var(--modal-title-size);
   font-weight: 700;
   color: var(--text);
   margin: 0;
+  line-height: 1.2;
   letter-spacing: -0.2px;
 }
 

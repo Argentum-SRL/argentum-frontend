@@ -33,7 +33,7 @@
 }
 
 .headerTitle {
-  font-size: 17px;
+  font-size: var(--modal-title-size);
   font-weight: 800;
   color: var(--text);
   letter-spacing: -0.3px;

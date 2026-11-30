@@ -152,7 +152,7 @@
 }
 
 .pickerTitle {
-  font-size: 18px;
+  font-size: var(--modal-title-size);
   font-weight: 700;
   color: var(--text);
   margin: 0;
@@ -806,7 +806,7 @@
   }
 
   .pickerTitle {
-    font-size: clamp(15px, calc(12.8571px + 0.6696vw), 18px);
+    font-size: var(--modal-title-size);
     letter-spacing: -0.2px;
   }
 

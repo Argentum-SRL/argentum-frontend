@@ -8,6 +8,7 @@ import {
 import { useAuth } from '@/hooks/useAuth'
 import { useTheme } from '@/hooks/useTheme'
 import { useModal } from '@/hooks/useModal'
+import { useViewport } from '@/hooks/useViewport'
 import Modal from '@/components/ui/Modal/Modal'
 import { EmptyState, Skeleton } from '@/components/ui'
 import transaccionService from '@/services/transaccion.service'
@@ -18,7 +19,7 @@ import categoriaService from '@/services/categoria.service'
 import tarjetaService from '@/services/tarjeta.service'
 import type { Billetera, Categoria, TarjetaCredito, Transaccion, Presupuesto } from '@/types'
 import type { Goal } from '@/types/goals'
-import { formatMonto, formatMontoCorto } from '@/utils/format'
+import { formatMonto, formatMontoCorto, formatFecha } from '@/utils/format'
 import { sortBilleteras } from '@/lib/utils/billeteras.utils'
 import { MontoFit } from '@/components/ui'
 import MovimientoAvatar from '@/components/ui/MovimientoAvatar'
@@ -51,6 +52,7 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
   const { logout, is_admin } = useAuth()
   const { theme, toggleTheme } = useTheme()
   const { open } = useModal()
+  const { esCelular } = useViewport()
 
   const [query, setQuery] = useState('')
   const [billeteras, setBilleteras] = useState<Billetera[]>([])
@@ -309,7 +311,7 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
       type: 'transaccion',
       id: `tx-${t.id}`,
       title: t.descripcion || 'Sin descripción',
-      subtitle: `${t.tipo === 'ingreso' ? 'Ingreso' : 'Egreso'} • ${new Date(t.fecha).toLocaleDateString('es-AR')}`,
+      subtitle: `${t.tipo === 'ingreso' ? 'Ingreso' : 'Egreso'} • ${formatFecha(t.fecha, { incluirAnio: !esCelular })}`,
       Icon: ArrowUpDown,
       extra: txCompleto,
       extraNode: <MontoFit completo={txCompleto} corto={txCorto} />,

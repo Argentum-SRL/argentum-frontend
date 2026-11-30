@@ -47,6 +47,7 @@
   --modal-block-gap: clamp(15.61px, calc(12.4706px + 0.9804vw), 20px); /* Bloque a bloque: fluido de 15.61px en 320px (16px en 360px) a 20px desde 768px */
   --modal-section-title-gap: 10px; /* Subtítulo de un bloque a su primer elemento (10px) */
   --modal-header-gap: 20px; /* Título/header del modal al primer bloque (20px) */
+  --modal-title-size: 20px; /* Tamaño unificado de título principal en modales y hojas (mobile y desktop) */
   --modal-footer-gap: 24px; /* Último bloque a la fila de botones del footer (24px) */
   --modal-footer-btn-gap: 12px; /* Separación entre botones del footer, horizontal o vertical */
   --modal-content-pad-top: var(--modal-header-gap); /* Padding superior del contenido del modal (20px) */

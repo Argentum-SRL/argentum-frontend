@@ -1,4 +1,4 @@
-import { useId, useState, useEffect, useRef, type ReactNode } from 'react'
+import { useId, useState, useEffect, useRef, useCallback, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
   LayoutDashboard, Wallet, ArrowUpDown, Activity, PieChart, Target, RefreshCw, Repeat,
@@ -8,6 +8,7 @@ import {
 import { useAuth } from '@/hooks/useAuth'
 import { useTheme } from '@/hooks/useTheme'
 import { useNotificaciones } from '@/hooks/useNotificaciones'
+import { PanelNotificacionesContext } from '@/context/PanelNotificacionesContext'
 import NotificacionesDrawer from '@/components/notificaciones/NotificacionesDrawer'
 import SearchModal from './SearchModal'
 import MobileBottomNav from '@/components/layout/MobileBottomNav/MobileBottomNav'
@@ -65,6 +66,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
   const { theme, toggleTheme } = useTheme()
   const { unreadCount } = useNotificaciones()
   const [isDrawerOpen, setIsDrawerOpen] = useState(false)
+  const abrirPanelNotificaciones = useCallback(() => setIsDrawerOpen(true), [])
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const location = useLocation()
   const [isMoreOpen, setIsMoreOpen] = useState(false)
@@ -134,6 +136,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
   ]
 
   return (
+    <PanelNotificacionesContext.Provider value={abrirPanelNotificaciones}>
     <div className={styles.root}>
 
       {/* ── Top Header Desktop & Tablet ─────────────────── */}
@@ -249,37 +252,6 @@ export default function AppLayout({ children }: AppLayoutProps) {
         </div>
       </header>
 
-      {/* ── Mobile header ────────────────────────── */}
-      <header className={styles.mobileHeader}>
-        <div className={styles.mobileLogo}>
-          <MoonIcon />
-          <span className={styles.mobileLogoText}>Argentum</span>
-        </div>
-        <div className={styles.mobileActions}>
-          <button className={styles.mobileIconBtn} onClick={() => setIsDrawerOpen(true)} aria-label="Notificaciones">
-            <Bell size={22} strokeWidth={1.75} />
-            {unreadCount > 0 && <span className={styles.notifDot} />}
-          </button>
-          <button
-            className={styles.mobileIconBtn}
-            onClick={toggleTheme}
-            aria-label={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
-          >
-            {theme === 'dark' ? <Sun size={22} strokeWidth={1.75} /> : <Moon size={22} strokeWidth={1.75} />}
-          </button>
-          <button className={styles.mobileIconBtn} onClick={() => setIsSearchOpen(true)} aria-label="Buscar">
-            <Search size={22} strokeWidth={1.75} />
-          </button>
-          <div className={styles.mobileAvatar}>
-            {fotoUrl && !fotoError ? (
-              <img src={fotoUrl} alt="Foto de perfil" className={styles.mobileAvatarImage} referrerPolicy="no-referrer" onError={() => setFotoError(true)} />
-            ) : (
-              inicial
-            )}
-          </div>
-        </div>
-      </header>
-
       {/* ── Mobile bottom nav ────────────────────── */}
       <MobileBottomNav isMoreOpen={isMoreOpen} onToggleMore={() => setIsMoreOpen((v) => !v)} />
 
@@ -305,5 +277,6 @@ export default function AppLayout({ children }: AppLayoutProps) {
       <NotificacionesDrawer open={isDrawerOpen} onClose={() => setIsDrawerOpen(false)} />
 
     </div>
+    </PanelNotificacionesContext.Provider>
   )
 }

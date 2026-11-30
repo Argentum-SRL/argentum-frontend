@@ -236,7 +236,10 @@ const NotificacionesDrawer: React.FC<NotificacionesDrawerProps> = ({ open, onClo
                         >
                           <div className={styles.iconWrapper}>{getIcon(n.tipo)}</div>
                           <div className={styles.cardBody}>
-                            <p className={styles.messageTitle}>{aviso.titulo}</p>
+                            <div className={styles.titleRow}>
+                              <p className={styles.messageTitle}>{aviso.titulo}</p>
+                              <span className={styles.time}>{formatTime(n.created_at)}</span>
+                            </div>
                             {aviso.bloques.map((b, idx) =>
                               b.tipo === 'lista' ? (
                                 <ul key={idx} className={styles.messageList}>
@@ -250,9 +253,6 @@ const NotificacionesDrawer: React.FC<NotificacionesDrawerProps> = ({ open, onClo
                                 </p>
                               )
                             )}
-                            <div className={styles.metaRow}>
-                              <span className={styles.time}>{formatTime(n.created_at)}</span>
-                            </div>
                           </div>
 
                           {/* Desktop actions (hover inline icons) */}

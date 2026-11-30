@@ -682,114 +682,6 @@
   }
 }
 
-/* ── Mobile header ───────────────────────────────────────────────────────── */
-
-.mobileHeader {
-  display: none;
-}
-
-:global([data-theme="dark"]) .mobileHeader,
-:global(.dark) .mobileHeader {
-  /* Anterior: sin fondo previo / #091120 */
-  background: #0b1729;
-}
-
-@media (min-width: 768px) {
-  .mobileHeader {
-    display: none;
-  }
-}
-
-.mobileLogo {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  white-space: nowrap; /* nowrap-ok: marca fija "Argentum" en cabecera móvil oculta */
-  -webkit-user-select: none;
-  user-select: none;
-  flex-shrink: 0;
-}
-
-.mobileLogoText {
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--primary);
-  letter-spacing: -0.3px;
-  white-space: nowrap; /* nowrap-ok: texto fijo "Argentum" en cabecera móvil oculta */
-  line-height: 1;
-}
-
-:global([data-theme="dark"]) .mobileLogoText,
-:global(.dark) .mobileLogoText {
-  color: #fff;
-}
-
-.mobileActions {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.mobileIconBtn {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  border: none;
-  background: transparent;
-  color: var(--text-2);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.15s;
-  position: relative;
-}
-
-.mobileIconBtn::before {
-  content: '';
-  position: absolute;
-  inset: -2px;
-}
-
-.mobileIconBtn:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.mobileIconBtn:focus-visible:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
-  outline-offset: 2px;
-}
-
-.mobileIconBtn:hover {
-  background: var(--surface-alt);
-}
-
-.mobileAvatar {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: var(--gold);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #fff;
-  font-weight: 700;
-  font-size: 14px;
-  margin-left: 4px;
-  overflow: hidden;
-}
-
-.mobileAvatarImage {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-
-
-
 /* ── Mobile offsets ──────────────────────────────────────────────────────── */
 
 @media (max-width: 767.98px) {
@@ -807,7 +699,6 @@
   .navItem,
   .navIcon,
   .navLabel,
-  .mobileIconBtn,
   .navItem:hover .navIcon {
     transition: none;
     animation: none;

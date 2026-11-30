@@ -281,3 +281,9 @@ tests/test_reglas_texto_web*.py en backend, y reglasTextoWeb.ts y textosCartelit
 - **Exclusión única**: `pages/admin/diseno/notificaciones/MarcoAvisos.tsx` es el único archivo
   excluido del escáner `src/utils/textosCartelitos.test.ts` porque solo muestra copias de los
   avisos de otros archivos.
+
+### Avisos en el celular (fase_j4c)
+- La campanita en el saludo del Inicio (`src/pages/app/dashboard/MobileGreeting.tsx`) abre
+  `NotificacionesDrawer` mediante `useAbrirPanelNotificaciones`
+  (`src/context/PanelNotificacionesContext.ts`, provisto por `AppLayout`).
+- El encabezado de celular oculto de `AppLayout` (`.mobileHeader` y sus estilos) ya no existe.

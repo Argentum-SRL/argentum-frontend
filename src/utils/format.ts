@@ -107,7 +107,7 @@ export function formatHora(fecha: string | Date): string {
   return new Intl.DateTimeFormat('es-AR', {
     hour: '2-digit',
     minute: '2-digit',
-    hour12: false
+    hourCycle: 'h23',
   }).format(d)
 }
 

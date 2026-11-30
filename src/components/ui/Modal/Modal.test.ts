@@ -512,7 +512,10 @@ describe('Handle único y márgenes en bottom sheets (variant="sheet")', () => {
   const modalTsx = fs.readFileSync(path.join(__dirname, 'Modal.tsx'), 'utf-8');
   const moreTsx = fs.readFileSync(path.join(srcRoot, 'components/layout/MobileBottomNav/MobileMoreSheet.tsx'), 'utf-8');
   const moreCss = fs.readFileSync(path.join(srcRoot, 'components/layout/MobileBottomNav/MobileMoreSheet.module.css'), 'utf-8');
-  const dashTsx = fs.readFileSync(path.join(srcRoot, 'pages/app/dashboard/DashboardPage.tsx'), 'utf-8');
+  const dashTsx = fs.readFileSync(
+    path.join(srcRoot, 'pages/app/dashboard/MobileGreeting.tsx'),
+    'utf-8',
+  );
   const dashCss = fs.readFileSync(path.join(srcRoot, 'pages/app/dashboard/DashboardPage.parte3.css'), 'utf-8');
 
   it('Modal.tsx centraliza el sheetHandle único y MobileMoreSheet no duplica handle propio', () => {
@@ -528,7 +531,9 @@ describe('Handle único y márgenes en bottom sheets (variant="sheet")', () => {
     expect(moreCss).not.toMatch(/\.sheetInner\s*\{[^}]*padding\s*:/);
   });
 
-  it('Mi Cuenta (DashboardPage) agrupa sus opciones con data-modal-options y :focus-visible', () => {
+  it(
+    'Mi Cuenta (MobileGreeting) agrupa sus opciones con data-modal-options y :focus-visible',
+    () => {
     expect(dashTsx).toContain('title="Mi Cuenta"');
     expect(dashTsx).toContain('<div data-modal-options>');
     expect(dashCss).toMatch(/\.profileSheetItem:focus-visible/);

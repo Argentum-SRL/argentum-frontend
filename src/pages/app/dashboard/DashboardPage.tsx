@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback, memo, useMemo, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Modal } from '@/components/ui/Modal'
 import { 
   ArrowUpDown, 
   ChevronRight,
@@ -9,24 +8,26 @@ import {
   CheckCircle,
   AlertCircle,
   PieChart as PieChartIcon,
-  LogOut,
-  User,
-  Sun,
-  Moon,
   ArrowLeft,
   MessageSquare,
   X,
 } from '@/components/ui/icons'
 import { BadgePercent } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
-import { useTheme } from '@/hooks/useTheme'
 import { sileo } from 'sileo'
 import { useNotificaciones } from '@/hooks/useNotificaciones'
 import { useModal } from '@/hooks/useModal'
 import { triggerBienvenidaFinancieraOnce, resetBienvenidaTriggerState } from '@/utils/bienvenidaFinancieraManager'
 import { dashboardService } from '@/services/dashboard.service'
 import categoriaService from '@/services/categoria.service'
-import type { DashboardResumen, CategoriaGastoItem, Usuario, Billetera, SubcategoriaGasto, FinDeMesResponse, Frescura } from '@/types'
+import type {
+  DashboardResumen,
+  CategoriaGastoItem,
+  Billetera,
+  SubcategoriaGasto,
+  FinDeMesResponse,
+  Frescura,
+} from '@/types'
 import FinDeMesCard from '@/components/dashboard/FinDeMesCard/FinDeMesCard'
 import ConsejoCard from '@/components/dashboard/ConsejoCard/ConsejoCard'
 import { debeMostrarLineaSaldo, debeMostrarTarjetaFinDeMes } from '@/utils/finDeMes'
@@ -50,7 +51,7 @@ function formatDDMM(fechaIso?: string | null): string {
   return `${parts[2]}/${parts[1]}`
 }
 
-import { getFotoUrl } from '@/utils/fotoUrl'
+import MobileGreeting from './MobileGreeting'
 import FacturaPanel from '@/components/facturas/FacturaPanel'
 import facturaStyles from '@/components/facturas/FacturaPanel.module.css'
 import styles from './DashboardPage.module.css'
@@ -93,97 +94,6 @@ const Greeting = memo(({ nombre }: { nombre: string | null }) => {
   )
 })
 Greeting.displayName = 'Greeting'
-
-const MobileGreeting = memo(({ usuario }: { usuario: Usuario | null }) => {
-  const { logout } = useAuth()
-  const { theme, toggleTheme } = useTheme()
-  const navigate = useNavigate()
-  const [isMenuOpen, setIsMenuOpen] = useState(false)
-
-  const greeting = useMemo(() => {
-    const hour = new Date().getHours()
-    if (hour >= 6 && hour < 12) return 'Buenos días'
-    if (hour >= 12 && hour < 20) return 'Buenas tardes'
-    return 'Buenas noches'
-  }, [])
-  
-  const inicial = usuario?.nombre?.charAt(0)?.toUpperCase() ?? 'U'
-  const fotoUrlRaw = getFotoUrl(usuario?.foto_url)
-  const [fotoError, setFotoError] = useState(false)
-  const fotoUrl = fotoError ? null : fotoUrlRaw
-
-  const [prevFotoUrlRaw, setPrevFotoUrlRaw] = useState(fotoUrlRaw)
-  if (fotoUrlRaw !== prevFotoUrlRaw) {
-    setPrevFotoUrlRaw(fotoUrlRaw)
-    setFotoError(false)
-  }
-
-  return (
-    <>
-      <div className={styles.mobileGreetingWrap}>
-        <div className={styles.mobileGreetingText}>
-          <span className={styles.mobileGreetingSubtitle}>{greeting},</span>
-          <span className={styles.mobileGreetingName}>{usuario?.nombre}</span>
-        </div>
-        <button 
-          className={styles.mobileAvatarBtn} 
-          onClick={() => setIsMenuOpen(true)}
-          aria-label="Menú de perfil"
-        >
-          <div className={styles.mobileAvatar}>
-            {fotoUrl ? <img src={fotoUrl} alt="avatar" referrerPolicy="no-referrer" onError={() => setFotoError(true)} /> : <span>{inicial}</span>}
-          </div>
-        </button>
-      </div>
-
-      <Modal
-        isOpen={isMenuOpen}
-        onClose={() => setIsMenuOpen(false)}
-        variant="sheet"
-        title="Mi Cuenta"
-        size="sm"
-      >
-        <div data-modal-options>
-          <button 
-            type="button"
-            className={styles.profileSheetItem}
-            onClick={() => {
-              setIsMenuOpen(false)
-              navigate('/app/perfil')
-            }}
-          >
-            <User size={18} />
-            <span>Editar Perfil</span>
-          </button>
-
-          <button 
-            type="button"
-            className={styles.profileSheetItem}
-            onClick={() => {
-              toggleTheme()
-            }}
-          >
-            {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
-            <span>Cambiar a Modo {theme === 'dark' ? 'Claro' : 'Oscuro'}</span>
-          </button>
-
-          <button 
-            type="button"
-            className={`${styles.profileSheetItem} ${styles.profileSheetItemDanger}`}
-            onClick={() => {
-              setIsMenuOpen(false)
-              void logout()
-            }}
-          >
-            <LogOut size={18} />
-            <span>Cerrar Sesión</span>
-          </button>
-        </div>
-      </Modal>
-    </>
-  )
-})
-MobileGreeting.displayName = 'MobileGreeting'
 
 // Cache de colores por ID provistos por la API (Decisión 15.g)
 const API_CATEGORY_COLORS: Record<string, string> = {}

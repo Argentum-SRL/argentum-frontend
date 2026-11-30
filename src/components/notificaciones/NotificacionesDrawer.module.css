@@ -283,6 +283,19 @@
   justify-content: space-between;
 }
 
+.titleRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+.titleRow:not(:last-child) {
+  margin-bottom: 6px;
+}
+
 .message,
 .messageTitle,
 .messageText,
@@ -298,6 +311,10 @@
 
 .messageTitle {
   font-weight: 600;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding-right: 0;
 }
 
 .messageList {
@@ -327,6 +344,15 @@
 .time {
   font-size: 12px;
   color: var(--text-3);
+  flex-shrink: 0;
+  white-space: nowrap; /* nowrap-ok: hora corta HH:MM hs junto al título */
+  transition: opacity 0.2s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:hover .time {
+    opacity: 0;
+  }
 }
 
 /* ── Acciones de Card (Desktop) ─────────────────────────────────────────── */
@@ -640,14 +666,27 @@
     border-radius: 8px;
   }
 
+  .titleRow {
+    gap: 8px;
+    padding-right: 30px;
+  }
+
+  .titleRow:not(:last-child) {
+    margin-bottom: 4px;
+  }
+
   .message,
-  .messageTitle,
   .messageText,
   .messageList {
     font-size: 13.5px;
     line-height: 1.35;
     padding-right: 30px;
     margin-bottom: 4px;
+  }
+
+  .messageTitle {
+    font-size: 13.5px;
+    line-height: 1.35;
   }
 
   .desktopActions {
@@ -662,6 +701,7 @@
   .closeBtn,
 .actionTextBtn,
 .card,
+.time,
 .desktopActions,
 .btnAction,
 .silenceOption,

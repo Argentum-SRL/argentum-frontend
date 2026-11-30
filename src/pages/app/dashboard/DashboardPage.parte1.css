@@ -333,6 +333,56 @@
   object-fit: cover;
 }
 
+.mobileGreetingActions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.mobileBellBtn {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  box-shadow: var(--elevation-xs);
+  color: var(--text-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.15s ease;
+}
+
+.mobileBellBtn:active {
+  transform: scale(0.94);
+}
+
+.mobileBellBtn:focus-visible {
+  outline: 2px solid var(--focus-ring, var(--primary));
+  outline-offset: 2px;
+}
+
+.mobileBellDot {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--error);
+  border: 2px solid var(--surface);
+}
+
+:global([data-theme="dark"]) .mobileBellDot,
+:global(.dark) .mobileBellDot {
+  border-color: var(--surface-alt);
+}
+
 .topRow {
   display: grid;
   grid-template-columns: 1fr;
@@ -637,6 +687,7 @@
 .datePickerPopover,
 .actionBtn,
 .mobileAvatar,
+.mobileBellBtn,
 .topRow,
 .topRowCompact .card,
 .topRowExpanded .card,

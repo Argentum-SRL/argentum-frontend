@@ -92,7 +92,7 @@ export const CanAffordForm: React.FC<CanAffordFormProps> = ({
 
   return (
     <div className={styles.card}>
-      <div className={styles.cardHeader}>
+      <div className={`${styles.cardHeader} ${canAffordStyles.cardHeaderCentered}`}>
         <div className={canAffordStyles.cardTitleRow}>
           <h2 className={styles.cardTitle}>¿Qué estás pensando comprar?</h2>
           <AyudaBoton
@@ -105,8 +105,8 @@ export const CanAffordForm: React.FC<CanAffordFormProps> = ({
         </p>
       </div>
 
-      <div className={styles.formGrid2}>
-        {/* ── Columna Izquierda: Precio & Modo ── */}
+      <div className={styles.formGrid1}>
+        {/* ── Bloque principal: Precio & Modo ── */}
         <div className={styles.formCol}>
           {/* Precio con etiqueta dinámica */}
           <div className={styles.formGroup}>
@@ -158,9 +158,9 @@ export const CanAffordForm: React.FC<CanAffordFormProps> = ({
           </div>
         </div>
 
-        {/* ── Columna Derecha: Cuotas e Interés ── */}
-        <div className={styles.formCol}>
-          {formData.modo === 'cuotas' && (
+        {/* ── Columna Derecha: Cuotas e Interés (solo cuando modo es cuotas) ── */}
+        {formData.modo === 'cuotas' && (
+          <div className={styles.formCol}>
             <>
               {/* Cantidad de cuotas */}
               <div className={`${styles.formGroup} ${styles.animateFadeIn}`}>
@@ -243,8 +243,8 @@ export const CanAffordForm: React.FC<CanAffordFormProps> = ({
                 </div>
               )}
             </>
-          )}
-        </div>
+          </div>
+        )}
       </div>
 
       <Button

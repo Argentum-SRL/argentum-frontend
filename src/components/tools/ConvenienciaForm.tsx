@@ -148,7 +148,7 @@ export const ConvenienciaForm: React.FC<ConvenienciaFormProps> = ({
     : null;
 
   return (
-    <div className="w-full h-full flex flex-col justify-between rounded-2xl bg-white dark:bg-[#161B24] border border-slate-200/90 dark:border-slate-800 shadow-sm dark:shadow-none p-4 sm:p-6 lg:p-7 transition-all lg:overflow-hidden">
+    <div className="w-full flex flex-col gap-5 rounded-[16px] md:rounded-[20px] bg-white dark:bg-[#161B24] border border-slate-200/90 dark:border-slate-800 shadow-sm dark:shadow-none p-4 md:p-6 transition-all">
       {/* ── Stepper Superior de Navegación ── */}
       <div className="pb-4 border-b border-slate-100 dark:border-slate-800/80 shrink-0">
         <nav aria-label="Progreso de la simulación" className="w-full min-w-0">
@@ -266,14 +266,14 @@ export const ConvenienciaForm: React.FC<ConvenienciaFormProps> = ({
         </nav>
       </div>
 
-      {/* ── CUERPO DEL PASO ACTIVO (Espacioso y Proporcionado) ── */}
-      <div className="flex-1 flex flex-col justify-center py-4 lg:overflow-y-auto lg:min-h-0 pr-1">
+      {/* ── CUERPO DEL PASO ACTIVO (Altura natural sin vacíos) ── */}
+      <div className="flex flex-col py-1">
         {/* ═══════════════════════════════════════════════════════════════
             PASO 1: PRECIO DE CONTADO (AMPLIO, PROPORCIONADO, BANDERA ARS)
            ═══════════════════════════════════════════════════════════════ */}
         {currentStep === 1 && (
           <div
-            className="flex flex-col gap-5 max-w-2xl mx-auto w-full animate-fadeIn"
+            className="flex flex-col gap-4 max-w-lg mx-auto w-full animate-fadeIn"
             onKeyDown={(e) => {
               if (e.key === 'Enter' && canGoToStep2) {
                 e.preventDefault();
@@ -281,12 +281,12 @@ export const ConvenienciaForm: React.FC<ConvenienciaFormProps> = ({
               }
             }}
           >
-            <div className="flex flex-col gap-1 text-center sm:text-left">
+            <div className="flex flex-col items-center gap-1 text-center">
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                 Contado
               </span>
-              <div className="flex items-center justify-center sm:justify-start gap-2">
-                <h2 className="text-[clamp(16px,4.5vw,24px)] sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
+              <div className="flex items-center justify-center gap-2">
+                <h2 className="text-[clamp(18px,4.5vw,22px)] sm:text-[22px] font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
                   ¿Cuánto cuesta de contado?
                 </h2>
                 <AyudaBoton
@@ -343,7 +343,7 @@ export const ConvenienciaForm: React.FC<ConvenienciaFormProps> = ({
            ═══════════════════════════════════════════════════════════════ */}
         {currentStep === 2 && (
           <div
-            className="flex flex-col gap-4 max-w-2xl mx-auto w-full animate-fadeIn"
+            className="flex flex-col gap-4 max-w-lg mx-auto w-full animate-fadeIn"
             onKeyDown={(e) => {
               if (e.key === 'Enter' && canGoToStep3) {
                 e.preventDefault();
@@ -352,11 +352,11 @@ export const ConvenienciaForm: React.FC<ConvenienciaFormProps> = ({
             }}
           >
             {/* Header del Paso 2 */}
-            <div className="flex flex-col gap-0.5 text-center sm:text-left">
+            <div className="flex flex-col items-center gap-0.5 text-center">
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                 Cuotas
               </span>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
+              <h2 className="text-xl sm:text-[22px] font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
                 ¿Cómo te ofrecen financiarlo?
               </h2>
               <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-normal">
@@ -573,15 +573,15 @@ export const ConvenienciaForm: React.FC<ConvenienciaFormProps> = ({
             PASO 3: SUPUESTOS Y RESULTADO PRINCIPAL INMEDIATO
            ═══════════════════════════════════════════════════════════════ */}
         {currentStep === 3 && (
-          <div className="flex flex-col gap-4 max-w-2xl mx-auto w-full animate-fadeIn">
+          <div className={`flex flex-col gap-4 mx-auto w-full animate-fadeIn ${resultado ? '' : 'max-w-lg'}`}>
             {/* Si aún no se calculó resultado: pantalla de confirmación y supuestos */}
             {!resultado ? (
               <>
-                <div className="flex flex-col gap-0.5 text-center sm:text-left">
+                <div className="flex flex-col items-center gap-0.5 text-center">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                     Inflación
                   </span>
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
+                  <h2 className="text-xl sm:text-[22px] font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
                     Comparemos las alternativas
                   </h2>
                   <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-normal">

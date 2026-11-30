@@ -1,6 +1,8 @@
 import React from 'react';
-import { Button, MontoInput } from '@/components/ui';
+import { Button, MontoInput, AyudaBoton } from '@/components/ui';
 import { MAX_MONTO_INTEGRIDAD } from '@/lib/constants/limits';
+import { TEXTO_AYUDA_GASTO_FIJO } from './permitirseAyuda';
+import canAffordStyles from './CanAffordForm.module.css';
 import styles from './ToolsComponents.module.css';
 
 interface GastoFijoFormProps {
@@ -28,10 +30,18 @@ export const GastoFijoForm: React.FC<GastoFijoFormProps> = ({
 
   return (
     <div className={`${styles.card} ${styles.animateFadeIn}`}>
-      <div className={styles.cardHeader}>
-        <h2 className={styles.cardTitle}>¿Te entra un gasto fijo?</h2>
+      <div className={`${styles.cardHeader} ${styles.cardHeaderCentered}`}>
+        <div className={canAffordStyles.cardTitleRow}>
+          <h2 className={`${styles.cardTitle} ${styles.cardTitleSingleLine}`}>
+            ¿Te entra un gasto fijo?
+          </h2>
+          <AyudaBoton
+            titulo="¿Te entra un gasto fijo?"
+            texto={TEXTO_AYUDA_GASTO_FIJO}
+          />
+        </div>
         <p className={styles.cardSubtitle}>
-          Por ejemplo: gimnasio, prepaga, colegio o una suscripción.
+          Ej: gimnasio, prepaga o suscripción.
         </p>
       </div>
 

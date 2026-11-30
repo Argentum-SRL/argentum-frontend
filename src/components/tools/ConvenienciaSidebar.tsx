@@ -63,9 +63,9 @@ export const ConvenienciaSidebar: React.FC<ConvenienciaSidebarProps> = ({
   })();
 
   return (
-    <aside className="h-full bg-white dark:bg-[#161B24] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm dark:shadow-none flex flex-col justify-between gap-5 transition-all lg:overflow-hidden">
+    <aside className="bg-white dark:bg-[#161B24] border border-slate-200/90 dark:border-slate-800 rounded-[16px] md:rounded-[20px] p-4 md:p-5 shadow-sm dark:shadow-none flex flex-col gap-4 transition-all">
       {/* ── PARTE SUPERIOR: Header del Sidebar ── */}
-      <div className="flex flex-col gap-4 flex-1 min-h-0">
+      <div className="flex flex-col gap-3.5">
         <div className="flex items-center justify-between pb-3.5 border-b border-slate-100 dark:border-slate-800/80 shrink-0">
           <div className="flex items-center gap-2">
             <ArgentumCrescent size={16} className="text-[#0D2045] dark:text-[#A8B4C5]" />

@@ -341,13 +341,13 @@ export const ConvenienciaWizard: React.FC<ConvenienciaWizardProps> = ({
   );
 
   return (
-    <div className="w-full max-w-[1440px] mx-auto px-0 sm:px-6 lg:px-8 py-1 sm:py-2 flex flex-col gap-4">
+    <div className="w-full flex flex-col gap-4 md:gap-6">
       {/* ─────────────────────────────────────────────────────────────
-          EXPERIENCIA GUIADA HORIZONTAL DE 2 COLUMNAS (65% / 35%)
+          EXPERIENCIA GUIADA HORIZONTAL DE 2 COLUMNAS (58% / 42%)
          ───────────────────────────────────────────────────────────── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-stretch lg:h-[calc(100dvh-220px)] lg:min-h-[540px] lg:max-h-[760px]">
-        {/* Columna Izquierda: Paso Activo Guiado (~65%) */}
-        <div className="lg:col-span-8 flex flex-col h-full">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-6 items-start">
+        {/* Columna Izquierda: Paso Activo Guiado (~58%) */}
+        <div className="lg:col-span-7 flex flex-col min-w-0">
           <ConvenienciaForm
             currentStep={currentStep}
             setCurrentStep={setCurrentStep}
@@ -381,8 +381,8 @@ export const ConvenienciaWizard: React.FC<ConvenienciaWizardProps> = ({
           />
         </div>
 
-        {/* Columna Derecha: Balance Financiero Persistente (~35%) */}
-        <div className="lg:col-span-4 flex flex-col h-full">
+        {/* Columna Derecha: Balance Financiero Persistente (~42%) */}
+        <div className="lg:col-span-5 flex flex-col min-w-0">
           <ConvenienciaSidebar
             currentStep={currentStep}
             formData={formData}

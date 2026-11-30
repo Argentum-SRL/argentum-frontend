@@ -9,13 +9,12 @@ import CanAffordResult from '@/components/tools/CanAffordResult';
 import GastoFijoForm from '@/components/tools/GastoFijoForm';
 import ParametersSummaryBar from '@/components/tools/ParametersSummaryBar';
 import SegmentedControl from '@/components/ui/SegmentedControl';
-import { Button, ConvenienciaWizardSkeleton } from '@/components/ui';
+import { ConvenienciaWizardSkeleton } from '@/components/ui';
 import pageStyles from './ToolsPage.module.css';
-import toolsStyles from '@/components/tools/ToolsComponents.module.css';
 import { useAuth } from '@/hooks/useAuth';
 import ImportacionResumenSection from '@/components/tools/importacion/ImportacionResumenSection';
 import { formatMonto } from '@/utils/format';
-import { mostrarLinkGastoFijo, monedaCompraPermitirse } from '@/utils/permitirse';
+import { monedaCompraPermitirse } from '@/utils/permitirse';
 import { TOOL_TABS, pestanaInicial, type TabId } from './toolsTabs';
 
 export default function ToolsPage() {
@@ -54,12 +53,10 @@ export default function ToolsPage() {
     tna,
     setTna,
     // Gasto Fijo
-    gastoFijoAbierto,
     gastoFijoMonto,
     setGastoFijoMonto,
     gastoFijoResult,
     gastoFijoCalculando,
-    abrirGastoFijo,
     volverGastoFijo,
     gastoFijoCalcular,
   } = useTools(initialTab);
@@ -143,7 +140,7 @@ export default function ToolsPage() {
 
       {/* ── Tab: Cuotas vs Contado (Financial Wizard Shell) ─────────────── */}
       {currentTab === 'conveniencia' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, width: '100%' }}>
+        <div className={pageStyles.tabPanel}>
           {ipcLoading ? (
             <ConvenienciaWizardSkeleton />
           ) : (
@@ -166,9 +163,9 @@ export default function ToolsPage() {
 
       {/* ── Tab: ¿Me lo puedo permitir? ─────────────────────────────────── */}
       {currentTab === 'can-afford' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 20, width: '100%' }}>
+        <div className={pageStyles.tabPanel}>
           {!canAffordResult ? (
-            /* Estado 1: Contexto Financiero + Formulario de Carga + Bloque Gasto Fijo */
+            /* Estado 1: Contexto Financiero + Grilla 2 columnas (Compra | Gasto Fijo) */
             <>
               <FinancialContextBanner
                 context={financialContext}
@@ -176,72 +173,59 @@ export default function ToolsPage() {
                 error={financialContextError}
               />
 
-              <CanAffordForm
-                formData={canAffordForm}
-                setFormData={setCanAffordForm}
-                calculando={canAffordCalculando}
-                calcular={canAffordCalcular}
-                tieneInteres={tieneInteres}
-                setTieneInteres={setTieneInteres}
-                tna={tna}
-                setTna={setTna}
-              />
+              <div className={pageStyles.canAffordFormsGrid}>
+                <CanAffordForm
+                  formData={canAffordForm}
+                  setFormData={setCanAffordForm}
+                  calculando={canAffordCalculando}
+                  calcular={canAffordCalcular}
+                  tieneInteres={tieneInteres}
+                  setTieneInteres={setTieneInteres}
+                  tna={tna}
+                  setTna={setTna}
+                />
 
-              {/* Bloque gasto fijo: link si está cerrado, formulario o resultado si está abierto */}
-              {mostrarLinkGastoFijo(Boolean(canAffordResult), gastoFijoAbierto) && (
-                <Button
-                  variant="ghost"
-                  fullWidth
-                  type="button"
-                  onClick={abrirGastoFijo}
-                  className={toolsStyles.btnLinkGastoFijo}
-                >
-                  <span className={toolsStyles.btnResetContent}>
-                    <Repeat size={16} />
-                    <span>¿Querés ver si te entra un gasto fijo?</span>
-                  </span>
-                </Button>
-              )}
-
-              {gastoFijoAbierto && (
-                !gastoFijoResult ? (
-                  <GastoFijoForm
-                    monto={gastoFijoMonto}
-                    setMonto={setGastoFijoMonto}
-                    calculando={gastoFijoCalculando}
-                    calcular={gastoFijoCalcular}
-                  />
-                ) : (
-                  <>
-                    <ParametersSummaryBar
-                      title="¿Te entra un gasto fijo?"
-                      icon={Repeat}
-                      items={[
-                        {
-                          label: 'Gasto por mes',
-                          value: formatMonto(gastoFijoMonto || 0, 'ARS'),
-                        },
-                        {
-                          label: 'Plata disponible',
-                          value: formatMonto(financialContext?.saldo_disponible || 0, 'ARS'),
-                        },
-                      ]}
-                      onEdit={volverGastoFijo}
-                      editLabel="Cambiar monto"
+                {/* Bloque gasto fijo: siempre visible directamente */}
+                <div className={pageStyles.gastoFijoCol}>
+                  {!gastoFijoResult ? (
+                    <GastoFijoForm
+                      monto={gastoFijoMonto}
+                      setMonto={setGastoFijoMonto}
+                      calculando={gastoFijoCalculando}
+                      calcular={gastoFijoCalcular}
                     />
+                  ) : (
+                    <>
+                      <ParametersSummaryBar
+                        title="¿Te entra un gasto fijo?"
+                        icon={Repeat}
+                        items={[
+                          {
+                            label: 'Gasto por mes',
+                            value: formatMonto(gastoFijoMonto || 0, 'ARS'),
+                          },
+                          {
+                            label: 'Plata disponible',
+                            value: formatMonto(financialContext?.saldo_disponible || 0, 'ARS'),
+                          },
+                        ]}
+                        onEdit={volverGastoFijo}
+                        editLabel="Cambiar monto"
+                      />
 
-                    <CanAffordResult
-                      resultado={gastoFijoResult}
-                      onReset={volverGastoFijo}
-                      textoReset="Probar otro monto"
-                    />
-                  </>
-                )
-              )}
+                      <CanAffordResult
+                        resultado={gastoFijoResult}
+                        onReset={volverGastoFijo}
+                        textoReset="Probar otro monto"
+                      />
+                    </>
+                  )}
+                </div>
+              </div>
             </>
           ) : (
             /* Estado 2: Modo Análisis de Compra (sin gasto fijo) */
-            <>
+            <div className={pageStyles.canAffordResultWrap}>
               <ParametersSummaryBar
                 title="¿Me lo puedo permitir?"
                 icon={HelpCircle}
@@ -270,7 +254,7 @@ export default function ToolsPage() {
                 resultado={canAffordResult}
                 onReset={resetCanAfford}
               />
-            </>
+            </div>
           )}
         </div>
       )}

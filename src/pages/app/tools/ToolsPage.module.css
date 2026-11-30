@@ -1,16 +1,71 @@
-/* ── Root page ─────────────────────────────────────────────────────────────── */
+/* ── Root page (DISENO_UNIFICADO.md §17.3) ───────────────────────────────── */
 .page {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  min-height: 100%;
+  gap: var(--module-gap-mobile, 16px);
   animation: pageFadeIn 0.35s ease backwards;
   width: 100%;
+  box-sizing: border-box;
+}
+
+.tabPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--module-gap-mobile, 16px);
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.canAffordFormsGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--module-gap-mobile, 16px);
+  align-items: start;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.gastoFijoCol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--module-gap-mobile, 16px);
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.canAffordResultWrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--module-gap-mobile, 16px);
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+@media (max-width: 767.98px) {
+  .page {
+    padding-top: 0;
+  }
 }
 
 @media (min-width: 768px) {
-  .page {
-    gap: 24px;
+  .page,
+  .tabPanel,
+  .canAffordFormsGrid,
+  .gastoFijoCol,
+  .canAffordResultWrap {
+    gap: var(--module-gap-desktop, 24px);
+  }
+}
+
+@media (min-width: 1024px) {
+  .canAffordFormsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -215,7 +270,7 @@
     -webkit-overflow-scrolling: touch;
     scroll-behavior: smooth;
     gap: 8px;
-    padding: 8px 4px 16px 4px;
+    padding: 4px 0 8px 0;
     width: 100%;
     scrollbar-width: none;
     -ms-overflow-style: none;

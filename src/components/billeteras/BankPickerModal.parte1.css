@@ -175,7 +175,7 @@
   height: 40px;
   padding: 0 36px;
   border-radius: 12px;
-  border: 1.5px solid var(--surface-alt);
+  border: 1px solid var(--search-border);
   background: var(--page);
   color: var(--text);
   font-size: 14px;
@@ -183,8 +183,11 @@
   transition: border-color 150ms ease;
 }
 
-.searchInput:focus {
-  border-color: var(--primary);
+.searchInput:focus,
+.searchInput:focus-visible {
+  border-color: var(--search-border-focus);
+  outline: 2px solid var(--search-focus-outline);
+  outline-offset: 0;
 }
 
 .searchClear {

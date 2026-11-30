@@ -1,12 +1,10 @@
 import { useState, useEffect } from 'react'
 import tarjetaService from '@/services/tarjeta.service'
+import { formatFechaCorta } from '@/utils/format'
 import type { ResumenDeCompraResponse } from '@/types'
 
 export function formatDDMM(fechaIso?: string | null): string {
-  if (!fechaIso) return ''
-  const parts = fechaIso.split('-')
-  if (parts.length < 3) return fechaIso
-  return `${parts[2]}/${parts[1]}`
+  return formatFechaCorta(fechaIso)
 }
 
 export function useResumenDeCompra(

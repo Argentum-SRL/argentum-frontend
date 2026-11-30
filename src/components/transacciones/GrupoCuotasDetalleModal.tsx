@@ -5,17 +5,20 @@ import { useMemo, useState, type RefObject } from 'react'
 import {
   Trash2,
   X,
-  CreditCard,
   XCircle,
   Edit2,
   Sparkles,
   ChevronLeft,
   Wallet,
   Lightbulb,
+  Calendar,
+  CreditCard,
+  CheckCircle2,
+  TrendingUp,
 } from '@/components/ui/icons'
 import styles from './GruposCuotasTab.module.css'
 import type { GrupoCuotasResumen, Billetera, Categoria, Subcategoria, Suscripcion } from '@/types'
-import { formatMonto, formatMontoCorto } from '@/utils/format'
+import { formatMoneda, formatMonto, formatMontoCorto } from '@/utils/format'
 import { MontoFit } from '@/components/ui'
 import BilleteraCard from '@/components/billeteras/BilleteraCard'
 import SelectableSurface from '@/components/ui/SelectableSurface'
@@ -80,6 +83,20 @@ export default function GrupoCuotasDetalleModal({
   detailWalletsCarouselRef,
 }: GrupoCuotasDetalleModalProps) {
   const tieneTarjeta = Boolean(selectedGrupo?.tarjeta_nombre || selectedGrupo?.vencimiento_adelanto)
+  const esPagoUnico = selectedGrupo ? selectedGrupo.cantidad_cuotas === 1 : false
+  const esCancelada = selectedGrupo?.estado === 'cancelado'
+  const tienePendientes = Boolean(selectedGrupo && selectedGrupo.cantidad_pendientes > 0 && !esCancelada)
+  const modalTitle = esPagoUnico ? 'Detalle de compra' : 'Detalle de cuotas'
+  const tasasResumen = selectedGrupo?.tiene_interes
+    ? [
+        selectedGrupo.cft_estimado != null ? `CFT ${Number(selectedGrupo.cft_estimado).toFixed(1)}%` : null,
+        selectedGrupo.tna != null ? `TNA ${Number(selectedGrupo.tna).toFixed(1)}%` : null,
+        selectedGrupo.tea != null ? `TEA ${Number(selectedGrupo.tea).toFixed(1)}%` : null,
+        selectedGrupo.tasa_interes != null ? `${Number(selectedGrupo.tasa_interes).toFixed(2)}%/mes` : null,
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    : ''
   const [savingReintegro, setSavingReintegro] = useState(false)
   // Objeto estable: useReintegro reinicia su estado cuando cambia la transacción (un objeto nuevo en cada render lo reiniciaría sin fin)
   const padreId = selectedGrupo?.transaccion_padre_id ?? null
@@ -125,9 +142,28 @@ export default function GrupoCuotasDetalleModal({
                     {/* Header */}
                     <div className={styles.formHeader}>
                       <div className={styles.headerLeft}>
-                        <h2 className={styles.headerTitle}>Detalle de cuotas</h2>
+                        <h2 className={styles.headerTitle}>{modalTitle}</h2>
                       </div>
                       <div className={styles.headerRightActions}>
+                        <button
+                          type="button"
+                          className={styles.editHeaderBtn}
+                          onClick={() => handleEditClick(selectedGrupo)}
+                          title="Editar compra"
+                          aria-label="Editar compra"
+                        >
+                          <Edit2 size={15} />
+                        </button>
+                        <button
+                          type="button"
+                          className={styles.deleteHeaderBtn}
+                          onClick={() => handleDeleteClick(selectedGrupo.id)}
+                          title="Eliminar compra"
+                          aria-label="Eliminar compra"
+                          data-modal-delete
+                        >
+                          <Trash2 size={16} />
+                        </button>
                         <button
                           type="button"
                           className={styles.closeBtn}
@@ -141,160 +177,184 @@ export default function GrupoCuotasDetalleModal({
                     </div>
 
                     <div
-                      className={styles.formBody}
+                      className={`${styles.detailScrollBody} ${
+                        tienePendientes ? '' : styles.detailScrollBodyNoFooter
+                      }`}
                       data-modal-stack
                     >
-                      {/* Main Content */}
-                      <div className={styles.detailBodyContent}>
-                        
-                        {/* 1. Hero Identity & Amount Card */}
-                        <div className={styles.detailHeroSurface}>
-                          <div className={styles.detailHeroTopRow}>
-                            <div className={styles.detailHeroAvatar}>
-                              <GrupoCuotasAvatar
-                                grupo={selectedGrupo}
-                                categorias={categorias.length > 0 ? categorias : (detailSelectedCat ? [detailSelectedCat] : [])}
-                                subcategorias={subcategorias}
-                                suscripciones={suscripciones}
-                                size={24}
-                                fallbackIconSize={20}
-                                fallbackStyle={{ color: 'var(--primary)' }}
+                      {/* Bloque 1: Tarjeta de Identidad (mismo patrón que Metas y Presupuestos) */}
+                      <div className={styles.identityCard}>
+                        <div className={styles.detailHeroAvatar}>
+                          <GrupoCuotasAvatar
+                            grupo={selectedGrupo}
+                            categorias={categorias.length > 0 ? categorias : (detailSelectedCat ? [detailSelectedCat] : [])}
+                            subcategorias={subcategorias}
+                            suscripciones={suscripciones}
+                            size={20}
+                            fallbackIconSize={18}
+                            fallbackStyle={{ color: 'var(--primary)' }}
+                          />
+                        </div>
+                        <div className={styles.identityInfo}>
+                          <h3
+                            className={styles.detailHeroTitle}
+                            title={selectedGrupo.descripcion?.trim() || 'Compra en cuotas'}
+                          >
+                            {selectedGrupo.descripcion?.trim() || 'Compra en cuotas'}
+                          </h3>
+                          <div className={styles.metaPillsRow}>
+                            {selectedGrupo.tarjeta_nombre && (
+                              <span className={styles.metaPill}>
+                                <CreditCard size={11} strokeWidth={2} aria-hidden="true" />
+                                <span>{selectedGrupo.tarjeta_nombre}</span>
+                              </span>
+                            )}
+                            <span className={styles.metaPill}>
+                              {esPagoUnico
+                                ? 'Pago único'
+                                : `${selectedGrupo.cantidad_cuotas} cuotas ${selectedGrupo.tiene_interes ? 'con interés' : 'sin interés'}`}
+                            </span>
+                            {esCancelada ? (
+                              <span className={styles.statusPillMuted}>Cancelada</span>
+                            ) : tienePendientes ? (
+                              <span className={styles.statusPillPending}>Pendiente</span>
+                            ) : (
+                              <span className={styles.statusPillPaid}>
+                                <CheckCircle2 size={11} strokeWidth={2.4} aria-hidden="true" />
+                                <span>Pagado</span>
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Bloque 2: Hero Financiero (mismo patrón que Metas y Presupuestos) */}
+                      <div className={styles.heroCard}>
+                        {esPagoUnico ? (
+                          <div className={styles.heroAmounts}>
+                            <div className={styles.amountBlock}>
+                              <span className={styles.amountLabel}>Importe</span>
+                              <div className={styles.mainAmount}>
+                                <MontoFit
+                                  completo={formatMonto(selectedGrupo.monto_total, selectedGrupo.moneda)}
+                                  corto={formatMontoCorto(selectedGrupo.monto_total, selectedGrupo.moneda)}
+                                />
+                              </div>
+                            </div>
+
+                            {tienePendientes && selectedGrupo.proximo_vencimiento ? (
+                              <div className={`${styles.amountBlock} ${styles.amountBlockEnd}`}>
+                                <span className={styles.amountLabel}>Vencimiento</span>
+                                <div className={styles.secondaryAmount}>
+                                  <Calendar size={13} className={styles.inlineMetaIcon} aria-hidden="true" />
+                                  <span>{formatFecha(selectedGrupo.proximo_vencimiento)}</span>
+                                </div>
+                              </div>
+                            ) : (
+                              <div className={`${styles.amountBlock} ${styles.amountBlockEnd}`}>
+                                <span className={styles.amountLabel}>Estado</span>
+                                <div
+                                  className={`${styles.secondaryAmount} ${
+                                    esCancelada ? styles.detailMetaMuted : styles.statPaidGreen
+                                  }`}
+                                >
+                                  {esCancelada ? 'Cancelada' : 'Al día'}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        ) : (
+                          <>
+                            <div className={styles.heroAmounts}>
+                              <div className={styles.amountBlock}>
+                                <span className={styles.amountLabel}>Por cuota</span>
+                                <div className={styles.mainAmount}>
+                                  <MontoFit
+                                    completo={formatMonto(selectedGrupo.monto_cuota, selectedGrupo.moneda)}
+                                    corto={formatMontoCorto(selectedGrupo.monto_cuota, selectedGrupo.moneda)}
+                                  />
+                                </div>
+                              </div>
+
+                              <div className={`${styles.amountBlock} ${styles.amountBlockEnd}`}>
+                                <span className={styles.amountLabel}>Total</span>
+                                <div className={styles.secondaryAmount}>
+                                  <MontoFit
+                                    completo={formatMonto(selectedGrupo.monto_total, selectedGrupo.moneda)}
+                                    corto={formatMontoCorto(selectedGrupo.monto_total, selectedGrupo.moneda)}
+                                  />
+                                </div>
+                              </div>
+                            </div>
+
+                            <div
+                              className={styles.progressBarTrack}
+                              role="progressbar"
+                              aria-valuenow={detailProgressPercent}
+                              aria-valuemin={0}
+                              aria-valuemax={100}
+                            >
+                              <div
+                                className={styles.progressBarFill}
+                                style={{ width: `${detailProgressPercent}%` }}
                               />
                             </div>
-                            <div className={styles.detailHeroMeta}>
-                              <h3 className={styles.detailHeroTitle} title={selectedGrupo.descripcion?.trim() || 'Compra en cuotas'}>
-                                {selectedGrupo.descripcion?.trim() || 'Compra en cuotas'}
-                              </h3>
-                              <div className={styles.detailHeroBadgeList}>
-                                <span className={styles.cuotasCountBadge}>
-                                  {selectedGrupo.cantidad_cuotas} {selectedGrupo.cantidad_cuotas === 1 ? 'pago' : 'cuotas'}
+
+                            <div className={styles.heroFooter}>
+                              <div className={styles.percentDisplay}>
+                                <span className={styles.percentNumber}>{detailProgressPercent}%</span>
+                                <span className={styles.percentText}>
+                                  · {selectedGrupo.cantidad_pagadas} de {selectedGrupo.cantidad_cuotas} cuotas
                                 </span>
-                                {selectedGrupo.tarjeta_nombre && (
-                                  <span className={styles.cardInfoBadge}>
-                                    <CreditCard size={11} strokeWidth={2} />
-                                    <span>{selectedGrupo.tarjeta_nombre}</span>
-                                  </span>
-                                )}
-                                {selectedGrupo.tiene_interes ? (
-                                  <span className={styles.interesBadge}>
-                                    {selectedGrupo.tna != null
-                                      ? `Con interés · TNA ${selectedGrupo.tna.toLocaleString('es-AR')}%`
-                                      : 'Con Interés'}
+                              </div>
+
+                              <div className={styles.deltaDisplay}>
+                                {esCancelada ? (
+                                  <span className={styles.detailMetaMuted}>Cancelada</span>
+                                ) : tienePendientes ? (
+                                  <span>
+                                    Restan{' '}
+                                    <strong className={styles.statPendingRed}>
+                                      {formatMonto(selectedGrupo.total_pendiente, selectedGrupo.moneda)}
+                                    </strong>
                                   </span>
                                 ) : (
-                                  <span className={styles.sinInteresBadge}>Sin Interés</span>
+                                  <span className={styles.statPaidGreen}>Al día</span>
                                 )}
                               </div>
                             </div>
-                          </div>
 
-                          <div className={styles.detailHeroNumbersRow}>
-                            <div className={styles.detailHeroAmountGroup}>
-                              <span className={styles.detailHeroMainAmount}>
-                                {formatMonto(selectedGrupo.monto_cuota, selectedGrupo.moneda)}
-                              </span>
-                              <span className={styles.detailHeroAmountSuffix}>/ cuota</span>
-                            </div>
-                            <div className={styles.detailHeroTotalPill}>
-                              <span className={styles.detailHeroTotalLabel}>Total:</span>
-                              <span className={styles.detailHeroTotalVal}>
-                                {formatMonto(selectedGrupo.monto_total, selectedGrupo.moneda)}
-                              </span>
-                            </div>
-                          </div>
-                          {selectedGrupo.detalle_precio_contado && (
-                            <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mt-1.5 mb-0">
-                              {selectedGrupo.detalle_precio_contado}
-                            </p>
-                          )}
-                        </div>
-
-                        {/* 2. Progress & Financial Breakdown */}
-                        <div className={styles.detailProgressSurface}>
-                          <div className={styles.detailProgressHeader}>
-                            <span className={styles.detailProgressTitle}>
-                              <strong>{selectedGrupo.cantidad_pagadas}</strong> de <strong>{selectedGrupo.cantidad_cuotas}</strong> cuotas pagadas
-                            </span>
-                            <span className={styles.detailProgressBadge}>
-                              {detailProgressPercent}%
-                            </span>
-                          </div>
-
-                          <div className={styles.progressBarTrack} role="progressbar" aria-valuenow={detailProgressPercent} aria-valuemin={0} aria-valuemax={100}>
-                            <div 
-                              className={styles.progressBarFill}
-                              style={{ width: `${detailProgressPercent}%` }}
-                            />
-                          </div>
-
-                          <div className={styles.detailStatsGrid}>
-                            <div className={styles.detailStatCell}>
-                              <span className={styles.detailStatLabel}>Total Pagado</span>
-                              <span className={styles.detailStatValue}>
-                                <MontoFit
-                                  completo={formatMonto(selectedGrupo.total_pagado, selectedGrupo.moneda)}
-                                  corto={formatMontoCorto(selectedGrupo.total_pagado, selectedGrupo.moneda)}
-                                />
-                              </span>
-                            </div>
-
-                            <div className={styles.detailStatCell}>
-                              <span className={styles.detailStatLabel}>Total Pendiente</span>
-                              <span className={`${styles.detailStatValue} ${selectedGrupo.cantidad_pendientes > 0 ? styles.statPendingRed : ''}`}>
-                                <MontoFit
-                                  completo={formatMonto(selectedGrupo.total_pendiente, selectedGrupo.moneda)}
-                                  corto={formatMontoCorto(selectedGrupo.total_pendiente, selectedGrupo.moneda)}
-                                />
-                              </span>
-                            </div>
-
-                            <div className={styles.detailStatCell}>
-                              <span className={styles.detailStatLabel}>Próximo vencimiento</span>
-                              <span className={styles.detailStatValue}>
-                                {selectedGrupo.cantidad_pendientes > 0 && selectedGrupo.proximo_vencimiento
-                                  ? formatFecha(selectedGrupo.proximo_vencimiento)
-                                  : 'Al día'}
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* 3. Costo Financiero (solo si tiene interés) */}
-                        {selectedGrupo.tiene_interes && (
-                          <div className={styles.detailTasasSurface}>
-                            <div className={styles.detailTasasTop}>
-                              <span className={styles.detailTasasHeading}>Costo financiero</span>
-                              {selectedGrupo.tasa_interes != null && (
-                                <span className={styles.detailTasaMensualPill}>
-                                  {Number(selectedGrupo.tasa_interes).toFixed(2)}% mensual
+                            {tienePendientes && selectedGrupo.proximo_vencimiento && (
+                              <div className={styles.noticeBox}>
+                                <Calendar size={13} className={styles.noticeIcon} aria-hidden="true" />
+                                <span>
+                                  Próximo vencimiento: <strong>{formatFecha(selectedGrupo.proximo_vencimiento)}</strong>
+                                  {selectedGrupo.total_pagado > 0 && (
+                                    <> · Pagado {formatMonto(selectedGrupo.total_pagado, selectedGrupo.moneda)}</>
+                                  )}
                                 </span>
-                              )}
-                            </div>
-                            <div className={styles.detailTasasPillsRow}>
-                              {selectedGrupo.cft_estimado != null && (
-                                <div className={`${styles.tasaChip} ${styles.tasaChipCft}`}>
-                                  <span className={styles.tasaChipLbl}>CFT</span>
-                                  <span className={styles.tasaChipVal}>{Number(selectedGrupo.cft_estimado).toFixed(2)}%</span>
-                                </div>
-                              )}
-                              {selectedGrupo.tna != null && (
-                                <div className={styles.tasaChip}>
-                                  <span className={styles.tasaChipLbl}>TNA</span>
-                                  <span className={styles.tasaChipVal}>{Number(selectedGrupo.tna).toFixed(2)}%</span>
-                                </div>
-                              )}
-                              {selectedGrupo.tea != null && (
-                                <div className={styles.tasaChip}>
-                                  <span className={styles.tasaChipLbl}>TEA</span>
-                                  <span className={styles.tasaChipVal}>{Number(selectedGrupo.tea).toFixed(2)}%</span>
-                                </div>
-                              )}
-                            </div>
+                              </div>
+                            )}
+                          </>
+                        )}
+
+                        {tasasResumen && (
+                          <div className={styles.noticeBox}>
+                            <TrendingUp size={13} className={styles.noticeIcon} aria-hidden="true" />
+                            <span>{tasasResumen}</span>
                           </div>
                         )}
 
-                        {/* Reintegro switch card */}
-                        {selectedGrupo.transaccion_padre_id && (
+                        {selectedGrupo.detalle_precio_contado && (
+                          <div className={styles.noticeBox}>
+                            <span>{selectedGrupo.detalle_precio_contado}</span>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Bloque 3: Reintegro o devolución */}
+                      {selectedGrupo.transaccion_padre_id && (
+                        <div data-modal-block>
                           <ReintegroSwitchCard
                             tieneReintegro={Boolean(selectedGrupo.reintegro)}
                             onToggle={() => {
@@ -302,53 +362,24 @@ export default function GrupoCuotasDetalleModal({
                               handleGoReintegro()
                             }}
                           />
-                        )}
-
-                        <div className={styles.detailBodyActions} data-modal-options>
-                          {selectedGrupo.cantidad_pendientes > 0 && selectedGrupo.estado !== 'cancelado' && (
-                            <button
-                              type="button"
-                              className={styles.detailBodyActionBtn}
-                              onClick={() => handleCancelar(selectedGrupo)}
-                              title={selectedGrupo.cantidad_pendientes === 1 ? 'Cancelar cuota restante' : 'Cancelar cuotas restantes'}
-                            >
-                              <XCircle size={15} />
-                              <span>{selectedGrupo.cantidad_pendientes === 1 ? 'Cancelar cuota' : 'Cancelar cuotas'}</span>
-                            </button>
-                          )}
-
-                          <button
-                            type="button"
-                            className={`${styles.detailBodyActionBtn} ${styles.detailBodyDeleteBtn}`}
-                            onClick={() => handleDeleteClick(selectedGrupo.id)}
-                            data-modal-delete
-                          >
-                            <Trash2 size={15} />
-                            <span>Eliminar compra</span>
-                          </button>
                         </div>
-
-                      </div>
+                      )}
                     </div>
 
                     {/* Footer Actions */}
-                    <div className={styles.detailFormFooter}>
-                      <button
-                        type="button"
-                        className={`${styles.detailEditActionBtn} ${
-                          selectedGrupo.cantidad_pendientes > 0 && selectedGrupo.estado !== 'cancelado'
-                            ? ''
-                            : styles.detailEditFullWidth
-                        }`}
-                        onClick={() => handleEditClick(selectedGrupo)}
-                        title="Editar compra"
-                      >
-                        <Edit2 size={14} />
-                        <span>Editar</span>
-                      </button>
+                    {tienePendientes && (
+                      <div className={styles.detailFormFooter}>
+                        <button
+                          type="button"
+                          className={styles.detailCancelCuotasBtn}
+                          onClick={() => handleCancelar(selectedGrupo)}
+                          title={selectedGrupo.cantidad_pendientes === 1 ? 'Cancelar cuota restante' : 'Cancelar cuotas restantes'}
+                        >
+                          <XCircle size={15} />
+                          <span>{selectedGrupo.cantidad_pendientes === 1 ? 'Cancelar cuota' : 'Cancelar cuotas'}</span>
+                        </button>
 
-                      {selectedGrupo.cantidad_pendientes > 0 && selectedGrupo.estado !== 'cancelado' && (
-                        tieneTarjeta ? (
+                        {tieneTarjeta ? (
                           <button
                             type="button"
                             className={styles.detailAdelantarActionBtn}
@@ -368,9 +399,9 @@ export default function GrupoCuotasDetalleModal({
                             <Sparkles size={14} />
                             <span>Prepagar</span>
                           </button>
-                        )
-                      )}
-                    </div>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -421,13 +452,10 @@ export default function GrupoCuotasDetalleModal({
                       </div>
                     </div>
 
-                    <div
-                      className={styles.formBody}
-                      data-modal-stack
-                    >
-                      <div className={styles.formFields}>
+                    <div className={`${styles.formBody} ${styles.formBodyWithHeader}`}>
+                      <div className={styles.formFields} data-modal-stack>
                         {/* 1. Hero Prepay Banner */}
-                        <div className={styles.prepayHeroBanner}>
+                        <div className={styles.prepayHeroBanner} data-modal-block>
                           <div className={styles.prepayHeroIconWrap}>
                             <Sparkles size={20} strokeWidth={2} />
                           </div>
@@ -447,7 +475,7 @@ export default function GrupoCuotasDetalleModal({
                         </div>
 
                         {/* 2. Wallet Carousel */}
-                        <div className={styles.formField}>
+                        <div className={styles.formField} data-modal-block>
                           <label className={styles.fieldLabel}>¿Con qué billetera o cuenta pagás?</label>
                           {detailMatchingWallets.length === 0 ? (
                             <div className={styles.emptyWalletBox}>
@@ -455,10 +483,10 @@ export default function GrupoCuotasDetalleModal({
                                 <Wallet size={22} strokeWidth={1.75} />
                               </div>
                               <p className={styles.emptyWalletTitle}>
-                                No tenés cuentas en {selectedGrupo.moneda}
+                                No tenés cuentas en {formatMoneda(selectedGrupo.moneda)}
                               </p>
                               <p className={styles.emptyWalletSub}>
-                                Creá o activá una billetera en {selectedGrupo.moneda} para poder saldar estas cuotas.
+                                Creá o activá una billetera en {formatMoneda(selectedGrupo.moneda)} para poder saldar estas cuotas.
                               </p>
                             </div>
                           ) : (
@@ -585,11 +613,8 @@ export default function GrupoCuotasDetalleModal({
                       </div>
                     </div>
 
-                    <div
-                      className={styles.formBody}
-                      data-modal-stack
-                    >
-                      <div className={styles.formFields}>
+                    <div className={`${styles.formBody} ${styles.formBodyWithHeader}`}>
+                      <div className={styles.formFields} data-modal-stack>
                         <ReintegroBloque
                           reintegro={reintegroHook}
                           isEdit={true}

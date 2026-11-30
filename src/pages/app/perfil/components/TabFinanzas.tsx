@@ -10,6 +10,7 @@ import { sileo } from 'sileo'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { CicloFinancieroSelector, type CicloValue } from '@/components/ciclo/CicloFinancieroSelector'
 import { REGLA_MAP } from '@/lib/utils/ciclo'
+import { formatFechaCorta } from '@/utils/format'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import ComerciosRecordados from './ComerciosRecordados'
 import { Skeleton, LunarLoader, CollapseToggle } from '@/components/ui'
@@ -175,31 +176,18 @@ export const TabFinanzas: React.FC<TabFinanzasProps> = ({ usuario, updateUsuario
 
   const proximoCobroTextoCorto = useMemo(() => {
     if (!fechaCobro) return 'Calculando...'
-    try {
-      const dt = new Date(fechaCobro + 'T12:00:00')
-      const formatted = dt.toLocaleDateString('es-AR', {
-        weekday: 'short',
-        day: 'numeric',
-        month: 'short',
-      })
-      return formatted.charAt(0).toUpperCase() + formatted.slice(1).replace(/\.$/, '')
-    } catch {
-      return fechaCobro
-    }
+    return formatFechaCorta(fechaCobro) || fechaCobro
   }, [fechaCobro])
 
   const proximoCobroTexto = useMemo(() => {
     if (!fechaCobro) return 'Calculando...'
     try {
       const dt = new Date(fechaCobro + 'T12:00:00')
-      const formatted = dt.toLocaleDateString('es-AR', {
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long',
-      })
-      return formatted.charAt(0).toUpperCase() + formatted.slice(1)
+      const weekday = dt.toLocaleDateString('es-AR', { weekday: 'long' })
+      const diaCap = weekday.charAt(0).toUpperCase() + weekday.slice(1)
+      return `${diaCap} ${formatFechaCorta(fechaCobro)}`
     } catch {
-      return fechaCobro
+      return formatFechaCorta(fechaCobro) || fechaCobro
     }
   }, [fechaCobro])
 

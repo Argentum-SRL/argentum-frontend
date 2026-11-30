@@ -12,7 +12,7 @@ import {
 import { MontoFit } from '@/components/ui'
 import Modal from '@/components/ui/Modal/Modal'
 import type { Presupuesto } from '@/types'
-import { formatMonto, formatMontoCorto, formatFecha } from '@/utils/format'
+import { formatMonto, formatMontoCorto, formatFechaCorta } from '@/utils/format'
 import { useViewport } from '@/hooks/useViewport'
 import { useColumnasConAsomo } from '@/hooks/useColumnasConAsomo'
 import { SubcategoriaIcon } from '@/components/ui/SubcategoriaIcon'
@@ -259,7 +259,7 @@ export default function BudgetBarChart({
                 </div>
                 <div className={styles.sheetSummaryMeta}>
                   <span>{activePresupuesto.periodo_actual.porcentaje_usado.toFixed(1)}% utilizado</span>
-                  <span>Vence el {formatFecha(activePresupuesto.periodo_actual.fecha_fin)}</span>
+                  <span>Vence el {formatFechaCorta(activePresupuesto.periodo_actual.fecha_fin)}</span>
                 </div>
                 {activePresupuesto.ritmo_texto && (
                   <div className={styles.ritmoRow}>

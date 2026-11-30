@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { dashboardService } from '@/services/dashboard.service'
 import { useAuth } from '@/hooks/useAuth'
+import { formatFechaCorta } from '@/utils/format'
 
 export interface PeriodoFechas {
   fecha_inicio: string
@@ -11,14 +12,8 @@ export interface PeriodoFechas {
   ciclo_anterior_label: string
 }
 
-const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
-
 function formatLabel(inicioStr: string, finStr: string): string {
-  const [y1, m1, d1] = inicioStr.split('-').map(Number)
-  const [y2, m2, d2] = finStr.split('-').map(Number)
-  const dInicio = new Date(y1, m1 - 1, d1)
-  const dFin = new Date(y2, m2 - 1, d2)
-  return `${dInicio.getDate()} ${MESES[dInicio.getMonth()]} — ${dFin.getDate()} ${MESES[dFin.getMonth()]}`
+  return `${formatFechaCorta(inicioStr)} — ${formatFechaCorta(finStr)}`
 }
 
 export function usePeriodoActual() {

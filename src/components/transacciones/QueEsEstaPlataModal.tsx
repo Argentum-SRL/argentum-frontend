@@ -4,7 +4,7 @@ import ModalFooter from '@/components/ui/Modal/ModalFooter'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import Button from '@/components/ui/Button/Button'
 import { Trash2 } from '@/components/ui/icons'
-import { formatMonto } from '@/utils/format'
+import { formatFechaCorta, formatMonto } from '@/utils/format'
 import transaccionService from '@/services/transaccion.service'
 import { nuevaClaveOperacion } from '@/services/api'
 import { useModal } from '@/hooks/useModal'
@@ -14,11 +14,7 @@ import type { Transaccion } from '@/types'
 import styles from './QueEsEstaPlataBloque.module.css'
 
 function formatDDMM(fechaIso?: string | null): string {
-  if (!fechaIso) return ''
-  const clean = fechaIso.split('T')[0]
-  const parts = clean.split('-')
-  if (parts.length < 3) return fechaIso
-  return `${parts[2]}/${parts[1]}`
+  return formatFechaCorta(fechaIso)
 }
 
 export interface QueEsEstaPlataModalProps {

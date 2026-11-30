@@ -7,7 +7,7 @@ import {
 import Modal from '@/components/ui/Modal/Modal'
 import { Button, EmptyState, Skeleton } from '@/components/ui'
 import type { Presupuesto, PeriodoPresupuesto } from '@/types'
-import { formatMonto, formatFecha } from '@/utils/format'
+import { formatMonto, formatFechaCorta } from '@/utils/format'
 import styles from './BudgetHistoryModal.module.css'
 
 interface BudgetHistoryModalProps {
@@ -118,7 +118,7 @@ function HistoryItem({ h, moneda }: { h: PeriodoPresupuesto, moneda: 'ARS' | 'US
     <div className={styles.historyItem}>
       <div className={styles.itemHeader}>
         <span className={styles.dates}>
-          {formatFecha(h.fecha_inicio)} - {formatFecha(h.fecha_fin)}
+          {formatFechaCorta(h.fecha_inicio)} - {formatFechaCorta(h.fecha_fin)}
         </span>
         <span className={`${styles.statusBadge} ${isOverLimit ? styles.statusError : styles.statusSuccess}`}>
           {isOverLimit ? 'Superado' : 'Cumplido'}

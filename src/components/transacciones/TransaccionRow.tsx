@@ -9,16 +9,12 @@ import { BadgePercent } from 'lucide-react'
 import type { Transaccion, Billetera, Categoria } from '@/types'
 import MovimientoAvatar from '@/components/ui/MovimientoAvatar'
 import MovimientoIconos from './MovimientoIconos'
-import { formatMonto } from '@/utils/format'
+import { formatFechaCorta, formatMonto } from '@/utils/format'
 import { getBankById, findBankByNombre, getBankLogoUrl } from '@/lib/utils/billeteras.utils'
 import styles from './TransaccionRow.module.css'
 
 function formatDDMM(fechaIso?: string | null): string {
-  if (!fechaIso) return ''
-  const clean = fechaIso.split('T')[0]
-  const parts = clean.split('-')
-  if (parts.length < 3) return fechaIso
-  return `${parts[2]}/${parts[1]}`
+  return formatFechaCorta(fechaIso)
 }
 
 interface TransaccionRowProps {

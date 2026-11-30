@@ -20,7 +20,6 @@ import {
 import { BadgePercent } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import { useTheme } from '@/hooks/useTheme'
-import { useViewport } from '@/hooks/useViewport'
 import { sileo } from 'sileo'
 import { useNotificaciones } from '@/hooks/useNotificaciones'
 import { useModal } from '@/hooks/useModal'
@@ -33,7 +32,7 @@ import ConsejoCard from '@/components/dashboard/ConsejoCard/ConsejoCard'
 import { debeMostrarLineaSaldo, debeMostrarTarjetaFinDeMes } from '@/utils/finDeMes'
 import { PerfilFinancieroCard } from '@/components/perfil/PerfilFinancieroCard'
 import { BalanceCard } from '@/components/dashboard/BalanceCard'
-import { formatMonto, formatFecha } from '@/utils/format'
+import { formatMonto, formatFechaCorta } from '@/utils/format'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { sortBilleteras } from '@/lib/utils/billeteras.utils'
 import { SubcategoriaIcon } from '@/components/ui/SubcategoriaIcon'
@@ -513,7 +512,6 @@ AppleCalendarIcon.displayName = 'AppleCalendarIcon'
 export default function DashboardPage() {
   const { usuario } = useAuth()
   const { lastDataUpdate } = useNotificaciones()
-  const { esCelular } = useViewport()
   const navigate = useNavigate()
   const [data, setData] = useState<DashboardResumen | null>(null)
   const [billeteras, setBilleteras] = useState<Billetera[]>([])
@@ -1061,7 +1059,7 @@ export default function DashboardPage() {
 
                       const isVencido = !isFacturaPagada && (isFacturaVencida || Boolean(p.es_vencido || p.dias_restantes < 0))
                       const isUrgente = !isFacturaPagada && !isVencido && p.dias_restantes <= 1
-                      let fechaTxt = formatFecha(p.fecha_cobro)
+                      let fechaTxt = formatFechaCorta(p.fecha_cobro)
                       if (isVencido) {
                         const diasPasados = Math.abs(p.dias_restantes)
                         fechaTxt = diasPasados === 1 ? 'Venció ayer' : `Venció hace ${diasPasados} días`
@@ -1203,7 +1201,7 @@ export default function DashboardPage() {
                               {m.titulo || m.descripcion || m.subcategoria_nombre || 'Sin descripción'}
                             </p>
                             <p className={styles.itemSub}>
-                              {formatFecha(m.fecha, { incluirAnio: !esCelular })} • {m.billetera_nombre}
+                              {formatFechaCorta(m.fecha)} • {m.billetera_nombre}
                               {isAporte && ' • Aporte a meta'}
                               {isRetiro && ' • Retiro de meta'}
                             </p>

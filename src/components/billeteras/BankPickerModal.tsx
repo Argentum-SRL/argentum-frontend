@@ -10,7 +10,7 @@ import MontoInput from '@/components/ui/MontoInput/MontoInput'
 import Modal from '@/components/ui/Modal/Modal'
 import { DateInput } from '@/components/ui'
 import billeteraService from '@/services/billetera.service'
-import { formatMonto } from '@/utils/format'
+import { formatFechaCorta, formatMonto } from '@/utils/format'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import { usePeriodoActual } from '@/hooks/usePeriodoActual'
 
@@ -31,22 +31,11 @@ function todayLocal(): string {
 }
 
 function formatFechaDDMMAAAA(fechaIso: string): string {
-  const clean = fechaIso.split('T')[0]
-  const parts = clean.split('-')
-  if (parts.length === 3) {
-    return `${parts[2]}/${parts[1]}/${parts[0]}`
-  }
-  return clean
+  return formatFechaCorta(fechaIso)
 }
 
 function formatDiaMes(fechaStr?: string | null): string {
-  if (!fechaStr) return ''
-  const clean = fechaStr.split('T')[0]
-  const parts = clean.split('-')
-  if (parts.length === 3) {
-    return `${parts[2]}/${parts[1]}`
-  }
-  return clean
+  return formatFechaCorta(fechaStr)
 }
 
 // ── Tipos internos ────────────────────────────────────────────────────────────

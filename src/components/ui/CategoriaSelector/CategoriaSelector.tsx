@@ -76,8 +76,8 @@ export const CategoriaSelector: React.FC<CategoriaSelectorProps> = ({
   if (!categoriaId) {
     return (
       <div className={styles.container}>
-        <label className={styles.fieldLabel}>Categoría</label>
         <CategoriaBuscador
+          label="Categoría"
           tipo={tipo}
           onSelectResultado={(res) => {
             onSelectCategoria(res.categoria_id)

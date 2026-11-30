@@ -16,8 +16,7 @@ import analisisService, {
   type AnalisisMovimientoDrilldown,
   type AnalisisQueryParams,
 } from '@/services/analisis.service'
-import { formatMonto, formatMontoCorto, formatFecha, formatPorcentaje } from '@/utils/format'
-import { useViewport } from '@/hooks/useViewport'
+import { formatMonto, formatMontoCorto, formatFecha, formatFechaCorta, formatPorcentaje } from '@/utils/format'
 import { getCategoriaColor, getSubcategoriaColor } from '@/lib/utils/categoriaColores'
 import ChartLoadingState from './ChartLoadingState'
 import ComerciosLista from './ComerciosLista'
@@ -53,7 +52,6 @@ export default function DesgloseCategoriasCard({
   ocultarControlesHeader = false,
   collapsible = false,
 }: DesgloseCategoriasCardProps) {
-  const { esCelular } = useViewport()
   const [vistaModoInterno, setVistaModoInterno] = useState<'barras' | 'dona' | 'ranking'>('barras')
   const [agruparInterno, setAgruparInterno] = useState<'rubro' | 'comercio'>('rubro')
   const modoAgrupacion = agruparPor ?? agruparInterno
@@ -384,7 +382,7 @@ export default function DesgloseCategoriasCard({
               <div className={styles.movsList}>
                 {movimientos.map((mov) => {
                   const detalleMov = `${mov.billetera_nombre}${mov.tarjeta_nombre ? ` (${mov.tarjeta_nombre})` : ''}${mov.cuota_texto ? ` · ${mov.cuota_texto}` : ''}`
-                  const movSubTexto = `${formatFecha(mov.fecha, { incluirAnio: !esCelular })} · ${detalleMov}`
+                  const movSubTexto = `${formatFechaCorta(mov.fecha)} · ${detalleMov}`
                   const movSubTextoCompleto = `${formatFecha(mov.fecha)} · ${detalleMov}`
                   return (
                     <div key={mov.id} className={styles.movRow}>

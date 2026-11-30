@@ -7,7 +7,7 @@ import Modal from '@/components/ui/Modal/Modal'
 import MontoInput from '@/components/ui/MontoInput/MontoInput'
 import billeteraService from '@/services/billetera.service'
 import { nuevaClaveOperacion } from '@/services/api'
-import { formatMonto } from '@/utils/format'
+import { formatFechaCorta, formatMonto } from '@/utils/format'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { sileo } from 'sileo'
 import styles from './ActualizarSaldoModal.module.css'
@@ -22,13 +22,7 @@ interface ActualizarSaldoModalProps {
 }
 
 function formatDiaMes(fechaStr: string): string {
-  if (!fechaStr) return ''
-  const clean = fechaStr.split('T')[0]
-  const parts = clean.split('-')
-  if (parts.length === 3) {
-    return `${parts[2]}/${parts[1]}`
-  }
-  return clean
+  return formatFechaCorta(fechaStr)
 }
 
 export default function ActualizarSaldoModal({

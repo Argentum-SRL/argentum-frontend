@@ -1,17 +1,13 @@
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import { SelectableSurface } from '@/components/ui'
 import MovimientoAvatar from '@/components/ui/MovimientoAvatar'
-import { formatMonto } from '@/utils/format'
+import { formatFechaCorta, formatMonto } from '@/utils/format'
 import type { Categoria } from '@/types'
 import type { useQueEsEstaPlata } from './useQueEsEstaPlata'
 import styles from './QueEsEstaPlataBloque.module.css'
 
 function formatDDMM(fechaIso?: string | null): string {
-  if (!fechaIso) return ''
-  const clean = fechaIso.split('T')[0]
-  const parts = clean.split('-')
-  if (parts.length < 3) return fechaIso
-  return `${parts[2]}/${parts[1]}`
+  return formatFechaCorta(fechaIso)
 }
 
 export interface QueEsEstaPlataBloqueProps {

@@ -17,24 +17,33 @@ export function formatMoneda(moneda?: string | null): string {
   return m === 'USD' || m === 'DOLARES' || m === 'DÓLARES' ? 'Dólares' : 'Pesos'
 }
 
-export function formatFecha(
-  fecha: string | Date,
-  opciones?: { incluirAnio?: boolean }
-): string {
+function parseFechaLocal(fecha: string | Date): Date | null {
   let d: Date
   if (typeof fecha === 'string') {
-    if (fecha.includes('T')) {
-      d = new Date(fecha)
+    const trimmed = fecha.trim()
+    if (!trimmed) return null
+    if (trimmed.includes('T')) {
+      d = new Date(trimmed)
     } else {
       // Es una fecha ISO pura YYYY-MM-DD
-      const [year, month, day] = fecha.split('-').map(Number)
+      const parts = trimmed.split('-').map(Number)
+      if (parts.length !== 3 || parts.some(isNaN)) return null
+      const [year, month, day] = parts
       d = new Date(year, month - 1, day)
     }
   } else {
     d = fecha
   }
 
-  if (isNaN(d.getTime())) return ''
+  return isNaN(d.getTime()) ? null : d
+}
+
+export function formatFecha(
+  fecha: string | Date,
+  opciones?: { incluirAnio?: boolean }
+): string {
+  const d = parseFechaLocal(fecha)
+  if (!d) return ''
 
   const incluirAnio = opciones?.incluirAnio ?? true
 
@@ -49,6 +58,23 @@ export function formatFecha(
     month: '2-digit',
     year: 'numeric'
   }).format(d)
+}
+
+/**
+ * Formatea una fecha para la UI en formato numérico compacto:
+ * - Si corresponde al año actual: `DD/MM` (ej. `03/12`).
+ * - Si corresponde a otro año: `DD/MM/AAAA` (ej. `03/12/2027`).
+ */
+export function formatFechaCorta(
+  fecha?: string | Date | null,
+  referencia: Date = new Date()
+): string {
+  if (!fecha) return ''
+  const d = parseFechaLocal(fecha)
+  if (!d) return ''
+
+  const incluirAnio = d.getFullYear() !== referencia.getFullYear()
+  return formatFecha(d, { incluirAnio })
 }
 
 export function formatFechaHora(fecha: string | Date): string {

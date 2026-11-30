@@ -22,10 +22,9 @@ import Modal from '@/components/ui/Modal/Modal'
 import presupuestoService from '@/services/presupuesto.service'
 import transaccionService from '@/services/transaccion.service'
 import type { Presupuesto, PeriodoPresupuesto, Categoria, Billetera, Transaccion } from '@/types'
-import { formatMonto, formatFecha } from '@/utils/format'
+import { formatMonto, formatFecha, formatFechaCorta } from '@/utils/format'
 import { sileo } from 'sileo'
 import { useModal } from '@/hooks/useModal'
-import { useViewport } from '@/hooks/useViewport'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { SubcategoriaIcon } from '@/components/ui/SubcategoriaIcon'
 import { EmptyState, Skeleton } from '@/components/ui'
@@ -53,7 +52,6 @@ export default function PresupuestoDetailModal({
   onSuccess
 }: PresupuestoDetailModalProps) {
   const { open: openModal, confirm } = useModal()
-  const { esCelular } = useViewport()
   const [freshPresupuesto, setFreshPresupuesto] = useState<Presupuesto | null>(null)
   const [step, setStep] = useState<1 | 2>(1)
   const [animClass, setAnimClass] = useState('')
@@ -453,7 +451,7 @@ export default function PresupuestoDetailModal({
 
                       <span className={styles.dateMeta}>
                         <Calendar size={12} className={styles.dateIcon} />
-                        <span>{p ? `Vence el ${formatFecha(p.fecha_fin)}` : 'Sin periodo'}</span>
+                        <span>{p ? `Vence el ${formatFechaCorta(p.fecha_fin)}` : 'Sin periodo'}</span>
                       </span>
                     </div>
                   </div>
@@ -754,7 +752,7 @@ export default function PresupuestoDetailModal({
                                   title={`${billeteraName ? `${billeteraName} · ` : ''}${formatFecha(t.fecha)}`}
                                 >
                                   {billeteraName ? `${billeteraName} · ` : ''}
-                                  {formatFecha(t.fecha, { incluirAnio: !esCelular })}
+                                  {formatFechaCorta(t.fecha)}
                                 </span>
                               </div>
                             </div>
@@ -812,7 +810,7 @@ export default function PresupuestoDetailModal({
                           <div key={h.id} className={styles.historyItem}>
                             <div className={styles.historyHeader}>
                               <span className={styles.historyDates}>
-                                {formatFecha(h.fecha_inicio)} – {formatFecha(h.fecha_fin)}
+                                {formatFechaCorta(h.fecha_inicio)} – {formatFechaCorta(h.fecha_fin)}
                               </span>
                               <span className={`${styles.historyStatusBadge} ${isOver ? styles.historyStatusSuperado : styles.historyStatusCumplido}`}>
                                 {isOver ? 'Superado' : 'Cumplido'}

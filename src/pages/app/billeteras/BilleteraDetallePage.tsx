@@ -19,18 +19,12 @@ import RegistrarRendimientoModal from '@/components/billeteras/RegistrarRendimie
 import ActualizarSaldoModal from '@/components/billeteras/ActualizarSaldoModal'
 import CambiarFechaSaldoModal from '@/components/billeteras/CambiarFechaSaldoModal'
 import { getBankById, findBankByNombre, getBankLogoUrl, getInitials } from '@/lib/utils/billeteras.utils'
-import { formatMonto, formatMontoCorto } from '@/utils/format'
+import { formatFechaCorta, formatMonto, formatMontoCorto } from '@/utils/format'
 import { getErrorMessage } from '@/utils/errorMessages'
 import styles from './BilleteraDetallePage.module.css'
 
 function formatDiaMesAnio(fechaStr: string | null | undefined): string {
-  if (!fechaStr) return ''
-  const clean = fechaStr.split('T')[0]
-  const parts = clean.split('-')
-  if (parts.length === 3) {
-    return `${parts[2]}/${parts[1]}/${parts[0]}`
-  }
-  return clean
+  return formatFechaCorta(fechaStr)
 }
 
 

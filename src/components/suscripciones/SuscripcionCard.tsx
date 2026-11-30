@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react'
 import { Edit2, Play, Pause, Trash2, CreditCard, Wallet, Bell, Calendar, TrendingUp } from '@/components/ui/icons'
 import type { Suscripcion, Billetera, TarjetaCredito, Categoria, Subcategoria } from '@/types'
 import { findServicioCatalogo } from '@/lib/constants/suscripciones'
-import { formatMonto, formatFecha } from '@/utils/format'
+import { formatMonto, formatFechaCorta } from '@/utils/format'
 import { SubcategoriaIcon } from '@/components/ui/SubcategoriaIcon'
 import { getSubcategoriaVisual, getCategoriaVisual } from '@/lib/utils/categoria.utils'
 import { sugerirCategoriaNombre } from '@/lib/utils/sugerirCategoriaSuscripcion'
@@ -198,7 +198,7 @@ const SuscripcionCard: React.FC<SuscripcionCardProps> = ({
             }}
           >
             <Calendar size={12} />
-            <span>{formatFecha(suscripcion.proximo_cobro)}</span>
+            <span>{formatFechaCorta(suscripcion.proximo_cobro)}</span>
             {urgenciaClass && <span className={`${styles.chipUrgencia} ${urgenciaClass}`}>{urgenciaText}</span>}
           </div>
         </div>

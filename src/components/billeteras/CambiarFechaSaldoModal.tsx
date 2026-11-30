@@ -4,7 +4,7 @@ import { LunarLoader, DateInput } from '@/components/ui'
 import type { Billetera, PrevisualizarFechaSaldoResponse } from '@/types'
 import Modal from '@/components/ui/Modal/Modal'
 import billeteraService from '@/services/billetera.service'
-import { formatMonto } from '@/utils/format'
+import { formatFechaCorta, formatMonto } from '@/utils/format'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { sileo } from 'sileo'
 import styles from './CambiarFechaSaldoModal.module.css'
@@ -38,13 +38,7 @@ function todayIso(): string {
 }
 
 function formatFechaDDMMAAAA(fechaIso: string): string {
-  if (!fechaIso) return ''
-  const clean = fechaIso.split('T')[0]
-  const parts = clean.split('-')
-  if (parts.length === 3) {
-    return `${parts[2]}/${parts[1]}/${parts[0]}`
-  }
-  return clean
+  return formatFechaCorta(fechaIso)
 }
 
 export default function CambiarFechaSaldoModal({

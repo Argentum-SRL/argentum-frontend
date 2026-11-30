@@ -5,6 +5,7 @@ import { LunarLoader, Modal } from '@/components/ui'
 import { useViewport } from '@/hooks/useViewport'
 import { getPreviewFechaCobro } from '@/services/onboarding.service'
 import { REGLAS_CICLO } from '@/lib/utils/ciclo'
+import { formatFechaCorta } from '@/utils/format'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import styles from './CicloFinancieroSelector.module.css'
 
@@ -327,13 +328,10 @@ export const CicloFinancieroSelector: React.FC<Props> = ({
   const getFormattedDate = (isoDate: string) => {
     try {
       const dt = new Date(isoDate + 'T12:00:00')
-      return dt.toLocaleDateString('es-AR', {
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long',
-      })
+      const weekday = dt.toLocaleDateString('es-AR', { weekday: 'long' })
+      return `${weekday} ${formatFechaCorta(isoDate)}`
     } catch {
-      return isoDate
+      return formatFechaCorta(isoDate) || isoDate
     }
   }
 

@@ -8,7 +8,7 @@ import {
 } from '@/components/ui/icons'
 import type { Goal } from '@/types/goals'
 import { EstadoMeta } from '@/types/goals'
-import { formatMonto, formatFecha } from '@/utils/format'
+import { formatMonto, formatFechaCorta } from '@/utils/format'
 import styles from './GoalCard.module.css'
 
 interface GoalCardProps {
@@ -87,7 +87,7 @@ export default function GoalCard({ goal, onContribute, onDetails }: GoalCardProp
             {goal.fecha_limite && (
               <div className={styles.metaRow}>
                 <Calendar size={12} className={styles.metaIcon} />
-                <span>{formatFecha(goal.fecha_limite)}</span>
+                <span>{formatFechaCorta(goal.fecha_limite)}</span>
               </div>
             )}
           </div>

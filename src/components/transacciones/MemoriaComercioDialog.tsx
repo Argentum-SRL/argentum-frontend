@@ -5,8 +5,7 @@ import { X } from '@/components/ui/icons'
 import { SubcategoriaIcon } from '@/components/ui/SubcategoriaIcon'
 import memoriaComercioService from '@/services/memoriaComercio.service'
 import type { TransaccionAnteriorItem } from '@/types'
-import { formatFecha, formatMonto } from '@/utils/format'
-import { useViewport } from '@/hooks/useViewport'
+import { formatFecha, formatFechaCorta, formatMonto } from '@/utils/format'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { sileo } from 'sileo'
 import styles from './MemoriaComercioDialog.module.css'
@@ -36,7 +35,6 @@ export const MemoriaComercioDialog: React.FC<MemoriaComercioDialogProps> = ({
   subcategoriaNombre,
   onSuccess,
 }) => {
-  const { esCelular } = useViewport()
   const [step, setStep] = useState<1 | 2>(1)
   const [memoriaId, setMemoriaId] = useState<string | null>(null)
   const [anteriores, setAnteriores] = useState<TransaccionAnteriorItem[]>([])
@@ -218,7 +216,7 @@ export const MemoriaComercioDialog: React.FC<MemoriaComercioDialogProps> = ({
                         size={16}
                       />
                       <span className={styles.anteriorDate}>
-                        {formatFecha(item.fecha, { incluirAnio: !esCelular })}
+                        {formatFechaCorta(item.fecha)}
                       </span>
                       <span className={styles.anteriorDot}>·</span>
                       <span className={styles.anteriorAmount}>{formatMonto(item.monto, item.moneda)}</span>

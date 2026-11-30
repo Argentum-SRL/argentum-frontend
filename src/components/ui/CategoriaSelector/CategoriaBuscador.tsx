@@ -1,9 +1,8 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { CategoriaIcon } from '@/components/ui/CategoriaIcon'
 import { SubcategoriaIcon } from '@/components/ui/SubcategoriaIcon'
-import { Search } from '@/components/ui/icons'
+import { Search, X } from '@/components/ui/icons'
 import categoriaService from '@/services/categoria.service'
-import { Input } from '../Input/Input'
 import { Skeleton } from '../Skeleton'
 import {
   combinarResultados,
@@ -14,6 +13,7 @@ import {
 import styles from './CategoriaSelector.module.css'
 
 export interface CategoriaBuscadorProps {
+  label?: string
   tipo: 'egreso' | 'ingreso'
   onSelectResultado: (resultado: ResultadoBusquedaCategoria) => void
   children: React.ReactNode
@@ -32,13 +32,16 @@ const ESTADO_VACIO: EstadoEndpoint = {
 }
 
 export const CategoriaBuscador: React.FC<CategoriaBuscadorProps> = ({
+  label = 'Categoría',
   tipo,
   onSelectResultado,
   children,
 }) => {
+  const [abierto, setAbierto] = useState(false)
   const [texto, setTexto] = useState('')
   const [busqueda, setBusqueda] = useState<EstadoEndpoint>(ESTADO_VACIO)
   const [sugerencia, setSugerencia] = useState<EstadoEndpoint>(ESTADO_VACIO)
+  const inputRef = useRef<HTMLInputElement>(null)
 
   const consulta = textoParaBuscar(texto)
   const claveActual = consulta ? `${tipo}:${consulta}` : ''
@@ -92,10 +95,25 @@ export const CategoriaBuscador: React.FC<CategoriaBuscadorProps> = ({
     }
   }, [claveActual, consulta, necesitaSugerir, tipo])
 
+  const handleAbrir = () => {
+    setAbierto(true)
+    window.setTimeout(() => {
+      inputRef.current?.focus()
+    }, 0)
+  }
+
+  const handleCerrar = () => {
+    setTexto('')
+    setBusqueda(ESTADO_VACIO)
+    setSugerencia(ESTADO_VACIO)
+    setAbierto(false)
+  }
+
   const handleSeleccionar = (item: ResultadoBusquedaCategoria) => {
     setTexto('')
     setBusqueda(ESTADO_VACIO)
     setSugerencia(ESTADO_VACIO)
+    setAbierto(false)
     onSelectResultado(item)
   }
 
@@ -122,14 +140,52 @@ export const CategoriaBuscador: React.FC<CategoriaBuscadorProps> = ({
 
   return (
     <>
-      <Input
-        type="text"
-        value={texto}
-        onChange={(e) => setTexto(e.target.value)}
-        placeholder="Buscar categoría"
-        aria-label="Buscar categoría"
-        icon={<Search size={16} strokeWidth={1.75} />}
-      />
+      <div className={styles.categoriaHeaderRow}>
+        <label className={styles.fieldLabel} htmlFor={abierto ? 'cat-search-input' : undefined}>
+          {label}
+        </label>
+
+        {abierto ? (
+          <div className={styles.inlineSearchWrap}>
+            <Search size={14} strokeWidth={1.9} className={styles.inlineSearchIcon} aria-hidden="true" />
+            <input
+              ref={inputRef}
+              id="cat-search-input"
+              type="text"
+              className={styles.inlineSearchInput}
+              value={texto}
+              onChange={(e) => setTexto(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') {
+                  e.stopPropagation()
+                  handleCerrar()
+                }
+              }}
+              placeholder="Buscar categoría"
+              aria-label="Buscar categoría"
+            />
+            <button
+              type="button"
+              className={styles.inlineSearchClear}
+              onClick={handleCerrar}
+              aria-label="Cerrar búsqueda de categoría"
+              title="Cerrar búsqueda"
+            >
+              <X size={13} strokeWidth={2.2} />
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            className={styles.searchTriggerBtn}
+            onClick={handleAbrir}
+            aria-label="Buscar categoría"
+            title="Buscar categoría"
+          >
+            <Search size={14} strokeWidth={2} />
+          </button>
+        )}
+      </div>
 
       {!consulta ? (
         children

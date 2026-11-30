@@ -1,17 +1,13 @@
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import MontoInput from '@/components/ui/MontoInput/MontoInput'
 import { DateInput } from '@/components/ui'
-import { formatMonto } from '@/utils/format'
+import { formatFechaCorta, formatMonto } from '@/utils/format'
 import { BadgePercent } from 'lucide-react'
 import type { useReintegro } from './useReintegro'
 import styles from './ReintegroBloque.module.css'
 
 function formatDDMM(fechaIso?: string | null): string {
-  if (!fechaIso) return ''
-  const clean = fechaIso.split('T')[0]
-  const parts = clean.split('-')
-  if (parts.length < 3) return fechaIso
-  return `${parts[2]}/${parts[1]}`
+  return formatFechaCorta(fechaIso)
 }
 
 export interface ReintegroSwitchCardProps {
@@ -24,6 +20,11 @@ export interface ReintegroSwitchCardProps {
  * Switch Card oficial con dimensiones exactas a las de Billetera (BankPickerModal)
  */
 export function ReintegroSwitchCard({ tieneReintegro, onToggle, disabled }: ReintegroSwitchCardProps) {
+  const titulo = 'Reintegro o devolución'
+  const subtitulo = tieneReintegro
+    ? 'Incluido en esta compra'
+    : 'Promo o plata devuelta'
+
   return (
     <button
       type="button"
@@ -34,7 +35,7 @@ export function ReintegroSwitchCard({ tieneReintegro, onToggle, disabled }: Rein
       disabled={disabled}
       role="switch"
       aria-checked={tieneReintegro}
-      aria-label="Me devolvieron plata (reintegro o devolución)"
+      aria-label={titulo}
     >
       <div
         className={`${styles.settingIconBox} ${
@@ -46,18 +47,12 @@ export function ReintegroSwitchCard({ tieneReintegro, onToggle, disabled }: Rein
 
       <div className={styles.settingInfo}>
         <div className={styles.settingLabelRow}>
-          <span className={styles.settingLabel}>Me devolvieron plata (reintegro o devolución)</span>
-          {tieneReintegro && <span className={styles.badgePillGreen}>Activo</span>}
+          <span className={styles.settingLabel} title={titulo}>
+            {titulo}
+          </span>
         </div>
-        <span
-          className={styles.settingSub}
-          title={tieneReintegro
-            ? 'Se registrará para esta compra'
-            : 'Activalo si tenés una promoción o te devolvieron la compra'}
-        >
-          {tieneReintegro
-            ? 'Se registrará para esta compra'
-            : 'Activalo si tenés una promoción o te devolvieron la compra'}
+        <span className={styles.settingSub} title={subtitulo}>
+          {subtitulo}
         </span>
       </div>
 

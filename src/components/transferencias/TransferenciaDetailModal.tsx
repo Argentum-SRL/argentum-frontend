@@ -3,7 +3,7 @@ import { Trash2, ArrowRight } from '@/components/ui/icons'
 import Modal from '@/components/ui/Modal/Modal'
 import { MontoFit } from '@/components/ui'
 import type { TransferenciaInterna, Billetera } from '@/types'
-import { formatMonto, formatMontoCorto, formatFecha } from '@/utils/format'
+import { formatMonto, formatMontoCorto, formatFechaCorta } from '@/utils/format'
 import { getBankVisuals } from './transferenciaVisuals'
 import styles from './TransferenciaDetailModal.module.css'
 
@@ -116,7 +116,7 @@ export const TransferenciaDetailModal = memo(({
           <div className={styles.metaList}>
             <div className={styles.metaItem}>
               <span className={styles.metaLabel}>Fecha</span>
-              <span className={styles.metaValue}>{formatFecha(transferencia.fecha)}</span>
+              <span className={styles.metaValue}>{formatFechaCorta(transferencia.fecha)}</span>
             </div>
 
             {esCrossCurrency && Boolean(transferencia.cotizacion) && (

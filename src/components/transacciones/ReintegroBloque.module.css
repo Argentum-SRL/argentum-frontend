@@ -31,6 +31,14 @@
 
 .settingCardClickable {
   cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.settingCardClickable:focus-visible {
+  outline: 2px solid var(--focus-ring, #3b82f6);
+  outline-offset: 2px;
 }
 
 .settingCardClickable:hover {
@@ -113,6 +121,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
+  min-width: 0;
 }
 
 .settingLabel {
@@ -120,11 +129,14 @@
   font-weight: 600;
   color: var(--text);
   line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .settingSub {
-  font-size: 11.5px;
-  color: var(--text-3);
+  font-size: 12px;
+  color: var(--text-2);
   line-height: 1.25;
   white-space: nowrap;
   overflow: hidden;
@@ -147,7 +159,7 @@
   width: 36px;
   height: 20px;
   border-radius: 9999px;
-  background: var(--border);
+  background: rgba(15, 23, 42, 0.18);
   flex-shrink: 0;
   transition: background-color 200ms cubic-bezier(0.16, 1, 0.3, 1);
   display: flex;
@@ -156,8 +168,9 @@
   box-sizing: border-box;
 }
 
+:global([data-theme="dark"]) .customSwitch,
 [data-theme="dark"] .customSwitch {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.22);
 }
 
 .customSwitch.switchActiveGreen {
@@ -182,15 +195,12 @@
   transform: translateX(16px);
 }
 
-/* ── Campos con reintegro activo ─────────────────────────────────────────── */
+/* ── Campos con reintegro activo (sin card anidado) ──────────────────────── */
 .bloqueCampos {
   display: flex;
   flex-direction: column;
-  gap: var(--modal-field-gap);
-  padding: 14px 16px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md, 12px);
+  gap: var(--modal-block-gap);
+  width: 100%;
   animation: fadeInDown 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -243,6 +253,11 @@
 }
 
 @media (max-width: 767.98px) {
+  .settingCard {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
   .porcentajeInput {
     font-size: 16px;
   }
@@ -313,6 +328,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .settingCard,
+  .settingIconBox,
+  .settingSub,
+  .customSwitch,
+  .customSwitchThumb,
   .quitarBtn {
     transition: none;
   }

@@ -48,13 +48,11 @@
   }
 }
 
-.searchInput:focus {
-  border-color: var(--primary);
-}
-
+.searchInput:focus,
 .searchInput:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
-  outline-offset: 2px;
+  border-color: var(--search-border-focus);
+  outline: 2px solid var(--search-focus-outline);
+  outline-offset: 0;
 }
 
 .filterSelectors {

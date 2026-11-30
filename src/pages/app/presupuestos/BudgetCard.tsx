@@ -8,7 +8,7 @@ import {
   ArrowRight
 } from '@/components/ui/icons'
 import type { Presupuesto } from '@/types'
-import { formatMonto, formatFecha } from '@/utils/format'
+import { formatMonto, formatFechaCorta } from '@/utils/format'
 import { SubcategoriaIcon } from '@/components/ui/SubcategoriaIcon'
 import { etiquetaPeriodoPresupuesto } from '@/lib/utils/presupuesto.utils'
 import styles from './BudgetCard.module.css'
@@ -131,7 +131,7 @@ export default function BudgetCard({
             </div>
             <div className={styles.metaRow}>
               <Calendar size={12} className={styles.metaIcon} />
-              <span>{p ? `Vence el ${formatFecha(p.fecha_fin)}` : 'Sin periodo activo'}</span>
+              <span>{p ? `Vence el ${formatFechaCorta(p.fecha_fin)}` : 'Sin periodo activo'}</span>
             </div>
           </div>
         </div>

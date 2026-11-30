@@ -6,7 +6,7 @@ import notificacionService from '@/services/notificacion.service'
 import { nuevaClaveOperacion } from '@/services/api'
 import { sileo } from 'sileo'
 import { getErrorMessage } from '@/utils/errorMessages'
-import { formatMonto, formatMontoCorto } from '@/utils/format'
+import { formatFechaCorta, formatMonto, formatMontoCorto } from '@/utils/format'
 import { EmptyState, TarjetaSummarySkeleton } from '@/components/ui'
 import { MontoFit } from '@/components/ui/MontoFit/MontoFit'
 import PagarResumenModal from './PagarResumenModal'
@@ -238,8 +238,7 @@ const TarjetaSummary: React.FC<TarjetaSummaryProps> = ({
 
   const formatDate = (dateStr: string) => {
     if (!dateStr) return '-'
-    const date = parseLocalDate(dateStr)
-    return date.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' })
+    return formatFechaCorta(dateStr) || '-'
   }
 
   const isVencePronto = (dateStr: string) => {

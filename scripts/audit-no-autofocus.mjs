@@ -13,6 +13,7 @@ export const ALLOWED_FOCUS_FILES = [
   'FilterBar.tsx',
   'GruposCuotasTab.tsx',
   'TransferenciasFilterBar.tsx',
+  'CategoriaBuscador.tsx',
   'BankPickerModal.tsx',
   'EditBilleteraModal.tsx',
   'SegmentedControl.tsx',

@@ -45,10 +45,11 @@
   }
 }
 
-.searchInput:focus {
-  border-color: var(--primary);
-  outline: 2px solid rgba(var(--primary-rgb), 0.25);
-  outline-offset: 1px;
+.searchInput:focus,
+.searchInput:focus-visible {
+  border-color: var(--search-border-focus);
+  outline: 2px solid var(--search-focus-outline);
+  outline-offset: 0;
 }
 
 .listWrapper {

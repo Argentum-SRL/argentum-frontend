@@ -70,6 +70,9 @@
   --control-font-mobile: 16px; /* Tamaño de letra de controles en <=768px para evitar zoom en iOS */
   --control-disabled-opacity: 0.5; /* Opacidad estándar para controles en estado deshabilitado */
   --focus-ring: 0 0 0 3px color-mix(in srgb, var(--primary) 35%, transparent); /* Anillo perimetral de foco por teclado */
+  --search-border: var(--border); /* Borde suave en reposo para todos los buscadores */
+  --search-border-focus: color-mix(in srgb, var(--silver) 65%, var(--border)); /* Borde tenue al enfocar buscadores */
+  --search-focus-outline: color-mix(in srgb, var(--silver) 35%, transparent); /* Aro exterior sutil al enfocar buscadores */
 
   /* ── Movimiento y Transiciones ── */
   --motion-fast: 150ms; /* Duración para microinteracciones rápidas y retroalimentación inmediata */

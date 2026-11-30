@@ -364,8 +364,8 @@
 }
 
 .fechaCol {
-  flex: 0 0 clamp(140px, calc(129.4118px + 2.9412vw), 152px);
-  width: clamp(140px, calc(129.4118px + 2.9412vw), 152px);
+  flex: 0 0 clamp(108px, calc(100.8571px + 2.2321vw), 118px);
+  width: clamp(108px, calc(100.8571px + 2.2321vw), 118px);
   min-width: 0;
 }
 

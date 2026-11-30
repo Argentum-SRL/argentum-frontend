@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react'
 import { LunarLoader } from '@/components/ui'
 import SelectInput from '@/components/ui/SelectInput/SelectInput'
 import { CategoriaIcon } from '@/components/ui/CategoriaIcon'
-import { formatMonto } from '@/utils/format'
+import { formatFechaCorta, formatMonto } from '@/utils/format'
 import type { TransaccionParseada, Categoria, DecisionesImportacion, TransaccionConfirmarItem } from '@/types'
 import styles from './TablaPreviewImportacion.module.css'
 
@@ -185,7 +185,7 @@ export const TablaPreviewImportacion: React.FC<TablaPreviewImportacionProps> = (
               if (!rowState) return null
 
               const tags = getTagsForTx(tx)
-              const formatFecha = tx.fecha.split('T')[0]
+              const fechaFormateada = formatFechaCorta(tx.fecha) || tx.fecha.split('T')[0]
 
               return (
                 <tr
@@ -201,7 +201,7 @@ export const TablaPreviewImportacion: React.FC<TablaPreviewImportacionProps> = (
                       aria-label="Incluir transacción"
                     />
                   </td>
-                  <td className={styles.tdFecha}>{formatFecha}</td>
+                  <td className={styles.tdFecha}>{fechaFormateada}</td>
                   <td className={styles.tdDesc}>
                     <div className={styles.descText} title={tx.descripcion}>
                       {tx.descripcion}
@@ -264,7 +264,7 @@ export const TablaPreviewImportacion: React.FC<TablaPreviewImportacionProps> = (
           if (!rowState) return null
 
           const tags = getTagsForTx(tx)
-          const formatFecha = tx.fecha.split('T')[0]
+          const fechaFormateada = formatFechaCorta(tx.fecha) || tx.fecha.split('T')[0]
 
           return (
             <div
@@ -273,7 +273,7 @@ export const TablaPreviewImportacion: React.FC<TablaPreviewImportacionProps> = (
             >
               {/* Encabezado: Fecha + Incluir */}
               <div className={styles.cardHeader}>
-                <span className={styles.cardFecha}>{formatFecha}</span>
+                <span className={styles.cardFecha}>{fechaFormateada}</span>
                 <label className={styles.cardCheckLabel}>
                   <input
                     type="checkbox"

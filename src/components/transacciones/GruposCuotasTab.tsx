@@ -13,28 +13,18 @@ import categoriaService from '@/services/categoria.service'
 import tarjetaService from '@/services/tarjeta.service'
 import suscripcionService from '@/services/suscripcion.service'
 import type { GrupoCuotasResumen, GrupoCuotasUpdate, Billetera, Categoria, TarjetaCredito, Subcategoria, Suscripcion } from '@/types'
-import { formatMonto, formatMontoCorto } from '@/utils/format'
+import { formatFechaCorta, formatMonto, formatMontoCorto } from '@/utils/format'
 import { sortBilleteras } from '@/lib/utils/billeteras.utils'
 import { sileo } from 'sileo'
 import { useModal } from '@/hooks/useModal'
 import { useNotificaciones } from '@/hooks/useNotificaciones'
+import { useViewport } from '@/hooks/useViewport'
 import { getErrorMessage } from '@/utils/errorMessages'
-import { EmptyState, GruposCuotasSkeleton, PageSummaryBar } from '@/components/ui'
+import { EmptyState, GruposCuotasSkeleton, MontoFit, PageSummaryBar } from '@/components/ui'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import GrupoCuotasAvatar from './GrupoCuotasAvatar'
 import GrupoCuotasDetalleModal from './GrupoCuotasDetalleModal'
 import GrupoCuotasEditarModal from './GrupoCuotasEditarModal'
-
-function formatDiaMes(fechaStr?: string | null): string {
-  if (!fechaStr) return ''
-  const clean = fechaStr.split('T')[0]
-  const parts = clean.split('-')
-  if (parts.length === 3) {
-    const [, mm, dd] = parts
-    return `${dd}/${mm}`
-  }
-  return fechaStr
-}
 
 interface GruposCuotasTabProps {
   refreshTrigger?: number
@@ -44,6 +34,7 @@ interface GruposCuotasTabProps {
 }
 
 export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpenNew, grupoInicialId }: GruposCuotasTabProps = {}) {
+  const { esCelular } = useViewport()
   const [grupos, setGrupos] = useState<GrupoCuotasResumen[]>([])
   const [loading, setLoading] = useState(true)
   const [selectedGrupo, setSelectedGrupo] = useState<GrupoCuotasResumen | null>(null)
@@ -417,7 +408,7 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
   }
 
   const handleAdelantar = (grupo: GrupoCuotasResumen) => {
-    const ddmm = formatDiaMes(grupo.vencimiento_adelanto)
+    const ddmm = formatFechaCorta(grupo.vencimiento_adelanto)
     const fechaTexto = ddmm ? ` que vence el ${ddmm}` : ''
     const esSingular = grupo.cantidad_pendientes === 1
     const linea = esSingular
@@ -578,17 +569,7 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
     setSearch('')
   }
 
-  const formatFecha = (fechaStr: string) => {
-    if (!fechaStr) return ''
-    try {
-      const cleanStr = fechaStr.split('T')[0]
-      const [year, month, day] = cleanStr.split('-')
-      const date = new Date(Number(year), Number(month) - 1, Number(day))
-      return date.toLocaleDateString('es-AR', { day: 'numeric', month: 'short' })
-    } catch {
-      return fechaStr
-    }
-  }
+  const formatFecha = (fechaStr: string) => formatFechaCorta(fechaStr) || fechaStr
 
   // Métricas globales (Desktop only)
   const metricas = useMemo(() => {
@@ -711,9 +692,9 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
           <div className={styles.filterTabsWrapperMobile}>
             <SegmentedControl<'activas' | 'completadas' | 'todas'>
               options={[
-                { value: 'activas', label: `Activas (${metricas.cuotasActivas})` },
+                { value: 'activas', label: 'Activas' },
                 { value: 'completadas', label: 'Finalizadas' },
-                { value: 'todas', label: `Todas (${grupos.length})` },
+                { value: 'todas', label: 'Todas' },
               ]}
               value={statusFilter}
               onChange={setStatusFilter}
@@ -797,11 +778,83 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
               ? Math.min(100, Math.max(0, (grupo.cantidad_pagadas / grupo.cantidad_cuotas) * 100))
               : 0
 
+            const tituloCompra = grupo.descripcion?.trim() || 'Compra con tarjeta'
+            const montoPrincipal = isSinglePayment ? grupo.monto_total : grupo.monto_cuota
+
+            if (esCelular) {
+              return (
+                <div
+                  key={grupo.id}
+                  className={`${styles.row} ${isCancelled ? styles.rowCancelled : ''}`}
+                  onClick={() => handleOpenDetail(grupo)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault()
+                      handleOpenDetail(grupo)
+                    }
+                  }}
+                  role="button"
+                  tabIndex={0}
+                >
+                  <div className={styles.rowAvatar}>
+                    <GrupoCuotasAvatar
+                      grupo={grupo}
+                      categorias={categorias}
+                      subcategorias={subcategorias}
+                      suscripciones={suscripciones}
+                      size={22}
+                      fallbackIconSize={18}
+                      fallbackClassName={styles.rowAvatarIcon}
+                    />
+                  </div>
+
+                  <div className={styles.rowInfo}>
+                    <div className={styles.rowTitleRow}>
+                      <span className={styles.rowTitle} title={tituloCompra}>
+                        {tituloCompra}
+                      </span>
+                    </div>
+                    {grupo.tarjeta_nombre && (
+                      <span className={styles.rowMobileCard} title={grupo.tarjeta_nombre}>
+                        {grupo.tarjeta_nombre}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className={styles.rowAmountArea}>
+                    <span className={styles.rowMonthlyAmount}>
+                      <MontoFit
+                        completo={formatMonto(montoPrincipal, grupo.moneda)}
+                        corto={formatMontoCorto(montoPrincipal, grupo.moneda)}
+                      />
+                    </span>
+                    {isCancelled ? (
+                      <span className={styles.rowMobileStatusCancelled}>Cancelada</span>
+                    ) : isCompleted ? (
+                      <span className={styles.rowMobileStatusCompleted}>Listo</span>
+                    ) : isSinglePayment ? (
+                      <span className={styles.rowMobileStatusMuted}>Pago único</span>
+                    ) : (
+                      <span className={styles.rowMobileStatusMuted}>
+                        {grupo.cantidad_pagadas} de {grupo.cantidad_cuotas}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              )
+            }
+
             return (
               <div 
                 key={grupo.id} 
                 className={`${styles.row} ${isCancelled ? styles.rowCancelled : ''}`}
                 onClick={() => handleOpenDetail(grupo)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    handleOpenDetail(grupo)
+                  }
+                }}
                 role="button"
                 tabIndex={0}
               >

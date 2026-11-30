@@ -1,24 +1,21 @@
 import jsPDF from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import type { Transaccion, MovimientoItem, TotalesMoneda } from '@/types'
+import { formatFecha, formatFechaCorta } from '@/utils/format'
 
 interface TransaccionConRelaciones extends Transaccion {
   billetera?: { nombre?: string } | null
   categoria?: { nombre?: string } | null
 }
 
-const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
-
 function fmtFecha(iso: string): string {
   if (!iso) return '—'
-  const [, m, d] = iso.split('T')[0].split('-').map(Number)
-  return `${d} ${MESES[m - 1]}`
+  return formatFechaCorta(iso) || '—'
 }
 
 function fmtFechaConAnio(iso: string): string {
   if (!iso) return '—'
-  const [y, m, d] = iso.split('T')[0].split('-').map(Number)
-  return `${d} ${MESES[m - 1]} ${y}`
+  return formatFecha(iso) || '—'
 }
 
 function formatMonto(n: number): string {
@@ -282,8 +279,7 @@ export function exportarTransaccionesPDF(params: {
       doc.setTextColor(138, 149, 168)
       
       const hoy = new Date()
-      const fechaGen = `Generado el ${hoy.getDate()} ${
-        MESES[hoy.getMonth()]} ${hoy.getFullYear()}`
+      const fechaGen = `Generado el ${formatFecha(hoy)}`
       doc.text(fechaGen + ' · miargentum.com', 16, footerY)
       doc.text(`${pageNum} / ${pageCount}`, 194, footerY, { align: 'right' })
     }

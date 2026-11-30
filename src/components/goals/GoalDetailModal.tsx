@@ -21,10 +21,9 @@ import goalsService from '@/services/goals.service'
 import type { Goal, GoalMovement } from '@/types/goals'
 import { EstadoMeta } from '@/types/goals'
 import type { Billetera } from '@/types'
-import { formatMonto, formatFecha } from '@/utils/format'
+import { formatMonto, formatFecha, formatFechaCorta } from '@/utils/format'
 import { sileo } from 'sileo'
 import { useModal } from '@/hooks/useModal'
-import { useViewport } from '@/hooks/useViewport'
 import { getErrorMessage } from '@/utils/errorMessages'
 import styles from './GoalDetailModal.module.css'
 
@@ -44,7 +43,6 @@ export default function GoalDetailModal({
   onSuccess
 }: GoalDetailModalProps) {
   const { open: openModal, confirm } = useModal()
-  const { esCelular } = useViewport()
   const [freshGoal, setFreshGoal] = useState<Goal | null>(null)
   const [showAllMovements, setShowAllMovements] = useState(false)
 
@@ -301,7 +299,7 @@ export default function GoalDetailModal({
                 <span className={styles.dateMeta}>
                   <Calendar size={12} className={styles.dateIcon} />
                   <span>
-                    {goal.fecha_limite ? `Vence ${formatFecha(goal.fecha_limite)}` : 'Sin límite'}
+                    {goal.fecha_limite ? `Vence ${formatFechaCorta(goal.fecha_limite)}` : 'Sin límite'}
                   </span>
                 </span>
               </div>
@@ -403,7 +401,7 @@ export default function GoalDetailModal({
                             title={`${m.billetera?.nombre ? `${m.billetera.nombre} · ` : ''}${formatFecha(m.fecha || m.fecha_creacion)}`}
                           >
                             {m.billetera?.nombre ? `${m.billetera.nombre} · ` : ''}
-                            {formatFecha(m.fecha || m.fecha_creacion, { incluirAnio: !esCelular })}
+                            {formatFechaCorta(m.fecha || m.fecha_creacion)}
                           </span>
                         </div>
 

@@ -12,6 +12,7 @@ import { TransferenciaDualAvatar } from '@/components/ui'
 import { resolverBilleterasTransferencia } from '@/lib/utils/transferenciaVisual.utils'
 import MovimientoIconos from './MovimientoIconos'
 import { formatMonto } from '@/utils/format'
+import { formatFechaCorta } from '@/utils/format'
 import styles from './MovimientoRow.module.css'
 
 interface MovimientoRowProps {
@@ -27,11 +28,7 @@ interface MovimientoRowProps {
 }
 
 function formatDDMM(fechaIso?: string | null): string {
-  if (!fechaIso) return ''
-  const clean = fechaIso.split('T')[0]
-  const parts = clean.split('-')
-  if (parts.length < 3) return fechaIso
-  return `${parts[2]}/${parts[1]}`
+  return formatFechaCorta(fechaIso)
 }
 
 const MovimientoRow = memo(({

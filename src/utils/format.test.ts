@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatFecha, formatPorcentaje, formatMontoCorto } from './format';
+import { formatFecha, formatFechaCorta, formatPorcentaje, formatMontoCorto } from './format';
 
 describe('formatFecha', () => {
   it('incluye el año por defecto en formato DD/MM/AAAA', () => {
@@ -14,6 +14,27 @@ describe('formatFecha', () => {
 
   it('devuelve cadena vacía ante una fecha inválida', () => {
     expect(formatFecha('fecha-invalida')).toBe('');
+  });
+});
+
+describe('formatFechaCorta', () => {
+  const ref2026 = new Date(2026, 10, 29);
+
+  it('omite el año cuando es el año actual (DD/MM)', () => {
+    expect(formatFechaCorta('2026-12-03', ref2026)).toBe('03/12');
+    expect(formatFechaCorta('2026-01-05T15:30:00', ref2026)).toBe('05/01');
+  });
+
+  it('incluye el año cuando es distinto al año actual (DD/MM/AAAA)', () => {
+    expect(formatFechaCorta('2027-03-15', ref2026)).toBe('15/03/2027');
+    expect(formatFechaCorta('2025-11-28', ref2026)).toBe('28/11/2025');
+  });
+
+  it('devuelve cadena vacía ante valores nulos, vacíos o inválidos', () => {
+    expect(formatFechaCorta(null, ref2026)).toBe('');
+    expect(formatFechaCorta(undefined, ref2026)).toBe('');
+    expect(formatFechaCorta('', ref2026)).toBe('');
+    expect(formatFechaCorta('no-es-fecha', ref2026)).toBe('');
   });
 });
 

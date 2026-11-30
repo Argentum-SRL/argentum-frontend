@@ -1,4 +1,5 @@
 import type { Billetera } from '@/types'
+import { formatFechaCorta } from '@/utils/format'
 
 interface AvisoSaldoTransferenciaProps {
   origen?: Billetera | null
@@ -7,12 +8,7 @@ interface AvisoSaldoTransferenciaProps {
 }
 
 function formatFechaDDMMAAAA(fechaIso: string): string {
-  const clean = fechaIso.split('T')[0]
-  const parts = clean.split('-')
-  if (parts.length === 3) {
-    return `${parts[2]}/${parts[1]}/${parts[0]}`
-  }
-  return clean
+  return formatFechaCorta(fechaIso)
 }
 
 export default function AvisoSaldoTransferencia({

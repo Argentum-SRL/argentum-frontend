@@ -53,6 +53,14 @@
   box-shadow: var(--focus-ring);
 }
 
+.input[type="search"]:focus,
+.input[type="search"]:focus-visible {
+  border-color: var(--search-border-focus);
+  outline: 2px solid var(--search-focus-outline);
+  outline-offset: 0;
+  box-shadow: none;
+}
+
 .input:disabled {
   opacity: var(--control-disabled-opacity);
   cursor: not-allowed;

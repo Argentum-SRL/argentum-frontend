@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from '@/components/ui/icons'
+import { useDevolverFoco } from '@/hooks/useDevolverFoco'
 import styles from './Modal.module.css'
 
 export interface ModalStepDots {
@@ -61,6 +62,8 @@ const Modal: React.FC<ModalProps> = ({
   const dragStartYRef = useRef(0)
   const isDraggingSheetRef = useRef(false)
   const sheetDeltaYRef = useRef(0)
+
+  useDevolverFoco(isOpen)
 
   const handleSheetPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (variant !== 'sheet' || !closeOnOverlayClick || !e.isPrimary) return

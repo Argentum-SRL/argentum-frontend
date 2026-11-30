@@ -1,5 +1,6 @@
-import { useEffect, useState, useCallback, useMemo, type ReactNode } from 'react'
+import { useEffect, useState, useCallback, useMemo, useRef, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
+import type { AxiosRequestConfig } from 'axios'
 import api from '../services/api'
 import { clearTokens, getToken, setToken } from '../services/api'
 import type { Usuario, AuthResponse } from '../types/index'
@@ -7,8 +8,58 @@ import { AuthContext } from './AuthContext'
 import { setNavigate, setLogoutFn } from '../utils/browserHistory'
 import { limpiarSesionCompleta } from '@/utils/sessionCleanup'
 
+const MSG_CONSULTAR_ADMIN = 'argentum:estado-admin'
+
+function esIframeMismoOrigen(): boolean {
+  if (typeof window === 'undefined') return false
+  try {
+    return (
+      window.self !== window.top &&
+      window.top?.location.origin === window.location.origin
+    )
+  } catch {
+    return false
+  }
+}
+
+function consultarAdminEnPadre(userId: string): Promise<boolean> {
+  if (
+    typeof window === 'undefined' ||
+    typeof MessageChannel === 'undefined' ||
+    !window.parent ||
+    window.parent === window
+  ) {
+    return Promise.resolve(false)
+  }
+  return new Promise((resolve) => {
+    const channel = new MessageChannel()
+    const timer = window.setTimeout(() => {
+      channel.port1.close()
+      resolve(false)
+    }, 500)
+    channel.port1.onmessage = (event: MessageEvent) => {
+      window.clearTimeout(timer)
+      channel.port1.close()
+      const data = event.data as { isAdmin?: boolean; userId?: string | null } | null
+      resolve(Boolean(data?.isAdmin && data?.userId === userId))
+    }
+    try {
+      window.parent.postMessage(
+        { tipo: MSG_CONSULTAR_ADMIN },
+        window.location.origin,
+        [channel.port2]
+      )
+    } catch {
+      window.clearTimeout(timer)
+      channel.port1.close()
+      resolve(false)
+    }
+  })
+}
+
 function checkHasSessionMarker(): boolean {
   return (
+    esIframeMismoOrigen() ||
     (typeof document !== 'undefined' && document.cookie.includes('argentum_has_session=true')) ||
     (typeof localStorage !== 'undefined' && localStorage.getItem('argentum_has_session') === 'true') ||
     (typeof window !== 'undefined' && (
@@ -84,6 +135,39 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const timeoutId = setTimeout(() => controller.abort(), 10000)
     let mounted = true
 
+    // En un iframe del mismo origen (ej. laboratorio de avisos) nunca rotamos el
+    // refresh_token ni borramos localStorage del padre; validamos la cookie HttpOnly.
+    if (esIframeMismoOrigen()) {
+      const cfg: AxiosRequestConfig & { _skipAuthRefresh?: boolean } = {
+        signal: controller.signal,
+        _skipAuthRefresh: true,
+      }
+      api
+        .get<Usuario>('/usuarios/me', cfg)
+        .then(async (userRes) => {
+          if (!mounted) return
+          let esAdmin = Boolean(userRes.data.is_admin || userRes.data.rol === 'admin')
+          if (!esAdmin) {
+            esAdmin = await consultarAdminEnPadre(userRes.data.id)
+          }
+          if (mounted) {
+            setUsuario({ ...userRes.data, is_admin: esAdmin })
+          }
+        })
+        .catch(() => {
+          // Silencioso en iframe: no alteramos el almacenamiento de la ventana padre
+        })
+        .finally(() => {
+          clearTimeout(timeoutId)
+          if (mounted) setIsLoading(false)
+        })
+      return () => {
+        mounted = false
+        controller.abort()
+        clearTimeout(timeoutId)
+      }
+    }
+
     api
       .post('/auth/refresh', null, { signal: controller.signal })
       .then(async (refreshRes) => {
@@ -144,7 +228,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const is_admin = useMemo(() => {
-    if (usuario?.is_admin) return true
+    if (usuario?.is_admin || usuario?.rol === 'admin') return true
     const token = getToken()
     if (token) {
       try {
@@ -156,6 +240,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     return false
   }, [usuario])
+
+  const estadoAdminRef = useRef<{ isAdmin: boolean; userId: string | null }>({
+    isAdmin: false,
+    userId: null,
+  })
+  useEffect(() => {
+    estadoAdminRef.current = {
+      isAdmin: is_admin,
+      userId: usuario?.id ?? null,
+    }
+  }, [is_admin, usuario?.id])
+
+  // Responde a iframes del mismo origen si el usuario ya verificado tiene rol admin
+  useEffect(() => {
+    if (typeof window === 'undefined' || esIframeMismoOrigen()) return
+    const origen = window.location.origin
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== origen) return
+      const data = event.data as { tipo?: string } | null
+      if (!data || data.tipo !== MSG_CONSULTAR_ADMIN) return
+      const port = event.ports?.[0]
+      if (!port) return
+      port.postMessage(estadoAdminRef.current)
+    }
+    window.addEventListener('message', onMessage)
+    return () => window.removeEventListener('message', onMessage)
+  }, [])
 
   const contextValue = useMemo(
     () => ({

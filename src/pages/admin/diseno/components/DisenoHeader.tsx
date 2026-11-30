@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import {
   ShieldCheck,
   RefreshCw,
@@ -5,6 +6,7 @@ import {
   Moon,
   Sun,
   AlertTriangle,
+  Bell,
 } from '@/components/ui/icons'
 import { Layout, Database } from 'lucide-react'
 import styles from './DisenoHeader.module.css'
@@ -87,6 +89,15 @@ export default function DisenoHeader({
         </div>
 
         <div className={styles.headerActions}>
+          <Link
+            to="/diseno/notificacion"
+            className={styles.actionBtn}
+            title="Probar avisos en celular y computadora"
+          >
+            <Bell size={15} />
+            <span>Laboratorio de avisos</span>
+          </Link>
+
           <button
             type="button"
             className={styles.themeToggleBtn}

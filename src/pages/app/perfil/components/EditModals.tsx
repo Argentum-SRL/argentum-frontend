@@ -1,5 +1,4 @@
 import React, { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { X, AlertCircle, Eye, EyeOff } from '@/components/ui/icons'
 import type { Usuario } from '@/types'
 import usuarioService from '@/services/usuario.service'
@@ -239,9 +238,7 @@ const DatosPersonalesForm: React.FC<{
 const EmailForm: React.FC<{
   usuario: Usuario | null
   onClose: () => void
-  updateUsuario: (u: Usuario) => void
-}> = ({ usuario, onClose, updateUsuario }) => {
-  const navigate = useNavigate()
+}> = ({ usuario, onClose }) => {
   const [isSaving, setIsSaving] = useState(false)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [showPassword, setShowPassword] = useState(false)
@@ -278,18 +275,14 @@ const EmailForm: React.FC<{
     }
 
     try {
-      const res = await usuarioService.actualizarEmail({
+      await usuarioService.actualizarEmail({
         email_nuevo: emailLimpio,
         password_actual: hasPassword ? passwordActual : undefined,
       })
-      if (usuario) {
-        updateUsuario({ ...usuario, email: emailLimpio, email_verificado: false })
-      }
-      sileo.success({ title: 'Email actualizado. Revisá tu casilla para confirmarlo.' })
+      sileo.success({
+        title: `Se mandó un mail a ${emailLimpio}. Tocá el link para terminar el cambio.`,
+      })
       onClose()
-      if (res.requiere_verificacion_email) {
-        navigate('/auth/verificar-email', { state: { email: emailLimpio } })
-      }
     } catch (err: unknown) {
             const msg = getErrorMessage(
         err,
@@ -437,7 +430,6 @@ export const EditModals: React.FC<EditModalsProps> = ({
           <EmailForm
             usuario={usuario}
             onClose={onClose}
-            updateUsuario={updateUsuario}
           />
         )}
       </div>

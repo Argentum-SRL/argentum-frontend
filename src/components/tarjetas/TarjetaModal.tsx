@@ -12,6 +12,7 @@ import { useModal } from '@/hooks/useModal'
 import { useAuth } from '@/hooks/useAuth'
 import tarjetaService from '@/services/tarjeta.service'
 import { RED_LABEL } from '@/lib/utils/tarjeta.utils'
+import { nombreTarjetaAGuardar, ultimos4DesdeNombre } from '@/utils/tarjetas'
 import { getBankById, findBankByNombre, sortBilleteras } from '@/lib/utils/billeteras.utils'
 import type { Billetera, TarjetaCredito, TarjetaCreditoCreate } from '@/types'
 import BilleteraCard from '@/components/billeteras/BilleteraCard'
@@ -242,7 +243,7 @@ function getInitialTarjetaState(data?: { tarjeta: TarjetaCredito | null; billete
     const t = data.tarjeta
     return {
       ...initialState,
-      ultimos4: t.nombre.replace('•••• ', ''),
+      ultimos4: ultimos4DesdeNombre(t.nombre),
       apodo: t.apodo || '',
       red: t.red,
       billeteraId: t.billetera_id,
@@ -384,7 +385,11 @@ export const TarjetaModal: React.FC = () => {
   // Navegación de Pasos
   const goNext = () => {
     if (step === 1) {
-      if (!state.ultimos4 || state.ultimos4.length !== 4) {
+      const nombrePaso1 = nombreTarjetaAGuardar(
+        state.ultimos4,
+        data?.tarjeta?.nombre
+      )
+      if (!nombrePaso1) {
         sileo.error({ title: 'Ingresá los 4 últimos números de la tarjeta.' })
         return
       }
@@ -477,8 +482,18 @@ export const TarjetaModal: React.FC = () => {
       const isoVencimiento = inferFechaIso(state.proximoVencimiento, 'vencimiento', isoCierre || undefined)
       const isoUltimoCierre = state.ultimoCierre ? inferFechaIso(state.ultimoCierre, 'ultimo_cierre', isoCierre || undefined) : null
 
+      const nombreFinal = nombreTarjetaAGuardar(
+        state.ultimos4,
+        data?.tarjeta?.nombre
+      )
+      if (!nombreFinal) {
+        sileo.error({ title: 'Ingresá los 4 últimos números de la tarjeta.' })
+        dispatch({ type: 'SET_FIELD', field: 'loading', value: false })
+        return
+      }
+
       const payload: TarjetaCreditoCreate = {
-        nombre: `•••• ${state.ultimos4}`,
+        nombre: nombreFinal,
         apodo: state.apodo && state.apodo.trim() ? state.apodo.trim() : null,
         red: state.red,
         billetera_id: state.billeteraId,

@@ -268,3 +268,16 @@ tests/test_reglas_texto_web*.py en backend, y reglasTextoWeb.ts y textosCartelit
 - **Control por área:** Las reglas responsive por área las controla src/styles/responsiveAreas.test.ts; cada fase agrega su carpeta a AREAS.
 - **Orden de cascada `@media` (FC1):** En cada archivo `.css` (y en sus partes, en el orden de `@import`) todo bloque `@media` va DESPUÉS de las reglas base de los mismos selectores; si se mueven o fusionan bloques `@media`, nunca subirlos arriba de la regla base. Lo controla `src/styles/cascadaMedia.test.ts`.
 - **Montaje único en layouts responsive (FC1):** Un layout nunca dibuja dos veces el mismo contenido para celular y escritorio; se elige con `useViewport`.
+
+### Laboratorio de avisos (fase_j4b2)
+- **Rutas (solo admin)**: `/diseno/notificacion`, `/diseño/notificacion`,
+  `/admin/diseno/notificacion` y `/app/diseno/notificacion` (dentro de `AppWrapper`, junto a
+  `DisenoPage`); marco aislado `/diseno/notificacion/marco` dentro de `ProtectedRoute` admin
+  y fuera de `AppWrapper`.
+- **Catálogo (`src/data/catalogo-avisos.json`)**: generado con `npm run catalogo:avisos`
+  (`scripts/generar-catalogo-avisos.mjs`). Cada vez que se suma o cambia un aviso (`sileo`)
+  en `src/` hay que correr `npm run catalogo:avisos` (controlado por
+  `src/data/catalogoAvisos.test.ts`).
+- **Exclusión única**: `pages/admin/diseno/notificaciones/MarcoAvisos.tsx` es el único archivo
+  excluido del escáner `src/utils/textosCartelitos.test.ts` porque solo muestra copias de los
+  avisos de otros archivos.

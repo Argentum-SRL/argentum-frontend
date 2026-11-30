@@ -28,6 +28,12 @@ const PerfilPage = lazy(() => import('@/pages/app/perfil/PerfilPage'))
 const ToolsPage = lazy(() => import('@/pages/app/tools/ToolsPage'))
 const AdminPage = lazy(() => import('@/pages/AdminPage'))
 const DisenoPage = lazy(() => import('@/pages/admin/diseno/DisenoPage'))
+const LaboratorioAvisos = lazy(
+  () => import('@/pages/admin/diseno/notificaciones/LaboratorioAvisos')
+)
+const MarcoAvisos = lazy(
+  () => import('@/pages/admin/diseno/notificaciones/MarcoAvisos')
+)
 const AnimacionPreviewPage = lazy(() => import('@/pages/admin/AnimacionPreviewPage'))
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'))
 const TermsPage = lazy(() => import('@/pages/TermsPage'))
@@ -63,6 +69,11 @@ const router = createBrowserRouter([
           { path: '/animacion', element: <AnimacionPreviewPage />, errorElement: <PageErrorBoundary /> },
           { path: '/app/animacion', element: <AnimacionPreviewPage />, errorElement: <PageErrorBoundary /> },
           {
+            path: '/diseno/notificacion/marco',
+            element: <MarcoAvisos />,
+            errorElement: <PageErrorBoundary />,
+          },
+          {
             element: <AppWrapper />,
             errorElement: <PageErrorBoundary />,
             children: [
@@ -71,6 +82,26 @@ const router = createBrowserRouter([
               { path: '/diseno', element: <DisenoPage />, errorElement: <PageErrorBoundary /> },
               { path: '/admin/diseno', element: <DisenoPage />, errorElement: <PageErrorBoundary /> },
               { path: '/app/diseno', element: <DisenoPage />, errorElement: <PageErrorBoundary /> },
+              {
+                path: '/diseño/notificacion',
+                element: <LaboratorioAvisos />,
+                errorElement: <PageErrorBoundary />,
+              },
+              {
+                path: '/diseno/notificacion',
+                element: <LaboratorioAvisos />,
+                errorElement: <PageErrorBoundary />,
+              },
+              {
+                path: '/admin/diseno/notificacion',
+                element: <LaboratorioAvisos />,
+                errorElement: <PageErrorBoundary />,
+              },
+              {
+                path: '/app/diseno/notificacion',
+                element: <LaboratorioAvisos />,
+                errorElement: <PageErrorBoundary />,
+              },
               { path: '/app/lo-que-se-repite', element: <LoQueSeRepitePage />, errorElement: <PageErrorBoundary /> },
             ],
           },

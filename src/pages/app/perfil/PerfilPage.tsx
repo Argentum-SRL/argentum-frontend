@@ -9,6 +9,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { sileo } from 'sileo'
 import * as authService from '@/services/auth.service'
 import usuarioService from '@/services/usuario.service'
+import { textoCambioEmail } from '@/utils/cambioEmail'
 import { getErrorMessage } from '@/utils/errorMessages'
 import type { MetodosLogin } from '@/types'
 import FotoCropModal from '@/components/perfil/FotoCropModal'
@@ -37,6 +38,33 @@ export default function PerfilPage() {
   const handleTabChange = (tab: TabType) => {
     navigate(`/app/perfil?tab=${tab}`, { replace: true })
   }
+
+  // Mostrar el resultado al volver desde el link de confirmación de cambio de email
+  const emailCambioProcesadoRef = useRef(false)
+  useEffect(() => {
+    if (emailCambioProcesadoRef.current) return
+    const params = new URLSearchParams(location.search)
+    const valor = params.get('email_cambio')
+    const resultado = textoCambioEmail(valor)
+    if (!resultado) return
+    emailCambioProcesadoRef.current = true
+    params.delete('email_cambio')
+    const qs = params.toString()
+    navigate(qs ? `/app/perfil?${qs}` : '/app/perfil', { replace: true })
+    if (resultado.tipo === 'ok') {
+      usuarioService
+        .getMe()
+        .then((u) => {
+          updateUsuario(u)
+          sileo.success({ title: resultado.texto })
+        })
+        .catch(() => {
+          sileo.success({ title: resultado.texto })
+        })
+    } else {
+      sileo.error({ title: resultado.texto })
+    }
+  }, [location.search, navigate, updateUsuario])
 
   // ── 2. Login Methods Fetching ────────────────────────────────────────────
   const [metodosLogin, setMetodosLogin] = useState<MetodosLogin | null>(null)

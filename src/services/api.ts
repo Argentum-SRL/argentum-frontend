@@ -65,10 +65,13 @@ api.interceptors.response.use(
       return Promise.reject(error)
     }
 
-    const originalRequest = error.config
+    const originalRequest = error.config as
+      | (typeof error.config & { _retry?: boolean; _skipAuthRefresh?: boolean })
+      | undefined
     const isExpected401 = error.response?.status === 401 && (
       originalRequest?.url?.includes('/auth/refresh') ||
-      originalRequest?.url?.includes('/auth/me')
+      originalRequest?.url?.includes('/auth/me') ||
+      Boolean(originalRequest?._skipAuthRefresh)
     )
 
     if (error.response) {
@@ -86,7 +89,12 @@ api.interceptors.response.use(
     }
 
     const isAuthEndpoint = originalRequest.url?.includes('/auth/') && !originalRequest.url?.includes('/auth/me')
-    if (error.response?.status !== 401 || originalRequest._retry || isAuthEndpoint) {
+    if (
+      error.response?.status !== 401 ||
+      originalRequest._retry ||
+      originalRequest._skipAuthRefresh ||
+      isAuthEndpoint
+    ) {
       return Promise.reject(error)
     }
 

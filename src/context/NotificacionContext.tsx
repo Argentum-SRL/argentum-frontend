@@ -271,7 +271,7 @@ export function NotificacionProvider({ children }: { children: ReactNode }) {
 
   // Carga inicial al autenticar
   useEffect(() => {
-    if (!isAuthenticated) {
+    if (!isAuthenticated || esMarcoPreviewAvisos()) {
       return
     }
 
@@ -306,7 +306,7 @@ export function NotificacionProvider({ children }: { children: ReactNode }) {
 
   // Conexión SSE
   useEffect(() => {
-    if (!isAuthenticated) return
+    if (!isAuthenticated || esMarcoPreviewAvisos()) return
 
     let eventSource: EventSource | null = null
     let reconnectTimeout: ReturnType<typeof setTimeout> | null = null
@@ -408,7 +408,7 @@ export function NotificacionProvider({ children }: { children: ReactNode }) {
 
   // Detecta el paso a segundo plano y revisa avisos nuevos o regresos largos al volver a la pestaña/app.
   useEffect(() => {
-    if (!isAuthenticated || typeof document === 'undefined') return
+    if (!isAuthenticated || esMarcoPreviewAvisos() || typeof document === 'undefined') return
 
     const alCambiarVisibilidad = () => {
       if (document.visibilityState === 'hidden') {
@@ -463,5 +463,12 @@ export function NotificacionProvider({ children }: { children: ReactNode }) {
     <NotificacionContext.Provider value={contextValue}>
       {children}
     </NotificacionContext.Provider>
+  )
+}
+
+function esMarcoPreviewAvisos(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    window.location.pathname === '/diseno/notificacion/marco'
   )
 }

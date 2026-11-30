@@ -120,11 +120,14 @@ export default function WppChatMockup() {
   const [visibleMsgs, setVisibleMsgs] = useState(reducedMotion ? 4 : 0)
   const [typingState, setTypingState] = useState<'none' | 'bot1' | 'bot2'>('none')
   const [chatFading, setChatFading] = useState(false)
-  const messagesEndRef = useRef<HTMLDivElement>(null)
+  const messagesListRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
+      const container = messagesListRef.current
+      if (container) {
+        container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' })
+      }
     }, 50)
     return () => clearTimeout(timer)
   }, [visibleMsgs, typingState])
@@ -188,6 +191,7 @@ export default function WppChatMockup() {
 
           {/* Messages */}
           <div
+            ref={messagesListRef}
             className={`${styles.messages} scrollbar-none`}
             style={{
               '--chat-opacity': chatFading ? 0 : 1,
@@ -199,7 +203,6 @@ export default function WppChatMockup() {
             {visibleMsgs >= 3 && <ChatBubble key="msg-2" msg={ALL_MSGS[2]} />}
             {typingState === 'bot2' && <TypingIndicator key="typing-2" />}
             {visibleMsgs >= 4 && <ChatBubble key="msg-3" msg={ALL_MSGS[3]} />}
-            <div ref={messagesEndRef} />
           </div>
         </div>
       </div>

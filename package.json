@@ -18,6 +18,7 @@
     "audit:rules": "node scripts/audit-design-rules.mjs",
     "audit:plata": "node scripts/audit-formulas-plata.mjs",
     "audit:autofocus": "node scripts/audit-no-autofocus.mjs",
+    "catalogo:avisos": "node scripts/generar-catalogo-avisos.mjs",
     "test": "vitest run"
   },
   "dependencies": {

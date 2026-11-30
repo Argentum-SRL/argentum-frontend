@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect, useCallback, useLayoutEffect } from
 import { createPortal } from 'react-dom'
 import { Check } from '@/components/ui/icons'
 import Modal from '@/components/ui/Modal/Modal'
+import { useDevolverFoco } from '@/hooks/useDevolverFoco'
 import { useViewport } from '@/hooks/useViewport'
 import styles from './ColorPicker.module.css'
 
@@ -28,6 +29,7 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
   id,
 }) => {
   const [open, setOpen] = useState(false)
+  useDevolverFoco(open)
   const { esCelular: isMobile } = useViewport()
   const [panelStyle, setPanelStyle] = useState<React.CSSProperties>({})
   const [prevValue, setPrevValue] = useState(value)

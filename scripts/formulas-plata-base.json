@@ -698,5 +698,12 @@
     "cantidad": 1,
     "categoria": "ayuda_escritura",
     "motivo": "Ayuda de escritura para chip de 50% redondeado a enteros"
+  },
+  {
+    "archivo": "src/utils/format.ts",
+    "expresion": "Math.round(Math.abs(safeMonto) * 100)",
+    "cantidad": 1,
+    "categoria": "dibujo",
+    "motivo": "Decide si el monto se muestra con decimales (no calcula plata)"
   }
 ]

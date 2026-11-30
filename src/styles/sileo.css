@@ -1,14 +1,15 @@
 /* ==========================================================================
    Sileo Toast Theme & Adaptations for Argentum
-   Identidad visual: sobria, elegante, sin animaciones estridentes.
+   Card fluido y adaptable al contenido en todos los tamaños de pantalla
+   (320px a 2560px+): crece o se achica según el texto y envuelve líneas
+   sin que el contenido se salga nunca del contenedor.
    ========================================================================== */
 
 :root {
-  /* Duración y animación contenida (sin bounce excesivo) */
   --sileo-duration: 320ms;
   --sileo-spring-easing: cubic-bezier(0.16, 1, 0.3, 1);
-  --sileo-height: 42px;
-  --sileo-width: 360px;
+  --sileo-height: 44px;
+  --sileo-width: auto;
 
   /* Estados semánticos mapeados a la paleta de Argentum */
   --sileo-state-success: var(--success);
@@ -19,102 +20,280 @@
   --sileo-state-loading: var(--silver);
 }
 
-/* Contenedor del Viewport */
-[data-sileo-viewport] {
-  z-index: var(--z-modal) !important;
+/* Contenedor del Viewport (capa --z-toast: 600, siempre por encima de modales y popovers) */
+section[data-sileo-viewport] {
+  z-index: var(--z-toast) !important;
   pointer-events: none !important;
+  box-sizing: border-box;
+  contain: none;
+  overflow: visible;
 }
 
-/* Toast container & border radius moderado */
-[data-sileo-toast] {
+/* Ocultar el SVG fijo 350x40 de sileo: el propio botón es el card adaptable */
+section[data-sileo-viewport] [data-sileo-toast] [data-sileo-canvas] {
+  display: none;
+}
+
+/* Cápsula fluida adaptable al contenido:
+   - En 1 línea (44px de alto) border-radius: 22px forma un óvalo/píldora perfecta
+     concéntrica con el ícono circular de 22px (11px radio + 11px margen = 22px).
+   - En 2+ líneas o con descripción conserva esquinas suaves de 22px sin deformar ni
+     recortar el texto (práctica estándar estilo Dynamic Island / cápsula adaptable). */
+section[data-sileo-viewport][data-position] [data-sileo-toast] {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+  min-width: 0;
+  height: auto;
+  min-height: 44px;
+  padding: 10px 18px 10px 12px;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: var(--surface);
+  color: var(--text);
   font-family: inherit;
-  filter: drop-shadow(0 4px 16px rgba(0, 0, 0, 0.12));
+  text-align: center;
+  white-space: normal;
+  box-shadow: var(--elevation-lg);
+  filter: none;
+  contain: none;
+  overflow: visible;
 }
 
-:root.dark [data-sileo-toast],
-:root[data-theme="dark"] [data-sileo-toast],
-.dark [data-sileo-toast],
-[data-theme="dark"] [data-sileo-toast] {
-  filter: drop-shadow(0 6px 20px rgba(0, 0, 0, 0.45));
+section[data-sileo-viewport][data-position] [data-sileo-toast][data-ready="true"] {
+  opacity: 1;
+  transform: translateZ(0) scale(1);
+  transition: transform var(--motion-base) var(--ease-out),
+    opacity var(--motion-base) var(--ease-out);
 }
 
-/* SVG Canvas background & borders alineados con el tema */
-[data-sileo-svg] rect {
-  fill: var(--surface) !important;
-  stroke: var(--surface-alt) !important;
-  stroke-width: 1px !important;
+section[data-sileo-viewport][data-position] [data-sileo-toast]:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
-:root.dark [data-sileo-svg] rect,
-:root[data-theme="dark"] [data-sileo-svg] rect,
-.dark [data-sileo-svg] rect,
-[data-theme="dark"] [data-sileo-svg] rect {
-  stroke: rgba(255, 255, 255, 0.08) !important;
+:root.dark section[data-sileo-viewport][data-position] [data-sileo-toast],
+:root[data-theme="dark"] section[data-sileo-viewport][data-position] [data-sileo-toast],
+.dark section[data-sileo-viewport][data-position] [data-sileo-toast],
+[data-theme="dark"] section[data-sileo-viewport][data-position] [data-sileo-toast] {
+  border-color: rgba(255, 255, 255, 0.1);
 }
 
-/* Tipografía y textos acordes a Argentum */
-[data-sileo-title] {
+/* Cabecera en flujo normal (anula posicionamiento absoluto y recorte de sileo) */
+section[data-sileo-viewport][data-position] [data-sileo-toast] [data-sileo-header],
+section[data-sileo-viewport][data-position] [data-sileo-toast][data-ready="true"] [data-sileo-header] {
+  position: static;
+  left: auto;
+  top: auto;
+  bottom: auto;
+  transform: none;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  overflow: visible;
+  transition: none;
+}
+
+section[data-sileo-viewport][data-position] [data-sileo-toast] [data-sileo-header-stack] {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  min-width: 0;
+}
+
+section[data-sileo-viewport][data-position] [data-sileo-toast] [data-sileo-header-inner] {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+  gap: 8px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  white-space: normal;
+  opacity: 1;
+  filter: none;
+  transform: none;
+  animation: none;
+}
+
+section[data-sileo-viewport][data-position]
+  [data-sileo-toast]
+  [data-sileo-header-inner][data-layer="prev"] {
+  display: none;
+}
+
+section[data-sileo-viewport][data-position] [data-sileo-toast] [data-sileo-badge] {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  margin-top: 0;
+}
+
+/* Tipografía centrada y ajuste de línea para que el texto nunca salga de la cápsula */
+section[data-sileo-viewport][data-position] [data-sileo-toast] [data-sileo-title] {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
   font-family: inherit;
   font-size: 0.8125rem;
   font-weight: 600;
+  line-height: 1.4;
   letter-spacing: -0.01em;
-  text-transform: none !important;
-  color: var(--text) !important;
+  text-transform: none;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--text);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  hyphens: none;
 }
 
-[data-sileo-description] {
+/* Contenido desplegado (descripción / acción) siempre centrado y en flujo normal */
+section[data-sileo-viewport][data-position] [data-sileo-toast] [data-sileo-content],
+section[data-sileo-viewport][data-position]
+  [data-sileo-toast]
+  [data-sileo-content]:not([data-visible="true"]) {
+  position: static;
+  left: auto;
+  top: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 100%;
+  opacity: 1;
+  pointer-events: auto;
+  content-visibility: visible;
+  transition: none;
+}
+
+section[data-sileo-viewport][data-position] [data-sileo-toast] [data-sileo-description] {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
   font-family: inherit;
   font-size: 0.8125rem;
-  line-height: 1.35;
-  color: var(--text-2) !important;
+  line-height: 1.4;
+  color: var(--text-2);
+  text-align: center;
+  text-wrap: balance;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  hyphens: none;
+  contain: none;
+  content-visibility: visible;
 }
 
-[data-sileo-button] {
+section[data-sileo-viewport][data-position] [data-sileo-toast] [data-sileo-button] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 8px;
+  padding: 0 14px;
+  min-height: 32px;
   font-family: inherit;
   font-weight: 600;
   font-size: 0.75rem;
-  border-radius: 8px !important;
+  border-radius: 9999px;
 }
 
 /* --------------------------------------------------------------------------
-   Posicionamiento Responsive
-   - Mobile: top-center con safe-area-inset-top para evitar notches / status bars
-   - Desktop: bottom-right (32px offset)
+   Posicionamiento Responsive y Protección ante Notch / Dynamic Island / Cutout
+   - Celular (<= 767.98px): top-center con safe-area superior, laterales
+     (left/right para recortes asimétricos) y ajuste visualViewport (teclado iOS).
+   - PWA standalone/fullscreen: piso mínimo de 68px por si Android 15/16 Chrome
+     edge-to-edge o WebKit en arranque frío devuelven safe-area-inset-top = 0px.
+   - Tablet / Escritorio / Celular horizontal (>= 768px): bottom-right con
+     safe-area-inset-right/bottom/left para no tapar el notch lateral ni la barra
+     de gestos al rotar el teléfono.
    -------------------------------------------------------------------------- */
 
 @media (max-width: 767.98px) {
-  [data-sileo-viewport] {
-    --sileo-width: 100%;
-    top: calc(var(--mobile-top-clearance, 48px) + env(safe-area-inset-top, 0px)) !important;
+  section[data-sileo-viewport][data-position] {
+    top: calc(
+      var(--mobile-top-clearance, 48px) +
+      env(safe-area-inset-top, 0px) +
+      var(--toast-vv-top, 0px)
+    ) !important;
     bottom: auto !important;
-    left: 50% !important;
-    right: auto !important;
-    transform: translateX(-50%) !important;
-    align-items: center !important;
-    flex-direction: column-reverse !important;
-    width: 100% !important;
-    max-width: min(360px, calc(100% - 32px)) !important;
-    padding: 0 !important;
-    gap: 8px !important;
-    z-index: var(--z-modal) !important;
+    left: max(12px, env(safe-area-inset-left, 0px)) !important;
+    right: max(12px, env(safe-area-inset-right, 0px)) !important;
+    transform: none !important;
+    margin-inline: auto;
+    align-items: center;
+    flex-direction: column-reverse;
+    width: auto;
+    max-width: min(
+      380px,
+      calc(
+        100% - max(12px, env(safe-area-inset-left, 0px)) -
+        max(12px, env(safe-area-inset-right, 0px))
+      )
+    );
+    padding: 0;
+    gap: 8px;
   }
+}
 
-  [data-sileo-toast] {
-    max-width: 100%;
+@media (max-width: 767.98px) and (display-mode: standalone),
+  (max-width: 767.98px) and (display-mode: fullscreen) {
+  section[data-sileo-viewport][data-position] {
+    top: calc(
+      max(
+        calc(var(--mobile-top-clearance, 48px) + env(safe-area-inset-top, 0px)),
+        68px
+      ) + var(--toast-vv-top, 0px)
+    ) !important;
   }
 }
 
 @media (min-width: 768px) {
-  [data-sileo-viewport] {
+  section[data-sileo-viewport][data-position] {
     top: auto !important;
-    bottom: 32px !important;
-    right: 32px !important;
+    bottom: max(32px, calc(16px + env(safe-area-inset-bottom, 0px))) !important;
+    right: max(32px, calc(16px + env(safe-area-inset-right, 0px))) !important;
     left: auto !important;
     transform: none !important;
-    align-items: flex-end !important;
-    flex-direction: column !important;
-    max-width: 380px;
-    padding: 0 !important;
-    gap: 8px !important;
+    align-items: flex-end;
+    flex-direction: column;
+    width: min(
+      420px,
+      calc(
+        100% - max(32px, calc(16px + env(safe-area-inset-left, 0px))) -
+        max(32px, calc(16px + env(safe-area-inset-right, 0px)))
+      )
+    );
+    max-width: calc(
+      100% - max(32px, calc(16px + env(safe-area-inset-left, 0px))) -
+      max(32px, calc(16px + env(safe-area-inset-right, 0px)))
+    );
+    padding: 0;
+    gap: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  section[data-sileo-viewport][data-position] [data-sileo-toast][data-ready="true"] {
+    transition: none;
   }
 }

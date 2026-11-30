@@ -1,32 +1,32 @@
 {
-  "timestamp": "2026-11-26T04:25:03.597Z",
-  "executionTimeMs": 4278,
+  "timestamp": "2026-11-30T14:51:46.753Z",
+  "executionTimeMs": 3735,
   "scannedFiles": {
-    "total": 672,
-    "tsxAndTs": 485,
-    "css": 187,
-    "cssRules": 8572
+    "total": 712,
+    "tsxAndTs": 518,
+    "css": 194,
+    "cssRules": 9049
   },
   "inventorySummary": {
-    "totalVariantsDetected": 4315,
-    "sharedComponents": 233,
-    "localImplementations": 4082,
-    "divergencesAndDuplications": 4082,
-    "uniqueSharedPrimitives": 233
+    "totalVariantsDetected": 4405,
+    "sharedComponents": 238,
+    "localImplementations": 4167,
+    "divergencesAndDuplications": 4167,
+    "uniqueSharedPrimitives": 238
   },
   "categoryDistribution": {
-    "selectores_segmentados": 92,
+    "selectores_segmentados": 104,
     "opciones_seleccionables": 102,
-    "campos_entrada": 206,
-    "seleccion_avanzada": 8,
-    "botones_accion": 686,
-    "tarjetas_paneles": 582,
-    "modales_dialogos": 2043,
+    "campos_entrada": 212,
+    "seleccion_avanzada": 11,
+    "botones_accion": 698,
+    "tarjetas_paneles": 593,
+    "modales_dialogos": 2076,
     "navegacion": 11,
-    "elementos_informativos": 264,
-    "estados_interfaz": 191,
-    "elementos_financieros": 104,
-    "controles_especiales": 26
+    "elementos_informativos": 257,
+    "estados_interfaz": 202,
+    "elementos_financieros": 112,
+    "controles_especiales": 27
   },
   "criticalDivergenceFamilies": [
     {

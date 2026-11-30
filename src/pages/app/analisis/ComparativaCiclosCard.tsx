@@ -22,6 +22,7 @@ import { useTheme } from '@/hooks/useTheme'
 import { useViewport } from '@/hooks/useViewport'
 import { MontoFit } from '@/components/ui'
 import { mostrarAtajoAnioPasado } from './analisisAgregados'
+import { etiquetaOpcionCiclo, mostrarNotaInflacion } from './comparativaVista'
 import ChartLoadingState from './ChartLoadingState'
 import SelectorMontos from './SelectorMontos'
 import selectorStyles from './SelectorMontos.module.css'
@@ -146,13 +147,7 @@ export default function ComparativaCiclosCard({
     if (!data?.ciclos_disponibles) return []
     return data.ciclos_disponibles.map((c) => ({
       value: c.clave,
-      label: isMobile
-        ? `${c.etiqueta}${c.es_actual ? ' (actual)' : ''}`
-        : `${c.etiqueta} (${c.rango_texto})${
-            c.es_actual && c.dias_transcurridos != null && c.dias_totales != null
-              ? ` (en curso, día ${c.dias_transcurridos} de ${c.dias_totales})`
-              : ''
-          }`,
+      label: etiquetaOpcionCiclo(c, isMobile),
       searchText: [c.etiqueta, c.mes_texto, c.nombre_corto, c.rango_texto, c.es_actual ? 'actual en curso' : '']
         .filter(Boolean)
         .join(' '),
@@ -345,7 +340,9 @@ export default function ComparativaCiclosCard({
           {data.inflacion && (
             <div className={styles.inflacionBlock}>
               <p className={styles.inflacionFrase}>{data.inflacion.frase}</p>
-              <p className={styles.inflacionNota}>{data.inflacion.nota}</p>
+              {mostrarNotaInflacion(data) && (
+                <p className={styles.inflacionNota}>{data.inflacion.nota}</p>
+              )}
             </div>
           )}
 

@@ -607,6 +607,12 @@ function listarArchivosSrc(dir: string): string[] {
       !ent.endsWith('.spec.ts') &&
       !ent.endsWith('.spec.tsx')
     ) {
+      const rel = path.relative(SRC_ROOT, full).replace(/\\/g, '/')
+      // Herramienta de administración que muestra copias de los avisos
+      // de otros archivos (fase_j4b2)
+      if (rel === 'pages/admin/diseno/notificaciones/MarcoAvisos.tsx') {
+        continue
+      }
       out.push(full)
     }
   }

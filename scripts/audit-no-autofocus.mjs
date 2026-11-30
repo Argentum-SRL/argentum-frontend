@@ -19,6 +19,9 @@ export const ALLOWED_FOCUS_FILES = [
   'SegmentedControl.tsx',
   'VerificarEmail.tsx',
   'SuscripcionModal.tsx',
+  'useDevolverFoco.ts',
+  // El foco vuelve al buscador solo cuando la persona toca el botón de limpiar
+  'SelectInput.tsx',
 ];
 
 // Prop-forwarding components allowed to have autoFocus={autoFocus} or autoFocus in prop signatures

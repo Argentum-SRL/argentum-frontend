@@ -47,15 +47,15 @@ export interface ConstellationDef {
  * - Al Jabbah (η Leonis): Garganta / pecho, mag 3.48
  */
 export const LEO_STARS: CelestialStar[] = [
-  { id: 'leo-eps', name: 'Ras Elased Australis (ε Leo)', x: 320, y: 160, mag: 2.98 },
-  { id: 'leo-mu', name: 'Rasalas (μ Leo)', x: 345, y: 105, mag: 3.88 },
-  { id: 'leo-zeta', name: 'Adhafera (ζ Leo)', x: 418, y: 125, mag: 3.44 },
-  { id: 'leo-gamma', name: 'Algieba (γ Leo)', x: 432, y: 205, mag: 2.01, isPrimary: true },
-  { id: 'leo-eta', name: 'Al Jabbah (η Leo)', x: 395, y: 275, mag: 3.48 },
-  { id: 'leo-alpha', name: 'Regulus (α Leo)', x: 412, y: 365, mag: 1.40, isPrimary: true },
-  { id: 'leo-theta', name: 'Chertan (θ Leo)', x: 620, y: 340, mag: 3.33 },
-  { id: 'leo-beta', name: 'Denebola (β Leo)', x: 775, y: 250, mag: 2.14, isPrimary: true },
-  { id: 'leo-delta', name: 'Zosma (δ Leo)', x: 635, y: 190, mag: 2.56, isPrimary: true },
+  { id: 'leo-eps', name: 'Ras Elased Australis (ε Leo)', x: 195, y: 115, mag: 2.98 },
+  { id: 'leo-mu', name: 'Rasalas (μ Leo)', x: 230, y: 42, mag: 3.88 },
+  { id: 'leo-zeta', name: 'Adhafera (ζ Leo)', x: 332, y: 68, mag: 3.44 },
+  { id: 'leo-gamma', name: 'Algieba (γ Leo)', x: 352, y: 165, mag: 2.01, isPrimary: true },
+  { id: 'leo-eta', name: 'Al Jabbah (η Leo)', x: 295, y: 285, mag: 3.48 },
+  { id: 'leo-alpha', name: 'Regulus (α Leo)', x: 320, y: 465, mag: 1.40, isPrimary: true },
+  { id: 'leo-theta', name: 'Chertan (θ Leo)', x: 660, y: 445, mag: 3.33 },
+  { id: 'leo-beta', name: 'Denebola (β Leo)', x: 860, y: 255, mag: 2.14, isPrimary: true },
+  { id: 'leo-delta', name: 'Zosma (δ Leo)', x: 675, y: 148, mag: 2.56, isPrimary: true },
 ]
 
 /**
@@ -98,15 +98,15 @@ const LEO_TRAVERSAL = [
  * - Iota Capricorni: Espalda este, mag 4.28
  */
 export const CAPRICORN_STARS: CelestialStar[] = [
-  { id: 'cap-alpha', name: 'Algedi (α Cap)', x: 235, y: 185, mag: 3.58, isPrimary: true },
-  { id: 'cap-beta', name: 'Dabih (β Cap)', x: 255, y: 250, mag: 3.05, isPrimary: true },
-  { id: 'cap-psi', name: 'Psi Capricorni (ψ Cap)', x: 355, y: 440, mag: 4.15 },
-  { id: 'cap-omega', name: 'Omega / Baten Algiedi (ω Cap)', x: 480, y: 485, mag: 4.12 },
-  { id: 'cap-zeta', name: 'Zeta Capricorni (ζ Cap)', x: 645, y: 425, mag: 3.77 },
-  { id: 'cap-delta', name: 'Deneb Algedi (δ Cap)', x: 785, y: 235, mag: 2.85, isPrimary: true },
-  { id: 'cap-gamma', name: 'Nashira (γ Cap)', x: 745, y: 210, mag: 3.69, isPrimary: true },
-  { id: 'cap-iota', name: 'Iota Capricorni (ι Cap)', x: 635, y: 240, mag: 4.28 },
-  { id: 'cap-theta', name: 'Theta Capricorni (θ Cap)', x: 495, y: 260, mag: 4.08 },
+  { id: 'cap-alpha', name: 'Algedi (α Cap)', x: 111, y: 60, mag: 3.58, isPrimary: true },
+  { id: 'cap-beta', name: 'Dabih (β Cap)', x: 140, y: 154, mag: 3.05, isPrimary: true },
+  { id: 'cap-psi', name: 'Psi Capricorni (ψ Cap)', x: 285, y: 429, mag: 4.15 },
+  { id: 'cap-omega', name: 'Omega / Baten Algiedi (ω Cap)', x: 467, y: 495, mag: 4.12 },
+  { id: 'cap-zeta', name: 'Zeta Capricorni (ζ Cap)', x: 706, y: 408, mag: 3.77 },
+  { id: 'cap-delta', name: 'Deneb Algedi (δ Cap)', x: 909, y: 132, mag: 2.85, isPrimary: true },
+  { id: 'cap-gamma', name: 'Nashira (γ Cap)', x: 851, y: 96, mag: 3.69, isPrimary: true },
+  { id: 'cap-iota', name: 'Iota Capricorni (ι Cap)', x: 691, y: 139, mag: 4.28 },
+  { id: 'cap-theta', name: 'Theta Capricorni (θ Cap)', x: 488, y: 168, mag: 4.08 },
 ]
 
 /**
@@ -157,6 +157,54 @@ export const CONSTELLATIONS: Record<'capricorn' | 'leo', ConstellationDef> = {
     stars: LEO_STARS,
     traversalOrder: LEO_TRAVERSAL,
     svgPath: buildSvgPath(LEO_STARS, LEO_TRAVERSAL),
+  },
+}
+
+/**
+ * Coordenadas adaptadas a lienzo vertical móvil (viewBox 420x740).
+ * Mantiene ambas constelaciones completas y sin recortes en el cielo superior,
+ * completamente por encima de la luna y su halo en pantallas portrait.
+ */
+export const LEO_STARS_MOBILE: CelestialStar[] = [
+  { id: 'leo-eps', name: 'Ras Elased Australis (ε Leo)', x: 64, y: 97, mag: 2.98 },
+  { id: 'leo-mu', name: 'Rasalas (μ Leo)', x: 80, y: 62, mag: 3.88 },
+  { id: 'leo-zeta', name: 'Adhafera (ζ Leo)', x: 127, y: 75, mag: 3.44 },
+  { id: 'leo-gamma', name: 'Algieba (γ Leo)', x: 136, y: 126, mag: 2.01, isPrimary: true },
+  { id: 'leo-eta', name: 'Al Jabbah (η Leo)', x: 112, y: 171, mag: 3.48 },
+  { id: 'leo-alpha', name: 'Regulus (α Leo)', x: 123, y: 228, mag: 1.40, isPrimary: true },
+  { id: 'leo-theta', name: 'Chertan (θ Leo)', x: 256, y: 212, mag: 3.33 },
+  { id: 'leo-beta', name: 'Denebola (β Leo)', x: 355, y: 155, mag: 2.14, isPrimary: true },
+  { id: 'leo-delta', name: 'Zosma (δ Leo)', x: 266, y: 116, mag: 2.56, isPrimary: true },
+]
+
+export const CAPRICORN_STARS_MOBILE: CelestialStar[] = [
+  { id: 'cap-alpha', name: 'Algedi (α Cap)', x: 56, y: 62, mag: 3.58, isPrimary: true },
+  { id: 'cap-beta', name: 'Dabih (β Cap)', x: 67, y: 98, mag: 3.05, isPrimary: true },
+  { id: 'cap-psi', name: 'Psi Capricorni (ψ Cap)', x: 123, y: 205, mag: 4.15 },
+  { id: 'cap-omega', name: 'Omega / Baten Algiedi (ω Cap)', x: 193, y: 230, mag: 4.12 },
+  { id: 'cap-zeta', name: 'Zeta Capricorni (ζ Cap)', x: 286, y: 196, mag: 3.77 },
+  { id: 'cap-delta', name: 'Deneb Algedi (δ Cap)', x: 364, y: 90, mag: 2.85, isPrimary: true },
+  { id: 'cap-gamma', name: 'Nashira (γ Cap)', x: 342, y: 76, mag: 3.69, isPrimary: true },
+  { id: 'cap-iota', name: 'Iota Capricorni (ι Cap)', x: 280, y: 93, mag: 4.28 },
+  { id: 'cap-theta', name: 'Theta Capricorni (θ Cap)', x: 202, y: 104, mag: 4.08 },
+]
+
+export const CONSTELLATIONS_MOBILE: Record<'capricorn' | 'leo', ConstellationDef> = {
+  capricorn: {
+    id: 'capricorn',
+    name: 'Capricornio',
+    latinName: 'Capricornus',
+    stars: CAPRICORN_STARS_MOBILE,
+    traversalOrder: CAPRICORN_TRAVERSAL,
+    svgPath: buildSvgPath(CAPRICORN_STARS_MOBILE, CAPRICORN_TRAVERSAL),
+  },
+  leo: {
+    id: 'leo',
+    name: 'Leo',
+    latinName: 'Leo',
+    stars: LEO_STARS_MOBILE,
+    traversalOrder: LEO_TRAVERSAL,
+    svgPath: buildSvgPath(LEO_STARS_MOBILE, LEO_TRAVERSAL),
   },
 }
 
@@ -234,13 +282,18 @@ function lcgRandom(seed: number): () => number {
   }
 }
 
-export function generateStarfield(count: number, seed = 92500): StaticStar[] {
+export function generateStarfield(
+  count: number,
+  seed = 92500,
+  width = 1000,
+  height = 600,
+): StaticStar[] {
   const rand = lcgRandom(seed)
   const stars: StaticStar[] = []
 
   for (let i = 0; i < count; i++) {
-    const x = Math.round(rand() * 1000 * 10) / 10
-    const y = Math.round(rand() * 600 * 10) / 10
+    const x = Math.round(rand() * width * 10) / 10
+    const y = Math.round(rand() * height * 10) / 10
 
     // Variación sutil de tamaño: 0.7px a 1.8px (óptico de micro-grabado)
     const sizeRoll = rand()
@@ -280,4 +333,10 @@ export const STARFIELD_PRESETS = {
   low: generateStarfield(45, 1024),
   medium: generateStarfield(80, 2048),
   high: generateStarfield(130, 4096),
+} as const
+
+export const STARFIELD_PRESETS_MOBILE = {
+  low: generateStarfield(45, 1024, 420, 740),
+  medium: generateStarfield(80, 2048, 420, 740),
+  high: generateStarfield(130, 4096, 420, 740),
 } as const

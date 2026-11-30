@@ -219,6 +219,7 @@ export function LunarLoading({
               rimOpacity={isDark ? 0.35 : 0.55}
               eclipseIntensity={eclipseFactor}
               eclipseColor={isDark ? '#93C5FD' : '#1A3568'}
+              backdropColor={isDark ? '#0B1528' : '#FDFBF6'}
             />
           </div>
         </div>

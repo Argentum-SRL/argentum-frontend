@@ -3,9 +3,11 @@ import { useTheme } from '@/hooks/useTheme'
 import { useViewport } from '@/hooks/useViewport'
 import {
   CONSTELLATIONS,
+  CONSTELLATIONS_MOBILE,
   CONSTELLATION_TIMINGS,
   CONSTELLATION_PALETTE,
   STARFIELD_PRESETS,
+  STARFIELD_PRESETS_MOBILE,
   type ConstellationPhase,
   type StaticStar,
 } from './constellations.config'
@@ -72,8 +74,9 @@ export function ConstellationCanvas({
   // Selección de estrellas estáticas según densidad y dispositivo
   const resolvedStarDensity = starDensity ?? (isMobile ? 'low' : 'medium')
   const backgroundStars = useMemo<readonly StaticStar[]>(() => {
-    return STARFIELD_PRESETS[resolvedStarDensity] || STARFIELD_PRESETS.medium
-  }, [resolvedStarDensity])
+    const presets = isMobile ? STARFIELD_PRESETS_MOBILE : STARFIELD_PRESETS
+    return presets[resolvedStarDensity] || presets.medium
+  }, [isMobile, resolvedStarDensity])
 
   // Constelación de ciclo alternante
   const [cycleId, setCycleId] = useState<'capricorn' | 'leo'>(initialConstellation)
@@ -84,7 +87,7 @@ export function ConstellationCanvas({
       ? constellationSelect
       : cycleId
 
-  const activeDef = CONSTELLATIONS[activeId]
+  const activeDef = isMobile ? CONSTELLATIONS_MOBILE[activeId] : CONSTELLATIONS[activeId]
 
   const [phase, setPhase] = useState<ConstellationPhase>('draw')
   const [phaseProgress, setPhaseProgress] = useState(0) // 0 a 1
@@ -246,6 +249,12 @@ export function ConstellationCanvas({
 
   // Radio de estrella según magnitud visual astronómica (escala óptica contenida)
   const getStarRadius = (mag: number) => {
+    if (isMobile) {
+      if (mag < 2.0) return 2.4
+      if (mag < 3.0) return 2.0
+      if (mag < 3.8) return 1.6
+      return 1.2
+    }
     if (mag < 2.0) return 3.0 // Estrellas muy brillantes (Regulus)
     if (mag < 3.0) return 2.4 // Brillantes (Denebola, Algieba, Deneb Algedi)
     if (mag < 3.8) return 1.9 // Medias
@@ -263,7 +272,7 @@ export function ConstellationCanvas({
       {/* 2. Lienzo Vectorial de Cielo y Constelaciones */}
       <svg
         className={styles.skySvg}
-        viewBox="0 0 1000 600"
+        viewBox={isMobile ? '0 0 420 740' : '0 0 1000 600'}
         preserveAspectRatio="xMidYMid slice"
         fill="none"
       >

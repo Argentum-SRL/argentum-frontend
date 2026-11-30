@@ -100,7 +100,7 @@
   align-items: center;
   justify-content: center;
   position: relative;
-  z-index: 5;
+  z-index: 10;
   max-width: 440px;
   width: 100%;
 }
@@ -114,6 +114,7 @@
   width: 180px;
   height: 180px;
   margin-bottom: 28px;
+  z-index: 20;
 }
 
 /* ── Corona de Luz / Halo de Eclipse ─────────────────────────────────────── */
@@ -148,7 +149,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 4;
+  z-index: 30;
 }
 
 /* ── Jerarquía Tipográfica Editorial (Firma sobria) ───────────────────────── */

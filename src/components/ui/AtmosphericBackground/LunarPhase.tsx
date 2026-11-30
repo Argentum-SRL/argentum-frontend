@@ -22,6 +22,8 @@ export interface LunarPhaseProps {
   eclipseIntensity?: number
   /** Color del tono del eclipse (cobre/ámbar o plata) */
   eclipseColor?: string
+  /** Color opaco de respaldo del disco lunar para ocultar cualquier trazo o estrella detrás */
+  backdropColor?: string
   /** Clase CSS adicional */
   className?: string
   /** Estilos inline adicionales */
@@ -44,6 +46,7 @@ export function LunarPhase({
   rimColor,
   eclipseIntensity = 0,
   eclipseColor,
+  backdropColor,
   className = '',
   style,
 }: LunarPhaseProps) {
@@ -76,6 +79,16 @@ export function LunarPhase({
           stroke={eclipseColor}
           strokeWidth="1.5"
           opacity={0.55 * eclipseIntensity}
+        />
+      )}
+
+      {/* 0b. Disco base opaco para que la luna siempre ocluya cualquier elemento detrás */}
+      {backdropColor && (
+        <circle
+          cx={cx}
+          cy={cy}
+          r={R}
+          fill={backdropColor}
         />
       )}
 

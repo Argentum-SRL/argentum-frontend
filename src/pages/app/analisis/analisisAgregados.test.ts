@@ -129,26 +129,17 @@ describe('ayuda de montos', () => {
   const leer = (nombre: string) =>
     fs.readFileSync(path.join(ANALISIS_DIR, nombre), 'utf-8')
 
-  it('AyudaMontosBoton.tsx contiene los 5 textos exactos, la etiqueta accesible y el import de Modal', () => {
+  it('AyudaMontosBoton.tsx explica ambos modos con ejemplo, nota al pie, etiqueta accesible y Modal', () => {
     const txt = leer('AyudaMontosBoton.tsx')
 
     expect(txt).toContain('Tal cual')
-    expect(txt).toContain(
-      'cada monto como lo pagaste o lo cobraste. Coincide con tu banco y con tus movimientos.'
-    )
+    expect(txt).toContain('Coincide exacto')
     expect(txt).toContain('En pesos de hoy')
-    expect(txt).toContain(
-      'lo de meses anteriores se pasa a precios de hoy con la inflación del INDEC. Sirve para comparar meses sin que la suba de precios te confunda.'
-    )
-    expect(txt).toContain(
-      'Ejemplo: en marzo gastaste $100.000 en el súper y desde entonces los precios subieron 20%. En pesos de hoy, marzo se ve como $120.000. Si este mes gastaste $110.000, en realidad compraste menos que en marzo.'
-    )
-    expect(txt).toContain(
-      'El INDEC publica la inflación de cada mes a mediados del mes siguiente: lo más reciente se ve igual en las dos opciones.'
-    )
-    expect(txt).toContain(
-      'Solo aparece cuando mirás en pesos, porque la inflación es de los pesos.'
-    )
+    expect(txt).toContain('inflación del INDEC')
+    expect(txt).toContain('Por ejemplo')
+    expect(txt).toContain('$100.000')
+    expect(txt).toContain('$120.000')
+    expect(txt).toContain('lo más reciente se ve igual')
     expect(txt).toContain('Ver explicación de cómo ver los montos')
     expect(txt).toMatch(/import\s+Modal\s+from\s+['"]@\/components\/ui\/Modal['"]/)
   })

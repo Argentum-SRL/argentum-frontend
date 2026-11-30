@@ -16,8 +16,7 @@ export const PLANTILLAS_RAPIDAS: Array<{
   {
     id: 'tpl-cierre-ciclo',
     nombre: 'Resumen del ciclo',
-    descripcion:
-      'Resumen integral del último semestre con evolución, ranking de categorías y comparativa contra el ciclo anterior.',
+    descripcion: 'Evolución, categorías y comparativa de los últimos 6 ciclos.',
     configuracion: {
       moneda_modo: 'solo_ars',
       ciclos: 6,
@@ -33,8 +32,7 @@ export const PLANTILLAS_RAPIDAS: Array<{
   {
     id: 'tpl-variables-hormiga',
     nombre: 'Gastos del día a día',
-    descripcion:
-      'Filtra exclusivamente consumos del día a día de los últimos 3 ciclos para detectar cambios cotidianos.',
+    descripcion: 'Consumos cotidianos de los últimos 3 ciclos y sus cambios.',
     configuracion: {
       moneda_modo: 'solo_ars',
       ciclos: 3,
@@ -48,9 +46,8 @@ export const PLANTILLAS_RAPIDAS: Array<{
   },
   {
     id: 'tpl-tarjetas-cuotas',
-    nombre: 'Compromisos de Tarjetas y Cuotas',
-    descripcion:
-      'Enfocado en compras financiadas y proyección futura de liberación de límite y flujo mensual.',
+    nombre: 'Tarjetas y cuotas',
+    descripcion: 'Compras en cuotas y proyección de pagos para próximos ciclos.',
     configuracion: {
       moneda_modo: 'solo_ars',
       ciclos: 6,

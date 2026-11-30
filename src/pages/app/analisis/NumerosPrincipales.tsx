@@ -15,26 +15,13 @@ interface NumerosPrincipalesProps {
 function formatMontoKpi(
   monto: number | null | undefined,
   moneda: 'ARS' | 'USD',
-  forzarCentavos: boolean,
   signo?: '+' | '-'
 ): string {
   if (monto === null || monto === undefined) {
     return '—'
   }
   const absVal = Math.abs(monto)
-  let texto: string
-  if (forzarCentavos) {
-    const monedaNorm = moneda === 'USD' ? 'USD' : 'ARS'
-    texto = new Intl.NumberFormat('es-AR', {
-      style: 'currency',
-      currency: monedaNorm,
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(absVal)
-  } else {
-    texto = formatMonto(absVal, moneda)
-  }
-
+  const texto = formatMonto(absVal, moneda)
   if (signo) {
     return `${signo}${texto}`
   }
@@ -73,9 +60,20 @@ function formatearFraseMobile(frase: string): string {
   const sinPrefijo = frase
     .replace(/^Números de los ciclos terminados\.\s*/i, '')
     .replace(/^Números de lo que va del ciclo \([^)]+\)\.\s*/i, '')
-  return (
-    sinPrefijo.replace(/que en los mismos días del ciclo anterior/i, 'que el ciclo anterior').trim() ||
-    frase
+  const corta = sinPrefijo
+    .replace(
+      /que en (?:los mismos días|el primer día) del ciclo anterior/i,
+      'que el ciclo anterior'
+    )
+    .replace(/^En estos 1 días\b/i, 'En este primer día')
+    .trim()
+  return corta || frase
+}
+
+function normalizarFraseDesktop(frase: string): string {
+  return frase.replace(
+    /^((?:Números [^.]+?\.\s*)?)En estos 1 días\b/i,
+    '$1En este primer día'
   )
 }
 
@@ -95,13 +93,6 @@ export default function NumerosPrincipales({
   const { kpis } = data
   const { soloGastos, textoPeso } = armarKpisVista(kpis, data.moneda_modo)
 
-  // B-2 ítem 4: Si alguno de los montos tiene centavos, los tres se muestran con centavos (",00")
-  const tieneCentavos = [
-    kpis.balance_neto,
-    kpis.ingresos_totales,
-    kpis.gastos_totales,
-  ].some((v) => v !== null && v !== undefined && Math.abs(v) % 1 !== 0)
-
   const subValue =
     kpis.tasa_ahorro_pct !== null && kpis.tasa_ahorro_pct !== undefined
       ? `${formatPorcentaje(kpis.tasa_ahorro_pct)} de lo que entró`
@@ -111,16 +102,11 @@ export default function NumerosPrincipales({
 
   const esBalanceNegativo = (kpis.balance_neto ?? 0) < 0
   const balanceSigno: '+' | '-' = esBalanceNegativo ? '-' : '+'
-  const balanceMonto = formatMontoKpi(
-    kpis.balance_neto,
-    monedaVisual,
-    tieneCentavos,
-    balanceSigno
-  )
+  const balanceMonto = formatMontoKpi(kpis.balance_neto, monedaVisual, balanceSigno)
   const balanceMontoCorto = formatMontoCortoKpi(kpis.balance_neto, monedaVisual, balanceSigno)
-  const ingresosMonto = formatMontoKpi(kpis.ingresos_totales, monedaVisual, tieneCentavos, '+')
+  const ingresosMonto = formatMontoKpi(kpis.ingresos_totales, monedaVisual, '+')
   const ingresosMontoCorto = formatMontoCortoKpi(kpis.ingresos_totales, monedaVisual, '+')
-  const egresosMonto = formatMontoKpi(kpis.gastos_totales, monedaVisual, tieneCentavos, '-')
+  const egresosMonto = formatMontoKpi(kpis.gastos_totales, monedaVisual, '-')
   const egresosMontoCorto = formatMontoCortoKpi(kpis.gastos_totales, monedaVisual, '-')
 
   const promedioMonto =
@@ -205,6 +191,33 @@ export default function NumerosPrincipales({
     },
   ]
 
+  const fraseDesktop = kpis.frase_resumen
+    ? normalizarFraseDesktop(kpis.frase_resumen)
+    : null
+  const fraseMobile = kpis.frase_resumen
+    ? formatearFraseMobile(kpis.frase_resumen)
+    : null
+  const notaPesosHoy =
+    data.pesos_de_hoy?.aplicado && data.pesos_de_hoy.texto
+      ? data.pesos_de_hoy.texto
+      : null
+
+  const footerDesktop =
+    fraseDesktop || notaPesosHoy ? (
+      <>
+        {fraseDesktop && <span>{fraseDesktop}</span>}
+        {notaPesosHoy && <span>{notaPesosHoy}</span>}
+      </>
+    ) : undefined
+
+  const footerMobile =
+    fraseMobile || notaPesosHoy ? (
+      <>
+        {fraseMobile && <span>{fraseMobile}</span>}
+        {notaPesosHoy && <span>{notaPesosHoy}</span>}
+      </>
+    ) : undefined
+
   return (
     <div className={styles.summarySection}>
       {/* PageSummaryBar usa MontoFit para estos montos */}
@@ -221,18 +234,9 @@ export default function NumerosPrincipales({
               ? { icon: <TrendingUp size={12} />, tooltip: subValue, text: subValue }
               : undefined
         }
+        footer={footerDesktop}
+        mobileFooter={footerMobile}
       />
-
-      {kpis.frase_resumen && (
-        <p className={styles.fraseResumen}>
-          <span className={styles.fraseDesktop}>{kpis.frase_resumen}</span>
-          <span className={styles.fraseMobile}>{formatearFraseMobile(kpis.frase_resumen)}</span>
-        </p>
-      )}
-
-      {data.pesos_de_hoy?.aplicado && data.pesos_de_hoy.texto && (
-        <p className={styles.fraseResumen}>{data.pesos_de_hoy.texto}</p>
-      )}
     </div>
   )
 }

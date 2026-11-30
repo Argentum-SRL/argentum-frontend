@@ -51,7 +51,8 @@ function formatearEnteroConPuntos(n: number): string {
 
 function formatearDecimalConPuntosYComa(n: number): string {
   const [entero, dec] = n.toFixed(2).split('.')
-  return `${entero.replace(/\B(?=(\d{3})+(?!\d))/g, '.')},${dec}`
+  const enteroFmt = entero.replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+  return dec === '00' ? enteroFmt : `${enteroFmt},${dec}`
 }
 
 export function textoCeldaPdf(celda?: CeldaPdf): string {

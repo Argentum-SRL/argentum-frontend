@@ -19,25 +19,24 @@ export default function ComerciosLista({
           key={`${item.clave ?? 'otros'}-${item.nombre}-${idx}`}
           className={styles.fila}
         >
-          <div className={styles.topRow}>
-            <div className={styles.headerLine}>
+          <div className={styles.mainRow}>
+            <div className={styles.content}>
               <span className={styles.nombre} title={item.nombre}>
                 {item.nombre}
               </span>
+              <span className={styles.cantidad}>
+                {item.cantidad_movimientos} mov.
+              </span>
+            </div>
+
+            <div className={styles.amountArea}>
               <span className={styles.monto}>
                 <MontoFit
                   completo={formatMonto(item.monto, monedaVisual)}
                   corto={formatMontoCorto(item.monto, monedaVisual)}
                 />
               </span>
-            </div>
-
-            <div className={styles.metaLine}>
-              <span className={styles.cantidad}>
-                {item.cantidad_movimientos}{' '}
-                {item.cantidad_movimientos === 1 ? 'movimiento' : 'movimientos'}
-              </span>
-              <span className={styles.pctBadge}>
+              <span className={styles.pctMeta}>
                 {formatPorcentaje(item.porcentaje_del_total)}
               </span>
             </div>

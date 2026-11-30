@@ -7,7 +7,7 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 20px;
-  padding: 16px;
+  padding: 20px;
   box-shadow: var(--elevation-sm);
   display: flex;
   flex-direction: column;

@@ -1,19 +1,9 @@
-import { useState, useEffect, useCallback, useMemo } from 'react'
-import {
-  Plus,
-  Sparkles,
-  ArrowLeft,
-} from '@/components/ui/icons'
+import { useState, useEffect, useCallback, useMemo, type ReactNode } from 'react'
+import { Plus, Sparkles, ChevronLeft } from '@/components/ui/icons'
 import { Button } from '@/components/ui'
 import ViewerKpisBlock from './ViewerKpisBlock'
-import analisisService, {
-  type AnalisisResumenResponse,
-  type InformePersonalizadoItem,
-} from '@/services/analisis.service'
-import {
-  PLANTILLAS_RAPIDAS,
-  type PlantillaRapidaItem,
-} from './plantillasInforme'
+import analisisService, { type AnalisisResumenResponse, type InformePersonalizadoItem } from '@/services/analisis.service'
+import { PLANTILLAS_RAPIDAS, type PlantillaRapidaItem } from './plantillasInforme'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { sileo } from 'sileo'
 import EvolucionCiclosCard from './EvolucionCiclosCard'
@@ -25,11 +15,23 @@ import InformeTarjeta, { PlantillaTarjeta } from './InformeTarjeta'
 import { armarPedidoDescarga, type PedidoDescarga } from './descargaAnalisis'
 import styles from './MisInformesTab.module.css'
 
-interface MisInformesTabProps {
-  onPedidoInformeChange?: (pedido: PedidoDescarga | null) => void
+export interface InformeActivoHeader {
+  nombre: string
+  descripcion?: string | null
+  onVolver: () => void
 }
 
-export default function MisInformesTab({ onPedidoInformeChange }: MisInformesTabProps = {}) {
+interface MisInformesTabProps {
+  onPedidoInformeChange?: (pedido: PedidoDescarga | null) => void
+  onInformeActivoChange?: (info: InformeActivoHeader | null) => void
+  mobileActionsSlot?: ReactNode
+}
+
+export default function MisInformesTab({
+  onPedidoInformeChange,
+  onInformeActivoChange,
+  mobileActionsSlot,
+}: MisInformesTabProps = {}) {
   const [informes, setInformes] = useState<InformePersonalizadoItem[]>([])
   const [mostrarTodosInformes, setMostrarTodosInformes] = useState<boolean>(false)
   const [loadingList, setLoadingList] = useState<boolean>(true)
@@ -196,11 +198,28 @@ export default function MisInformesTab({ onPedidoInformeChange }: MisInformesTab
     onPedidoInformeChange,
   ])
 
+  const handleVolverGaleria = useCallback(() => {
+    setModoVista('galeria')
+  }, [])
+
+  useEffect(() => {
+    if (modoVista === 'visor' && activeInforme) {
+      onInformeActivoChange?.({
+        nombre: activeInforme.nombre,
+        descripcion: activeInforme.descripcion,
+        onVolver: handleVolverGaleria,
+      })
+      return
+    }
+    onInformeActivoChange?.(null)
+  }, [modoVista, activeInforme, onInformeActivoChange, handleVolverGaleria])
+
   useEffect(() => {
     return () => {
       onPedidoInformeChange?.(null)
+      onInformeActivoChange?.(null)
     }
-  }, [onPedidoInformeChange])
+  }, [onPedidoInformeChange, onInformeActivoChange])
 
   if (modoVista === 'constructor') {
     return (
@@ -230,26 +249,27 @@ export default function MisInformesTab({ onPedidoInformeChange }: MisInformesTab
 
     return (
       <div className={styles.viewerWrap}>
-        <header className={styles.viewerHeader}>
-          <div className={styles.viewerTitleGroup}>
-            <button
-              type="button"
-              className={styles.viewerBackBtn}
-              onClick={() => setModoVista('galeria')}
-              aria-label="Volver a Mis Informes"
-              title="Volver a Mis Informes"
-            >
-              <ArrowLeft size={16} />
-              <span>Mis Informes</span>
-            </button>
-            <div className={styles.viewerTitleText}>
-              <h2 className={styles.viewerTitle} title={activeInforme.nombre}>{activeInforme.nombre}</h2>
-              {activeInforme.descripcion && (
-                <p className={styles.viewerSub}>{activeInforme.descripcion}</p>
-              )}
+        {!onInformeActivoChange && (
+          <header className={styles.viewerHeader}>
+            <div className={styles.viewerTitleGroup}>
+              <button
+                type="button"
+                className={styles.viewerBackBtn}
+                onClick={handleVolverGaleria}
+                aria-label="Atrás"
+                title="Atrás"
+              >
+                <ChevronLeft size={18} />
+              </button>
+              <div className={styles.viewerTitleText}>
+                <h2 className={styles.viewerTitle} title={activeInforme.nombre}>{activeInforme.nombre}</h2>
+                {activeInforme.descripcion && (
+                  <p className={styles.viewerSub}>{activeInforme.descripcion}</p>
+                )}
+              </div>
             </div>
-          </div>
-        </header>
+          </header>
+        )}
 
         {loadingVisor && !visorData ? (
           <div className={styles.loadingCard}>Cargando bloques del informe...</div>
@@ -258,6 +278,8 @@ export default function MisInformesTab({ onPedidoInformeChange }: MisInformesTab
             {tiposActivos.includes('kpis') && visorData && (
               <ViewerKpisBlock visorData={visorData} monedaVis={monedaVis} />
             )}
+
+            {mobileActionsSlot}
 
             {tiposActivos.includes('evolucion_ciclos') && visorData && (
               <EvolucionCiclosCard
@@ -333,7 +355,7 @@ export default function MisInformesTab({ onPedidoInformeChange }: MisInformesTab
             <div className={styles.heroCalloutTexts}>
               <h3 className={styles.heroCalloutTitle}>Creá tu primer informe</h3>
               <p className={styles.heroCalloutDesc}>
-                Combiná bloques a medida o empezá guardando cualquiera de las plantillas de abajo.
+                Combiná bloques a medida o usá una plantilla de abajo.
               </p>
             </div>
           </div>

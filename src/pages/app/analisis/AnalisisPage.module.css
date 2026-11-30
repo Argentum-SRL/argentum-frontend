@@ -32,6 +32,46 @@
   width: 100%;
 }
 
+.informeHeaderGroup {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.informeBackBtn {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: var(--surface-alt);
+  color: var(--text-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.informeBackBtn::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+
+.informeBackBtn:hover {
+  background: var(--border);
+  color: var(--text);
+}
+
+.informeBackBtn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
 .titleGroup {
   display: flex;
   flex-direction: column;
@@ -45,11 +85,9 @@
   font-weight: 800;
   color: var(--text);
   margin: 0;
-  line-height: 1.1;
+  line-height: 1.15;
   letter-spacing: -0.02em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: break-word;
 }
 
 @media (min-width: 768px) {
@@ -63,9 +101,8 @@
   font-weight: 500;
   color: var(--text-2);
   margin: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.35;
+  overflow-wrap: break-word;
 }
 
 .subtitleDesktop {
@@ -321,6 +358,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .informeBackBtn,
   .btnGhost,
   .mobileFilterBtn,
   .mobileActionBtn {

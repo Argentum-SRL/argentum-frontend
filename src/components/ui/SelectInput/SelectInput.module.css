@@ -150,8 +150,10 @@
   border: 1px solid var(--border);
   border-radius: 12px;
   box-shadow: var(--elevation-md);
-  max-height: 280px;
-  overflow-y: auto;
+  max-height: 320px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   padding: 4px;
   box-sizing: border-box;
 }
@@ -162,11 +164,123 @@
   border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
+/* ─── BUSCADOR INLINE (Misma estética que CategoriaBuscador) ── */
+
+.optionsWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.searchBox {
+  flex-shrink: 0;
+  padding: 4px;
+}
+
+.optionsWrap .searchBox {
+  padding: 0;
+}
+
+.inlineSearchWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.inlineSearchIcon {
+  position: absolute;
+  left: 10px;
+  color: var(--text-3);
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+.inlineSearchInput {
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  padding: 0 32px 0 30px;
+  border-radius: 9px;
+  border: 1px solid var(--search-border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  box-sizing: border-box;
+  outline: none;
+  transition: border-color var(--motion-fast) var(--ease-out);
+}
+
+.inlineSearchInput::placeholder {
+  color: var(--text-3);
+}
+
+.inlineSearchInput:focus,
+.inlineSearchInput:focus-visible {
+  border-color: var(--search-border-focus);
+  outline: 2px solid var(--search-focus-outline);
+  outline-offset: 0;
+}
+
+.inlineSearchClear {
+  position: absolute;
+  right: 5px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: none;
+  background: var(--surface-alt);
+  color: var(--text-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background-color var(--motion-fast) var(--ease-out),
+              color var(--motion-fast) var(--ease-out);
+}
+
+.inlineSearchClear::before {
+  content: '';
+  position: absolute;
+  inset: -11px;
+}
+
+.inlineSearchClear:focus-visible {
+  outline: 2px solid var(--focus-ring, #3b82f6);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .inlineSearchClear:hover {
+    background: var(--border);
+    color: var(--text);
+  }
+}
+
+.searchEmpty {
+  margin: 0;
+  padding: 12px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-3);
+  text-align: center;
+}
+
 /* ─── OPCIONES ────────────────────────────────────── */
 
 .optionsList {
   display: flex;
   flex-direction: column;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
 }
 
 .option {
@@ -238,6 +352,11 @@
   .option {
     min-height: var(--control-h);
   }
+
+  .inlineSearchInput {
+    height: 36px;
+    font-size: var(--control-font-mobile);
+  }
 }
 
 .mobileBottomSheet .option {
@@ -249,7 +368,9 @@
 @media (prefers-reduced-motion: reduce) {
   .trigger,
   .chevron,
-  .option {
+  .option,
+  .inlineSearchInput,
+  .inlineSearchClear {
     transition: none;
   }
 }

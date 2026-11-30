@@ -153,16 +153,30 @@ export default function ComparativaCiclosCard({
               ? ` (en curso, día ${c.dias_transcurridos} de ${c.dias_totales})`
               : ''
           }`,
+      searchText: [c.etiqueta, c.mes_texto, c.nombre_corto, c.rango_texto, c.es_actual ? 'actual en curso' : '']
+        .filter(Boolean)
+        .join(' '),
     }))
   }, [data, isMobile])
+
+  const mostrarControlesHeader = !ocultarControlesHeader && isExpanded
 
   return (
     <section className={styles.card} aria-label="Comparar dos ciclos">
       <header className={styles.header}>
         <div className={styles.titleGroup}>
-          <div className={styles.titleLine}>
-            <ArrowLeftRight size={18} className={styles.titleIcon} aria-hidden="true" />
-            <h2 className={styles.title}>Comparar dos ciclos</h2>
+          <div className={styles.titleRow}>
+            <div className={styles.titleLine}>
+              <ArrowLeftRight size={18} className={styles.titleIcon} aria-hidden="true" />
+              <h2 className={styles.title}>Comparar dos ciclos</h2>
+            </div>
+            {collapsible && isMobile && (
+              <CollapseToggle
+                expanded={isExpanded}
+                onToggle={() => setIsExpanded((prev) => !prev)}
+                ariaLabel={isExpanded ? 'Ocultar comparación de ciclos' : 'Mostrar comparación de ciclos'}
+              />
+            )}
           </div>
           <p className={styles.subtitle}>
             <span className={styles.subtitleDesktop}>
@@ -174,9 +188,9 @@ export default function ComparativaCiclosCard({
           </p>
         </div>
 
-        {(!ocultarControlesHeader || collapsible) && (
+        {(mostrarControlesHeader || (collapsible && !isMobile)) && (
           <div className={styles.headerRightActions}>
-            {!ocultarControlesHeader && (
+            {mostrarControlesHeader && (
               <SegmentedControl
                 options={[
                   { value: 'diferencias', label: 'Diferencias' },
@@ -186,11 +200,12 @@ export default function ComparativaCiclosCard({
                 onChange={(v: string) => handleCambiarVista(v as typeof vistaModo)}
                 ariaLabel="Modo de vista comparativa"
                 layout="inline"
+                fullWidth={isMobile}
                 size="sm"
               />
             )}
 
-            {collapsible && (
+            {collapsible && !isMobile && (
               <CollapseToggle
                 expanded={isExpanded}
                 onToggle={() => setIsExpanded((prev) => !prev)}
@@ -228,6 +243,10 @@ export default function ComparativaCiclosCard({
             <SelectInput
               id="comp-ciclo-a"
               size="sm"
+              sheetTitle="Elegir ciclo (A)"
+              searchable
+              searchPlaceholder="Buscar ciclo"
+              emptySearchText="No hay ciclos con ese nombre."
               value={cicloAKey || data.ciclo_a.clave}
               onChange={(val) => {
                 setCicloAKey(val)
@@ -248,6 +267,10 @@ export default function ComparativaCiclosCard({
             <SelectInput
               id="comp-ciclo-b"
               size="sm"
+              sheetTitle="Elegir ciclo (B)"
+              searchable
+              searchPlaceholder="Buscar ciclo"
+              emptySearchText="No hay ciclos con ese nombre."
               value={cicloBKey || data.ciclo_b.clave}
               onChange={(val) => {
                 setCicloBKey(val)
@@ -372,19 +395,20 @@ export default function ComparativaCiclosCard({
             />
           )}
           {vistaModo === 'grafico' ? (
-            <div className={styles.chartWrap}>
-              <ResponsiveContainer width="100%" height={280}>
-                <BarChart
-                  key={`${data.ciclo_a.clave}-${data.ciclo_b.clave}-${monedaVisual}`}
-                  data={data.categorias.slice(0, 8)}
-                  margin={{ top: 12, right: 12, left: 0, bottom: 8 }}
-                  onMouseMove={(state) => {
-                    if (state && typeof state.activeTooltipIndex === 'number') {
-                      setActiveIndex(state.activeTooltipIndex)
-                    }
-                  }}
-                  onMouseLeave={() => setActiveIndex(null)}
-                >
+            <>
+              <div className={styles.chartWrap}>
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart
+                    key={`${data.ciclo_a.clave}-${data.ciclo_b.clave}-${monedaVisual}`}
+                    data={data.categorias.slice(0, 8)}
+                    margin={{ top: 8, right: 8, left: 0, bottom: 8 }}
+                    onMouseMove={(state) => {
+                      if (state && typeof state.activeTooltipIndex === 'number') {
+                        setActiveIndex(state.activeTooltipIndex)
+                      }
+                    }}
+                    onMouseLeave={() => setActiveIndex(null)}
+                  >
                   <defs>
                     <linearGradient id="compCicloAGrad" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="0%" stopColor="#FFA07A" />
@@ -414,9 +438,9 @@ export default function ComparativaCiclosCard({
                   <YAxis
                     tickLine={false}
                     axisLine={false}
-                    tick={{ fill: 'var(--text-2)', fontSize: 12 }}
+                    tick={{ fill: 'var(--text-2)', fontSize: 11 }}
                     tickFormatter={(val: number) => formatMontoCorto(val, monedaVisual)}
-                    width={64}
+                    width={66}
                   />
                   <Tooltip
                     cursor={false}
@@ -499,6 +523,7 @@ export default function ComparativaCiclosCard({
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
+              </div>
 
               <div className={styles.legendRow}>
                 <span className={styles.legendItem}>
@@ -510,7 +535,7 @@ export default function ComparativaCiclosCard({
                   {etiquetaB}
                 </span>
               </div>
-            </div>
+            </>
           ) : (
         <div className={styles.deltaList}>
           {(mostrarTodas ? data.categorias : data.categorias.slice(0, 8)).map((item) => (

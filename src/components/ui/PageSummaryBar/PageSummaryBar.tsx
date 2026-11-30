@@ -25,6 +25,8 @@ export interface PageSummaryBarProps {
   mobileVariant?: 'grid' | 'none' | 'strip';
   mobileItems?: SummaryBarItem[];
   mobileNotice?: SummaryBarNotice;
+  footer?: React.ReactNode;
+  mobileFooter?: React.ReactNode;
   className?: string;
 }
 
@@ -47,13 +49,68 @@ export default function PageSummaryBar({
   mobileVariant = 'grid',
   mobileItems,
   mobileNotice,
+  footer,
+  mobileFooter,
   className = '',
 }: PageSummaryBarProps) {
   const hideOnMobile = mobileVariant === 'none' || mobileVariant === 'strip';
   const stripItems = mobileItems ?? items;
   const stripNotice = mobileNotice ?? items.find((i) => i.notice)?.notice;
+  const stripFooter = mobileFooter ?? footer;
   const renderValue = (item: SummaryBarItem) =>
     item.valorCorto ? <MontoFit completo={item.value} corto={item.valorCorto} /> : item.value;
+
+  const desktopItems = items.map((item, index) => {
+    const colorClass = getDesktopToneClass(item.tone ?? 'default');
+    const hasNotice = Boolean(item.notice);
+
+    return (
+      <div
+        key={index}
+        className={`${styles.item} ${index === 0 ? styles.itemFirst : ''} ${
+          item.highlight ? styles.itemHighlight : ''
+        } ${hasNotice ? styles.itemWithNotice : ''}`.trim()}
+      >
+        {hasNotice ? (
+          <>
+            <div className={styles.itemMain}>
+              <span className={styles.label} title={item.label}>{item.label}</span>
+              <span
+                className={`${styles.value} ${
+                  item.highlight ? styles.valueHighlight : ''
+                } ${colorClass}`.trim()}
+              >
+                {renderValue(item)}
+              </span>
+              {item.subValue && <span className={styles.subValue} title={item.subValue}>{item.subValue}</span>}
+            </div>
+            {item.notice && (
+              <div className={styles.notice} title={item.notice.tooltip}>
+                {item.notice.icon && (
+                  <span className={styles.noticeIcon} aria-hidden="true">
+                    {item.notice.icon}
+                  </span>
+                )}
+                <p className={styles.noticeText}>{item.notice.text}</p>
+              </div>
+            )}
+          </>
+        ) : (
+          <>
+            <span className={styles.label} title={item.label}>{item.label}</span>
+            <span
+              className={`${styles.value} ${
+                item.highlight ? styles.valueHighlight : ''
+              } ${colorClass}`.trim()}
+            >
+              {renderValue(item)}
+            </span>
+            {item.subValue && <span className={styles.subValue} title={item.subValue}>{item.subValue}</span>}
+          </>
+        )}
+      </div>
+    );
+  });
 
   return (
     <>
@@ -75,14 +132,21 @@ export default function PageSummaryBar({
               );
             })}
           </div>
-          {stripNotice && (
-            <div className={styles.mobileStripNotice} title={stripNotice.tooltip}>
-              {stripNotice.icon && (
-                <span className={styles.mobileStripNoticeIcon} aria-hidden="true">
-                  {stripNotice.icon}
-                </span>
+          {(stripNotice || stripFooter) && (
+            <div className={styles.mobileStripMeta}>
+              {stripNotice && (
+                <div className={styles.mobileStripNotice} title={stripNotice.tooltip}>
+                  {stripNotice.icon && (
+                    <span className={styles.mobileStripNoticeIcon} aria-hidden="true">
+                      {stripNotice.icon}
+                    </span>
+                  )}
+                  <span className={styles.mobileStripNoticeText}>{stripNotice.text}</span>
+                </div>
               )}
-              <span className={styles.mobileStripNoticeText}>{stripNotice.text}</span>
+              {stripFooter && (
+                <div className={styles.mobileStripSummaryNote}>{stripFooter}</div>
+              )}
             </div>
           )}
         </div>
@@ -91,59 +155,16 @@ export default function PageSummaryBar({
       <div
         className={`${styles.container} ${
           hideOnMobile ? styles.hideMobile : ''
-        } ${className}`.trim()}
+        } ${footer ? styles.containerWithFooter : ''} ${className}`.trim()}
       >
-        {items.map((item, index) => {
-          const colorClass = getDesktopToneClass(item.tone ?? 'default');
-          const hasNotice = Boolean(item.notice);
-
-          return (
-            <div
-              key={index}
-              className={`${styles.item} ${index === 0 ? styles.itemFirst : ''} ${
-                item.highlight ? styles.itemHighlight : ''
-              } ${hasNotice ? styles.itemWithNotice : ''}`.trim()}
-            >
-              {hasNotice ? (
-                <>
-                  <div className={styles.itemMain}>
-                    <span className={styles.label} title={item.label}>{item.label}</span>
-                    <span
-                      className={`${styles.value} ${
-                        item.highlight ? styles.valueHighlight : ''
-                      } ${colorClass}`.trim()}
-                    >
-                      {renderValue(item)}
-                    </span>
-                    {item.subValue && <span className={styles.subValue} title={item.subValue}>{item.subValue}</span>}
-                  </div>
-                  {item.notice && (
-                    <div className={styles.notice} title={item.notice.tooltip}>
-                      {item.notice.icon && (
-                        <span className={styles.noticeIcon} aria-hidden="true">
-                          {item.notice.icon}
-                        </span>
-                      )}
-                      <p className={styles.noticeText}>{item.notice.text}</p>
-                    </div>
-                  )}
-                </>
-              ) : (
-                <>
-                  <span className={styles.label} title={item.label}>{item.label}</span>
-                  <span
-                    className={`${styles.value} ${
-                      item.highlight ? styles.valueHighlight : ''
-                    } ${colorClass}`.trim()}
-                  >
-                    {renderValue(item)}
-                  </span>
-                  {item.subValue && <span className={styles.subValue} title={item.subValue}>{item.subValue}</span>}
-                </>
-              )}
-            </div>
-          );
-        })}
+        {footer ? (
+          <>
+            <div className={styles.itemsRow}>{desktopItems}</div>
+            <div className={styles.desktopSummaryNote}>{footer}</div>
+          </>
+        ) : (
+          desktopItems
+        )}
       </div>
     </>
   );

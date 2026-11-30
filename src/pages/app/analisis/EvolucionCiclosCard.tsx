@@ -13,6 +13,7 @@ import type {
 } from '@/services/analisis.service'
 import { formatMonto, formatPorcentaje, formatMontoCorto } from '@/utils/format'
 import { useTheme } from '@/hooks/useTheme'
+import { useViewport } from '@/hooks/useViewport'
 import ChartLoadingState from './ChartLoadingState'
 import EvolucionLeyenda from './EvolucionLeyenda'
 import SelectorMontos from './SelectorMontos'
@@ -75,6 +76,7 @@ export default function EvolucionCiclosCard({
   pesosDeHoyInfo,
 }: EvolucionCiclosCardProps) {
   const { theme } = useTheme()
+  const { esCelular } = useViewport()
   const isDark = theme === 'dark'
   const esModoPersonalizado = seriesPersonalizadas.length > 0
 
@@ -229,15 +231,24 @@ export default function EvolucionCiclosCard({
       <header className={styles.header}>
         <div className={styles.headerTopRow}>
           <div className={styles.titleGroup}>
-            <div className={styles.titleLine}>
-              <TrendingUp size={18} className={styles.titleIcon} aria-hidden="true" />
-              <h2 className={styles.title}>
-                {esModoPersonalizado
-                  ? `Evolución Personalizada (${visibleSeries.length} de ${seriesPersonalizadas.length})`
-                  : 'Evolución por Ciclos'}
-              </h2>
-              {sharedParentName && (
-                <span className={styles.parentCategoryBadge}>{sharedParentName}</span>
+            <div className={styles.titleRow}>
+              <div className={styles.titleLine}>
+                <TrendingUp size={18} className={styles.titleIcon} aria-hidden="true" />
+                <h2 className={styles.title}>
+                  {esModoPersonalizado
+                    ? `Evolución Personalizada (${visibleSeries.length} de ${seriesPersonalizadas.length})`
+                    : 'Evolución por Ciclos'}
+                </h2>
+                {sharedParentName && (
+                  <span className={styles.parentCategoryBadge}>{sharedParentName}</span>
+                )}
+              </div>
+              {collapsible && esCelular && (
+                <CollapseToggle
+                  expanded={isExpanded}
+                  onToggle={() => setIsExpanded((prev) => !prev)}
+                  ariaLabel={isExpanded ? 'Ocultar evolución por ciclos' : 'Mostrar evolución por ciclos'}
+                />
               )}
             </div>
             <p className={styles.subtitle}>
@@ -255,7 +266,7 @@ export default function EvolucionCiclosCard({
             </p>
           </div>
 
-          {(!ocultarControlesHeader || collapsible) && (
+          {(!ocultarControlesHeader || (collapsible && !esCelular)) && (
             <div className={styles.headerControls}>
               {!ocultarControlesHeader && (
                 <>
@@ -294,7 +305,7 @@ export default function EvolucionCiclosCard({
                 </>
               )}
 
-              {collapsible && (
+              {collapsible && !esCelular && (
                 <CollapseToggle
                   expanded={isExpanded}
                   onToggle={() => setIsExpanded((prev) => !prev)}
@@ -345,7 +356,7 @@ export default function EvolucionCiclosCard({
             <ComposedChart
               key={chartAnimationKey}
               data={chartData}
-              margin={{ top: 8, right: 8, left: -4, bottom: 4 }}
+              margin={{ top: 8, right: 8, left: 0, bottom: 4 }}
               barGap={modoBarrasCustom === 'apiladas' ? 0 : 4}
               barCategoryGap="20%"
             >
@@ -380,7 +391,7 @@ export default function EvolucionCiclosCard({
                 tick={{ fill: axisColor, fontSize: 11 }}
                 axisLine={false}
                 tickLine={false}
-                width={56}
+                width={66}
               />
               <Tooltip
                 cursor={{

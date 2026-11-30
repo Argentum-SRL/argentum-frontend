@@ -29,21 +29,32 @@ export default function AyudaMontosBoton() {
         ariaLabel="Cómo ver los montos"
         size="sm"
       >
-        <div className={styles.cuerpo}>
-          <p className={styles.texto}>
-            <strong>Tal cual</strong>: cada monto como lo pagaste o lo cobraste. Coincide con tu banco y con tus movimientos.
-          </p>
-          <p className={styles.texto}>
-            <strong>En pesos de hoy</strong>: lo de meses anteriores se pasa a precios de hoy con la inflación del INDEC. Sirve para comparar meses sin que la suba de precios te confunda.
-          </p>
-          <p className={styles.texto}>
-            Ejemplo: en marzo gastaste $100.000 en el súper y desde entonces los precios subieron 20%. En pesos de hoy, marzo se ve como $120.000. Si este mes gastaste $110.000, en realidad compraste menos que en marzo.
-          </p>
-          <p className={styles.texto}>
-            El INDEC publica la inflación de cada mes a mediados del mes siguiente: lo más reciente se ve igual en las dos opciones.
-          </p>
-          <p className={styles.texto}>
-            Solo aparece cuando mirás en pesos, porque la inflación es de los pesos.
+        <div className={styles.cuerpo} data-modal-block>
+          <div className={styles.opciones}>
+            <div className={styles.opcionCard}>
+              <h4 className={styles.opcionTitulo}>Tal cual</h4>
+              <p className={styles.opcionDesc}>
+                Lo que pagaste o cobraste en ese momento. <strong>Coincide exacto</strong> con tu banco y tus movimientos.
+              </p>
+            </div>
+
+            <div className={styles.opcionCard}>
+              <h4 className={styles.opcionTitulo}>En pesos de hoy</h4>
+              <p className={styles.opcionDesc}>
+                Trae meses anteriores a precios actuales (inflación del INDEC) para ver <strong>si realmente gastaste más o menos</strong>.
+              </p>
+            </div>
+          </div>
+
+          <div className={styles.ejemploBox}>
+            <span className={styles.ejemploEyebrow}>Por ejemplo</span>
+            <p className={styles.ejemploTexto}>
+              En marzo gastaste <strong>$100.000</strong> en el súper y los precios subieron <strong>20%</strong>. En pesos de hoy, marzo equivale a <strong>$120.000</strong>: si este mes gastaste <strong>$110.000</strong>, en realidad <strong>compraste menos</strong>.
+            </p>
+          </div>
+
+          <p className={styles.notaPie}>
+            Solo aparece cuando mirás en <strong>Pesos</strong>. Como la inflación se publica a mediados del mes siguiente, <strong>lo más reciente se ve igual</strong> en las dos opciones.
           </p>
         </div>
       </Modal>

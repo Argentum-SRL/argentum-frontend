@@ -152,12 +152,8 @@
   font-size: 0.875rem;
   font-weight: 700;
   color: var(--text);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
   line-height: 1.3;
+  overflow-wrap: break-word;
 }
 
 .catAmountText {
@@ -165,12 +161,8 @@
   font-weight: 600;
   color: var(--text-3);
   font-variant-numeric: tabular-nums;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
   line-height: 1.3;
+  overflow-wrap: break-word;
 }
 
 .catQuickBtns {
@@ -310,9 +302,8 @@
 }
 
 .subLabelText {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.25;
+  overflow-wrap: break-word;
 }
 
 .subRightAmount {
@@ -405,10 +396,9 @@
 .chipMainName {
   font-size: 0.8125rem;
   font-weight: 700;
+  line-height: 1.25;
   color: var(--text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: break-word;
 }
 
 .chipSubType {

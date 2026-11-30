@@ -110,7 +110,7 @@ export const DetalleCuotasChart: React.FC<DetalleCuotasChartProps> = ({
 
       <div className={styles.chartWrapper}>
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={chartData} margin={{ top: 10, right: 10, left: -6, bottom: 0 }}>
+          <BarChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" />
             <XAxis
               dataKey="mes"

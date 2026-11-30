@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
-import { Download, SlidersHorizontal, FileSpreadsheet } from '@/components/ui/icons'
+import { Download, SlidersHorizontal, FileSpreadsheet, ChevronLeft } from '@/components/ui/icons'
 import SegmentedControl, { type SegmentedControlOption } from '@/components/ui/SegmentedControl'
 import NumerosPrincipales from './NumerosPrincipales'
 import FiltrosAnalisis from './FiltrosAnalisis.tsx'
@@ -8,7 +8,7 @@ import EvolucionCiclosCard from './EvolucionCiclosCard'
 import DesgloseCategoriasCard from './DesgloseCategoriasCard'
 import ComparativaCiclosCard from './ComparativaCiclosCard'
 import ProyeccionCuotasCard from './ProyeccionCuotasCard'
-import MisInformesTab from './MisInformesTab'
+import MisInformesTab, { type InformeActivoHeader } from './MisInformesTab'
 import EditorSeriesEvolucionModal from './EditorSeriesEvolucionModal'
 import analisisService, {
   type AnalisisResumenResponse,
@@ -55,6 +55,7 @@ export default function AnalisisPage() {
 
   // Estado informe activo (desde MisInformesTab)
   const [pedidoInforme, setPedidoInforme] = useState<PedidoDescarga | null>(null)
+  const [informeActivo, setInformeActivo] = useState<InformeActivoHeader | null>(null)
 
   // Modales
   const [descargarModalOpen, setDescargarModalOpen] = useState(false)
@@ -145,20 +146,16 @@ export default function AnalisisPage() {
   const tarjetas = useMemo(() => data?.filtros_disponibles.tarjetas ?? [], [data?.filtros_disponibles.tarjetas])
 
   const esInformes = vistaActiva === 'informes'
-  const subtituloDesktop = `${data?.periodo_seleccionado.etiqueta ?? 'Cargando...'} · ${data?.kpis.cantidad_operaciones ?? 0} movimientos`
+  const cantOps = data?.kpis.cantidad_operaciones ?? 0
+  const textoMovimientos = cantOps === 1 ? '1 movimiento' : `${cantOps} movimientos`
+  const subtituloDesktop = `${data?.periodo_seleccionado.etiqueta ?? 'Cargando...'} · ${textoMovimientos}`
   const rangoMobile = data?.periodo_seleccionado.etiqueta.match(/\(([^)]+)\)/)?.[1]
-  const subtituloMobile = `${rangoMobile ?? data?.periodo_seleccionado.etiqueta ?? 'Cargando...'} · ${data?.kpis.cantidad_operaciones ?? 0} movimientos`
+  const subtituloMobile = `${rangoMobile ?? data?.periodo_seleccionado.etiqueta ?? 'Cargando...'} · ${textoMovimientos}`
   const mostrarSidebar = sidebarOpen && !esInformes
 
   const nombresParaDescarga = useMemo(() => {
-    const bMap: Record<string, string> = {}
-    billeteras.forEach((b) => {
-      bMap[b.id] = b.nombre
-    })
-    const tMap: Record<string, string> = {}
-    tarjetas.forEach((t) => {
-      tMap[t.id] = t.nombre
-    })
+    const bMap = Object.fromEntries(billeteras.map((b) => [b.id, b.nombre]))
+    const tMap = Object.fromEntries(tarjetas.map((t) => [t.id, t.nombre]))
     return {
       billeteras: bMap,
       tarjetas: tMap,
@@ -183,63 +180,61 @@ export default function AnalisisPage() {
       agruparPor,
       datosResumen: data ?? undefined,
     })
-  }, [
-    vistaActiva,
-    pedidoInforme,
-    queryParams,
-    cicloA,
-    cicloB,
-    horizonteProyeccion,
-    pesosDeHoy,
-    agruparPor,
-    data,
-  ])
+  }, [vistaActiva, pedidoInforme, queryParams, cicloA, cicloB, horizonteProyeccion, pesosDeHoy, agruparPor, data])
+
+  const headerInforme = esInformes ? informeActivo : null
 
   return (
     <div className={styles.page}>
       {/* 1. Encabezado */}
       <header className={styles.pageHeader}>
-        <div className={styles.titleGroup}>
-          <h1 title={esInformes ? 'Mis Informes Personalizados' : 'Análisis'}>
-            {esInformes ? 'Mis Informes Personalizados' : 'Análisis'}
-          </h1>
-          <p
-            className={styles.subtitle}
-            title={esInformes ? 'Reportes a medida exportables a Excel o PDF' : subtituloDesktop}
-          >
-            <span className={styles.subtitleDesktop}>
-              {esInformes
-                ? 'Reportes a medida exportables a Excel o PDF'
-                : subtituloDesktop}
-            </span>
-            {!esInformes && (
-              <span className={styles.subtitleMobile}>
-                {subtituloMobile}
+        {headerInforme ? (
+          <div className={styles.informeHeaderGroup}>
+            <button
+              type="button"
+              className={styles.informeBackBtn}
+              onClick={headerInforme.onVolver}
+              title="Atrás"
+              aria-label="Atrás"
+            >
+              <ChevronLeft size={18} />
+            </button>
+            <div className={styles.titleGroup}>
+              <h1 title={headerInforme.nombre}>{headerInforme.nombre}</h1>
+            </div>
+          </div>
+        ) : (
+          <div className={styles.titleGroup}>
+            <h1 title={esInformes ? 'Mis Informes Personalizados' : 'Análisis'}>
+              {esInformes ? 'Mis Informes Personalizados' : 'Análisis'}
+            </h1>
+            <p
+              className={styles.subtitle}
+              title={esInformes ? 'Reportes a medida exportables a Excel o PDF' : subtituloDesktop}
+            >
+              <span className={styles.subtitleDesktop}>
+                {esInformes ? 'Reportes a medida exportables a Excel o PDF' : subtituloDesktop}
               </span>
-            )}
-          </p>
-        </div>
+              {!esInformes && <span className={styles.subtitleMobile}>{subtituloMobile}</span>}
+            </p>
+          </div>
+        )}
 
         <div className={styles.headerActions}>
-          <button
-            type="button"
-            className={`${styles.btnGhost} ${mostrarSidebar ? styles.btnGhostActive : ''}`}
-            onClick={() => {
-              if (vistaActiva === 'informes') {
-                setVistaActiva('evolucion')
-                setSidebarOpen(true)
-              } else {
-                setSidebarOpen((prev) => !prev)
-              }
-            }}
-            aria-label={mostrarSidebar ? 'Ocultar filtros' : 'Filtros'}
-            title={mostrarSidebar ? 'Ocultar filtros' : 'Filtros'}
-          >
-            <SlidersHorizontal size={16} className={styles.btnIcon} />
-            <span className={styles.btnText}>
-              {mostrarSidebar ? 'Ocultar filtros' : 'Filtros'}
-            </span>
-          </button>
+          {!esInformes && (
+            <button
+              type="button"
+              className={`${styles.btnGhost} ${mostrarSidebar ? styles.btnGhostActive : ''}`}
+              onClick={() => setSidebarOpen((prev) => !prev)}
+              aria-label={mostrarSidebar ? 'Ocultar filtros' : 'Filtros'}
+              title={mostrarSidebar ? 'Ocultar filtros' : 'Filtros'}
+            >
+              <SlidersHorizontal size={16} className={styles.btnIcon} />
+              <span className={styles.btnText}>
+                {mostrarSidebar ? 'Ocultar filtros' : 'Filtros'}
+              </span>
+            </button>
+          )}
 
           <button
             type="button"
@@ -295,20 +290,18 @@ export default function AnalisisPage() {
           )}
 
           {/* Barra de Controles Mobile (Filtros + Descargar, como en Transacciones) */}
-          {(vistaActiva !== 'informes' || pedidoDescarga !== null) && (
+          {vistaActiva !== 'informes' && (
             <div className={styles.mobileControlsBar}>
               <div className={styles.mobileLeftActions}>
-                {vistaActiva !== 'informes' && (
-                  <button
-                    type="button"
-                    className={styles.mobileFilterBtn}
-                    onClick={() => setSidebarOpen(true)}
-                    aria-label="Abrir filtros"
-                  >
-                    <SlidersHorizontal size={15} />
-                    <span>Filtros</span>
-                  </button>
-                )}
+                <button
+                  type="button"
+                  className={styles.mobileFilterBtn}
+                  onClick={() => setSidebarOpen(true)}
+                  aria-label="Abrir filtros"
+                >
+                  <SlidersHorizontal size={15} />
+                  <span>Filtros</span>
+                </button>
               </div>
               {pedidoDescarga !== null && (
                 <button
@@ -399,7 +392,18 @@ export default function AnalisisPage() {
             )}
 
             {vistaActiva === 'informes' && (
-              <MisInformesTab onPedidoInformeChange={setPedidoInforme} />
+              <MisInformesTab
+                onPedidoInformeChange={setPedidoInforme}
+                onInformeActivoChange={setInformeActivo}
+                mobileActionsSlot={pedidoDescarga !== null ? (
+                  <div className={styles.mobileControlsBar}>
+                    <div className={styles.mobileLeftActions} />
+                    <button type="button" className={styles.mobileActionBtn} onClick={() => setDescargarModalOpen(true)} aria-label="Descargar análisis" title="Descargar">
+                      <Download size={16} />
+                    </button>
+                  </div>
+                ) : null}
+              />
             )}
           </div>
         </main>

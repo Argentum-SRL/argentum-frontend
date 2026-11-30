@@ -2,11 +2,11 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 20px;
-  padding: 14px 18px;
+  padding: 20px 24px;
   box-shadow: var(--elevation-sm);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 16px;
   box-sizing: border-box;
 }
 
@@ -33,10 +33,20 @@
   max-width: 100%;
 }
 
+.titleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
 .titleLine {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
+  flex: 1;
 }
 
 .titleIcon {
@@ -47,29 +57,29 @@
 
 .backBtn {
   position: relative;
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
-  border: 1px solid var(--border);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
   background: var(--surface-alt);
-  color: var(--text);
+  color: var(--text-2);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   flex-shrink: 0;
-  transition: background var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out);
+  transition: background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
 }
 
 .backBtn::before {
   content: '';
   position: absolute;
-  inset: -4px;
+  inset: -6px;
 }
 
 .backBtn:hover {
-  background: var(--surface);
-  border-color: var(--primary);
+  background: var(--border);
+  color: var(--text);
 }
 
 .backBtn:focus-visible {
@@ -124,21 +134,25 @@
   flex-direction: column;
 }
 
-/* ── Lista de Categorías (Barras / Ranking) ── */
+/* ── Lista de Categorías (Barras / Ranking — Patrón TransferenciaRow) ── */
 .catList {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   width: 100%;
+}
+
+.catListRanking {
+  gap: 0;
 }
 
 .catRow {
   width: 100%;
   background: transparent;
-  min-height: 56px;
-  border: 1px solid transparent;
-  border-radius: 14px;
-  padding: 10px 14px;
+  min-height: 54px;
+  border: none;
+  border-radius: 12px;
+  padding: 10px 8px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -149,100 +163,117 @@
   transition: background-color var(--motion-fast) var(--ease-out);
 }
 
+.catRowRanking {
+  border-radius: 0;
+  padding: 12px 8px;
+}
+
+.catRowRanking:not(:last-child) {
+  border-bottom: 1px solid var(--border);
+}
+
 .catRow:hover {
   background: var(--surface-alt);
 }
 
 .catRow:focus-visible {
   outline: 2px solid var(--primary);
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 
-.catTopRow {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  width: 100%;
-}
-
-.catHeaderLine {
+.catMainRow {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
   width: 100%;
+  min-width: 0;
 }
 
-.catIdentity {
-  display: flex;
+.catLeading {
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-width: 0;
-  flex: 1;
+  flex-shrink: 0;
+}
+
+.catIconWrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 .rankBadge {
-  font-size: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 24px;
+  padding: 0 6px;
+  font-size: 11.5px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
   color: var(--primary);
-  background: var(--surface);
+  background: var(--surface-alt);
   border: 1px solid var(--border);
   border-radius: 8px;
-  padding: 2px 7px;
   flex-shrink: 0;
-}
-
-.catName {
-  font-size: 0.875rem;
-  font-weight: 700;
-  color: var(--text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.catAmountsWrap {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
-.catAmount {
-  font-size: 0.875rem;
-  font-weight: 700;
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
-}
-
-.catMetaLine {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  width: 100%;
-  padding-left: 34px;
   box-sizing: border-box;
 }
 
-.catSubInfo {
-  font-size: 0.75rem;
-  color: var(--text-3);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.catContent {
   flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
-.catPctBadge {
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--text-2);
-  background: var(--surface);
-  border-radius: 999px;
-  padding: 2px 8px;
+.catName {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text);
+  overflow-wrap: break-word;
+}
+
+.catSubInfo {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--text-3);
+  overflow-wrap: break-word;
+}
+
+.catAmountArea {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
   flex-shrink: 0;
+  max-width: 44%;
+  min-width: 0;
+  text-align: right;
+}
+
+.catAmount {
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  max-width: 100%;
+}
+
+.catPctMeta {
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
 }
 
 .chevronIcon {
@@ -377,24 +408,40 @@
 
 .donutLegendName {
   flex: 1;
+  min-width: 0;
   font-size: 0.8125rem;
   font-weight: 600;
+  line-height: 1.25;
   color: var(--text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: break-word;
+}
+
+.donutLegendValues {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex-shrink: 0;
+  max-width: 44%;
+  min-width: 0;
+  text-align: right;
 }
 
 .donutLegendPct {
-  font-size: 0.75rem;
+  font-size: 11.5px;
   font-weight: 600;
-  color: var(--text-2);
+  line-height: 1.2;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
 }
 
 .donutLegendVal {
-  font-size: 0.8125rem;
+  font-size: 13.5px;
   font-weight: 700;
+  line-height: 1.2;
   color: var(--text);
+  font-variant-numeric: tabular-nums;
+  max-width: 100%;
 }
 
 /* ── Nivel 2: Drill-Down Subcategorías + Movimientos ── */
@@ -425,9 +472,7 @@
   text-transform: uppercase;
   letter-spacing: 0.03em;
   color: var(--text-3);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: break-word;
   min-width: 0;
 }
 
@@ -597,15 +642,48 @@
 @media (max-width: 767.98px) {
   .card {
     border-radius: 16px;
-    padding: 12px 12px;
-    gap: 6px;
+    padding: 16px;
+    gap: 12px;
   }
 
   .header {
-    gap: 4px;
+    gap: 12px;
+  }
+
+  .headerRightActions {
+    width: 100%;
+  }
+
+  .catRow {
+    padding: 10px 0;
+    border-radius: 10px;
+  }
+
+  .catRowRanking {
+    padding: 12px 0;
+    border-radius: 0;
+  }
+
+  .catMainRow {
+    gap: 12px;
+  }
+
+  .catName {
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .catAmount {
+    font-size: 14px;
+  }
+
+  .catSubInfo {
+    font-size: 12px;
   }
 
   .titleGroup {
+    width: 100%;
     gap: 2px;
   }
 
@@ -695,18 +773,16 @@
 .movDesc {
   font-size: 0.8125rem;
   font-weight: 600;
+  line-height: 1.25;
   color: var(--text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: break-word;
 }
 
 .movSub {
   font-size: 0.75rem;
+  line-height: 1.3;
   color: var(--text-3);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: break-word;
 }
 
 .movAmount {

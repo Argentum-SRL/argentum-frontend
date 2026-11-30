@@ -18,6 +18,7 @@ import analisisService, {
 } from '@/services/analisis.service'
 import { formatMonto, formatMontoCorto } from '@/utils/format'
 import { useTheme } from '@/hooks/useTheme'
+import { useViewport } from '@/hooks/useViewport'
 import ChartLoadingState from './ChartLoadingState'
 import styles from './ProyeccionCuotasCard.module.css'
 
@@ -47,6 +48,7 @@ export default function ProyeccionCuotasCard({
   collapsible = false,
 }: ProyeccionCuotasCardProps) {
   const { theme } = useTheme()
+  const { esCelular } = useViewport()
   const isDark = theme === 'dark'
   const cuotasBarColor = '#FF8A65'
   const subsBarColor = isDark ? '#A78BFA' : '#7C3AED'
@@ -131,28 +133,38 @@ export default function ProyeccionCuotasCard({
   }, [fetchProyeccion])
 
   const alivio = data?.kpis.mes_mayor_alivio ?? null
+  const mostrarControlesHeader = !ocultarControlesHeader && isExpanded
 
   return (
     <section className={styles.card} aria-label="Proyección de tarjetas y cuotas futuras">
       <header className={styles.header}>
         <div className={styles.titleGroup}>
-          <div className={styles.titleLine}>
-            <Calendar size={18} className={styles.titleIcon} aria-hidden="true" />
-            <h2 className={styles.title}>Proyección de Cuotas y Suscripciones</h2>
+          <div className={styles.titleRow}>
+            <div className={styles.titleLine}>
+              <Calendar size={18} className={styles.titleIcon} aria-hidden="true" />
+              <h2 className={styles.title}>Proyección de Cuotas y Suscripciones</h2>
+            </div>
+            {collapsible && esCelular && (
+              <CollapseToggle
+                expanded={isExpanded}
+                onToggle={() => setIsExpanded((prev) => !prev)}
+                ariaLabel={isExpanded ? 'Ocultar proyección de cuotas' : 'Mostrar proyección de cuotas'}
+              />
+            )}
           </div>
           <p className={styles.subtitle}>
             <span className={styles.subtitleDesktop}>
-              Lo que ya tenés comprometido en cuotas y suscripciones, y cuándo se te libera.
+              Tus cuotas y suscripciones activas, y cuándo se liberan.
             </span>
             <span className={styles.subtitleMobile}>
-              Compromisos futuros y cuándo se liberan
+              Cuotas y suscripciones futuras
             </span>
           </p>
         </div>
 
-        {(!ocultarControlesHeader || collapsible) && (
+        {(mostrarControlesHeader || (collapsible && !esCelular)) && (
           <div className={styles.controlsRow}>
-            {!ocultarControlesHeader && (
+            {mostrarControlesHeader && (
               <>
                 <SegmentedControl
                   options={[
@@ -163,6 +175,7 @@ export default function ProyeccionCuotasCard({
                   onChange={(v: string) => handleCambiarHorizonte(v as '6' | '12')}
                   ariaLabel="Horizonte de proyección"
                   layout="inline"
+                  fullWidth={esCelular}
                   size="sm"
                 />
 
@@ -175,12 +188,13 @@ export default function ProyeccionCuotasCard({
                   onChange={(v: string) => handleCambiarVistaInterna(v as 'grafico' | 'planes')}
                   ariaLabel="Modo de vista de proyección"
                   layout="inline"
+                  fullWidth={esCelular}
                   size="sm"
                 />
               </>
             )}
 
-            {collapsible && (
+            {collapsible && !esCelular && (
               <CollapseToggle
                 expanded={isExpanded}
                 onToggle={() => setIsExpanded((prev) => !prev)}
@@ -255,11 +269,11 @@ export default function ProyeccionCuotasCard({
               {vistaInterna === 'grafico' ? (
                 <>
                   <div className={styles.chartWrap}>
-                    <ResponsiveContainer width="100%" height={215}>
+                    <ResponsiveContainer width="100%" height="100%">
                       <BarChart
                         key={`${horizonte}-${monedaModo}-${billeteraId ?? 'all'}-${tarjetaId ?? 'all'}`}
                         data={data.serie_mensual}
-                        margin={{ top: 12, right: 12, left: 0, bottom: 4 }}
+                        margin={{ top: 8, right: 8, left: 0, bottom: 4 }}
                         onMouseMove={(state) => {
                           if (state && typeof state.activeTooltipIndex === 'number') {
                             setActiveIndex(state.activeTooltipIndex)
@@ -305,9 +319,9 @@ export default function ProyeccionCuotasCard({
                         <YAxis
                           tickLine={false}
                           axisLine={false}
-                          tick={{ fill: 'var(--text-2)', fontSize: 12 }}
+                          tick={{ fill: 'var(--text-2)', fontSize: 11 }}
                           tickFormatter={(val: number) => formatMontoCorto(val, monedaVisual)}
-                          width={64}
+                          width={66}
                         />
                         <Tooltip
                           cursor={false}

@@ -477,7 +477,10 @@ describe('TF9: Formato numérico y colores de celdas PDF', () => {
     expect(textoCeldaPdf({ valor: 1234567.8, moneda: 'pesos', tipo: 'monto' })).toBe('$ 1.234.568')
     expect(textoCeldaPdf({ valor: 0, moneda: 'pesos', tipo: 'monto' })).toBe('-')
 
-    // Dólares
+    // Dólares (omite ,00 en enteros; conserva centavos reales)
+    expect(textoCeldaPdf({ valor: 500, moneda: 'dolares', tipo: 'monto' })).toBe('US$ 500')
+    expect(textoCeldaPdf({ valor: 500.05, moneda: 'dolares', tipo: 'monto' })).toBe('US$ 500,05')
+    expect(textoCeldaPdf({ valor: 500.43, moneda: 'dolares', tipo: 'monto' })).toBe('US$ 500,43')
     expect(textoCeldaPdf({ valor: 1234.5, moneda: 'dolares', tipo: 'monto' })).toBe('US$ 1.234,50')
 
     // Resultado
@@ -502,10 +505,11 @@ describe('TF9: Formato numérico y colores de celdas PDF', () => {
     expect(colorCeldaPdf({ valor: -40, tipo: 'porcentaje_diferencia' })).toBe('verde')
   })
 
-  it('ningún resultado contiene "ARS", "USD" ni ",00" en pesos', () => {
+  it('ningún resultado contiene "ARS", "USD" ni ",00"', () => {
     const casos: Parameters<typeof textoCeldaPdf>[0][] = [
       { valor: 1234567.8, moneda: 'pesos', tipo: 'monto' },
       { valor: 0, moneda: 'pesos', tipo: 'monto' },
+      { valor: 500, moneda: 'dolares', tipo: 'monto' },
       { valor: 1234.5, moneda: 'dolares', tipo: 'monto' },
       { valor: -1500, moneda: 'pesos', tipo: 'resultado' },
       { valor: 1500, moneda: 'pesos', tipo: 'resultado' },
@@ -520,9 +524,7 @@ describe('TF9: Formato numérico y colores de celdas PDF', () => {
       const txt = textoCeldaPdf(c)
       expect(txt).not.toContain('ARS')
       expect(txt).not.toContain('USD')
-      if (typeof c === 'object' && c !== null && 'moneda' in c && c.moneda === 'pesos') {
-        expect(txt).not.toContain(',00')
-      }
+      expect(txt).not.toContain(',00')
     }
   })
 })

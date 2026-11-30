@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useMemo } from 'react'
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from 'recharts'
 import {
   PieChart as PieChartIcon,
-  ArrowLeft,
+  ChevronLeft,
   ChevronRight,
 } from '@/components/ui/icons'
 import SegmentedControl from '@/components/ui/SegmentedControl'
@@ -10,6 +10,7 @@ import { CollapseToggle, MontoFit } from '@/components/ui'
 import { CategoriaIcon } from '@/components/ui/CategoriaIcon'
 import { SubcategoriaIcon } from '@/components/ui/SubcategoriaIcon'
 import { MovimientoAvatar } from '@/components/ui/MovimientoAvatar'
+import { useViewport } from '@/hooks/useViewport'
 import analisisService, {
   type AnalisisCategoriaItem,
   type AnalisisComercioItem,
@@ -52,6 +53,7 @@ export default function DesgloseCategoriasCard({
   ocultarControlesHeader = false,
   collapsible = false,
 }: DesgloseCategoriasCardProps) {
+  const { esCelular } = useViewport()
   const [vistaModoInterno, setVistaModoInterno] = useState<'barras' | 'dona' | 'ranking'>('barras')
   const [agruparInterno, setAgruparInterno] = useState<'rubro' | 'comercio'>('rubro')
   const modoAgrupacion = agruparPor ?? agruparInterno
@@ -156,27 +158,41 @@ export default function DesgloseCategoriasCard({
     setMovimientos([])
   }
 
+  const mostrarControlesHeader =
+    !ocultarControlesHeader && !selectedCat && isExpanded && modoAgrupacion === 'rubro'
+
   return (
     <section className={styles.card} aria-label="Desglose por categorías y subcategorías">
       <header className={styles.header}>
         <div className={styles.titleGroup}>
-          <div className={styles.titleLine}>
-            {selectedCat ? (
-              <button
-                type="button"
-                className={styles.backBtn}
-                onClick={handleBack}
-                aria-label="Volver a todas las categorías"
-              >
-                <ArrowLeft size={16} />
-              </button>
-            ) : (
-              <PieChartIcon size={18} className={styles.titleIcon} aria-hidden="true" />
-            )}
+          <div className={styles.titleRow}>
+            <div className={styles.titleLine}>
+              {selectedCat ? (
+                <button
+                  type="button"
+                  className={styles.backBtn}
+                  onClick={handleBack}
+                  title="Atrás"
+                  aria-label="Atrás"
+                >
+                  <ChevronLeft size={18} />
+                </button>
+              ) : (
+                <PieChartIcon size={18} className={styles.titleIcon} aria-hidden="true" />
+              )}
 
-            <h2 className={styles.title}>
-              {selectedCat ? selectedCat.categoria_nombre : 'Desglose por Categorías'}
-            </h2>
+              <h2 className={styles.title}>
+                {selectedCat ? selectedCat.categoria_nombre : 'Desglose por Categorías'}
+              </h2>
+            </div>
+
+            {collapsible && esCelular && (
+              <CollapseToggle
+                expanded={isExpanded}
+                onToggle={() => setIsExpanded((prev) => !prev)}
+                ariaLabel={isExpanded ? 'Ocultar desglose de categorías' : 'Mostrar desglose de categorías'}
+              />
+            )}
           </div>
 
           {selectedCat && (
@@ -197,9 +213,9 @@ export default function DesgloseCategoriasCard({
           )}
         </div>
 
-        {((!ocultarControlesHeader && !selectedCat && isExpanded && modoAgrupacion === 'rubro') || collapsible) && (
+        {(mostrarControlesHeader || (collapsible && !esCelular)) && (
           <div className={styles.headerRightActions}>
-            {!ocultarControlesHeader && !selectedCat && isExpanded && modoAgrupacion === 'rubro' && (
+            {mostrarControlesHeader && (
               <SegmentedControl
                 options={[
                   { value: 'barras', label: 'Barras' },
@@ -210,11 +226,12 @@ export default function DesgloseCategoriasCard({
                 onChange={(v: string) => handleCambiarVista(v as typeof vistaModo)}
                 ariaLabel="Modo de visualización de categorías"
                 layout="inline"
+                fullWidth={esCelular}
                 size="sm"
               />
             )}
 
-            {collapsible && (
+            {collapsible && !esCelular && (
               <CollapseToggle
                 expanded={isExpanded}
                 onToggle={() => setIsExpanded((prev) => !prev)}
@@ -238,6 +255,7 @@ export default function DesgloseCategoriasCard({
                 onChange={handleCambiarAgrupacion}
                 ariaLabel="Agrupar gastos"
                 layout="inline"
+                fullWidth={esCelular}
                 size="sm"
               />
             </div>
@@ -417,7 +435,7 @@ export default function DesgloseCategoriasCard({
         /* ── Nivel 1 (Modo Dona + Leyenda interactiva) ── */
         <div className={styles.donutLayout}>
           <div className={styles.donutChartBox}>
-            <ResponsiveContainer width="100%" height={250}>
+            <ResponsiveContainer width="100%" height="100%">
               <PieChart key={animKey}>
                 <Pie
                   data={categorias}
@@ -480,14 +498,21 @@ export default function DesgloseCategoriasCard({
                   className={styles.colorSwatch}
                   style={{ backgroundColor: getCategoriaColor(cat, idx) }}
                 />
-                <span className={styles.donutLegendName} title={cat.categoria_nombre}>{cat.categoria_nombre}</span>
-                <span className={styles.donutLegendPct}>
-                  {formatPorcentaje(cat.porcentaje_del_total)}
+                <span className={styles.donutLegendName} title={cat.categoria_nombre}>
+                  {cat.categoria_nombre}
                 </span>
-                <span className={styles.donutLegendVal}>
-                  {formatMonto(cat.monto, monedaVisual)}
-                </span>
-                <ChevronRight size={14} className={styles.chevronIcon} />
+                <div className={styles.donutLegendValues}>
+                  <span className={styles.donutLegendVal}>
+                    <MontoFit
+                      completo={formatMonto(cat.monto, monedaVisual)}
+                      corto={formatMontoCorto(cat.monto, monedaVisual)}
+                    />
+                  </span>
+                  <span className={styles.donutLegendPct}>
+                    {formatPorcentaje(cat.porcentaje_del_total)}
+                  </span>
+                </div>
+                {!esCelular && <ChevronRight size={14} className={styles.chevronIcon} />}
               </button>
             ))}
             {categorias.length > 8 && (
@@ -502,62 +527,77 @@ export default function DesgloseCategoriasCard({
           </div>
         </div>
       ) : (
-        /* ── Nivel 1 (Modo Barras Horizontales / Ranking) ── */
-        <div className={styles.catList}>
-          {(mostrarTodas ? categorias : categorias.slice(0, 8)).map((cat, idx) => (
-            <button
-              key={cat.categoria_id ?? cat.categoria_nombre}
-              type="button"
-              className={styles.catRow}
-              onClick={() => handleSelectCategoria(cat)}
-            >
-              <div className={styles.catTopRow}>
-                <div className={styles.catHeaderLine}>
-                  <div className={styles.catIdentity}>
+        /* ── Nivel 1 (Modo Barras Horizontales / Ranking — Patrón TransferenciaRow) ── */
+        <div
+          className={`${styles.catList} ${
+            vistaModo === 'ranking' ? styles.catListRanking : ''
+          }`}
+        >
+          {(mostrarTodas ? categorias : categorias.slice(0, 8)).map((cat, idx) => {
+            const subcatsTexto = `${cat.subcategorias.length} ${
+              cat.subcategorias.length === 1 ? 'subcategoría' : 'subcategorías'
+            }`
+            const movsTexto = `${cat.cantidad_movimientos} mov.`
+            const subInfoCompleta = `${subcatsTexto} · ${movsTexto}`
+
+            return (
+              <button
+                key={cat.categoria_id ?? cat.categoria_nombre}
+                type="button"
+                className={`${styles.catRow} ${
+                  vistaModo === 'ranking' ? styles.catRowRanking : ''
+                }`}
+                onClick={() => handleSelectCategoria(cat)}
+              >
+                <div className={styles.catMainRow}>
+                  <div className={styles.catLeading}>
                     {vistaModo === 'ranking' && (
                       <span className={styles.rankBadge}>#{idx + 1}</span>
                     )}
-                    <CategoriaIcon nombre={cat.categoria_nombre} size={26} />
-                    <span className={styles.catName} title={cat.categoria_nombre}>{cat.categoria_nombre}</span>
-                  </div>
-
-                  <div className={styles.catAmountsWrap}>
-                    <span className={styles.catAmount}>
-                      {formatMonto(cat.monto, monedaVisual)}
+                    <span className={styles.catIconWrap}>
+                      <CategoriaIcon nombre={cat.categoria_nombre} size={esCelular ? 26 : 28} />
                     </span>
-                    <ChevronRight size={15} className={styles.chevronIcon} />
                   </div>
+
+                  <div className={styles.catContent}>
+                    <span className={styles.catName} title={cat.categoria_nombre}>
+                      {cat.categoria_nombre}
+                    </span>
+                    <span className={styles.catSubInfo} title={subInfoCompleta}>
+                      {esCelular ? movsTexto : subInfoCompleta}
+                    </span>
+                  </div>
+
+                  <div className={styles.catAmountArea}>
+                    <span className={styles.catAmount}>
+                      <MontoFit
+                        completo={formatMonto(cat.monto, monedaVisual)}
+                        corto={formatMontoCorto(cat.monto, monedaVisual)}
+                      />
+                    </span>
+                    <span className={styles.catPctMeta}>
+                      {formatPorcentaje(cat.porcentaje_del_total)}
+                    </span>
+                  </div>
+
+                  {!esCelular && <ChevronRight size={15} className={styles.chevronIcon} />}
                 </div>
 
-                <div className={styles.catMetaLine}>
-                  <span
-                    className={styles.catSubInfo}
-                    title={`${cat.subcategorias.length} ${cat.subcategorias.length === 1 ? 'subcategoría' : 'subcategorías'} · ${cat.cantidad_movimientos} mov.`}
-                  >
-                    {cat.subcategorias.length}{' '}
-                    {cat.subcategorias.length === 1 ? 'subcategoría' : 'subcategorías'} ·{' '}
-                    {cat.cantidad_movimientos} mov.
-                  </span>
-                  <span className={styles.catPctBadge}>
-                    {formatPorcentaje(cat.porcentaje_del_total)}
-                  </span>
-                </div>
-              </div>
-
-              {vistaModo === 'barras' && (
-                <div className={styles.barTrack}>
-                  <div
-                    key={`${animKey}-${cat.categoria_id ?? cat.categoria_nombre}`}
-                    className={styles.barFill}
-                    style={{
-                      width: `${cat.ancho_barra_pct}` + '%',
-                      backgroundColor: getCategoriaColor(cat, idx),
-                    }}
-                  />
-                </div>
-              )}
-            </button>
-          ))}
+                {vistaModo === 'barras' && (
+                  <div className={styles.barTrack}>
+                    <div
+                      key={`${animKey}-${cat.categoria_id ?? cat.categoria_nombre}`}
+                      className={styles.barFill}
+                      style={{
+                        width: `${cat.ancho_barra_pct}` + '%',
+                        backgroundColor: getCategoriaColor(cat, idx),
+                      }}
+                    />
+                  </div>
+                )}
+              </button>
+            )
+          })}
           {categorias.length > 8 && (
             <button
               type="button"

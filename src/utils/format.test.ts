@@ -1,5 +1,25 @@
 import { describe, it, expect } from 'vitest';
-import { formatFecha, formatFechaCorta, formatPorcentaje, formatMontoCorto } from './format';
+import {
+  formatFecha,
+  formatFechaCorta,
+  formatMonto,
+  formatMontoCorto,
+  formatPorcentaje,
+} from './format';
+
+describe('formatMonto', () => {
+  it('omite ,00 en montos enteros pero conserva centavos reales (,43, ,05, ,50)', () => {
+    expect(formatMonto(500, 'ARS')).toBe('$\u00a0500');
+    expect(formatMonto(500.0, 'ARS')).toBe('$\u00a0500');
+    expect(formatMonto(500.004, 'ARS')).toBe('$\u00a0500');
+    expect(formatMonto(14612000, 'ARS')).toBe('$\u00a014.612.000');
+    expect(formatMonto(500.43, 'ARS')).toBe('$\u00a0500,43');
+    expect(formatMonto(500.05, 'ARS')).toBe('$\u00a0500,05');
+    expect(formatMonto(500.5, 'ARS')).toBe('$\u00a0500,50');
+    expect(formatMonto(500, 'USD')).toBe('US$\u00a0500');
+    expect(formatMonto(500.05, 'USD')).toBe('US$\u00a0500,05');
+  });
+});
 
 describe('formatFecha', () => {
   it('incluye el año por defecto en formato DD/MM/AAAA', () => {

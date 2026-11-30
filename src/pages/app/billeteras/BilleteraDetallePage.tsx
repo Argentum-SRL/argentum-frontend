@@ -689,7 +689,7 @@ const BilleteraDetallePage: React.FC = () => {
                 proximos={proximos}
                 total={proximosTotal}
                 categorias={categorias}
-                billeteras={[billetera]}
+                billeteras={billeteras.length > 0 ? billeteras : [billetera]}
                 hideWallet={true}
                 modo="billetera"
               />
@@ -707,7 +707,7 @@ const BilleteraDetallePage: React.FC = () => {
                       fecha={fecha}
                       movimientos={movs}
                       categorias={categorias}
-                      billeteras={[billetera]}
+                      billeteras={billeteras.length > 0 ? billeteras : [billetera]}
                       hideWallet={true}
                       modo="billetera"
                     />

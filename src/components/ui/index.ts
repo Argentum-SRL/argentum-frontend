@@ -17,6 +17,7 @@ import type { Country } from './PhoneCountrySelect'
 import SegmentedControl from './SegmentedControl'
 import type { SegmentedControlOption, SegmentedControlProps } from './SegmentedControl'
 import MontoFit, { type MontoFitProps } from './MontoFit/MontoFit.tsx'
+import TransferenciaDualAvatar, { type TransferenciaDualAvatarProps } from './TransferenciaDualAvatar'
 
 export { 
   Button, 
@@ -45,7 +46,9 @@ export {
   type SegmentedControlOption,
   type SegmentedControlProps,
   MontoFit,
-  type MontoFitProps
+  type MontoFitProps,
+  TransferenciaDualAvatar,
+  type TransferenciaDualAvatarProps
 }
 
 export { ColorPicker } from './ColorPicker'

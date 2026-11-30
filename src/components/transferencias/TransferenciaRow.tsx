@@ -1,8 +1,10 @@
 import { memo } from 'react'
 import { Trash2 } from '@/components/ui/icons'
+import { MontoFit, TransferenciaDualAvatar } from '@/components/ui'
+import { useViewport } from '@/hooks/useViewport'
 import type { TransferenciaInterna, Billetera } from '@/types'
-import { formatMonto } from '@/utils/format'
-import { getBankById, findBankByNombre, getBankLogoUrl, getInitials } from '@/lib/utils/billeteras.utils'
+import { formatMonto, formatMontoCorto } from '@/utils/format'
+import { getBankVisuals } from './transferenciaVisuals'
 import styles from './TransferenciaRow.module.css'
 
 interface TransferenciaRowProps {
@@ -10,37 +12,7 @@ interface TransferenciaRowProps {
   billeteraOrigen?: Billetera
   billeteraDestino?: Billetera
   onDelete: (id: string) => void
-}
-
-function getBankVisuals(billetera?: Billetera, fallbackName = 'Cuenta') {
-  if (!billetera) {
-    return {
-      nombre: fallbackName,
-      bg: '#0D2045',
-      logoUrl: '',
-      initials: getInitials(fallbackName),
-    }
-  }
-
-  if (billetera.es_efectivo) {
-    return {
-      nombre: `Efectivo ${billetera.moneda === 'ARS' ? 'Pesos' : 'Dólares'}`,
-      bg: billetera.moneda === 'ARS' ? '#1A3D28' : '#0C3D48',
-      logoUrl: '',
-      initials: '$',
-    }
-  }
-
-  const bank = billetera.bank_id
-    ? getBankById(billetera.bank_id)
-    : findBankByNombre(billetera.nombre)
-
-  return {
-    nombre: bank?.nombre || billetera.nombre,
-    bg: bank?.colorPrimario || '#0D2045',
-    logoUrl: bank ? getBankLogoUrl(bank.logoPath) : '',
-    initials: getInitials(bank?.nombre || billetera.nombre),
-  }
+  onSelect?: (transferencia: TransferenciaInterna) => void
 }
 
 export const TransferenciaRow = memo(({
@@ -48,43 +20,106 @@ export const TransferenciaRow = memo(({
   billeteraOrigen,
   billeteraDestino,
   onDelete,
+  onSelect,
 }: TransferenciaRowProps) => {
+  const { esCelular } = useViewport()
   const visOrigen = getBankVisuals(billeteraOrigen, 'Origen')
   const visDestino = getBankVisuals(billeteraDestino, 'Destino')
 
-  const monedaOrigen = transferencia.moneda_origen || billeteraOrigen?.moneda || transferencia.moneda
-  const monedaDestino = transferencia.moneda_destino || billeteraDestino?.moneda || transferencia.moneda
+  const monedaOrigen = (transferencia.moneda_origen || billeteraOrigen?.moneda || transferencia.moneda) as 'ARS' | 'USD'
+  const monedaDestino = (transferencia.moneda_destino || billeteraDestino?.moneda || transferencia.moneda) as 'ARS' | 'USD'
   const esCrossCurrency = monedaOrigen !== monedaDestino
   const montoOrigen = transferencia.monto_origen ?? transferencia.monto
   const montoDestino = transferencia.monto_destino ?? transferencia.monto
 
-  return (
-    <div className={styles.row}>
-      {/* ── Dual Overlapping Bank Avatar (38px Compact) ── */}
-      <div className={styles.dualAvatar}>
-        <div 
-          className={styles.avatarOrigen} 
-          style={{ background: visOrigen.bg }} 
-          title={`Origen: ${visOrigen.nombre}`}
-        >
-          {visOrigen.logoUrl ? (
-            <img src={visOrigen.logoUrl} alt={visOrigen.nombre} className={styles.avatarImg} />
-          ) : (
-            <span>{visOrigen.initials}</span>
+  const etiquetaFx = monedaOrigen === 'ARS' ? 'Compra de dólares' : 'Venta de dólares'
+  const isClickableMobile = esCelular && typeof onSelect === 'function'
+
+  const ariaLabelMobile = esCrossCurrency
+    ? `${etiquetaFx} de ${visOrigen.nombre} a ${visDestino.nombre}, recibiste ${formatMonto(montoDestino, monedaDestino)} por ${formatMonto(montoOrigen, monedaOrigen)}`
+    : `Transferencia de ${visOrigen.nombre} a ${visDestino.nombre}, monto ${formatMonto(transferencia.monto, transferencia.moneda)}`
+
+  if (esCelular) {
+    return (
+      <div
+        {...(isClickableMobile
+          ? {
+              onClick: () => onSelect(transferencia),
+              role: 'button',
+              tabIndex: 0,
+              onKeyDown: (e: React.KeyboardEvent) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  onSelect(transferencia)
+                }
+              },
+            }
+          : {})}
+        className={`${styles.row} ${isClickableMobile ? styles.rowClickable : ''}`}
+        aria-label={ariaLabelMobile}
+      >
+        {/* ── Dual Overlapping Bank Avatar (38px Compact) ── */}
+        <TransferenciaDualAvatar origen={visOrigen} destino={visDestino} className={styles.dualAvatarSlot} />
+
+        {/* ── Content Mobile (Resumido: FX solo título; común cuentas + 1 línea nota) ── */}
+        <div className={styles.content}>
+          <div className={styles.titleRow}>
+            {esCrossCurrency ? (
+              <span className={styles.accountsTitle} title={etiquetaFx}>
+                {etiquetaFx}
+              </span>
+            ) : (
+              <span className={styles.accountsTitle} title={`${visOrigen.nombre} → ${visDestino.nombre}`}>
+                <span className={styles.bankName}>{visOrigen.nombre}</span>
+                <span className={styles.arrowIcon}>→</span>
+                <span className={styles.bankName}>{visDestino.nombre}</span>
+              </span>
+            )}
+          </div>
+
+          {!esCrossCurrency && Boolean(transferencia.notas) && (
+            <div className={styles.meta}>
+              <span className={styles.metaDesc} title={transferencia.notas || undefined}>
+                {transferencia.notas}
+              </span>
+            </div>
           )}
         </div>
-        <div 
-          className={styles.avatarDestino} 
-          style={{ background: visDestino.bg }} 
-          title={`Destino: ${visDestino.nombre}`}
-        >
-          {visDestino.logoUrl ? (
-            <img src={visDestino.logoUrl} alt={visDestino.nombre} className={styles.avatarImg} />
+
+        {/* ── Amount Area Mobile (Apilado limpio en FX, sin "Pesos"/"Dólares" redundante) ── */}
+        <div className={styles.amountArea}>
+          {esCrossCurrency ? (
+            <>
+              <span className={styles.amount}>
+                <MontoFit
+                  completo={`+${formatMonto(montoDestino, monedaDestino)}`}
+                  corto={`+${formatMontoCorto(montoDestino, monedaDestino)}`}
+                />
+              </span>
+              <span className={styles.amountSecondary}>
+                <MontoFit
+                  completo={`-${formatMonto(montoOrigen, monedaOrigen)}`}
+                  corto={`-${formatMontoCorto(montoOrigen, monedaOrigen)}`}
+                />
+              </span>
+            </>
           ) : (
-            <span>{visDestino.initials}</span>
+            <span className={styles.amount}>
+              <MontoFit
+                completo={formatMonto(transferencia.monto, transferencia.moneda)}
+                corto={formatMontoCorto(transferencia.monto, transferencia.moneda)}
+              />
+            </span>
           )}
         </div>
       </div>
+    )
+  }
+
+  return (
+    <div className={styles.row}>
+      {/* ── Dual Overlapping Bank Avatar (38px Compact) ── */}
+      <TransferenciaDualAvatar origen={visOrigen} destino={visDestino} />
 
       {/* ── Content (Origen ➔ Destino + Notas/Hora) ── */}
       <div className={styles.content}>

@@ -1,0 +1,201 @@
+/* ─── TransferenciaDetailModal.module.css ─── */
+
+.amountHero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-xs);
+  min-width: 0;
+  width: 100%;
+}
+
+.amountPrimary {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  width: 100%;
+  max-width: 100%;
+  text-align: center;
+}
+
+.amountSubline {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Recorrido compacto centrado en 1 fila (Origen → Destino) ── */
+.routeStrip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+
+.walletChip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
+.walletAvatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+  box-shadow: var(--elevation-xs);
+}
+
+.walletAvatarImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.walletAvatar span {
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.walletName {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.25;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+.routeArrow {
+  color: var(--text-3);
+  flex-shrink: 0;
+}
+
+/* ── Metadatos ── */
+.metaList {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.metaItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: 10px 2px;
+  border-bottom: 1px solid var(--border);
+}
+
+.metaItem:last-child {
+  border-bottom: none;
+}
+
+.metaItemNote {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: 10px 2px;
+}
+
+.metaLabel {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-2);
+  flex-shrink: 0;
+}
+
+.metaValue {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.metaValueAccent {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+:global([data-theme="dark"]) .metaValueAccent {
+  color: #8bb6f2;
+}
+
+.metaNoteValue {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1.4;
+  overflow-wrap: break-word;
+}
+
+/* ── Acción destructiva (regla F2) ── */
+.deleteBlock {
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-sm);
+}
+
+.deleteBtn {
+  width: 100%;
+  min-height: var(--control-h);
+  padding: 0 4px;
+  border: none;
+  border-radius: var(--control-radius);
+  background: transparent;
+  color: var(--error);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-sm);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background-color var(--motion-fast) var(--ease-out);
+}
+
+.deleteBtn:active {
+  background: var(--error-bg);
+}
+
+.deleteBtn:focus-visible {
+  outline: 2px solid var(--focus-ring, #3b82f6);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .deleteBtn:hover {
+    background: var(--error-bg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deleteBtn {
+    transition: none;
+  }
+}

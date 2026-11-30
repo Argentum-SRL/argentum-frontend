@@ -15,6 +15,12 @@ export interface VisualMovimientoEntrada {
   estado_verificacion?: string | null
   tipo?: string | null
   es_cuota_hija?: boolean
+  billetera_id?: string | null
+  billetera_nombre?: string | null
+  billetera_destino_nombre?: string | null
+  sentido?: string | null
+  moneda?: string | null
+  moneda_destino?: string | null
 }
 
 export interface ResolverVisualMovimientoOpciones {

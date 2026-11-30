@@ -8,6 +8,8 @@ import {
   Wallet,
 } from '@/components/ui/icons'
 import { BadgePercent } from 'lucide-react'
+import { TransferenciaDualAvatar } from '@/components/ui'
+import { resolverBilleterasTransferencia } from '@/lib/utils/transferenciaVisual.utils'
 import MovimientoIconos from './MovimientoIconos'
 import { formatMonto } from '@/utils/format'
 import styles from './MovimientoRow.module.css'
@@ -16,6 +18,7 @@ interface MovimientoRowProps {
   movimiento: MovimientoItem
   categoria?: Categoria
   billetera?: Billetera
+  billeteras?: Billetera[]
   onEdit?: (id: string) => void
   onDelete?: (id: string) => void
   onOpenCuotasGroup?: (grupoId: string) => void
@@ -35,6 +38,7 @@ const MovimientoRow = memo(({
   movimiento,
   categoria,
   billetera,
+  billeteras,
   onEdit,
   onDelete,
   onOpenCuotasGroup,
@@ -65,12 +69,35 @@ const MovimientoRow = memo(({
 
   const renderAvatar = () => {
     switch (movimiento.clase) {
-      case 'transferencia':
+      case 'transferencia': {
+        const parBilleteras = resolverBilleterasTransferencia({
+          billeteraOrigen: movimiento.sentido !== 'entra' ? billetera : undefined,
+          billeteraDestino: movimiento.sentido === 'entra' ? billetera : undefined,
+          billeteras,
+          billetera_id: movimiento.billetera_id,
+          billetera_nombre: movimiento.billetera_nombre,
+          billetera_destino_nombre: movimiento.billetera_destino_nombre,
+          descripcion: movimiento.descripcion,
+          sentido: movimiento.sentido,
+          moneda: movimiento.moneda,
+          moneda_destino: movimiento.moneda_destino,
+        })
+        if (parBilleteras) {
+          return (
+            <div className={styles.avatarTransferenciaWrap}>
+              <TransferenciaDualAvatar
+                origen={parBilleteras.origen}
+                destino={parBilleteras.destino}
+              />
+            </div>
+          )
+        }
         return (
           <div className={`${styles.avatarContainer} ${styles.avatarTransferencia}`}>
             <ArrowRightLeft size={20} className={styles.avatarIconTransf} />
           </div>
         )
+      }
       case 'rendimiento':
         return (
           <div className={`${styles.avatarContainer} ${styles.avatarRendimiento}`}>

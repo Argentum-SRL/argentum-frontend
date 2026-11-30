@@ -1,0 +1,50 @@
+/* ─── TransferenciaDualAvatar.module.css — Dual Overlapping Bank Avatar (38px) ─── */
+
+.dualAvatar {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+}
+
+.avatarOrigen,
+.avatarDestino {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-shadow: var(--elevation-xs);
+  border: 1.5px solid var(--surface);
+  box-sizing: border-box;
+}
+
+.avatarOrigen {
+  top: 0;
+  left: 0;
+  z-index: 2;
+}
+
+.avatarDestino {
+  bottom: 0;
+  right: 0;
+  z-index: 1;
+}
+
+.avatarImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.avatarOrigen span,
+.avatarDestino span {
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+}

@@ -48,3 +48,24 @@
   color: var(--text-3);
   font-weight: 500;
 }
+
+@media (max-width: 767.98px) {
+  .dayGroupContainer {
+    margin-bottom: 16px;
+  }
+
+  .dayGroupHeader {
+    padding: 0 2px;
+    margin-bottom: 8px;
+  }
+
+  .dayGroupTitle {
+    font-size: 13.5px;
+    letter-spacing: -0.01em;
+  }
+
+  .dayGroupList {
+    border-radius: 14px;
+    box-shadow: var(--elevation-sm);
+  }
+}

@@ -116,6 +116,7 @@ const DayGroup = memo(({
               movimiento={mov}
               categoria={cat}
               billetera={bill}
+              billeteras={billeteras}
               onEdit={onEdit}
               onDelete={onDelete}
               onOpenCuotasGroup={onOpenCuotasGroup}

@@ -1187,7 +1187,14 @@ export default function DashboardPage() {
                                 subcategoria_nombre: m.subcategoria_nombre,
                                 categoria_nombre: m.categoria_nombre,
                                 tipo: m.tipo,
+                                billetera_id: m.billetera_id,
+                                billetera_nombre: m.billetera_nombre,
+                                billetera_destino_nombre: m.billetera_destino_nombre,
+                                sentido: m.sentido,
+                                moneda: m.moneda,
+                                moneda_destino: m.moneda_destino,
                               }}
+                              billeteras={billeteras}
                               size={32}
                             />
                           </div>

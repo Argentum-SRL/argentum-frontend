@@ -9,11 +9,16 @@ import {
   onSuscripcionesCacheChange,
   type VisualMovimientoEntrada,
 } from '@/lib/utils/movimientoVisual.utils'
-import type { Suscripcion } from '@/types'
+import { resolverBilleterasTransferencia } from '@/lib/utils/transferenciaVisual.utils'
+import TransferenciaDualAvatar from '@/components/ui/TransferenciaDualAvatar'
+import type { Billetera, Suscripcion } from '@/types'
 
 export interface MovimientoAvatarProps {
   movimiento: VisualMovimientoEntrada
   suscripciones?: Suscripcion[]
+  billeteras?: Billetera[]
+  billeteraOrigen?: Billetera
+  billeteraDestino?: Billetera
   size?: number
   className?: string
   style?: React.CSSProperties
@@ -25,6 +30,9 @@ export interface MovimientoAvatarProps {
 export const MovimientoAvatar = memo(({
   movimiento,
   suscripciones: suscripcionesProp,
+  billeteras,
+  billeteraOrigen,
+  billeteraDestino,
   size = 24,
   className,
   style,
@@ -94,6 +102,29 @@ export const MovimientoAvatar = memo(({
 
   // 3. Transferencia entre cuentas
   if (visual.tipo === 'transferencia') {
+    const parBilleteras = resolverBilleterasTransferencia({
+      billeteraOrigen,
+      billeteraDestino,
+      billeteras,
+      billetera_id: movimiento.billetera_id,
+      billetera_nombre: movimiento.billetera_nombre,
+      billetera_destino_nombre: movimiento.billetera_destino_nombre,
+      descripcion: movimiento.descripcion,
+      sentido: movimiento.sentido,
+      moneda: movimiento.moneda,
+      moneda_destino: movimiento.moneda_destino,
+    })
+
+    if (parBilleteras) {
+      return (
+        <TransferenciaDualAvatar
+          origen={parBilleteras.origen}
+          destino={parBilleteras.destino}
+          className={className}
+        />
+      )
+    }
+
     return (
       <ArrowLeftRight
         size={size}

@@ -1,9 +1,11 @@
-import React from 'react'
+import React, { useState, useCallback } from 'react'
 import { ArrowRightLeft, Search } from '@/components/ui/icons'
 import { EmptyState, TransferenciasListSkeleton } from '@/components/ui'
+import { useViewport } from '@/hooks/useViewport'
 import type { TransferenciaInterna, Billetera } from '@/types'
 import TransferenciasFilterBar from './TransferenciasFilterBar'
 import TransferenciaRow from './TransferenciaRow'
+import TransferenciaDetailModal from './TransferenciaDetailModal'
 import { useTransferenciasFilters, getDayLabel } from './useTransferenciasFilters'
 import styles from './TransferenciasTab.module.css'
 
@@ -22,6 +24,17 @@ export const TransferenciasTab: React.FC<TransferenciasTabProps> = ({
   onDelete,
   onOpenTransferModal,
 }) => {
+  const { esCelular } = useViewport()
+  const [selectedTransferencia, setSelectedTransferencia] = useState<TransferenciaInterna | null>(null)
+
+  const handleSelectTransferencia = useCallback((tx: TransferenciaInterna) => {
+    setSelectedTransferencia(tx)
+  }, [])
+
+  const handleCloseDetail = useCallback(() => {
+    setSelectedTransferencia(null)
+  }, [])
+
   const {
     busqueda,
     setBusqueda,
@@ -99,6 +112,7 @@ export const TransferenciasTab: React.FC<TransferenciasTabProps> = ({
                       billeteraOrigen={orig}
                       billeteraDestino={dest}
                       onDelete={onDelete}
+                      onSelect={esCelular ? handleSelectTransferencia : undefined}
                     />
                   </div>
                 )
@@ -106,6 +120,17 @@ export const TransferenciasTab: React.FC<TransferenciasTabProps> = ({
             </div>
           </div>
         ))
+      )}
+
+      {esCelular && selectedTransferencia && (
+        <TransferenciaDetailModal
+          isOpen={Boolean(selectedTransferencia)}
+          onClose={handleCloseDetail}
+          transferencia={selectedTransferencia}
+          billeteraOrigen={billeteras.find((b) => b.id === selectedTransferencia.billetera_origen_id)}
+          billeteraDestino={billeteras.find((b) => b.id === selectedTransferencia.billetera_destino_id)}
+          onDelete={onDelete}
+        />
       )}
     </div>
   )

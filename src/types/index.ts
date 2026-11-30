@@ -541,7 +541,10 @@ export interface MovimientoDashboard {
   moneda: 'ARS' | 'USD'
   sentido?: 'entra' | 'sale' | 'neutro'
   cuenta_como?: 'gasto' | 'ingreso' | 'nada'
+  billetera_id?: string | null
   billetera_nombre: string
+  billetera_destino_nombre?: string | null
+  moneda_destino?: string | null
   categoria_nombre: string | null
   subcategoria_nombre: string | null
   estado_verificacion: 'confirmada' | 'pendiente' | null

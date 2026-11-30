@@ -518,7 +518,8 @@ export function generarCatalogoAvisos(srcRoot = SRC_ROOT) {
 }
 
 export function formatearCatalogoJson(entradas) {
-  return JSON.stringify(entradas, null, 2) + '\n'
+  const lineas = entradas.map((e) => '  ' + JSON.stringify(e)).join(',\n')
+  return '[\n' + lineas + '\n]\n'
 }
 
 const isDirectCall =

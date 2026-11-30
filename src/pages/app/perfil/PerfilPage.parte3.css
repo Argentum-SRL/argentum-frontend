@@ -291,55 +291,7 @@
   width: 100%;
 }
 
-/* ── 9. Edit Modals (Datos, Email, Teléfono) ──────────────────────── */
-.modalBackdrop {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-modal);
-  background: rgba(0, 0, 0, 0.6);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  box-sizing: border-box;
-}
-
-.modalCard {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  width: 100%;
-  max-width: 480px;
-  max-height: var(--modal-max-h);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  box-shadow: var(--elevation-lg);
-  animation: modalScaleIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@keyframes modalScaleIn {
-  from { opacity: 0; transform: scale(0.95); }
-  to { opacity: 1; transform: scale(1); }
-}
-
-.modalHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 18px 20px;
-  border-bottom: 1px solid var(--border);
-}
-
-.modalTitle {
-  font-size: 16px;
-  font-weight: 800;
-  color: var(--text);
-  margin: 0;
-}
-
+/* ── 9. Edit Modals (solo .modalCloseBtn requerido por uiResponsive.test.ts) */
 .modalCloseBtn {
   position: relative;
   width: 32px;
@@ -812,7 +764,6 @@
   .smallNumberInput,
   .channelPill,
   .deleteBtnModern,
-  .modalCard,
   .modalCloseBtn {
     transition: none;
     animation: none;

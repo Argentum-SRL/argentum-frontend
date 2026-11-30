@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from 'react'
+import React, { useState, useMemo, useRef, useLayoutEffect, useEffect, useCallback } from 'react'
+import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import {
   Bell,
@@ -24,7 +25,7 @@ import Modal from '@/components/ui/Modal/Modal'
 import { EmptyState } from '@/components/ui'
 import { formatHora } from '@/utils/format'
 import { parsearAviso } from '@/utils/avisoNotificacion'
-import NotificacionesConfigModal from './NotificacionesConfigModal'
+import { posicionMenuAviso, type PosicionMenuAviso } from './menuAviso'
 import styles from './NotificacionesDrawer.module.css'
 
 interface NotificacionesDrawerProps {
@@ -45,9 +46,71 @@ const NotificacionesDrawer: React.FC<NotificacionesDrawerProps> = ({ open, onClo
     marcarTodasLeidas,
   } = useNotificaciones()
 
-  const [isConfigOpen, setIsConfigOpen] = useState(false)
   const [activeSilenceId, setActiveSilenceId] = useState<string | null>(null)
   const [activeMenuId, setActiveMenuId] = useState<string | null>(null)
+  const [menuPos, setMenuPos] = useState<PosicionMenuAviso | null>(null)
+  const [prevOpen, setPrevOpen] = useState(open)
+  const menuElRef = useRef<HTMLDivElement | null>(null)
+  const menuBtnRef = useRef<HTMLButtonElement | null>(null)
+
+  if (open !== prevOpen) {
+    setPrevOpen(open)
+    if (!open) {
+      setActiveMenuId(null)
+      setActiveSilenceId(null)
+      setMenuPos(null)
+    }
+  }
+
+  const cerrarMenus = useCallback(() => {
+    setActiveMenuId(null)
+    setActiveSilenceId(null)
+    setMenuPos(null)
+    menuBtnRef.current = null
+  }, [])
+
+  const handleClose = useCallback(() => {
+    cerrarMenus()
+    onClose()
+  }, [cerrarMenus, onClose])
+
+  // Mide botón y menú fuera del flujo (portal fixed) antes de mostrarlo
+  useLayoutEffect(() => {
+    if (!open || (!activeMenuId && !activeSilenceId)) return
+    const menuEl = menuElRef.current
+    const btnEl = menuBtnRef.current
+    if (!menuEl || !btnEl) return
+    const btnRect = btnEl.getBoundingClientRect()
+    const menuRect = menuEl.getBoundingClientRect()
+    setMenuPos(
+      posicionMenuAviso(
+        { top: btnRect.top, bottom: btnRect.bottom, right: btnRect.right },
+        menuRect.height,
+        menuRect.width,
+        window.innerWidth,
+        window.innerHeight,
+      ),
+    )
+  }, [open, activeMenuId, activeSilenceId])
+
+  const hayMenuAbierto = open && (activeMenuId !== null || activeSilenceId !== null)
+
+  useEffect(() => {
+    if (!hayMenuAbierto) return
+    window.addEventListener('resize', cerrarMenus)
+    return () => window.removeEventListener('resize', cerrarMenus)
+  }, [hayMenuAbierto, cerrarMenus])
+
+  const handleToggleMobileMenu = (id: string, btn: HTMLButtonElement) => {
+    setActiveSilenceId(null)
+    if (activeMenuId === id) {
+      cerrarMenus()
+      return
+    }
+    menuBtnRef.current = btn
+    setMenuPos(null)
+    setActiveMenuId(id)
+  }
 
   // Agrupar notificaciones por fecha
   const groupedNotifications = useMemo(() => {
@@ -136,22 +199,39 @@ const NotificacionesDrawer: React.FC<NotificacionesDrawerProps> = ({ open, onClo
     }
   }
 
-  const handleSilenceClick = (id: string, e: React.MouseEvent) => {
+  const handleSilenceClick = (id: string, e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation()
-    setActiveSilenceId(activeSilenceId === id ? null : id)
+    setActiveMenuId(null)
+    if (activeSilenceId === id) {
+      cerrarMenus()
+      return
+    }
+    menuBtnRef.current = e.currentTarget
+    setMenuPos(null)
+    setActiveSilenceId(id)
   }
 
   const handleSelectSilence = async (id: string, horas: number, e: React.MouseEvent) => {
     e.stopPropagation()
     await silenciar(id, horas)
-    setActiveSilenceId(null)
+    cerrarMenus()
   }
+
+  const activeMobileNotif = activeMenuId
+    ? notificaciones.find((item) => item.id === activeMenuId) ?? null
+    : null
+  const activeSilenceNotif = activeSilenceId
+    ? notificaciones.find((item) => item.id === activeSilenceId) ?? null
+    : null
+  const menuEstilo: React.CSSProperties = menuPos
+    ? { top: menuPos.top, left: menuPos.left }
+    : { top: 0, left: 0, visibility: 'hidden', animation: 'none' }
 
   return (
     <>
       <Modal
         isOpen={open}
-        onClose={onClose}
+        onClose={handleClose}
         showHeader={false}
         noPadding
         size="md"
@@ -168,7 +248,7 @@ const NotificacionesDrawer: React.FC<NotificacionesDrawerProps> = ({ open, onClo
               <button
                 type="button"
                 className={styles.closeBtn}
-                onClick={onClose}
+                onClick={handleClose}
                 title="Cerrar"
                 aria-label="Cerrar notificaciones"
               >
@@ -194,7 +274,10 @@ const NotificacionesDrawer: React.FC<NotificacionesDrawerProps> = ({ open, onClo
             <button
               type="button"
               className={`${styles.actionTextBtn} ${styles.configTextBtn}`}
-              onClick={() => setIsConfigOpen(true)}
+              onClick={() => {
+                onClose()
+                navigate('/app/perfil?tab=notificaciones')
+              }}
             >
               <Settings size={14} />
               <span>Configurar avisos</span>
@@ -203,7 +286,10 @@ const NotificacionesDrawer: React.FC<NotificacionesDrawerProps> = ({ open, onClo
 
           {/* Cuerpo del modal / Lista scrollable */}
           <div className={styles.formBody} data-modal-stack>
-            <div className={styles.scrollArea}>
+            <div
+              className={styles.scrollArea}
+              onScroll={hayMenuAbierto ? cerrarMenus : undefined}
+            >
               {isLoading && notificaciones.length === 0 ? (
                 <div className={styles.list}>
                   {[1, 2, 3].map((i) => (
@@ -288,31 +374,6 @@ const NotificacionesDrawer: React.FC<NotificacionesDrawerProps> = ({ open, onClo
                               >
                                 <Clock size={14} />
                               </button>
-                              {activeSilenceId === n.id && (
-                                <div className={styles.silenceMenu}>
-                                  <button
-                                    type="button"
-                                    className={styles.silenceOption}
-                                    onClick={(e) => handleSelectSilence(n.id, 1, e)}
-                                  >
-                                    1 hora
-                                  </button>
-                                  <button
-                                    type="button"
-                                    className={styles.silenceOption}
-                                    onClick={(e) => handleSelectSilence(n.id, 24, e)}
-                                  >
-                                    24 horas
-                                  </button>
-                                  <button
-                                    type="button"
-                                    className={styles.silenceOption}
-                                    onClick={(e) => handleSelectSilence(n.id, 168, e)}
-                                  >
-                                    7 días
-                                  </button>
-                                </div>
-                              )}
                             </div>
                             <button
                               type="button"
@@ -330,89 +391,11 @@ const NotificacionesDrawer: React.FC<NotificacionesDrawerProps> = ({ open, onClo
                             <button
                               type="button"
                               className={styles.mobileMoreBtn}
-                              onClick={() => {
-                                setActiveMenuId(activeMenuId === n.id ? null : n.id)
-                                setActiveSilenceId(null)
-                              }}
+                              onClick={(e) => handleToggleMobileMenu(n.id, e.currentTarget)}
                               aria-label="Opciones de notificación"
                             >
                               <MoreVertical size={16} />
                             </button>
-
-                            {activeMenuId === n.id && (
-                              <div className={styles.mobileMenu}>
-                                {!n.leida ? (
-                                  <button
-                                    type="button"
-                                    className={styles.mobileMenuOption}
-                                    onClick={() => {
-                                      marcarLeida(n.id)
-                                      setActiveMenuId(null)
-                                    }}
-                                  >
-                                    <Check size={14} /> Marcar como leída
-                                  </button>
-                                ) : (
-                                  <button
-                                    type="button"
-                                    className={styles.mobileMenuOption}
-                                    onClick={() => {
-                                      marcarNoLeida(n.id)
-                                      setActiveMenuId(null)
-                                    }}
-                                  >
-                                    <Bell size={14} /> Marcar no leída
-                                  </button>
-                                )}
-
-                                <div className={styles.mobileMenuDivider} />
-                                <span className={styles.mobileMenuLabel}>Silenciar:</span>
-                                <div className={styles.mobileSilenceRow}>
-                                  <button
-                                    type="button"
-                                    className={styles.mobilePillBtn}
-                                    onClick={(e) => {
-                                      handleSelectSilence(n.id, 1, e)
-                                      setActiveMenuId(null)
-                                    }}
-                                  >
-                                    1h
-                                  </button>
-                                  <button
-                                    type="button"
-                                    className={styles.mobilePillBtn}
-                                    onClick={(e) => {
-                                      handleSelectSilence(n.id, 24, e)
-                                      setActiveMenuId(null)
-                                    }}
-                                  >
-                                    24h
-                                  </button>
-                                  <button
-                                    type="button"
-                                    className={styles.mobilePillBtn}
-                                    onClick={(e) => {
-                                      handleSelectSilence(n.id, 168, e)
-                                      setActiveMenuId(null)
-                                    }}
-                                  >
-                                    7d
-                                  </button>
-                                </div>
-
-                                <div className={styles.mobileMenuDivider} />
-                                <button
-                                  type="button"
-                                  className={`${styles.mobileMenuOption} ${styles.mobileMenuOptionDanger}`}
-                                  onClick={() => {
-                                    eliminar(n.id)
-                                    setActiveMenuId(null)
-                                  }}
-                                >
-                                  <Trash2 size={14} /> Eliminar
-                                </button>
-                              </div>
-                            )}
                           </div>
                         </div>
                         )
@@ -422,22 +405,133 @@ const NotificacionesDrawer: React.FC<NotificacionesDrawerProps> = ({ open, onClo
                 ))
               )}
             </div>
-
-            {(activeMenuId !== null || activeSilenceId !== null) && (
-              <div
-                className={styles.menuBackdrop}
-                onClick={(e) => {
-                  e.stopPropagation()
-                  setActiveMenuId(null)
-                  setActiveSilenceId(null)
-                }}
-              />
-            )}
           </div>
         </div>
       </Modal>
+      {open &&
+        (activeMobileNotif || activeSilenceNotif) &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <>
+            <div
+              className={styles.menuBackdrop}
+              onClick={(e) => {
+                e.stopPropagation()
+                cerrarMenus()
+              }}
+            />
+            {activeSilenceNotif && (
+              <div
+                ref={menuElRef}
+                className={styles.silenceMenu}
+                style={menuEstilo}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <button
+                  type="button"
+                  className={styles.silenceOption}
+                  onClick={(e) => handleSelectSilence(activeSilenceNotif.id, 1, e)}
+                >
+                  1 hora
+                </button>
+                <button
+                  type="button"
+                  className={styles.silenceOption}
+                  onClick={(e) => handleSelectSilence(activeSilenceNotif.id, 24, e)}
+                >
+                  24 horas
+                </button>
+                <button
+                  type="button"
+                  className={styles.silenceOption}
+                  onClick={(e) => handleSelectSilence(activeSilenceNotif.id, 168, e)}
+                >
+                  7 días
+                </button>
+              </div>
+            )}
+            {activeMobileNotif && (
+              <div
+                ref={menuElRef}
+                className={styles.mobileMenu}
+                style={menuEstilo}
+                onClick={(e) => e.stopPropagation()}
+              >
+                {!activeMobileNotif.leida ? (
+                  <button
+                    type="button"
+                    className={styles.mobileMenuOption}
+                    onClick={() => {
+                      marcarLeida(activeMobileNotif.id)
+                      cerrarMenus()
+                    }}
+                  >
+                    <Check size={14} /> Marcar como leída
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className={styles.mobileMenuOption}
+                    onClick={() => {
+                      marcarNoLeida(activeMobileNotif.id)
+                      cerrarMenus()
+                    }}
+                  >
+                    <Bell size={14} /> Marcar no leída
+                  </button>
+                )}
 
-      <NotificacionesConfigModal open={isConfigOpen} onClose={() => setIsConfigOpen(false)} />
+                <div className={styles.mobileMenuDivider} />
+                <span className={styles.mobileMenuLabel}>Silenciar:</span>
+                <div className={styles.mobileSilenceRow}>
+                  <button
+                    type="button"
+                    className={styles.mobilePillBtn}
+                    onClick={(e) => {
+                      handleSelectSilence(activeMobileNotif.id, 1, e)
+                      cerrarMenus()
+                    }}
+                  >
+                    1h
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.mobilePillBtn}
+                    onClick={(e) => {
+                      handleSelectSilence(activeMobileNotif.id, 24, e)
+                      cerrarMenus()
+                    }}
+                  >
+                    24h
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.mobilePillBtn}
+                    onClick={(e) => {
+                      handleSelectSilence(activeMobileNotif.id, 168, e)
+                      cerrarMenus()
+                    }}
+                  >
+                    7d
+                  </button>
+                </div>
+
+                <div className={styles.mobileMenuDivider} />
+                <button
+                  type="button"
+                  className={`${styles.mobileMenuOption} ${styles.mobileMenuOptionDanger}`}
+                  onClick={() => {
+                    eliminar(activeMobileNotif.id)
+                    cerrarMenus()
+                  }}
+                >
+                  <Trash2 size={14} /> Eliminar
+                </button>
+              </div>
+            )}
+          </>,
+          document.body,
+        )}
     </>
   )
 }

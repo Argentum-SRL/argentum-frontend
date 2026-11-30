@@ -1,27 +1,27 @@
 {
-  "timestamp": "2026-11-30T14:51:46.753Z",
-  "executionTimeMs": 3735,
+  "timestamp": "2026-11-30T21:18:01.575Z",
+  "executionTimeMs": 14535,
   "scannedFiles": {
-    "total": 712,
-    "tsxAndTs": 518,
-    "css": 194,
-    "cssRules": 9049
+    "total": 717,
+    "tsxAndTs": 524,
+    "css": 193,
+    "cssRules": 9005
   },
   "inventorySummary": {
-    "totalVariantsDetected": 4405,
+    "totalVariantsDetected": 4243,
     "sharedComponents": 238,
-    "localImplementations": 4167,
-    "divergencesAndDuplications": 4167,
+    "localImplementations": 4005,
+    "divergencesAndDuplications": 4005,
     "uniqueSharedPrimitives": 238
   },
   "categoryDistribution": {
     "selectores_segmentados": 104,
-    "opciones_seleccionables": 102,
-    "campos_entrada": 212,
+    "opciones_seleccionables": 81,
+    "campos_entrada": 203,
     "seleccion_avanzada": 11,
-    "botones_accion": 698,
-    "tarjetas_paneles": 593,
-    "modales_dialogos": 2076,
+    "botones_accion": 694,
+    "tarjetas_paneles": 535,
+    "modales_dialogos": 2006,
     "navegacion": 11,
     "elementos_informativos": 257,
     "estados_interfaz": 202,

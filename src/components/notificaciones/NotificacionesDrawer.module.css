@@ -3,6 +3,9 @@
   display: flex;
   flex-direction: column;
   width: 100%;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .formHeader {
@@ -131,8 +134,9 @@
 
 /* ── Cuerpo y Área de Scroll ─────────────────────────────────────────────── */
 .formBody {
-  padding: var(--modal-header-gap) var(--modal-pad-x) var(--modal-footer-gap); /* Separación oficial v3 */
+  padding: var(--modal-header-gap) var(--modal-pad-x) var(--modal-footer-gap);
   flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -140,9 +144,8 @@
 
 .scrollArea {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
-  max-height: 55dvh;
-  min-height: min(250px, 55dvh);
   padding: 4px 0;
   display: flex;
   flex-direction: column;
@@ -165,7 +168,7 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 64px 24px;
+  padding: var(--space-3xl) var(--modal-pad-x);
   color: var(--text-3);
 }
 
@@ -332,15 +335,6 @@
   font-weight: 600;
 }
 
-.metaRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: auto;
-  width: 100%;
-}
-
 .time {
   font-size: 12px;
   color: var(--text-3);
@@ -408,14 +402,12 @@
 
 /* Dropdown Menu styling for silence settings (Desktop) */
 .silenceMenu {
-  position: absolute;
-  top: calc(100% + 4px);
-  right: 0;
+  position: fixed;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 8px;
   box-shadow: var(--elevation-md);
-  z-index: 20;
+  z-index: var(--z-popover-top);
   min-width: 120px;
   padding: 4px;
   display: flex;
@@ -485,14 +477,12 @@
 }
 
 .mobileMenu {
-  position: absolute;
-  top: calc(100% + 4px);
-  right: 0;
+  position: fixed;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
   box-shadow: var(--elevation-md);
-  z-index: 30;
+  z-index: var(--z-popover-top);
   min-width: 175px;
   padding: 6px;
   display: flex;
@@ -622,7 +612,7 @@
 .menuBackdrop {
   position: fixed;
   inset: 0;
-  z-index: 25;
+  z-index: var(--z-popover-top);
   background: transparent;
 }
 
@@ -644,14 +634,11 @@
   }
 
   .formBody {
-    padding: 10px var(--modal-pad-x) var(--modal-footer-gap); /* Separación lateral y pie oficial */
+    padding: 10px var(--modal-pad-x) var(--modal-footer-pad-bottom);
   }
 
   .scrollArea {
-    max-height: 72dvh;
-    min-height: min(200px, 72dvh);
     gap: 8px;
-    padding-bottom: 90px;
   }
 
   .card {

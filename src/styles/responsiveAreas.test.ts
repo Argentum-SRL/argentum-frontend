@@ -585,40 +585,6 @@ describe('Reglas responsive por área (AREAS)', () => {
     expect(insuficientes).toEqual([])
   })
 
-  it('R8: .timeInput de NotificacionesConfigModal en celular (>= 16px) tiene ancho fijo suficiente para "23:59" y el ícono nativo', () => {
-    // Cuenta mínima en celular (box-sizing: border-box, font-size: 16px):
-    //   - Peor caso "23:59" a 16px (4 dígitos ~42px + ':' ~5px + separación entre HH y MM ~7px): 54px
-    //   - Ícono nativo del reloj del navegador + separación interna: 26px
-    //   - Padding horizontal de .timeInput (12px * 2) + borde horizontal (1px * 2): 26px
-    //   Mínimo físico = 54 + 26 + 26 = 106px; mínimo con margen seguro multiplataforma = 124px.
-    const MIN_TIME_INPUT_MOBILE_PX = 124
-    const abs = path.join(ROOT_DIR, 'src/components/notificaciones/NotificacionesConfigModal.module.css')
-    const blocks = extractCssBlocks(fs.readFileSync(abs, 'utf-8'))
-
-    const timeBlocks = blocks.filter((blk) =>
-      blk.selector.split(',').some((s) => s.trim() === '.timeInput')
-    )
-    const baseBlocks = timeBlocks.filter((blk) => blk.media === 'base')
-    const mobileBlocks = timeBlocks.filter((blk) => blk.media.includes('767.98px'))
-
-    let cascadedWidth: number | null = null
-    let cascadedMinWidth: number | null = null
-    for (const blk of [...baseBlocks, ...mobileBlocks]) {
-      if (/(?:^|[;\s])width\s*:\s*auto\b/i.test(blk.cleanBody)) {
-        cascadedWidth = null
-      } else {
-        const w = parsePxProp(blk.cleanBody, 'width')
-        if (w !== null) cascadedWidth = w
-      }
-      const mw = parsePxProp(blk.cleanBody, 'min-width')
-      if (mw !== null) cascadedMinWidth = mw
-    }
-    const effectiveWidth = cascadedWidth ?? cascadedMinWidth
-
-    expect(effectiveWidth).not.toBeNull()
-    expect(effectiveWidth!).toBeGreaterThanOrEqual(MIN_TIME_INPUT_MOBILE_PX)
-  })
-
   it('COBERTURA: AREAS + SIN_PANTALLA cubren el 100% de .css y .tsx (no test) en src/', () => {
     const todosCss = walkFiles(SRC_DIR, ['.css']).map((f) => path.relative(ROOT_DIR, f).replace(/\\/g, '/'))
     const todosTsx = walkFiles(SRC_DIR, ['.tsx'])

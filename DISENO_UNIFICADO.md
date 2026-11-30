@@ -321,6 +321,17 @@ Aplica a **todos** los modales y hojas (`sheets`/`drawers`) del frontend (inclui
 
 > **Altura de modales y modales de varios pasos:** todos los modales resuelven su altura exclusivamente mediante CSS (`max-height: var(--modal-max-h); overflow: hidden; min-height: 0;`), con el cuerpo scrolleando por dentro (`overflow-y: auto; flex: 1;`) y el footer siempre visible fijo al fondo (`flex-shrink: 0;`). Sin mediciones en JS ni hooks de altura adaptativa (100% de los modales migrados del hook `useAdaptiveModalHeight` al patrón CSS estándar). En modales de varios pasos, el paso activo va en el flujo normal y los inactivos en absolute y ocultos. Los pasos de un modal no tienen alto fijo; alto por contenido con tope var(--modal-max-h); en modales y hojas solo dvh.
 
+OBLIGATORIO (desde fase_j4d, 30/11/2026): todo modal u hoja, nuevo o cambiado, mide lo que mide su
+contenido con tope var(--modal-max-h); prohibidos los altos fijos, los mínimos que lo inflan, los
+rellenos grandes abajo y las listas con barra propia dentro del cuerpo. Lo controla
+src/components/ui/Modal/alturaModales.test.ts (npm run audit:modales), que corre antes de cada
+push, en el CI y en el build de Vercel: si falla, no se puede pushear ni publicar. Nunca se
+desactiva, nunca se saltea (git push --no-verify está prohibido) y una excepción nueva solo entra
+en su lista EXCEPCIONES con motivo aprobado por Sebastián.
+
+Control automático: src/components/ui/Modal/alturaModales.test.ts (fase_j4d). Las únicas medidas
+fijas permitidas dentro de un modal están en su lista EXCEPCIONES; agregar una exige motivo.
+
 ### Carrusel Canónico Único (`[data-modal-carousel]`)
 Todos los carruseles horizontales de tarjetas de billeteras o crédito dentro de modales se definen de manera unificada mediante atributos semánticos en `Modal.module.css`:
 - **Scroller (`[data-modal-carousel]`):**
@@ -504,7 +515,7 @@ Toda verificación o certificación responsive debe comprobar el correcto render
 | Bottom sheets de filtros | Hecho | Tanda 3i |
 | Tamaños de modal y bottom sheet centralizados | Hecho | Tanda 3i |
 | Pestañas y selectores pendientes (Perfil: animación hover en íconos; Administración: AdminPage, AnimacionPreviewPage, MonitorWppPanel; Dashboard: switch $/%; PresupuestoModal: presets multiselección; PagarResumenModal: quickChips; tarjetas de elección: onboarding, CicloFinancieroSelector, StepMoneda, SuscripcionModal catálogo; BalanceCard: botones de moneda) | Pendiente | Tandas siguientes |
-| Espaciado modales: reglas saltadas (márgenes negativos y rem: SuscripcionModal.module.css, NotificacionesConfigModal.module.css, ProyeccionModal.module.css) | Pendiente | Tanda de estructura |
+| Espaciado modales: saltadas (SuscripcionModal, ProyeccionModal) | Pendiente | Estructura |
 | Altura adaptativa: resto de modales | Hecho | Tanda 3l |
 | Transacciones | Pendiente | Fases Futuras |
 | Transferencias | Pendiente | Fases Futuras |

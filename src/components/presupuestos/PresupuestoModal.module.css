@@ -179,7 +179,6 @@
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
-  max-height: calc(var(--modal-max-h) - 130px);
 }
 
 .formField {

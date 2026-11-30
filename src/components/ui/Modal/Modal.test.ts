@@ -247,7 +247,6 @@ describe('FS1E: exclusión de noPadding en mobile y botones Confirmar sin monto'
 describe('FS1F: margen inferior único en modales restantes y etiqueta Otro monto', () => {
   const srcRoot = path.resolve(__dirname, '../../..');
   const importCss = fs.readFileSync(path.join(srcRoot, 'components/tools/importacion/ModalesImportacion.module.css'), 'utf-8');
-  const notifCss = fs.readFileSync(path.join(srcRoot, 'components/notificaciones/NotificacionesConfigModal.module.css'), 'utf-8');
   const txFilterCss = fs.readFileSync(path.join(srcRoot, 'components/transacciones/FilterBar.parte2.css'), 'utf-8');
   const trFilterCss = fs.readFileSync(path.join(srcRoot, 'components/transferencias/TransferenciasFilterBar.module.css'), 'utf-8');
   const anFilterCss = fs.readFileSync(path.join(srcRoot, 'pages/app/analisis/FiltrosAnalisis.module.css'), 'utf-8');
@@ -318,15 +317,6 @@ describe('FS1F: margen inferior único en modales restantes y etiqueta Otro mont
     expect(getBottomPadding(footerBlock!.body)).toMatch(/^0(?:px)?$/);
   });
 
-  it('T2: NotificacionesConfigModal.module.css en @media mobile no usa -20px abajo en .footer ni en margin-bottom ni en bottom', () => {
-    const mobileBlocks = extractMobileMediaBlocks(notifCss);
-    const footerBlock = mobileBlocks.find((b) => /\.footer\b/.test(b.selector));
-    expect(footerBlock).toBeDefined();
-    expect(footerBlock!.body).toMatch(/margin-bottom\s*:[^;]*var\(--modal-footer-pad-bottom\)/);
-    expect(footerBlock!.body).not.toMatch(/margin-bottom\s*:\s*-20px/);
-    expect(footerBlock!.body).not.toMatch(/\bbottom\s*:\s*-20px/);
-  });
-
   it('T3: los tres .mobileDrawerContainer no tienen padding inferior distinto de 0 en mobile', () => {
     for (const css of [txFilterCss, trFilterCss, anFilterCss]) {
       const baseBodies = findRuleBodies(css, /^\.mobileDrawerContainer$/);
@@ -366,10 +356,6 @@ describe('FS1F: margen inferior único en modales restantes y etiqueta Otro mont
 
 describe('FS1G: pie pegajoso (position: sticky) en modal de notificaciones y modales en general', () => {
   const srcRoot = path.resolve(__dirname, '../../..');
-  const notifCss = fs.readFileSync(
-    path.join(srcRoot, 'components/notificaciones/NotificacionesConfigModal.module.css'),
-    'utf-8'
-  );
 
   function walkCss(dir: string): string[] {
     let out: string[] = [];
@@ -421,29 +407,6 @@ describe('FS1G: pie pegajoso (position: sticky) en modal de notificaciones y mod
     return blocks;
   }
 
-  function extractMobileMediaBlocks(css: string): Array<{ selector: string; body: string }> {
-    const clean = css.replace(/\/\*[\s\S]*?\*\//g, '');
-    const out: Array<{ selector: string; body: string }> = [];
-    const mediaRe = /@media\s*\([^)]*max-width\s*:\s*767\.98px[^)]*\)\s*\{/g;
-    let m: RegExpExecArray | null;
-    while ((m = mediaRe.exec(clean)) !== null) {
-      let depth = 1;
-      let i = m.index + m[0].length;
-      while (i < clean.length && depth > 0) {
-        if (clean[i] === '{') depth++;
-        else if (clean[i] === '}') depth--;
-        i++;
-      }
-      const mediaInner = clean.slice(m.index + m[0].length, i - 1);
-      const ruleRe = /([^{}]+)\{([^{}]*)\}/g;
-      let rm: RegExpExecArray | null;
-      while ((rm = ruleRe.exec(mediaInner)) !== null) {
-        out.push({ selector: rm[1].trim(), body: rm[2].trim() });
-      }
-    }
-    return out;
-  }
-
   function getDeclValue(body: string, targetProp: string): string | null {
     const decls = body.split(';').map((d) => d.trim()).filter(Boolean);
     let found: string | null = null;
@@ -457,23 +420,6 @@ describe('FS1G: pie pegajoso (position: sticky) en modal de notificaciones y mod
     }
     return found;
   }
-
-  it('T1: NotificacionesConfigModal.module.css en @media mobile compensa bottom y margin-bottom con calc(-1 * var(--modal-footer-pad-bottom)) y no usa bottom: 0', () => {
-    const baseBlocks = extractRawRuleBlocks(notifCss);
-    const baseFooter = baseBlocks.find((b) => /^\.footer$/.test(b.selector));
-    expect(baseFooter).toBeDefined();
-    expect(getDeclValue(baseFooter!.cleanBody, 'position')).toBe('sticky');
-
-    const mobileBlocks = extractMobileMediaBlocks(notifCss);
-    const mobileFooter = mobileBlocks.find((b) => /^\.footer$/.test(b.selector));
-    expect(mobileFooter).toBeDefined();
-
-    const normalizeExpr = (v: string | null) => (v ?? '').replace(/\s+/g, ' ').trim();
-    const expected = 'calc(-1 * var(--modal-footer-pad-bottom))';
-    expect(normalizeExpr(getDeclValue(mobileFooter!.body, 'bottom'))).toBe(expected);
-    expect(normalizeExpr(getDeclValue(mobileFooter!.body, 'margin-bottom'))).toBe(expected);
-    expect(mobileFooter!.body).not.toMatch(/\bbottom\s*:\s*0(?:px)?\s*(?:;|$)/i);
-  });
 
   it('T2: en todos los .css de modales en src/, ninguna regla con position: sticky tiene bottom literal distinto de 0 o en px negativos fijos sin r03-ok', () => {
     const cssFiles = walkCss(srcRoot);

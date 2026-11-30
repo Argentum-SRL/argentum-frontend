@@ -72,7 +72,11 @@ const hookLines = [
   '#!/bin/sh',
   '# Candado de diseño unificado de Argentum (generado por scripts/install-hooks.mjs; no editar)',
   'echo "Argentum: verificando reglas de diseño antes de subir..."',
-  'npm run audit:rules || { echo "Push cancelado: hay cambios que rompen las reglas de DISENO_UNIFICADO.md. Corregilos y volvé a intentar."; exit 1; }'
+  'npm run audit:rules || { echo "Push cancelado: hay cambios que rompen las reglas ' +
+    'de DISENO_UNIFICADO.md. Corregilos y volvé a intentar."; exit 1; }',
+  'npm run audit:modales || { echo "Push cancelado: hay un modal o una hoja con un alto fijo. ' +
+    'Tiene que medir lo que mide su contenido (DISENO_UNIFICADO.md, Altura de modales). ' +
+    'Corregilo y volvé a intentar."; exit 1; }'
 ];
 const hookContent = hookLines.join('\n') + '\n';
 

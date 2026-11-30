@@ -34,6 +34,10 @@ jobs:
       - name: Reglas de diseño
         run: npm run audit:rules
 
+      # Verificacion obligatoria de altura adaptativa de modales y hojas
+      - name: Altura de modales
+        run: npm run audit:modales
+
       # Ejecucion de pruebas unitarias del frontend
       - name: Pruebas del frontend
         run: npm test

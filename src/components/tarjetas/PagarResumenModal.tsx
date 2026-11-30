@@ -274,7 +274,7 @@ export const PagarResumenModal: React.FC<PagarResumenModalProps> = ({
         className={styles.modalContainer}
         data-modal-frame
         style={{
-          maxHeight: 'calc(var(--modal-max-h) - 32px)',
+          flex: '1 1 auto',
           minHeight: 0,
           display: 'flex',
           flexDirection: 'column',

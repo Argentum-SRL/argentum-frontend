@@ -752,10 +752,7 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  max-height: 220px;
-  overflow-y: auto;
   padding-right: 2px;
-  scrollbar-width: thin;
 }
 
 .accountRow {

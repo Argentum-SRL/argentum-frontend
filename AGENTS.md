@@ -83,3 +83,12 @@ Nota: `.agents/`, `.claude/` y `.codex/` no se versionan en Git. Este archivo es
 Textos de la web (cartelitos y campanita): siguen REGLAS_TEXTOS_WEB.md. Un texto nuevo se
 escribe primero en ese archivo. Lo controlan app/core/reglas_texto_web.py y
 tests/test_reglas_texto_web*.py en backend, y reglasTextoWeb.ts y textosCartelitos.test.ts.
+
+17. **Altura de modales (fase_j4d):**
+OBLIGATORIO (desde fase_j4d, 30/11/2026): todo modal u hoja, nuevo o cambiado, mide lo que mide su
+contenido con tope var(--modal-max-h); prohibidos los altos fijos, los mínimos que lo inflan, los
+rellenos grandes abajo y las listas con barra propia dentro del cuerpo. Lo controla
+src/components/ui/Modal/alturaModales.test.ts (npm run audit:modales), que corre antes de cada
+push, en el CI y en el build de Vercel: si falla, no se puede pushear ni publicar. Nunca se
+desactiva, nunca se saltea (git push --no-verify está prohibido) y una excepción nueva solo entra
+en su lista EXCEPCIONES con motivo aprobado por Sebastián.

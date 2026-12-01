@@ -3,6 +3,8 @@ import Modal from '@/components/ui/Modal/Modal'
 import ModalFooter from '@/components/ui/Modal/ModalFooter'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import Button from '@/components/ui/Button/Button'
+import { TextoConAyuda } from '@/components/ui'
+import { AYUDAS } from '@/data/ayudas'
 import { Trash2 } from '@/components/ui/icons'
 import { formatFechaCorta, formatMonto } from '@/utils/format'
 import transaccionService from '@/services/transaccion.service'
@@ -109,7 +111,15 @@ export function QueEsEstaPlataModal({
     <Modal
       isOpen={open}
       onClose={onClose}
-      title="¿Qué es esta plata?"
+      title={
+        <span>
+          <TextoConAyuda
+            texto="¿Qué es esta plata?"
+            ayuda={AYUDAS.queEsEstaPlata}
+          />
+        </span>
+      }
+      ariaLabel="¿Qué es esta plata?"
       footer={
         <ModalFooter
           secondary={

@@ -200,7 +200,7 @@
 }
 
 .featureToggleDesc {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 400;
   color: var(--text-3);
   line-height: 1.35;
@@ -354,7 +354,7 @@
 }
 
 .rateValue {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--text-2);
 }
@@ -368,7 +368,7 @@
 }
 
 .dolarDesc {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 400;
   color: var(--text-3);
   line-height: 1.35;
@@ -528,7 +528,8 @@
   }
 }
 
-.cleanInput:focus {
+.cleanInput:focus,
+.cleanInput:focus-visible {
   border-color: var(--primary);
   outline: 2px solid var(--primary);
   outline-offset: -1px;

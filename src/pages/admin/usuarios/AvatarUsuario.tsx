@@ -36,6 +36,7 @@ export const AvatarUsuario: React.FC<AvatarUsuarioProps> = ({
         key={src}
         src={src}
         alt=""
+        aria-hidden="true"
         referrerPolicy="no-referrer"
         loading="lazy"
         decoding="async"

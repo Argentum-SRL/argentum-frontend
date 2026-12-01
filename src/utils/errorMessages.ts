@@ -6,6 +6,8 @@ import { problemasTextoWeb } from "./reglasTextoWeb";
  */
 
 const FALLBACK_POR_DEFECTO = "Algo salió mal. Probá de nuevo.";
+const MENSAJE_SIN_CONEXION =
+  "No hay conexión. Probá de nuevo cuando vuelva internet.";
 
 export const ERROR_MAP: Record<string, string> = {
   // Validaciones automáticas en inglés (Pydantic)
@@ -46,6 +48,10 @@ export function getErrorMessage(
   if (!error) return fallback;
 
   const axiosError = error as {
+    code?: string;
+    message?: string;
+    isAxiosError?: boolean;
+    request?: unknown;
     response?: {
       data?: {
         detail?: unknown;
@@ -55,6 +61,22 @@ export function getErrorMessage(
       status?: number;
     };
   };
+
+  if (!axiosError?.response) {
+    const code = axiosError?.code;
+    const msg = typeof axiosError?.message === "string" ? axiosError.message : "";
+    const esRedOTimeout =
+      code === "ERR_NETWORK" ||
+      code === "ECONNABORTED" ||
+      code === "ETIMEDOUT" ||
+      Boolean(axiosError?.isAxiosError) ||
+      Boolean(axiosError?.request) ||
+      /network error|timeout|failed to fetch|load failed/i.test(msg);
+    if (esRedOTimeout) {
+      return MENSAJE_SIN_CONEXION;
+    }
+  }
+
   const data = axiosError?.response?.data;
 
   // 1. Verificar data.error.message (estándar de Starlette/FastAPI handler del proyecto)

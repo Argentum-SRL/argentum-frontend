@@ -22,6 +22,10 @@ const BREAKPOINTS_PERMITIDOS = new Set([
   360, 479, 480, 639, 640, 719, 720, 767, 767.98, 768, 1023, 1023.98, 1024, 1279, 1280, 1439, 1440, 1919, 1920, 2559, 2560,
 ]);
 
+// Excepción única del corte 1199.98 / 1200 solo en el header de computadora
+const ARCHIVO_CORTE_HEADER = 'components/layout/AppLayout/AppLayout.module.css';
+const BREAKPOINTS_HEADER_EXTRA = new Set([1199.98, 1200]);
+
 // Nombres y descripciones de reglas fijas
 export const RULE_DEFS = {
   R01: 'z-index con literal >= 100 fuera de var(--z-*) o negativo (0-99 permitido para orden local)',
@@ -309,6 +313,8 @@ function auditCssFile(filePath, relPath, content) {
   }
 
   // R15: @media con (min|max)-(width|height) cuyo valor en px no está en la escala permitida
+  const esHeaderLayout =
+    relPath === ARCHIVO_CORTE_HEADER || relPath === `src/${ARCHIVO_CORTE_HEADER}`;
   const mediaCondRegex = /@media\s+([^{]+)\{/g;
   let mMatch;
   while ((mMatch = mediaCondRegex.exec(cleanContent)) !== null) {
@@ -317,6 +323,7 @@ function auditCssFile(filePath, relPath, content) {
     let pMatch;
     while ((pMatch = pxRegex.exec(cond)) !== null) {
       const val = parseFloat(pMatch[1]);
+      if (esHeaderLayout && BREAKPOINTS_HEADER_EXTRA.has(val)) continue;
       if (!BREAKPOINTS_PERMITIDOS.has(val)) {
         violations.R15++;
       }

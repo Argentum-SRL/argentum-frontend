@@ -199,7 +199,9 @@ export const MemoriaComercioDialog: React.FC<MemoriaComercioDialogProps> = ({
 
             <div className={styles.formBody} data-modal-stack>
               <p className={styles.description}>
-                Tenés <strong>{anteriores.length}</strong> movimiento(s) anterior(es) de &quot;<strong>{clave}</strong>&quot; en otra categoría.
+                Tenés <strong>{anteriores.length}</strong>{' '}
+                {anteriores.length === 1 ? 'movimiento anterior' : 'movimientos anteriores'} de{' '}
+                &quot;<strong>{clave}</strong>&quot; en otra categoría.
               </p>
 
               <div className={styles.anterioresBox}>

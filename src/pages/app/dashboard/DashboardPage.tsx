@@ -55,6 +55,7 @@ import MobileGreeting from './MobileGreeting'
 import FacturaPanel from '@/components/facturas/FacturaPanel'
 import facturaStyles from '@/components/facturas/FacturaPanel.module.css'
 import styles from './DashboardPage.module.css'
+import { useTituloPagina } from '@/hooks/useTituloPagina'
 
 // ── Formatter ────────────────────────────────────────────────────────────
 
@@ -207,11 +208,23 @@ const CategoriasChart = memo(({
         const canDrillDown = Boolean(entry.categoria_id)
 
         return (
-          <div 
-            key={entry.categoria_id || entry.categoria_nombre} 
+          <div
+            key={entry.categoria_id || entry.categoria_nombre}
             className={`${styles.barItem} ${canDrillDown ? styles.clickable : ''}`}
+            role={canDrillDown ? 'button' : 'presentation'}
+            tabIndex={canDrillDown ? 0 : -1}
             onClick={() => {
               if (canDrillDown && entry.categoria_id) {
+                onSelectCategory(entry.categoria_id, entry.categoria_nombre)
+              }
+            }}
+            onKeyDown={(e) => {
+              if (
+                canDrillDown &&
+                entry.categoria_id &&
+                (e.key === 'Enter' || e.key === ' ')
+              ) {
+                e.preventDefault()
                 onSelectCategory(entry.categoria_id, entry.categoria_nombre)
               }
             }}
@@ -420,6 +433,7 @@ AppleCalendarIcon.displayName = 'AppleCalendarIcon'
 // ── Main Page ────────────────────────────────────────────────────────────
 
 export default function DashboardPage() {
+  useTituloPagina('Inicio')
   const { usuario } = useAuth()
   const { lastDataUpdate } = useNotificaciones()
   const navigate = useNavigate()
@@ -765,7 +779,7 @@ export default function DashboardPage() {
         <Greeting nombre={usuario?.nombre ?? null} />
         <div className={styles.errorState}>
           <AlertCircle size={48} color="var(--error)" />
-          <p>No pudimos cargar tu resumen. Intenta de nuevo.</p>
+          <p>No se pudo cargar tu resumen. Probá de nuevo.</p>
           <button className={styles.retryBtn} onClick={handleRetry}>Reintentar</button>
         </div>
       </div>
@@ -998,7 +1012,15 @@ export default function DashboardPage() {
                         <div
                           key={p.id}
                           className={`${styles.pagoItem} ${styles.listItemClickable}`}
+                          role="button"
+                          tabIndex={0}
                           onClick={handlePagoClick}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault()
+                              handlePagoClick()
+                            }
+                          }}
                         >
                           <AppleCalendarIcon dateStr={p.fecha_cobro} />
                           <div className={styles.itemMeta}>
@@ -1054,7 +1076,7 @@ export default function DashboardPage() {
         <WidgetErrorBoundary title="Últimos movimientos">
           <div className={`${styles.card} ${!mostrarColumnaProyeccion ? styles.cardFullWidth : ''}`}>
             <div className={styles.cardHeader}>
-              <h3 className={styles.cardTitle}>Últimos movimientos</h3>
+              <h3 className={styles.cardTitleUnaLinea}>Últimos movimientos</h3>
               <Link to="/app/transacciones" className={styles.seeAll}>
                 Ver todos <ChevronRight size={16} />
               </Link>
@@ -1083,6 +1105,13 @@ export default function DashboardPage() {
                       )
                       const isAporte = isMeta && m.tipo === 'egreso'
                       const isRetiro = isMeta && m.tipo === 'ingreso'
+                      const cuentaSubTitle = [
+                        m.billetera_nombre,
+                        isAporte ? 'Aporte a meta' : '',
+                        isRetiro ? 'Retiro de meta' : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' • ')
 
                       return (
                         <div key={m.id} className={styles.listItem}>
@@ -1110,10 +1139,16 @@ export default function DashboardPage() {
                             <p className={styles.itemName} title={m.titulo || m.descripcion || m.subcategoria_nombre || 'Sin descripción'}>
                               {m.titulo || m.descripcion || m.subcategoria_nombre || 'Sin descripción'}
                             </p>
-                            <p className={styles.itemSub}>
-                              {formatFechaCorta(m.fecha)} • {m.billetera_nombre}
-                              {isAporte && ' • Aporte a meta'}
-                              {isRetiro && ' • Retiro de meta'}
+                            <p className={`${styles.itemSub} ${styles.itemSubMovimiento}`}>
+                              <span className={styles.itemSubFecha}>
+                                {formatFechaCorta(m.fecha)}
+                              </span>
+                              <span
+                                className={styles.itemSubCuenta}
+                                title={cuentaSubTitle}
+                              >
+                                {`• ${cuentaSubTitle}`}
+                              </span>
                             </p>
                           </div>
                           {(() => {

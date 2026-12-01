@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react'
+import React, { useRef, useState, useMemo } from 'react'
 import {
   Bell,
   CreditCard,
@@ -13,19 +13,23 @@ import { useSonidoAvisos } from '@/hooks/useSonidoAvisos'
 import type { ConfiguracionNotificacion } from '@/types'
 import { TimeInput, LunarLoader, PerfilNotificacionesSkeleton } from '@/components/ui'
 import { sileo } from 'sileo'
+import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
+import fieldStyles from '@/components/ui/Field/Field.module.css'
 import perfilStyles from '../PerfilPage.module.css'
 import localStyles from './TabNotificaciones.module.css'
 
 const defaultNotificationFormState = {
+  cuota_vence_activo: true,
   cuota_vence_anticipacion_dias: 3,
   cuota_vence_web: true,
   cuota_vence_whatsapp: false,
+  presupuestos_activo: true,
   presupuesto_umbral_1: 80,
-  presupuesto_umbral_1_activo: true,
   presupuesto_umbral_1_web: true,
   presupuesto_umbral_1_whatsapp: false,
   presupuesto_umbral_2_web: true,
   presupuesto_umbral_2_whatsapp: false,
+  suscripcion_hoy_activo: true,
   suscripcion_hoy_web: true,
   suscripcion_hoy_whatsapp: false,
   suscripcion_recordatorio_activo: true,
@@ -35,6 +39,7 @@ const defaultNotificationFormState = {
   meta_alcanzada_activo: true,
   meta_alcanzada_web: true,
   meta_alcanzada_whatsapp: false,
+  saldo_cero_activo: true,
   saldo_cero_web: true,
   saldo_cero_whatsapp: false,
   gasto_inusual_activo: true,
@@ -49,6 +54,11 @@ const defaultNotificationFormState = {
   inactividad_whatsapp: false,
   resumen_ciclo_activo: true,
   resumen_ciclo_whatsapp: true,
+  proyeccion_negativa_activo: true,
+  factura_vence_activo: true,
+  resumen_impago_activo: true,
+  reintegro_pendiente_activo: true,
+  consejos_activo: true,
   whatsapp_hora_envio: 9,
   whatsapp_minuto_envio: 0,
 }
@@ -58,15 +68,19 @@ type NotificationFormState = typeof defaultNotificationFormState
 const buildInitialState = (config: ConfiguracionNotificacion | null): NotificationFormState => {
   if (!config) return defaultNotificationFormState
   return {
+    cuota_vence_activo: Boolean(
+      config.cuota_vence_activo ?? config.cuota_vence_web ?? true,
+    ),
     cuota_vence_anticipacion_dias: config.cuota_vence_anticipacion_dias ?? 3,
     cuota_vence_web: Boolean(config.cuota_vence_web),
     cuota_vence_whatsapp: Boolean(config.cuota_vence_whatsapp),
+    presupuestos_activo: Boolean(config.presupuestos_activo ?? true),
     presupuesto_umbral_1: config.presupuesto_umbral_1 ?? 80,
-    presupuesto_umbral_1_activo: Boolean(config.presupuesto_umbral_1_activo),
     presupuesto_umbral_1_web: Boolean(config.presupuesto_umbral_1_web),
     presupuesto_umbral_1_whatsapp: Boolean(config.presupuesto_umbral_1_whatsapp),
     presupuesto_umbral_2_web: Boolean(config.presupuesto_umbral_2_web),
     presupuesto_umbral_2_whatsapp: Boolean(config.presupuesto_umbral_2_whatsapp),
+    suscripcion_hoy_activo: Boolean(config.suscripcion_hoy_activo ?? true),
     suscripcion_hoy_web: Boolean(config.suscripcion_hoy_web),
     suscripcion_hoy_whatsapp: Boolean(config.suscripcion_hoy_whatsapp),
     suscripcion_recordatorio_activo: Boolean(config.suscripcion_recordatorio_activo),
@@ -76,6 +90,7 @@ const buildInitialState = (config: ConfiguracionNotificacion | null): Notificati
     meta_alcanzada_activo: Boolean(config.meta_alcanzada_activo),
     meta_alcanzada_web: Boolean(config.meta_alcanzada_web),
     meta_alcanzada_whatsapp: Boolean(config.meta_alcanzada_whatsapp),
+    saldo_cero_activo: Boolean(config.saldo_cero_activo ?? true),
     saldo_cero_web: Boolean(config.saldo_cero_web),
     saldo_cero_whatsapp: Boolean(config.saldo_cero_whatsapp),
     gasto_inusual_activo: Boolean(config.gasto_inusual_activo),
@@ -90,6 +105,11 @@ const buildInitialState = (config: ConfiguracionNotificacion | null): Notificati
     inactividad_whatsapp: Boolean(config.inactividad_whatsapp),
     resumen_ciclo_activo: Boolean(config.resumen_ciclo_activo ?? true),
     resumen_ciclo_whatsapp: Boolean(config.resumen_ciclo_whatsapp ?? true),
+    proyeccion_negativa_activo: Boolean(config.proyeccion_negativa_activo ?? true),
+    factura_vence_activo: Boolean(config.factura_vence_activo ?? true),
+    resumen_impago_activo: Boolean(config.resumen_impago_activo ?? true),
+    reintegro_pendiente_activo: Boolean(config.reintegro_pendiente_activo ?? true),
+    consejos_activo: Boolean(config.consejos_activo ?? true),
     whatsapp_hora_envio: config.whatsapp_hora_envio ?? 9,
     whatsapp_minuto_envio: config.whatsapp_minuto_envio ?? 0,
   }
@@ -203,25 +223,48 @@ const NotificacionesForm: React.FC<NotificacionesFormProps> = ({ initialConfig, 
     return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`
   }
 
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+  const formRef = useRef<HTMLFormElement>(null)
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!isDirty || isSaving) return
 
+    setFieldErrors({})
     setIsSaving(true)
     try {
       await onSave(form)
       sileo.success({ title: 'Preferencias de notificaciones guardadas.' })
     } catch (err: unknown) {
       console.error(err)
-      sileo.error({ title: 'No se pudieron guardar los cambios. Probá de nuevo.' })
+      const campos = erroresPorCampo(err)
+      if (Object.keys(campos).length > 0) {
+        setFieldErrors(campos)
+        enfocarPrimerError(formRef.current, Object.keys(campos))
+      } else {
+        sileo.error({
+          title: 'No se pudieron guardar los cambios. Probá de nuevo.',
+        })
+      }
     } finally {
       setIsSaving(false)
     }
   }
 
+  const notifFieldError = Object.values(fieldErrors).find(Boolean) || null
+
   return (
-    <form onSubmit={handleSubmit} className={localStyles.tabContainer}>
+    <form
+      ref={formRef}
+      onSubmit={handleSubmit}
+      className={localStyles.tabContainer}
+    >
       <div className={localStyles.tabForm}>
+        {notifFieldError && (
+          <p id="notif-field-error" className={fieldStyles.error} role="alert">
+            {notifFieldError}
+          </p>
+        )}
         {/* ── Banner Informativo: Canales Web y WhatsApp ──────────────────── */}
         <div className={localStyles.noticeCard}>
           <div className={localStyles.noticeIconBox}>
@@ -303,14 +346,14 @@ const NotificacionesForm: React.FC<NotificacionesFormProps> = ({ initialConfig, 
                   </div>
                   <div className={localStyles.settingActions}>
                     <Switch
-                      checked={form.cuota_vence_web}
-                      onChange={() => handleToggle('cuota_vence_web')}
+                      checked={form.cuota_vence_activo}
+                      onChange={() => handleToggle('cuota_vence_activo')}
                       ariaLabel="Activar recordatorio de vencimiento de tarjetas y cuotas"
                     />
                   </div>
                 </div>
 
-                {form.cuota_vence_web && (
+                {form.cuota_vence_activo && (
                   <div className={localStyles.subPanel}>
                     <span className={localStyles.subLabel}>Anticipación</span>
                     <Stepper
@@ -325,29 +368,31 @@ const NotificacionesForm: React.FC<NotificacionesFormProps> = ({ initialConfig, 
                 )}
               </div>
 
-              {/* Row 2: Avisos para presupuestos nuevos */}
+              {/* Row 2: Avisos de presupuestos */}
               <div className={localStyles.settingRow}>
                 <div className={localStyles.settingRowHeader}>
                   <div className={localStyles.settingInfo}>
                     <div className={localStyles.settingLabelGroup}>
-                      <span className={localStyles.settingLabel}>Avisos para presupuestos nuevos</span>
+                      <span className={localStyles.settingLabel}>Avisos de presupuestos</span>
                     </div>
                     <span className={localStyles.settingSubtitle}>
-                      Cada presupuesto se puede cambiar al crearlo o editarlo.
+                      Te avisamos cuando un presupuesto llega a sus porcentajes.
                     </span>
                   </div>
                   <div className={localStyles.settingActions}>
                     <Switch
-                      checked={form.presupuesto_umbral_1_activo}
-                      onChange={() => handleToggle('presupuesto_umbral_1_activo')}
-                      ariaLabel="Activar avisos para presupuestos nuevos"
+                      checked={form.presupuestos_activo}
+                      onChange={() => handleToggle('presupuestos_activo')}
+                      ariaLabel="Activar avisos de presupuestos"
                     />
                   </div>
                 </div>
 
-                {form.presupuesto_umbral_1_activo && (
+                {form.presupuestos_activo && (
                   <div className={localStyles.subPanel}>
-                    <span className={localStyles.subLabel}>Al llegar al</span>
+                    <span className={localStyles.subLabel}>
+                      En presupuestos nuevos, avisar al
+                    </span>
                     <Stepper
                       value={form.presupuesto_umbral_1}
                       onChange={(val) => handleNumber('presupuesto_umbral_1', val, 50, 95)}
@@ -394,6 +439,92 @@ const NotificacionesForm: React.FC<NotificacionesFormProps> = ({ initialConfig, 
                     />
                   </div>
                 )}
+              </div>
+
+              {/* Row 4: Cobro de una suscripción */}
+              <div className={localStyles.settingRow}>
+                <div className={localStyles.settingRowHeader}>
+                  <div className={localStyles.settingInfo}>
+                    <div className={localStyles.settingLabelGroup}>
+                      <span className={localStyles.settingLabel}>Cobro de una suscripción</span>
+                    </div>
+                    <span className={localStyles.settingSubtitle}>
+                      Te avisa el día que se anota sola una de tus suscripciones.
+                    </span>
+                  </div>
+                  <div className={localStyles.settingActions}>
+                    <Switch
+                      checked={form.suscripcion_hoy_activo}
+                      onChange={() => handleToggle('suscripcion_hoy_activo')}
+                      ariaLabel="Activar cobro de una suscripción"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 5: Facturas por vencer */}
+              <div className={localStyles.settingRow}>
+                <div className={localStyles.settingRowHeader}>
+                  <div className={localStyles.settingInfo}>
+                    <div className={localStyles.settingLabelGroup}>
+                      <span className={localStyles.settingLabel}>Facturas por vencer</span>
+                    </div>
+                    <span className={localStyles.settingSubtitle}>
+                      Te recuerda las facturas que están por vencer.
+                    </span>
+                  </div>
+                  <div className={localStyles.settingActions}>
+                    <Switch
+                      checked={form.factura_vence_activo}
+                      onChange={() => handleToggle('factura_vence_activo')}
+                      ariaLabel="Activar facturas por vencer"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 6: Resumen de tarjeta sin pagar */}
+              <div className={localStyles.settingRow}>
+                <div className={localStyles.settingRowHeader}>
+                  <div className={localStyles.settingInfo}>
+                    <div className={localStyles.settingLabelGroup}>
+                      <span className={localStyles.settingLabel}>
+                        Resumen de tarjeta sin pagar
+                      </span>
+                    </div>
+                    <span className={localStyles.settingSubtitle}>
+                      Te recuerda si pasó el vencimiento y no anotaste el pago.
+                    </span>
+                  </div>
+                  <div className={localStyles.settingActions}>
+                    <Switch
+                      checked={form.resumen_impago_activo}
+                      onChange={() => handleToggle('resumen_impago_activo')}
+                      ariaLabel="Activar resumen de tarjeta sin pagar"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 7: Reintegros pendientes */}
+              <div className={localStyles.settingRow}>
+                <div className={localStyles.settingRowHeader}>
+                  <div className={localStyles.settingInfo}>
+                    <div className={localStyles.settingLabelGroup}>
+                      <span className={localStyles.settingLabel}>Reintegros pendientes</span>
+                    </div>
+                    <span className={localStyles.settingSubtitle}>
+                      Te recuerda los reintegros que todavía no te devolvieron.
+                    </span>
+                  </div>
+                  <div className={localStyles.settingActions}>
+                    <Switch
+                      checked={form.reintegro_pendiente_activo}
+                      onChange={() => handleToggle('reintegro_pendiente_activo')}
+                      ariaLabel="Activar reintegros pendientes"
+                    />
+                  </div>
+                </div>
               </div>
             </div>
           </section>
@@ -471,7 +602,7 @@ const NotificacionesForm: React.FC<NotificacionesFormProps> = ({ initialConfig, 
                 <div className={localStyles.settingRowHeader}>
                   <div className={localStyles.settingInfo}>
                     <div className={localStyles.settingLabelGroup}>
-                      <span className={localStyles.settingLabel}>Gastos inusuales y desvíos</span>
+                      <span className={localStyles.settingLabel}>Gastos fuera de lo común</span>
                     </div>
                     <span className={localStyles.settingSubtitle}>
                       Alerta ante consumos fuera de tu patrón habitual.
@@ -503,6 +634,70 @@ const NotificacionesForm: React.FC<NotificacionesFormProps> = ({ initialConfig, 
                       checked={form.resumen_semanal_activo}
                       onChange={() => handleToggle('resumen_semanal_activo')}
                       ariaLabel="Activar resumen semanal en la app web"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 5: Aviso de fin de mes */}
+              <div className={localStyles.settingRow}>
+                <div className={localStyles.settingRowHeader}>
+                  <div className={localStyles.settingInfo}>
+                    <div className={localStyles.settingLabelGroup}>
+                      <span className={localStyles.settingLabel}>Aviso de fin de mes</span>
+                    </div>
+                    <span className={localStyles.settingSubtitle}>
+                      Te avisa si con lo que tenés y lo que te falta pagar no llegás al próximo
+                      cobro.
+                    </span>
+                  </div>
+                  <div className={localStyles.settingActions}>
+                    <Switch
+                      checked={form.proyeccion_negativa_activo}
+                      onChange={() => handleToggle('proyeccion_negativa_activo')}
+                      ariaLabel="Activar aviso de fin de mes"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 6: Cuenta en cero */}
+              <div className={localStyles.settingRow}>
+                <div className={localStyles.settingRowHeader}>
+                  <div className={localStyles.settingInfo}>
+                    <div className={localStyles.settingLabelGroup}>
+                      <span className={localStyles.settingLabel}>Cuenta en cero</span>
+                    </div>
+                    <span className={localStyles.settingSubtitle}>
+                      Te avisa cuando una de tus cuentas se queda sin plata.
+                    </span>
+                  </div>
+                  <div className={localStyles.settingActions}>
+                    <Switch
+                      checked={form.saldo_cero_activo}
+                      onChange={() => handleToggle('saldo_cero_activo')}
+                      ariaLabel="Activar cuenta en cero"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 7: Consejos en el Inicio */}
+              <div className={localStyles.settingRow}>
+                <div className={localStyles.settingRowHeader}>
+                  <div className={localStyles.settingInfo}>
+                    <div className={localStyles.settingLabelGroup}>
+                      <span className={localStyles.settingLabel}>Consejos en el Inicio</span>
+                    </div>
+                    <span className={localStyles.settingSubtitle}>
+                      Muestra un consejo para vos en el Inicio, como mucho dos por semana.
+                    </span>
+                  </div>
+                  <div className={localStyles.settingActions}>
+                    <Switch
+                      checked={form.consejos_activo}
+                      onChange={() => handleToggle('consejos_activo')}
+                      ariaLabel="Activar consejos en el Inicio"
                     />
                   </div>
                 </div>

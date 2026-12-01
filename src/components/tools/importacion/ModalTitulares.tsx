@@ -73,7 +73,15 @@ export const ModalTitulares: React.FC<ModalTitularesProps> = ({
                   className={`${styles.checkboxItem} ${
                     isChecked ? styles.checkboxItemActive : ''
                   }`}
+                  role="button"
+                  tabIndex={0}
                   onClick={() => handleToggle(titular)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault()
+                      handleToggle(titular)
+                    }
+                  }}
                 >
                   <input
                     type="checkbox"

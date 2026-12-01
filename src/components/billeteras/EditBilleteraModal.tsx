@@ -5,7 +5,8 @@ import { getBankById, findBankByNombre, getBankLogoUrl, getInitials } from '@/li
 import type { BankDefinition } from '@/lib/constants/banks'
 import styles from './EditBilleteraModal.module.css'
 import Modal from '@/components/ui/Modal/Modal'
-import { Field, SelectInput, type SelectOption } from '@/components/ui'
+import { TextoConAyuda, Field, SelectInput, type SelectOption } from '@/components/ui'
+import { AYUDAS } from '@/data/ayudas'
 import billeteraService from '@/services/billetera.service'
 
 export interface EditPayload {
@@ -197,7 +198,7 @@ export default function EditBilleteraModal({
     entidadSeleccionada.opciones
       .filter((opt) => opt.clave !== entidadSeleccionada.clave_base)
       .forEach((opt) => {
-        const tnaTexto = opt.tna != null ? `${opt.tna}% TNA` : 'sin dato'
+        const tnaTexto = opt.tna != null ? `${opt.tna}% por año` : 'sin dato'
         opts.push({
           value: opt.clave,
           label: `${opt.etiqueta || opt.clave} · ${tnaTexto}`,
@@ -297,6 +298,7 @@ export default function EditBilleteraModal({
                       <input
                         ref={nameInputRef}
                         type="text"
+                        aria-label="Nombre de la billetera"
                         className={styles.bankPreviewNombreInput}
                         value={nombre}
                         onChange={(e) => dispatch({ type: 'SET_FIELD', field: 'nombre', value: e.target.value })}
@@ -395,12 +397,24 @@ export default function EditBilleteraModal({
               </button>
 
               {/* Card 2: Cuenta de inversión */}
-              <button
-                type="button"
+              <div
                 className={`${styles.settingCard} ${styles.settingCardClickable} ${
                   esInversion ? styles.settingCardActiveGreen : ''
                 }`}
-                onClick={() => dispatch({ type: 'SET_FIELD', field: 'esInversion', value: !esInversion })}
+                onClick={() =>
+                  dispatch({ type: 'SET_FIELD', field: 'esInversion', value: !esInversion })
+                }
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    dispatch({
+                      type: 'SET_FIELD',
+                      field: 'esInversion',
+                      value: !esInversion,
+                    })
+                  }
+                }}
+                tabIndex={0}
                 role="switch"
                 aria-checked={esInversion}
                 aria-label="Marcar como cuenta de inversión"
@@ -418,7 +432,10 @@ export default function EditBilleteraModal({
                     {esInversion && <span className={styles.badgePillGreen}>Inversión</span>}
                   </div>
                   <span className={styles.settingSub}>
-                    Para rendimientos o ahorro a largo plazo
+                    <TextoConAyuda
+                      texto="Para rendimientos o ahorro a largo plazo"
+                      ayuda={AYUDAS.cuentaInversion}
+                    />
                   </span>
                 </div>
                 <div
@@ -431,7 +448,7 @@ export default function EditBilleteraModal({
                     }`}
                   />
                 </div>
-              </button>
+              </div>
 
               {/* Card 3: Opciones avanzadas — plegable, solo si no es efectivo */}
               {!billetera.es_efectivo && (
@@ -491,12 +508,19 @@ export default function EditBilleteraModal({
                   </div>
                 )}
 
-                {/* 2. Tasa propia (TNA %) usando Field global */}
+                {/* 2. Tasa propia (% por año) usando Field global */}
                 <div className={styles.advancedField} data-modal-field>
+                  <span className={styles.settingLabel}>
+                    <TextoConAyuda
+                      texto="Cuánto rinde por año"
+                      ayuda={AYUDAS.rendimientoPorAno}
+                    />
+                  </span>
                   <Field
                     id="edit-tna-propia"
-                    label="Tasa propia (TNA %)"
+                    label="Tasa propia (% por año)"
                     type="number"
+                    inputMode="decimal"
                     step="0.01"
                     min="0"
                     max="1000"

@@ -28,7 +28,9 @@ const BalanceCicloModal: React.FC<BalanceCicloModalProps> = ({ isOpen, onClose }
         <section className={sectionClass} data-modal-block>
           <h3 data-modal-section-title>Disponible real</h3>
           <p>
-            El "disponible real" es diferente: es la plata que tenés hoy en tus billeteras, menos lo que ya debés por resúmenes de tarjeta que vencen próximamente. Es lo que podés gastar sin quedar en rojo.
+            El "disponible real" es diferente: es la plata que tenés hoy en tus billeteras,
+            menos lo que ya tenés que pagar por resúmenes de tarjeta que vencen próximamente.
+            Es lo que podés gastar sin quedar en rojo.
           </p>
         </section>
       </div>

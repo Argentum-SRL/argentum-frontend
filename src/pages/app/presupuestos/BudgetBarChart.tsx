@@ -129,10 +129,18 @@ export default function BudgetBarChart({
           const firstCat = p.categorias?.[0]
 
           return (
-            <div 
-              key={p.id} 
+            <div
+              key={p.id}
               className={styles.columnWrapper}
+              role="button"
+              tabIndex={0}
               onClick={() => setActivePresupuesto(p)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  setActivePresupuesto(p)
+                }
+              }}
             >
               {/* Main Bar Column Area */}
               <div 

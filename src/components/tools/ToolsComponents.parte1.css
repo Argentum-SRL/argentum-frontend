@@ -129,7 +129,7 @@
   gap: 6px;
   padding: 6px 14px;
   border-radius: 99px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.03em;
   transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
@@ -292,7 +292,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--text-3);
 }
@@ -306,7 +306,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--success);
   background: rgba(26, 122, 74, 0.1);
@@ -350,7 +350,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-3);
   font-weight: 500;
 }
@@ -414,7 +414,7 @@
 }
 
 .comparisonDesc {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--text-3);
 }
@@ -628,7 +628,7 @@
   border: 1px solid var(--border);
   padding: 3px 8px;
   border-radius: 6px;
-  font-size: 11.5px;
+  font-size: 12px;
   max-width: 100%;
 }
 
@@ -770,7 +770,7 @@
 }
 
 .label {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -779,7 +779,7 @@
 }
 
 .inputDesc {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--text-3);
   margin: 0;
@@ -787,7 +787,7 @@
 }
 
 .errorText {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--error);
   margin: 0;

@@ -279,6 +279,25 @@
   color: var(--text-3);
 }
 
+.itemSubMovimiento {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.itemSubFecha {
+  flex-shrink: 0;
+  white-space: nowrap; /* nowrap-ok: fecha corta en fila de movimiento */
+}
+
+.itemSubCuenta {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .pagoRight {
   display: flex;
   flex-direction: column;
@@ -567,19 +586,19 @@
 }
 
 @media (max-width: 767.98px) {
-  .listItem,
+  .listItem {
+    gap: 8px;
+    padding: 10px 4px;
+  }
+
+  .listItem .itemIcon {
+    width: 36px;
+    height: 36px;
+  }
+
   .pagoItem {
     gap: 8px;
     padding: 10px 8px;
-  }
-
-  .itemName {
-    white-space: normal;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
   }
 }
 

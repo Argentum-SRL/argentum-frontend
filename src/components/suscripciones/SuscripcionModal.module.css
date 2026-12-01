@@ -830,7 +830,7 @@
   }
 
   .pickerCardTitle {
-    font-size: clamp(11px, calc(9.5714px + 0.4464vw), 13px);
+    font-size: 11px;
     letter-spacing: -0.1px;
     white-space: normal;
     display: -webkit-box;
@@ -884,7 +884,7 @@
   }
 
   .equivalenteMonto {
-    font-size: clamp(11px, calc(9.5714px + 0.4464vw), 13px);
+    font-size: clamp(12px, calc(9.5714px + 0.4464vw), 13px);
     letter-spacing: -0.2px;
     text-align: right;
     flex: 1 1 120px;

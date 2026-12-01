@@ -1,7 +1,7 @@
 import React from 'react'
 import {
   AdminUsuariosListaSkeleton,
-  AyudaBoton,
+  TextoConAyuda,
   Button,
   EmptyState,
   Input,
@@ -209,11 +209,13 @@ export const UsuariosLista: React.FC<UsuariosListaProps> = ({
                   <th className={styles.th}>Estado</th>
                   <th className={`${styles.th} ${styles.thRight}`}>Movimientos del mes</th>
                   <th className={`${styles.th} ${styles.thRight}`}>
-                    <span className={styles.thWithHelp}>
-                      <span>Costo estimado</span>
-                      <AyudaBoton
-                        titulo={AYUDA_COSTO_ESTIMADO.titulo}
-                        texto={AYUDA_COSTO_ESTIMADO.texto}
+                    <span>
+                      <TextoConAyuda
+                        texto="Costo estimado"
+                        ayuda={{
+                          titulo: AYUDA_COSTO_ESTIMADO.titulo,
+                          intro: AYUDA_COSTO_ESTIMADO.texto,
+                        }}
                       />
                     </span>
                   </th>
@@ -225,6 +227,7 @@ export const UsuariosLista: React.FC<UsuariosListaProps> = ({
                   return (
                     <tr
                       key={u.id}
+                      role="button"
                       tabIndex={0}
                       aria-selected={selected}
                       className={`${styles.tableRow} ${selected ? styles.tableRowSelected : ''}`}

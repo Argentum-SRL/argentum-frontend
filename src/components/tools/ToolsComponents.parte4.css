@@ -160,7 +160,10 @@
 
 .fwVerdictCuotas  .fwVerdictIconWrap { color: var(--success); background: rgba(26,122,74,0.12); }
 .fwVerdictContado .fwVerdictIconWrap { color: var(--error);   background: rgba(220,38,38,0.1); }
-.fwVerdictEmpate  .fwVerdictIconWrap { color: var(--gold);    background: rgba(202,138,4,0.1); }
+.fwVerdictEmpate .fwVerdictIconWrap {
+  color: var(--warning-text);
+  background: rgba(202, 138, 4, 0.1);
+}
 
 .fwVerdictBody { display: flex; flex-direction: column; gap: 4px; flex: 1; }
 
@@ -175,7 +178,7 @@
 .fwVerdictSaving { font-size: 13.5px; font-weight: 700; margin: 0; }
 .fwVerdictCuotas  .fwVerdictSaving { color: var(--success); }
 .fwVerdictContado .fwVerdictSaving { color: var(--error); }
-.fwVerdictEmpate  .fwVerdictSaving { color: var(--gold); }
+.fwVerdictEmpate  .fwVerdictSaving { color: var(--warning-text); }
 
 .fwVerdictHint {
   font-size: 12.5px;
@@ -220,7 +223,7 @@
   letter-spacing: -0.015em;
 }
 
-.fwCompareColSub { font-size: 11px; font-weight: 500; color: var(--text-3); }
+.fwCompareColSub { font-size: 12px; font-weight: 500; color: var(--text-3); }
 
 .fwCompareVsLabel {
   font-size: 12px;
@@ -626,7 +629,7 @@
   border: 1px solid var(--border);
   padding: 4px 10px;
   border-radius:8px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--text-2);
   cursor: pointer;

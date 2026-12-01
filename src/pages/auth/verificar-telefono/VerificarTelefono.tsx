@@ -3,8 +3,10 @@ import { useNavigate } from 'react-router-dom'
 import AuthLayout from '@/components/auth/AuthLayout/AuthLayout'
 import VinculacionWhatsAppCard from '@/components/whatsapp/VinculacionWhatsAppCard'
 import { useAuth } from '@/hooks/useAuth'
+import { useTituloPagina } from '@/hooks/useTituloPagina'
 
 export default function VerificarTelefono() {
+  useTituloPagina('Verificar teléfono')
   const { usuario } = useAuth()
   const navigate = useNavigate()
 

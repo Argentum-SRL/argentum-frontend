@@ -354,7 +354,7 @@ const EmailForm: React.FC<{
                     id="modal-email-pw"
                     name="current_security_pw"
                     type={showPassword ? 'text' : 'password'}
-                    autoComplete="new-password"
+                    autoComplete="current-password"
                     className={styles.fieldInput}
                     value={passwordActual}
                     onChange={(e) => setPasswordActual(e.target.value)}

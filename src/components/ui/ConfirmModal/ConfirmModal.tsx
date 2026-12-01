@@ -119,6 +119,7 @@ export function ConfirmModal({
               <input
                 type="text"
                 className={styles.requireInput}
+                aria-label={`Escribí ${requireTyping} para confirmar`}
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
                 placeholder="..."

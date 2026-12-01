@@ -17,8 +17,10 @@ import GoalCard from '@/components/goals/GoalCard'
 import GoalsBarChart from './GoalsBarChart'
 import { EmptyState, PageSummaryBar, GoalsSkeleton } from '@/components/ui'
 import SegmentedControl from '@/components/ui/SegmentedControl'
+import { useTituloPagina } from '@/hooks/useTituloPagina'
 
 export default function MetasPage() {
+  useTituloPagina('Metas')
   const { open, confirm } = useModal()
 
   const [activeTab, setActiveTab] = useState<'activa' | 'completada' | 'pausada'>('activa')

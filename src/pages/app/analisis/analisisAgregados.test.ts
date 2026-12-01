@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import fs from 'node:fs'
 import path from 'node:path'
+import { AYUDAS } from '@/data/ayudas'
 import { paramsResumenVista, mostrarAtajoAnioPasado } from './analisisAgregados'
 import { armarPedidoDescarga } from './descargaAnalisis'
 
@@ -129,28 +130,43 @@ describe('ayuda de montos', () => {
   const leer = (nombre: string) =>
     fs.readFileSync(path.join(ANALISIS_DIR, nombre), 'utf-8')
 
-  it('AyudaMontosBoton.tsx explica ambos modos con ejemplo, nota al pie, etiqueta accesible y Modal', () => {
-    const txt = leer('AyudaMontosBoton.tsx')
-
-    expect(txt).toContain('Tal cual')
-    expect(txt).toContain('Coincide exacto')
-    expect(txt).toContain('En pesos de hoy')
-    expect(txt).toContain('inflación del INDEC')
-    expect(txt).toContain('Por ejemplo')
-    expect(txt).toContain('$100.000')
-    expect(txt).toContain('$120.000')
-    expect(txt).toContain('lo más reciente se ve igual')
-    expect(txt).toContain('Ver explicación de cómo ver los montos')
-    expect(txt).toMatch(/import\s+Modal\s+from\s+['"]@\/components\/ui\/Modal['"]/)
+  it('AYUDAS.montosAnalisis explica ambos modos con ejemplo, nota al pie y negritas', () => {
+    const ayuda = AYUDAS.montosAnalisis
+    expect(ayuda.titulo).toBe('Cómo ver los montos')
+    expect(ayuda.opciones).toEqual([
+      {
+        titulo: 'Tal cual',
+        texto:
+          'Lo que pagaste o cobraste en ese momento. **Coincide exacto** ' +
+          'con tu banco y tus movimientos.',
+      },
+      {
+        titulo: 'En pesos de hoy',
+        texto:
+          'Trae meses anteriores a precios actuales (inflación del INDEC) ' +
+          'para ver **si realmente gastaste más o menos**.',
+      },
+    ])
+    expect(ayuda.ejemplo).toContain('**$100.000**')
+    expect(ayuda.ejemplo).toContain('**$120.000**')
+    expect(ayuda.ejemplo).toContain('**compraste menos**')
+    expect(ayuda.nota).toContain('**Pesos**')
+    expect(ayuda.nota).toContain('**lo más reciente se ve igual**')
   })
 
-  it('FiltrosVistaAnalisis.tsx integra AyudaMontosBoton', () => {
+  it('FiltrosVistaAnalisis.tsx importa AyudaBoton y usa AYUDAS.montosAnalisis', () => {
     const filtrosTxt = leer('FiltrosVistaAnalisis.tsx')
-    expect(filtrosTxt).toContain('AyudaMontosBoton')
+    expect(filtrosTxt).toContain('AyudaBoton')
+    expect(filtrosTxt).toContain('AYUDAS.montosAnalisis')
+    expect(filtrosTxt).not.toContain('AyudaMontosBoton')
   })
 
-  it('AyudaMontosBoton.module.css cumple zona de toque y no tiene colores escritos a mano', () => {
-    const cssTxt = leer('AyudaMontosBoton.module.css')
+  it('AyudaBoton.module.css cumple zona de toque y no tiene colores escritos a mano', () => {
+    const cssPath = path.resolve(
+      ANALISIS_DIR,
+      '../../../components/ui/AyudaBoton/AyudaBoton.module.css',
+    )
+    const cssTxt = fs.readFileSync(cssPath, 'utf-8')
     expect(cssTxt).toContain('inset: -10px')
     expect(cssTxt).not.toContain('#')
     expect(cssTxt).not.toContain('rgb(')

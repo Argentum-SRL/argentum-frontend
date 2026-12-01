@@ -338,7 +338,12 @@ export default function FilterBar({
             {bill.es_efectivo ? (
               <Banknote size={15} />
             ) : logoUrl ? (
-              <img src={logoUrl} alt="" style={{ width: 15, height: 15, objectFit: 'contain' }} />
+              <img
+                src={logoUrl}
+                alt=""
+                aria-hidden="true"
+                style={{ width: 15, height: 15, objectFit: 'contain' }}
+              />
             ) : (
               <Wallet size={15} />
             )}
@@ -372,15 +377,17 @@ export default function FilterBar({
             type="text"
             className={styles.popoverSearchInput}
             placeholder="Buscar categoría..."
+            aria-label="Buscar categoría"
             value={catSearch}
             onChange={(e) => setCatSearch(e.target.value)}
             autoFocus={esPunteroFino()}
           />
           {catSearch && (
-            <button 
-              type="button" 
+            <button
+              type="button"
               className={styles.popoverSearchClear}
               onClick={() => setCatSearch('')}
+              aria-label="Limpiar búsqueda de categoría"
             >
               <X size={12} />
             </button>
@@ -570,6 +577,7 @@ export default function FilterBar({
             ref={searchInputRef}
             type="text"
             className={styles.mobileExpandedSearchInput}
+            aria-label="Buscar transacciones"
             placeholder="Buscar transacciones..."
             value={localSearch}
             onChange={handleSearchChange}
@@ -820,6 +828,7 @@ export default function FilterBar({
             type="text"
             className={styles.searchInput}
             placeholder="Buscar..."
+            aria-label="Buscar transacciones"
             title="Buscar transacción"
             value={localSearch}
             onChange={handleSearchChange}

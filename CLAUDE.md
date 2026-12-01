@@ -293,7 +293,7 @@ OBLIGATORIO (desde fase_j4d, 30/11/2026): todo modal u hoja, nuevo o cambiado, m
 contenido con tope var(--modal-max-h); prohibidos los altos fijos, los mínimos que lo inflan, los
 rellenos grandes abajo y las listas con barra propia dentro del cuerpo. Lo controla
 src/components/ui/Modal/alturaModales.test.ts (npm run audit:modales), que corre antes de cada
-push, en el CI y en el build de Vercel: si falla, no se puede pushear ni publicar. Nunca se
+push, en el CI y en el build de Cloudflare: si falla, no se puede pushear ni publicar. Nunca se
 desactiva, nunca se saltea (git push --no-verify está prohibido) y una excepción nueva solo entra
 en su lista EXCEPCIONES con motivo aprobado por Sebastián.
 

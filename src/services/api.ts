@@ -123,6 +123,9 @@ api.interceptors.response.use(
       processQueue(refreshError)
       const errorWithResponse = refreshError as { response?: { status?: number } }
       if (errorWithResponse?.response?.status === 401) {
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('argentum:sesion-vencida'))
+        }
         logoutGlobal()
       }
       return Promise.reject(refreshError)

@@ -938,15 +938,18 @@ export interface Notificacion {
 export interface ConfiguracionNotificacion {
   id: string
   usuario_id: string
+  cuota_vence_activo?: boolean
   cuota_vence_anticipacion_dias: number
   cuota_vence_web: boolean
   cuota_vence_whatsapp: boolean
+  presupuestos_activo?: boolean
   presupuesto_umbral_1: number
   presupuesto_umbral_1_activo: boolean
   presupuesto_umbral_1_web: boolean
   presupuesto_umbral_1_whatsapp: boolean
   presupuesto_umbral_2_web: boolean
   presupuesto_umbral_2_whatsapp: boolean
+  suscripcion_hoy_activo?: boolean
   suscripcion_hoy_web: boolean
   suscripcion_hoy_whatsapp: boolean
   suscripcion_recordatorio_activo: boolean
@@ -956,6 +959,7 @@ export interface ConfiguracionNotificacion {
   meta_alcanzada_activo: boolean
   meta_alcanzada_web: boolean
   meta_alcanzada_whatsapp: boolean
+  saldo_cero_activo?: boolean
   saldo_cero_web: boolean
   saldo_cero_whatsapp: boolean
   gasto_inusual_activo: boolean
@@ -971,6 +975,13 @@ export interface ConfiguracionNotificacion {
   resumen_ciclo_activo?: boolean
   resumen_ciclo_web?: boolean
   resumen_ciclo_whatsapp?: boolean
+  proyeccion_negativa_activo?: boolean
+  proyeccion_negativa_web?: boolean
+  proyeccion_negativa_whatsapp?: boolean
+  factura_vence_activo?: boolean
+  resumen_impago_activo?: boolean
+  reintegro_pendiente_activo?: boolean
+  consejos_activo?: boolean
   whatsapp_hora_envio: number
   whatsapp_minuto_envio: number
   updated_at?: string | null

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react'
+import React, { useState, useEffect, useMemo, useRef } from 'react'
 import { Coins, Calendar, Receipt, Save, Check, ChevronDown, Target, AlertCircle } from '@/components/ui/icons'
 import { PRIORIDADES, alternarPrioridad, mismasPrioridades } from '@/utils/prioridades'
 import type { Usuario, CotizacionesDolarResponse } from '@/types'
@@ -8,12 +8,15 @@ import { invalidateDashboardCache } from '@/services/dashboard.service'
 import { useViewport } from '@/hooks/useViewport'
 import { sileo } from 'sileo'
 import { getErrorMessage } from '@/utils/errorMessages'
+import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
+import fieldStyles from '@/components/ui/Field/Field.module.css'
 import { CicloFinancieroSelector, type CicloValue } from '@/components/ciclo/CicloFinancieroSelector'
 import { REGLA_MAP } from '@/lib/utils/ciclo'
 import { formatFechaCorta } from '@/utils/format'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import ComerciosRecordados from './ComerciosRecordados'
-import { Skeleton, LunarLoader, CollapseToggle } from '@/components/ui'
+import { TextoConAyuda, Skeleton, LunarLoader, CollapseToggle } from '@/components/ui'
+import { AYUDAS } from '@/data/ayudas'
 import perfilStyles from '../PerfilPage.module.css'
 import localStyles from './TabFinanzas.module.css'
 
@@ -229,26 +232,35 @@ export const TabFinanzas: React.FC<TabFinanzasProps> = ({ usuario, updateUsuario
 
   const isDirty = isMonedaDirty || isCicloDirty || isPrioridadesDirty
 
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+  const formRef = useRef<HTMLFormElement>(null)
+
   // ── 3. Guardado Unificado (Cero duplicidad de botones) ─────────────────────
   const handleSaveAll = async (e?: React.FormEvent) => {
     if (e) e.preventDefault()
     if (!isDirty || isSaving) return
 
+    const nuevos: Record<string, string> = {}
     if ((monedaPrincipal === 'USD' || monedaSecundariaActiva) && !tipoDolar) {
-      sileo.error({ title: 'Elegí qué dólar usar de referencia.' })
-      return
+      nuevos.tipo_dolar = 'Elegí qué dólar usar de referencia.'
     }
 
     if (ciclo.tipo === 'dia_fijo') {
       const diaNum = parseInt(ciclo.valor, 10)
       if (isNaN(diaNum) || diaNum < 1 || diaNum > 31) {
-        sileo.error({ title: 'El día de corte tiene que ser del 1 al 31.' })
-        return
+        nuevos.ciclo_valor = 'El día de corte tiene que ser del 1 al 31.'
       }
     } else if (ciclo.tipo === 'regla' && !ciclo.valor) {
-      sileo.error({ title: 'Elegí un día hábil.' })
+      nuevos.ciclo_valor = 'Elegí un día hábil.'
+    }
+
+    if (Object.keys(nuevos).length > 0) {
+      setFieldErrors(nuevos)
+      if (nuevos.ciclo_valor) setCicloExpanded(true)
+      enfocarPrimerError(formRef.current, Object.keys(nuevos))
       return
     }
+    setFieldErrors({})
 
     setIsSaving(true)
     try {
@@ -279,12 +291,19 @@ export const TabFinanzas: React.FC<TabFinanzasProps> = ({ usuario, updateUsuario
       }
       sileo.success({ title: 'Configuración financiera guardada.' })
     } catch (err: unknown) {
-            sileo.error({
-        title: getErrorMessage(
-          err,
-          'No se pudo guardar la configuración financiera. Probá de nuevo.'
-        ),
-      })
+      const campos = erroresPorCampo(err)
+      if (Object.keys(campos).length > 0) {
+        setFieldErrors(campos)
+        if (campos.ciclo_valor || campos.ciclo_tipo) setCicloExpanded(true)
+        enfocarPrimerError(formRef.current, Object.keys(campos))
+      } else {
+        sileo.error({
+          title: getErrorMessage(
+            err,
+            'No se pudo guardar la configuración financiera. Probá de nuevo.'
+          ),
+        })
+      }
     } finally {
       setIsSaving(false)
     }
@@ -292,7 +311,7 @@ export const TabFinanzas: React.FC<TabFinanzasProps> = ({ usuario, updateUsuario
 
   return (
     <div className={localStyles.tabContainer}>
-      <form onSubmit={handleSaveAll} className={localStyles.tabForm}>
+      <form ref={formRef} onSubmit={handleSaveAll} className={localStyles.tabForm}>
         {/* ── SECCIONES PRINCIPALES (2 cols en desktop / 1 col optimizada en mobile) ── */}
         <div className={localStyles.mainGrid}>
           {/* Card 1: Moneda & Mercado Cambiario */}
@@ -379,6 +398,15 @@ export const TabFinanzas: React.FC<TabFinanzasProps> = ({ usuario, updateUsuario
                       )
                     })}
                   </div>
+                  {fieldErrors.tipo_dolar && (
+                    <p
+                      id="finanzas-tipo-dolar-error"
+                      data-field="tipo_dolar"
+                      className={fieldStyles.error}
+                    >
+                      {fieldErrors.tipo_dolar}
+                    </p>
+                  )}
                 </div>
               )}
             </div>
@@ -405,7 +433,12 @@ export const TabFinanzas: React.FC<TabFinanzasProps> = ({ usuario, updateUsuario
                   <Calendar size={18} />
                 </div>
                 <div className={localStyles.cicloHeaderText}>
-                  <h3 className={localStyles.cicloTitle} title="Ciclo de ingresos y cobro">Ciclo de ingresos y cobro</h3>
+                  <h3 className={localStyles.cicloTitle} title="Ciclo de ingresos y cobro">
+                    <TextoConAyuda
+                      texto="Ciclo de ingresos y cobro"
+                      ayuda={AYUDAS.ciclo}
+                    />
+                  </h3>
                 </div>
                 <CollapseToggle
                   expanded={cicloExpanded}
@@ -477,12 +510,33 @@ export const TabFinanzas: React.FC<TabFinanzasProps> = ({ usuario, updateUsuario
                   </div>
                 </>
               ) : (
-                <div className={localStyles.cicloExpandedContent}>
+                <div
+                  className={localStyles.cicloExpandedContent}
+                  data-field="ciclo_valor"
+                  aria-invalid={fieldErrors.ciclo_valor ? true : undefined}
+                  aria-describedby={
+                    fieldErrors.ciclo_valor ? 'finanzas-ciclo-error' : undefined
+                  }
+                >
                   <CicloFinancieroSelector
                     value={ciclo}
-                    onChange={setCiclo}
+                    onChange={(next) => {
+                      setCiclo(next)
+                      if (fieldErrors.ciclo_valor || fieldErrors.ciclo_tipo) {
+                        setFieldErrors((p) => ({
+                          ...p,
+                          ciclo_valor: '',
+                          ciclo_tipo: '',
+                        }))
+                      }
+                    }}
                     disabled={isSaving}
                   />
+                  {(fieldErrors.ciclo_valor || fieldErrors.ciclo_tipo) && (
+                    <p id="finanzas-ciclo-error" className={fieldStyles.error}>
+                      {fieldErrors.ciclo_valor || fieldErrors.ciclo_tipo}
+                    </p>
+                  )}
                 </div>
               )}
             </div>

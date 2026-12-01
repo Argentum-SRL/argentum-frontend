@@ -287,7 +287,7 @@ export default function GoalsBarChart({
                   </div>
                   <div className={styles.sheetActionText}>
                     <span className={styles.sheetActionTitle}>
-                      {isCompleted ? 'Gestionar fondos' : 'Aportar dinero'}
+                      {isCompleted ? 'Poner o sacar plata' : 'Aportar dinero'}
                     </span>
                     <span className={styles.sheetActionSubtitle}>
                       {isCompleted ? 'Retirar o sumar saldo a la meta' : 'Sumar saldo desde una de tus billeteras'}

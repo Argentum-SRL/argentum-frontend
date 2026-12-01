@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
-import { Layout, ScrollText } from 'lucide-react'
+import { useSearchParams } from 'react-router-dom'
+import { ScrollText } from 'lucide-react'
 import { sileo } from 'sileo'
 import { Clock, MessageSquare, RefreshCw, Users } from '@/components/ui/icons'
 import {
@@ -20,6 +20,7 @@ import MonitorWppPanel from './admin/components/MonitorWppPanel'
 import SchedulerPanel from './admin/components/SchedulerPanel'
 import RegistroPanel from './admin/registro/RegistroPanel'
 import styles from './AdminPage.module.css'
+import { useTituloPagina } from '@/hooks/useTituloPagina'
 
 type AdminTab = 'usuarios' | 'whatsapp' | 'tareas' | 'registro'
 
@@ -40,6 +41,7 @@ function normalizarTab(raw: string | null): AdminTab {
 }
 
 export const AdminPage: React.FC = () => {
+  useTituloPagina('Administración')
   const [searchParams, setSearchParams] = useSearchParams()
   const { esCelular } = useViewport()
   const rawTab = normalizarTab(searchParams.get('tab'))
@@ -159,13 +161,6 @@ export const AdminPage: React.FC = () => {
         </div>
 
         <div className={styles.headerActions}>
-          {!esCelular && (
-            <Link to="/diseño" className={styles.disenoLink}>
-              <Layout size={16} />
-              <span>Diseño</span>
-            </Link>
-          )}
-
           <Button
             type="button"
             variant="secondary"

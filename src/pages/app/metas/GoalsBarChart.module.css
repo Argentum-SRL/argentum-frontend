@@ -38,6 +38,7 @@
   background: var(--surface-alt);
   padding: 3px 10px;
   border-radius:20px;
+  white-space: nowrap; /* nowrap-ok: chip corto de estado */
   flex-shrink: 0;
 }
 
@@ -223,7 +224,7 @@
 }
 
 .ceilingAmount {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   color: var(--text-2);
   background: var(--surface-alt);
@@ -383,7 +384,7 @@
 .sheetSummaryMeta {
   display: flex;
   justify-content: space-between;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--text-2);
 }
@@ -534,6 +535,16 @@
   }
 }
 @media (max-width: 767.98px) {
+  .chartHeader {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .chartTitle {
+    white-space: nowrap; /* nowrap-ok: título de gráfico en su propia fila */
+  }
+
   .sheetContent {
     padding-bottom: var(--modal-footer-pad-bottom);
   }

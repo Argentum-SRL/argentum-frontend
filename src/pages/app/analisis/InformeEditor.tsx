@@ -1,62 +1,32 @@
-import { useState } from 'react'
-import {
-  ArrowLeft, Check, LayoutDashboard, TrendingUp, ChartPie, Transfer, CreditCard, type LucideIcon,
-} from '@/components/ui/icons'
+import { useRef, useState } from 'react'
+import { ArrowLeft, Check } from '@/components/ui/icons'
 import { Button, SelectInput } from '@/components/ui'
 import { useViewport } from '@/hooks/useViewport'
-import SegmentedControl, { type SegmentedControlOption } from '@/components/ui/SegmentedControl'
+import SegmentedControl from '@/components/ui/SegmentedControl'
 import analisisService, {
-  type BloqueInformeConfig, type ConfiguracionInforme, type InformePersonalizadoItem,
-  type MonedaModoAnalisis, type NaturalezaGastoFiltro, type TipoBloqueInforme,
+  type InformePersonalizadoItem,
+  type MonedaModoAnalisis,
+  type NaturalezaGastoFiltro,
+  type TipoBloqueInforme,
 } from '@/services/analisis.service'
 import { getErrorMessage } from '@/utils/errorMessages'
+import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
+import { useBorrador } from '@/hooks/useBorrador'
+import fieldStyles from '@/components/ui/Field/Field.module.css'
 import { sileo } from 'sileo'
+import {
+  armarConfigInforme,
+  CATALOGO_BLOQUES,
+  OPCIONES_CICLOS_DESKTOP,
+  OPCIONES_CICLOS_MOBILE,
+  OPCIONES_MONEDA,
+  OPCIONES_NATURALEZA,
+  validarInformeCampos,
+  type BloqueCatalogoItem,
+} from './informeEditorOpciones'
 import styles from './MisInformesTab.module.css'
 
-export { type TipoBloqueInforme }
-
-export interface BloqueCatalogoItem {
-  tipo: TipoBloqueInforme
-  titulo: string
-  descripcion: string
-  icon: LucideIcon
-}
-
-const CATALOGO_BLOQUES: BloqueCatalogoItem[] = [
-  { tipo: 'kpis', titulo: 'Números principales', descripcion: 'Balance, ingresos y egresos consolidados', icon: LayoutDashboard },
-  { tipo: 'evolucion_ciclos', titulo: 'Evolución Ciclo a Ciclo', descripcion: 'Histórico ciclo a ciclo comparativo', icon: TrendingUp },
-  { tipo: 'desglose_categorias', titulo: 'Desglose por Categorías', descripcion: 'Distribución por rubros y categorías', icon: ChartPie },
-  { tipo: 'comparativa_ciclos', titulo: 'Comparar dos ciclos', descripcion: 'Variaciones rubro por rubro', icon: Transfer },
-  { tipo: 'proyeccion_cuotas', titulo: 'Proyección de Tarjetas y Cuotas', descripcion: 'Compromisos futuros y vencimientos', icon: CreditCard },
-]
-
-const OPCIONES_MONEDA: Array<{ value: MonedaModoAnalisis; label: string }> = [
-  { value: 'solo_ars', label: 'Pesos' },
-  { value: 'solo_usd', label: 'Dólares' },
-  { value: 'consolidado_ars', label: 'Todo en pesos' },
-  { value: 'consolidado_usd', label: 'Todo en dólares' },
-]
-
-const OPCIONES_CICLOS_DESKTOP: SegmentedControlOption<string>[] = [
-  { value: '1', label: 'Ciclo actual' },
-  { value: '3', label: '3 ciclos' },
-  { value: '6', label: '6 ciclos' },
-  { value: '12', label: '12 ciclos' },
-]
-
-const OPCIONES_CICLOS_MOBILE: SegmentedControlOption<string>[] = [
-  { value: '1', label: 'Actual' },
-  { value: '3', label: '3C' },
-  { value: '6', label: '6C' },
-  { value: '12', label: '12C' },
-]
-
-const OPCIONES_NATURALEZA: Array<{ value: NaturalezaGastoFiltro; label: string }> = [
-  { value: 'todos', label: 'Todos' },
-  { value: 'variables', label: 'Día a día' },
-  { value: 'fijos', label: 'Fijos' },
-  { value: 'cuotas', label: 'Cuotas' },
-]
+export { type TipoBloqueInforme, type BloqueCatalogoItem }
 
 interface InformeEditorProps {
   initialInforme?: InformePersonalizadoItem | null
@@ -81,7 +51,40 @@ export default function InformeEditor({
     cfg?.bloques?.map((b) => b.tipo) ?? ['kpis', 'evolucion_ciclos', 'desglose_categorias', 'comparativa_ciclos']
   )
   const [saving, setSaving] = useState<boolean>(false)
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+  const formRef = useRef<HTMLElement>(null)
   const { esCelular: isMobile } = useViewport()
+
+  const { recuperado, descartar, limpiar } = useBorrador(
+    editingId ? `informe:${editingId}` : 'informe:nuevo',
+    { formNombre, formDesc, formMoneda, formCiclos, formNaturaleza, formBloques },
+    (b) => {
+      if (typeof b.formNombre === 'string') setFormNombre(b.formNombre)
+      if (typeof b.formDesc === 'string') setFormDesc(b.formDesc)
+      if (typeof b.formMoneda === 'string') {
+        setFormMoneda(b.formMoneda as MonedaModoAnalisis)
+      }
+      if (typeof b.formCiclos === 'number') setFormCiclos(b.formCiclos)
+      if (typeof b.formNaturaleza === 'string') {
+        setFormNaturaleza(b.formNaturaleza as NaturalezaGastoFiltro)
+      }
+      if (Array.isArray(b.formBloques)) {
+        setFormBloques(b.formBloques as TipoBloqueInforme[])
+      }
+    },
+    {
+      activo: true,
+      alDescartar: () => {
+        setFormNombre('')
+        setFormDesc('')
+      },
+    }
+  )
+
+  const handleCancelar = () => {
+    limpiar()
+    onCancelar()
+  }
 
   const handleToggleBloque = (tipo: TipoBloqueInforme) => {
     setFormBloques((prev) => {
@@ -97,54 +100,57 @@ export default function InformeEditor({
   }
 
   const handleGuardarInforme = async () => {
-    if (!formNombre.trim()) {
-      sileo.error({ title: 'Ingresá un nombre para el informe.' })
+    const nuevos = validarInformeCampos(formNombre, formBloques)
+    if (Object.keys(nuevos).length > 0) {
+      setFieldErrors(nuevos)
+      enfocarPrimerError(
+        formRef.current,
+        [nuevos.nombre ? 'inf-nombre' : '', nuevos.bloques ? 'inf-bloques' : ''].filter(Boolean)
+      )
       return
     }
-    if (formBloques.length === 0) {
-      sileo.error({ title: 'Elegí al menos un bloque para el informe.' })
-      return
-    }
+    setFieldErrors({})
     setSaving(true)
-    const bloquesConfig: BloqueInformeConfig[] = formBloques.map((t, idx) => {
-      const meta = CATALOGO_BLOQUES.find((c) => c.tipo === t)
-      return { id: `bloque-${idx}-${t}`, tipo: t, titulo: meta?.titulo ?? t }
-    })
-    const configuracion: ConfiguracionInforme = {
-      moneda_modo: formMoneda,
-      ciclos: formCiclos,
-      naturaleza: formNaturaleza,
-      bloques: bloquesConfig,
+    const configuracion = armarConfigInforme(formMoneda, formCiclos, formNaturaleza, formBloques)
+    const payload = {
+      nombre: formNombre.trim(),
+      descripcion: formDesc.trim() || null,
+      configuracion,
     }
 
     try {
-      if (editingId) {
-        const actualizado = await analisisService.updateInforme(editingId, {
-          nombre: formNombre.trim(),
-          descripcion: formDesc.trim() || null,
-          configuracion,
-        })
-        sileo.success({ title: 'Informe actualizado.' })
-        onGuardarExito(actualizado)
-      } else {
-        const creado = await analisisService.createInforme({
-          nombre: formNombre.trim(),
-          descripcion: formDesc.trim() || null,
-          icono: 'pie-chart',
-          configuracion,
-        })
-        sileo.success({ title: 'Informe guardado.' })
-        onGuardarExito(creado)
-      }
+      const guardado = editingId
+        ? await analisisService.updateInforme(editingId, payload)
+        : await analisisService.createInforme({ ...payload, icono: 'pie-chart' })
+      sileo.success({ title: editingId ? 'Informe actualizado.' : 'Informe guardado.' })
+      limpiar()
+      onGuardarExito(guardado)
     } catch (err) {
-      sileo.error({ title: getErrorMessage(err, 'No se pudo guardar el informe. Probá de nuevo.') })
+      const campos = erroresPorCampo(err)
+      if (Object.keys(campos).length > 0) {
+        setFieldErrors(campos)
+        const ids = [
+          campos.nombre ? 'inf-nombre' : '',
+          campos.descripcion ? 'inf-desc' : '',
+          ...Object.keys(campos),
+        ].filter(Boolean)
+        enfocarPrimerError(formRef.current, ids)
+      } else {
+        sileo.error({
+          title: getErrorMessage(err, 'No se pudo guardar el informe. Probá de nuevo.'),
+        })
+      }
     } finally {
       setSaving(false)
     }
   }
 
   return (
-    <section className={styles.builderCard} aria-label="Constructor de informe personalizado">
+    <section
+      ref={formRef}
+      className={styles.builderCard}
+      aria-label="Constructor de informe personalizado"
+    >
       <header className={styles.builderHeader}>
         <div className={styles.builderHeaderLeft}>
           <button type="button" className={styles.backBtn} onClick={onCancelar} aria-label="Volver a Mis Informes">
@@ -165,7 +171,7 @@ export default function InformeEditor({
 
         <div className={styles.builderHeaderActions}>
           {!isMobile && (
-            <Button variant="secondary" className={styles.headerBtnSecondary} onClick={onCancelar} disabled={saving}>
+            <Button variant="secondary" className={styles.headerBtnSecondary} onClick={handleCancelar} disabled={saving}>
               Cancelar
             </Button>
           )}
@@ -178,6 +184,20 @@ export default function InformeEditor({
 
       <div className={styles.builderLayout}>
         <div className={styles.builderParamsCol}>
+          {recuperado && (
+            <div className={styles.borradorBanner} role="status">
+              <span className={styles.borradorText}>
+                Se recuperó lo que estabas cargando.
+              </span>
+              <button
+                type="button"
+                className={styles.borradorBtn}
+                onClick={descartar}
+              >
+                Descartar
+              </button>
+            </div>
+          )}
           <div className={styles.sectionPanel}>
             <h3 className={styles.sectionHeaderTitle}>Detalles del informe</h3>
             <div className={styles.compactInputsRow}>
@@ -185,13 +205,28 @@ export default function InformeEditor({
                 <label htmlFor="inf-nombre" className={styles.fieldLabel}>Nombre</label>
                 <input
                   id="inf-nombre"
+                  name="nombre"
                   type="text"
                   className={styles.textInput}
                   value={formNombre}
-                  onChange={(e) => setFormNombre(e.target.value)}
+                  onChange={(e) => {
+                    setFormNombre(e.target.value)
+                    if (fieldErrors.nombre) {
+                      setFieldErrors((prev) => ({ ...prev, nombre: '' }))
+                    }
+                  }}
+                  aria-invalid={fieldErrors.nombre ? true : undefined}
+                  aria-describedby={
+                    fieldErrors.nombre ? 'inf-nombre-error' : undefined
+                  }
                   placeholder="Ej: Cierre mensual familiar"
                   maxLength={120}
                 />
+                {fieldErrors.nombre && (
+                  <p id="inf-nombre-error" className={fieldStyles.error}>
+                    {fieldErrors.nombre}
+                  </p>
+                )}
               </div>
 
               <div className={styles.fieldGroup}>
@@ -200,13 +235,28 @@ export default function InformeEditor({
                 </label>
                 <input
                   id="inf-desc"
+                  name="descripcion"
                   type="text"
                   className={styles.textInput}
                   value={formDesc}
-                  onChange={(e) => setFormDesc(e.target.value)}
+                  onChange={(e) => {
+                    setFormDesc(e.target.value)
+                    if (fieldErrors.descripcion) {
+                      setFieldErrors((prev) => ({ ...prev, descripcion: '' }))
+                    }
+                  }}
+                  aria-invalid={fieldErrors.descripcion ? true : undefined}
+                  aria-describedby={
+                    fieldErrors.descripcion ? 'inf-desc-error' : undefined
+                  }
                   placeholder="Ej: Seguimiento de gastos y tarjetas"
                   maxLength={300}
                 />
+                {fieldErrors.descripcion && (
+                  <p id="inf-desc-error" className={fieldStyles.error}>
+                    {fieldErrors.descripcion}
+                  </p>
+                )}
               </div>
             </div>
           </div>

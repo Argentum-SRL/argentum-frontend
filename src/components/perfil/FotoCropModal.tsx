@@ -5,6 +5,8 @@ import usuarioService from '@/services/usuario.service'
 import { useAuth } from '@/hooks/useAuth'
 import { sileo } from 'sileo'
 import { getErrorMessage } from '@/utils/errorMessages'
+import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
+import fieldStyles from '@/components/ui/Field/Field.module.css'
 import styles from './FotoCropModal.module.css'
 
 interface FotoCropModalProps {
@@ -25,6 +27,8 @@ export default function FotoCropModal({ open, onClose, onSuccess }: FotoCropModa
   const [offset, setOffset] = useState({ x: 0, y: 0 })
   const [scale, setScale] = useState(1)
   const [isSaving, setIsSaving] = useState(false)
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+  const formRef = useRef<HTMLDivElement>(null)
 
   const fileInputRef = useRef<HTMLInputElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -65,6 +69,7 @@ export default function FotoCropModal({ open, onClose, onSuccess }: FotoCropModa
     setOffset({ x: 0, y: 0 })
     setScale(1)
     setIsDragging(false)
+    setFieldErrors({})
     onClose()
   }
 
@@ -73,11 +78,13 @@ export default function FotoCropModal({ open, onClose, onSuccess }: FotoCropModa
     if (!file) return
 
     if (file.size > 5 * 1024 * 1024) {
-            sileo.error({
-        title: 'La foto es muy pesada (máximo 5 MB). Elegí una más liviana.',
+      setFieldErrors({
+        file: 'La foto es muy pesada (máximo 5 MB). Elegí una más liviana.',
       })
+      enfocarPrimerError(formRef.current, ['foto-archivo', 'file'])
       return
     }
+    setFieldErrors({})
 
     const reader = new FileReader()
     reader.onload = () => {
@@ -154,9 +161,15 @@ export default function FotoCropModal({ open, onClose, onSuccess }: FotoCropModa
         sileo.success({ title: 'Foto de perfil actualizada.' })
         handleClose()
       } catch (err: unknown) {
-        sileo.error({
-          title: getErrorMessage(err, 'No se pudo subir la foto. Probá de nuevo.'),
-        })
+        const campos = erroresPorCampo(err)
+        if (Object.keys(campos).length > 0) {
+          setFieldErrors(campos)
+          enfocarPrimerError(formRef.current, ['foto-archivo', ...Object.keys(campos)])
+        } else {
+          sileo.error({
+            title: getErrorMessage(err, 'No se pudo subir la foto. Probá de nuevo.'),
+          })
+        }
       } finally {
         setIsSaving(false)
       }
@@ -172,19 +185,40 @@ export default function FotoCropModal({ open, onClose, onSuccess }: FotoCropModa
             <button type="button" className={styles.closeBtn} onClick={handleClose} title="Cerrar"><X size={16} /></button>
           </div>
 
-          <div className={styles.formBody} data-modal-stack>
-            <input 
-              type="file" 
-              ref={fileInputRef} 
-              className={styles.hiddenInput} 
+          <div ref={formRef} className={styles.formBody} data-modal-stack>
+            <input
+              id="foto-archivo"
+              name="file"
+              type="file"
+              ref={fileInputRef}
+              className={styles.hiddenInput}
               accept="image/jpeg,image/png,image/webp"
               onChange={handleFileChange}
               title="Seleccionar foto de perfil"
               aria-label="Seleccionar foto de perfil"
+              aria-invalid={fieldErrors.file ? true : undefined}
+              aria-describedby={fieldErrors.file ? 'foto-archivo-error' : undefined}
             />
+            {fieldErrors.file && (
+              <p id="foto-archivo-error" className={fieldStyles.error}>
+                {fieldErrors.file}
+              </p>
+            )}
 
             {!imageSrc ? (
-              <div className={styles.dropZone} data-modal-block onClick={() => fileInputRef.current?.click()}>
+              <div
+                className={styles.dropZone}
+                data-modal-block
+                role="button"
+                tabIndex={0}
+                onClick={() => fileInputRef.current?.click()}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    fileInputRef.current?.click()
+                  }
+                }}
+              >
                 <Camera size={32} className={styles.dropZoneIcon} />
                 <span className={styles.dropZoneText}>Seleccioná una foto</span>
                 <span className={styles.dropZoneSubtext}>JPG, PNG o WebP · Máx 5MB</span>

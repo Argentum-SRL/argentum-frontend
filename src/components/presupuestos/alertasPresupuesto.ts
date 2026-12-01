@@ -100,3 +100,13 @@ export function textoAvisos(lista: number[]): string {
   const ultimo = ordenados[ordenados.length - 1]
   return `Te llega un aviso al ${anteriores} y al ${ultimo}%.`
 }
+
+export const TEXTO_AVISOS_PRESUPUESTOS_APAGADOS =
+  'Los avisos de presupuestos están apagados en Perfil.'
+
+// Devuelve la nota de ayuda cuando los avisos de presupuestos están apagados en Perfil
+export function notaAvisosPresupuestosApagados(
+  presupuestosActivo: boolean
+): string | null {
+  return presupuestosActivo ? null : TEXTO_AVISOS_PRESUPUESTOS_APAGADOS
+}

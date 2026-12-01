@@ -325,7 +325,7 @@ OBLIGATORIO (desde fase_j4d, 30/11/2026): todo modal u hoja, nuevo o cambiado, m
 contenido con tope var(--modal-max-h); prohibidos los altos fijos, los mínimos que lo inflan, los
 rellenos grandes abajo y las listas con barra propia dentro del cuerpo. Lo controla
 src/components/ui/Modal/alturaModales.test.ts (npm run audit:modales), que corre antes de cada
-push, en el CI y en el build de Vercel: si falla, no se puede pushear ni publicar. Nunca se
+push, en el CI y en el build de Cloudflare: si falla, no se puede pushear ni publicar. Nunca se
 desactiva, nunca se saltea (git push --no-verify está prohibido) y una excepción nueva solo entra
 en su lista EXCEPCIONES con motivo aprobado por Sebastián.
 
@@ -938,6 +938,9 @@ Para todas las tarjetas, secciones o bloques de informe que admitan plegado o de
 
 ## 23. Pantallas de referencia y contenido variable
 - **Anchos de referencia de celulares (CSS px):** 360 (Galaxy S24, J7 y la mayoría de Android de entrada), 375 (iPhone SE), 393 (iPhone 16/17), 412 (S24 Ultra, Pixel), 440 (iPhone Pro Max); celular hasta `767,98px` (`< 768px`), tablet `768px - 1023,98px`, escritorio `>= 1024px`. Todo componente se diseña para que se vea bien desde 360 hasta 440 sin cortes ni textos partidos feos, y se verifica en esos cinco anchos.
+- **Excepción única de corte (`1199,98 / 1200`):** solo el header de computadora
+  (`AppLayout.module.css`) usa además el corte `1199,98 / 1200` para mostrar el nombre y
+  el email del usuario únicamente desde 1200 px. Ningún otro archivo puede usarlo.
 - **Área segura inferior:** iPhone con barra de inicio = 34px; SE, Galaxy y navegadores = 0. Nada se diseña asumiendo un valor fijo.
 - **Responsive vs. contenido variable:** Lo que depende del ancho de pantalla va en media queries (o container queries) apoyadas en estos puntos y en JS con `useViewport` (`src/hooks/useViewport.ts`); lo que depende del largo del contenido (montos, nombres) se prueba con el peor caso real (por ejemplo `"$ 5.393.731,05"`). Montos que no entran: `MontoFit` (`src/components/ui/MontoFit`) muestra completo o corto (`formatMontoCorto`), nunca `'…'` ni achicando la letra. `PageSummaryBar`: todo ítem con monto lleva `valorCorto`. Gráficos de barras (Presupuestos y Metas): columna mínima 86px; asoma media barra si no entran todas; nombre hasta 2 renglones.
 - **Botones del pie de modal:** Los botones del pie de un modal no llevan montos en la etiqueta y llevan padding horizontal de 16px.
@@ -949,7 +952,23 @@ Para todas las tarjetas, secciones o bloques de informe que admitan plegado o de
 - **Control de cobertura y cero legado (cierre F8):** `src/styles/responsiveAreas.test.ts` (`AREAS` + lista cerrada `SIN_PANTALLA`, test `COBERTURA`) cubre el 100% de `.css` y `.tsx` (no test) de `src/`, y `src/styles/puntosDeCorte.test.ts` fija `TOPE_LEGADO = 0` (`LEGADO = {}`) y cero `matchMedia` de ancho fuera de `useViewport.ts`. Excepciones de terceros documentadas: `GoogleLoginButton` (`toque-ok`, iframe 40px de Google) y `sileo.css` (`--sileo-width: 100%` acotado en `@media (max-width: 767.98px)`). Al sumar una carpeta o pantalla nueva, agregarla a `AREAS` en `responsiveAreas.test.ts`.
 - **Orden de cascada `@media` (FC1):** En cada archivo `.css` (y en sus partes, en el orden de `@import`) todo bloque `@media` va DESPUÉS de las reglas base de los mismos selectores; si se mueven o fusionan bloques `@media`, nunca subirlos arriba de la regla base. Lo controla `src/styles/cascadaMedia.test.ts`.
 - **Montaje único en layouts responsive (FC1):** Un layout nunca dibuja dos veces el mismo contenido para celular y escritorio; se elige con `useViewport`.
+- **Etiquetas en un renglón y frases que bajan (decisión 2A):**
+  De 320 a 1440 px, títulos, montos, fechas, botones, chips, etiquetas y nombres
+  (cuentas, tarjetas, categorías, servicios, personas) nunca se cortan, ni ganan
+  "…" nuevo, ni se parten en dos renglones o filas; una frase de lectura (oración
+  con verbo: subtítulo, descripción, ayuda o nota) sí puede bajar de renglón.
 
 
 
 
+
+---
+
+## 24. Sin conexión (decisión 6A)
+- La web funciona **sin service worker** de caché offline. Los killswitches de `public/` (`sw.js`, `pwa-sw.js`, `registerSW.js`) y el desregistro al inicio en `src/main.tsx` se conservan intactos para limpiar service workers viejos de dispositivos que entraron antes.
+- El aviso de estado de red (`src/components/ui/SinConexion/SinConexion.tsx`) se monta
+  una sola vez en `RootLayout.tsx`: barra fija de ancho completo en `top: 0` con
+  `env(safe-area-inset-top)`, `role="status"` y `aria-live="polite"`. Escribe su alto en
+  `--alto-sin-conexion` en `:root` (`0px` al ocultarse) para que headers, layouts, modales
+  y toasts bajen sin quedar tapados, y desaparece a los 3 segundos de volver la conexión.
+- En `src/utils/errorMessages.ts`, los errores de red o timeout sin `response` devuelven `"No hay conexión. Probá de nuevo cuando vuelva internet."`.

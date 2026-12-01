@@ -1,9 +1,11 @@
-import React, { useState } from 'react'
+import React, { useRef, useState } from 'react'
 import { Button, Input, Modal, ModalFooter } from '@/components/ui'
 import GoogleLoginButton from '@/components/ui/GoogleLoginButton/GoogleLoginButton'
 import { useAuth } from '@/hooks/useAuth'
 import { esPunteroFino } from '@/utils/foco'
+import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
 import type { ReauthPayload } from '@/types/admin'
+import fieldStyles from '@/components/ui/Field/Field.module.css'
 import styles from './IdentidadModal.module.css'
 
 export type ModoIdentidadAdmin = 'hacer_admin' | 'quitar_admin' | 'eliminar'
@@ -35,6 +37,8 @@ export const IdentidadModal: React.FC<IdentidadModalProps> = ({
   const [emailConfirmacion, setEmailConfirmacion] = useState('')
   const [passwordActual, setPasswordActual] = useState('')
   const [googleError, setGoogleError] = useState<string | null>(null)
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+  const formRef = useRef<HTMLFormElement>(null)
 
   const emailEsperado = (emailObjetivo ?? '').trim().toLowerCase()
   const emailIngresado = emailConfirmacion.trim().toLowerCase()
@@ -58,12 +62,41 @@ export const IdentidadModal: React.FC<IdentidadModalProps> = ({
       : 'Eliminar cuenta'
 
   const enviarConPassword = async () => {
-    if (!camposCompletos || loading) return
+    if (loading) return
+    const nuevos: Record<string, string> = {}
+    if (!emailValido) {
+      nuevos.email = 'Escribí el correo de la cuenta para confirmar.'
+    }
+    if (tienePassword && !passwordActual) {
+      nuevos.password_actual = 'Ingresá tu contraseña.'
+    }
+    if (Object.keys(nuevos).length > 0) {
+      setFieldErrors(nuevos)
+      const ids = [
+        nuevos.email ? 'admin-identidad-email' : '',
+        nuevos.password_actual ? 'admin-identidad-password' : '',
+      ].filter(Boolean)
+      enfocarPrimerError(formRef.current, ids)
+      return
+    }
+    setFieldErrors({})
     setGoogleError(null)
-    await onSubmit({
-      reauth: { password_actual: passwordActual },
-      emailConfirmacion: modo === 'eliminar' ? emailConfirmacion.trim() : undefined,
-    })
+    try {
+      await onSubmit({
+        reauth: { password_actual: passwordActual },
+        emailConfirmacion: modo === 'eliminar' ? emailConfirmacion.trim() : undefined,
+      })
+    } catch (err: unknown) {
+      const campos = erroresPorCampo(err)
+      if (Object.keys(campos).length > 0) {
+        setFieldErrors(campos)
+        enfocarPrimerError(formRef.current, [
+          ...Object.keys(campos),
+          'admin-identidad-email',
+          'admin-identidad-password',
+        ])
+      }
+    }
   }
 
   const handleFormSubmit = (e: React.FormEvent) => {
@@ -109,7 +142,7 @@ export const IdentidadModal: React.FC<IdentidadModalProps> = ({
         />
       }
     >
-      <form onSubmit={handleFormSubmit} data-modal-stack="">
+      <form ref={formRef} onSubmit={handleFormSubmit} data-modal-stack="">
         <p className={styles.introText} data-modal-block="">
           {textoAccion}
         </p>
@@ -121,14 +154,29 @@ export const IdentidadModal: React.FC<IdentidadModalProps> = ({
             </label>
             <Input
               id="admin-identidad-email"
+              name="email"
               type="email"
               value={emailConfirmacion}
-              onChange={(e) => setEmailConfirmacion(e.target.value)}
+              onChange={(e) => {
+                setEmailConfirmacion(e.target.value)
+                if (fieldErrors.email) {
+                  setFieldErrors((prev) => ({ ...prev, email: '' }))
+                }
+              }}
               placeholder={emailObjetivo ?? 'usuario@ejemplo.com'}
-              autoComplete="off"
+              autoComplete="email"
+              aria-invalid={fieldErrors.email ? true : undefined}
+              aria-describedby={
+                fieldErrors.email ? 'admin-identidad-email-error' : undefined
+              }
               autoFocus={esPunteroFino()}
               disabled={loading}
             />
+            {fieldErrors.email && (
+              <p id="admin-identidad-email-error" className={fieldStyles.error}>
+                {fieldErrors.email}
+              </p>
+            )}
           </div>
         )}
 
@@ -139,13 +187,30 @@ export const IdentidadModal: React.FC<IdentidadModalProps> = ({
             </label>
             <Input
               id="admin-identidad-password"
+              name="password_actual"
               type="password"
               value={passwordActual}
-              onChange={(e) => setPasswordActual(e.target.value)}
+              onChange={(e) => {
+                setPasswordActual(e.target.value)
+                if (fieldErrors.password_actual) {
+                  setFieldErrors((prev) => ({ ...prev, password_actual: '' }))
+                }
+              }}
               autoComplete="current-password"
+              aria-invalid={fieldErrors.password_actual ? true : undefined}
+              aria-describedby={
+                fieldErrors.password_actual
+                  ? 'admin-identidad-password-error'
+                  : undefined
+              }
               autoFocus={modo !== 'eliminar' && esPunteroFino()}
               disabled={loading}
             />
+            {fieldErrors.password_actual && (
+              <p id="admin-identidad-password-error" className={fieldStyles.error}>
+                {fieldErrors.password_actual}
+              </p>
+            )}
           </div>
         ) : (
           <div className={styles.googleSection} data-modal-block="">

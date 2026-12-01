@@ -21,6 +21,7 @@ import SegmentedControl from '@/components/ui/SegmentedControl'
 import { TransferenciaModal, TransferenciasTab } from '@/components/transferencias'
 import transferenciaService from '@/services/transferencia.service'
 import type { TransferenciaInterna } from '@/types'
+import { useTituloPagina } from '@/hooks/useTituloPagina'
 
 // ── Skeleton unificado vía CardsGridSkeleton ──────────────────────────────────
 
@@ -43,6 +44,7 @@ EstadoVacio.displayName = 'EstadoVacio'
 // ── Página principal ──────────────────────────────────────────────────────────
 
 export default function BilleterasPage() {
+  useTituloPagina('Billeteras')
   const { usuario } = useAuth()
   const { open, confirm } = useModal()
   const { lastDataUpdate } = useNotificaciones()
@@ -212,7 +214,7 @@ export default function BilleterasPage() {
     if (!b) return
     confirm({
       title: '¿Archivás esta billetera?',
-      description: 'Va a dejar de aparecer en tu dashboard, pero podés desarchivarla cuando quieras.',
+      description: 'Va a dejar de aparecer en el Inicio, pero podés desarchivarla cuando quieras.',
       variant: 'danger',
       confirmLabel: 'Archivar',
       onConfirm: async () => {
@@ -395,7 +397,7 @@ export default function BilleterasPage() {
           {!isLoading && billeterasActivas.length > 0 && (
             <div className={styles.mobileSummaryCard}>
               <div className={styles.cardTopRow}>
-                <span className={styles.cardLabel}>Patrimonio total</span>
+                <span className={styles.cardLabel}>Todo lo que tenés</span>
                 <span className={styles.cardBadge}>
                   {billeterasActivas.length} {billeterasActivas.length === 1 ? 'cuenta' : 'cuentas'}
                 </span>

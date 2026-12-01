@@ -1,5 +1,7 @@
 import { useRef } from 'react'
 import { formatMonto } from '@/utils/format'
+import { TextoConAyuda } from '@/components/ui'
+import { AYUDAS } from '@/data/ayudas'
 import MontoInput from '@/components/ui/MontoInput/MontoInput'
 import { useDebitoEnDolares } from './useDebitoEnDolares'
 import styles from './DebitoEnDolares.module.css'
@@ -49,7 +51,12 @@ export function DebitoEnDolares({
       {/* 1. Encabezado limpio con contexto y estado */}
       <div className={styles.headerRow}>
         <div className={styles.labelGroup}>
-          <span className={styles.fieldLabel}>Monto debitado en pesos</span>
+          <span className={styles.fieldLabel}>
+            <TextoConAyuda
+              texto="Monto debitado en pesos"
+              ayuda={AYUDAS.gastoEnDolares}
+            />
+          </span>
           {billeteraNombre && (
             <span className={styles.walletHint}>
               en {billeteraNombre}
@@ -119,14 +126,16 @@ export function DebitoEnDolares({
               </div>
 
               <p className={styles.disclaimerText}>
-                Precompletamos el monto con la cotización estimada de hoy. Podés ajustarlo si en tu banco figura otro valor.
+                El monto se completó con la cotización estimada de hoy.
+                Podés ajustarlo si en tu banco figura otro valor.
               </p>
             </div>
           ) : (
             <div className={styles.fallbackRow}>
               <span>
                 {sinCotizacion
-                  ? 'No pudimos obtener la cotización oficial de hoy. Ingresá el monto que figura en tu homebanking.'
+                  ? 'No se pudo obtener la cotización oficial de hoy. ' +
+                    'Ingresá el monto que figura en tu homebanking.'
                   : 'Ingresá el importe en pesos que te debitó el banco.'}
               </span>
             </div>

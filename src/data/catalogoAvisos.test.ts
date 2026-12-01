@@ -187,7 +187,7 @@ describe('Catálogo y laboratorio de avisos (CA.1 a CA.5)', () => {
     expect(dentroWrapper).not.toContain('/diseno/notificacion/marco')
 
     for (const rutaDiseno of ['/diseño', '/diseno', '/admin/diseno', '/app/diseno']) {
-      expect(dentroWrapper).toContain(rutaDiseno)
+      expect(dentroWrapper).not.toContain(rutaDiseno)
     }
     for (const rutaLab of [
       '/diseño/notificacion',

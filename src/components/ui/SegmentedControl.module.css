@@ -117,46 +117,18 @@
 }
 
 .label {
-  white-space: normal;
+  white-space: nowrap; /* nowrap-ok: regla 2A, opción no se parte */
   text-align: center;
 }
 
 .description {
   /* Texto secundario de descripción */
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   line-height: 1.2;
   opacity: 0.8;
   white-space: normal;
   text-align: center;
-}
-
-/* Hasta 767px un grupo inline pasa botones a la fila siguiente cuando no entra;
-   se envuelve en :where() para no subir especificidad sobre modificadores locales como .navTrack */
-@media (max-width: 767.98px) {
-  .track:where(:not(.fullWidth):not(.trackWrap):not(:has(.pillStacked))) {
-    display: flex;
-    flex-wrap: wrap;
-  }
-
-  :where(.track:not(.fullWidth):not(.trackWrap):not(:has(.pillStacked))) > .pill:where(:not(.pillStacked)) {
-    flex: 1 1 auto;
-    min-width: min(max-content, 100%);
-  }
-}
-
-@media (min-width: 768px) {
-  .pill,
-  .label,
-  .description {
-    white-space: nowrap; /* nowrap-ok: una línea en desktop (>= 768px) en SegmentedControl */
-  }
-
-  .fullWidth .pill,
-  .fullWidth .label,
-  .fullWidth .description {
-    white-space: normal;
-  }
 }
 
 .icon {
@@ -167,6 +139,40 @@
   height: 15px;
   flex-shrink: 0;
   color: currentColor;
+}
+
+/* Hasta 767px un grupo inline pasa botones a la fila siguiente cuando no entra;
+   se envuelve en :where() para no subir especificidad sobre modificadores locales */
+@media (max-width: 767.98px) {
+  .track:where(:not(.trackWrap):not(:has(.pillStacked))) {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  :where(.track:not(.trackWrap):not(:has(.pillStacked))) > .pill:where(:not(.pillStacked)) {
+    flex: 1 1 auto;
+    min-width: min(max-content, 100%);
+  }
+
+  .fullWidth:where(:not(.trackWrap):not(:has(.pillStacked))) > .pill {
+    min-width: min(max-content, 100%);
+  }
+
+  .iconOcultoCelular {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .pill,
+  .label,
+  .description {
+    white-space: nowrap; /* nowrap-ok: una línea en desktop (>= 768px) */
+  }
+
+  .fullWidth .description {
+    white-space: normal;
+  }
 }
 
 .badge {

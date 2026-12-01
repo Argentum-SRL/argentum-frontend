@@ -11,7 +11,7 @@ import type {
   AnalisisPesosDeHoy,
   SerieEvolucionPersonalizada,
 } from '@/services/analisis.service'
-import { formatMonto, formatPorcentaje, formatMontoCorto } from '@/utils/format'
+import { conSigno, formatMonto, formatPorcentaje, formatMontoCorto } from '@/utils/format'
 import { useTheme } from '@/hooks/useTheme'
 import { useViewport } from '@/hooks/useViewport'
 import ChartLoadingState from './ChartLoadingState'
@@ -485,7 +485,7 @@ export default function EvolucionCiclosCard({
                             <span className={styles.tooltipLabel}>Ingresos</span>
                             <span className={styles.tooltipValPositive}>
                               {row.ingresos !== null && row.ingresos !== undefined
-                                ? formatMonto(row.ingresos, monedaVisual)
+                                ? conSigno(row.ingresos, monedaVisual)
                                 : '—'}
                             </span>
                           </div>
@@ -508,7 +508,7 @@ export default function EvolucionCiclosCard({
                               }
                             >
                               {row.balance !== null && row.balance !== undefined
-                                ? formatMonto(row.balance, monedaVisual)
+                                ? conSigno(row.balance, monedaVisual)
                                 : '—'}
                             </span>
                           </div>

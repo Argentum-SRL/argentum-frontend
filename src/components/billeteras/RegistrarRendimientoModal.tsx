@@ -8,6 +8,7 @@ import billeteraService from '@/services/billetera.service'
 import { nuevaClaveOperacion } from '@/services/api'
 import { formatMonto } from '@/utils/format'
 import { getErrorMessage } from '@/utils/errorMessages'
+import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
 import { sileo } from 'sileo'
 import styles from './BankPickerModal.module.css'
 
@@ -33,6 +34,8 @@ export default function RegistrarRendimientoModal({
     rendimientoEstimado != null && rendimientoEstimado > 0 ? rendimientoEstimado : null
   )
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false)
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+  const formRef = useRef<HTMLFormElement>(null)
   const claveOperacionRef = useRef<string>('')
 
   useEffect(() => {
@@ -45,8 +48,11 @@ export default function RegistrarRendimientoModal({
     setPrevIsOpen(isOpen)
     setPrevRendimiento(rendimientoEstimado)
     if (isOpen) {
-      setMonto(rendimientoEstimado != null && rendimientoEstimado > 0 ? rendimientoEstimado : null)
+      setMonto(
+        rendimientoEstimado != null && rendimientoEstimado > 0 ? rendimientoEstimado : null
+      )
       setIsSubmitting(false)
+      setFieldErrors({})
     }
   }
 
@@ -56,21 +62,41 @@ export default function RegistrarRendimientoModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!isValid || monto === null || isSubmitting) return
+    if (isSubmitting) return
+    if (!isValid || monto === null) {
+      setFieldErrors({ monto: 'Ingresá un monto mayor a 0.' })
+      enfocarPrimerError(formRef.current, ['monto', 'rendimiento-monto'])
+      return
+    }
 
+    setFieldErrors({})
     setIsSubmitting(true)
     try {
-      const updated = await billeteraService.confirmarRendimiento(billetera.id, {
-        monto,
-      }, claveOperacionRef.current)
+      const updated = await billeteraService.confirmarRendimiento(
+        billetera.id,
+        { monto },
+        claveOperacionRef.current
+      )
       claveOperacionRef.current = nuevaClaveOperacion()
       sileo.success({ title: 'Rendimiento guardado.' })
       onSuccess(updated)
       onClose()
     } catch (err: unknown) {
-      sileo.error({
-        title: getErrorMessage(err, 'No se pudo guardar el rendimiento. Probá de nuevo.'),
-      })
+      const campos = erroresPorCampo(err)
+      if (Object.keys(campos).length > 0) {
+        setFieldErrors(campos)
+        enfocarPrimerError(formRef.current, [
+          ...Object.keys(campos),
+          'rendimiento-monto',
+        ])
+      } else {
+        sileo.error({
+          title: getErrorMessage(
+            err,
+            'No se pudo guardar el rendimiento. Probá de nuevo.'
+          ),
+        })
+      }
     } finally {
       setIsSubmitting(false)
     }
@@ -86,6 +112,7 @@ export default function RegistrarRendimientoModal({
       ariaLabel="Registrar rendimiento"
     >
       <form
+        ref={formRef}
         onSubmit={handleSubmit}
         className={styles.formContainer}
         data-modal-frame
@@ -119,17 +146,25 @@ export default function RegistrarRendimientoModal({
               <div data-modal-field>
                 <MontoInput
                   id="rendimiento-monto"
+                  name="monto"
                   label="Monto a acreditar"
                   value={monto}
-                  onChange={setMonto}
+                  onChange={(v) => {
+                    setMonto(v)
+                    if (fieldErrors.monto) setFieldErrors({})
+                  }}
                   moneda={billetera.moneda}
+                  error={fieldErrors.monto || null}
                   allowDecimals
                   placeholder="0"
                   autoFocus={esPunteroFino()}
                 />
                 {rendimientoEstimado != null && (
                   <span className={styles.montoHint}>
-                    Estimado según TNA: <strong>+{formatMonto(rendimientoEstimado, billetera.moneda)}</strong>
+                    Estimado según la tasa por año:{' '}
+                    <strong>
+                      +{formatMonto(rendimientoEstimado, billetera.moneda)}
+                    </strong>
                   </span>
                 )}
               </div>

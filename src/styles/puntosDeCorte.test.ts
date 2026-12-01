@@ -23,6 +23,13 @@ const TOKENS_EXTRA = new Set([
   'min 2560',
 ])
 
+// Excepción única del corte 1199.98 / 1200 solo para el header de computadora
+const HEADER_CORTE_ARCHIVO = 'src/components/layout/AppLayout/AppLayout.module.css'
+const HEADER_CORTE_EXTRA = new Set([
+  'max 1199.98',
+  'min 1200',
+])
+
 function walkFiles(dir: string, exts: string[], acc: string[] = []): string[] {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     if (entry.name === 'node_modules' || entry.name === 'dist' || entry.name === '.git') continue
@@ -102,6 +109,7 @@ describe('Trinquete de puntos de corte y defectos (FS2B)', () => {
           const key = `${m[1].toLowerCase()} ${m[2]}`
           if (OFICIALES.has(key)) continue
           if (rel === 'src/styles/tokens.css' && TOKENS_EXTRA.has(key)) continue
+          if (rel === HEADER_CORTE_ARCHIVO && HEADER_CORTE_EXTRA.has(key)) continue
           counts[key] = (counts[key] || 0) + 1
         }
       }
@@ -120,6 +128,21 @@ describe('Trinquete de puntos de corte y defectos (FS2B)', () => {
       for (const v of Object.values(counts)) total += v
     }
     expect(total).toBeLessThanOrEqual(TOPE_LEGADO)
+  })
+
+  it('T-A6: ningún archivo fuera de AppLayout.module.css usa 1199.98 ni 1200 en @media', () => {
+    const prohibidos: string[] = []
+    for (const abs of cssFiles) {
+      const rel = path.relative(ROOT_DIR, abs).replace(/\\/g, '/')
+      if (rel === HEADER_CORTE_ARCHIVO) continue
+      const conds = extractMediaConditions(fs.readFileSync(abs, 'utf-8'))
+      for (const c of conds) {
+        if (/(?:min|max)-width\s*:\s*(?:1199\.98|1200)px\b/i.test(c)) {
+          prohibidos.push(`${rel}: ${c.trim()}`)
+        }
+      }
+    }
+    expect(prohibidos).toEqual([])
   })
 
   it('T-A6: en TS/TSX fuera de useViewport.ts no hay innerWidth comparativo ni matchMedia de ancho', () => {

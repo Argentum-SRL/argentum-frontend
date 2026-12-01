@@ -97,7 +97,15 @@ export const ModalBilleteraUSD: React.FC<ModalBilleteraUSDProps> = ({
                 className={`${styles.checkboxItem} ${
                   option === 'import' ? styles.checkboxItemActive : ''
                 }`}
+                role="button"
+                tabIndex={0}
                 onClick={() => setOption('import')}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    setOption('import')
+                  }
+                }}
               >
                 <input
                   id="usd-opt-import"
@@ -134,7 +142,15 @@ export const ModalBilleteraUSD: React.FC<ModalBilleteraUSDProps> = ({
                 className={`${styles.checkboxItem} ${
                   option === 'ignore' ? styles.checkboxItemActive : ''
                 }`}
+                role="button"
+                tabIndex={0}
                 onClick={() => setOption('ignore')}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    setOption('ignore')
+                  }
+                }}
               >
                 <input
                   id="usd-opt-ignore"

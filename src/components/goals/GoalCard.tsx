@@ -158,7 +158,7 @@ export default function GoalCard({ goal, onContribute, onDetails }: GoalCardProp
           {isCompleted ? (
             <>
               <Trophy size={14} />
-              <span>Gestionar fondos</span>
+              <span>Poner o sacar plata</span>
             </>
           ) : (
             <>

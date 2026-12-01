@@ -102,7 +102,7 @@ export const SchedulerPanel: React.FC<SchedulerPanelProps> = ({ refreshKey }) =>
       {!loading && !schedulerActivo && (
         <div className={styles.avisoApagado} role="status">
           <AlertTriangle size={16} aria-hidden="true" />
-          <span>Las tareas automáticas están apagadas en este servidor.</span>
+          <span>Las tareas automáticas están apagadas.</span>
         </div>
       )}
 

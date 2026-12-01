@@ -98,7 +98,15 @@ export const UploadPdfResumen: React.FC<UploadPdfResumenProps> = ({
           onDragOver={handleDrag}
           onDragLeave={handleDrag}
           onDrop={handleDrop}
+          role="button"
+          tabIndex={0}
           onClick={onButtonClick}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault()
+              onButtonClick()
+            }
+          }}
         >
           <input
             ref={inputRef}

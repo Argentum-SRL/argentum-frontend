@@ -1,4 +1,6 @@
 import { ChevronLeft, X, Trash2 } from '@/components/ui/icons'
+import { TextoConAyuda } from '@/components/ui'
+import { AYUDAS } from '@/data/ayudas'
 import styles from './TransaccionModal.module.css'
 import ReintegroBloque from './ReintegroBloque'
 import type { useReintegro } from './useReintegro'
@@ -66,9 +68,12 @@ export default function ReintegroPaso({
               <button type="button" className={styles.backBtn} onClick={onGoBack} title="Atrás" aria-label="Atrás">
                 <ChevronLeft size={18} strokeWidth={2} />
               </button>
-              <div>
-                <h2 className={styles.headerTitle}>Reintegro o devolución</h2>
-              </div>
+              <h2 className={styles.headerTitle}>
+                <TextoConAyuda
+                  texto="Reintegro o devolución"
+                  ayuda={AYUDAS.reintegro}
+                />
+              </h2>
             </div>
             <div className={styles.headerRightActions}>
               {isEdit && (

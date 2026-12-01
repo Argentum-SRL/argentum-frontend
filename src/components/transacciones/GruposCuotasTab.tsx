@@ -20,7 +20,15 @@ import { useModal } from '@/hooks/useModal'
 import { useNotificaciones } from '@/hooks/useNotificaciones'
 import { useViewport } from '@/hooks/useViewport'
 import { getErrorMessage } from '@/utils/errorMessages'
-import { EmptyState, GruposCuotasSkeleton, MontoFit, PageSummaryBar } from '@/components/ui'
+import { erroresPorCampo } from '@/utils/erroresCampo'
+import {
+  TextoConAyuda,
+  EmptyState,
+  GruposCuotasSkeleton,
+  MontoFit,
+  PageSummaryBar,
+} from '@/components/ui'
+import { AYUDAS } from '@/data/ayudas'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import GrupoCuotasAvatar from './GrupoCuotasAvatar'
 import GrupoCuotasDetalleModal from './GrupoCuotasDetalleModal'
@@ -80,6 +88,7 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
   const [editTarjetaTouched, setEditTarjetaTouched] = useState(false)
   const [editFechaReferencia, setEditFechaReferencia] = useState('')
   const [editFechaTouched, setEditFechaTouched] = useState(false)
+  const [editFieldErrors, setEditFieldErrors] = useState<Record<string, string>>({})
   const tarjetasCarouselRef = useRef<HTMLDivElement>(null)
 
   // Tarjetas ordenadas: tarjeta asociada a billetera principal primero, luego por mayor saldo
@@ -491,6 +500,7 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
           payload.fecha_referencia = editFechaReferencia
         }
 
+        setEditFieldErrors({})
         await grupoCuotasService.updateGrupoCuotas(editingGrupo.id, payload)
         sileo.success({ title: 'Compra en cuotas actualizada.' })
         setEditingGrupo(null)
@@ -498,12 +508,17 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
         onRefreshNeeded?.()
       } catch (e: unknown) {
         console.error(e)
-        sileo.error({
-          title: getErrorMessage(
-            e,
-            'No se pudo actualizar la compra en cuotas. Probá de nuevo.'
-          ),
-        })
+        const campos = erroresPorCampo(e)
+        if (Object.keys(campos).length > 0) {
+          setEditFieldErrors(campos)
+        } else {
+          sileo.error({
+            title: getErrorMessage(
+              e,
+              'No se pudo actualizar la compra en cuotas. Probá de nuevo.'
+            ),
+          })
+        }
       } finally {
         setSaving(false)
       }
@@ -704,6 +719,9 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
             />
           </div>
 
+          <span>
+            <TextoConAyuda texto="" ayuda={AYUDAS.compraEnCuotas} />
+          </span>
           <button 
             type="button" 
             className={styles.mobileSearchTriggerBtn} 
@@ -721,6 +739,7 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
             ref={searchInputRef}
             type="text"
             className={styles.mobileExpandedSearchInput}
+            aria-label="Buscar cuotas"
             placeholder="Buscar cuotas..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -737,23 +756,29 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
 
         {/* Desktop Controls */}
         <div className={styles.desktopControlsContainer}>
-          <SegmentedControl<'activas' | 'completadas' | 'todas'>
-            options={[
-              { value: 'activas', label: `Activas (${metricas.cuotasActivas})` },
-              { value: 'completadas', label: 'Finalizadas' },
-              { value: 'todas', label: `Todas (${grupos.length})` },
-            ]}
-            value={statusFilter}
-            onChange={setStatusFilter}
-            size="sm"
-            ariaLabel="Filtrar cuotas por estado"
-          />
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+            <SegmentedControl<'activas' | 'completadas' | 'todas'>
+              options={[
+                { value: 'activas', label: `Activas (${metricas.cuotasActivas})` },
+                { value: 'completadas', label: 'Finalizadas' },
+                { value: 'todas', label: `Todas (${grupos.length})` },
+              ]}
+              value={statusFilter}
+              onChange={setStatusFilter}
+              size="sm"
+              ariaLabel="Filtrar cuotas por estado"
+            />
+            <span>
+              <TextoConAyuda texto="" ayuda={AYUDAS.compraEnCuotas} />
+            </span>
+          </div>
 
           <div className={styles.searchBoxDesktop}>
             <Search size={15} className={styles.searchIcon} />
             <input
               type="text"
               className={styles.searchInput}
+              aria-label="Buscar cuotas"
               placeholder="Buscar cuotas..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -1012,6 +1037,7 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
         goEditStep2={goEditStep2}
         handleSave={handleSave}
         tarjetasCarouselRef={tarjetasCarouselRef}
+        serverFieldErrors={editFieldErrors}
       />
 
     </div>

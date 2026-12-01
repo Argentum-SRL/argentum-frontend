@@ -254,6 +254,8 @@ export const SelectInput: React.FC<SelectInputProps> = ({
           id={id}
           type="button"
           disabled={disabled}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error && id ? `${id}-error` : undefined}
           onClick={() => {
             if (disabled) return
             if (open) {
@@ -281,7 +283,7 @@ export const SelectInput: React.FC<SelectInputProps> = ({
         </span>
       </div>
       {error && (
-        <span className={styles.errorMsg}>
+        <span id={id ? `${id}-error` : undefined} className={styles.errorMsg}>
           <AlertCircle size={12} />
           {error}
         </span>

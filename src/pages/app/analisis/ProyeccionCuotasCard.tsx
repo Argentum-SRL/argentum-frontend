@@ -255,7 +255,9 @@ export default function ProyeccionCuotasCard({
           ) : !data ? (
             <div className={styles.emptyWrap}>
               <CreditCard size={28} />
-              <p className={styles.emptyText}>No pudimos proyectar compromisos en este momento.</p>
+              <p className={styles.emptyText}>
+                No se pudieron proyectar compromisos en este momento.
+              </p>
             </div>
           ) : (
             <div className={styles.bodyContentWrap}>

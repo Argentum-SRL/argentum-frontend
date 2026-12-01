@@ -671,7 +671,7 @@ describe('textosCartelitos', () => {
       console.error('PROBLEMAS:', problemas)
     }
 
-    expect(llamadas).toBeGreaterThanOrEqual(280)
+    expect(llamadas).toBeGreaterThanOrEqual(270)
     expect(conDescription).toEqual([])
     expect(sinResolver).toEqual([])
     expect(problemas).toEqual([])

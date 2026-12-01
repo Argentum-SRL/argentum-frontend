@@ -9,6 +9,7 @@ import { recuperarPassword, verificarRecuperacion } from '@/services/auth.servic
 import { getErrorMessage } from '@/utils/errorMessages'
 import { validatePassword, validatePasswordConfirmation } from '@/utils/password.utils'
 import styles from './RecuperarPassword.module.css'
+import { useTituloPagina } from '@/hooks/useTituloPagina'
 
 const EMAIL_REGEX = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
 
@@ -29,6 +30,7 @@ const validateCodigo = (val: string): string | null => {
 }
 
 export default function RecuperarPassword() {
+  useTituloPagina('Recuperar contraseña')
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
 
@@ -73,7 +75,12 @@ export default function RecuperarPassword() {
       setEnviado(true)
       setHasSubmitted(false)
     } catch (err: unknown) {
-      setApiError(getErrorMessage(err, "No pudimos enviar el correo de recuperación. Revisá que el email sea correcto e intentá de nuevo."))
+      setApiError(
+        getErrorMessage(
+          err,
+          "No se pudo enviar el correo de recuperación. Revisá el email y probá de nuevo."
+        )
+      )
     } finally {
       setLoading(false)
     }
@@ -102,10 +109,16 @@ export default function RecuperarPassword() {
       })
       
       navigate('/login', {
-        state: { message: 'Tu contraseña fue restablecida con éxito. Ya podés iniciar sesión.' }
+        state: { message: 'Tu contraseña se actualizó. Ya podés iniciar sesión.' }
       })
     } catch (err: unknown) {
-      setApiError(getErrorMessage(err, "No pudimos cambiar tu contraseña. El código o enlace puede haber expirado — pedí uno nuevo."))
+      setApiError(
+        getErrorMessage(
+          err,
+          "No se pudo cambiar tu contraseña. " +
+            "El código o enlace puede haber vencido: pedí uno nuevo."
+        )
+      )
     } finally {
       setLoading(false)
     }
@@ -126,6 +139,7 @@ export default function RecuperarPassword() {
               <Field
                 label="Nueva contraseña"
                 type={showPassword ? 'text' : 'password'}
+                autoComplete="new-password"
                 value={nuevaPassword}
                 onChange={setNuevaPassword}
                 error={passwordError}
@@ -145,6 +159,7 @@ export default function RecuperarPassword() {
               <Field
                 label="Confirmar"
                 type={showConfirmPassword ? 'text' : 'password'}
+                autoComplete="new-password"
                 value={confirmarPassword}
                 onChange={setConfirmarPassword}
                 error={confirmarPasswordError}
@@ -190,6 +205,7 @@ export default function RecuperarPassword() {
           <Field
             label="Mail"
             type="email"
+            autoComplete="email"
             value={email}
             onChange={setEmail}
             error={emailError}
@@ -211,6 +227,7 @@ export default function RecuperarPassword() {
               <Field
                 label="Nueva contraseña"
                 type={showPassword ? 'text' : 'password'}
+                autoComplete="new-password"
                 value={nuevaPassword}
                 onChange={setNuevaPassword}
                 error={passwordError}
@@ -230,6 +247,7 @@ export default function RecuperarPassword() {
               <Field
                 label="Confirmar"
                 type={showConfirmPassword ? 'text' : 'password'}
+                autoComplete="new-password"
                 value={confirmarPassword}
                 onChange={setConfirmarPassword}
                 error={confirmarPasswordError}
@@ -291,7 +309,8 @@ export default function RecuperarPassword() {
             <CheckCircle2 size={48} className={styles.successIcon} />
           </div>
           <p className={styles.successMessage}>
-            Si hay una cuenta con ese email, te enviamos un código y un enlace para cambiar tu contraseña.
+            Si hay una cuenta con ese email, te va a llegar un código y un enlace
+            para cambiar tu contraseña.
           </p>
           <p className={styles.instructions}>
             Revisá tu casilla de correo (y la carpeta de spam o correo no deseado). Podés hacer clic en el botón del correo o ingresar el código recibido a continuación.
@@ -333,12 +352,13 @@ export default function RecuperarPassword() {
     <AuthLayout title="Restablecer contraseña" leftPanel={<WppChatMockup />}>
       <form onSubmit={handleSendCode} noValidate>
         <p className={styles.description}>
-          Ingresá tu mail y te enviamos un enlace y un código para restablecer tu contraseña de forma segura.
+          Ingresá tu mail y te va a llegar un enlace y un código para restablecer tu contraseña.
         </p>
 
         <Field
           label="Mail"
           type="email"
+          autoComplete="email"
           value={email}
           onChange={setEmail}
           autoFocus={esPunteroFino()}

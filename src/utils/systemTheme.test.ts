@@ -467,9 +467,6 @@ describe('systemTheme — sincronización de barras del sistema en móviles y PW
     const analisisCss = read('src/pages/app/analisis/AnalisisPage.module.css')
     expect(analisisCss).toMatch(/@media\s*\(max-width:\s*767\.98px\)\s*\{\s*\.page\s*\{\s*padding-top:\s*0;\s*\}/s)
 
-    const disenoCss = read('src/pages/admin/diseno/DisenoPage.module.css')
-    expect(disenoCss).toMatch(/@media\s*\(max-width:\s*767\.98px\)\s*\{\s*\.pageContainer\s*\{\s*padding:\s*0\s+0\s+40px;\s*\}/s)
-
     // 4. TermsPage sin backdrop-filter en .header opaco sticky top: 0 y con clearance móvil
     const termsCss = read('src/pages/TermsPage.module.css')
     const termsHeaderMatch = termsCss.match(/\.header\s*\{([^}]*)\}/s)

@@ -1,6 +1,6 @@
 import React from 'react';
 import { AlertTriangle, Info } from '@/components/ui/icons';
-import { formatMonto } from '@/utils/format';
+import { conSigno, formatMonto } from '@/utils/format';
 import type { FinancialContext } from '@/types/tools';
 import { Skeleton } from '@/components/ui';
 import styles from './ToolsComponents.module.css';
@@ -88,7 +88,14 @@ export const FinancialContextBanner: React.FC<FinancialContextBannerProps> = ({
             <span className={styles.contextStatValue}>
               {formatMonto(ingreso_promedio_mensual, 'ARS')}
               {ingreso_es_estimacion_parcial && (
-                <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--gold)', marginLeft: 6 }}>
+                <span
+                  style={{
+                    fontSize: 11,
+                    fontWeight: 600,
+                    color: 'var(--warning-text)',
+                    marginLeft: 6,
+                  }}
+                >
                   (parcial)
                 </span>
               )}
@@ -110,7 +117,7 @@ export const FinancialContextBanner: React.FC<FinancialContextBannerProps> = ({
           </span>
           {margen_libre_mensual !== null ? (
             <span className={`${styles.contextStatValue} ${margen_libre_mensual >= 0 ? styles.contextStatValuePositive : styles.contextStatValueNegative}`}>
-              {formatMonto(margen_libre_mensual, 'ARS')}
+              {conSigno(margen_libre_mensual, 'ARS')}
             </span>
           ) : (
             <span className={`${styles.contextStatValue} ${styles.contextStatValueMuted}`} style={{ fontSize: 13 }}>

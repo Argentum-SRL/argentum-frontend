@@ -184,7 +184,7 @@
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-3);
   font-weight: 500;
 }
@@ -280,7 +280,7 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 7px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--text-2);
 }
@@ -357,7 +357,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  font-size: 11.5px;
+  font-size: 12px;
 }
 
 .percentDisplay {
@@ -374,13 +374,13 @@
 }
 
 .percentText {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-3);
   font-weight: 500;
 }
 
 .deltaDisplay {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-2);
 }
 
@@ -406,7 +406,7 @@
   padding: 8px 10px;
   background: var(--surface-alt);
   border-radius: 9px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-2);
   line-height: 1.35;
 }
@@ -478,7 +478,7 @@
 }
 
 .movimientosNavSub {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-3);
   font-weight: 500;
 }
@@ -567,7 +567,7 @@
 }
 
 .txMeta {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-3);
   white-space: nowrap;
   overflow: hidden;
@@ -621,7 +621,7 @@
 }
 
 .suggestionDesc {
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.4;
   margin: 0;
   color: var(--text-2);
@@ -684,7 +684,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-3);
 }
 
@@ -836,7 +836,7 @@
 }
 
 .noPeriodDesc {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-2);
   margin: 0;
   line-height: 1.35;

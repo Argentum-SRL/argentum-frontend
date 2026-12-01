@@ -151,7 +151,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--text-2);
   background: var(--surface);
@@ -190,7 +190,7 @@
 }
 
 .errorMsg {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--error);
   display: flex;
   align-items: center;

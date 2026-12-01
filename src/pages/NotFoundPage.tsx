@@ -3,8 +3,10 @@ import { Home, ArrowLeft, AlertCircle } from '@/components/ui/icons'
 import { useAuth } from '@/hooks/useAuth'
 import { AtmosphericBackground, AtmosphericCard } from '@/components/ui'
 import styles from './NotFoundPage.module.css'
+import { useTituloPagina } from '@/hooks/useTituloPagina'
 
 export default function NotFoundPage() {
+  useTituloPagina('Página no encontrada')
   const { isAuthenticated, isLoading } = useAuth()
   const navigate = useNavigate()
 
@@ -19,7 +21,7 @@ export default function NotFoundPage() {
         <h1 className={styles.title}>404</h1>
         <h2 className={styles.subtitle}>Esta página no existe</h2>
         <p className={styles.text}>
-          La dirección a la que intentás acceder no se encuentra disponible, fue movida o nunca existió.
+          La dirección a la que querés entrar no está disponible, se movió o nunca existió.
         </p>
         <div className={styles.actions}>
           <Link to={destination} className={styles.primaryButton}>

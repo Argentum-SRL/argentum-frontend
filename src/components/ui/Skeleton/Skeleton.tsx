@@ -698,10 +698,10 @@ export const DashboardListSkeleton = memo(function DashboardListSkeleton({
   return (
     <div
       role="status"
-      aria-label="Cargando lista del dashboard..."
+      aria-label="Cargando lista del Inicio..."
       className={`${styles.dashboardListSkeleton} ${className}`.trim()}
     >
-      <span className={styles.srOnly}>Cargando lista del dashboard...</span>
+      <span className={styles.srOnly}>Cargando lista del Inicio...</span>
       {Array.from({ length: count }).map((_, i) => {
         if (variant === 'categoria') {
           return (

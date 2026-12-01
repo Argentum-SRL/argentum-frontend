@@ -137,9 +137,13 @@
   line-height: 1;
 }
 
-.montoHeroField:focus,
+.montoHeroField:focus {
+  outline: none;
+}
+
 .montoHeroField:focus-visible {
   outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .montoHeroField::placeholder {

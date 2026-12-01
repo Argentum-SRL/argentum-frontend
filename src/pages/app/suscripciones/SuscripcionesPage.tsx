@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { Plus } from '@/components/ui/icons'
-import { Button, PageSummaryBar, SuscripcionesSkeleton } from '@/components/ui'
+import { TextoConAyuda, Button, PageSummaryBar, SuscripcionesSkeleton } from '@/components/ui'
+import { AYUDAS } from '@/data/ayudas'
 import { sileo } from 'sileo'
 import { useModal } from '@/hooks/useModal'
 import { useAuth } from '@/hooks/useAuth'
@@ -17,6 +18,7 @@ import SuscripcionCard from '@/components/suscripciones/SuscripcionCard'
 import SuscripcionModal from '@/components/suscripciones/SuscripcionModal'
 import { setCachedSuscripciones, getCachedSuscripcionesSync } from '@/lib/utils/movimientoVisual.utils'
 import styles from './SuscripcionesPage.module.css'
+import { useTituloPagina } from '@/hooks/useTituloPagina'
 
 interface FloatingItemConfig {
   dt: string
@@ -71,6 +73,7 @@ const FLOATING_ITEMS: FloatingItemConfig[] = [
 
 
 const SuscripcionesPage: React.FC = () => {
+  useTituloPagina('Suscripciones')
   const { usuario, updateUsuario } = useAuth()
   const [suscripciones, setSuscripciones] = useState<Suscripcion[]>([])
   const [totales, setTotales] = useState<TotalMensualSuscripciones | null>(null)
@@ -301,7 +304,10 @@ const SuscripcionesPage: React.FC = () => {
           <div className={styles.emptyContent}>
             <h1 className={styles.emptyTitle}>No tenés suscripciones ni débitos registrados</h1>
             <p className={styles.emptySubtitle}>
-              Registrá tus servicios digitales, membresías y cargos recurrentes (como streaming, telefonía, gimnasio o seguros). Configuralos una sola vez para proyectar tu gasto fijo mensual y registrar cada cobro automáticamente a su vencimiento.
+              Registrá tus servicios digitales, membresías y cargos que se repiten todos los meses
+              (como streaming, telefonía, gimnasio o seguros). Configuralos una sola vez para
+              proyectar tu gasto fijo mensual y registrar cada cobro automáticamente a su
+              vencimiento.
             </p>
             <Button 
               onClick={handleCreate} 
@@ -330,9 +336,15 @@ const SuscripcionesPage: React.FC = () => {
       <div className={styles.root}>
         <header className={styles.header}>
           <div className={styles.titleGroup}>
-            <h1>Suscripciones</h1>
+            <h1>
+              <TextoConAyuda
+                texto="Suscripciones"
+                ayuda={AYUDAS.suscripciones}
+                permitirSaltoBoton
+              />
+            </h1>
             <p className={styles.subtitle}>
-              Controlá tus servicios, membresías y débitos automáticos recurrentes.
+              Controlá tus servicios, membresías y débitos automáticos.
             </p>
           </div>
           <button className={styles.nuevaBtn} disabled style={{ opacity: 0.6, cursor: 'default' }}>
@@ -355,9 +367,15 @@ const SuscripcionesPage: React.FC = () => {
     <div className={styles.root}>
       <header className={styles.header}>
         <div className={styles.titleGroup}>
-          <h1>Suscripciones</h1>
+          <h1>
+            <TextoConAyuda
+              texto="Suscripciones"
+              ayuda={AYUDAS.suscripciones}
+              permitirSaltoBoton
+            />
+          </h1>
           <p className={styles.subtitle}>
-            Controlá tus servicios, membresías y débitos automáticos recurrentes.
+            Controlá tus servicios, membresías y débitos automáticos.
           </p>
         </div>
         <button className={styles.nuevaBtn} onClick={handleCreate}>

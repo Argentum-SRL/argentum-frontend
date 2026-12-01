@@ -9,9 +9,11 @@ import { sileo } from 'sileo'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { validatePassword, validatePasswordConfirmation } from '@/utils/password.utils'
 import styles from './ResetPasswordPage.module.css'
+import { useTituloPagina } from '@/hooks/useTituloPagina'
 
 
 export default function ResetPasswordPage() {
+  useTituloPagina('Restablecer contraseña')
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const token = searchParams.get('token') || ''
@@ -81,7 +83,7 @@ export default function ResetPasswordPage() {
       setTimeout(() => {
         navigate('/login', {
           replace: true,
-          state: { message: 'Tu contraseña fue actualizada con éxito. Iniciá sesión con tu nueva contraseña.' },
+          state: { message: 'Tu contraseña se actualizó. Iniciá sesión con tu nueva contraseña.' },
         })
       }, 3000)
     } catch (err: unknown) {
@@ -120,14 +122,13 @@ export default function ResetPasswordPage() {
   // --- Estado 2a: TOKEN INVÁLIDO ---
   if (status === 'invalido') {
     return (
-      <AuthLayout title="Link inválido o expirado" leftPanel={<WppChatMockup />}>
+      <AuthLayout title="El link venció o ya se usó" leftPanel={<WppChatMockup />}>
         <div className={styles.centerContainer}>
           <div className={`${styles.iconWrap} ${styles.error}`}>
             <Lock size={48} />
           </div>
           <p className={styles.message}>
-            Este link de restablecimiento ya no es válido. Puede haber expirado o ya fue utilizado.
-            Contactá a tu administrador para solicitar uno nuevo.
+            Este link ya no sirve: venció o ya se usó. Pedí uno nuevo.
           </p>
           <div className={styles.backToLogin}>
             <Link to="/login" className={styles.backLink}>
@@ -149,7 +150,7 @@ export default function ResetPasswordPage() {
             <CheckCircle2 size={48} />
           </div>
           <p className={styles.message}>
-            Tu contraseña fue cambiada exitosamente. Iniciá sesión con tu nueva contraseña.
+            Tu contraseña se cambió. Iniciá sesión con tu nueva contraseña.
           </p>
           <p className={styles.subText}>Serás redirigido al inicio de sesión en 3 segundos...</p>
         </div>
@@ -172,6 +173,7 @@ export default function ResetPasswordPage() {
             <Field
               label="Nueva contraseña"
               type={showPassword ? 'text' : 'password'}
+              autoComplete="new-password"
               value={nuevaPassword}
               onChange={setNuevaPassword}
               error={passwordError}
@@ -192,6 +194,7 @@ export default function ResetPasswordPage() {
             <Field
               label="Confirmar contraseña"
               type={showConfirmPassword ? 'text' : 'password'}
+              autoComplete="new-password"
               value={confirmarPassword}
               onChange={setConfirmarPassword}
               error={confirmarPasswordError}

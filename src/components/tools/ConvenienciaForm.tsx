@@ -10,7 +10,7 @@ import {
   HelpCircle,
   Edit3,
 } from '@/components/ui/icons';
-import { MontoInput, AyudaBoton } from '@/components/ui';
+import { MontoInput, TextoConAyuda } from '@/components/ui';
 import SegmentedControl from '@/components/ui/SegmentedControl';
 import type { InflacionEsperadaData, ConvenienciaResult as IConvenienciaResult } from '@/types/tools';
 import { MAX_MONTO_INTEGRIDAD } from '@/lib/constants/limits';
@@ -285,17 +285,17 @@ export const ConvenienciaForm: React.FC<ConvenienciaFormProps> = ({
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                 Contado
               </span>
-              <div className="flex items-center justify-center gap-2">
-                <h2 className="text-[clamp(18px,4.5vw,22px)] sm:text-[22px] font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
-                  ¿Cuánto cuesta de contado?
-                </h2>
-                <AyudaBoton
-                  titulo="Cuotas vs contado"
-                  texto={TEXTO_AYUDA_CUOTAS_CONTADO}
-                />
-              </div>
+              <h2 className="text-[clamp(18px,4.5vw,22px)] sm:text-[22px] font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
+                ¿Cuánto cuesta de contado?
+              </h2>
               <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-normal">
-                Poné lo que pagarías hoy en un solo pago.
+                <TextoConAyuda
+                  texto="Poné lo que pagarías hoy en un solo pago."
+                  ayuda={{
+                    titulo: 'Cuotas vs contado',
+                    intro: TEXTO_AYUDA_CUOTAS_CONTADO,
+                  }}
+                />
               </p>
             </div>
 
@@ -328,7 +328,7 @@ export const ConvenienciaForm: React.FC<ConvenienciaFormProps> = ({
               />
               {isContadoExceeded && (
                 <span className="text-xs text-red-500 font-medium">
-                  El precio de contado excede el límite permitido.
+                  El precio de contado es más alto que el máximo que se puede cargar.
                 </span>
               )}
               <span className="text-xs text-slate-400">
@@ -412,6 +412,7 @@ export const ConvenienciaForm: React.FC<ConvenienciaFormProps> = ({
                     <input
                       id="conv_cuotas_custom"
                       type="number"
+                      aria-label="Cantidad de cuotas"
                       placeholder="N°"
                       value={formData.cantidad_cuotas ?? ''}
                       onChange={(e) => {
@@ -485,7 +486,7 @@ export const ConvenienciaForm: React.FC<ConvenienciaFormProps> = ({
                   />
                   {isCuotasExceeded && (
                     <span className="text-xs text-red-500 font-medium">
-                      El precio en cuotas excede el límite permitido.
+                      El precio en cuotas es más alto que el máximo que se puede cargar.
                     </span>
                   )}
                   <span className="text-xs text-slate-500 dark:text-slate-400">
@@ -619,15 +620,15 @@ export const ConvenienciaForm: React.FC<ConvenienciaFormProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
                   {/* Supuesto 1: Inflación esperada vs propia (D-T2.6) */}
                   <div className="flex flex-col gap-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                        Inflación
-                      </span>
-                      <AyudaBoton
-                        titulo="La inflación que se espera"
-                        texto={TEXTO_AYUDA_INFLACION_ESPERADA}
+                    <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                      <TextoConAyuda
+                        texto="Inflación"
+                        ayuda={{
+                          titulo: 'La inflación que se espera',
+                          intro: TEXTO_AYUDA_INFLACION_ESPERADA,
+                        }}
                       />
-                    </div>
+                    </span>
 
                     <SegmentedControl<'esperada' | 'propia'>
                       options={[
@@ -653,6 +654,7 @@ export const ConvenienciaForm: React.FC<ConvenienciaFormProps> = ({
                           <input
                             id="conv_inflacion"
                             type="number"
+                            aria-label="Inflación mensual estimada (%)"
                             step="any"
                             min="0"
                             max="100"
@@ -680,7 +682,7 @@ export const ConvenienciaForm: React.FC<ConvenienciaFormProps> = ({
                         )}
                       </div>
                     ) : (
-                      <span className="text-[11.5px] text-slate-500 dark:text-slate-400">
+                      <span className="text-[12px] text-slate-500 dark:text-slate-400">
                         {ipcLoading
                           ? 'Cargando proyección mensual…'
                           : ipcData?.meses?.length
@@ -723,6 +725,7 @@ export const ConvenienciaForm: React.FC<ConvenienciaFormProps> = ({
                           <input
                             id="conv_tna_billetera"
                             type="number"
+                            aria-label="Tasa por año de tu cuenta (%)"
                             step="any"
                             min="0.1"
                             max="3000"
@@ -736,12 +739,12 @@ export const ConvenienciaForm: React.FC<ConvenienciaFormProps> = ({
                             % por año
                           </span>
                         </div>
-                        <span className="text-[11.5px] text-slate-400">
+                        <span className="text-[12px] text-slate-400">
                           Rendimiento de billetera remunerada o fondo.
                         </span>
                       </div>
                     ) : (
-                      <span className="text-[11.5px] text-slate-400 leading-relaxed pt-1">
+                      <span className="text-[12px] text-slate-400 leading-relaxed pt-1">
                         Si dejás la plata invertida mientras pagás las cuotas.
                       </span>
                     )}

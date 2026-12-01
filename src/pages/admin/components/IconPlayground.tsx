@@ -322,6 +322,7 @@ export function IconPlayground() {
         <div className="flex items-center gap-4">
           <input
             type="text"
+            aria-label="Buscar íconos"
             placeholder="Buscar por nombre, concepto o motion signature..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}

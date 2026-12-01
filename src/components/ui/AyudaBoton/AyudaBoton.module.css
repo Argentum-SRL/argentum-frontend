@@ -1,53 +1,131 @@
-.ayudaBtn {
+/* Botón de ayuda contextual unificado y cuerpo del modal explicativo */
+
+.infoBtn {
   position: relative;
-  width: 24px;
-  height: 24px;
-  min-width: 24px;
-  min-height: 24px;
-  border-radius: 50%;
-  border: 1px solid var(--border);
-  background: var(--surface-alt);
-  color: var(--text-2);
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-3);
+  cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
+  vertical-align: middle;
+  /* r03-ok: compensa altura 26px del botón inline para no agrandar el renglón */
+  margin: -6px 0;
+  width: 26px;
+  height: 26px;
   padding: 0;
+  border-radius: 8px;
   flex-shrink: 0;
   transition: background-color var(--motion-fast) var(--ease-out),
     color var(--motion-fast) var(--ease-out),
     border-color var(--motion-fast) var(--ease-out);
 }
 
-.ayudaBtn::before {
+.infoBtn::before {
   content: '';
   position: absolute;
-  inset: -11px;
+  inset: -10px;
 }
 
-.ayudaBtn:hover {
-  background: var(--border);
-  color: var(--text);
+.infoBtn:hover {
+  background: var(--surface-alt);
+  color: var(--primary);
+  border-color: var(--border);
 }
 
-.ayudaBtn:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
+.infoBtn:focus-visible {
+  outline: none;
   box-shadow: var(--focus-ring);
 }
 
-.ayudaTexto {
+.ultimaPalabraGrupo {
+  white-space: nowrap; /* nowrap-ok: mantiene la última palabra pegada al botón de ayuda */
+}
+
+.cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cuerpo strong {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.introTexto {
   margin: 0;
-  font-size: 14px;
-  line-height: 1.55;
+  font-size: 13.5px;
+  line-height: 1.5;
   color: var(--text-2);
 }
 
+.opciones {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.opcionCard {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+}
+
+.opcionTitulo {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text);
+}
+
+.opcionDesc {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--text-2);
+}
+
+.ejemploBox {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px dashed var(--border);
+  background: var(--surface);
+}
+
+.ejemploEyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--primary);
+}
+
+.ejemploTexto {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.notaPie {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-3);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .ayudaBtn {
+  .infoBtn {
     transition: none;
   }
 }

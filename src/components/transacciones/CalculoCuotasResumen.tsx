@@ -180,8 +180,11 @@ export const CalculoCuotasResumen = memo(function CalculoCuotasResumen({
           {showAdvanced && (
             <div className={styles.advancedDrawer}>
               <div className={styles.advField}>
-                <label className={styles.advLabel}>Interés anual (TNA %)</label>
+                <label htmlFor="cuota-interes-anual" className={styles.advLabel}>
+                  Interés por año (%)
+                </label>
                 <input
+                  id="cuota-interes-anual"
                   type="number"
                   step="0.1"
                   min={0}
@@ -196,8 +199,11 @@ export const CalculoCuotasResumen = memo(function CalculoCuotasResumen({
                 />
               </div>
               <div className={styles.advField}>
-                <label className={styles.advLabel}>Voy por la cuota</label>
+                <label htmlFor="cuota-actual-num" className={styles.advLabel}>
+                  Voy por la cuota
+                </label>
                 <input
+                  id="cuota-actual-num"
                   type="number"
                   min={1}
                   max={cantidadCuotas}
@@ -247,7 +253,14 @@ export const CalculoCuotasResumen = memo(function CalculoCuotasResumen({
             </>
           ) : (
             <>
-              Pagarás <strong>{cantidadCuotas} cuotas</strong> {tasaInteres > 0 ? `(con ${tasaInteres}% TNA)` : '(sin interés)'}, empezando en {vencimientoDDMM ? <>el resumen que vence el <strong>{vencimientoDDMM}</strong></> : <strong>el próximo resumen</strong>}.
+              Pagarás <strong>{cantidadCuotas} cuotas</strong>{' '}
+              {tasaInteres > 0 ? `(con ${tasaInteres}% por año)` : '(sin interés)'},
+              empezando en{' '}
+              {vencimientoDDMM ? (
+                <>el resumen que vence el <strong>{vencimientoDDMM}</strong></>
+              ) : (
+                <strong>el próximo resumen</strong>
+              )}.
             </>
           )}
         </p>

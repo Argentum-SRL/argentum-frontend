@@ -513,7 +513,7 @@
   background: transparent;
   border: none;
   padding: 3px 10px;
-  font-size: 0.72rem;
+  font-size: 12px;
   font-weight: 500;
   color: var(--text-2);
   cursor: pointer;
@@ -575,6 +575,15 @@
   font-weight: 700;
   color: var(--text);
   margin: 0;
+}
+
+.cardTitleUnaLinea {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+  margin: 0;
+  white-space: nowrap; /* nowrap-ok: título fijo "Últimos movimientos" */
+  flex-shrink: 0;
 }
 
 .seeAll {

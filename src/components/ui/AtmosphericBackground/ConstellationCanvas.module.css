@@ -134,4 +134,8 @@
     stroke-dashoffset: 0;
     transition: none;
   }
+  .ambientGlow,
+  .constellationStar {
+    transition: none;
+  }
 }

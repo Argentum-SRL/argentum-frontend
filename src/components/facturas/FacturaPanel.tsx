@@ -9,6 +9,7 @@ import transaccionService from '@/services/transaccion.service'
 import { nuevaClaveOperacion } from '@/services/api'
 import { formatMonto } from '@/utils/format'
 import { getErrorMessage } from '@/utils/errorMessages'
+import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
 import { sileo } from 'sileo'
 import styles from './FacturaPanel.module.css'
 
@@ -60,6 +61,8 @@ export const FacturaPanel: React.FC<FacturaPanelProps> = ({
   const [loading, setLoading] = useState(false)
   const [factura, setFactura] = useState<Factura | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+  const formRef = useRef<HTMLDivElement>(null)
   const [userSelectedBilleteraId, setUserSelectedBilleteraId] = useState<string>('')
   const [fechaPago, setFechaPago] = useState<string>(getTodayArgentina)
   const [submitting, setSubmitting] = useState(false)
@@ -93,14 +96,14 @@ export const FacturaPanel: React.FC<FacturaPanelProps> = ({
           setFactura(encontrada)
           setFechaPago(getTodayArgentina())
         } else {
-          setError('No encontramos la factura seleccionada.')
+          setError('No se encontró la factura seleccionada.')
         }
       } catch (err) {
         if (!isMounted) return
         if (err instanceof Error && (err.name === 'AbortError' || err.name === 'CanceledError')) {
           return
         }
-        setError(getErrorMessage(err, 'No pudimos cargar los datos de la factura.'))
+        setError(getErrorMessage(err, 'No se pudieron cargar los datos de la factura.'))
       } finally {
         if (isMounted) {
           setLoading(false)
@@ -146,12 +149,13 @@ export const FacturaPanel: React.FC<FacturaPanelProps> = ({
     if (!factura) return
 
     if (!factura.categoria_id) {
-      setError('No pude anotarla: falta la categoría.')
+      setError('Falta la categoría para anotarla.')
       return
     }
 
     if (!selectedBilleteraId) {
-      setError('Tenés que seleccionar una billetera.')
+      setFieldErrors({ billetera_id: 'Tenés que seleccionar una billetera.' })
+      enfocarPrimerError(formRef.current, ['factura-billetera', 'billetera_id'])
       return
     }
 
@@ -160,6 +164,7 @@ export const FacturaPanel: React.FC<FacturaPanelProps> = ({
 
     setSubmitting(true)
     setError(null)
+    setFieldErrors({})
 
     try {
       await transaccionService.createTransaccion({
@@ -181,9 +186,22 @@ export const FacturaPanel: React.FC<FacturaPanelProps> = ({
       onClose()
       onSuccess()
     } catch (err: unknown) {
-      const axiosErr = err as { response?: { data?: { detail?: string } } }
-      const detail = axiosErr?.response?.data?.detail
-      setError(detail || getErrorMessage(err, 'No pudimos registrar el pago de la factura.'))
+      const campos = erroresPorCampo(err)
+      if (Object.keys(campos).length > 0) {
+        setFieldErrors(campos)
+        const ids = [
+          campos.billetera_id ? 'factura-billetera' : '',
+          campos.fecha ? 'factura-fecha' : '',
+          ...Object.keys(campos),
+        ].filter(Boolean)
+        enfocarPrimerError(formRef.current, ids)
+      } else {
+        const axiosErr = err as { response?: { data?: { detail?: string } } }
+        const detail = axiosErr?.response?.data?.detail
+        setError(
+          detail || getErrorMessage(err, 'No se pudo registrar el pago de la factura.')
+        )
+      }
     } finally {
       setSubmitting(false)
     }
@@ -203,7 +221,7 @@ export const FacturaPanel: React.FC<FacturaPanelProps> = ({
     } catch (err: unknown) {
       const axiosErr = err as { response?: { data?: { detail?: string } } }
       const detail = axiosErr?.response?.data?.detail
-      setError(detail || getErrorMessage(err, 'No pudimos borrar la factura.'))
+      setError(detail || getErrorMessage(err, 'No se pudo borrar la factura.'))
     } finally {
       setSubmitting(false)
     }
@@ -223,7 +241,7 @@ export const FacturaPanel: React.FC<FacturaPanelProps> = ({
     } catch (err: unknown) {
       const axiosErr = err as { response?: { data?: { detail?: string } } }
       const detail = axiosErr?.response?.data?.detail
-      setError(detail || getErrorMessage(err, 'No pudimos desmarcar la factura.'))
+      setError(detail || getErrorMessage(err, 'No se pudo desmarcar la factura.'))
     } finally {
       setSubmitting(false)
     }
@@ -324,7 +342,7 @@ export const FacturaPanel: React.FC<FacturaPanelProps> = ({
                 </p>
               </div>
             ) : (
-              <div className={styles.formSection} data-modal-block>
+              <div ref={formRef} className={styles.formSection} data-modal-block>
                 <div className={styles.fieldGroup} data-modal-field>
                   <label className={styles.fieldLabel} htmlFor="factura-billetera">
                     ¿Con qué la pagaste?
@@ -332,8 +350,14 @@ export const FacturaPanel: React.FC<FacturaPanelProps> = ({
                   <SelectInput
                     id="factura-billetera"
                     value={selectedBilleteraId}
-                    onChange={setUserSelectedBilleteraId}
+                    onChange={(v) => {
+                      setUserSelectedBilleteraId(v)
+                      if (fieldErrors.billetera_id) {
+                        setFieldErrors((prev) => ({ ...prev, billetera_id: '' }))
+                      }
+                    }}
                     options={walletOptions}
+                    error={fieldErrors.billetera_id || null}
                     placeholder="Elegir billetera..."
                     disabled={submitting || billeterasValidas.length === 0}
                   />
@@ -345,8 +369,15 @@ export const FacturaPanel: React.FC<FacturaPanelProps> = ({
                   </label>
                   <DateInput
                     id="factura-fecha"
+                    name="fecha"
                     value={fechaPago}
-                    onChange={setFechaPago}
+                    onChange={(v) => {
+                      setFechaPago(v)
+                      if (fieldErrors.fecha) {
+                        setFieldErrors((prev) => ({ ...prev, fecha: '' }))
+                      }
+                    }}
+                    error={fieldErrors.fecha || null}
                     disabled={submitting}
                   />
                 </div>

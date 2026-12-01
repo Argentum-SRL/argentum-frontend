@@ -102,7 +102,7 @@ export default function DashboardMockup() {
           </span>
         </div>
         <p className={styles.logoSubtitle}>
-          Tu dashboard financiero, siempre al día.
+          Tu plata, siempre al día.
         </p>
       </div>
 

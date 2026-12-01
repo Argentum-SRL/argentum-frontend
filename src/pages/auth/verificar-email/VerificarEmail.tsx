@@ -10,10 +10,12 @@ import { useAuth } from '@/hooks/useAuth'
 import { sileo } from 'sileo'
 import { getErrorMessage } from '@/utils/errorMessages'
 import styles from './VerificarEmail.module.css'
+import { useTituloPagina } from '@/hooks/useTituloPagina'
 
 const EMAIL_REGEX = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
 
 export default function VerificarEmail() {
+  useTituloPagina('Verificar email')
   const { login } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
@@ -138,7 +140,7 @@ export default function VerificarEmail() {
             ¡Tu email quedó verificado! Ya podés entrar a Argentum.
           </p>
           <Link to="/login" className={styles.submitBtn} style={{ textDecoration: 'none', textAlign: 'center', display: 'block' }}>
-            Ir al Login
+            Ir a ingresar
           </Link>
         </div>
       </AuthLayout>
@@ -162,6 +164,7 @@ export default function VerificarEmail() {
             id="email-verificacion"
             name="email"
             type="email"
+            autoComplete="email"
             label="Correo electrónico"
             value={email}
             onChange={(val) => {
@@ -198,7 +201,7 @@ export default function VerificarEmail() {
         </button>
 
         <p className={styles.subtitle}>
-          Te mandamos un mail a{' '}
+          Se envió un mail a{' '}
           <span className={styles.emailHighlight}>{email}</span> para seguir.{' '}
           <button
             type="button"
@@ -216,8 +219,11 @@ export default function VerificarEmail() {
         </p>
 
         <div className="mb-6">
-          <label className={styles.label}>Código de verificación</label>
+          <label htmlFor="verificar-email-codigo" className={styles.label}>
+            Código de verificación
+          </label>
           <input
+            id="verificar-email-codigo"
             ref={inputRef}
             type="text"
             inputMode="numeric"

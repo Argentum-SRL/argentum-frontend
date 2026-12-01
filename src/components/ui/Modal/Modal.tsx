@@ -141,8 +141,10 @@ const Modal: React.FC<ModalProps> = ({
   if (!isOpen) return null
 
   const modalNode = (
-    <div 
-      className={`${styles.overlay} ${variant === 'sheet' ? styles.sheetOverlay : ''}`} 
+    <div
+      className={`${styles.overlay} ${variant === 'sheet' ? styles.sheetOverlay : ''}`}
+      role="presentation"
+      tabIndex={-1}
       onClick={closeOnOverlayClick ? onClose : undefined}
     >
       <div 

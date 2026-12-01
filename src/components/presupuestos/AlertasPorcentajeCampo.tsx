@@ -4,6 +4,7 @@ import { Plus, Trash2 } from '@/components/ui/icons'
 import {
   MAX_AVISOS_PRESUPUESTO,
   errorFilaAlerta,
+  notaAvisosPresupuestosApagados,
   parsearPorcentaje,
   siguienteAviso,
   textoAvisos,
@@ -17,6 +18,7 @@ interface AlertasPorcentajeCampoProps {
   expanded: boolean
   onToggleExpanded: () => void
   mostrarErrores?: boolean
+  presupuestosActivo?: boolean
 }
 
 const TECLAS_NAVEGACION = new Set([
@@ -36,6 +38,7 @@ export default function AlertasPorcentajeCampo({
   expanded,
   onToggleExpanded,
   mostrarErrores = false,
+  presupuestosActivo = true,
 }: AlertasPorcentajeCampoProps) {
   const [tocados, setTocados] = useState<Record<number, boolean>>({})
 
@@ -88,6 +91,7 @@ export default function AlertasPorcentajeCampo({
     errorResumen === null
       ? textoAvisos(alertas.filter((v): v is number => v !== null))
       : null
+  const notaApagados = notaAvisosPresupuestosApagados(presupuestosActivo)
 
   return (
     <div className={styles.campo} data-modal-field>
@@ -205,6 +209,10 @@ export default function AlertasPorcentajeCampo({
             Elegí de 1 a 3 avisos entre 10% y 100%.
           </p>
         </div>
+      )}
+
+      {notaApagados && (
+        <p className={styles.fieldHint}>{notaApagados}</p>
       )}
     </div>
   )

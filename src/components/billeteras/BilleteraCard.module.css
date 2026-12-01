@@ -530,7 +530,7 @@
     background: #EDECEA;
   }
   .plusIcon {
-    color: #8E9198 !important;
+    color: var(--text-3) !important;
   }
   .wcAdd:hover .addIcon {
     background: var(--primary);
@@ -556,7 +556,7 @@
 
 @media (min-width: 768px) {
   .addTitle {
-    color: #8E9198;
+    color: var(--text-3);
   }
   .wcAdd:hover .addTitle {
     color: var(--primary);

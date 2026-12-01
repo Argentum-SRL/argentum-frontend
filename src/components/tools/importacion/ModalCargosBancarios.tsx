@@ -46,7 +46,15 @@ export const ModalCargosBancarios: React.FC<ModalCargosBancariosProps> = ({
               className={`${styles.checkboxItem} ${
                 decision === 'importar' ? styles.checkboxItemActive : ''
               }`}
+              role="button"
+              tabIndex={0}
               onClick={() => onChange('importar')}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  onChange('importar')
+                }
+              }}
             >
               <input
                 id="cargo-importar"
@@ -65,7 +73,15 @@ export const ModalCargosBancarios: React.FC<ModalCargosBancariosProps> = ({
               className={`${styles.checkboxItem} ${
                 decision === 'ignorar' ? styles.checkboxItemActive : ''
               }`}
+              role="button"
+              tabIndex={0}
               onClick={() => onChange('ignorar')}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  onChange('ignorar')
+                }
+              }}
             >
               <input
                 id="cargo-ignorar"

@@ -11,10 +11,12 @@ import { manejarRespuestaAuth } from '@/utils/authRedirect'
 import { useAuth } from '@/hooks/useAuth'
 import { getErrorMessage } from '@/utils/errorMessages'
 import styles from './LoginPage.module.css'
+import { useTituloPagina } from '@/hooks/useTituloPagina'
 
 const EMAIL_REGEX = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
 
 export default function LoginPage() {
+  useTituloPagina('Ingresar')
   const { login, isAuthenticated, usuario } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
@@ -91,7 +93,10 @@ export default function LoginPage() {
       }
       const axiosError = err as { response?: { data?: { error?: { code?: string; message?: string } } } }
       const errCode = axiosError?.response?.data?.error?.code
-      const msg = getErrorMessage(err, "No pudimos iniciar sesión. Revisá tus datos e intentá de nuevo.")
+      const msg = getErrorMessage(
+        err,
+        "No se pudo iniciar sesión. Revisá tus datos y probá de nuevo."
+      )
       if (errCode === 'EMAIL_NO_VERIFICADO' || msg.includes('Todavía no verificaste tu cuenta')) {
         setIsEmailNoVerificado(true)
       }

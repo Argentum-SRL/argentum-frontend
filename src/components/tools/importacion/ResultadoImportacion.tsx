@@ -36,7 +36,7 @@ export const ResultadoImportacion: React.FC<ResultadoImportacionProps> = ({
           <strong>{total_procesadas}</strong>
         </div>
         <div className={`${styles.stateDetailItem} ${styles.resultDetailItem}`}>
-          <span className={styles.resultItemSuccessLabel}>Importadas con éxito:</span>
+          <span className={styles.resultItemSuccessLabel}>Importadas:</span>
           <strong className={styles.resultItemSuccessValue}>{importadas}</strong>
         </div>
         <div className={`${styles.stateDetailItem} ${styles.resultDetailItem}`}>

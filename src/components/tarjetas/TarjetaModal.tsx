@@ -8,6 +8,10 @@ import {
 import Modal from '@/components/ui/Modal/Modal'
 import { sileo } from 'sileo'
 import { getErrorMessage } from '@/utils/errorMessages'
+import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
+import { useBorrador } from '@/hooks/useBorrador'
+import modalStyles from '@/components/ui/Modal/Modal.module.css'
+import fieldStyles from '@/components/ui/Field/Field.module.css'
 import { useModal } from '@/hooks/useModal'
 import { useAuth } from '@/hooks/useAuth'
 import tarjetaService from '@/services/tarjeta.service'
@@ -21,6 +25,8 @@ import RealCardPreview from './RealCardPreview'
 import { formatMonto, formatMontoCorto } from '@/utils/format'
 import MontoInput from '@/components/ui/MontoInput/MontoInput'
 import { MontoFit } from '@/components/ui/MontoFit/MontoFit'
+import { TextoConAyuda } from '@/components/ui'
+import { AYUDAS } from '@/data/ayudas'
 import styles from './TarjetaModal.module.css'
 
 // Logos de redes
@@ -371,6 +377,55 @@ export const TarjetaModal: React.FC = () => {
     }
   }
 
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+  const slidesRef = useRef<HTMLDivElement>(null)
+
+  const { recuperado, descartar, limpiar } = useBorrador(
+    data?.tarjeta ? `tarjeta:${data.tarjeta.id}` : 'tarjeta:nueva',
+    {
+      ultimos4: state.ultimos4,
+      apodo: state.apodo,
+      billeteraId: state.billeteraId,
+      red: state.red,
+      proximoCierre: state.proximoCierre,
+      proximoVencimiento: state.proximoVencimiento,
+      ultimoCierre: state.ultimoCierre,
+      limiteCredito: state.limiteCredito,
+      percepcionMonedaExtranjera: state.percepcionMonedaExtranjera,
+      color: state.color,
+    },
+    (b) => {
+      const campos = [
+        'ultimos4',
+        'apodo',
+        'billeteraId',
+        'red',
+        'proximoCierre',
+        'proximoVencimiento',
+        'ultimoCierre',
+        'limiteCredito',
+        'percepcionMonedaExtranjera',
+        'color',
+      ] as const
+      for (const k of campos) {
+        if (b[k] !== undefined) {
+          dispatch({ type: 'SET_FIELD', field: k, value: b[k] as never })
+        }
+      }
+    },
+    {
+      activo: Boolean(data),
+      alDescartar: () => {
+        dispatch({ type: 'SET_FIELD', field: 'ultimos4', value: '' })
+        dispatch({ type: 'SET_FIELD', field: 'apodo', value: '' })
+        dispatch({ type: 'SET_FIELD', field: 'proximoCierre', value: '' })
+        dispatch({ type: 'SET_FIELD', field: 'proximoVencimiento', value: '' })
+        dispatch({ type: 'SET_FIELD', field: 'ultimoCierre', value: '' })
+        dispatch({ type: 'SET_FIELD', field: 'limiteCredito', value: null })
+      },
+    }
+  )
+
   if (!data) return null
 
   // Paleta de opciones de colores
@@ -382,68 +437,126 @@ export const TarjetaModal: React.FC = () => {
     { id: 'sapphire', label: 'Zafiro', value: 'linear-gradient(140deg, #1E3A8A 0%, #0F172A 60%, #020617 100%)' },
   ]
 
+  const cerrarTarjeta = () => {
+    limpiar()
+    close('tarjeta')
+  }
+
+  const marcarErrorCampo = (campo: string, msg: string, focoId?: string) => {
+    setFieldErrors({ [campo]: msg })
+    enfocarPrimerError(slidesRef.current, [focoId || campo, campo])
+  }
+
   // Navegación de Pasos
   const goNext = () => {
+    setFieldErrors({})
     if (step === 1) {
       const nombrePaso1 = nombreTarjetaAGuardar(
         state.ultimos4,
         data?.tarjeta?.nombre
       )
       if (!nombrePaso1) {
-        sileo.error({ title: 'Ingresá los 4 últimos números de la tarjeta.' })
+        marcarErrorCampo(
+          'nombre',
+          'Ingresá los 4 últimos números de la tarjeta.',
+          'tarjeta-ultimos4'
+        )
         return
       }
       if (!state.billeteraId) {
-        sileo.error({ title: 'Elegí la cuenta bancaria asociada.' })
+        marcarErrorCampo('billetera_id', 'Elegí la cuenta bancaria asociada.')
         return
       }
       if (!state.red) {
-        sileo.error({ title: 'Elegí la red de la tarjeta.' })
+        marcarErrorCampo('red', 'Elegí la red de la tarjeta.')
         return
       }
       setAnimClass(styles.slideForward)
       setStep(2)
     } else if (step === 2) {
       if (!state.proximoCierre) {
-        sileo.error({ title: 'Ingresá la fecha del próximo cierre (por ejemplo, 22/10).' })
+        marcarErrorCampo(
+          'proximo_cierre',
+          'Ingresá la fecha del próximo cierre (por ejemplo, 22/10).',
+          'tarjeta-proximo-cierre'
+        )
         return
       }
       if (!state.proximoVencimiento) {
-        sileo.error({ title: 'Ingresá la fecha del próximo vencimiento (por ejemplo, 4/11).' })
+        marcarErrorCampo(
+          'proximo_vencimiento',
+          'Ingresá la fecha del próximo vencimiento (por ejemplo, 4/11).',
+          'tarjeta-proximo-vencimiento'
+        )
         return
       }
       const isoCierre = inferFechaIso(state.proximoCierre, 'cierre')
       if (!isoCierre) {
-        sileo.error({ title: 'Revisá la fecha del próximo cierre (por ejemplo, 22/10).' })
+        marcarErrorCampo(
+          'proximo_cierre',
+          'Revisá la fecha del próximo cierre (por ejemplo, 22/10).',
+          'tarjeta-proximo-cierre'
+        )
         return
       }
-      const isoVencimiento = inferFechaIso(state.proximoVencimiento, 'vencimiento', isoCierre)
+      const isoVencimiento = inferFechaIso(
+        state.proximoVencimiento,
+        'vencimiento',
+        isoCierre
+      )
       if (!isoVencimiento) {
-        sileo.error({ title: 'Revisá la fecha del próximo vencimiento (por ejemplo, 4/11).' })
+        marcarErrorCampo(
+          'proximo_vencimiento',
+          'Revisá la fecha del próximo vencimiento (por ejemplo, 4/11).',
+          'tarjeta-proximo-vencimiento'
+        )
         return
       }
       let isoUltimoCierre: string | null = null
       if (state.ultimoCierre && state.ultimoCierre.trim()) {
-        isoUltimoCierre = inferFechaIso(state.ultimoCierre, 'ultimo_cierre', isoCierre)
+        isoUltimoCierre = inferFechaIso(
+          state.ultimoCierre,
+          'ultimo_cierre',
+          isoCierre
+        )
         if (!isoUltimoCierre) {
-          sileo.error({ title: 'Revisá la fecha del último cierre (por ejemplo, 24/9).' })
+          marcarErrorCampo(
+            'ultimo_cierre',
+            'Revisá la fecha del último cierre (por ejemplo, 24/9).',
+            'tarjeta-ultimo-cierre'
+          )
           return
         }
       }
-      const diffMs = new Date(isoVencimiento).getTime() - new Date(isoCierre).getTime()
+      const diffMs =
+        new Date(isoVencimiento).getTime() - new Date(isoCierre).getTime()
       const diffDias = Math.round(diffMs / (1000 * 60 * 60 * 24))
       if (isoVencimiento <= isoCierre || diffDias > 31) {
-                sileo.error({
-          title: 'El vencimiento tiene que ser después del cierre y dentro del mes siguiente.',
-        })
+        marcarErrorCampo(
+          'proximo_vencimiento',
+          'El vencimiento tiene que ser después del cierre y dentro del mes siguiente.',
+          'tarjeta-proximo-vencimiento'
+        )
         return
       }
       if (isoUltimoCierre && isoUltimoCierre >= isoCierre) {
-        sileo.error({ title: 'El último cierre tiene que ser antes del próximo.' })
+        marcarErrorCampo(
+          'ultimo_cierre',
+          'El último cierre tiene que ser antes del próximo.',
+          'tarjeta-ultimo-cierre'
+        )
         return
       }
-      if (state.limiteCredito !== null && state.limiteCredito !== undefined && state.limiteCredito <= 0) {
-        sileo.error({ title: 'El límite tiene que ser mayor a 0 o quedar vacío.' })
+      if (
+        state.limiteCredito !== null &&
+        state.limiteCredito !== undefined &&
+        state.limiteCredito <= 0
+      ) {
+        marcarErrorCampo(
+          'limite_credito',
+          'El límite tiene que ser mayor a 0 o quedar vacío.',
+          'tarjeta-limite-credito'
+        )
         return
       }
       setAnimClass(styles.slideForward)
@@ -524,13 +637,32 @@ export const TarjetaModal: React.FC = () => {
         sileo.success({ title: 'Tarjeta guardada.' })
       }
 
+      limpiar()
       data.onSuccess()
       close('tarjeta')
     } catch (err: unknown) {
       console.error('Error al guardar tarjeta:', err)
-      sileo.error({
-        title: getErrorMessage(err, 'No se pudo guardar la tarjeta. Probá de nuevo.'),
-      })
+      const campos = erroresPorCampo(err)
+      if (Object.keys(campos).length > 0) {
+        setFieldErrors(campos)
+        if (campos.nombre || campos.billetera_id || campos.red) setStep(1)
+        else setStep(2)
+        enfocarPrimerError(slidesRef.current, [
+          campos.nombre ? 'tarjeta-ultimos4' : '',
+          campos.proximo_cierre ? 'tarjeta-proximo-cierre' : '',
+          campos.proximo_vencimiento ? 'tarjeta-proximo-vencimiento' : '',
+          campos.ultimo_cierre ? 'tarjeta-ultimo-cierre' : '',
+          campos.limite_credito ? 'tarjeta-limite-credito' : '',
+          ...Object.keys(campos),
+        ].filter(Boolean))
+      } else {
+        sileo.error({
+          title: getErrorMessage(
+            err,
+            'No se pudo guardar la tarjeta. Probá de nuevo.'
+          ),
+        })
+      }
     } finally {
       dispatch({ type: 'SET_FIELD', field: 'loading', value: false })
     }
@@ -541,7 +673,7 @@ export const TarjetaModal: React.FC = () => {
   return (
     <Modal
       isOpen={true}
-      onClose={() => close('tarjeta')}
+      onClose={cerrarTarjeta}
       showHeader={false}
       noPadding
       autoHeight
@@ -550,6 +682,7 @@ export const TarjetaModal: React.FC = () => {
       ariaLabel={data.tarjeta ? 'Editar Tarjeta' : 'Nueva Tarjeta'}
     >
       <div
+        ref={slidesRef}
         className={styles.slidesContainer}
       >
         {/* ════════════════════ PASO 1: Identificación y Red ════════════════════ */}
@@ -610,6 +743,20 @@ export const TarjetaModal: React.FC = () => {
                 </div>
 
                 {/* Últimos 4 Dígitos en un único renglón estricto */}
+                {recuperado && (
+                  <div className={modalStyles.borradorBanner} role="status">
+                    <span className={modalStyles.borradorText}>
+                      Se recuperó lo que estabas cargando.
+                    </span>
+                    <button
+                      type="button"
+                      className={modalStyles.borradorBtn}
+                      onClick={descartar}
+                    >
+                      Descartar
+                    </button>
+                  </div>
+                )}
                 <div className={styles.formField} data-modal-field>
                   <label className={styles.fieldLabel} htmlFor="tarjeta-ultimos4">
                     Últimos 4 dígitos
@@ -618,18 +765,29 @@ export const TarjetaModal: React.FC = () => {
                     <span className={styles.cardDigitsPrefix}>•••• •••• ••••</span>
                     <input
                       id="tarjeta-ultimos4"
+                      name="nombre"
                       className={styles.cardDigitsInput}
                       value={state.ultimos4}
                       onChange={(e) => {
                         const val = e.target.value.replace(/\D/g, '').slice(0, 4)
                         dispatch({ type: 'SET_FIELD', field: 'ultimos4', value: val })
+                        if (fieldErrors.nombre) setFieldErrors({})
                       }}
+                      aria-invalid={fieldErrors.nombre ? true : undefined}
+                      aria-describedby={
+                        fieldErrors.nombre ? 'tarjeta-ultimos4-error' : undefined
+                      }
                       placeholder="0000"
                       maxLength={4}
                       inputMode="numeric"
                       autoFocus={esPunteroFino()}
                     />
                   </div>
+                  {fieldErrors.nombre && (
+                    <p id="tarjeta-ultimos4-error" className={fieldStyles.error}>
+                      {fieldErrors.nombre}
+                    </p>
+                  )}
                 </div>
 
                 {/* Apodo / Identificador */}
@@ -725,7 +883,10 @@ export const TarjetaModal: React.FC = () => {
                   <div className={styles.fieldHeader}>
                     <label className={styles.fieldLabel}>Fechas del resumen</label>
                     <span className={styles.fieldHintTighter}>
-                      Las tres figuran en tu último resumen.
+                      <TextoConAyuda
+                        texto="Las tres figuran en tu último resumen."
+                        ayuda={AYUDAS.cierreVencimiento}
+                      />
                     </span>
                   </div>
                   <div className={styles.fechasResumenGrid}>
@@ -735,16 +896,31 @@ export const TarjetaModal: React.FC = () => {
                       </label>
                       <input
                         id="tarjeta-proximo-cierre"
+                        name="proximo_cierre"
                         type="text"
                         inputMode="numeric"
                         placeholder="dd/mm"
                         maxLength={5}
                         className={styles.dateInput}
                         value={state.proximoCierre}
-                        onChange={(e) => handleDateInputChange('proximoCierre', e.target.value)}
+                        onChange={(e) => {
+                          handleDateInputChange('proximoCierre', e.target.value)
+                          if (fieldErrors.proximo_cierre) setFieldErrors({})
+                        }}
                         onBlur={() => handleDateBlur('proximoCierre')}
+                        aria-invalid={fieldErrors.proximo_cierre ? true : undefined}
+                        aria-describedby={
+                          fieldErrors.proximo_cierre
+                            ? 'tarjeta-proximo-cierre-error'
+                            : undefined
+                        }
                         required
                       />
+                      {fieldErrors.proximo_cierre && (
+                        <p id="tarjeta-proximo-cierre-error" className={fieldStyles.error}>
+                          {fieldErrors.proximo_cierre}
+                        </p>
+                      )}
                     </div>
                     <div className={styles.fechaCol}>
                       <label className={styles.subFieldLabel} htmlFor="tarjeta-proximo-vencimiento">
@@ -752,16 +928,36 @@ export const TarjetaModal: React.FC = () => {
                       </label>
                       <input
                         id="tarjeta-proximo-vencimiento"
+                        name="proximo_vencimiento"
                         type="text"
                         inputMode="numeric"
                         placeholder="dd/mm"
                         maxLength={5}
                         className={styles.dateInput}
                         value={state.proximoVencimiento}
-                        onChange={(e) => handleDateInputChange('proximoVencimiento', e.target.value)}
+                        onChange={(e) => {
+                          handleDateInputChange('proximoVencimiento', e.target.value)
+                          if (fieldErrors.proximo_vencimiento) setFieldErrors({})
+                        }}
                         onBlur={() => handleDateBlur('proximoVencimiento')}
+                        aria-invalid={
+                          fieldErrors.proximo_vencimiento ? true : undefined
+                        }
+                        aria-describedby={
+                          fieldErrors.proximo_vencimiento
+                            ? 'tarjeta-proximo-vencimiento-error'
+                            : undefined
+                        }
                         required
                       />
+                      {fieldErrors.proximo_vencimiento && (
+                        <p
+                          id="tarjeta-proximo-vencimiento-error"
+                          className={fieldStyles.error}
+                        >
+                          {fieldErrors.proximo_vencimiento}
+                        </p>
+                      )}
                     </div>
                     <div className={styles.fechaCol}>
                       <label className={styles.subFieldLabel} htmlFor="tarjeta-ultimo-cierre">
@@ -769,15 +965,30 @@ export const TarjetaModal: React.FC = () => {
                       </label>
                       <input
                         id="tarjeta-ultimo-cierre"
+                        name="ultimo_cierre"
                         type="text"
                         inputMode="numeric"
                         placeholder="dd/mm"
                         maxLength={5}
                         className={styles.dateInput}
                         value={state.ultimoCierre}
-                        onChange={(e) => handleDateInputChange('ultimoCierre', e.target.value)}
+                        onChange={(e) => {
+                          handleDateInputChange('ultimoCierre', e.target.value)
+                          if (fieldErrors.ultimo_cierre) setFieldErrors({})
+                        }}
                         onBlur={() => handleDateBlur('ultimoCierre')}
+                        aria-invalid={fieldErrors.ultimo_cierre ? true : undefined}
+                        aria-describedby={
+                          fieldErrors.ultimo_cierre
+                            ? 'tarjeta-ultimo-cierre-error'
+                            : undefined
+                        }
                       />
+                      {fieldErrors.ultimo_cierre && (
+                        <p id="tarjeta-ultimo-cierre-error" className={fieldStyles.error}>
+                          {fieldErrors.ultimo_cierre}
+                        </p>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -785,9 +996,15 @@ export const TarjetaModal: React.FC = () => {
                 {/* Límite de Crédito (Componente Universal MontoInput) */}
                 <div className={styles.formField} data-modal-field>
                   <MontoInput
+                    id="tarjeta-limite-credito"
+                    name="limite_credito"
                     label="Límite de crédito"
                     value={state.limiteCredito}
-                    onChange={(v) => dispatch({ type: 'SET_FIELD', field: 'limiteCredito', value: v })}
+                    onChange={(v) => {
+                      dispatch({ type: 'SET_FIELD', field: 'limiteCredito', value: v })
+                      if (fieldErrors.limite_credito) setFieldErrors({})
+                    }}
+                    error={fieldErrors.limite_credito || null}
                     moneda={state.moneda}
                     allowDecimals
                   />
@@ -804,6 +1021,7 @@ export const TarjetaModal: React.FC = () => {
                     </div>
                     <div className={styles.percepcionBadgeInput}>
                       <input
+                        aria-label="Recargo compras en Dólares (%)"
                         id="percepcion-me"
                         type="number"
                         min={0}

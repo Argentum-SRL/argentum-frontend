@@ -25,6 +25,7 @@ import ProximosBloque from '@/components/transacciones/ProximosBloque'
 import GruposCuotasTab from '@/components/transacciones/GruposCuotasTab'
 import { EmptyState, PageSummaryBar } from '@/components/ui'
 import SegmentedControl from '@/components/ui/SegmentedControl'
+import { useTituloPagina } from '@/hooks/useTituloPagina'
 
 const PAGE_SIZE = 50
 
@@ -43,6 +44,7 @@ function renderMetasTexto(texto: string, monto: string | null) {
 }
 
 export default function TransaccionesPage() {
+  useTituloPagina('Transacciones')
   const { usuario } = useAuth()
   const { periodo: periodoActual, loading: loadingPeriodo } = usePeriodoActual()
   const { lastDataUpdate } = useNotificaciones()

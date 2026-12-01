@@ -3,6 +3,7 @@ import { sileo } from 'sileo'
 import { useTheme } from '@/hooks/useTheme'
 import { seCorta } from './avisosLab'
 import styles from './MarcoAvisos.module.css'
+import { useTituloPagina } from '@/hooks/useTituloPagina'
 
 interface MensajeMostrar {
   accion: 'mostrar'
@@ -32,6 +33,7 @@ function buscarElementoTitulo(): Element | null {
  * Marco aislado para renderizar y medir avisos reales de sileo en un iframe.
  */
 export default function MarcoAvisos() {
+  useTituloPagina('Marco de avisos')
   const temaCtx = useTheme()
   const temaRef = useRef(temaCtx)
   const timerRef = useRef<number | null>(null)

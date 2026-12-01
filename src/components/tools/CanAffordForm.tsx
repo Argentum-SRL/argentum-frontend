@@ -1,6 +1,6 @@
 import React from 'react';
 import { Calendar, Coins } from '@/components/ui/icons';
-import { Button, MontoInput, AyudaBoton } from '@/components/ui';
+import { Button, MontoInput, TextoConAyuda } from '@/components/ui';
 import SegmentedControl from '@/components/ui/SegmentedControl';
 import { MAX_MONTO_INTEGRIDAD } from '@/lib/constants/limits';
 import { useAuth } from '@/hooks/useAuth';
@@ -93,15 +93,15 @@ export const CanAffordForm: React.FC<CanAffordFormProps> = ({
   return (
     <div className={styles.card}>
       <div className={`${styles.cardHeader} ${canAffordStyles.cardHeaderCentered}`}>
-        <div className={canAffordStyles.cardTitleRow}>
-          <h2 className={styles.cardTitle}>¿Qué estás pensando comprar?</h2>
-          <AyudaBoton
-            titulo="¿Me lo puedo permitir?"
-            texto={TEXTO_AYUDA_PERMITIRSE}
-          />
-        </div>
+        <h2 className={styles.cardTitle}>¿Qué estás pensando comprar?</h2>
         <p className={styles.cardSubtitle}>
-          Analizá si podés permitirte esta compra
+          <TextoConAyuda
+            texto="Analizá si podés permitirte esta compra"
+            ayuda={{
+              titulo: '¿Me lo puedo permitir?',
+              intro: TEXTO_AYUDA_PERMITIRSE,
+            }}
+          />
         </p>
       </div>
 
@@ -239,7 +239,9 @@ export const CanAffordForm: React.FC<CanAffordFormProps> = ({
                   {tna !== '' && (isNaN(parseFloat(tna)) || parseFloat(tna) < 0.1 || parseFloat(tna) > 3000) && (
                     <span className={styles.errorText}>La tasa tiene que estar entre 0,1% y 3.000%</span>
                   )}
-                  <span className={styles.inputDesc}>Figura en la web del comercio. Ej: 120% anual.</span>
+                  <span className={styles.inputDesc}>
+                    Figura en el sitio del comercio. Ej: 120% anual.
+                  </span>
                 </div>
               )}
             </>

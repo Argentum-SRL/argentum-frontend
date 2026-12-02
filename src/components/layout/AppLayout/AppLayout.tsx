@@ -1,5 +1,16 @@
-import { useId, useState, useEffect, useRef, useCallback, type ReactNode } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import {
+  useId,
+  useState,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useCallback,
+  type ReactNode,
+  type PointerEvent as ReactPointerEvent,
+  type MouseEvent as ReactMouseEvent,
+} from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard, Wallet, ArrowUpDown, Activity, PieChart, Target, RefreshCw, Repeat,
   Bell, Search, Sun, Moon, LogOut, ChevronDown, User,
@@ -20,7 +31,12 @@ import styles from './AppLayout.module.css'
 
 // ── Icons ──────────────────────────────────────────────────────────────────
 
-const SIDEBAR_ICON_PROPS = { size: 18, strokeWidth: 1.75 }
+const SIDEBAR_ICON_SIZE = 18
+const DESKTOP_SCRUB_THRESHOLD_PX = 7
+
+function rubberbandDesktop(overshoot: number, dimension: number, constant = 0.35): number {
+  return (overshoot * dimension * constant) / (dimension + constant * Math.abs(overshoot))
+}
 
 function MoonIcon({ size = 28, color = 'rgba(255,255,255,0.85)' }: { size?: number, color?: string } = {}) {
   const maskId = `moon-${useId().replace(/[^a-z0-9]/gi, '')}`
@@ -69,12 +85,33 @@ export default function AppLayout({ children }: AppLayoutProps) {
   const abrirPanelNotificaciones = useCallback(() => setIsDrawerOpen(true), [])
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const location = useLocation()
+  const navigate = useNavigate()
   const [isMoreOpen, setIsMoreOpen] = useState(false)
   const [isProfileOpen, setIsProfileOpen] = useState(false)
   const profileRef = useRef<HTMLDivElement>(null)
   const [prevPath, setPrevPath] = useState(location.pathname)
   const [hoveredNav, setHoveredNav] = useState<string | null>(null)
   const [hoveredBtn, setHoveredBtn] = useState<string | null>(null)
+
+  const desktopTrackRef = useRef<HTMLDivElement | null>(null)
+  const desktopIndicatorRef = useRef<HTMLDivElement | null>(null)
+  const desktopItemRefs = useRef<(HTMLAnchorElement | null)[]>([])
+  const [isDesktopScrubbing, setIsDesktopScrubbing] = useState(false)
+  const [desktopScrubIndex, setDesktopScrubIndex] = useState<number | null>(null)
+  const desktopDragRef = useRef<{
+    active: boolean
+    pointerId: number
+    startX: number
+    isDragging: boolean
+    currentSlot: number
+  }>({
+    active: false,
+    pointerId: -1,
+    startX: 0,
+    isDragging: false,
+    currentSlot: -1,
+  })
+  const suppressDesktopClickRef = useRef(false)
 
   useEffect(() => {
     // Registrar evento de visita de forma transparente sin bloquear ni alertar al usuario
@@ -125,7 +162,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
     setFotoError(false)
   }
 
-  const desktopNavItems = [
+  const desktopNavItems = useMemo(() => [
     ...NAV_BASE,
     { label: 'Herramientas', path: '/app/herramientas', Icon: Calculator },
     { label: 'Análisis', path: '/app/analisis', Icon: Activity },
@@ -133,7 +170,175 @@ export default function AppLayout({ children }: AppLayoutProps) {
       { label: 'Lo que se repite', path: '/app/lo-que-se-repite', Icon: Repeat },
       { label: 'Admin', path: '/admin', Icon: Shield },
     ] : []),
-  ]
+  ], [is_admin])
+
+  const desktopActiveIndex = useMemo(
+    () => desktopNavItems.findIndex((item) => location.pathname === item.path),
+    [desktopNavItems, location.pathname],
+  )
+
+  const desktopVisualActiveIndex =
+    isDesktopScrubbing && desktopScrubIndex !== null ? desktopScrubIndex : desktopActiveIndex
+
+  const syncDesktopIndicator = useCallback((slotIndex: number) => {
+    const indicator = desktopIndicatorRef.current
+    if (!indicator) return
+    const target = slotIndex >= 0 ? desktopItemRefs.current[slotIndex] : null
+    if (target) {
+      indicator.style.opacity = '1'
+      indicator.style.width = `${Math.round(target.offsetWidth)}px`
+      indicator.style.transform = `translate3d(${Math.round(target.offsetLeft)}px, 0, 0)`
+    } else {
+      indicator.style.opacity = '0'
+    }
+  }, [])
+
+  useLayoutEffect(() => {
+    if (isDesktopScrubbing) return
+    syncDesktopIndicator(desktopActiveIndex)
+  }, [desktopActiveIndex, desktopNavItems.length, isDesktopScrubbing, syncDesktopIndicator])
+
+  useEffect(() => {
+    const track = desktopTrackRef.current
+    if (!track) return
+    const handleSync = () => {
+      if (!desktopDragRef.current.isDragging) {
+        syncDesktopIndicator(desktopActiveIndex)
+      }
+    }
+    if (typeof ResizeObserver !== 'undefined') {
+      const observer = new ResizeObserver(handleSync)
+      observer.observe(track)
+      return () => observer.disconnect()
+    }
+    window.addEventListener('resize', handleSync)
+    return () => window.removeEventListener('resize', handleSync)
+  }, [desktopActiveIndex, syncDesktopIndicator])
+
+  const getDesktopClosestSlot = useCallback((clientX: number): { slot: number; indicatorX: number } => {
+    const track = desktopTrackRef.current
+    const total = desktopNavItems.length
+    const firstItem = desktopItemRefs.current[0]
+    const lastItem = desktopItemRefs.current[total - 1]
+    if (!track || !firstItem || !lastItem) {
+      return { slot: desktopActiveIndex >= 0 ? desktopActiveIndex : 0, indicatorX: 0 }
+    }
+
+    const trackRect = track.getBoundingClientRect()
+    const itemWidth = firstItem.offsetWidth
+    const minLeft = firstItem.offsetLeft
+    const maxLeft = lastItem.offsetLeft
+    const rawCenterX = clientX - trackRect.left
+    const desiredLeft = rawCenterX - itemWidth / 2
+
+    let indicatorX = desiredLeft
+    if (desiredLeft < minLeft) {
+      indicatorX = minLeft + rubberbandDesktop(desiredLeft - minLeft, itemWidth)
+    } else if (desiredLeft > maxLeft) {
+      indicatorX = maxLeft + rubberbandDesktop(desiredLeft - maxLeft, itemWidth)
+    }
+
+    let closestSlot = 0
+    let closestDistance = Number.POSITIVE_INFINITY
+    for (let i = 0; i < total; i++) {
+      const el = desktopItemRefs.current[i]
+      if (!el) continue
+      const center = el.offsetLeft + el.offsetWidth / 2
+      const dist = Math.abs(rawCenterX - center)
+      if (dist < closestDistance) {
+        closestDistance = dist
+        closestSlot = i
+      }
+    }
+
+    return { slot: closestSlot, indicatorX }
+  }, [desktopActiveIndex, desktopNavItems.length])
+
+  const handleDesktopPointerDown = useCallback((e: ReactPointerEvent<HTMLDivElement>) => {
+    if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return
+    desktopDragRef.current = {
+      active: true,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      isDragging: false,
+      currentSlot: desktopActiveIndex,
+    }
+  }, [desktopActiveIndex])
+
+  const handleDesktopPointerMove = useCallback((e: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = desktopDragRef.current
+    if (!drag.active || e.pointerId !== drag.pointerId) return
+
+    if (!drag.isDragging) {
+      if (Math.abs(e.clientX - drag.startX) < DESKTOP_SCRUB_THRESHOLD_PX) return
+      drag.isDragging = true
+      setIsDesktopScrubbing(true)
+      try {
+        desktopTrackRef.current?.setPointerCapture(e.pointerId)
+      } catch {
+        // Ignorar
+      }
+    }
+
+    const { slot, indicatorX } = getDesktopClosestSlot(e.clientX)
+    const indicator = desktopIndicatorRef.current
+    if (indicator) {
+      indicator.style.opacity = '1'
+      indicator.style.transform = `translate3d(${indicatorX}px, 0, 0) scale(1.04)`
+    }
+
+    if (slot !== drag.currentSlot) {
+      drag.currentSlot = slot
+      setDesktopScrubIndex(slot)
+    }
+  }, [getDesktopClosestSlot])
+
+  const finishDesktopScrub = useCallback((e: ReactPointerEvent<HTMLDivElement>, commit: boolean) => {
+    const drag = desktopDragRef.current
+    if (!drag.active || e.pointerId !== drag.pointerId) return
+
+    const wasDragging = drag.isDragging
+    const targetSlot = drag.currentSlot
+
+    drag.active = false
+    drag.isDragging = false
+    drag.pointerId = -1
+
+    if (!wasDragging) return
+
+    try {
+      if (desktopTrackRef.current?.hasPointerCapture(e.pointerId)) {
+        desktopTrackRef.current.releasePointerCapture(e.pointerId)
+      }
+    } catch {
+      // Ignorar
+    }
+
+    suppressDesktopClickRef.current = true
+    window.setTimeout(() => {
+      suppressDesktopClickRef.current = false
+    }, 80)
+
+    setIsDesktopScrubbing(false)
+    setDesktopScrubIndex(null)
+
+    if (!commit || targetSlot < 0) {
+      syncDesktopIndicator(desktopActiveIndex)
+      return
+    }
+
+    syncDesktopIndicator(targetSlot)
+    const targetItem = desktopNavItems[targetSlot]
+    if (targetItem && location.pathname !== targetItem.path) {
+      navigate(targetItem.path)
+    }
+  }, [desktopActiveIndex, desktopNavItems, location.pathname, navigate, syncDesktopIndicator])
+
+  const handleDesktopLinkClick = useCallback((e: ReactMouseEvent<HTMLAnchorElement>) => {
+    if (suppressDesktopClickRef.current) {
+      e.preventDefault()
+    }
+  }, [])
 
   return (
     <PanelNotificacionesContext.Provider value={abrirPanelNotificaciones}>
@@ -156,21 +361,58 @@ export default function AppLayout({ children }: AppLayoutProps) {
 
         {/* Center: Top Navigation */}
         <nav className={styles.headerCenter} aria-label="Navegación principal">
-          <div className={styles.topNavPill}>
-            {desktopNavItems.map(({ label, path, Icon }) => (
-              <Link
-                key={path}
-                to={path}
-                className={[styles.navItem, isActive(path) ? styles.navItemActive : ''].filter(Boolean).join(' ')}
-                onMouseEnter={() => setHoveredNav(path)}
-                onMouseLeave={() => setHoveredNav(null)}
-              >
-                <span className={styles.navIcon}>
-                  <Icon {...SIDEBAR_ICON_PROPS} isHovered={hoveredNav === path} />
-                </span>
-                <span className={styles.navLabel}>{label}</span>
-              </Link>
-            ))}
+          <div
+            className={[
+              styles.topNavPill,
+              isDesktopScrubbing ? styles.topNavPillScrubbing : '',
+            ].filter(Boolean).join(' ')}
+          >
+            <div
+              ref={desktopTrackRef}
+              className={styles.topNavTrack}
+              onPointerDown={handleDesktopPointerDown}
+              onPointerMove={handleDesktopPointerMove}
+              onPointerUp={(e) => finishDesktopScrub(e, true)}
+              onPointerCancel={(e) => finishDesktopScrub(e, false)}
+            >
+              <div
+                ref={desktopIndicatorRef}
+                className={[
+                  styles.desktopIndicator,
+                  isDesktopScrubbing ? styles.desktopIndicatorDragging : '',
+                ].filter(Boolean).join(' ')}
+                aria-hidden="true"
+              />
+              {desktopNavItems.map(({ label, path, Icon }, idx) => {
+                const isVisualActive = desktopVisualActiveIndex === idx
+                return (
+                  <Link
+                    key={path}
+                    to={path}
+                    ref={(el) => { desktopItemRefs.current[idx] = el }}
+                    className={[
+                      styles.navItem,
+                      isVisualActive ? styles.navItemActive : '',
+                    ].filter(Boolean).join(' ')}
+                    title={label}
+                    aria-label={label}
+                    aria-current={isActive(path) ? 'page' : undefined}
+                    draggable={false}
+                    onClick={handleDesktopLinkClick}
+                    onMouseEnter={() => setHoveredNav(path)}
+                    onMouseLeave={() => setHoveredNav(null)}
+                  >
+                    <span className={styles.navIcon}>
+                      <Icon
+                        size={SIDEBAR_ICON_SIZE}
+                        strokeWidth={isVisualActive ? 2 : 1.75}
+                        isHovered={hoveredNav === path || isVisualActive}
+                      />
+                    </span>
+                  </Link>
+                )
+              })}
+            </div>
           </div>
         </nav>
 

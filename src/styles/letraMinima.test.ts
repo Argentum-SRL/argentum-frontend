@@ -13,7 +13,6 @@ type CategoriaChica =
 
 const EXCEPCIONES: ReadonlyArray<readonly [string, string, CategoriaChica]> = [
   ['components/billeteras/ActualizarSaldoModal.module.css', '.billeteraBadge', 'chip-badge'],
-  ['components/billeteras/ActualizarSaldoModal.module.css', '.monedaBadge', 'chip-badge'],
   ['components/billeteras/ActualizarSaldoModal.module.css', '.diffStatusLabel', 'chip-badge'],
   ['components/billeteras/BankPickerModal.parte1.css', '.sectionLabel', 'eyebrow'],
   ['components/billeteras/BankPickerModal.parte1.css', '.bankPreviewTipo', 'chip-badge'],

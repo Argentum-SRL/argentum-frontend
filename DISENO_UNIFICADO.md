@@ -972,3 +972,12 @@ Para todas las tarjetas, secciones o bloques de informe que admitan plegado o de
   `--alto-sin-conexion` en `:root` (`0px` al ocultarse) para que headers, layouts, modales
   y toasts bajen sin quedar tapados, y desaparece a los 3 segundos de volver la conexión.
 - En `src/utils/errorMessages.ts`, los errores de red o timeout sin `response` devuelven `"No hay conexión. Probá de nuevo cuando vuelva internet."`.
+
+---
+
+## 25. Foco en inputs embebidos dentro de cards (Prohibición de recuadro interno — 01/12/2026)
+- **Principio obligatorio (decisión permanente de Sebastián):** En todos los módulos donde un `<input>` transparente (`border: none; background: transparent`) vive dentro de un card o wrapper compuesto que lo recubre (por ejemplo `MontoInput` / `.montoHeroField`, `BankPickerModal` `.saldoInput`, `AlertasPorcentajeCampo` `.porcentajeField`, `TarjetaModal` `.cardDigitsInput` / `.cycleValueInput` / `.percepcionInputNumber`, `Tools` `.fwNumInput` / `.wbCustomInput`, `FilterBar` `.popoverSearchInput`, `PhoneLoginPage` `.phoneInput`, `SearchModal` `.input`), el foco visual se marca **únicamente en el contenedor externo** mediante `:focus-within`.
+- **Prohibición:** El `<input>` interno nunca debe dibujar `outline` ni `box-shadow` en `:focus` ni `:focus-visible` (`outline: none; box-shadow: none;`), para evitar el doble recuadro dentro del card.
+- **Control automático:** Custodiado por `AC.7` en `src/styles/accesibilidad.test.ts` (en coexistencia con `AC.4`, que valida `:focus-within` en el archivo CSS).
+- **Badge de moneda en `ActualizarSaldoModal`:** No incluir `.monedaBadge` en el header porque la moneda ya aparece en `MontoInput`.
+- **Pregunta de saldo en Dashboard (`AvisosConfianza`):** Nunca se muestra ni solicita para billeteras de efectivo (`es_efectivo === true`), únicamente para el resto de billeteras operativas.

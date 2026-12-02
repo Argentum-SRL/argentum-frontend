@@ -625,6 +625,11 @@
   align-items: center;
 }
 
+.inlineNameWrap:focus-within,
+.bankPreviewInputWrapper:focus-within {
+  box-shadow: var(--focus-ring);
+}
+
 .inlineNameInput,
 .bankPreviewNombreInput {
   background: transparent;
@@ -644,14 +649,10 @@
   transition: border-color 140ms ease;
 }
 
-.inlineNameInput,
-.bankPreviewNombreInput:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
-  outline-offset: 2px;
-}
-
 .inlineNameInput:focus,
-.bankPreviewNombreInput:focus {
+.inlineNameInput:focus-visible,
+.bankPreviewNombreInput:focus,
+.bankPreviewNombreInput:focus-visible {
   outline: none;
   box-shadow: none;
   border-bottom-color: var(--text-2);

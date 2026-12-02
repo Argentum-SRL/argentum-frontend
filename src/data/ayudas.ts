@@ -125,7 +125,10 @@ export const AYUDAS: Record<ClaveAyuda, AyudaContenido> = {
       'solo baja tu cuenta.',
   },
   cierreVencimiento: {
-    titulo: 'Cierre y vencimiento',
+    titulo: 'Fechas de la tarjeta',
+    intro:
+      'Con las fechas del resumen, Argentum sabe en qué resumen pagás cada ' +
+      'compra y cuánto vas a pagar cada mes.',
     opciones: [
       {
         titulo: 'Cierre',
@@ -137,10 +140,32 @@ export const AYUDAS: Record<ClaveAyuda, AyudaContenido> = {
         titulo: 'Vencimiento',
         texto: 'Hasta qué día tenés para pagar el resumen.',
       },
+      {
+        titulo: 'Cómo las sigue Argentum',
+        texto:
+          'Al cargar la tarjeta ponés el próximo cierre y el próximo ' +
+          'vencimiento (y el último cierre, si lo tenés). Con eso aprende ' +
+          'cada cuánto cierra, por ejemplo el 25 de cada mes o el cuarto ' +
+          'jueves, y calcula sola los meses que vienen.',
+      },
+      {
+        titulo: 'Si el banco cambia un solo mes',
+        texto:
+          'Debajo de las fechas de ese resumen tocá el link para cambiarlas. ' +
+          'Cambia solo ese mes y las compras pasan solas al resumen que ' +
+          'corresponde.',
+      },
+      {
+        titulo: 'Si cambian para siempre',
+        texto:
+          'Editá la tarjeta y poné las fechas de tu último resumen. Cambian ' +
+          'todos los meses que vienen.',
+      },
     ],
     ejemplo:
-      'Si tu tarjeta cierra el 25 y vence el 5, una compra del 20/11 la ' +
-      'pagás el 5/12 y una del 26/11, el 5/01.',
+      'Tu tarjeta cierra el 25 y vence el 5. Una compra del 20/11 la pagás ' +
+      'el 5/12 y una del 26/11, el 5/01. Si en diciembre el banco cierra el ' +
+      '22, una compra del 23/12 pasa al resumen de enero.',
   },
   compraEnCuotas: {
     titulo: 'Compras en cuotas',

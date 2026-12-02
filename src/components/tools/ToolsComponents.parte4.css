@@ -32,9 +32,11 @@
   min-width: 0;
 }
 
+/* El foco visual lo marca .fwInlineInput:focus-within; sin recuadro interno en el input. */
+.fwNumInput:focus,
 .fwNumInput:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
-  outline-offset: 2px;
+  outline: none;
+  box-shadow: none;
 }
 
 .fwNumInput::placeholder {

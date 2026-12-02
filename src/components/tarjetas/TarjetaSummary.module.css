@@ -216,6 +216,28 @@
   opacity: 0.85;
 }
 
+.cambiarFechasBtn {
+  position: relative;
+  height: auto;
+  min-height: 28px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.3;
+  margin-top: 2px;
+}
+
+.cambiarFechasBtn::before {
+  content: '';
+  position: absolute;
+  inset: -8px -4px;
+}
+
 
 /* ── Tarjeta de Resumen (Clean FinTech Card) ── */
 .summaryCard {

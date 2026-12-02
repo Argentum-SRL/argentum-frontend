@@ -293,9 +293,9 @@
 }
 
 .cardDigitsHero:focus-within {
-  border-color: var(--border);
+  border-color: var(--primary);
   background: var(--surface);
-  box-shadow: var(--elevation-none);
+  box-shadow: var(--focus-ring);
 }
 
 .cardDigitsPrefix {
@@ -324,9 +324,11 @@
   white-space: nowrap !important; /* nowrap-ok: input numérico de 4 dígitos */
 }
 
+/* El foco visual lo marca .cardDigitsHero:focus-within; sin recuadro interno en el input. */
+.cardDigitsInput:focus,
 .cardDigitsInput:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
-  outline-offset: 2px;
+  outline: none;
+  box-shadow: none;
 }
 
 .cardDigitsInput::placeholder {
@@ -348,9 +350,9 @@
 }
 
 .cycleDualCard:focus-within {
-  border-color: var(--border);
+  border-color: var(--primary);
   background: var(--surface);
-  box-shadow: var(--elevation-none);
+  box-shadow: var(--focus-ring);
 }
 
 .cycleCol {
@@ -399,9 +401,11 @@
   padding: 0;
 }
 
+/* El foco visual lo marca .cycleDualCard:focus-within; sin recuadro interno en el input. */
+.cycleValueInput:focus,
 .cycleValueInput:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
-  outline-offset: 2px;
+  outline: none;
+  box-shadow: none;
 }
 
 .cycleDivider {
@@ -504,9 +508,9 @@
 }
 
 .percepcionCard:focus-within {
-  border-color: var(--border);
+  border-color: var(--primary);
   background: var(--surface);
-  box-shadow: var(--elevation-none);
+  box-shadow: var(--focus-ring);
 }
 
 .percepcionInfo {
@@ -563,9 +567,11 @@
   padding: 0;
 }
 
+/* El foco visual lo marca .percepcionCard:focus-within; sin recuadro interno en el input. */
+.percepcionInputNumber:focus,
 .percepcionInputNumber:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
-  outline-offset: 2px;
+  outline: none;
+  box-shadow: none;
 }
 
 .percepcionSuffixText {

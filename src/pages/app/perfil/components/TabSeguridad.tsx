@@ -26,6 +26,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { sileo } from 'sileo'
 import { useModal } from '@/hooks/useModal'
 import { getErrorMessage } from '@/utils/errorMessages'
+import { leerErrorDescarga } from '@/utils/errorDescarga'
 import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
 import fieldStyles from '@/components/ui/Field/Field.module.css'
 import { getPasswordRequirements, validatePassword, validatePasswordConfirmation } from '@/utils/password.utils'
@@ -250,8 +251,15 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
       URL.revokeObjectURL(url)
       sileo.success({ title: 'Datos descargados.' })
     } catch (err: unknown) {
+      const detalleDescarga = await leerErrorDescarga(
+        err,
+        'No se pudo armar el archivo. Probá de nuevo en unos minutos.',
+      )
       sileo.error({
-        title: getErrorMessage(err, 'No se pudo armar el archivo. Probá de nuevo en unos minutos.'),
+        title: getErrorMessage(
+          { response: { data: { detail: detalleDescarga } } },
+          'No se pudo armar el archivo. Probá de nuevo en unos minutos.',
+        ),
       })
     } finally {
       setIsDownloading(false)

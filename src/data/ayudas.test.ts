@@ -20,7 +20,12 @@ const USO_ESPERADO: Record<Exclude<ClaveAyuda, 'montosAnalisis'>, string[]> = {
     'components/billeteras/CambiarFechaSaldoModal.tsx',
   ],
   pagarResumen: ['components/tarjetas/PagarResumenModal.tsx'],
-  cierreVencimiento: ['components/tarjetas/TarjetaModal.tsx'],
+  // pedido de Sebastián 01/12: cierreVencimiento también en TarjetaSummary y FechasResumenModal
+  cierreVencimiento: [
+    'components/tarjetas/TarjetaModal.tsx',
+    'components/tarjetas/TarjetaSummary.tsx',
+    'components/tarjetas/FechasResumenModal.tsx',
+  ],
   compraEnCuotas: ['components/transacciones/GruposCuotasTab.tsx'],
   reintegro: ['components/transacciones/ReintegroPaso.tsx'],
   queEsEstaPlata: ['components/transacciones/QueEsEstaPlataModal.tsx'],

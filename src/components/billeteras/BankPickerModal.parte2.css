@@ -39,9 +39,11 @@
   font-weight: 600;
 }
 
+/* El foco visual lo marca .saldoWrap:focus-within; sin recuadro interno en el input. */
+.saldoInput:focus,
 .saldoInput:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
-  outline-offset: 2px;
+  outline: none;
+  box-shadow: none;
 }
 
 /* Color picker */

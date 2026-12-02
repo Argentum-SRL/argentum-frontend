@@ -166,4 +166,128 @@ describe('Accesibilidad (fase_k2_noche — Parte A)', () => {
     expect(code).not.toMatch(/conSigno\s*\(\s*saldo_disponible\b/);
     expect(code).toMatch(/formatMonto\s*\(\s*saldo_disponible\b/);
   });
+
+  it('AC.7: inputs embebidos en cards no dibujan recuadro interno en :focus-visible', () => {
+    // Decisión permanente de Sebastián (01/12/2026): el foco lo marca el contenedor externo
+    // (:focus-within), nunca un outline o box-shadow interno en el <input> dentro del card.
+    const inputsEmbebidos: ReadonlyArray<readonly [string, string]> = [
+      ['components/ui/MontoInput/MontoInput.module.css', '.montoHeroField'],
+      ['components/transacciones/TransaccionModal.parte1.css', '.montoHeroField'],
+      ['components/billeteras/BankPickerModal.parte2.css', '.saldoInput'],
+      ['components/presupuestos/AlertasPorcentajeCampo.module.css', '.porcentajeField'],
+      ['components/tarjetas/TarjetaModal.module.css', '.cardDigitsInput'],
+      ['components/tarjetas/TarjetaModal.module.css', '.cycleValueInput'],
+      ['components/tarjetas/TarjetaModal.module.css', '.percepcionInputNumber'],
+      ['components/tools/ToolsComponents.parte4.css', '.fwNumInput'],
+      ['components/tools/ToolsComponents.parte5.css', '.wbCustomInput'],
+      ['components/transacciones/FilterBar.parte1.css', '.popoverSearchInput'],
+      ['pages/auth/phone-login/PhoneLoginPage.module.css', '.phoneInput'],
+    ];
+
+    const fallos: string[] = [];
+    for (const [rel, selector] of inputsEmbebidos) {
+      const clean = fs
+        .readFileSync(path.join(SRC_DIR, rel), 'utf-8')
+        .replace(/\/\*[\s\S]*?\*\//g, '');
+      const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const blockRe = new RegExp(
+        `${escaped}:focus-visible\\b[^{]*\\{([^}]*)\\}`,
+        'g',
+      );
+      let m: RegExpExecArray | null;
+      while ((m = blockRe.exec(clean)) !== null) {
+        const decls = m[1]
+          .split(';')
+          .map((d) => d.trim())
+          .filter(Boolean);
+        let tieneRecuadroInterno = false;
+        for (const decl of decls) {
+          const idx = decl.indexOf(':');
+          if (idx === -1) continue;
+          const prop = decl.slice(0, idx).trim().toLowerCase();
+          const val = decl.slice(idx + 1).trim().toLowerCase();
+          if (prop === 'outline' && val !== 'none' && val !== '0') {
+            tieneRecuadroInterno = true;
+          }
+          if (prop === 'box-shadow' && val !== 'none') {
+            tieneRecuadroInterno = true;
+          }
+        }
+        if (tieneRecuadroInterno) {
+          fallos.push(`${rel} ${selector}:focus-visible dibuja recuadro interno`);
+        }
+      }
+    }
+    expect(fallos).toEqual([]);
+  });
+
+  it('AC.8: cada contenedor de input embebido marca el foco visible con :focus-within', () => {
+    // Tabla fija (archivo + clase del contenedor) armada con el listado de la Parte A.
+    const contenedores: ReadonlyArray<readonly [string, string]> = [
+      ['components/ui/MontoInput/MontoInput.module.css', '.montoHero'],
+      ['components/transacciones/TransaccionModal.parte1.css', '.montoHero'],
+      ['components/billeteras/BankPickerModal.parte2.css', '.saldoWrap'],
+      ['components/presupuestos/AlertasPorcentajeCampo.module.css', '.inputBox'],
+      ['components/tarjetas/TarjetaModal.module.css', '.cardDigitsHero'],
+      ['components/tarjetas/TarjetaModal.module.css', '.cycleDualCard'],
+      ['components/tarjetas/TarjetaModal.module.css', '.percepcionCard'],
+      ['components/tools/ToolsComponents.parte4.css', '.fwInlineInput'],
+      ['components/tools/ToolsComponents.parte5.css', '.wbCustomCuotasWrap'],
+      ['components/transacciones/FilterBar.parte1.css', '.popoverSearchBox'],
+      ['pages/auth/phone-login/PhoneLoginPage.module.css', '.phoneInputWrap'],
+      ['components/layout/AppLayout/SearchModal.module.css', '.formHeader'],
+      ['components/suscripciones/SuscripcionModal.module.css', '.inlineNameWrap'],
+      ['components/billeteras/BankPickerModal.parte1.css', '.inlineNameWrap'],
+      ['components/billeteras/BankPickerModal.parte1.css', '.bankPreviewInputWrapper'],
+    ];
+
+    const fallos: string[] = [];
+    for (const [rel, selector] of contenedores) {
+      const clean = fs
+        .readFileSync(path.join(SRC_DIR, rel), 'utf-8')
+        .replace(/\/\*[\s\S]*?\*\//g, '');
+      const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const blockRe = new RegExp(
+        `${escaped}:focus-within\\b[^{]*\\{([^}]*)\\}`,
+        'g',
+      );
+      let tieneFocoVisible = false;
+      let m: RegExpExecArray | null;
+      while ((m = blockRe.exec(clean)) !== null) {
+        const decls = m[1]
+          .split(';')
+          .map((d) => d.trim())
+          .filter(Boolean);
+        for (const decl of decls) {
+          const idx = decl.indexOf(':');
+          if (idx === -1) continue;
+          const prop = decl.slice(0, idx).trim().toLowerCase();
+          const val = decl.slice(idx + 1).trim().toLowerCase();
+          if (
+            (prop === 'border-color' || prop === 'border-bottom-color') &&
+            val !== 'none' &&
+            val !== 'transparent' &&
+            val !== '0'
+          ) {
+            tieneFocoVisible = true;
+          }
+          if (prop === 'outline' && val !== 'none' && val !== '0') {
+            tieneFocoVisible = true;
+          }
+          if (
+            prop === 'box-shadow' &&
+            val !== 'none' &&
+            val !== '0' &&
+            val !== 'var(--elevation-none)'
+          ) {
+            tieneFocoVisible = true;
+          }
+        }
+      }
+      if (!tieneFocoVisible) {
+        fallos.push(`${rel} ${selector}:focus-within sin foco visible`);
+      }
+    }
+    expect(fallos).toEqual([]);
+  });
 });

@@ -117,13 +117,11 @@
   padding: 0;
 }
 
-.porcentajeField:focus {
-  outline: none;
-}
-
+/* El foco visual lo marca .inputBox:focus-within; sin recuadro interno en el input. */
+.porcentajeField:focus,
 .porcentajeField:focus-visible {
   outline: none;
-  box-shadow: var(--focus-ring);
+  box-shadow: none;
 }
 
 .porcentajeField::placeholder {

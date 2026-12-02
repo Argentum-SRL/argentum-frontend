@@ -645,9 +645,11 @@
   font-family: inherit;
 }
 
+/* El foco visual lo marca .popoverSearchBox:focus-within; sin recuadro interno en el input. */
+.popoverSearchInput:focus,
 .popoverSearchInput:focus-visible {
   outline: none;
-  box-shadow: var(--focus-ring);
+  box-shadow: none;
 }
 
 .popoverSearchInput::placeholder {

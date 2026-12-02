@@ -309,7 +309,6 @@ export interface ControlSaldoPreview {
   ultimo_movimiento: string | null
   huecos: HuecoRead[]
   posibles_duplicados: DuplicadoRead[]
-  guardar_directo: boolean
 }
 
 export interface ActualizarSaldoPayload {
@@ -944,7 +943,6 @@ export interface ConfiguracionNotificacion {
   cuota_vence_whatsapp: boolean
   presupuestos_activo?: boolean
   presupuesto_umbral_1: number
-  presupuesto_umbral_1_activo: boolean
   presupuesto_umbral_1_web: boolean
   presupuesto_umbral_1_whatsapp: boolean
   presupuesto_umbral_2_web: boolean

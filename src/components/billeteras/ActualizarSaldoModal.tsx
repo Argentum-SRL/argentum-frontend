@@ -20,7 +20,6 @@ interface ActualizarSaldoModalProps {
   onClose: () => void
   onActualizado: () => void
   onCargarMovimiento: (tipo: 'egreso' | 'ingreso') => void
-  previewInicial?: ControlSaldoPreview | null
 }
 
 function formatDiaMes(fechaStr: string): string {
@@ -33,7 +32,6 @@ export default function ActualizarSaldoModal({
   onClose,
   onActualizado,
   onCargarMovimiento,
-  previewInicial,
 }: ActualizarSaldoModalProps) {
   const [prevIsOpen, setPrevIsOpen] = useState(isOpen)
   const [step, setStep] = useState<1 | 2>(1)
@@ -56,15 +54,9 @@ export default function ActualizarSaldoModal({
   if (prevIsOpen !== isOpen) {
     setPrevIsOpen(isOpen)
     if (isOpen) {
-      if (previewInicial) {
-        setStep(2)
-        setMonto(previewInicial.saldo_declarado)
-        setPreview(previewInicial)
-      } else {
-        setStep(1)
-        setMonto(null)
-        setPreview(null)
-      }
+      setStep(1)
+      setMonto(null)
+      setPreview(null)
       setIncluirRendimiento(true)
       setIsLoadingPreview(false)
       setIsSubmitting(false)
@@ -190,9 +182,6 @@ export default function ActualizarSaldoModal({
                 <span className={styles.billeteraBadge}>
                   <Wallet size={12} />
                   <span>{nombreBilletera}</span>
-                </span>
-                <span className={styles.monedaBadge}>
-                  {billetera.moneda === 'USD' ? 'Dólares' : 'Pesos'}
                 </span>
               </div>
             </div>

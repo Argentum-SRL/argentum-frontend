@@ -127,6 +127,7 @@ Nota: `.agents/`, `.claude/` y `.codex/` no se versionan en Git. Este archivo es
     - **Avisos Informativos Limpios y Despojados (Sin inputs inline ni botones redundantes):**
       - Prohibido el uso de inputs inline de monto o botones invasivos que se corten o rompan el diseño responsivo dentro de banners o avisos informativos.
       - El banner presenta exclusivamente el mensaje informativo conciso ("Hace X días que no cargás nada...", "¿Cuánto tenés hoy en [Billetera]?"), ícono contextual y un botón de cierre `X` circular (`border-radius: 50%`) discreto a la derecha para descartar.
+      - **Exclusión permanente de billeteras de efectivo en pregunta de saldo (01/12/2026):** La notificación/banner "¿Cuánto tenés hoy en [Billetera]?" del dashboard **nunca** se pregunta ni se muestra para billeteras de tipo efectivo (`es_efectivo === true`), solo para el resto de billeteras operativas (controlado en backend `pregunta_saldo_service.py` y en front por `esBilleteraElegiblePreguntaSaldo` en `src/utils/confianza.ts` + `AvisosConfianza.tsx`).
       - Al hacer clic sobre el cuerpo del banner o en su acción principal se abre el diálogo correspondiente (`ActualizarSaldoModal` con teclado adaptativo completo y validación sin truncamiento de dígitos, o el modal de carga de movimientos), delegando los flujos de escritura a modales espaciosos.
 
 16. **Doctrina Universal de Skeletons y Contención Estricta ("Los divs deben estar dentro de sus divs") (Fase G7, 30/10/2026):**
@@ -300,3 +301,8 @@ en su lista EXCEPCIONES con motivo aprobado por Sebastián.
 Control automático: src/components/ui/Modal/alturaModales.test.ts (fase_j4d). Las únicas medidas
 fijas permitidas dentro de un modal están en su lista EXCEPCIONES; agregar una exige motivo.
 La configuración de avisos vive únicamente en Perfil > Notificaciones (`TabNotificaciones`).
+
+### Decisiones permanentes de UI y Dashboard (01/12/2026)
+- **Sin recuadro de foco interno dentro de inputs embebidos en cards:** Cuando un `<input>` transparente vive dentro de un contenedor/card con bordes (como `MontoInput` / `.montoHeroField`, `.saldoInput`, `.porcentajeField`, `.cardDigitsInput`, `.cycleValueInput`, `.percepcionInputNumber`, `.fwNumInput`, `.wbCustomInput`, `.popoverSearchInput`, `.phoneInput`), el indicador visual de foco se aplica **exclusivamente al contenedor externo** que lo recubre (`:focus-within`). Queda **terminantemente prohibido** dibujar `outline` o `box-shadow` sobre el `<input>` interno en `:focus` o `:focus-visible` (siempre `outline: none; box-shadow: none;`). Custodiado por `AC.7` en `src/styles/accesibilidad.test.ts` y `DISENO_UNIFICADO.md` §25.
+- **Sin badge de moneda redundante en `ActualizarSaldoModal`:** El header del modal `ActualizarSaldoModal` muestra únicamente el badge de nombre de la billetera (`.billeteraBadge`); no lleva `.monedaBadge` porque la moneda ya se muestra dentro de `MontoInput`.
+- **Pregunta de saldo del dashboard excluye efectivo:** `AvisosConfianza` (front) y `pregunta_saldo_service.elegir_billetera_pregunta` (back) nunca preguntan ni muestran `"¿Cuánto tenés hoy en ...?"` para billeteras con `es_efectivo === true`, solo para el resto de billeteras operativas.

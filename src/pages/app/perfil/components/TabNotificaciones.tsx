@@ -17,6 +17,7 @@ import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
 import fieldStyles from '@/components/ui/Field/Field.module.css'
 import perfilStyles from '../PerfilPage.module.css'
 import localStyles from './TabNotificaciones.module.css'
+import { armarPedidoNotificaciones } from './notificacionesForm'
 
 const defaultNotificationFormState = {
   cuota_vence_activo: true,
@@ -597,27 +598,6 @@ const NotificacionesForm: React.FC<NotificacionesFormProps> = ({ initialConfig, 
                 )}
               </div>
 
-              {/* Row 3: Gastos Inusuales y Desvíos */}
-              <div className={localStyles.settingRow}>
-                <div className={localStyles.settingRowHeader}>
-                  <div className={localStyles.settingInfo}>
-                    <div className={localStyles.settingLabelGroup}>
-                      <span className={localStyles.settingLabel}>Gastos fuera de lo común</span>
-                    </div>
-                    <span className={localStyles.settingSubtitle}>
-                      Alerta ante consumos fuera de tu patrón habitual.
-                    </span>
-                  </div>
-                  <div className={localStyles.settingActions}>
-                    <Switch
-                      checked={form.gasto_inusual_activo}
-                      onChange={() => handleToggle('gasto_inusual_activo')}
-                      ariaLabel="Activar detección de gastos inusuales"
-                    />
-                  </div>
-                </div>
-              </div>
-
               {/* Row 4: Resumen Financiero Semanal */}
               <div className={localStyles.settingRow}>
                 <div className={localStyles.settingRowHeader}>
@@ -805,7 +785,7 @@ export const TabNotificaciones: React.FC = () => {
   const { config, updateConfig, isLoading } = useNotificaciones()
 
   const handleSave = async (formValues: NotificationFormState) => {
-    await updateConfig(formValues)
+    await updateConfig(armarPedidoNotificaciones(config, formValues))
   }
 
   if (isLoading && !config) {

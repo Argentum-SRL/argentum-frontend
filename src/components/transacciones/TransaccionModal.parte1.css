@@ -281,6 +281,10 @@
   gap: 8px;
 }
 
+.montoHero:focus-within {
+  box-shadow: var(--focus-ring);
+}
+
 /* Selector de moneda con bandera */
 .monedaSelector {
   display: flex;
@@ -382,9 +386,11 @@
   line-height: 1;
 }
 
+/* El foco visual lo marca .montoHero:focus-within; sin recuadro interno en el input. */
+.montoHeroField:focus,
 .montoHeroField:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
-  outline-offset: 2px;
+  outline: none;
+  box-shadow: none;
 }
 
 .montoHeroField::placeholder {

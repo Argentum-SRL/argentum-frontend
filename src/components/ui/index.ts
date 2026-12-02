@@ -11,7 +11,20 @@ import { TimeInput } from './TimeInput/TimeInput.tsx'
 import { SelectInput } from './SelectInput'
 import type { SelectOption } from './SelectInput'
 import { CollapseToggle, type CollapseToggleProps } from './CollapseToggle'
-import { AyudaBoton, type AyudaBotonProps } from './AyudaBoton/AyudaBoton.tsx'
+import {
+  AyudaBoton,
+  AyudaIcono,
+  type AyudaBotonProps,
+  type AyudaContenido,
+  type AyudaIconoProps,
+  type AyudaOpcion,
+} from './AyudaBoton/AyudaBoton.tsx'
+import {
+  TextoConAyuda,
+  type TextoConAyudaProps,
+} from './AyudaBoton/TextoConAyuda.tsx'
+import { partirUltimaPalabra } from './AyudaBoton/partirUltimaPalabra.ts'
+import { conNegritas } from '@/data/ayudas'
 import { PhoneCountrySelect } from './PhoneCountrySelect'
 import type { Country } from './PhoneCountrySelect'
 import SegmentedControl from './SegmentedControl'
@@ -39,7 +52,15 @@ export {
   CollapseToggle,
   type CollapseToggleProps,
   AyudaBoton,
+  AyudaIcono,
+  TextoConAyuda,
+  partirUltimaPalabra,
+  conNegritas,
   type AyudaBotonProps,
+  type AyudaContenido,
+  type AyudaIconoProps,
+  type AyudaOpcion,
+  type TextoConAyudaProps,
   PhoneCountrySelect, 
   type Country,
   SegmentedControl,
@@ -52,6 +73,7 @@ export {
 }
 
 export { ColorPicker } from './ColorPicker'
+export { SinConexion } from './SinConexion/SinConexion'
 export { WidgetErrorBoundary } from './ErrorBoundary/WidgetErrorBoundary'
 export { PageErrorBoundary } from './ErrorBoundary/PageErrorBoundary'
 export { RootErrorBoundary } from './ErrorBoundary/RootErrorBoundary'

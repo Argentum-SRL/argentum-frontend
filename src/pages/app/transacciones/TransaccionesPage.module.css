@@ -275,7 +275,7 @@
 .loadingState {
   padding: 60px 20px;
   text-align: center;
-  color: #8E9198;
+  color: var(--text-3);
   font-weight: 500;
 }
 

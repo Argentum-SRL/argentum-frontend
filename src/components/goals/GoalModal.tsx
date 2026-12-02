@@ -16,6 +16,8 @@ import { sileo } from 'sileo'
 import { DateInput, ColorPicker } from '@/components/ui'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { useAuth } from '@/hooks/useAuth'
+import { useBorrador } from '@/hooks/useBorrador'
+import modalStyles from '@/components/ui/Modal/Modal.module.css'
 
 interface GoalModalProps {
   open: boolean
@@ -122,6 +124,33 @@ export default function GoalModal({
     }
   }, [open, goal, sugerencia, usuario?.moneda_principal])
 
+  const { recuperado, descartar, limpiar } = useBorrador(
+    goal ? `meta:${goal.id}` : 'meta:nueva',
+    { nombre, monto_objetivo, moneda, fecha_limite, color, nota, estado },
+    (b) => {
+      if (typeof b.nombre === 'string') setField('nombre', b.nombre)
+      if (typeof b.monto_objetivo === 'number') {
+        setField('monto_objetivo', b.monto_objetivo)
+      }
+      if (b.moneda === 'ARS' || b.moneda === 'USD') setField('moneda', b.moneda)
+      if (typeof b.fecha_limite === 'string') setField('fecha_limite', b.fecha_limite)
+      if (typeof b.color === 'string') setField('color', b.color)
+      if (typeof b.nota === 'string') setField('nota', b.nota)
+    },
+    {
+      activo: open,
+      alDescartar: () => {
+        const defaultMoneda = (usuario?.moneda_principal as 'ARS' | 'USD') || 'ARS'
+        dispatch({ type: 'RESET', goal: goal || null, defaultMoneda, sugerencia })
+      },
+    }
+  )
+
+  const handleClose = () => {
+    limpiar()
+    onClose()
+  }
+
   const goNext = () => {
     const trimmedNombre = nombre.trim()
     if (!trimmedNombre) {
@@ -193,10 +222,11 @@ export default function GoalModal({
         await goalsService.createGoal(payload)
         sileo.success({ title: 'Meta creada.' })
       }
+      limpiar()
       onSuccess()
       onClose()
     } catch (err: unknown) {
-      const msg = getErrorMessage(err, 'Error al guardar la meta. Reintentá luego.')
+      const msg = getErrorMessage(err, 'No se pudo guardar la meta. Probá de nuevo.')
       dispatch({ type: 'SET_FIELD', field: 'localError', value: msg })
     } finally {
       dispatch({ type: 'SET_FIELD', field: 'isSubmitting', value: false })
@@ -206,12 +236,12 @@ export default function GoalModal({
   return (
     <Modal
       isOpen={open}
-      onClose={onClose}
+      onClose={handleClose}
       showHeader={false}
       noPadding
       autoHeight
       className={styles.modalGoal}
-      ariaLabel="Gestionar meta"
+      ariaLabel="Editar meta"
       stepDots={{ total: 2, current: step - 1 }}
     >
       <div
@@ -239,6 +269,20 @@ export default function GoalModal({
               </div>
 
               <div className={`${styles.formBody} ${styles.formBodyStep1}`} data-modal-stack>
+                {recuperado && (
+                  <div className={modalStyles.borradorBanner} role="status">
+                    <span className={modalStyles.borradorText}>
+                      Se recuperó lo que estabas cargando.
+                    </span>
+                    <button
+                      type="button"
+                      className={modalStyles.borradorBtn}
+                      onClick={descartar}
+                    >
+                      Descartar
+                    </button>
+                  </div>
+                )}
                 {localError && (
                   <div className={styles.localErrorAlert}>
                     <AlertCircle size={16} />
@@ -248,8 +292,11 @@ export default function GoalModal({
 
                 <div data-modal-block>
                 <div className={styles.formField} data-modal-field>
-                  <label className={styles.fieldLabel}>Nombre de la meta</label>
+                  <label htmlFor="goal-nombre" className={styles.fieldLabel}>
+                    Nombre de la meta
+                  </label>
                   <input
+                    id="goal-nombre"
                     type="text"
                     className={styles.fieldInput}
                     value={nombre}
@@ -343,8 +390,11 @@ export default function GoalModal({
                 </div>
 
                 <div className={styles.formField} data-modal-field>
-                  <label className={styles.fieldLabel}>Notas o motivación</label>
+                  <label htmlFor="goal-nota" className={styles.fieldLabel}>
+                    Notas o motivación
+                  </label>
                   <textarea
+                    id="goal-nota"
                     className={styles.textarea}
                     value={nota}
                     onChange={e => setField('nota', e.target.value)}

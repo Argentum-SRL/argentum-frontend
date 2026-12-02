@@ -26,6 +26,7 @@ import type { ConstellationPhase } from '@/components/ui/AtmosphericBackground/c
 import { IconPlayground } from './components/IconPlayground'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import styles from './AnimacionPreviewPage.module.css'
+import { useTituloPagina } from '@/hooks/useTituloPagina'
 
 const PREVIEW_PHRASES = [
   'Rotación uniforme (Ciclo)',
@@ -42,6 +43,7 @@ const PREVIEW_PHRASES = [
 ]
 
 export default function AnimacionPreviewPage() {
+  useTituloPagina('Vista previa de animación')
   const navigate = useNavigate()
   const { theme, toggleTheme } = useTheme()
 

@@ -1,0 +1,286 @@
+import React from 'react';
+import type { AyudaContenido } from '@/components/ui/AyudaBoton/AyudaBoton';
+
+/**
+ * Convierte segmentos entre "**" en elementos <strong>.
+ * Si el texto no tiene marcas "**", lo devuelve tal cual.
+ */
+export function conNegritas(texto: string): React.ReactNode {
+  if (!texto.includes('**')) {
+    return texto;
+  }
+  const partes = texto.split('**');
+  return partes.map((parte, indice) =>
+    indice % 2 === 1
+      ? React.createElement('strong', { key: indice }, parte)
+      : parte,
+  );
+}
+
+/**
+ * Catálogo centralizado de ayudas contextuales verificadas contra el código.
+ */
+export type ClaveAyuda =
+  | 'montosAnalisis'
+  | 'finDeMes'
+  | 'cuentaInversion'
+  | 'actualizarSaldo'
+  | 'fechaSaldo'
+  | 'pagarResumen'
+  | 'cierreVencimiento'
+  | 'compraEnCuotas'
+  | 'reintegro'
+  | 'queEsEstaPlata'
+  | 'aporteMeta'
+  | 'presupuestos'
+  | 'suscripciones'
+  | 'ciclo'
+  | 'gastoEnDolares'
+  | 'rendimientoPorAno';
+
+export const AYUDAS: Record<ClaveAyuda, AyudaContenido> = {
+  montosAnalisis: {
+    titulo: 'Cómo ver los montos',
+    opciones: [
+      {
+        titulo: 'Tal cual',
+        texto:
+          'Lo que pagaste o cobraste en ese momento. **Coincide exacto** ' +
+          'con tu banco y tus movimientos.',
+      },
+      {
+        titulo: 'En pesos de hoy',
+        texto:
+          'Trae meses anteriores a precios actuales (inflación del INDEC) ' +
+          'para ver **si realmente gastaste más o menos**.',
+      },
+    ],
+    ejemplo:
+      'En marzo gastaste **$100.000** en el súper y los precios subieron ' +
+      '**20%**. En pesos de hoy, marzo equivale a **$120.000**: si este mes ' +
+      'gastaste **$110.000**, en realidad **compraste menos**.',
+    nota:
+      'Solo aparece cuando mirás en **Pesos**. Como la inflación se publica ' +
+      'a mediados del mes siguiente, **lo más reciente se ve igual** en las ' +
+      'dos opciones.',
+  },
+  finDeMes: {
+    titulo: 'Cuánto te queda a fin de mes',
+    intro:
+      'Parte de la plata que tenés hoy en tus cuentas, le suma lo que ' +
+      'todavía vas a cobrar en este ciclo y le resta lo que ya sabés que ' +
+      'vas a pagar: resúmenes de tarjeta, cuotas, suscripciones y tus ' +
+      'gastos de todos los días según cómo venís gastando. No cuenta las ' +
+      'cuentas de inversión ni la plata apartada en metas.',
+    ejemplo:
+      'Tenés **$300.000**, te vence la tarjeta por **$180.000** y en lo que ' +
+      'queda del ciclo solés gastar **$90.000**: a fin de mes te quedan ' +
+      '**$30.000**.',
+    nota:
+      'Si hace varios días que no cargás movimientos, el número puede no ' +
+      'estar al día.',
+  },
+  cuentaInversion: {
+    titulo: 'Cuenta de inversión',
+    intro:
+      'Es plata que guardás para el largo plazo o para emergencias, como un ' +
+      'plazo fijo o una cuenta que rinde. No suma a tu saldo ni al fin de ' +
+      'mes: así esos números muestran solo la plata para el día a día. En ' +
+      '¿Me lo puedo permitir? aparece aparte, como ahorro.',
+    ejemplo:
+      'Tenés **$500.000** en Galicia y **$1.000.000** en una cuenta de ' +
+      'inversión: tu saldo dice **$500.000**.',
+  },
+  actualizarSaldo: {
+    titulo: 'Actualizar saldo',
+    intro:
+      'Sirve cuando el saldo de la app no coincide con el de tu banco. ' +
+      'Ponés cuánto tenés de verdad y la diferencia se guarda como un ' +
+      'ajuste, que no es ni gasto ni ingreso.',
+    ejemplo:
+      'La app dice **$120.000** y el banco **$100.000** porque te olvidaste ' +
+      'de anotar el súper de **$20.000**: mejor cargá ese gasto, así ' +
+      'aparece en tus categorías.',
+  },
+  fechaSaldo: {
+    titulo: 'Desde qué día cuenta tu saldo',
+    intro:
+      'Cuando cargás cuánta plata tenés en una cuenta, ese día queda como ' +
+      'punto de partida. Los movimientos de antes de esa fecha no cambian ' +
+      'el saldo, porque ya estaban descontados en lo que pusiste.',
+    ejemplo:
+      'El 12/11 pusiste que en Galicia tenés **$200.000**. Si después ' +
+      'cargás un gasto del 5/11, tu saldo sigue en **$200.000**.',
+  },
+  pagarResumen: {
+    titulo: 'Por qué el pago no es otro gasto',
+    intro:
+      'Lo que comprás con tarjeta ya cuenta como gasto: en un pago, el día ' +
+      'de la compra, y en cuotas, en el mes de cada cuota. Pagar el resumen ' +
+      'solo saca la plata de tu cuenta; si fuera otro gasto, lo estarías ' +
+      'contando dos veces.',
+    ejemplo:
+      'En octubre compraste zapatillas por **$60.000** en un pago. En ' +
+      'noviembre pagás el resumen: el gasto quedó en octubre y en noviembre ' +
+      'solo baja tu cuenta.',
+  },
+  cierreVencimiento: {
+    titulo: 'Fechas de la tarjeta',
+    intro:
+      'Con las fechas del resumen, Argentum sabe en qué resumen pagás cada ' +
+      'compra y cuánto vas a pagar cada mes.',
+    opciones: [
+      {
+        titulo: 'Cierre',
+        texto:
+          'Último día en que una compra entra en ese resumen. Lo que comprás ' +
+          'después va al siguiente.',
+      },
+      {
+        titulo: 'Vencimiento',
+        texto: 'Hasta qué día tenés para pagar el resumen.',
+      },
+      {
+        titulo: 'Cómo las sigue Argentum',
+        texto:
+          'Al cargar la tarjeta ponés el próximo cierre y el próximo ' +
+          'vencimiento (y el último cierre, si lo tenés). Con eso aprende ' +
+          'cada cuánto cierra, por ejemplo el 25 de cada mes o el cuarto ' +
+          'jueves, y calcula sola los meses que vienen.',
+      },
+      {
+        titulo: 'Si el banco cambia un solo mes',
+        texto:
+          'Debajo de las fechas de ese resumen tocá el link para cambiarlas. ' +
+          'Cambia solo ese mes y las compras pasan solas al resumen que ' +
+          'corresponde.',
+      },
+      {
+        titulo: 'Si cambian para siempre',
+        texto:
+          'Editá la tarjeta y poné las fechas de tu último resumen. Cambian ' +
+          'todos los meses que vienen.',
+      },
+    ],
+    ejemplo:
+      'Tu tarjeta cierra el 25 y vence el 5. Una compra del 20/11 la pagás ' +
+      'el 5/12 y una del 26/11, el 5/01. Si en diciembre el banco cierra el ' +
+      '22, una compra del 23/12 pasa al resumen de enero.',
+  },
+  compraEnCuotas: {
+    titulo: 'Compras en cuotas',
+    intro:
+      'Cada cuota cuenta como gasto en el mes en que vence, no todo junto ' +
+      'el día de la compra.',
+    ejemplo:
+      'Compraste una tele de **$600.000** en 6 cuotas de **$100.000**: cada ' +
+      'mes suma **$100.000** a tus gastos.',
+  },
+  reintegro: {
+    titulo: 'Reintegro o devolución',
+    intro:
+      'Se anota en la misma compra: la compra queda con su monto completo y ' +
+      'la plata que vuelve se ve aparte.',
+    opciones: [
+      {
+        titulo: 'Reintegro',
+        texto: 'Plata que te devuelve el banco o la billetera por una promo.',
+      },
+      {
+        titulo: 'Devolución',
+        texto: 'El comercio te devuelve todo o parte de lo que pagaste.',
+      },
+    ],
+    ejemplo:
+      'Pagaste **$50.000** en el súper con un **20%** de reintegro: la ' +
+      'compra sigue en **$50.000** y aparte ves que te vuelven **$10.000**.',
+  },
+  queEsEstaPlata: {
+    titulo: '¿Qué es esta plata?',
+    intro:
+      'Cuando te entra plata de una persona, la app te pregunta qué fue ' +
+      'para no contarla mal.',
+    opciones: [
+      {
+        titulo: 'Me pagaron',
+        texto:
+          'Es un ingreso tuyo: un sueldo, una changa o algo que vendiste.',
+      },
+      {
+        titulo: 'Solo pasó por mi cuenta',
+        texto:
+          'Plata que no es tuya y que vas a pasar a otra persona. No es ni ' +
+          'gasto ni ingreso.',
+      },
+    ],
+    ejemplo:
+      'Un amigo te pasa **$15.000** para que le pagues la entrada de un ' +
+      'recital: es **Solo pasó por mi cuenta**.',
+  },
+  aporteMeta: {
+    titulo: 'Poner plata en una meta',
+    intro:
+      'No es un gasto: la plata sigue siendo tuya, solo queda apartada. Por ' +
+      'eso no suma a tus gastos, pero tampoco cuenta como plata libre para ' +
+      'el día a día.',
+    ejemplo:
+      'Apartás **$50.000** para Bariloche: tus gastos del mes no cambian y ' +
+      'esos **$50.000** dejan de contar como plata libre.',
+  },
+  presupuestos: {
+    titulo: 'Cómo funcionan los presupuestos',
+    intro:
+      'Ponés un tope de gasto para una categoría en cada ciclo. La app te ' +
+      'muestra cuánto llevás y te avisa cuando llegás a los porcentajes que ' +
+      'elegiste, por ejemplo al 80% y al 100%.',
+    ejemplo:
+      'Presupuesto de **$100.000** para salidas. Pasó la mitad del ciclo y ' +
+      'gastaste **$70.000**: vas a ver A este ritmo llegás a unos ' +
+      '**$140.000**.',
+    nota:
+      'Esa línea aparece cuando, si seguís gastando igual, te pasarías del ' +
+      'tope.',
+  },
+  suscripciones: {
+    titulo: 'Suscripciones',
+    intro:
+      'Netflix, el gimnasio o la prepaga: las cargás una vez y la app las ' +
+      'anota sola cada vez que vencen, con el precio que tengan en ese ' +
+      'momento. Un gasto que repetís pero no cargaste como suscripción lo ' +
+      'seguís anotando vos cada vez.',
+    ejemplo:
+      'Cargás Spotify de **$4.000** que se cobra el 10: el 10 de cada mes ' +
+      'aparece anotado solo.',
+  },
+  ciclo: {
+    titulo: 'Tu ciclo',
+    intro:
+      'En vez de ir del 1 al 30, tus números van del día en que cobrás ' +
+      'hasta el día anterior al próximo cobro. Así fin de mes quiere decir ' +
+      'hasta que vuelvas a cobrar.',
+    ejemplo:
+      'Si cobrás el 5, tu ciclo va del 5 de un mes al 4 del siguiente.',
+  },
+  gastoEnDolares: {
+    titulo: 'Gasto en dólares con pesos',
+    intro:
+      'Si pagás algo en dólares con débito o transferencia desde una cuenta ' +
+      'en pesos, la app te sugiere cuántos pesos se descontaron: el dólar ' +
+      'oficial de hoy más la percepción, un recargo que suma el banco a ' +
+      'esas compras. Si tu banco te cobró otro monto, cambialo antes de ' +
+      'guardar.',
+    ejemplo:
+      'Pagás **US$10** de una app con tu cuenta en pesos: la app te sugiere ' +
+      'los pesos con el dólar de hoy más la percepción, y vos podés ' +
+      'corregirlo.',
+  },
+  rendimientoPorAno: {
+    titulo: 'Cuánto rinde por año',
+    intro:
+      'Es el porcentaje que tu banco o billetera dice que te paga por año. ' +
+      'La app lo usa para estimar cuánto vas a ganar; lo que ganaste de ' +
+      'verdad lo anotás vos.',
+    ejemplo:
+      '**$1.000.000** al **30%** por año rinde unos **$25.000** por mes.',
+  },
+};

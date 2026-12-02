@@ -101,12 +101,17 @@ const tarjetaService = {
   },
   actualizarFechasResumen: async (
     id: string,
-    fechaCierreOrPayload: string | { fecha_cierre: string; fecha_vencimiento: string },
-    fechaVencimiento?: string
-  ): Promise<{ ok: boolean; fecha_cierre: string; fecha_vencimiento: string; cuotas_movidas?: number }> => {
-    const payload = typeof fechaCierreOrPayload === 'string'
-      ? { fecha_cierre: fechaCierreOrPayload, fecha_vencimiento: fechaVencimiento! }
-      : fechaCierreOrPayload
+    payload: {
+      vencimiento_actual: string
+      fecha_cierre: string
+      fecha_vencimiento: string
+    },
+  ): Promise<{
+    ok: boolean
+    fecha_cierre: string
+    fecha_vencimiento: string
+    cuotas_movidas: number
+  }> => {
     const { data } = await api.post(`/tarjetas/${id}/fechas-resumen`, payload)
     return data
   }

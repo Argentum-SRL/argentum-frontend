@@ -68,6 +68,7 @@
   --control-pad-x: 14px; /* Relleno horizontal para controles de texto y selectores */
   --control-font: 15px; /* Tamaño de letra de controles en pantallas de escritorio */
   --control-font-mobile: 16px; /* Tamaño de letra de controles en <=768px para evitar zoom en iOS */
+  --text-lectura-min: 12px; /* Piso de letra para todo texto de lectura (decisión 5A) */
   --control-disabled-opacity: 0.5; /* Opacidad estándar para controles en estado deshabilitado */
   --focus-ring: 0 0 0 3px color-mix(in srgb, var(--primary) 35%, transparent); /* Anillo perimetral de foco por teclado */
   --search-border: var(--border); /* Borde suave en reposo para todos los buscadores */

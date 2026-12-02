@@ -26,6 +26,7 @@ import {
   textoDeMuestra,
 } from './avisosLab'
 import styles from './LaboratorioAvisos.module.css'
+import { useTituloPagina } from '@/hooks/useTituloPagina'
 
 type ModoFormato = 'hoy' | 'partido'
 type AnchoCelular = 320 | 360 | 393 | 440
@@ -66,6 +67,7 @@ function puntoClasePorTipo(tipo: string): string {
 }
 
 export default function LaboratorioAvisos() {
+  useTituloPagina('Laboratorio de avisos')
   const { theme } = useTheme()
 
   const [temaVista, setTemaVista] = useState<'light' | 'dark'>(theme)
@@ -477,10 +479,8 @@ export default function LaboratorioAvisos() {
       <header className={styles.header}>
         <div className={styles.headerTop}>
           <div className={styles.breadcrumb}>
-            <span>Administración</span>
-            <span className={styles.breadcrumbSep}>/</span>
-            <Link to="/diseno" className={styles.breadcrumbLink}>
-              Diseño
+            <Link to="/admin" className={styles.breadcrumbLink}>
+              Administración
             </Link>
             <span className={styles.breadcrumbSep}>/</span>
             <span className={styles.breadcrumbCurrent}>
@@ -508,9 +508,9 @@ export default function LaboratorioAvisos() {
           </div>
 
           <div className={styles.headerActions}>
-            <Link to="/diseno" className={styles.actionBtn}>
+            <Link to="/admin" className={styles.actionBtn}>
               <ArrowLeft size={15} />
-              <span>Volver a Diseño</span>
+              <span>Volver a Administración</span>
             </Link>
             <button
               type="button"

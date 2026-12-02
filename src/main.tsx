@@ -18,6 +18,7 @@ window.addEventListener('vite:preloadError', (event) => {
   }
 })
 
+// Sin service worker (decisión 6A): killswitches en public/ limpian SW viejos.
 // Desregistrar cualquier service worker viejo y purgar Cache Storage para evitar que se sirva JS/HTML obsoleto
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.getRegistrations().then((registrations) => {

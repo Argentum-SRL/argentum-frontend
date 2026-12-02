@@ -28,7 +28,7 @@
 /* ── Desktop & Tablet Unified Top Header ─────────────────── */
 .desktopHeader {
   position: fixed;
-  top: 12px;
+  top: calc(12px + var(--alto-sin-conexion, 0px));
   left: 0;
   right: 0;
   height: 56px;
@@ -577,10 +577,28 @@
   }
 }
 
+/* Escritorio angosto (1024-1199.98px): pastilla con avatar y flecha */
+@media (min-width: 1024px) and (max-width: 1199.98px) {
+  .topBarUserInfo,
+  .topBarUserName,
+  .topBarUserEmail {
+    display: none;
+  }
+
+  .profilePill {
+    padding: 4px 10px 4px 4px;
+    gap: 4px;
+  }
+
+  .profileChevron {
+    margin-left: 0;
+  }
+}
+
 /* Compact landscape screens (short viewport height < 520px, like rotated mobile/fold) */
 @media (min-width: 768px) and (max-height: 520px) {
   .desktopHeader {
-    top: 6px;
+    top: calc(6px + var(--alto-sin-conexion, 0px));
     height: 42px;
     padding: 0 12px;
   }
@@ -624,7 +642,7 @@
   }
 
   .main {
-    padding-top: 50px !important;
+    padding-top: calc(50px + var(--alto-sin-conexion, 0px)) !important;
   }
 }
 
@@ -641,7 +659,7 @@
 @media (min-width: 768px) {
   .main {
     margin-left: 0;
-    padding-top: 68px;
+    padding-top: calc(68px + var(--alto-sin-conexion, 0px));
     height: 100dvh;
     overflow: hidden;
     display: flex;
@@ -686,7 +704,7 @@
 
 @media (max-width: 767.98px) {
   .main {
-    padding-top: 0;
+    padding-top: var(--alto-sin-conexion, 0px);
     padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px));
   }
 }

@@ -23,6 +23,10 @@ import SegmentedControl from '@/components/ui/SegmentedControl'
 import MontoInput from '@/components/ui/MontoInput/MontoInput'
 import { sileo } from 'sileo'
 import { getErrorMessage } from '@/utils/errorMessages'
+import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
+import { useBorrador } from '@/hooks/useBorrador'
+import modalStyles from '@/components/ui/Modal/Modal.module.css'
+import fieldStyles from '@/components/ui/Field/Field.module.css'
 import { DateInput, SelectableSurface } from '@/components/ui'
 import BilleteraCard from '@/components/billeteras/BilleteraCard'
 import RealCardPreview from '@/components/tarjetas/RealCardPreview'
@@ -111,11 +115,8 @@ export default function TransaccionModal({
   })
 
   const setCardNode = useCallback((id: string, el: HTMLDivElement | null) => {
-    if (el) {
-      cardRefs.current.set(id, el)
-    } else {
-      cardRefs.current.delete(id)
-    }
+    if (el) cardRefs.current.set(id, el)
+    else cardRefs.current.delete(id)
   }, [])
 
   const { handleDeleteTransaction } = useEliminarTransaccion({
@@ -155,15 +156,10 @@ export default function TransaccionModal({
   useEffect(() => {
     if (!categoriaId) return
     let active = true
-    categoriaService
-      .getSubcategorias(categoriaId)
-      .then((data) => {
-        if (active) setSubcategorias(data)
-      })
+    categoriaService.getSubcategorias(categoriaId)
+      .then((data) => { if (active) setSubcategorias(data) })
       .catch(console.error)
-    return () => {
-      active = false
-    }
+    return () => { active = false }
   }, [categoriaId])
 
   const subcategoriaNombre = useMemo(() => {
@@ -279,50 +275,37 @@ export default function TransaccionModal({
     return tipo === 'egreso' && tarjetas.some(t => t.estado === 'activa' || t.id === tarjetaId)
   }, [tipo, tarjetas, tarjetaId])
 
-  // Métodos de pago disponibles según tipo y billeteras existentes en la moneda
   const availableMethods = useMemo(() => {
     const methods: Array<{
       key: 'debito' | 'transferencia' | 'credito' | 'efectivo'
       icon: React.ReactNode
       label: string
     }> = []
-
     if (tipo === 'ingreso') {
       if (hasBancos) {
         methods.push({ key: 'transferencia', icon: <ArrowRightLeft size={18} strokeWidth={2.2} />, label: 'Transferencia' })
       }
-
       if (hasEfectivo) {
         methods.push({ key: 'efectivo', icon: <Banknote size={18} strokeWidth={2.2} />, label: 'Efectivo' })
       }
-
-      // Si el usuario no tiene ninguna billetera registrada
       if (methods.length === 0) {
         methods.push({ key: 'transferencia', icon: <ArrowRightLeft size={18} strokeWidth={2.2} />, label: 'Transferencia' })
       }
-
       return methods
     }
-
-    // Para egresos:
     if (hasBancos) {
       methods.push({ key: 'debito', icon: <CreditCard size={18} strokeWidth={2.2} />, label: 'Débito' })
       methods.push({ key: 'transferencia', icon: <ArrowRightLeft size={18} strokeWidth={2.2} />, label: 'Transferencia' })
     }
-
     if (hasCredito) {
       methods.push({ key: 'credito', icon: <Layers size={18} strokeWidth={2.2} />, label: 'Crédito' })
     }
-
     if (hasEfectivo) {
       methods.push({ key: 'efectivo', icon: <Banknote size={18} strokeWidth={2.2} />, label: 'Efectivo' })
     }
-
-    // Si el usuario no tiene ninguna billetera ni tarjeta registrada
     if (methods.length === 0) {
       methods.push({ key: 'efectivo', icon: <Banknote size={18} strokeWidth={2.2} />, label: 'Efectivo' })
     }
-
     return methods
   }, [tipo, hasBancos, hasCredito, hasEfectivo])
 
@@ -360,18 +343,19 @@ export default function TransaccionModal({
 
   const handleSelectTipo = (nuevoTipo: 'egreso' | 'ingreso') => {
     if (isCuotaHija) return
-    if (nuevoTipo === 'egreso') {
-      dispatch({ type: 'SET_FIELD', field: 'tipo', value: 'egreso' })
-      dispatch({ type: 'SET_FIELD', field: 'subcategoriaId', value: '' })
-    } else if (nuevoTipo === 'ingreso') {
-      dispatch({ type: 'SET_FIELD', field: 'tipo', value: 'ingreso' })
-      dispatch({ type: 'SET_FIELD', field: 'subcategoriaId', value: '' })
-      // En ingresos no aplican crédito ni débito: migrar a transferencia o efectivo
-      if (metodoPago === 'credito' || metodoPago === 'debito') {
-        const nextMethod = hasBancos ? 'transferencia' : 'efectivo'
-        dispatch({ type: 'SET_FIELD', field: 'metodoPago', value: nextMethod })
-        const firstWallet = billeteras.find(b => (nextMethod === 'efectivo' ? b.es_efectivo : !b.es_efectivo) && b.moneda === moneda && b.estado === 'activa')
-        if (firstWallet) dispatch({ type: 'SET_FIELD', field: 'billeteraId', value: firstWallet.id })
+    dispatch({ type: 'SET_FIELD', field: 'tipo', value: nuevoTipo })
+    dispatch({ type: 'SET_FIELD', field: 'subcategoriaId', value: '' })
+    if (nuevoTipo === 'ingreso' && (metodoPago === 'credito' || metodoPago === 'debito')) {
+      const nextMethod = hasBancos ? 'transferencia' : 'efectivo'
+      dispatch({ type: 'SET_FIELD', field: 'metodoPago', value: nextMethod })
+      const firstWallet = billeteras.find(
+        (b) =>
+          (nextMethod === 'efectivo' ? b.es_efectivo : !b.es_efectivo) &&
+          b.moneda === moneda &&
+          b.estado === 'activa'
+      )
+      if (firstWallet) {
+        dispatch({ type: 'SET_FIELD', field: 'billeteraId', value: firstWallet.id })
       }
     }
   }
@@ -380,65 +364,49 @@ export default function TransaccionModal({
     if (isCuotaHija) return
     dispatch({ type: 'SET_FIELD', field: 'metodoPago', value: key })
 
-    if (key === 'efectivo') {
-      const cashWallets = sortBilleteras(
-        billeteras.filter(b => b.es_efectivo && b.moneda === moneda && (b.estado === 'activa' || b.id === billeteraId)),
-        moneda
-      )
-      if (cashWallets.length > 0) {
-        dispatch({ type: 'SET_FIELD', field: 'billeteraId', value: cashWallets[0].id })
-      }
-    } else if (key === 'debito' || key === 'transferencia') {
-      const debitWallets = sortBilleteras(
-        billeteras.filter(b => !b.es_efectivo && b.moneda === moneda && (b.estado === 'activa' || b.id === billeteraId)),
-        moneda
-      )
-      if (debitWallets.length > 0) {
-        dispatch({ type: 'SET_FIELD', field: 'billeteraId', value: debitWallets[0].id })
-      }
-    } else if (key === 'credito') {
+    if (key === 'credito') {
       if (tarjetasCarousel.length > 0) {
         dispatch({ type: 'SET_FIELD', field: 'tarjetaId', value: tarjetasCarousel[0].id })
         if (tarjetasCarousel[0].billetera_id) {
-          dispatch({ type: 'SET_FIELD', field: 'billeteraId', value: tarjetasCarousel[0].billetera_id })
+          dispatch({
+            type: 'SET_FIELD',
+            field: 'billeteraId',
+            value: tarjetasCarousel[0].billetera_id,
+          })
         }
       }
+      return
+    }
+    const quiereEfectivo = key === 'efectivo'
+    const candidatas = sortBilleteras(
+      billeteras.filter(
+        (b) =>
+          b.es_efectivo === quiereEfectivo &&
+          b.moneda === moneda &&
+          (b.estado === 'activa' || b.id === billeteraId)
+      ),
+      moneda
+    )
+    if (candidatas.length > 0) {
+      dispatch({ type: 'SET_FIELD', field: 'billeteraId', value: candidatas[0].id })
     }
   }
 
   // Auto-selección de billetera (principal primero, luego mayor saldo)
   useEffect(() => {
-    if (!open) return
-    // Con crédito la billetera la define siempre la tarjeta
-    if (metodoPago === 'credito') return
-
-    if (isEdit) {
-      const actualEsValida = billeterasCarousel.some(b => b.id === billeteraId)
-      if (!actualEsValida && billeterasCarousel.length > 0) {
-        dispatch({ type: 'SET_FIELD', field: 'billeteraId', value: billeterasCarousel[0].id })
-      }
-    } else {
-      const currentInCarousel = billeterasCarousel.some(b => b.id === billeteraId)
-      if ((!billeteraId || !currentInCarousel) && billeterasCarousel.length > 0) {
-        dispatch({ type: 'SET_FIELD', field: 'billeteraId', value: billeterasCarousel[0].id })
-      }
+    if (!open || metodoPago === 'credito') return
+    const esValida = billeterasCarousel.some((b) => b.id === billeteraId)
+    if ((!billeteraId || !esValida) && billeterasCarousel.length > 0) {
+      dispatch({ type: 'SET_FIELD', field: 'billeteraId', value: billeterasCarousel[0].id })
     }
   }, [moneda, open, billeteraId, billeterasCarousel, isEdit, metodoPago])
 
-  // Auto-selección de tarjeta de crédito (asociada a cuenta principal primero, luego mayor saldo)
+  // Auto-selección de tarjeta de crédito
   useEffect(() => {
     if (!open || metodoPago !== 'credito') return
-
-    if (isEdit && tarjetaId) {
-      const actualEsValida = tarjetasCarousel.some(t => t.id === tarjetaId)
-      if (!actualEsValida && tarjetasCarousel.length > 0) {
-        dispatch({ type: 'SET_FIELD', field: 'tarjetaId', value: tarjetasCarousel[0].id })
-      }
-    } else {
-      const currentInCarousel = tarjetasCarousel.some(t => t.id === tarjetaId)
-      if ((!tarjetaId || !currentInCarousel) && tarjetasCarousel.length > 0) {
-        dispatch({ type: 'SET_FIELD', field: 'tarjetaId', value: tarjetasCarousel[0].id })
-      }
+    const esValida = tarjetasCarousel.some((t) => t.id === tarjetaId)
+    if ((!tarjetaId || !esValida) && tarjetasCarousel.length > 0) {
+      dispatch({ type: 'SET_FIELD', field: 'tarjetaId', value: tarjetasCarousel[0].id })
     }
   }, [open, metodoPago, tarjetaId, tarjetasCarousel, isEdit])
 
@@ -486,42 +454,73 @@ export default function TransaccionModal({
     }
   }, [open, activeSteps, step])
 
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+
+  const { recuperado, descartar, limpiar } = useBorrador(
+    transaccion ? `transaccion:${transaccion.id}` : 'transaccion:nueva',
+    { tipo, monto, moneda, descripcion, categoriaId, subcategoriaId, fecha, metodoPago },
+    (b) => {
+      for (const [k, v] of Object.entries(b)) {
+        if (v !== undefined) dispatch({ type: 'SET_FIELD', field: k as never, value: v as never })
+      }
+    },
+    {
+      activo: open && !isCuotaHija,
+      alDescartar: () =>
+        dispatch({
+          type: 'RESET',
+          transaccion: transaccion || null,
+          billeteras,
+          billeteraInicialId,
+          tipoInicial,
+        }),
+    }
+  )
+
+  const handleClose = useCallback(() => {
+    limpiar()
+    onClose()
+  }, [limpiar, onClose])
+
+  const fallarCampo = (campo: string, msg: string, focoId?: string) => {
+    setFieldErrors({ [campo]: msg })
+    enfocarPrimerError(slidesContainerRef.current, [focoId || campo, campo])
+  }
+
   const goNext = () => {
+    setFieldErrors({})
     if (step === 1) {
       if (!monto || Number(monto) <= 0 || !Number.isFinite(Number(monto))) {
-        sileo.error({ title: 'Ingresá un monto mayor a 0.' })
+        fallarCampo('monto', 'Ingresá un monto mayor a 0.', 'tx-monto')
         return
       }
       if (metodoPago === 'credito' ? !tarjetaId : !billeteraId) {
-                sileo.error({
-          title:
-            metodoPago === 'credito'
-              ? 'Elegí una tarjeta.'
-              : 'Elegí una billetera.',
-        })
+        const esCred = metodoPago === 'credito'
+        fallarCampo(
+          esCred ? 'tarjeta_id' : 'billetera_id',
+          esCred ? 'Elegí una tarjeta.' : 'Elegí una billetera.'
+        )
         return
       }
     } else if (step === 2) {
       if (!Number.isInteger(cantidadCuotas) || cantidadCuotas < 1 || cantidadCuotas > 120) {
-        sileo.error({ title: 'Las cuotas tienen que ser entre 1 y 120.' })
+        fallarCampo('cantidad_cuotas', 'Las cuotas tienen que ser entre 1 y 120.')
         return
       }
     } else if (step === 3) {
       if (!categoriaId) {
-        sileo.error({ title: 'Elegí una categoría.' })
+        fallarCampo('categoria_id', 'Elegí una categoría.')
         return
       }
-    } else if (step === 4) {
-      if (reintegroHook.tieneReintegro) {
-        const montoReintegro = reintegroHook.montoFinal
-        if (!montoReintegro || montoReintegro <= 0) {
-          sileo.error({ title: 'Ingresá el monto o el porcentaje del reintegro.' })
-          return
-        }
-        if (monto && montoReintegro > Number(monto)) {
-          sileo.error({ title: 'El reintegro no puede ser más que la compra.' })
-          return
-        }
+    } else if (step === 4 && reintegroHook.tieneReintegro) {
+      const mR = reintegroHook.montoFinal
+      if (!mR || mR <= 0) {
+        fallarCampo('reintegro', 'Ingresá el monto o el porcentaje del reintegro.')
+        return
+      }
+      if (monto && mR > Number(monto)) {
+        fallarCampo('reintegro', 'El reintegro no puede ser más que la compra.')
+        return
       }
     }
 
@@ -544,39 +543,35 @@ export default function TransaccionModal({
 
   const handleSubmit = async () => {
     if (isSubmitting || submittingRef.current) return
+    setFieldErrors({})
 
-    // Validaciones estrictas
     if (!monto || Number(monto) <= 0 || !Number.isFinite(Number(monto))) {
-      sileo.error({ title: 'Ingresá un monto mayor a 0.' })
+      fallarCampo('monto', 'Ingresá un monto mayor a 0.', 'tx-monto')
       return
     }
-
     if (esDebitoUsdEnPesos && (!montoPesosDebito || montoPesosDebito <= 0)) {
-      sileo.error({ title: 'Ingresá el monto que te cobró el banco en pesos.' })
+      fallarCampo('monto_pesos', 'Ingresá el monto que te cobró el banco en pesos.')
       return
     }
-
     if (!categoriaId) {
-      sileo.error({ title: 'Elegí una categoría.' })
+      fallarCampo('categoria_id', 'Elegí una categoría.')
       return
     }
-
     if (tipo === 'ingreso' && mostrarQueEsEstaPlata) {
       const val = queEsPlataHook.validar()
       if (!val.valido) {
-        sileo.error({ title: val.mensaje || 'Completá los datos que faltan.' })
+        fallarCampo('que_es', val.mensaje || 'Completá los datos que faltan.')
         return
       }
     }
-
     if (tipo === 'egreso' && !isCuotaHija && reintegroHook.tieneReintegro) {
-      const montoReintegro = reintegroHook.montoFinal
-      if (!montoReintegro || montoReintegro <= 0) {
-        sileo.error({ title: 'Ingresá el monto o el porcentaje del reintegro.' })
+      const mR = reintegroHook.montoFinal
+      if (!mR || mR <= 0) {
+        fallarCampo('reintegro', 'Ingresá el monto o el porcentaje del reintegro.')
         return
       }
-      if (monto && montoReintegro > Number(monto)) {
-        sileo.error({ title: 'El reintegro no puede ser más que la compra.' })
+      if (monto && mR > Number(monto)) {
+        fallarCampo('reintegro', 'El reintegro no puede ser más que la compra.')
         return
       }
     }
@@ -584,34 +579,31 @@ export default function TransaccionModal({
     let resolvedBilleteraId = billeteraId
     if (metodoPago === 'credito') {
       if (!tarjetaId) {
-        sileo.error({ title: 'Elegí una tarjeta de crédito.' })
+        fallarCampo('tarjeta_id', 'Elegí una tarjeta de crédito.')
         return
       }
       const tarjetaSel = tarjetas.find(t => t.id === tarjetaId)
-      if (tarjetaSel?.billetera_id) {
-        resolvedBilleteraId = tarjetaSel.billetera_id
-      }
+      if (tarjetaSel?.billetera_id) resolvedBilleteraId = tarjetaSel.billetera_id
       if (!isEdit) {
         if (!Number.isInteger(cantidadCuotas) || cantidadCuotas < 1 || cantidadCuotas > 120) {
-          sileo.error({ title: 'Las cuotas tienen que ser entre 1 y 120.' })
+          fallarCampo('cantidad_cuotas', 'Las cuotas tienen que ser entre 1 y 120.')
           return
         }
         if (!Number.isInteger(cuotaInicial) || cuotaInicial < 1 || cuotaInicial > cantidadCuotas) {
-          sileo.error({
-            title: 'La cuota inicial tiene que ser entre 1 y el total de cuotas.',
-          })
+          fallarCampo(
+            'cuota_inicial',
+            'La cuota inicial tiene que ser entre 1 y el total de cuotas.'
+          )
           return
         }
         if (!Number.isFinite(tasaInteres) || tasaInteres < 0 || tasaInteres > 3000) {
-          sileo.error({ title: 'La tasa tiene que ser entre 0% y 3.000% por año.' })
+          fallarCampo('tasa_interes', 'La tasa tiene que ser entre 0% y 3.000% por año.')
           return
         }
       }
-    } else {
-      if (!resolvedBilleteraId) {
-        sileo.error({ title: 'Elegí una billetera.' })
-        return
-      }
+    } else if (!resolvedBilleteraId) {
+      fallarCampo('billetera_id', 'Elegí una billetera.')
+      return
     }
 
     submittingRef.current = true
@@ -654,86 +646,156 @@ export default function TransaccionModal({
               }
               : undefined,
           }
+      const guardarExtrasPostTx = async (txId: string) => {
+        if (tipo === 'egreso' && !isCuotaHija && reintegroHook.debeGuardarReintegro) {
+          try {
+            await reintegroHook.guardarReintegro(txId)
+          } catch (err) {
+            console.error(err)
+            sileo.error({
+              title: getErrorMessage(
+                err,
+                'No se pudo guardar el reintegro. Probá de nuevo.'
+              ),
+            })
+          }
+        }
+        if (tipo === 'ingreso' && mostrarQueEsEstaPlata) {
+          try {
+            await queEsPlataHook.responderQueEs(txId, claveQueEsRef.current)
+          } catch (err) {
+            console.error(err)
+            sileo.error({
+              title: getErrorMessage(
+                err,
+                'No se pudo cambiar el motivo del ingreso. Probá de nuevo.'
+              ),
+            })
+          }
+        }
+      }
+
       let savedTx: Transaccion | null = null
       if (!isEdit) {
         savedTx = await transaccionService.createTransaccion(payload, claveOperacionRef.current)
         claveOperacionRef.current = nuevaClaveOperacion()
-        if (savedTx && tipo === 'egreso' && !isCuotaHija && reintegroHook.debeGuardarReintegro) {
-          try {
-            await reintegroHook.guardarReintegro(savedTx.id)
-          } catch (err) {
-            console.error(err)
-            sileo.error({
-              title: getErrorMessage(err, 'No se pudo guardar el reintegro. Probá de nuevo.'),
-            })
-          }
-        }
-        if (savedTx && tipo === 'ingreso' && mostrarQueEsEstaPlata) {
-          try {
-            await queEsPlataHook.responderQueEs(savedTx.id, claveQueEsRef.current)
-          } catch (err) {
-            console.error(err)
-            sileo.error({
-              title: getErrorMessage(
-                err,
-                'No se pudo cambiar el motivo del ingreso. Probá de nuevo.'
-              ),
-            })
-          }
-        }
+        if (savedTx) await guardarExtrasPostTx(savedTx.id)
         sileo.success({
           title: metodoPago === 'credito' ? 'Compra en cuotas guardada.' : 'Transacción creada.',
         })
+        limpiar()
         onSuccess(savedTx)
         onClose()
       } else if (transaccion) {
         savedTx = await transaccionService.updateTransaccion(transaccion.id, payload)
-        if (savedTx && tipo === 'egreso' && !isCuotaHija && reintegroHook.debeGuardarReintegro) {
-          try {
-            await reintegroHook.guardarReintegro(transaccion.id)
-          } catch (err) {
-            console.error(err)
-            sileo.error({
-              title: getErrorMessage(err, 'No se pudo guardar el reintegro. Probá de nuevo.'),
-            })
-          }
-        }
-        if (savedTx && tipo === 'ingreso' && mostrarQueEsEstaPlata) {
-          try {
-            await queEsPlataHook.responderQueEs(transaccion.id, claveQueEsRef.current)
-          } catch (err) {
-            console.error(err)
-            sileo.error({
-              title: getErrorMessage(
-                err,
-                'No se pudo cambiar el motivo del ingreso. Probá de nuevo.'
-              ),
-            })
-          }
-        }
+        if (savedTx) await guardarExtrasPostTx(transaccion.id)
         if (isPendienteIA) {
           await transaccionService.confirmarIA(transaccion.id)
           sileo.success({ title: 'Transacción confirmada.' })
         } else {
           sileo.success({ title: 'Transacción actualizada.' })
         }
+        limpiar()
         onSuccess(savedTx)
         await evaluarMemoriaPostGuardado(transaccion)
       }
     } catch (e) {
       console.error(e)
-            sileo.error({
-        title: getErrorMessage(e, 'No se pudo guardar la transacción. Probá de nuevo.'),
-      })
+      const campos = erroresPorCampo(e)
+      if (Object.keys(campos).length > 0) {
+        setFieldErrors(campos)
+        if (campos.monto || campos.billetera_id || campos.tarjeta_id) {
+          dispatch({ type: 'SET_STEP', step: 1, direction: 'back' })
+        }
+        enfocarPrimerError(slidesContainerRef.current, [
+          campos.monto ? 'tx-monto' : '',
+          campos.descripcion ? 'tx-desc' : '',
+          campos.fecha ? 'tx-fecha' : '',
+          ...Object.keys(campos),
+        ].filter(Boolean))
+      } else {
+        sileo.error({
+          title: getErrorMessage(
+            e,
+            'No se pudo guardar la transacción. Probá de nuevo.'
+          ),
+        })
+      }
     } finally {
       submittingRef.current = false
       dispatch({ type: 'SET_FIELD', field: 'isSubmitting', value: false })
     }
   }
 
+  const submitLabel = isSubmitting
+    ? 'Guardando...'
+    : isPendienteIA
+    ? 'Confirmar transacción'
+    : isEdit
+    ? 'Guardar cambios'
+    : 'Guardar transacción'
+
+  const renderStepHeader = (titulo: string) => (
+    <div className={styles.formHeader}>
+      <div className={styles.headerLeft}>
+        <button
+          type="button"
+          className={styles.backBtn}
+          onClick={goBack}
+          aria-label="Atrás"
+        >
+          <ChevronLeft size={18} strokeWidth={2} />
+        </button>
+        <h2 className={styles.headerTitle}>{titulo}</h2>
+      </div>
+      <div className={styles.headerRightActions}>
+        <button
+          type="button"
+          className={styles.closeBtn}
+          onClick={handleClose}
+          aria-label="Cerrar"
+        >
+          <X size={18} strokeWidth={1.75} />
+        </button>
+      </div>
+    </div>
+  )
+
+  const renderDeleteBlock = () =>
+    isEdit ? (
+      <div className={styles.bodyDeleteBlock} data-modal-block>
+        <button
+          type="button"
+          className={styles.bodyDeleteBtn}
+          onClick={handleDeleteTransaction}
+          data-modal-delete
+        >
+          <Trash2 size={15} />
+          <span>{isCuotaHija ? 'Eliminar esta cuota' : 'Eliminar transacción'}</span>
+        </button>
+      </div>
+    ) : null
+
+  const getSlideCls = (target: number) => {
+    if (step === target) return `${styles.slide} ${styles.slideVisible}`
+    const fwd = slideDirection === 'forward'
+    if (target === 1) return `${styles.slide} ${fwd ? styles.slideExitLeft : styles.slideExitRight}`
+    if (target === 2) {
+      return `${styles.slide} ${step < 2 ? styles.slideEnterRight : styles.slideExitLeft}`
+    }
+    if (target === 3) {
+      const cls =
+        step < 3
+          ? fwd ? styles.slideEnterRight : styles.slideEnterLeft
+          : fwd ? styles.slideExitLeft : styles.slideExitRight
+      return `${styles.slide} ${cls}`
+    }
+    return `${styles.slide} ${fwd ? styles.slideEnterRight : styles.slideEnterLeft}`
+  }
+
   return (
     <>
-    <Modal isOpen={open && !showMemoriaDialog} onClose={onClose} showHeader={false} noPadding autoHeight ariaLabel="Nueva transacción">
+    <Modal isOpen={open && !showMemoriaDialog} onClose={handleClose} showHeader={false} noPadding autoHeight ariaLabel="Nueva transacción">
       <div className={styles.modalRoot}>
         {/* Indicador de pasos superior centrado (estilo Nueva Billetera / BankPickerModal) */}
         {activeSteps.length > 1 && (
@@ -753,16 +815,7 @@ export default function TransaccionModal({
         >
 
           {/* ════════════════════ PASO 1: Monto y Origen ════════════════════ */}
-          <div
-            className={`${styles.slide} ${
-              step === 1
-                ? styles.slideVisible
-                : slideDirection === 'forward'
-                ? styles.slideExitLeft
-                : styles.slideExitRight
-            }`}
-            data-modal-frame
-          >
+          <div className={getSlideCls(1)} data-modal-frame>
             <form 
               className={styles.formContainer}
               onSubmit={(e) => {
@@ -818,12 +871,33 @@ export default function TransaccionModal({
                       ]}
                     />
 
-                    {/* Hero monto */}
+                    {recuperado && (
+                      <div className={modalStyles.borradorBanner} role="status">
+                        <span className={modalStyles.borradorText}>
+                          Se recuperó lo que estabas cargando.
+                        </span>
+                        <button
+                          type="button"
+                          className={modalStyles.borradorBtn}
+                          onClick={descartar}
+                        >
+                          Descartar
+                        </button>
+                      </div>
+                    )}
                     <MontoInput
+                      id="tx-monto"
+                      name="monto"
                       value={monto}
-                      onChange={(v) => dispatch({ type: 'SET_FIELD', field: 'monto', value: v })}
+                      onChange={(v) => {
+                        dispatch({ type: 'SET_FIELD', field: 'monto', value: v })
+                        if (fieldErrors.monto) setFieldErrors({})
+                      }}
+                      error={fieldErrors.monto || null}
                       moneda={moneda}
-                      onMonedaChange={(m) => dispatch({ type: 'SET_FIELD', field: 'moneda', value: m })}
+                      onMonedaChange={(m) =>
+                        dispatch({ type: 'SET_FIELD', field: 'moneda', value: m })
+                      }
                       disabled={isCuotaHija}
                       autoFocus={step === 1 && esPunteroFino()}
                       allowDecimals
@@ -951,24 +1025,14 @@ export default function TransaccionModal({
                     </div>
                   </div>
 
-                  {isEdit && (
-                    <div className={styles.bodyDeleteBlock} data-modal-block>
-                      <button
-                        type="button"
-                        className={styles.bodyDeleteBtn}
-                        onClick={handleDeleteTransaction}
-                        data-modal-delete
-                      >
-                        <Trash2 size={15} />
-                        <span>{isCuotaHija ? 'Eliminar esta cuota' : 'Eliminar transacción'}</span>
-                      </button>
-                    </div>
-                  )}
+                  {renderDeleteBlock()}
                 </div>
               </div>
 
               <div className={styles.formFooter}>
-                <button type="button" className={styles.cancelBtn} onClick={onClose}>Cancelar</button>
+                <button type="button" className={styles.cancelBtn} onClick={handleClose}>
+                  Cancelar
+                </button>
                 <button type="submit" className={styles.submitBtn}>Continuar</button>
               </div>
             </form>
@@ -976,16 +1040,7 @@ export default function TransaccionModal({
 
           {/* ════════════════════ PASO 2: Configuración de Cuotas (Solo Crédito) ════════════════════ */}
           {metodoPago === 'credito' && (
-            <div
-              className={`${styles.slide} ${
-                step === 2
-                  ? styles.slideVisible
-                  : step < 2
-                  ? styles.slideEnterRight
-                  : styles.slideExitLeft
-              }`}
-              data-modal-frame
-            >
+            <div className={getSlideCls(2)} data-modal-frame>
               <form 
                 className={styles.formContainer}
                 onSubmit={(e) => {
@@ -997,21 +1052,7 @@ export default function TransaccionModal({
                   className={`${styles.formBody} ${styles.formBodyWithHeader}`}
                   data-modal-block
                 >
-                  <div className={styles.formHeader}>
-                    <div className={styles.headerLeft}>
-                      <button type="button" className={styles.backBtn} onClick={goBack} title="Atrás" aria-label="Atrás">
-                        <ChevronLeft size={18} strokeWidth={2} />
-                      </button>
-                      <div>
-                        <h2 className={styles.headerTitle}>Plan de cuotas</h2>
-                      </div>
-                    </div>
-                    <div className={styles.headerRightActions}>
-                      <button type="button" className={styles.closeBtn} onClick={onClose} title="Cerrar" aria-label="Cerrar">
-                        <X size={18} strokeWidth={1.75} />
-                      </button>
-                    </div>
-                  </div>
+                  {renderStepHeader('Plan de cuotas')}
 
                   <CalculoCuotasResumen
                     cantidadCuotas={cantidadCuotas}
@@ -1026,13 +1067,9 @@ export default function TransaccionModal({
                     vencimientoDDMM={vencimientoDDMM}
                     onFieldChange={(field, value) => {
                       if (field === 'proximoResumen') {
-                        dispatch({ type: 'SET_FIELD', field: 'proximoResumen', value: Boolean(value) })
-                      } else if (field === 'cantidadCuotas') {
-                        dispatch({ type: 'SET_FIELD', field: 'cantidadCuotas', value: Number(value) })
-                      } else if (field === 'cuotaInicial') {
-                        dispatch({ type: 'SET_FIELD', field: 'cuotaInicial', value: Number(value) })
-                      } else if (field === 'tasaInteres') {
-                        dispatch({ type: 'SET_FIELD', field: 'tasaInteres', value: Number(value) })
+                        dispatch({ type: 'SET_FIELD', field, value: Boolean(value) })
+                      } else {
+                        dispatch({ type: 'SET_FIELD', field, value: Number(value) })
                       }
                     }}
                   />
@@ -1048,45 +1085,19 @@ export default function TransaccionModal({
           )}
 
           {/* ════════════════════ PASO 3: Detalles y Categoría ════════════════════ */}
-          <div
-            className={`${styles.slide} ${
-              step === 3
-                ? styles.slideVisible
-                : step < 3
-                ? (slideDirection === 'forward' ? styles.slideEnterRight : styles.slideEnterLeft)
-                : (slideDirection === 'forward' ? styles.slideExitLeft : styles.slideExitRight)
-            }`}
-            data-modal-frame
-          >
-            <form 
+          <div className={getSlideCls(3)} data-modal-frame>
+            <form
               className={styles.formContainer}
               onSubmit={(e) => {
                 e.preventDefault()
-                if (isStep3Last) {
-                  handleSubmit()
-                } else {
-                  goNext()
-                }
+                if (isStep3Last) handleSubmit()
+                else goNext()
               }}
             >
               <div
                 className={`${styles.formBody} ${styles.formBodyWithHeader}`}
               >
-                <div className={styles.formHeader}>
-                  <div className={styles.headerLeft}>
-                    <button type="button" className={styles.backBtn} onClick={goBack} title="Atrás" aria-label="Atrás">
-                      <ChevronLeft size={18} strokeWidth={2} />
-                    </button>
-                    <div>
-                      <h2 className={styles.headerTitle}>Detalles</h2>
-                    </div>
-                  </div>
-                  <div className={styles.headerRightActions}>
-                    <button type="button" className={styles.closeBtn} onClick={onClose} title="Cerrar" aria-label="Cerrar">
-                      <X size={18} strokeWidth={1.75} />
-                    </button>
-                  </div>
-                </div>
+                {renderStepHeader('Detalles')}
 
                 <div className={styles.formFields} data-modal-stack>
                   {/* Descripción + Fecha y aviso de saldo */}
@@ -1094,15 +1105,46 @@ export default function TransaccionModal({
                     <div className={styles.descFechaRow}>
                       <div className={`${styles.formField} ${styles.descCol}`}>
                         <label className={styles.fieldLabel} htmlFor="tx-desc">Descripción</label>
-                        <input id="tx-desc" type="text" className={styles.fieldInput} value={descripcion}
-                          onChange={(e) => dispatch({ type: 'SET_FIELD', field: 'descripcion', value: e.target.value })}
-                          placeholder="Ej: Supermercado" />
+                        <input
+                          id="tx-desc"
+                          name="descripcion"
+                          type="text"
+                          className={styles.fieldInput}
+                          value={descripcion}
+                          onChange={(e) => {
+                            dispatch({
+                              type: 'SET_FIELD',
+                              field: 'descripcion',
+                              value: e.target.value,
+                            })
+                            if (fieldErrors.descripcion) setFieldErrors({})
+                          }}
+                          aria-invalid={fieldErrors.descripcion ? true : undefined}
+                          aria-describedby={
+                            fieldErrors.descripcion ? 'tx-desc-error' : undefined
+                          }
+                          placeholder="Ej: Supermercado"
+                        />
+                        {fieldErrors.descripcion && (
+                          <p id="tx-desc-error" className={fieldStyles.error}>
+                            {fieldErrors.descripcion}
+                          </p>
+                        )}
                       </div>
                       <div className={`${styles.formField} ${styles.fechaCol}`}>
                         <label className={styles.fieldLabel} htmlFor="tx-fecha">Fecha</label>
-                        <DateInput id="tx-fecha" value={fecha}
-                          onChange={(val) => dispatch({ type: 'SET_FIELD', field: 'fecha', value: val })}
-                          disabled={isCuotaHija} className={styles.fieldInput} />
+                        <DateInput
+                          id="tx-fecha"
+                          name="fecha"
+                          value={fecha}
+                          onChange={(val) => {
+                            dispatch({ type: 'SET_FIELD', field: 'fecha', value: val })
+                            if (fieldErrors.fecha) setFieldErrors({})
+                          }}
+                          error={fieldErrors.fecha || null}
+                          disabled={isCuotaHija}
+                          className={styles.fieldInput}
+                        />
                       </div>
                     </div>
 
@@ -1123,12 +1165,18 @@ export default function TransaccionModal({
                       marcarCategoriaManual()
                       dispatch({ type: 'SET_FIELD', field: 'categoriaId', value: id })
                       dispatch({ type: 'SET_FIELD', field: 'subcategoriaId', value: '' })
+                      if (fieldErrors.categoria_id) setFieldErrors({})
                     }}
                     onSelectSubcategoria={(id) => {
                       marcarCategoriaManual()
                       dispatch({ type: 'SET_FIELD', field: 'subcategoriaId', value: id })
                     }}
                   />
+                  {fieldErrors.categoria_id && (
+                    <p id="tx-categoria-error" className={fieldStyles.error}>
+                      {fieldErrors.categoria_id}
+                    </p>
+                  )}
                   {!isEdit && descripcion.trim() && (
                     <SugerenciaCategoriaTexto origen={origenSugerencia} clave={sugerenciaClave} />
                   )}
@@ -1150,34 +1198,14 @@ export default function TransaccionModal({
                     />
                   )}
 
-                  {isEdit && (
-                    <div className={styles.bodyDeleteBlock} data-modal-block>
-                      <button
-                        type="button"
-                        className={styles.bodyDeleteBtn}
-                        onClick={handleDeleteTransaction}
-                        data-modal-delete
-                      >
-                        <Trash2 size={15} />
-                        <span>{isCuotaHija ? 'Eliminar esta cuota' : 'Eliminar transacción'}</span>
-                      </button>
-                    </div>
-                  )}
+                  {renderDeleteBlock()}
                 </div>
               </div>
 
               <div className={styles.formFooter}>
                 <button type="button" className={styles.cancelBtn} onClick={goBack}>Atrás</button>
                 <button type="submit" className={styles.submitBtn} disabled={isSubmitting}>
-                  {!isStep3Last
-                    ? 'Continuar'
-                    : isSubmitting
-                    ? 'Guardando...'
-                    : isPendienteIA
-                    ? 'Confirmar transacción'
-                    : isEdit
-                    ? 'Guardar cambios'
-                    : 'Guardar transacción'}
+                  {!isStep3Last ? 'Continuar' : submitLabel}
                 </button>
               </div>
             </form>
@@ -1207,16 +1235,7 @@ export default function TransaccionModal({
 
           {/* ════════════════════ PASO 5: Resumen de Cobro (Débito USD en pesos) ════════════════════ */}
           {esDebitoUsdEnPesos && (
-            <div
-              className={`${styles.slide} ${
-                step === 5
-                  ? styles.slideVisible
-                  : slideDirection === 'forward'
-                  ? styles.slideEnterRight
-                  : styles.slideEnterLeft
-              }`}
-              data-modal-frame
-            >
+            <div className={getSlideCls(5)} data-modal-frame>
               {(step === 5 || step === 4) && (
                 <form 
                   className={styles.formContainer}
@@ -1228,21 +1247,7 @@ export default function TransaccionModal({
                   <div
                     className={`${styles.formBody} ${styles.formBodyWithHeader}`}
                   >
-                    <div className={styles.formHeader}>
-                      <div className={styles.headerLeft}>
-                        <button type="button" className={styles.backBtn} onClick={goBack} title="Atrás" aria-label="Atrás">
-                          <ChevronLeft size={18} strokeWidth={2} />
-                        </button>
-                        <div>
-                          <h2 className={styles.headerTitle}>Resumen de cobro</h2>
-                        </div>
-                      </div>
-                      <div className={styles.headerRightActions}>
-                        <button type="button" className={styles.closeBtn} onClick={onClose} title="Cerrar" aria-label="Cerrar">
-                          <X size={18} strokeWidth={1.75} />
-                        </button>
-                      </div>
-                    </div>
+                    {renderStepHeader('Resumen de cobro')}
 
                     <div className={styles.formFields} data-modal-stack>
                       <DebitoEnDolares
@@ -1260,13 +1265,7 @@ export default function TransaccionModal({
                   <div className={styles.formFooter}>
                     <button type="button" className={styles.cancelBtn} onClick={goBack}>Atrás</button>
                     <button type="submit" className={styles.submitBtn} disabled={isSubmitting}>
-                      {isSubmitting
-                        ? 'Guardando...'
-                        : isPendienteIA
-                        ? 'Confirmar transacción'
-                        : isEdit
-                        ? 'Guardar cambios'
-                        : 'Guardar transacción'}
+                      {submitLabel}
                     </button>
                   </div>
                 </form>

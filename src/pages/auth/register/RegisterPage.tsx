@@ -14,6 +14,7 @@ import { getErrorMessage } from '@/utils/errorMessages'
 import { validatePassword, validatePasswordConfirmation } from '@/utils/password.utils'
 import { reportarErrorFrontend } from '@/services/reporteError.service'
 import styles from './RegisterPage.module.css'
+import { useTituloPagina } from '@/hooks/useTituloPagina'
 
 declare global {
   interface Window {
@@ -60,6 +61,7 @@ const IS_LOCALHOST = typeof window !== 'undefined' && (
 )
 
 export default function RegisterPage() {
+  useTituloPagina('Crear cuenta')
 
   const { login, isAuthenticated, usuario } = useAuth()
   const navigate = useNavigate()
@@ -257,7 +259,12 @@ export default function RegisterPage() {
 
       navigate('/auth/verificar-email', { replace: true, state: { email: emailParaVerificar(email) } })
     } catch (err: unknown) {
-      setApiError(getErrorMessage(err, "No pudimos crear tu cuenta. Intentá de nuevo en unos minutos."))
+      setApiError(
+        getErrorMessage(
+          err,
+          "No se pudo crear tu cuenta. Probá de nuevo en unos minutos."
+        )
+      )
     } finally {
       setLoading(false)
     }
@@ -423,7 +430,8 @@ export default function RegisterPage() {
         </div>
 
         <p className={styles.infoText}>
-          Una vez registrado, podrás asociar tu WhatsApp desde tu perfil para gestionar tus finanzas por chat.
+          Una vez registrado, podrás asociar tu WhatsApp desde tu perfil
+          para anotar y consultar por chat.
         </p>
 
         <p className={styles.footer}>

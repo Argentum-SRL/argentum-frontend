@@ -3,8 +3,10 @@ import { ShieldAlert, ArrowRight } from '@/components/ui/icons'
 import AuthLayout from '@/components/auth/AuthLayout/AuthLayout'
 import WppChatMockup from '@/components/mock/WppChatMockup/WppChatMockup'
 import styles from './PhoneLoginPage.module.css'
+import { useTituloPagina } from '@/hooks/useTituloPagina'
 
 export default function PhoneLoginPage() {
+  useTituloPagina('Ingresar con teléfono')
   return (
     <AuthLayout title="Ingreso con teléfono" leftPanel={<WppChatMockup />}>
       <div className={styles.disabledContainer}>
@@ -20,7 +22,8 @@ export default function PhoneLoginPage() {
         </p>
 
         <p className={styles.disabledSubdesc}>
-          Para acceder a tu cuenta de forma rápida y segura, por favor ingresá con tu correo electrónico y contraseña.
+          Para acceder a tu cuenta de forma rápida y segura,
+          ingresá con tu correo electrónico y contraseña.
           Una vez iniciada la sesión, podés vincular tu WhatsApp directamente desde la sección Perfil.
         </p>
 

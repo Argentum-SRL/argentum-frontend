@@ -10,6 +10,7 @@ import StepWhatsApp from '@/components/onboarding/StepWhatsApp'
 import { useAuth } from '@/hooks/useAuth'
 import { AtmosphericBackground, AtmosphericMoonIcon, ThemeToggle, LunarLoader, OnboardingSkeleton } from '@/components/ui'
 import styles from './OnboardingPage.module.css'
+import { useTituloPagina } from '@/hooks/useTituloPagina'
 
 const PASO_NUMERO: Record<string, number> = {
   datos_personales:  1,
@@ -25,6 +26,7 @@ function mapEstadoAPaso(estado: EstadoOnboarding): number {
 
 
 export default function OnboardingPage() {
+  useTituloPagina('Bienvenida')
   const navigate = useNavigate()
   const [estado, setEstado] = useState<EstadoOnboarding | null>(null)
   const [pasoActual, setPasoActual] = useState(1)
@@ -164,7 +166,7 @@ export default function OnboardingPage() {
             {errorCarga ? (
               <div className="text-center">
                 <p className="text-[var(--error)] mb-4">
-                  Hubo un problema al cargar tu cuenta. Por favor intentá de nuevo.
+                  Hubo un problema al cargar tu cuenta. Probá de nuevo.
                 </p>
                 <button
                   onClick={handleReintentar}

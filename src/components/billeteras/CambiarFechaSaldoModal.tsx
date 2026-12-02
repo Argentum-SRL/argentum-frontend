@@ -1,11 +1,13 @@
-import { useState, useEffect, type FormEvent } from 'react'
+import { useState, useEffect, useRef, type FormEvent } from 'react'
 import { X, Wallet } from '@/components/ui/icons'
-import { LunarLoader, DateInput } from '@/components/ui'
+import { TextoConAyuda, LunarLoader, DateInput } from '@/components/ui'
+import { AYUDAS } from '@/data/ayudas'
 import type { Billetera, PrevisualizarFechaSaldoResponse } from '@/types'
 import Modal from '@/components/ui/Modal/Modal'
 import billeteraService from '@/services/billetera.service'
 import { formatFechaCorta, formatMonto } from '@/utils/format'
 import { getErrorMessage } from '@/utils/errorMessages'
+import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
 import { sileo } from 'sileo'
 import styles from './CambiarFechaSaldoModal.module.css'
 
@@ -51,6 +53,8 @@ export default function CambiarFechaSaldoModal({
   const [fechaNueva, setFechaNueva] = useState<string>('')
   const [preview, setPreview] = useState<PrevisualizarFechaSaldoResponse | null>(null)
   const [apiError, setApiError] = useState<string | null>(null)
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+  const formRef = useRef<HTMLFormElement>(null)
   const [isLoadingPreview, setIsLoadingPreview] = useState<boolean>(false)
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false)
 
@@ -66,8 +70,11 @@ export default function CambiarFechaSaldoModal({
     return null
   })()
 
-  const error = validationError || apiError
-  const activePreview = !validationError && preview && preview.fecha_nueva === fechaNueva ? preview : null
+  const fechaFieldError =
+    validationError || fieldErrors.fecha_nueva || fieldErrors.fecha_saldo || null
+  const error = fechaFieldError || apiError
+  const activePreview =
+    !validationError && preview && preview.fecha_nueva === fechaNueva ? preview : null
 
   // Reset al abrir
   if (prevIsOpen !== isOpen) {
@@ -76,6 +83,7 @@ export default function CambiarFechaSaldoModal({
       setFechaNueva(maxFecha)
       setPreview(null)
       setApiError(null)
+      setFieldErrors({})
       setIsLoadingPreview(false)
       setIsSubmitting(false)
     }
@@ -118,17 +126,32 @@ export default function CambiarFechaSaldoModal({
 
   const handleCambiar = async (e: FormEvent) => {
     e.preventDefault()
-    if (!billetera || !activePreview || isLoadingPreview || isSubmitting || Boolean(error)) return
+    if (!billetera || isLoadingPreview || isSubmitting) return
+    if (fechaFieldError) {
+      enfocarPrimerError(formRef.current, ['cambiar-fecha-saldo', 'fecha_nueva'])
+      return
+    }
+    if (!activePreview || Boolean(error)) return
 
     setIsSubmitting(true)
     setApiError(null)
+    setFieldErrors({})
     try {
       await billeteraService.cambiarFechaSaldo(billetera.id, fechaNueva)
       sileo.success({ title: 'Fecha del saldo actualizada.' })
       onActualizado()
       onClose()
     } catch (err: unknown) {
-      setApiError(getErrorMessage(err, 'No se pudo cambiar la fecha del saldo.'))
+      const campos = erroresPorCampo(err)
+      if (Object.keys(campos).length > 0) {
+        setFieldErrors(campos)
+        enfocarPrimerError(formRef.current, [
+          ...Object.keys(campos),
+          'cambiar-fecha-saldo',
+        ])
+      } else {
+        setApiError(getErrorMessage(err, 'No se pudo cambiar la fecha del saldo.'))
+      }
     } finally {
       setIsSubmitting(false)
     }
@@ -146,11 +169,21 @@ export default function CambiarFechaSaldoModal({
       autoHeight
       ariaLabel="Fecha del saldo"
     >
-      <form onSubmit={handleCambiar} className={styles.modalContainer} data-modal-frame>
+      <form
+        ref={formRef}
+        onSubmit={handleCambiar}
+        className={styles.modalContainer}
+        data-modal-frame
+      >
         {/* Header */}
         <div className={styles.modalHeader}>
           <div className={styles.headerLeft}>
-            <h2 className={styles.headerTitle}>Fecha del saldo</h2>
+            <h2 className={styles.headerTitle}>
+              <TextoConAyuda
+                texto="Fecha del saldo"
+                ayuda={AYUDAS.fechaSaldo}
+              />
+            </h2>
             <div className={styles.headerSubtitleRow}>
               <span className={styles.billeteraBadge}>
                 <Wallet size={12} />
@@ -178,10 +211,15 @@ export default function CambiarFechaSaldoModal({
             <div data-modal-field>
               <DateInput
                 id="cambiar-fecha-saldo"
+                name="fecha_nueva"
                 value={fechaNueva}
                 max={maxFecha}
                 min={minFecha}
-                onChange={(val) => setFechaNueva(val)}
+                error={fechaFieldError}
+                onChange={(val) => {
+                  setFechaNueva(val)
+                  if (Object.keys(fieldErrors).length > 0) setFieldErrors({})
+                }}
               />
             </div>
           </div>

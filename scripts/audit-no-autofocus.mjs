@@ -22,6 +22,8 @@ export const ALLOWED_FOCUS_FILES = [
   'useDevolverFoco.ts',
   // El foco vuelve al buscador solo cuando la persona toca el botón de limpiar
   'SelectInput.tsx',
+  // Foco al primer campo con error al guardar un formulario (Parte E)
+  'erroresCampo.ts',
 ];
 
 // Prop-forwarding components allowed to have autoFocus={autoFocus} or autoFocus in prop signatures

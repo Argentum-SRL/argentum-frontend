@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { getCotizaciones, guardarMoneda } from '@/services/onboarding.service'
 import type { CotizacionesDolarResponse } from '@/types'
 import { sileo } from 'sileo'
 import { getErrorMessage } from '@/utils/errorMessages'
+import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
 import { Button, Skeleton } from '@/components/ui'
 import styles from './StepMoneda.module.css'
 
@@ -41,6 +42,8 @@ export default function StepMoneda({ datosIniciales, onNext }: Props) {
   const [cargando, setCargando] = useState(true)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+  const formRef = useRef<HTMLFormElement>(null)
   const [guardadoExitoso, setGuardadoExitoso] = useState(false)
   const [siguientePasoGuardado, setSiguientePasoGuardado] = useState<string | null>(null)
 
@@ -60,9 +63,13 @@ export default function StepMoneda({ datosIniciales, onNext }: Props) {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setError(null)
+    setFieldErrors({})
 
     if (necesitaDolar && !tipoDolar) {
-      setError('Debés seleccionar una cotización de referencia para el dólar.')
+      setFieldErrors({
+        tipo_dolar: 'Debés seleccionar una cotización de referencia para el dólar.',
+      })
+      enfocarPrimerError(formRef.current, ['tipo_dolar', 'moneda_principal'])
       return
     }
 
@@ -82,12 +89,18 @@ export default function StepMoneda({ datosIniciales, onNext }: Props) {
 
       await finalizar(paso)
     } catch (err: unknown) {
-      const defaultMsg = guardadoExitoso
-        ? 'No se pudo terminar de configurar tu cuenta. Probá de nuevo.'
-        : 'No se pudo guardar tu moneda. Probá de nuevo.'
-      const msg = getErrorMessage(err, defaultMsg)
-      setError(msg)
-      sileo.error({ title: msg })
+      const campos = erroresPorCampo(err)
+      if (Object.keys(campos).length > 0) {
+        setFieldErrors(campos)
+        enfocarPrimerError(formRef.current, Object.keys(campos))
+      } else {
+        const defaultMsg = guardadoExitoso
+          ? 'No se pudo terminar de configurar tu cuenta. Probá de nuevo.'
+          : 'No se pudo guardar tu moneda. Probá de nuevo.'
+        const msg = getErrorMessage(err, defaultMsg)
+        setError(msg)
+        sileo.error({ title: msg })
+      }
     } finally {
       setLoading(false)
     }
@@ -98,7 +111,7 @@ export default function StepMoneda({ datosIniciales, onNext }: Props) {
       <h2 className={styles.title}>Moneda y cotización</h2>
       <p className={styles.subtitle}>¿En qué moneda querés ver tus totales?</p>
 
-      <form onSubmit={handleSubmit} noValidate>
+      <form ref={formRef} onSubmit={handleSubmit} noValidate>
         <div className={styles.field}>
           <label className={styles.label}>Seleccioná tu moneda principal</label>
           <div className={styles.currencyCards}>
@@ -106,7 +119,17 @@ export default function StepMoneda({ datosIniciales, onNext }: Props) {
               <button
                 key={m}
                 type="button"
-                onClick={() => setMoneda(m)}
+                data-field="moneda_principal"
+                aria-invalid={fieldErrors.moneda_principal ? true : undefined}
+                aria-describedby={
+                  fieldErrors.moneda_principal ? 'moneda-principal-error' : undefined
+                }
+                onClick={() => {
+                  setMoneda(m)
+                  if (fieldErrors.moneda_principal) {
+                    setFieldErrors((prev) => ({ ...prev, moneda_principal: '' }))
+                  }
+                }}
                 className={[styles.currencyCard, moneda === m ? styles.currencyCardActive : ''].filter(Boolean).join(' ')}
               >
                 <span className={styles.currencyCode}>{m === 'ARS' ? 'Pesos' : 'Dólares'}</span>
@@ -114,6 +137,11 @@ export default function StepMoneda({ datosIniciales, onNext }: Props) {
               </button>
             ))}
           </div>
+          {fieldErrors.moneda_principal && (
+            <p id="moneda-principal-error" className={styles.error}>
+              {fieldErrors.moneda_principal}
+            </p>
+          )}
         </div>
 
         <div className={styles.field}>
@@ -157,7 +185,17 @@ export default function StepMoneda({ datosIniciales, onNext }: Props) {
                     <button
                       key={d.id}
                       type="button"
-                      onClick={() => setTipoDolar(d.id)}
+                      data-field="tipo_dolar"
+                      aria-invalid={fieldErrors.tipo_dolar ? true : undefined}
+                      aria-describedby={
+                        fieldErrors.tipo_dolar ? 'tipo-dolar-error' : undefined
+                      }
+                      onClick={() => {
+                        setTipoDolar(d.id)
+                        if (fieldErrors.tipo_dolar) {
+                          setFieldErrors((prev) => ({ ...prev, tipo_dolar: '' }))
+                        }
+                      }}
                       className={[styles.cotizacionCard, active ? styles.cotizacionCardActive : ''].filter(Boolean).join(' ')}
                     >
                       <span className={styles.cotizacionNombre}>{d.label}</span>
@@ -170,6 +208,11 @@ export default function StepMoneda({ datosIniciales, onNext }: Props) {
                 })}
               </div>
             ) : null}
+            {fieldErrors.tipo_dolar && (
+              <p id="tipo-dolar-error" className={styles.error}>
+                {fieldErrors.tipo_dolar}
+              </p>
+            )}
           </div>
         )}
 

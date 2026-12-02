@@ -22,9 +22,12 @@ import SegmentedControl from '@/components/ui/SegmentedControl'
 import styles from './GoalContributionModal.module.css'
 import MontoInput from '@/components/ui/MontoInput/MontoInput'
 import { sileo } from 'sileo'
-import { DateInput } from '@/components/ui'
+import { TextoConAyuda, DateInput } from '@/components/ui'
+import { AYUDAS } from '@/data/ayudas'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { nuevaClaveOperacion } from '@/services/api'
+import { useBorrador } from '@/hooks/useBorrador'
+import modalStyles from '@/components/ui/Modal/Modal.module.css'
 
 interface GoalContributionModalProps {
   open: boolean
@@ -148,6 +151,30 @@ export default function GoalContributionModal({
     }
   }, [open, goal, billeteras])
 
+  const { recuperado, descartar, limpiar } = useBorrador(
+    `meta-aporte:${goal.id}`,
+    { tipo, monto, moneda, billetera_id, fecha, cotizacion_usada },
+    (b) => {
+      if (b.tipo === 'aporte' || b.tipo === 'retiro') setField('tipo', b.tipo)
+      if (typeof b.monto === 'number') setField('monto', b.monto)
+      if (b.moneda === 'ARS' || b.moneda === 'USD') setField('moneda', b.moneda)
+      if (typeof b.billetera_id === 'string') setField('billetera_id', b.billetera_id)
+      if (typeof b.fecha === 'string') setField('fecha', b.fecha)
+      if (typeof b.cotizacion_usada === 'number') {
+        setField('cotizacion_usada', b.cotizacion_usada)
+      }
+    },
+    {
+      activo: open,
+      alDescartar: () => dispatch({ type: 'RESET', goal, billeteras }),
+    }
+  )
+
+  const handleClose = () => {
+    limpiar()
+    onClose()
+  }
+
   // Lista de billeteras ordenada: Principal primera, luego de mayor a menor saldo
   const filteredBilleteras = useMemo(() => {
     return getSortedWalletsForCurrency(billeteras, moneda, billetera_id)
@@ -242,10 +269,11 @@ export default function GoalContributionModal({
             sileo.success({
         title: tipo === 'aporte' ? 'Aporte guardado.' : 'Retiro guardado.',
       })
+      limpiar()
       onSuccess()
       onClose()
     } catch (err: unknown) {
-      const msg = getErrorMessage(err, 'Error al procesar el movimiento')
+      const msg = getErrorMessage(err, 'No se pudo guardar el movimiento.')
       dispatch({ type: 'SET_FIELD', field: 'localError', value: msg })
     } finally {
       dispatch({ type: 'SET_FIELD', field: 'isSubmitting', value: false })
@@ -255,7 +283,7 @@ export default function GoalContributionModal({
   return (
     <Modal
       isOpen={open}
-      onClose={onClose}
+      onClose={handleClose}
       showHeader={false}
       noPadding
       autoHeight
@@ -282,7 +310,10 @@ export default function GoalContributionModal({
                     className={styles.headerTitle}
                     title={`${tipo === 'aporte' ? 'Aportar a' : 'Retirar de'} ${goal.nombre}`}
                   >
-                    {tipo === 'aporte' ? 'Aportar a' : 'Retirar de'} {goal.nombre}
+                    <TextoConAyuda
+                      texto={`${tipo === 'aporte' ? 'Aportar a' : 'Retirar de'} ${goal.nombre}`}
+                      ayuda={AYUDAS.aporteMeta}
+                    />
                   </h2>
                 </div>
                 <div className={styles.headerRightActions}>
@@ -293,6 +324,20 @@ export default function GoalContributionModal({
               </div>
 
               <div className={`${styles.formBody} ${styles.formBodyStep1}`} data-modal-stack>
+                {recuperado && (
+                  <div className={modalStyles.borradorBanner} role="status">
+                    <span className={modalStyles.borradorText}>
+                      Se recuperó lo que estabas cargando.
+                    </span>
+                    <button
+                      type="button"
+                      className={modalStyles.borradorBtn}
+                      onClick={descartar}
+                    >
+                      Descartar
+                    </button>
+                  </div>
+                )}
                 {localError && (
                   <div className={styles.localErrorAlert}>
                     <AlertCircle size={16} />
@@ -319,7 +364,7 @@ export default function GoalContributionModal({
                   onChange={value => dispatch({ type: 'SET_FIELD', field: 'tipo', value })}
                   fullWidth
                   size="lg"
-                  ariaLabel="Tipo de operación"
+                  ariaLabel="Tipo de movimiento"
                 />
 
                 {/* Monto Hero */}
@@ -485,6 +530,7 @@ export default function GoalContributionModal({
                         <span className={styles.rateUnitLabel}>1 {moneda === 'ARS' ? 'peso' : 'dólar'} =</span>
                         <input
                           type="number"
+                          aria-label="Cotización de conversión"
                           step="any"
                           min="0.0001"
                           max="9999999"
@@ -509,7 +555,7 @@ export default function GoalContributionModal({
 
                 {/* Fecha */}
                 <div className={styles.formField} data-modal-field>
-                  <label className={styles.fieldLabel}>Fecha de la operación</label>
+                  <label className={styles.fieldLabel}>Fecha</label>
                   <DateInput
                     value={fecha}
                     onChange={val => setField('fecha', val)}

@@ -15,7 +15,7 @@
 
 .fallbackText {
   font-weight: 700;
-  color: #8e9198;
+  color: var(--text-3);
 }
 
 .size16 {
@@ -24,7 +24,7 @@
 }
 
 .size16 .fallbackText {
-  font-size: 10px; /* letra-ok: letra de respaldo dentro de ícono de 16px (<= 20px), no es texto de lectura */
+  font-size: 11px; /* letra-ok: letra de respaldo dentro de ícono de 16px (<= 20px), no es texto de lectura */
 }
 
 .size28 {

@@ -161,7 +161,8 @@
   width: 100%;
 }
 
-.fieldInput:focus {
+.fieldInput:focus,
+.fieldInput:focus-visible {
   background: var(--surface);
   border-color: var(--primary);
 }

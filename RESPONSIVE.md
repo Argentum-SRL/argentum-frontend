@@ -10,6 +10,10 @@ Fuente única y obligatoria para cualquier cambio que dependa del ancho de panta
 | Tablet | 768 a 1023,98px | Tablets chicas y grandes en vertical, plegables abiertos | `@media (min-width: 768px) and (max-width: 1023.98px)` | `useViewport().esTablet` | 768, 820 y 1023 (y que 767 y 1024 no cambien) |
 | Escritorio (desktop) | desde 1024px | Tablets acostadas, notebooks, monitores comunes y muy grandes | `@media (min-width: 1024px)` | `useViewport().esEscritorio` | 1024, 1280, 1440 y 1920 (y que 1023 no cambie) |
 
+> Excepción única: el header de computadora (`AppLayout.module.css`) usa además el corte
+> `1199,98 / 1200` para mostrar el nombre y el email del usuario solo desde 1200 px.
+> Ningún otro archivo puede usarlo.
+
 - Los modelos de celular (Galaxy, iPhone, Pixel) son solo ejemplos de que hay celulares chicos, medianos y grandes: nada se diseña para un modelo puntual. Todo tiene que verse bien en CUALQUIER ancho del rango, desde el más chico hasta el más grande; por eso se verifica en varios anchos repartidos y no en uno.
 - "Tablet y escritorio juntos" (todo lo que no es celular): `@media (min-width: 768px)` / `!useViewport().esCelular`.
 - Pantallas muy grandes: no se agregan cortes. El tamaño crece solo con `--screen-scale` (1 hasta 1919px, 1,1 desde 1920px y 1,2 desde 2560px), que vive únicamente en `src/styles/tokens.css`.
@@ -48,6 +52,10 @@ Reglas para escribir el cambio:
 ## 4. Reglas que valen en los tres rangos
 
 - Letra mínima 11px en todo texto que se lee (en CSS, en Tailwind `text-[Npx]` y en `fontSize` en línea). Si no entra, se deja partir en 2 renglones (line-clamp + title) o se ajusta el espacio; nunca se achica la letra. Única excepción: la letra de respaldo dentro de un ícono o avatar de 20px o menos.
+- Etiquetas en un renglón y frases que bajan (decisión 2A): de 320 a 1440 px,
+  títulos, montos, fechas, botones, chips, etiquetas y nombres nunca quedan cortados,
+  con "…" nuevo ni partidos en dos renglones o filas; las frases de lectura
+  (oraciones con verbo: subtítulos, descripciones, ayudas, notas) sí pueden bajar.
 - Zona de toque mínima 44 × 44px con un área invisible (`::before` o `::after` con `inset` negativo) sin cambiar lo que se ve. La cápsula (`SegmentedControl`) queda en 28px visibles con su área de toque ya resuelta.
 - Montos: nunca cortados con "…". Si no entran, `MontoFit` muestra la forma corta (`formatMontoCorto`: "$ 1,2 M") con el monto completo en `title` y `aria-label`. En `PageSummaryBar`, todo ítem con monto lleva `valorCorto`.
 - `white-space: nowrap` solo con ellipsis + title, con `MontoFit`, o con el comentario `/* nowrap-ok: <motivo> */` en la misma línea.

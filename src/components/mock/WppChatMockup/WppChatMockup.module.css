@@ -173,13 +173,13 @@
 }
 
 .audioTime {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-3);
   flex-shrink: 0;
 }
 
 .msgTime {
-  font-size: 10px; /* letra-ok: hora decorativa del mensaje en maqueta visual de WhatsApp */
+  font-size: 12px; /* letra-ok: hora decorativa del mensaje en maqueta visual de WhatsApp */
   color: var(--text-3);
   margin-left: auto;
   flex-shrink: 0;
@@ -206,7 +206,7 @@
 }
 
 .textTime {
-  font-size: 10px; /* letra-ok: hora decorativa del mensaje en maqueta visual de WhatsApp */
+  font-size: 12px; /* letra-ok: hora decorativa del mensaje en maqueta visual de WhatsApp */
   color: var(--text-3);
   text-align: right;
   margin-top: 4px;

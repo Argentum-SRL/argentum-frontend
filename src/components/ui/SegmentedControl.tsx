@@ -24,6 +24,8 @@ export interface SegmentedControlProps<T extends string = string> {
   /* inline: columnas iguales en una línea en desktop (>= 768px) y pasa a la fila siguiente en celular (<= 767px); wrap: multilínea siempre; stacked: píldora vertical */
   layout?: 'inline' | 'stacked' | 'wrap'
   size?: SegmentedControlSize
+  /* Oculta los íconos de las opciones debajo de 768px */
+  ocultarIconosEnCelular?: boolean
 }
 
 /**
@@ -40,6 +42,7 @@ export default function SegmentedControl<T extends string = string>({
   fullWidth = false,
   layout = 'inline',
   size = 'md',
+  ocultarIconosEnCelular = false,
 }: SegmentedControlProps<T>) {
   const buttonRefs = useRef<(HTMLButtonElement | null)[]>([])
 
@@ -163,7 +166,18 @@ export default function SegmentedControl<T extends string = string>({
             }}
             onKeyDown={(e) => handleKeyDown(e, idx)}
           >
-            {option.icon ? <span className={styles.icon}>{option.icon}</span> : null}
+            {option.icon ? (
+              <span
+                className={[
+                  styles.icon,
+                  ocultarIconosEnCelular ? styles.iconOcultoCelular : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+              >
+                {option.icon}
+              </span>
+            ) : null}
             {option.description ? (
               /* Contenedor en columna para etiqueta y descripción secundaria */
               <span className={styles.text}>

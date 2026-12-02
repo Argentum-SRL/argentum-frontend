@@ -30,7 +30,7 @@ export default function ResumenDeCompraInfo({
   if (error || !resumen) {
     return (
       <div className={styles.container}>
-        <p className={styles.texto}>No pudimos calcular el resumen.</p>
+        <p className={styles.texto}>No se pudo calcular el resumen.</p>
       </div>
     )
   }

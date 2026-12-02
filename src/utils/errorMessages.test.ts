@@ -60,15 +60,15 @@ describe("getErrorMessage y ERROR_MAP (DE.3 y DE.4.4)", () => {
     expect(getErrorMessage(err, "X.")).toBe(ERROR_MAP["Not Found"]);
   });
 
-  it("devuelve el fallback cuando no hay response (error de red)", () => {
+  it("devuelve el mensaje de sin conexión cuando no hay response (error de red)", () => {
     expect(getErrorMessage({ message: "Network Error" }, FALLBACK_META)).toBe(
-      FALLBACK_META
+      "No hay conexión. Probá de nuevo cuando vuelva internet."
     );
   });
 
-  it("devuelve el fallback por defecto sin response ni fallback", () => {
+  it("devuelve el mensaje de sin conexión sin response ni fallback", () => {
     expect(getErrorMessage({ message: "Network Error" })).toBe(
-      "Algo salió mal. Probá de nuevo."
+      "No hay conexión. Probá de nuevo cuando vuelva internet."
     );
   });
 

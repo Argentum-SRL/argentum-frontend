@@ -16,8 +16,10 @@ import ImportacionResumenSection from '@/components/tools/importacion/Importacio
 import { formatMonto } from '@/utils/format';
 import { monedaCompraPermitirse } from '@/utils/permitirse';
 import { TOOL_TABS, pestanaInicial, type TabId } from './toolsTabs';
+import { useTituloPagina } from '@/hooks/useTituloPagina'
 
 export default function ToolsPage() {
+  useTituloPagina('Herramientas')
   const [searchParams, setSearchParams] = useSearchParams();
   const { is_admin, usuario } = useAuth();
   const rawTab = searchParams.get('tab');

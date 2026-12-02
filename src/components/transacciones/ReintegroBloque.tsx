@@ -182,6 +182,7 @@ export function ReintegroBloque({ reintegro, isEdit, onToggleOff }: ReintegroBlo
                   <div className={styles.porcentajeWrapper}>
                     <input
                       type="number"
+                      aria-label="Porcentaje de reintegro"
                       min={1}
                       max={100}
                       value={porcentaje ?? ''}

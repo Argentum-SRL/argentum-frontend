@@ -362,7 +362,12 @@ export default function FilterBarMobileDrawer({
                           {bill.es_efectivo ? (
                             <Banknote size={15} className={styles.bankIconMini} />
                           ) : logoUrl ? (
-                            <img src={logoUrl} alt="" className={styles.bankIconMini} />
+                            <img
+                              src={logoUrl}
+                              alt=""
+                              aria-hidden="true"
+                              className={styles.bankIconMini}
+                            />
                           ) : (
                             <Wallet size={15} className={styles.bankIconMini} />
                           )}

@@ -986,3 +986,7 @@ CARTELITOS QUE HOY MUESTRAN UNA VARIABLE (deben quedar resueltos a textos de est
 - {armarAvisoMovido(caja_destino)}  en pages/app/lo-que-se-repite/LoQueSeRepitePage.tsx:174
 - {res.confirmacion}  en pages/app/perfil/components/EditModals.tsx:285
 - {detalle}  en pages/app/presupuestos/DescargarExcelModal.tsx:47
+
+VIEJO: (error de red / timeout sin response -> fallback genérico)
+NUEVO: No hay conexión. Probá de nuevo cuando vuelva internet.
+DÓNDE: utils/errorMessages.ts

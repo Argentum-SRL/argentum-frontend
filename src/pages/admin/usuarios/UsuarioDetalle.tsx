@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { sileo } from 'sileo'
 import { Activity, ArrowLeft, ShieldCheck, Wallet, X } from '@/components/ui/icons'
 import { ConfirmModal } from '@/components/ui/ConfirmModal/ConfirmModal'
-import { AdminUsuarioDetalleSkeleton, AyudaBoton, EmptyState } from '@/components/ui'
+import { AdminUsuarioDetalleSkeleton, EmptyState, TextoConAyuda } from '@/components/ui'
 import { useAuth } from '@/hooks/useAuth'
 import adminService from '@/services/adminService'
 import { getErrorMessage } from '@/utils/errorMessages'
@@ -282,7 +282,7 @@ export const UsuarioDetalle: React.FC<UsuarioDetalleProps> = ({
             </div>
           </div>
           <div className={styles.infoRow}>
-            <span className={styles.infoLabel}>En la web</span>
+            <span className={styles.infoLabel}>En la app</span>
             <span className={styles.infoVal}>{tiempoRelativo(usuario.ultimo_uso_web, ahora)}</span>
           </div>
           <div className={styles.infoRow}>
@@ -312,12 +312,16 @@ export const UsuarioDetalle: React.FC<UsuarioDetalleProps> = ({
             <Wallet size={18} />
           </div>
           <div className={styles.sectionHeaderText}>
-            <h3>Costo estimado este mes</h3>
+            <h3>
+              <TextoConAyuda
+                texto="Costo estimado este mes"
+                ayuda={{
+                  titulo: AYUDA_COSTO_ESTIMADO.titulo,
+                  intro: AYUDA_COSTO_ESTIMADO.texto,
+                }}
+              />
+            </h3>
           </div>
-          <AyudaBoton
-            titulo={AYUDA_COSTO_ESTIMADO.titulo}
-            texto={AYUDA_COSTO_ESTIMADO.texto}
-          />
         </div>
 
         <div className={styles.costBlock}>

@@ -63,8 +63,9 @@ export function RootErrorBoundary() {
         </h1>
         <p className={styles.message}>
           {isChunkError
-            ? 'Hubo una nueva actualización en Argentum. Por favor, recargá la aplicación para continuar con la versión más reciente.'
-            : 'Ocurrió un error inesperado al inicializar la pantalla. Por favor, recargá la aplicación.'}
+            ? 'Hubo una nueva actualización en Argentum. ' +
+              'Recargá la aplicación para continuar con la versión más reciente.'
+            : 'Ocurrió un error inesperado al inicializar la pantalla. Recargá la aplicación.'}
         </p>
         <button type="button" className={styles.reloadBtn} onClick={handleReload}>
           <RotateCcw size={16} />

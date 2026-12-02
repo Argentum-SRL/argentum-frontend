@@ -137,9 +137,11 @@
   line-height: 1;
 }
 
+/* El foco visual lo marca el contenedor externo (.montoHero / .montoOutlined :focus-within), nunca un recuadro interno en el input. */
 .montoHeroField:focus,
 .montoHeroField:focus-visible {
   outline: none;
+  box-shadow: none;
 }
 
 .montoHeroField::placeholder {

@@ -29,12 +29,36 @@ export const ParametersSummaryBar: React.FC<ParametersSummaryBarProps> = ({
       {/* ── Stepper Line (if enabled) ── */}
       {showStepper && (
         <div className={styles.stepperTrack}>
-          <div className={`${styles.stepBadge} ${styles.stepBadgeDone}`} onClick={onEdit} role="button" title="Volver a modificar precio">
+          <div
+            className={`${styles.stepBadge} ${styles.stepBadgeDone}`}
+            onClick={onEdit}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onEdit();
+              }
+            }}
+            role="button"
+            tabIndex={0}
+            title="Volver a modificar precio"
+          >
             <Check size={12} strokeWidth={3} />
             <span>01 Compra</span>
           </div>
           <span className={styles.stepSeparator}>→</span>
-          <div className={`${styles.stepBadge} ${styles.stepBadgeDone}`} onClick={onEdit} role="button" title="Volver a modificar financiación">
+          <div
+            className={`${styles.stepBadge} ${styles.stepBadgeDone}`}
+            onClick={onEdit}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onEdit();
+              }
+            }}
+            role="button"
+            tabIndex={0}
+            title="Volver a modificar financiación"
+          >
             <Check size={12} strokeWidth={3} />
             <span>02 Financiación</span>
           </div>

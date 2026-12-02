@@ -253,6 +253,10 @@ describe('Reglas responsive por área (AREAS)', () => {
         for (const wm of cond.matchAll(/\(\s*(min|max)-width\s*:\s*([\d.]+)px\s*\)/gi)) {
           const key = `${wm[1].toLowerCase()} ${wm[2]}`
           if (rel === 'src/styles/tokens.css' && TOKENS_EXTRA.has(key)) continue
+          if (
+            rel === 'src/components/layout/AppLayout/AppLayout.module.css' &&
+            (key === 'max 1199.98' || key === 'min 1200')
+          ) continue
           if (!CORTES_OFICIALES_ANCHO.has(key)) {
             ilegales.push(`${rel}: @media ${cond.trim()}`)
           }

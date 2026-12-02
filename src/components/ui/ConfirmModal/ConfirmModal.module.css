@@ -35,7 +35,7 @@
 :global([data-theme="dark"]) .iconWrapWarning,
 :global(.dark) .iconWrapWarning {
   background: rgba(192, 162, 101, 0.18);
-  color: var(--gold);
+  color: var(--warning-text);
 }
 
 .iconWrapDefault {

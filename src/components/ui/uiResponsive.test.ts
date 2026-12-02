@@ -55,7 +55,6 @@ const CERRAR: CerrarSpec[] = [
   },
   { css: 'components/ui/Modal/Modal.module.css', selector: '.closeButton' },
   { css: 'pages/admin/AnimacionPreviewPage.module.css', selector: '.closeBtn', excepcion: 'separación 8px con .minimizeBtn en .dockActions < 2*10=20px; N máximo sin superposición = 4' },
-  { css: 'pages/admin/diseno/components/InteractiveDemos.module.css', selector: '.modalFrameClose', excepcion: 'maqueta sin onClick' },
   { css: 'pages/admin/usuarios/UsuariosPanel.module.css', selector: '.closeBtn' },
   { css: 'pages/app/analisis/FiltrosAnalisis.module.css', selector: '.sideMenuCloseBtn' },
   {

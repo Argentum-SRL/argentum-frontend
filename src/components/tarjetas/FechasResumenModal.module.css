@@ -1,0 +1,20 @@
+/* Estilos del modal para cambiar las fechas de un solo resumen de tarjeta. */
+
+.descripcion {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.campos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--modal-field-gap);
+}
+
+@media (max-width: 767.98px) {
+  .campos {
+    grid-template-columns: 1fr;
+  }
+}

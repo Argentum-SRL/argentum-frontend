@@ -556,6 +556,8 @@ export const DateInput: React.FC<DateInputProps> = ({
           id={id}
           role="button"
           tabIndex={disabled ? -1 : 0}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error && id ? `${id}-error` : undefined}
           className={[
             styles.compactRow,
             error ? styles.inputError : '',
@@ -581,7 +583,7 @@ export const DateInput: React.FC<DateInputProps> = ({
         </div>
         {name && <input type="hidden" name={name} value={value} required={required} />}
         {error && (
-          <span className={styles.errorMsg}>
+          <span id={id ? `${id}-error` : undefined} className={styles.errorMsg}>
             <AlertCircle size={12} />
             {error}
           </span>
@@ -616,8 +618,16 @@ export const DateInput: React.FC<DateInputProps> = ({
       {label && <label htmlFor={id} className={styles.label}>{label}</label>}
       <div
         className={styles.inputWrap}
+        role={isMobile ? 'button' : 'presentation'}
+        tabIndex={isMobile ? 0 : -1}
         onClick={() => {
           if (isMobile && !disabled) {
+            setOpen(true)
+          }
+        }}
+        onKeyDown={(e) => {
+          if (isMobile && !disabled && (e.key === 'Enter' || e.key === ' ')) {
+            e.preventDefault()
             setOpen(true)
           }
         }}
@@ -626,6 +636,8 @@ export const DateInput: React.FC<DateInputProps> = ({
           ref={inputRef}
           id={id}
           type="text"
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error && id ? `${id}-error` : undefined}
           value={inputText}
           placeholder={placeholder}
           disabled={disabled}
@@ -671,7 +683,7 @@ export const DateInput: React.FC<DateInputProps> = ({
         )}
       </div>
       {error && (
-        <span className={styles.errorMsg}>
+        <span id={id ? `${id}-error` : undefined} className={styles.errorMsg}>
           <AlertCircle size={12} />
           {error}
         </span>

@@ -503,7 +503,7 @@ export default function GoalDetailModal({
             {isCompleted ? (
               <>
                 <Trophy size={15} />
-                <span>Gestionar fondos</span>
+                <span>Poner o sacar plata</span>
               </>
             ) : (
               <>

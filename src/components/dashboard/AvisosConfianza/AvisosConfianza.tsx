@@ -1,6 +1,10 @@
 import { useState, useEffect, useCallback } from 'react'
 import type { Billetera, Frescura } from '@/types'
-import { textoDatosViejos, textoPreguntaSaldo } from '@/utils/confianza'
+import {
+  esBilleteraElegiblePreguntaSaldo,
+  textoDatosViejos,
+  textoPreguntaSaldo,
+} from '@/utils/confianza'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { useModal } from '@/hooks/useModal'
 import { sileo } from 'sileo'
@@ -62,7 +66,7 @@ export default function AvisosConfianza({ frescura, onActualizado }: AvisosConfi
 
     billeteraService.getPreguntaSaldo(controller.signal)
       .then((res) => {
-        if (active && res?.billetera) {
+        if (active && res?.billetera && esBilleteraElegiblePreguntaSaldo(res.billetera)) {
           setBilleteraPregunta(res.billetera)
         }
       })
@@ -122,8 +126,8 @@ export default function AvisosConfianza({ frescura, onActualizado }: AvisosConfi
     )
   }
 
-  // 2. Caso: Pregunta de saldo
-  if (billeteraPregunta && !oculta) {
+  // 2. Caso: Pregunta de saldo (nunca se muestra para billeteras de efectivo)
+  if (billeteraPregunta && esBilleteraElegiblePreguntaSaldo(billeteraPregunta) && !oculta) {
     return (
       <>
         <div className={styles.container}>

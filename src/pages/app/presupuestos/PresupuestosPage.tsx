@@ -27,11 +27,19 @@ import BudgetBarChart from './BudgetBarChart'
 import BudgetHistoryModal from './BudgetHistoryModal'
 import DescargarExcelModal from './DescargarExcelModal'
 import SugerenciaRubroCard from './SugerenciaRubroCard'
-import { EmptyState, PageSummaryBar, PresupuestosSkeleton } from '@/components/ui'
+import {
+  TextoConAyuda,
+  EmptyState,
+  PageSummaryBar,
+  PresupuestosSkeleton,
+} from '@/components/ui'
+import { AYUDAS } from '@/data/ayudas'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import { enRiesgo as contarEnRiesgo } from './resumenPresupuestos'
+import { useTituloPagina } from '@/hooks/useTituloPagina'
 
 export default function PresupuestosPage() {
+  useTituloPagina('Presupuestos')
   const { usuario } = useAuth()
   const { open, confirm } = useModal()
   const { lastDataUpdate } = useNotificaciones()
@@ -302,8 +310,16 @@ export default function PresupuestosPage() {
       {/* ── Page Header ────────────────────────────────────────────────────── */}
       <div className={styles.header}>
         <div className={styles.titleGroup}>
-          <h1>Presupuestos</h1>
-          <p className={styles.subtitle}>Controlá tus límites de gasto por categoría</p>
+          <h1>
+            <TextoConAyuda
+              texto="Presupuestos"
+              ayuda={AYUDAS.presupuestos}
+              permitirSaltoBoton
+            />
+          </h1>
+          <p className={styles.subtitle}>
+            Controlá tus límites de gasto por categoría
+          </p>
         </div>
         <div className={styles.actions}>
           <button

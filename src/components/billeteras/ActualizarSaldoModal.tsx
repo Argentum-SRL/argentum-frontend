@@ -1,7 +1,8 @@
 import { useState, useRef, useEffect, type FormEvent } from 'react'
 import { esPunteroFino } from '@/utils/foco'
 import { X, Wallet, Check, AlertTriangle, CheckCircle2, ArrowLeft, ChevronLeft } from '@/components/ui/icons'
-import { LunarLoader } from '@/components/ui'
+import { TextoConAyuda, LunarLoader } from '@/components/ui'
+import { AYUDAS } from '@/data/ayudas'
 import type { Billetera, ControlSaldoPreview } from '@/types'
 import Modal from '@/components/ui/Modal/Modal'
 import MontoInput from '@/components/ui/MontoInput/MontoInput'
@@ -9,6 +10,7 @@ import billeteraService from '@/services/billetera.service'
 import { nuevaClaveOperacion } from '@/services/api'
 import { formatFechaCorta, formatMonto } from '@/utils/format'
 import { getErrorMessage } from '@/utils/errorMessages'
+import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
 import { sileo } from 'sileo'
 import styles from './ActualizarSaldoModal.module.css'
 
@@ -18,7 +20,6 @@ interface ActualizarSaldoModalProps {
   onClose: () => void
   onActualizado: () => void
   onCargarMovimiento: (tipo: 'egreso' | 'ingreso') => void
-  previewInicial?: ControlSaldoPreview | null
 }
 
 function formatDiaMes(fechaStr: string): string {
@@ -31,7 +32,6 @@ export default function ActualizarSaldoModal({
   onClose,
   onActualizado,
   onCargarMovimiento,
-  previewInicial,
 }: ActualizarSaldoModalProps) {
   const [prevIsOpen, setPrevIsOpen] = useState(isOpen)
   const [step, setStep] = useState<1 | 2>(1)
@@ -40,6 +40,8 @@ export default function ActualizarSaldoModal({
   const [incluirRendimiento, setIncluirRendimiento] = useState<boolean>(true)
   const [isLoadingPreview, setIsLoadingPreview] = useState<boolean>(false)
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false)
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+  const formRef = useRef<HTMLFormElement>(null)
   const claveOperacionRef = useRef<string>('')
 
   useEffect(() => {
@@ -52,18 +54,13 @@ export default function ActualizarSaldoModal({
   if (prevIsOpen !== isOpen) {
     setPrevIsOpen(isOpen)
     if (isOpen) {
-      if (previewInicial) {
-        setStep(2)
-        setMonto(previewInicial.saldo_declarado)
-        setPreview(previewInicial)
-      } else {
-        setStep(1)
-        setMonto(null)
-        setPreview(null)
-      }
+      setStep(1)
+      setMonto(null)
+      setPreview(null)
       setIncluirRendimiento(true)
       setIsLoadingPreview(false)
       setIsSubmitting(false)
+      setFieldErrors({})
     }
   }
 
@@ -75,8 +72,14 @@ export default function ActualizarSaldoModal({
 
   const handleRevisar = async (e?: FormEvent) => {
     if (e) e.preventDefault()
-    if (!isMontoValid || monto === null || isLoadingPreview) return
+    if (isLoadingPreview) return
+    if (!isMontoValid || monto === null) {
+      setFieldErrors({ saldo_declarado: 'Ingresá un monto válido.' })
+      enfocarPrimerError(formRef.current, ['saldo_declarado', 'actualizar-saldo-monto'])
+      return
+    }
 
+    setFieldErrors({})
     setIsLoadingPreview(true)
     try {
       const data = await billeteraService.getControlSaldo(billetera.id, monto)
@@ -84,9 +87,18 @@ export default function ActualizarSaldoModal({
       setIncluirRendimiento(true)
       setStep(2)
     } catch (err: unknown) {
-      sileo.error({
-        title: getErrorMessage(err, 'No se pudo revisar el saldo. Probá de nuevo.'),
-      })
+      const campos = erroresPorCampo(err)
+      if (Object.keys(campos).length > 0) {
+        setFieldErrors(campos)
+        enfocarPrimerError(formRef.current, [
+          ...Object.keys(campos),
+          'actualizar-saldo-monto',
+        ])
+      } else {
+        sileo.error({
+          title: getErrorMessage(err, 'No se pudo revisar el saldo. Probá de nuevo.'),
+        })
+      }
     } finally {
       setIsLoadingPreview(false)
     }
@@ -160,14 +172,16 @@ export default function ActualizarSaldoModal({
               </button>
             )}
             <div className={styles.headerLeft}>
-              <h2 className={styles.headerTitle}>Actualizar saldo</h2>
+              <h2 className={styles.headerTitle}>
+                <TextoConAyuda
+                  texto="Actualizar saldo"
+                  ayuda={AYUDAS.actualizarSaldo}
+                />
+              </h2>
               <div className={styles.headerSubtitleRow}>
                 <span className={styles.billeteraBadge}>
                   <Wallet size={12} />
                   <span>{nombreBilletera}</span>
-                </span>
-                <span className={styles.monedaBadge}>
-                  {billetera.moneda === 'USD' ? 'Dólares' : 'Pesos'}
                 </span>
               </div>
             </div>
@@ -187,14 +201,28 @@ export default function ActualizarSaldoModal({
         <div className={styles.modalBody}>
           {/* Paso 1: Ingreso de monto */}
           {step === 1 && (
-            <form id="actualizar-saldo-form" onSubmit={handleRevisar} className={styles.formFields} data-modal-stack>
+            <form
+              ref={formRef}
+              id="actualizar-saldo-form"
+              onSubmit={handleRevisar}
+              className={styles.formFields}
+              data-modal-stack
+            >
               <div className={styles.montoHeroSection} data-modal-block>
                 <div data-modal-field>
                   <MontoInput
+                    id="actualizar-saldo-monto"
+                    name="saldo_declarado"
                     label={`¿Cuánto tenés hoy en ${nombreBilletera}?`}
                     value={monto}
-                    onChange={setMonto}
+                    onChange={(v) => {
+                      setMonto(v)
+                      if (fieldErrors.saldo_declarado || fieldErrors.monto) {
+                        setFieldErrors({})
+                      }
+                    }}
                     moneda={billetera.moneda}
+                    error={fieldErrors.saldo_declarado || fieldErrors.monto || null}
                     allowDecimals
                     placeholder="0"
                     autoFocus={esPunteroFino()}

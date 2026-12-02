@@ -318,7 +318,15 @@ const NotificacionesDrawer: React.FC<NotificacionesDrawerProps> = ({ open, onClo
                           } ${n.deep_link || !n.leida ? styles.cardClickable : ''} ${
                             activeMenuId === n.id || activeSilenceId === n.id ? styles.cardActiveMenu : ''
                           }`}
+                          role="button"
+                          tabIndex={0}
                           onClick={() => handleNotificationClick(n)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault()
+                              handleNotificationClick(n)
+                            }
+                          }}
                         >
                           <div className={styles.iconWrapper}>{getIcon(n.tipo)}</div>
                           <div className={styles.cardBody}>
@@ -415,6 +423,8 @@ const NotificacionesDrawer: React.FC<NotificacionesDrawerProps> = ({ open, onClo
           <>
             <div
               className={styles.menuBackdrop}
+              role="presentation"
+              tabIndex={-1}
               onClick={(e) => {
                 e.stopPropagation()
                 cerrarMenus()

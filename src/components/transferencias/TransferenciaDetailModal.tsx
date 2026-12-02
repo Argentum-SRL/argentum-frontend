@@ -88,7 +88,12 @@ export const TransferenciaDetailModal = memo(({
             <div className={styles.walletChip}>
               <div className={styles.walletAvatar} style={{ background: visOrigen.bg }}>
                 {visOrigen.logoUrl ? (
-                  <img src={visOrigen.logoUrl} alt="" className={styles.walletAvatarImg} />
+                  <img
+                    src={visOrigen.logoUrl}
+                    alt=""
+                    aria-hidden="true"
+                    className={styles.walletAvatarImg}
+                  />
                 ) : (
                   <span>{visOrigen.initials}</span>
                 )}
@@ -101,7 +106,12 @@ export const TransferenciaDetailModal = memo(({
             <div className={styles.walletChip}>
               <div className={styles.walletAvatar} style={{ background: visDestino.bg }}>
                 {visDestino.logoUrl ? (
-                  <img src={visDestino.logoUrl} alt="" className={styles.walletAvatarImg} />
+                  <img
+                    src={visDestino.logoUrl}
+                    alt=""
+                    aria-hidden="true"
+                    className={styles.walletAvatarImg}
+                  />
                 ) : (
                   <span>{visDestino.initials}</span>
                 )}

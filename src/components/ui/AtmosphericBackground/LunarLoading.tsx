@@ -182,7 +182,7 @@ export function LunarLoading({
       style={containerStyle}
       role="status"
       aria-live="polite"
-      aria-label={`${currentDisplayPhrase} — Argentum`}
+      aria-label={`${currentDisplayPhrase}: Argentum`}
     >
       {/* Atmósfera Estelar: Sistema de Constelaciones de Alta Relojería */}
       <ConstellationCanvas intensity="hero" />

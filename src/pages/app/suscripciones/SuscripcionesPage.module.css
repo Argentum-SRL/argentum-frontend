@@ -40,7 +40,9 @@
   font-weight: 800;
   color: var(--text);
   margin: 0;
-  line-height: 1.1;
+  line-height: 1.15;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 
 @media (min-width: 768px) {

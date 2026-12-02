@@ -2,9 +2,11 @@
  * Modal de edición en dos pasos para compras en cuotas.
  */
 import { esPunteroFino } from '@/utils/foco'
-import { useState, type RefObject } from 'react'
+import { useRef, useState, type RefObject } from 'react'
 import { sileo } from 'sileo'
 import { getErrorMessage } from '@/utils/errorMessages'
+import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
+import fieldStyles from '@/components/ui/Field/Field.module.css'
 import grupoCuotasService from '@/services/grupoCuotas.service'
 import PrecioContadoCampo from './PrecioContadoCampo'
 import {
@@ -50,6 +52,7 @@ export interface GrupoCuotasEditarModalProps {
   goEditStep2: (e?: React.FormEvent) => void
   handleSave: (e: React.FormEvent) => Promise<void> | void
   tarjetasCarouselRef: RefObject<HTMLDivElement | null>
+  serverFieldErrors?: Record<string, string>
 }
 
 export default function GrupoCuotasEditarModal({
@@ -79,25 +82,61 @@ export default function GrupoCuotasEditarModal({
   goEditStep2,
   handleSave,
   tarjetasCarouselRef,
+  serverFieldErrors,
 }: GrupoCuotasEditarModalProps) {
   const [precioContadoOverride, setPrecioContadoOverride] = useState<{
     grupoId: string
     valor: number | null
   } | null>(null)
   const [savingPrecioContado, setSavingPrecioContado] = useState(false)
+  const [localFieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+  const fieldErrors = serverFieldErrors
+    ? { ...serverFieldErrors, ...localFieldErrors }
+    : localFieldErrors
+  const step1FormRef = useRef<HTMLFormElement>(null)
+  const step2FormRef = useRef<HTMLFormElement>(null)
 
   const editPrecioContado =
     editingGrupo && precioContadoOverride?.grupoId === editingGrupo.id
       ? precioContadoOverride.valor
       : (editingGrupo?.precio_contado ?? null)
 
+  const handleSubmitPaso1 = (e: React.FormEvent) => {
+    e.preventDefault()
+    const nuevos: Record<string, string> = {}
+    if (editMonto === null || editMonto <= 0) {
+      nuevos.monto_total_nuevo = 'Ingresá un monto total mayor a 0.'
+    }
+    if (!editTarjetaId && tarjetasCarousel.length > 0) {
+      nuevos.tarjeta_id = 'Elegí una tarjeta de crédito.'
+    }
+    if (Object.keys(nuevos).length > 0) {
+      setFieldErrors(nuevos)
+      const ids = [
+        nuevos.monto_total_nuevo ? 'edit-cuota-monto' : '',
+        ...Object.keys(nuevos),
+      ].filter(Boolean)
+      enfocarPrimerError(step1FormRef.current, ids)
+      return
+    }
+    setFieldErrors({})
+    goEditStep2(e)
+  }
+
   const handleSubmitPaso2 = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!editingGrupo) return
     if (editPrecioContado !== null && editPrecioContado <= 0) {
-      sileo.error({ title: 'El precio de contado tiene que ser mayor a 0.' })
+      setFieldErrors({
+        precio_contado: 'El precio de contado tiene que ser mayor a 0.',
+      })
+      enfocarPrimerError(step2FormRef.current, [
+        'edit-cuota-precio-contado',
+        'precio_contado',
+      ])
       return
     }
+    setFieldErrors({})
     const anterior = editingGrupo.precio_contado ?? null
     const nuevo = editPrecioContado ?? null
     if (nuevo !== anterior) {
@@ -107,9 +146,21 @@ export default function GrupoCuotasEditarModal({
           precio_contado: nuevo,
         })
       } catch (err) {
-        sileo.error({
-          title: getErrorMessage(err, 'No se pudo guardar el precio de contado. Probá de nuevo.'),
-        })
+        const campos = erroresPorCampo(err)
+        if (Object.keys(campos).length > 0) {
+          setFieldErrors(campos)
+          enfocarPrimerError(step2FormRef.current, [
+            'edit-cuota-precio-contado',
+            ...Object.keys(campos),
+          ])
+        } else {
+          sileo.error({
+            title: getErrorMessage(
+              err,
+              'No se pudo guardar el precio de contado. Probá de nuevo.'
+            ),
+          })
+        }
         setSavingPrecioContado(false)
         return
       }
@@ -150,7 +201,11 @@ export default function GrupoCuotasEditarModal({
                 }`}
                 data-modal-frame
               >
-                <form className={styles.formContainer} onSubmit={goEditStep2}>
+                <form
+                  ref={step1FormRef}
+                  className={styles.formContainer}
+                  onSubmit={handleSubmitPaso1}
+                >
                   <div
                     className={`${styles.formBody} ${styles.formBodyWithHeader} ${styles.formBodyStep1}`}
                   >
@@ -177,8 +232,16 @@ export default function GrupoCuotasEditarModal({
                       <div className={styles.formField} data-modal-field>
                         <label className={styles.fieldLabel}>Monto total recalculado</label>
                         <MontoInput
+                          id="edit-cuota-monto"
+                          name="monto_total_nuevo"
                           value={editMonto}
-                          onChange={(v) => setEditMonto(v)}
+                          onChange={(v) => {
+                            setEditMonto(v)
+                            if (fieldErrors.monto_total_nuevo) {
+                              setFieldErrors((p) => ({ ...p, monto_total_nuevo: '' }))
+                            }
+                          }}
+                          error={fieldErrors.monto_total_nuevo || null}
                           moneda={(editingGrupo.moneda as 'ARS' | 'USD') || 'ARS'}
                           allowDecimals
                           autoFocus={esPunteroFino()}
@@ -256,7 +319,11 @@ export default function GrupoCuotasEditarModal({
                 }`}
                 data-modal-frame
               >
-                <form className={styles.formContainer} onSubmit={handleSubmitPaso2}>
+                <form
+                  ref={step2FormRef}
+                  className={styles.formContainer}
+                  onSubmit={handleSubmitPaso2}
+                >
                   <div
                     className={`${styles.formBody} ${styles.formBodyWithHeader}`}
                   >
@@ -333,13 +400,27 @@ export default function GrupoCuotasEditarModal({
                       <PrecioContadoCampo
                         id="edit-cuota-precio-contado"
                         value={editPrecioContado}
-                        onChange={(v) =>
-                          setPrecioContadoOverride({ grupoId: editingGrupo.id, valor: v })
-                        }
+                        onChange={(v) => {
+                          setPrecioContadoOverride({
+                            grupoId: editingGrupo.id,
+                            valor: v,
+                          })
+                          if (fieldErrors.precio_contado) {
+                            setFieldErrors((p) => ({ ...p, precio_contado: '' }))
+                          }
+                        }}
                         moneda={(editingGrupo.moneda as 'ARS' | 'USD') || 'ARS'}
                         labelClassName={styles.fieldLabel}
                         wrapperClassName={styles.formField}
                       />
+                      {fieldErrors.precio_contado && (
+                        <p
+                          id="edit-cuota-precio-contado-error"
+                          className={fieldStyles.error}
+                        >
+                          {fieldErrors.precio_contado}
+                        </p>
+                      )}
 
                       {/* Recalculation Notice */}
                       <div className={styles.editRecalcNotice}>

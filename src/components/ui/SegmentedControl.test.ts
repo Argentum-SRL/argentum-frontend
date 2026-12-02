@@ -190,4 +190,40 @@ describe('FS1 / FS1B / FS1C: Verificación estática de SegmentedControl y sus t
     expect(totalFound).toBeGreaterThan(0)
     expect(missing).toEqual([])
   })
+
+  it('SG.1: la clase .label tiene white-space: nowrap y no vuelve a normal en fullWidth', () => {
+    const css = fs.readFileSync(path.join(UI_DIR, 'SegmentedControl.module.css'), 'utf-8')
+    const limpio = css.replace(/\/\*[\s\S]*?\*\//g, '')
+    const labelBlock = limpio.match(/(?:^|\})\s*\.label\s*\{([^{}]*)\}/)?.[1] ?? ''
+    expect(labelBlock).toMatch(/white-space\s*:\s*nowrap/)
+    expect(limpio).not.toMatch(/\.fullWidth\s+\.label\s*\{[^{}]*white-space\s*:\s*normal/)
+  })
+
+  it('SG.2: ocultarIconosEnCelular oculta el ícono solo en @media (max-width: 767.98px)', () => {
+    const tsx = fs.readFileSync(path.join(UI_DIR, 'SegmentedControl.tsx'), 'utf-8')
+    const css = fs.readFileSync(path.join(UI_DIR, 'SegmentedControl.module.css'), 'utf-8')
+    expect(tsx).toMatch(/ocultarIconosEnCelular\?\s*:\s*boolean/)
+    expect(tsx).toMatch(/ocultarIconosEnCelular\s*=\s*false/)
+    expect(tsx).toMatch(/ocultarIconosEnCelular\s*\?\s*styles\.iconOcultoCelular/)
+
+    const mobileBlocks = extractMediaBlocks(css, /@media\s*\(max-width:\s*767\.98px\)\s*\{/)
+    expect(mobileBlocks.length).toBe(1)
+    expect(mobileBlocks[0]).toMatch(/\.iconOcultoCelular\s*\{[^{}]*display\s*:\s*none/)
+
+    // Fuera del @media de celular no debe ocultarse el ícono
+    const sinMobile = css.replace(
+      /@media\s*\(max-width:\s*767\.98px\)\s*\{[\s\S]*?\n\}/,
+      '',
+    )
+    expect(sinMobile).not.toMatch(/\.iconOcultoCelular\s*\{[^{}]*display\s*:\s*none/)
+  })
+
+  it('SG.3: PresupuestoModal pasa ocultarIconosEnCelular al selector de período', () => {
+    const modalPath = path.join(SRC_DIR, 'components/presupuestos/PresupuestoModal.tsx')
+    const tsx = fs.readFileSync(modalPath, 'utf-8')
+    const tags = extractSegmentedControlTags(tsx)
+    const periodoTag = tags.find((t) => /ariaLabel="Periodo de tiempo"/.test(t))
+    expect(periodoTag, 'Debe existir SegmentedControl de Periodo de tiempo').toBeDefined()
+    expect(periodoTag).toMatch(/\bocultarIconosEnCelular\b/)
+  })
 })

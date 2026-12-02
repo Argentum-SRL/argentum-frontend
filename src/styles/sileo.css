@@ -233,7 +233,8 @@ section[data-sileo-viewport][data-position] [data-sileo-toast] [data-sileo-butto
     top: calc(
       var(--mobile-top-clearance, 48px) +
       env(safe-area-inset-top, 0px) +
-      var(--toast-vv-top, 0px)
+      var(--toast-vv-top, 0px) +
+      var(--alto-sin-conexion, 0px)
     ) !important;
     bottom: auto !important;
     left: max(12px, env(safe-area-inset-left, 0px)) !important;
@@ -262,7 +263,7 @@ section[data-sileo-viewport][data-position] [data-sileo-toast] [data-sileo-butto
       max(
         calc(var(--mobile-top-clearance, 48px) + env(safe-area-inset-top, 0px)),
         68px
-      ) + var(--toast-vv-top, 0px)
+      ) + var(--toast-vv-top, 0px) + var(--alto-sin-conexion, 0px)
     ) !important;
   }
 }

@@ -76,7 +76,7 @@
 }
 
 .qrHint {
-  font-size: 0.72rem;
+  font-size: 12px;
   color: var(--text-3);
   margin-top: 8px;
   text-align: center;
@@ -172,7 +172,7 @@
 }
 
 .codeLabel {
-  font-size: 0.7rem;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
   color: var(--text-3);
@@ -189,7 +189,7 @@
 }
 
 .codeExplanation {
-  font-size: 0.72rem;
+  font-size: 12px;
   color: var(--text-3);
   margin-top: 3px;
   line-height: 1.25;
@@ -340,7 +340,7 @@
 }
 
 .refPhoneLabel {
-  font-size: 0.7rem;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
   color: var(--text-3);

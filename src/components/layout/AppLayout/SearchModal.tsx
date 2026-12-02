@@ -140,7 +140,7 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
 
   // Static items: Navigation (respects app Lucide icons)
   const itemsNavegacion = [
-    { id: 'nav-dash', title: 'Dashboard', path: '/app/dashboard', Icon: LayoutDashboard },
+    { id: 'nav-dash', title: 'Inicio', path: '/app/dashboard', Icon: LayoutDashboard },
     { id: 'nav-bill', title: 'Billeteras', path: '/app/billeteras', Icon: Wallet },
     { id: 'nav-tran', title: 'Transacciones', path: '/app/transacciones', Icon: ArrowUpDown },
     { id: 'nav-pres', title: 'Presupuestos', path: '/app/presupuestos', Icon: PieChart },
@@ -382,6 +382,7 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
               ref={inputRef}
               type="text"
               className={styles.input}
+              aria-label="Buscar en Argentum"
               placeholder="Buscar transacciones, billeteras, metas o acciones..."
               value={query}
               onChange={(e) => {
@@ -433,7 +434,9 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
                 variant="compact"
                 icon={Search}
                 title="No se encontraron resultados"
-                description="Prueba con otros términos de búsqueda como 'Dashboard', 'Sueldo' o el nombre de tu banco."
+                description={
+                  "Probá con otros términos como 'Inicio', 'Sueldo' o el nombre de tu banco."
+                }
               />
             )}
 
@@ -451,7 +454,15 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
                           <div
                             key={n.id}
                             className={`${styles.gridCard} ${isSel ? styles.gridCardActive : ''}`}
+                            role="button"
+                            tabIndex={0}
                             onClick={() => handleTriggerItem(results[idx])}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault()
+                                handleTriggerItem(results[idx])
+                              }
+                            }}
                             onMouseEnter={() => setSelectedIndex(idx)}
                           >
                             <div className={`${styles.iconWrapper} ${styles.nivel_nav}`}>
@@ -479,7 +490,15 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
                           <div
                             key={a.id}
                             className={`${styles.gridCard} ${isSel ? styles.gridCardActive : ''}`}
+                            role="button"
+                            tabIndex={0}
                             onClick={() => handleTriggerItem(results[idx])}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault()
+                                handleTriggerItem(results[idx])
+                              }
+                            }}
                             onMouseEnter={() => setSelectedIndex(idx)}
                           >
                             <div className={`${styles.iconWrapper} ${styles.nivel_action}`}>
@@ -511,7 +530,15 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
                           <div
                             key={id}
                             className={`${styles.gridCard} ${isSel ? styles.gridCardActive : ''}`}
+                            role="button"
+                            tabIndex={0}
                             onClick={() => handleTriggerItem(item)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault()
+                                handleTriggerItem(item)
+                              }
+                            }}
                             onMouseEnter={() => setSelectedIndex(idx)}
                           >
                             <div className={`${styles.iconWrapper} ${styles.nivel_billetera}`}>
@@ -544,7 +571,15 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
                           <div
                             key={id}
                             className={`${styles.gridCard} ${isSel ? styles.gridCardActive : ''}`}
+                            role="button"
+                            tabIndex={0}
                             onClick={() => handleTriggerItem(item)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault()
+                                handleTriggerItem(item)
+                              }
+                            }}
                             onMouseEnter={() => setSelectedIndex(idx)}
                           >
                             <div className={`${styles.iconWrapper} ${styles.nivel_presupuesto}`}>
@@ -577,7 +612,15 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
                           <div
                             key={id}
                             className={`${styles.gridCard} ${isSel ? styles.gridCardActive : ''}`}
+                            role="button"
+                            tabIndex={0}
                             onClick={() => handleTriggerItem(item)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault()
+                                handleTriggerItem(item)
+                              }
+                            }}
                             onMouseEnter={() => setSelectedIndex(idx)}
                           >
                             <div className={`${styles.iconWrapper} ${styles.nivel_meta}`}>
@@ -610,7 +653,15 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
                           <div
                             key={id}
                             className={`${styles.gridCard} ${isSel ? styles.gridCardActive : ''}`}
+                            role="button"
+                            tabIndex={0}
                             onClick={() => handleTriggerItem(item)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault()
+                                handleTriggerItem(item)
+                              }
+                            }}
                             onMouseEnter={() => setSelectedIndex(idx)}
                           >
                             <div className={`${styles.iconWrapper} ${styles.nivel_transaccion}`}>

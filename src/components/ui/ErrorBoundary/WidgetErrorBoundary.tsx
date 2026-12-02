@@ -48,7 +48,9 @@ export class WidgetErrorBoundary extends Component<Props, State> {
             <AlertCircle size={20} />
           </div>
           <p className={styles.title}>
-            {this.props.title ? `No pudimos cargar "${this.props.title}"` : 'No pudimos cargar esta sección'}
+            {this.props.title
+              ? `No se pudo cargar "${this.props.title}"`
+              : 'No se pudo cargar esta sección'}
           </p>
           <p className={styles.message}>
             {this.props.fallbackMessage || 'Ocurrió un inconveniente al mostrar los datos de esta tarjeta.'}

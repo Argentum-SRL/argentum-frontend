@@ -8,7 +8,8 @@ import { getBankLogoUrl, getInitials } from '@/lib/utils/billeteras.utils'
 import styles from './BankPickerModal.module.css'
 import MontoInput from '@/components/ui/MontoInput/MontoInput'
 import Modal from '@/components/ui/Modal/Modal'
-import { DateInput } from '@/components/ui'
+import { TextoConAyuda, DateInput } from '@/components/ui'
+import { AYUDAS } from '@/data/ayudas'
 import billeteraService from '@/services/billetera.service'
 import { formatFechaCorta, formatMonto } from '@/utils/format'
 import SegmentedControl from '@/components/ui/SegmentedControl'
@@ -440,6 +441,7 @@ export default function BankPickerModal({
                 <input
                   type="text"
                   className={styles.searchInput}
+                  aria-label="Buscar banco o billetera"
                   placeholder="Buscar banco o billetera..."
                   value={searchQuery}
                   onChange={(e) => dispatch({ type: 'SET_SEARCH', query: e.target.value })}
@@ -593,6 +595,7 @@ export default function BankPickerModal({
                           <input
                             ref={nameInputRef}
                             type="text"
+                            aria-label="Nombre de la billetera"
                             className={styles.inlineNameInput}
                             value={nombre}
                             onChange={(e) => dispatch({ type: 'SET_FIELD', field: 'nombre', value: e.target.value })}
@@ -685,9 +688,15 @@ export default function BankPickerModal({
                           />
                         )}
                         <p className={styles.montoHint}>
-                          {tipoPuntoPartida === 'ciclo' && mostrarOpcionCiclo
-                            ? `Saldo al ${formatFechaDDMMAAAA(fechaSaldoCiclo)}. Cambia desde esa fecha.`
-                            : 'Los gastos anteriores no lo cambian.'}
+                          <TextoConAyuda
+                            texto={
+                              tipoPuntoPartida === 'ciclo' && mostrarOpcionCiclo
+                                ? `Saldo al ${formatFechaDDMMAAAA(fechaSaldoCiclo)}. ` +
+                                  'Cambia desde esa fecha.'
+                                : 'Los gastos anteriores no lo cambian.'
+                            }
+                            ayuda={AYUDAS.fechaSaldo}
+                          />
                         </p>
                         {tipoPuntoPartida === 'ciclo' && mostrarOpcionCiclo && (
                           <div className={styles.dateInputWrapper}>
@@ -714,17 +723,21 @@ export default function BankPickerModal({
                       <div className={styles.settingInfo}>
                         <div className={styles.settingLabelRow}>
                           <span className={styles.settingLabel}>
-                            Rendimiento (TNA)
+                            <TextoConAyuda
+                              texto="Cuánto rinde por año"
+                              ayuda={AYUDAS.rendimientoPorAno}
+                            />
                           </span>
                           {estimacionValida?.tna != null && !estimacionValida.vieja && (
                             <span className={styles.badgePillGold}>
-                              {estimacionValida.tna}% TNA
+                              {estimacionValida.tna}% por año
                             </span>
                           )}
                         </div>
                         {estimacionValida?.vieja ? (
                           <span className={styles.settingSub}>
-                            No tenemos la tasa actualizada de {entidadInfo?.nombre || bankSeleccionado.nombre}.
+                            No está disponible la tasa actualizada de{' '}
+                            {entidadInfo?.nombre || bankSeleccionado.nombre}.
                           </span>
                         ) : entidadInfo?.clave_base === null && (!estimacionValida || estimacionValida.tna == null) ? (
                           <span className={styles.tasaDatoSmall}>
@@ -793,12 +806,24 @@ export default function BankPickerModal({
                   </button>
 
                   {/* Card 3: Cuenta de inversión */}
-                  <button
-                    type="button"
+                  <div
                     className={`${styles.settingCard} ${styles.settingCardClickable} ${
                       esInversion ? styles.settingCardActiveGreen : ''
                     }`}
-                    onClick={() => dispatch({ type: 'SET_FIELD', field: 'esInversion', value: !esInversion })}
+                    onClick={() =>
+                      dispatch({ type: 'SET_FIELD', field: 'esInversion', value: !esInversion })
+                    }
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        dispatch({
+                          type: 'SET_FIELD',
+                          field: 'esInversion',
+                          value: !esInversion,
+                        })
+                      }
+                    }}
+                    tabIndex={0}
                     role="switch"
                     aria-checked={esInversion}
                     aria-label="Marcar como cuenta de inversión"
@@ -816,7 +841,10 @@ export default function BankPickerModal({
                         {esInversion && <span className={styles.badgePillGreen}>Inversión</span>}
                       </div>
                       <span className={styles.settingSub}>
-                        Para rendimientos o ahorro a largo plazo
+                        <TextoConAyuda
+                          texto="Para rendimientos o ahorro a largo plazo"
+                          ayuda={AYUDAS.cuentaInversion}
+                        />
                       </span>
                     </div>
                     <div
@@ -829,7 +857,7 @@ export default function BankPickerModal({
                         }`}
                       />
                     </div>
-                  </button>
+                  </div>
                 </div>
 
                 {/* Color — solo para billetera personalizada */}

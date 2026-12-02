@@ -88,7 +88,7 @@
 }
 
 .wbMetricSub {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-3);
   font-weight: 500;
 }
@@ -111,7 +111,7 @@
 }
 
 .wbRecargoLabel {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--text-2);
 }
@@ -125,7 +125,7 @@
 }
 
 .wbRecargoDiff {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-3);
   font-weight: 500;
 }
@@ -159,7 +159,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 11.5px;
+  font-size: 12px;
 }
 
 .wbBarName {
@@ -250,7 +250,7 @@
 }
 
 .wbInsightDesc {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-2);
   line-height: 1.4;
   margin: 0;
@@ -408,9 +408,11 @@
   min-width: 0;
 }
 
+/* El foco visual lo marca .wbCustomCuotasWrap:focus-within; sin recuadro interno en el input. */
+.wbCustomInput:focus,
 .wbCustomInput:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
-  outline-offset: 2px;
+  outline: none;
+  box-shadow: none;
 }
 
 .wbCustomSuffix {
@@ -448,7 +450,7 @@
 }
 
 .wbSubModePrompt {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--text-3);
 }
@@ -462,7 +464,7 @@
 }
 
 .wbFieldHint {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-3);
   font-weight: 500;
 }

@@ -7,6 +7,8 @@ import type { ServicioCatalogo } from '@/lib/constants/suscripciones'
 import Modal from '@/components/ui/Modal/Modal'
 import { sileo } from 'sileo'
 import { getErrorMessage } from '@/utils/errorMessages'
+import { useBorrador } from '@/hooks/useBorrador'
+import modalStyles from '@/components/ui/Modal/Modal.module.css'
 import { DateInput, MontoFit } from '@/components/ui'
 import { formatMontoCorto } from '@/utils/format'
 import MontoInput from '@/components/ui/MontoInput/MontoInput'
@@ -621,6 +623,7 @@ export default function SuscripcionModal({
       }
 
       void suscripcionService.getSuscripciones().then(setCachedSuscripciones)
+      limpiar()
       onSuccess()
       onClose()
     } catch (error: unknown) {
@@ -632,10 +635,27 @@ export default function SuscripcionModal({
     }
   }
 
+  const { recuperado, descartar, limpiar } = useBorrador(
+    suscripcion ? `suscripcion:${suscripcion.id}` : 'suscripcion:nueva',
+    { nombre, monto, moneda, frecuencia, proximo_cobro, metodoCobro, categoriaId },
+    (b) => {
+      for (const [k, v] of Object.entries(b)) {
+        if (v !== undefined) dispatch({ type: 'SET_FIELD', field: k as never, value: v as never })
+      }
+      if (b.nombre) dispatch({ type: 'SET_STEP', step: 2, direction: 'forward' })
+    },
+    { activo: open, alDescartar: () => dispatch({ type: 'RESET', data: suscripcion || null }) }
+  )
+
+  const handleClose = () => {
+    limpiar()
+    onClose()
+  }
+
   return (
     <Modal
       isOpen={open}
-      onClose={onClose}
+      onClose={handleClose}
       showHeader={false}
       noPadding
       autoHeight
@@ -643,41 +663,30 @@ export default function SuscripcionModal({
       ariaLabel={isEdit ? 'Editar suscripción' : 'Nueva suscripción'}
     >
       <div className={styles.modalRoot}>
-        {/* Indicador de pasos */}
         <div className={styles.stepIndicator} aria-hidden="true">
-          {isEdit ? (
-            <>
-              <div
-                className={`${styles.dot} ${
-                  step === 2 ? styles.dotActive : styles.dotInactive
-                }`}
-              />
-              <div
-                className={`${styles.dot} ${
-                  step === 3 ? styles.dotActive : styles.dotInactive
-                }`}
-              />
-            </>
-          ) : (
-            <>
-              <div
-                className={`${styles.dot} ${
-                  step === 1 ? styles.dotActive : styles.dotInactive
-                }`}
-              />
-              <div
-                className={`${styles.dot} ${
-                  step === 2 ? styles.dotActive : styles.dotInactive
-                }`}
-              />
-              <div
-                className={`${styles.dot} ${
-                  step === 3 ? styles.dotActive : styles.dotInactive
-                }`}
-              />
-            </>
-          )}
+          {(isEdit ? [2, 3] : [1, 2, 3]).map((n) => (
+            <div
+              key={n}
+              className={`${styles.dot} ${
+                step === n ? styles.dotActive : styles.dotInactive
+              }`}
+            />
+          ))}
         </div>
+        {recuperado && (
+          <div className={modalStyles.borradorBanner} role="status">
+            <span className={modalStyles.borradorText}>
+              Se recuperó lo que estabas cargando.
+            </span>
+            <button
+              type="button"
+              className={modalStyles.borradorBtn}
+              onClick={descartar}
+            >
+              Descartar
+            </button>
+          </div>
+        )}
 
         {/* Contenedor con transición de slides y altura adaptativa */}
         <div className={styles.slidesContainer} data-modal-frame>
@@ -707,6 +716,7 @@ export default function SuscripcionModal({
                   <input
                     type="text"
                     className={styles.searchInput}
+                    aria-label="Buscar suscripción por nombre"
                     placeholder="Buscar por nombre"
                     value={searchQuery}
                     onChange={(e) => dispatch({ type: 'SET_SEARCH', query: e.target.value })}
@@ -853,6 +863,7 @@ export default function SuscripcionModal({
                               ref={nameInputRef}
                               autoFocus
                               type="text"
+                              aria-label="Nombre de la suscripción"
                               className={styles.inlineNameInput}
                               value={nombre}
                               onChange={(e) =>
@@ -1123,6 +1134,7 @@ export default function SuscripcionModal({
                               ref={nameInputRef}
                               autoFocus
                               type="text"
+                              aria-label="Nombre de la suscripción"
                               className={styles.inlineNameInput}
                               value={nombre}
                               onChange={(e) =>

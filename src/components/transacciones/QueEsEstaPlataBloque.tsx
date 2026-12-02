@@ -1,7 +1,7 @@
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import { SelectableSurface } from '@/components/ui'
 import MovimientoAvatar from '@/components/ui/MovimientoAvatar'
-import { formatFechaCorta, formatMonto } from '@/utils/format'
+import { conSigno, formatFechaCorta, formatMonto } from '@/utils/format'
 import type { Categoria } from '@/types'
 import type { useQueEsEstaPlata } from './useQueEsEstaPlata'
 import styles from './QueEsEstaPlataBloque.module.css'
@@ -90,7 +90,7 @@ export function QueEsEstaPlataBloque({ hook, moneda, categorias }: QueEsEstaPlat
                         </span>
                       </div>
                       <span className={styles.gastoDetalle}>
-                        {formatDDMM(g.fecha)} · {formatMonto(g.monto, moneda)}
+                        {formatDDMM(g.fecha)} · {conSigno(-Math.abs(g.monto), moneda)}
                       </span>
                     </div>
                   </SelectableSurface>

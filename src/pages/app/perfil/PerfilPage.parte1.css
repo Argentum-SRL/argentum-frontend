@@ -170,7 +170,7 @@
   justify-content: center;
   gap: var(--space-2xs);
   color: #ffffff;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   opacity: 0;
   transition: opacity 0.2s ease;
@@ -646,7 +646,7 @@
 }
 
 .fieldLabel {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--text-3);
   letter-spacing: normal;
@@ -740,7 +740,7 @@
 }
 
 .contactItemLabel {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--text-3);
   letter-spacing: normal;
@@ -841,15 +841,20 @@
 
   .heroTopRow {
     display: flex;
-    align-items: center;
-    gap: var(--space-xs);
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
   }
 
   .heroName {
     font-size: 16.5px;
     font-weight: 700;
     line-height: 1.2;
+    white-space: normal;
+    overflow: visible;
+    overflow-wrap: normal;
+    word-break: normal;
+    max-width: 100%;
   }
 
   .heroGlanceZone {
@@ -864,12 +869,12 @@
   }
 
   .glanceItem {
-    font-size: 11.5px;
+    font-size: 11px;
     gap: 4px;
   }
 
   .glanceValue {
-    font-size: 11.5px;
+    font-size: 11px;
   }
 
   .controlsRow {

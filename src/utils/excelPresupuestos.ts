@@ -26,30 +26,3 @@ export function nombreArchivoExcel(
   return `Argentum_presupuestos_${yyyy}-${mm}-${dd}.xlsx`
 }
 
-/**
- * Lee el detalle de error a partir de la respuesta del servidor cuando se descarga un Blob.
- */
-export async function leerDetalleError(data: unknown): Promise<string | null> {
-  if (typeof Blob !== 'undefined' && data instanceof Blob) {
-    try {
-      const texto = await data.text()
-      const json = JSON.parse(texto)
-      if (json && typeof json.detail === 'string') {
-        return json.detail
-      }
-    } catch {
-      return null
-    }
-    return null
-  }
-
-  if (data && typeof data === 'object') {
-    const obj = data as Record<string, unknown>
-    if (typeof obj.detail === 'string') {
-      return obj.detail
-    }
-  }
-
-  return null
-}
-

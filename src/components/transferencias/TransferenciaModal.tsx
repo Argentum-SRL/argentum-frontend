@@ -20,6 +20,10 @@ import { getCotizaciones } from '@/services/onboarding.service'
 import { formatMonto } from '@/utils/format'
 import { sortBilleteras } from '@/lib/utils/billeteras.utils'
 import { getErrorMessage } from '@/utils/errorMessages'
+import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
+import { useBorrador } from '@/hooks/useBorrador'
+import modalStyles from '@/components/ui/Modal/Modal.module.css'
+import fieldStyles from '@/components/ui/Field/Field.module.css'
 import { sileo } from 'sileo'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import useSimularTransferencia from '@/hooks/useSimularTransferencia'
@@ -293,15 +297,50 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
     return 'Ej: Ahorro, traspaso, etc.'
   }, [tipoOperacion, fxDirection, tipoMovimientoDetectado])
 
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+  const slidesRef = useRef<HTMLDivElement>(null)
+
+  const { recuperado, descartar, limpiar } = useBorrador(
+    'transferencia:nueva',
+    { monto, moneda, tipoOperacion, fxDirection, notas, fecha },
+    (b) => {
+      if (typeof b.monto === 'number') setMonto(b.monto)
+      if (b.moneda === 'ARS' || b.moneda === 'USD') setMoneda(b.moneda)
+      if (b.tipoOperacion === 'entre_cuentas' || b.tipoOperacion === 'fx') {
+        setTipoOperacion(b.tipoOperacion)
+      }
+      if (b.fxDirection === 'compra' || b.fxDirection === 'venta') {
+        setFxDirection(b.fxDirection)
+      }
+      if (typeof b.notas === 'string') setNotas(b.notas)
+      if (typeof b.fecha === 'string') setFecha(b.fecha)
+    },
+    {
+      activo: isOpen,
+      alDescartar: () => {
+        setMonto(null)
+        setNotas('')
+      },
+    }
+  )
+
+  const handleClose = () => {
+    limpiar()
+    onClose()
+  }
+
   // Navegación de Pasos
   const goNext = () => {
+    setFieldErrors({})
     if (step === 1) {
       if (!monto || monto <= 0) {
-        sileo.error({ title: 'Ingresá un monto mayor a 0.' })
+        setFieldErrors({ monto: 'Ingresá un monto mayor a 0.' })
+        enfocarPrimerError(slidesRef.current, ['transferencia-monto', 'monto'])
         return
       }
       if (!billeteraOrigenId) {
-        sileo.error({ title: 'Elegí la cuenta de origen.' })
+        setFieldErrors({ billetera_origen_id: 'Elegí la cuenta de origen.' })
+        enfocarPrimerError(slidesRef.current, ['billetera_origen_id'])
         return
       }
 
@@ -309,7 +348,8 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
       setStep(2)
     } else if (step === 2) {
       if (!billeteraDestinoId) {
-        sileo.error({ title: 'Elegí la cuenta de destino.' })
+        setFieldErrors({ billetera_destino_id: 'Elegí la cuenta de destino.' })
+        enfocarPrimerError(slidesRef.current, ['billetera_destino_id'])
         return
       }
       setAnimClass(styles.slideForward)
@@ -320,7 +360,11 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
       }
     } else if (step === 3) {
       if (!cotizacionActivaValor || cotizacionActivaValor <= 0) {
-        sileo.error({ title: 'Ingresá una cotización mayor a 0.' })
+        setFieldErrors({ cotizacion: 'Ingresá una cotización mayor a 0.' })
+        enfocarPrimerError(slidesRef.current, [
+          'transferencia-cotizacion',
+          'cotizacion',
+        ])
         return
       }
       setAnimClass(styles.slideForward)
@@ -375,13 +419,32 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
       sileo.success({
         title: successToastTitle,
       })
+      limpiar()
       onSuccess()
       onClose()
     } catch (err: unknown) {
       console.error(err)
-            sileo.error({
-        title: getErrorMessage(err, 'No se pudo guardar la transferencia. Probá de nuevo.'),
-      })
+      const campos = erroresPorCampo(err)
+      if (Object.keys(campos).length > 0) {
+        setFieldErrors(campos)
+        if (campos.monto || campos.billetera_origen_id) setStep(1)
+        else if (campos.billetera_destino_id) setStep(2)
+        else if (campos.cotizacion) setStep(3)
+        enfocarPrimerError(slidesRef.current, [
+          campos.monto ? 'transferencia-monto' : '',
+          campos.cotizacion ? 'transferencia-cotizacion' : '',
+          campos.notas ? 'tx-nota' : '',
+          campos.fecha ? 'tx-fecha' : '',
+          ...Object.keys(campos),
+        ].filter(Boolean))
+      } else {
+        sileo.error({
+          title: getErrorMessage(
+            err,
+            'No se pudo guardar la transferencia. Probá de nuevo.'
+          ),
+        })
+      }
     } finally {
       setIsSubmitting(false)
     }
@@ -392,7 +455,7 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
   return (
     <Modal
       isOpen={isOpen}
-      onClose={onClose}
+      onClose={handleClose}
       showHeader={false}
       noPadding
       autoHeight
@@ -404,6 +467,7 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
       ariaLabel="Transferir y Cambiar"
     >
       <div
+        ref={slidesRef}
         className={styles.slidesContainer}
       >
         {/* ════════════════════ PASO 1: Monto, Operación y Origen ════════════════════ */}
@@ -427,7 +491,7 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
                 <div data-modal-block>
                   {/* Selector de Operación (SegmentedControl cápsula oficial) */}
                   <SegmentedControl<'entre_cuentas' | 'compra' | 'venta'>
-                    ariaLabel="Tipo de operación"
+                    ariaLabel="Tipo de transferencia"
                     fullWidth
                     size="lg"
                     className={styles.operacionSelector}
@@ -453,9 +517,29 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
                   />
 
                   {/* Hero Monto */}
+                  {recuperado && (
+                    <div className={modalStyles.borradorBanner} role="status">
+                      <span className={modalStyles.borradorText}>
+                        Se recuperó lo que estabas cargando.
+                      </span>
+                      <button
+                        type="button"
+                        className={modalStyles.borradorBtn}
+                        onClick={descartar}
+                      >
+                        Descartar
+                      </button>
+                    </div>
+                  )}
                   <MontoInput
+                    id="transferencia-monto"
+                    name="monto"
                     value={monto}
-                    onChange={setMonto}
+                    onChange={(v) => {
+                      setMonto(v)
+                      if (fieldErrors.monto) setFieldErrors({})
+                    }}
+                    error={fieldErrors.monto || null}
                     moneda={effectiveMoneda}
                     onMonedaChange={setMoneda}
                     autoFocus={esPunteroFino()}
@@ -473,7 +557,9 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
                     </label>
 
                     {billeterasOrigenDisponibles.length === 0 ? (
-                      <p className={styles.noWalletsText}>No tenés cuentas disponibles para este tipo de operación.</p>
+                      <p className={styles.noWalletsText}>
+                        No tenés cuentas disponibles para este tipo de transferencia.
+                      </p>
                     ) : (
                       <div data-modal-carousel>
                         <div data-modal-carousel-track ref={carouselOrigenRef}>
@@ -498,6 +584,15 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
                           ))}
                         </div>
                       </div>
+                    )}
+                    {fieldErrors.billetera_origen_id && (
+                      <p
+                        id="transferencia-origen-error"
+                        data-field="billetera_origen_id"
+                        className={fieldStyles.error}
+                      >
+                        {fieldErrors.billetera_origen_id}
+                      </p>
                     )}
                   </div>
 
@@ -581,6 +676,15 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
                       </div>
                     </div>
                   )}
+                  {fieldErrors.billetera_destino_id && (
+                    <p
+                      id="transferencia-destino-error"
+                      data-field="billetera_destino_id"
+                      className={fieldStyles.error}
+                    >
+                      {fieldErrors.billetera_destino_id}
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -657,11 +761,15 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
                   <div className={styles.formField} data-modal-field>
                     <label className={styles.fieldLabel}>Cotización aplicada (1 Dólar = $)</label>
                     <MontoInput
+                      id="transferencia-cotizacion"
+                      name="cotizacion"
                       value={cotizacionActivaValor}
                       onChange={(val) => {
                         setTipoCotizacion('manual')
                         setCotizacionManual(val)
+                        if (fieldErrors.cotizacion) setFieldErrors({})
                       }}
+                      error={fieldErrors.cotizacion || null}
                       moneda="ARS"
                       placeholder="0"
                       allowDecimals
@@ -722,19 +830,37 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
                       <label className={styles.fieldLabel} htmlFor="tx-nota">Concepto / Nota</label>
                       <input
                         id="tx-nota"
+                        name="notas"
                         type="text"
                         className={styles.fieldInput}
                         value={notas}
-                        onChange={e => setNotas(e.target.value)}
+                        onChange={(e) => {
+                          setNotas(e.target.value)
+                          if (fieldErrors.notas) setFieldErrors({})
+                        }}
+                        aria-invalid={fieldErrors.notas ? true : undefined}
+                        aria-describedby={
+                          fieldErrors.notas ? 'tx-nota-error' : undefined
+                        }
                         placeholder={placeholderNota}
                       />
+                      {fieldErrors.notas && (
+                        <p id="tx-nota-error" className={fieldStyles.error}>
+                          {fieldErrors.notas}
+                        </p>
+                      )}
                     </div>
                     <div className={`${styles.formField} ${styles.flex1}`}>
                       <label className={styles.fieldLabel} htmlFor="tx-fecha">Fecha</label>
                       <DateInput
                         id="tx-fecha"
+                        name="fecha"
                         value={fecha}
-                        onChange={setFecha}
+                        onChange={(v) => {
+                          setFecha(v)
+                          if (fieldErrors.fecha) setFieldErrors({})
+                        }}
+                        error={fieldErrors.fecha || null}
                         className={styles.fieldInput}
                       />
                     </div>

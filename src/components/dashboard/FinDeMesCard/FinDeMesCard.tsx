@@ -2,6 +2,8 @@ import React from 'react'
 import type { FinDeMesTarjeta } from '@/types'
 import { lineasFinDeMes } from '@/utils/finDeMes'
 import { Calendar } from '@/components/ui/icons'
+import { TextoConAyuda } from '@/components/ui'
+import { AYUDAS } from '@/data/ayudas'
 import styles from './FinDeMesCard.module.css'
 
 export interface FinDeMesCardProps {
@@ -23,7 +25,9 @@ export const FinDeMesCard: React.FC<FinDeMesCardProps> = ({ tarjeta }) => {
       <div className={styles.content}>
         <div className={styles.montoGroup}>
           <p className={styles.monto}>{tarjeta.monto}</p>
-          <p className={styles.subtitulo}>{tarjeta.subtitulo}</p>
+          <p className={styles.subtitulo}>
+            <TextoConAyuda texto={tarjeta.subtitulo} ayuda={AYUDAS.finDeMes} />
+          </p>
         </div>
 
         {lineas.length > 0 && (

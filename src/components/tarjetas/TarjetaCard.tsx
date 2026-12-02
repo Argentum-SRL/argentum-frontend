@@ -63,7 +63,18 @@ const TarjetaCard: React.FC<TarjetaCardProps> = ({ tarjeta, billetera, onEdit, o
   return (
     <div className={`${styles.card} ${isShrunk ? styles.cardShrunk : ''}`}>
       {/* Contenedor 3D Scene */}
-      <div className={styles.cardScene} onClick={handleCardClick}>
+      <div
+        className={styles.cardScene}
+        role="button"
+        tabIndex={0}
+        onClick={handleCardClick}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            handleCardClick()
+          }
+        }}
+      >
         <div 
           className={`
             ${styles.cardInner}

@@ -48,13 +48,13 @@ export class ModalErrorBoundary extends Component<Props, State> {
           size="sm"
           showHeader={false}
           autoHeight
-          ariaLabel="Error al abrir ventana"
+          ariaLabel="No se pudo abrir la ventana"
         >
           <div className={styles.modalContent}>
             <div className={styles.iconWrapper}>
               <AlertCircle size={28} />
             </div>
-            <h3 className={styles.title}>No pudimos abrir esta ventana</h3>
+            <h3 className={styles.title}>No se pudo abrir esta ventana</h3>
             <p className={styles.message}>
               Ocurrió un inconveniente al cargar el contenido de este modal. Podés cerrarlo y volver a intentar.
             </p>

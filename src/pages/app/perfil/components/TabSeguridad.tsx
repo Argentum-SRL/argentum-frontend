@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   Shield,
@@ -26,6 +26,9 @@ import { useAuth } from '@/hooks/useAuth'
 import { sileo } from 'sileo'
 import { useModal } from '@/hooks/useModal'
 import { getErrorMessage } from '@/utils/errorMessages'
+import { leerErrorDescarga } from '@/utils/errorDescarga'
+import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
+import fieldStyles from '@/components/ui/Field/Field.module.css'
 import { getPasswordRequirements, validatePassword, validatePasswordConfirmation } from '@/utils/password.utils'
 import { EliminarCuentaModal } from './EliminarCuentaModal'
 import perfilStyles from '../PerfilPage.module.css'
@@ -72,31 +75,44 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
     setPasswordNueva('')
     setPasswordConfirm('')
     setPwError(null)
+    setFieldErrors({})
   }
+
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+  const pwFormRef = useRef<HTMLFormElement>(null)
 
   const handleSavePassword = async (e: React.FormEvent) => {
     e.preventDefault()
     setPwError(null)
+    setFieldErrors({})
 
+    const nuevos: Record<string, string> = {}
     if (usuario?.password_configurada && !passwordActual.trim()) {
-      setPwError('Ingresá tu contraseña actual para confirmar el cambio.')
-      return
-    }
-
-    if (usuario?.password_configurada && passwordActual === passwordNueva) {
-      setPwError('La nueva contraseña no puede ser idéntica a tu contraseña actual.')
-      return
+      nuevos.password_actual =
+        'Ingresá tu contraseña actual para confirmar el cambio.'
+    } else if (usuario?.password_configurada && passwordActual === passwordNueva) {
+      nuevos.password_nueva =
+        'La nueva contraseña no puede ser idéntica a tu contraseña actual.'
     }
 
     const pErr = validatePassword(passwordNueva)
-    if (pErr) {
-      setPwError(pErr)
-      return
+    if (pErr && !nuevos.password_nueva) {
+      nuevos.password_nueva = pErr
     }
 
     const cpErr = validatePasswordConfirmation(passwordNueva, passwordConfirm)
     if (cpErr) {
-      setPwError(cpErr)
+      nuevos.password_nueva_confirmacion = cpErr
+    }
+
+    if (Object.keys(nuevos).length > 0) {
+      setFieldErrors(nuevos)
+      const ids = [
+        nuevos.password_actual ? 'pw-actual-input' : '',
+        nuevos.password_nueva ? 'pw-nueva-input' : '',
+        nuevos.password_nueva_confirmacion ? 'pw-confirm-input' : '',
+      ].filter(Boolean)
+      enfocarPrimerError(pwFormRef.current, ids)
       return
     }
 
@@ -113,12 +129,24 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
         updateUsuario({ ...usuario, password_configurada: true })
       }
     } catch (err: unknown) {
-            const msg = getErrorMessage(
-        err,
-        'No se pudo cambiar la contraseña. Revisá la contraseña actual.'
-      )
-      setPwError(msg)
-      sileo.error({ title: msg })
+      const campos = erroresPorCampo(err)
+      if (Object.keys(campos).length > 0) {
+        setFieldErrors(campos)
+        const ids = [
+          campos.password_actual ? 'pw-actual-input' : '',
+          campos.password_nueva ? 'pw-nueva-input' : '',
+          campos.password_nueva_confirmacion ? 'pw-confirm-input' : '',
+          ...Object.keys(campos),
+        ].filter(Boolean)
+        enfocarPrimerError(pwFormRef.current, ids)
+      } else {
+        const msg = getErrorMessage(
+          err,
+          'No se pudo cambiar la contraseña. Revisá la contraseña actual.'
+        )
+        setPwError(msg)
+        sileo.error({ title: msg })
+      }
     } finally {
       setIsSavingPw(false)
     }
@@ -223,8 +251,15 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
       URL.revokeObjectURL(url)
       sileo.success({ title: 'Datos descargados.' })
     } catch (err: unknown) {
+      const detalleDescarga = await leerErrorDescarga(
+        err,
+        'No se pudo armar el archivo. Probá de nuevo en unos minutos.',
+      )
       sileo.error({
-        title: getErrorMessage(err, 'No se pudo armar el archivo. Probá de nuevo en unos minutos.'),
+        title: getErrorMessage(
+          { response: { data: { detail: detalleDescarga } } },
+          'No se pudo armar el archivo. Probá de nuevo en unos minutos.',
+        ),
       })
     } finally {
       setIsDownloading(false)
@@ -335,7 +370,12 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
 
                 {/* Formulario Expandible de Contraseña */}
                 {isEditingPassword && (
-                  <form onSubmit={handleSavePassword} className={localStyles.passwordExpandPanel}>
+                  <form
+                    ref={pwFormRef}
+                    onSubmit={handleSavePassword}
+                    noValidate
+                    className={localStyles.passwordExpandPanel}
+                  >
                     {pwError && (
                       <div className={localStyles.alertError}>
                         <AlertCircle size={14} />
@@ -356,7 +396,18 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
                             autoComplete="current-password"
                             className={localStyles.fieldInput}
                             value={passwordActual}
-                            onChange={(e) => setPasswordActual(e.target.value)}
+                            onChange={(e) => {
+                              setPasswordActual(e.target.value)
+                              if (fieldErrors.password_actual) {
+                                setFieldErrors((p) => ({ ...p, password_actual: '' }))
+                              }
+                            }}
+                            aria-invalid={fieldErrors.password_actual ? true : undefined}
+                            aria-describedby={
+                              fieldErrors.password_actual
+                                ? 'pw-actual-input-error'
+                                : undefined
+                            }
                             placeholder="Ingresá tu contraseña actual"
                             required
                           />
@@ -370,6 +421,11 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
                             {showPwActual ? <EyeOff size={15} /> : <Eye size={15} />}
                           </button>
                         </div>
+                        {fieldErrors.password_actual && (
+                          <p id="pw-actual-input-error" className={fieldStyles.error}>
+                            {fieldErrors.password_actual}
+                          </p>
+                        )}
                       </div>
                     )}
 
@@ -385,7 +441,18 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
                           autoComplete="new-password"
                           className={localStyles.fieldInput}
                           value={passwordNueva}
-                          onChange={(e) => setPasswordNueva(e.target.value)}
+                          onChange={(e) => {
+                            setPasswordNueva(e.target.value)
+                            if (fieldErrors.password_nueva) {
+                              setFieldErrors((p) => ({ ...p, password_nueva: '' }))
+                            }
+                          }}
+                          aria-invalid={fieldErrors.password_nueva ? true : undefined}
+                          aria-describedby={
+                            fieldErrors.password_nueva
+                              ? 'pw-nueva-input-error'
+                              : undefined
+                          }
                           placeholder="Ingresá tu nueva contraseña"
                           required
                         />
@@ -399,6 +466,11 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
                           {showPwNueva ? <EyeOff size={15} /> : <Eye size={15} />}
                         </button>
                       </div>
+                      {fieldErrors.password_nueva && (
+                        <p id="pw-nueva-input-error" className={fieldStyles.error}>
+                          {fieldErrors.password_nueva}
+                        </p>
+                      )}
                     </div>
 
                     <div className={localStyles.fieldGroup}>
@@ -413,11 +485,32 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
                           autoComplete="new-password"
                           className={localStyles.fieldInput}
                           value={passwordConfirm}
-                          onChange={(e) => setPasswordConfirm(e.target.value)}
+                          onChange={(e) => {
+                            setPasswordConfirm(e.target.value)
+                            if (fieldErrors.password_nueva_confirmacion) {
+                              setFieldErrors((p) => ({
+                                ...p,
+                                password_nueva_confirmacion: '',
+                              }))
+                            }
+                          }}
+                          aria-invalid={
+                            fieldErrors.password_nueva_confirmacion ? true : undefined
+                          }
+                          aria-describedby={
+                            fieldErrors.password_nueva_confirmacion
+                              ? 'pw-confirm-input-error'
+                              : undefined
+                          }
                           placeholder="Repetí la nueva contraseña"
                           required
                         />
                       </div>
+                      {fieldErrors.password_nueva_confirmacion && (
+                        <p id="pw-confirm-input-error" className={fieldStyles.error}>
+                          {fieldErrors.password_nueva_confirmacion}
+                        </p>
+                      )}
                     </div>
 
                     {/* Requisitos de seguridad */}

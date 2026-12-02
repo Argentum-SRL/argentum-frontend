@@ -44,7 +44,7 @@ export const EliminarCuentaModal: React.FC<EliminarCuentaModalProps> = ({
       await logout()
     } catch (err) {
       console.error('Error al eliminar la cuenta:', err)
-      const msg = getErrorMessage(err, 'Hubo un error al intentar eliminar la cuenta.')
+      const msg = getErrorMessage(err, 'No se pudo eliminar la cuenta.')
       setErrorMsg(msg)
     } finally {
       setIsSubmitting(false)
@@ -104,6 +104,7 @@ export const EliminarCuentaModal: React.FC<EliminarCuentaModalProps> = ({
               <input
                 type="password"
                 autoComplete="current-password"
+                aria-label="Tu contraseña"
                 placeholder="Tu contraseña"
                 className={styles.passwordInput}
                 value={password}

@@ -101,7 +101,7 @@ export const TransferenciasFilterMobileModal: React.FC<TransferenciasFilterMobil
 
         {/* ── Tipo de Operación ── */}
         <div data-modal-block>
-          <div className={styles.drawerSectionTitle}>Tipo de operación</div>
+          <div className={styles.drawerSectionTitle}>Tipo de transferencia</div>
           <SegmentedControl<'todas' | 'cuentas' | 'fx'>
             options={[
               { value: 'todas', label: 'Todas' },
@@ -112,7 +112,7 @@ export const TransferenciasFilterMobileModal: React.FC<TransferenciasFilterMobil
             onChange={setLocalTipo}
             fullWidth
             size="lg"
-            ariaLabel="Tipo de operación"
+            ariaLabel="Tipo de transferencia"
           />
         </div>
 
@@ -183,6 +183,7 @@ export const TransferenciasFilterMobileModal: React.FC<TransferenciasFilterMobil
                             <img
                               src={logoUrl}
                               alt=""
+                              aria-hidden="true"
                               className={styles.bankIconMini}
                             />
                           ) : (

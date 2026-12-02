@@ -25,6 +25,11 @@
   overflow: hidden;
 }
 
+.phoneInputWrap:focus-within {
+  border-color: var(--primary);
+  box-shadow: var(--focus-ring);
+}
+
 .phoneInputWrapError {
   border-color: var(--error);
 }
@@ -65,9 +70,11 @@
   border: none;
 }
 
+/* El foco visual lo marca .phoneInputWrap:focus-within; sin recuadro interno en el input. */
+.phoneInput:focus,
 .phoneInput:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
-  outline-offset: 2px;
+  outline: none;
+  box-shadow: none;
 }
 
 .phonePreview {

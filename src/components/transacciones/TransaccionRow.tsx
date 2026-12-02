@@ -152,9 +152,10 @@ const TransaccionRow = memo(({
                 {bankInfo?.isCash ? (
                   <Banknote size={12} className={styles.walletIcon} />
                 ) : bankInfo?.logoUrl ? (
-                  <img 
-                    src={bankInfo.logoUrl} 
-                    alt="" 
+                  <img
+                    src={bankInfo.logoUrl}
+                    alt=""
+                    aria-hidden="true"
                     className={styles.bankLogo}
                     onError={(e) => { e.currentTarget.style.display = 'none' }}
                   />

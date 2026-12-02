@@ -11,6 +11,24 @@ export function formatMonto(monto: number | string, moneda: 'ARS' | 'USD' | stri
   }).format(safeMonto)
 }
 
+/**
+ * Formatea un monto mostrando siempre el signo "+" o "-" para no depender solo del color.
+ */
+export function conSigno(
+  monto: number | string,
+  moneda: 'ARS' | 'USD' | string = 'ARS',
+): string {
+  const num = typeof monto === 'number' ? monto : parseFloat(monto)
+  const safeMonto = isNaN(num) || num === null || num === undefined ? 0 : num
+  if (safeMonto > 0) {
+    return `+${formatMonto(safeMonto, moneda)}`
+  }
+  if (safeMonto < 0) {
+    return `-${formatMonto(Math.abs(safeMonto), moneda)}`
+  }
+  return formatMonto(0, moneda)
+}
+
 export function formatMoneda(moneda?: string | null): string {
   if (!moneda) return 'Pesos'
   const m = String(moneda).toUpperCase()

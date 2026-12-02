@@ -17,6 +17,10 @@
   gap: 12px;
 }
 
+.formHeader:focus-within {
+  border-bottom-color: var(--primary);
+}
+
 .searchTitleArea,
 .searchTitleArea[data-modal-field] {
   display: flex;
@@ -49,15 +53,11 @@
   line-height: normal;
 }
 
+/* El foco visual lo marca .formHeader:focus-within; sin recuadro interno en el input. */
+.input:focus,
 .input:focus-visible {
   outline: none;
-  box-shadow: var(--focus-ring);
-  border-radius: var(--control-radius);
-}
-
-.input:focus-visible:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
-  outline-offset: 2px;
+  box-shadow: none;
 }
 
 .input::placeholder {
@@ -372,7 +372,7 @@
 }
 
 .cardSubtitle {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-3);
   margin: 0;
   line-height: 1.2;
@@ -384,7 +384,7 @@
 }
 
 .cardExtraSub {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-3);
   margin-top: 1px;
   line-height: 1.2;

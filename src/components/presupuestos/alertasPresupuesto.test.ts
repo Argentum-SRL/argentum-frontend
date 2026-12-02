@@ -1,7 +1,11 @@
+import fs from 'node:fs'
+import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { problemasTextoWeb } from '@/utils/reglasTextoWeb'
 import {
+  TEXTO_AVISOS_PRESUPUESTOS_APAGADOS,
   errorFilaAlerta,
+  notaAvisosPresupuestosApagados,
   parsearPorcentaje,
   sanitizarDigitosPorcentaje,
   siguienteAviso,
@@ -84,5 +88,19 @@ describe('alertasPresupuesto', () => {
     expect(siguienteAviso([95, 100])).toBe(90)
     expect(siguienteAviso([83])).toBe(95)
     expect(siguienteAviso([null])).toBe(95)
+  })
+
+  it('AP.1: la nota de avisos apagados aparece solo con presupuestos_activo false', () => {
+    const texto = notaAvisosPresupuestosApagados(false)
+    expect(texto).toBe('Los avisos de presupuestos están apagados en Perfil.')
+    expect(texto).toBe(TEXTO_AVISOS_PRESUPUESTOS_APAGADOS)
+    expect(problemasTextoWeb(texto!)).toEqual([])
+    expect(notaAvisosPresupuestosApagados(true)).toBeNull()
+
+    const campoSrc = fs.readFileSync(
+      path.resolve(__dirname, 'AlertasPorcentajeCampo.tsx'),
+      'utf-8'
+    )
+    expect(campoSrc).toContain('notaAvisosPresupuestosApagados(presupuestosActivo)')
   })
 })

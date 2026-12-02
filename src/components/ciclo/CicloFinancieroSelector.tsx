@@ -212,6 +212,12 @@ const AppleWheelPicker: React.FC<AppleWheelPickerProps> = ({
             <div
               key={d}
               onClick={() => handleItemClick(d)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  handleItemClick(d)
+                }
+              }}
               className={itemClass}
               role="option"
               aria-selected={isSelected}

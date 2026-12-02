@@ -22,10 +22,12 @@ import SegmentedControl from '@/components/ui/SegmentedControl'
 import { EditModals } from './components/EditModals'
 
 import styles from './PerfilPage.module.css'
+import { useTituloPagina } from '@/hooks/useTituloPagina'
 
 type TabType = 'finanzas' | 'seguridad' | 'notificaciones'
 
 export default function PerfilPage() {
+  useTituloPagina('Perfil')
   const { usuario, updateUsuario } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()

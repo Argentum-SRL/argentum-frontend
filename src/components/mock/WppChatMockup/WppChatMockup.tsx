@@ -18,7 +18,8 @@ const ALL_MSGS: Msg[] = [
     kind: 'text', 
     text: (
       <>
-        ¡Listo! 📝 Anoté <strong>$12.480</strong> en <strong>Supermercado</strong>. 🛒 Llevás <strong>$84.200</strong> gastados este mes. ¡Buen control! 💪
+        Anoté <strong>$12.480</strong> en <strong>Supermercado</strong>.
+        Llevás <strong>$84.200</strong> gastados este mes.
       </>
     )
   },
@@ -28,9 +29,9 @@ const ALL_MSGS: Msg[] = [
     kind: 'text', 
     text: (
       <>
-        Tu balance actual: ⚖️<br/>
-        💵 <strong>$1.247.350,80</strong> en pesos.<br/>
-        💵 <strong>US$ 2.100</strong> en dólares.
+        Tu balance actual:<br/>
+        <strong>$1.247.350,80</strong> en pesos.<br/>
+        <strong>US$ 2.100</strong> en dólares.
       </>
     )
   },

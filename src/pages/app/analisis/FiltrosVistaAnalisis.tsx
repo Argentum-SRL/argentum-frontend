@@ -1,7 +1,8 @@
 import { Sparkles } from '@/components/ui/icons'
+import { AyudaBoton } from '@/components/ui'
+import { AYUDAS } from '@/data/ayudas'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import type { VistaActivaAnalisis } from './filtrosAnalisis'
-import AyudaMontosBoton from './AyudaMontosBoton'
 import SelectorMontos from './SelectorMontos'
 import styles from './FiltrosAnalisis.module.css'
 
@@ -214,7 +215,7 @@ export default function FiltrosVistaAnalisis({
         <div className={styles.sideBlock}>
           <div className={styles.sideBlockTitleRow}>
             <span className={styles.sideBlockTitle}>Cómo ver los montos</span>
-            <AyudaMontosBoton />
+            <AyudaBoton ayuda={AYUDAS.montosAnalisis} />
           </div>
           <SelectorMontos
             pesosDeHoy={pesosDeHoy}

@@ -50,6 +50,7 @@ export const BanderaUSA: React.FC<{ className?: string }> = ({ className }) => (
 
 interface MontoInputProps {
   id?: string
+  name?: string
   value: number | null
   onChange: (value: number | null) => void
   moneda?: 'ARS' | 'USD'
@@ -82,6 +83,7 @@ function limpiarParaNumero(str: string): string {
 
 const MontoInput = memo(({
   id,
+  name,
   value,
   onChange,
   moneda = 'ARS',
@@ -260,6 +262,7 @@ const MontoInput = memo(({
           <span className={styles.montoHeroPrefix}>{moneda === 'USD' ? 'US$' : '$'}</span>
           <input
             id={id}
+            name={name}
             ref={inputRef}
             type="text"
             inputMode="decimal"
@@ -271,13 +274,19 @@ const MontoInput = memo(({
             disabled={disabled}
             autoFocus={autoFocus}
             className={styles.montoHeroField}
+            aria-invalid={effectiveError ? true : undefined}
+            aria-describedby={effectiveError && id ? `${id}-error` : undefined}
             autoComplete="off"
             autoCorrect="off"
             spellCheck={false}
           />
         </div>
       </div>
-      {effectiveError && <p className={styles.error}>{effectiveError}</p>}
+      {effectiveError && (
+        <p id={id ? `${id}-error` : undefined} className={styles.error}>
+          {effectiveError}
+        </p>
+      )}
     </div>
   )
 })

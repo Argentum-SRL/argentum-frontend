@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest'
-import { textoDatosViejos, textoPreguntaSaldo } from './confianza'
+import {
+  esBilleteraElegiblePreguntaSaldo,
+  textoDatosViejos,
+  textoPreguntaSaldo,
+} from './confianza'
 
 describe('Utilidades de confianza (textos exactos)', () => {
   it('genera texto para datos viejos con cantidad de días', () => {
@@ -8,6 +12,13 @@ describe('Utilidades de confianza (textos exactos)', () => {
 
   it('genera texto para pregunta de saldo con nombre de billetera', () => {
     expect(textoPreguntaSaldo('Mercado Pago')).toBe('¿Cuánto tenés hoy en Mercado Pago?')
+  })
+
+  it('excluye billeteras de efectivo de la pregunta de saldo del dashboard', () => {
+    expect(esBilleteraElegiblePreguntaSaldo({ es_efectivo: true })).toBe(false)
+    expect(esBilleteraElegiblePreguntaSaldo({ es_efectivo: false })).toBe(true)
+    expect(esBilleteraElegiblePreguntaSaldo(null)).toBe(false)
+    expect(esBilleteraElegiblePreguntaSaldo(undefined)).toBe(false)
   })
 })
 

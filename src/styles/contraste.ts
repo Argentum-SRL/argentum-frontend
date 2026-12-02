@@ -1,0 +1,54 @@
+/**
+ * Funciones puras de cálculo de contraste WCAG 2.2 para tokens de Argentum.
+ */
+
+export interface RgbColor {
+  r: number;
+  g: number;
+  b: number;
+}
+
+/**
+ * Parsea un color hexadecimal (#RGB o #RRGGBB) a RGB (0..255).
+ */
+export function parsearHex(hex: string): RgbColor {
+  const limpio = hex.trim().replace(/^#/, '');
+  if (limpio.length === 3) {
+    return {
+      r: parseInt(limpio[0] + limpio[0], 16),
+      g: parseInt(limpio[1] + limpio[1], 16),
+      b: parseInt(limpio[2] + limpio[2], 16),
+    };
+  }
+  if (limpio.length === 6) {
+    return {
+      r: parseInt(limpio.slice(0, 2), 16),
+      g: parseInt(limpio.slice(2, 4), 16),
+      b: parseInt(limpio.slice(4, 6), 16),
+    };
+  }
+  throw new Error(`Color hexadecimal no soportado: ${hex}`);
+}
+
+/**
+ * Luminancia relativa según WCAG 2.2 (criterio 1.4.3).
+ */
+export function luminanciaRelativa(hex: string): number {
+  const { r, g, b } = parsearHex(hex);
+  const canal = (v: number): number => {
+    const s = v / 255;
+    return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  };
+  return 0.2126 * canal(r) + 0.7152 * canal(g) + 0.0722 * canal(b);
+}
+
+/**
+ * Ratio de contraste WCAG 2.2 entre dos colores hexadecimales (entre 1 y 21).
+ */
+export function ratioContraste(hexA: string, hexB: string): number {
+  const lumA = luminanciaRelativa(hexA);
+  const lumB = luminanciaRelativa(hexB);
+  const mayor = Math.max(lumA, lumB);
+  const menor = Math.min(lumA, lumB);
+  return Number(((mayor + 0.05) / (menor + 0.05)).toFixed(2));
+}

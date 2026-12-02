@@ -7,9 +7,17 @@ import { nuevaClaveOperacion } from '@/services/api'
 import { sileo } from 'sileo'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { formatFechaCorta, formatMonto, formatMontoCorto } from '@/utils/format'
-import { EmptyState, TarjetaSummarySkeleton } from '@/components/ui'
+import {
+  Button,
+  EmptyState,
+  TarjetaSummarySkeleton,
+  TextoConAyuda,
+} from '@/components/ui'
+import { AYUDAS } from '@/data/ayudas'
 import { MontoFit } from '@/components/ui/MontoFit/MontoFit'
 import PagarResumenModal from './PagarResumenModal'
+import FechasResumenModal from './FechasResumenModal'
+import { puedeCambiarFechasResumen } from './fechasResumen'
 import DebitoAutomaticoBadge from '@/components/ui/DebitoAutomaticoBadge/DebitoAutomaticoBadge'
 import MovimientoAvatar from '@/components/ui/MovimientoAvatar'
 import styles from './TarjetaSummary.module.css'
@@ -82,6 +90,7 @@ const TarjetaSummary: React.FC<TarjetaSummaryProps> = ({
   const [activeIndex, setActiveIndex] = useState(0)
   const [isPaying, setIsPaying] = useState(false)
   const [isPagarModalOpen, setIsPagarModalOpen] = useState(false)
+  const [isFechasModalOpen, setIsFechasModalOpen] = useState(false)
   const [payingTicket, setPayingTicket] = useState<TicketData | null>(null)
   const [payingMoneda, setPayingMoneda] = useState<'ARS' | 'USD'>('ARS')
   const [modalInitialTipoPago, setModalInitialTipoPago] = useState<'total' | 'otro'>('total')
@@ -429,13 +438,33 @@ const TarjetaSummary: React.FC<TarjetaSummaryProps> = ({
           <h4 className={styles.monthTitle}>{currentTicket.title}</h4>
           <div className={styles.fechasBlock}>
             <span className={styles.navSubtitle}>
-              {currentTicket.cierre ? `Cierre: ${formatDate(currentTicket.cierre)}` : 'Estimación Futura'}
-              {currentTicket.vencimiento ? ` • Vence: ${formatDate(currentTicket.vencimiento)}` : ''}
+              {currentTicket.cierre ? (
+                <TextoConAyuda
+                  texto={
+                    `Cierre: ${formatDate(currentTicket.cierre)}` +
+                    (currentTicket.vencimiento
+                      ? ` • Vence: ${formatDate(currentTicket.vencimiento)}`
+                      : '')
+                  }
+                  ayuda={AYUDAS.cierreVencimiento}
+                />
+              ) : (
+                'Estimación Futura'
+              )}
             </span>
             {tarjeta.texto_fechas && (
               <span className={styles.textoFechas}>
                 {tarjeta.texto_fechas}
               </span>
+            )}
+            {puedeCambiarFechasResumen(currentTicket) && (
+              <Button
+                variant="ghost"
+                className={styles.cambiarFechasBtn}
+                onClick={() => setIsFechasModalOpen(true)}
+              >
+                ¿El banco cambió las fechas de este resumen?
+              </Button>
             )}
           </div>
         </div>
@@ -870,6 +899,20 @@ const TarjetaSummary: React.FC<TarjetaSummaryProps> = ({
           porcentajePercepcion={payingTicket.porcentajePercepcionUSD}
           onConfirm={handleConfirmarPago}
           isPaying={isPaying}
+        />
+      )}
+
+      {currentTicket && puedeCambiarFechasResumen(currentTicket) && (
+        <FechasResumenModal
+          isOpen={isFechasModalOpen}
+          onClose={() => setIsFechasModalOpen(false)}
+          tarjetaId={tarjeta.id}
+          cierreActual={currentTicket.cierre}
+          vencimientoActual={currentTicket.vencimiento}
+          onGuardado={() => {
+            fetchResumen()
+            if (onRefresh) onRefresh()
+          }}
         />
       )}
     </div>

@@ -25,7 +25,12 @@ import SegmentedControl from '@/components/ui/SegmentedControl'
 import { sileo } from 'sileo'
 import { useAuth } from '@/hooks/useAuth'
 import { useModal } from '@/hooks/useModal'
+import { useNotificaciones } from '@/hooks/useNotificaciones'
 import { getErrorMessage } from '@/utils/errorMessages'
+import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
+import { useBorrador } from '@/hooks/useBorrador'
+import modalStyles from '@/components/ui/Modal/Modal.module.css'
+import fieldStyles from '@/components/ui/Field/Field.module.css'
 import { etiquetaPeriodoPresupuesto } from '@/lib/utils/presupuesto.utils'
 import AlertasPorcentajeCampo from './AlertasPorcentajeCampo'
 import { validarAlertasFormulario } from './alertasPresupuesto'
@@ -121,6 +126,7 @@ export default function PresupuestoModal({
   const isEdit = !!presupuesto
   const { usuario } = useAuth()
   const { confirm } = useModal()
+  const { config: notifConfig, fetchConfig: fetchNotifConfig } = useNotificaciones()
   const [state, dispatch] = useReducer(formReducer, initialState)
   const [fallbackCategorias, setFallbackCategorias] = useState<Categoria[]>([])
   const [allSubcategorias, setAllSubcategorias] = useState<Subcategoria[]>([])
@@ -183,6 +189,13 @@ export default function PresupuestoModal({
   }, [open, presupuesto, usuario?.moneda_principal, loadData, sugerencia])
 
   useEffect(() => {
+    if (!open || notifConfig) return
+    const controller = new AbortController()
+    void fetchNotifConfig(controller.signal)
+    return () => controller.abort()
+  }, [open, notifConfig, fetchNotifConfig])
+
+  useEffect(() => {
     if (!open || presupuesto) return
     const controller = new AbortController()
 
@@ -217,36 +230,84 @@ export default function PresupuestoModal({
     })
   }, [egresoCategorias, allSubcategorias, searchQuery])
 
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+  const modalFormRef = useRef<HTMLDivElement>(null)
+
+  const { recuperado, descartar, limpiar } = useBorrador(
+    presupuesto ? `presupuesto:${presupuesto.id}` : 'presupuesto:nuevo',
+    { nombre, monto, moneda, periodo, renovacion, selectedCategorias },
+    (b) => {
+      if (typeof b.nombre === 'string') setField('nombre', b.nombre)
+      if (typeof b.monto === 'number') setField('monto', b.monto)
+      if (b.moneda === 'ARS' || b.moneda === 'USD') setField('moneda', b.moneda)
+      if (typeof b.periodo === 'string') {
+        setField('periodo', b.periodo as typeof periodo)
+      }
+      if (typeof b.renovacion === 'boolean') setField('renovacion', b.renovacion)
+      if (Array.isArray(b.selectedCategorias)) {
+        setField('selectedCategorias', b.selectedCategorias as typeof selectedCategorias)
+      }
+    },
+    {
+      activo: open,
+      alDescartar: () => {
+        const defaultMoneda = (usuario?.moneda_principal as 'ARS' | 'USD') || 'ARS'
+        dispatch({
+          type: 'RESET',
+          presupuesto: presupuesto || null,
+          defaultMoneda,
+          sugerencia,
+        })
+      },
+    }
+  )
+
+  const handleClose = () => {
+    limpiar()
+    onClose()
+  }
+
   const goNext = () => {
     if (step === 1) {
       const trimmed = nombre.trim()
       if (!trimmed) {
-        dispatch({ type: 'SET_FIELD', field: 'localError', value: 'Ingresá un nombre para el presupuesto' })
+        setFieldErrors({ nombre: 'Ingresá un nombre para el presupuesto' })
+        enfocarPrimerError(modalFormRef.current, ['presupuesto-nombre', 'nombre'])
         return
       }
       if (trimmed.length > 100) {
-        dispatch({ type: 'SET_FIELD', field: 'localError', value: 'El nombre no puede tener más de 100 caracteres' })
+        setFieldErrors({
+          nombre: 'El nombre no puede tener más de 100 caracteres',
+        })
+        enfocarPrimerError(modalFormRef.current, ['presupuesto-nombre', 'nombre'])
         return
       }
       if (monto === null || monto <= 0 || isNaN(monto)) {
-        dispatch({ type: 'SET_FIELD', field: 'localError', value: 'Ingresá un monto límite mayor a cero' })
+        setFieldErrors({ monto: 'Ingresá un monto límite mayor a cero' })
+        enfocarPrimerError(modalFormRef.current, ['presupuesto-monto', 'monto'])
         return
       }
       if (monto > 999_999_999_999.99) {
-        dispatch({ type: 'SET_FIELD', field: 'localError', value: 'El monto límite no puede superar los 999.999.999.999' })
+        setFieldErrors({
+          monto: 'El monto límite no puede superar los 999.999.999.999',
+        })
+        enfocarPrimerError(modalFormRef.current, ['presupuesto-monto', 'monto'])
         return
       }
       const montoStr = monto.toString()
       if (montoStr.includes('.') && montoStr.split('.')[1].length > 2) {
-        dispatch({ type: 'SET_FIELD', field: 'localError', value: 'El monto no puede tener más de 2 decimales' })
+        setFieldErrors({ monto: 'El monto no puede tener más de 2 decimales' })
+        enfocarPrimerError(modalFormRef.current, ['presupuesto-monto', 'monto'])
         return
       }
     }
     if (step === 2 && selectedCategorias.length === 0) {
-      dispatch({ type: 'SET_FIELD', field: 'localError', value: 'Seleccioná al menos una categoría' })
+      setFieldErrors({ categorias: 'Seleccioná al menos una categoría' })
+      enfocarPrimerError(modalFormRef.current, ['presupuesto-categorias'])
       return
     }
 
+    setFieldErrors({})
     dispatch({ type: 'SET_FIELD', field: 'localError', value: null })
     setAnimClass(styles.slideForward)
     dispatch({ type: 'SET_STEP', step: (step + 1) as 1 | 2 | 3 })
@@ -501,14 +562,32 @@ export default function PresupuestoModal({
         await presupuestoService.createPresupuesto(payload)
         sileo.success({ title: 'Presupuesto creado.' })
       }
+      limpiar()
       onSuccess()
       onClose()
     } catch (err: unknown) {
-      dispatch({ 
-        type: 'SET_FIELD', 
-        field: 'localError', 
-        value: getErrorMessage(err, 'No pudimos guardar el presupuesto. Intentá de nuevo.') 
-      })
+      const campos = erroresPorCampo(err)
+      if (Object.keys(campos).length > 0) {
+        setFieldErrors(campos)
+        if (campos.nombre || campos.monto) {
+          dispatch({ type: 'SET_STEP', step: 1 })
+        }
+        const ids = [
+          campos.nombre ? 'presupuesto-nombre' : '',
+          campos.monto ? 'presupuesto-monto' : '',
+          ...Object.keys(campos),
+        ].filter(Boolean)
+        enfocarPrimerError(modalFormRef.current, ids)
+      } else {
+        dispatch({
+          type: 'SET_FIELD',
+          field: 'localError',
+          value: getErrorMessage(
+            err,
+            'No se pudo guardar el presupuesto. Probá de nuevo.'
+          ),
+        })
+      }
     } finally {
       dispatch({ type: 'SET_FIELD', field: 'isSubmitting', value: false })
     }
@@ -526,15 +605,16 @@ export default function PresupuestoModal({
   return (
     <Modal
       isOpen={open}
-      onClose={onClose}
+      onClose={handleClose}
       showHeader={false}
       noPadding
       autoHeight
       stepDots={{ total: 3, current: step - 1 }}
       className={styles.modalPresupuesto}
-      ariaLabel="Gestionar presupuesto"
+      ariaLabel="Editar presupuesto"
     >
       <div
+        ref={modalFormRef}
         className={styles.slidesContainer}
       >
         {/* ──── STEP 1: Nombre y Monto Límite ──── */}
@@ -559,6 +639,20 @@ export default function PresupuestoModal({
               </div>
 
               <div className={`${styles.formBody} ${styles.formBodyStep1}`} data-modal-stack>
+                {recuperado && (
+                  <div className={modalStyles.borradorBanner} role="status">
+                    <span className={modalStyles.borradorText}>
+                      Se recuperó lo que estabas cargando.
+                    </span>
+                    <button
+                      type="button"
+                      className={modalStyles.borradorBtn}
+                      onClick={descartar}
+                    >
+                      Descartar
+                    </button>
+                  </div>
+                )}
                 {localError && (
                   <div className={styles.localErrorAlert}>
                     <AlertCircle size={16} />
@@ -568,22 +662,48 @@ export default function PresupuestoModal({
 
                 <div data-modal-block>
                 <div className={styles.formField} data-modal-field>
-                  <label className={styles.fieldLabel}>Nombre del presupuesto</label>
+                  <label htmlFor="presupuesto-nombre" className={styles.fieldLabel}>
+                    Nombre del presupuesto
+                  </label>
                   <input
+                    id="presupuesto-nombre"
+                    name="nombre"
                     type="text"
                     className={styles.fieldInput}
                     value={nombre}
-                    onChange={e => setField('nombre', e.target.value)}
+                    onChange={(e) => {
+                      setField('nombre', e.target.value)
+                      if (fieldErrors.nombre) {
+                        setFieldErrors((p) => ({ ...p, nombre: '' }))
+                      }
+                    }}
+                    aria-invalid={fieldErrors.nombre ? true : undefined}
+                    aria-describedby={
+                      fieldErrors.nombre ? 'presupuesto-nombre-error' : undefined
+                    }
                     placeholder="Ej. Supermercado, Salidas, Transporte"
                     maxLength={100}
                     autoFocus={esPunteroFino()}
                   />
+                  {fieldErrors.nombre && (
+                    <p id="presupuesto-nombre-error" className={fieldStyles.error}>
+                      {fieldErrors.nombre}
+                    </p>
+                  )}
                 </div>
 
                 <div className={styles.formField} data-modal-field>
                   <MontoInput
+                    id="presupuesto-monto"
+                    name="monto"
                     value={monto}
-                    onChange={v => setField('monto', v)}
+                    onChange={(v) => {
+                      setField('monto', v)
+                      if (fieldErrors.monto) {
+                        setFieldErrors((p) => ({ ...p, monto: '' }))
+                      }
+                    }}
+                    error={fieldErrors.monto || null}
                     moneda={moneda}
                     onMonedaChange={m => setField('moneda', m)}
                     allowDecimals={true}
@@ -667,6 +787,7 @@ export default function PresupuestoModal({
                     <input
                       type="text"
                       className={styles.catSearchInput}
+                      aria-label="Buscar categorías o subcategorías"
                       placeholder="Buscar categorías o subcategorías..."
                       value={searchQuery}
                       onChange={e => setField('searchQuery', e.target.value)}
@@ -913,6 +1034,7 @@ export default function PresupuestoModal({
                     onChange={(v) => setField('periodo', v)}
                     ariaLabel="Periodo de tiempo"
                     fullWidth
+                    ocultarIconosEnCelular
                     size="lg"
                   />
                 </div>
@@ -983,6 +1105,7 @@ export default function PresupuestoModal({
                   expanded={alertasExpanded}
                   onToggleExpanded={() => setAlertasExpanded((prev) => !prev)}
                   mostrarErrores={alertasSubmitAttempted}
+                  presupuestosActivo={notifConfig?.presupuestos_activo ?? true}
                 />
               </div>
 

@@ -134,6 +134,7 @@ export const TransferenciasFilterBar: React.FC<TransferenciasFilterBarProps> = (
             ref={searchInputRef}
             type="text"
             className={styles.mobileExpandedSearchInput}
+            aria-label="Buscar transferencias"
             placeholder="Buscar..."
             title="Buscar"
             value={busqueda}
@@ -159,7 +160,7 @@ export const TransferenciasFilterBar: React.FC<TransferenciasFilterBarProps> = (
             ]}
             value={tipoOperacion}
             onChange={onTipoOperacionChange}
-            ariaLabel="Filtrar por tipo de operación"
+            ariaLabel="Filtrar por tipo de transferencia"
             size="sm"
           />
 
@@ -259,6 +260,7 @@ export const TransferenciasFilterBar: React.FC<TransferenciasFilterBarProps> = (
           <input
             type="text"
             className={styles.searchInput}
+            aria-label="Buscar transferencias"
             placeholder="Buscar..."
             title="Buscar"
             value={busqueda}

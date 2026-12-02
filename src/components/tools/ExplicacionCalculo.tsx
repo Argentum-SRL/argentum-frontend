@@ -7,9 +7,17 @@ export const ExplicacionCalculo: React.FC = () => {
 
   return (
     <div className={styles.accordion}>
-      <div 
-        className={styles.accordionSummary} 
+      <div
+        className={styles.accordionSummary}
+        role="button"
+        tabIndex={0}
         onClick={() => setIsOpen(!isOpen)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            setIsOpen(!isOpen);
+          }
+        }}
       >
         <span className={styles.summaryLabel}>
           <Info size={16} className={styles.infoIcon} />

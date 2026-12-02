@@ -437,7 +437,7 @@ export const ImportacionResumenSection: React.FC = () => {
                   onClick={handleProcesarResumen}
                   disabled={!selectedFile}
                 >
-                  Procesar resumen
+                  Leer el resumen
                 </button>
               </>
             )}

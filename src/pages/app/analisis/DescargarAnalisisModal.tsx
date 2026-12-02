@@ -6,6 +6,7 @@ import Button from '@/components/ui/Button/Button'
 import { sileo } from 'sileo'
 import analisisService from '@/services/analisis.service'
 import { getErrorMessage } from '@/utils/errorMessages'
+import { leerErrorDescarga } from '@/utils/errorDescarga'
 import {
   nombreArchivoDescarga,
   resumenPedido,
@@ -66,8 +67,15 @@ export default function DescargarAnalisisModal({
       }
       onClose()
     } catch (err: unknown) {
+      const msg = await leerErrorDescarga(
+        err,
+        'No se pudo descargar el archivo. Probá de nuevo.',
+      )
       sileo.error({
-        title: getErrorMessage(err, 'No se pudo descargar el archivo. Probá de nuevo.'),
+        title: getErrorMessage(
+          { response: { data: { detail: msg } } },
+          'No se pudo descargar el archivo. Probá de nuevo.',
+        ),
       })
     } finally {
       setDescargando(false)

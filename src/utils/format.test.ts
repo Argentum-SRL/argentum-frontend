@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
+  conSigno,
   formatFecha,
   formatFechaCorta,
   formatMonto,
@@ -85,5 +86,15 @@ describe('formatMontoCorto', () => {
   it('formatea montos cortos en dólares con prefijo US$', () => {
     expect(formatMontoCorto(1500000, 'USD')).toBe('US$\u00a01,5 M');
     expect(formatMontoCorto(-2000000, 'USD')).toBe('-US$\u00a02 M');
+  });
+});
+
+describe('conSigno', () => {
+  it('agrega signo "+" en positivos, "-" en negativos y ninguno en cero', () => {
+    expect(conSigno(500, 'ARS')).toBe('+$\u00a0500');
+    expect(conSigno(-500, 'ARS')).toBe('-$\u00a0500');
+    expect(conSigno(0, 'ARS')).toBe('$\u00a00');
+    expect(conSigno(120, 'USD')).toBe('+US$\u00a0120');
+    expect(conSigno(-120, 'USD')).toBe('-US$\u00a0120');
   });
 });

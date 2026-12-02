@@ -203,7 +203,8 @@
   box-sizing: border-box;
 }
 
-.fieldInput:focus {
+.fieldInput:focus,
+.fieldInput:focus-visible {
   border-color: var(--primary);
 }
 

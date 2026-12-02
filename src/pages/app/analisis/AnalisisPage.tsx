@@ -22,6 +22,7 @@ import type { VistaActivaAnalisis } from './filtrosAnalisis'
 import { paramsResumenVista } from './analisisAgregados'
 import { armarPedidoDescarga, type PedidoDescarga } from './descargaAnalisis'
 import styles from './AnalisisPage.module.css'
+import { useTituloPagina } from '@/hooks/useTituloPagina'
 
 const OPCIONES_TABS_MOBILE: SegmentedControlOption<'analisis' | 'informes'>[] = [
   { value: 'analisis', label: 'Análisis' },
@@ -29,6 +30,7 @@ const OPCIONES_TABS_MOBILE: SegmentedControlOption<'analisis' | 'informes'>[] = 
 ]
 
 export default function AnalisisPage() {
+  useTituloPagina('Análisis')
   const { esCelular } = useViewport()
   const [vistaActiva, setVistaActiva] = useState<VistaActivaAnalisis>('evolucion')
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(() => !esCelular)

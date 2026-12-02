@@ -4,8 +4,10 @@ import { ArrowLeft } from '@/components/ui/icons'
 import { useAuth } from '@/hooks/useAuth'
 import { registerSystemBarSurface } from '@/utils/systemTheme'
 import styles from './TermsPage.module.css'
+import { useTituloPagina } from '@/hooks/useTituloPagina'
 
 export default function TermsPage() {
+  useTituloPagina('Términos y condiciones')
   const { isAuthenticated, isLoading } = useAuth()
   const navigate = useNavigate()
 

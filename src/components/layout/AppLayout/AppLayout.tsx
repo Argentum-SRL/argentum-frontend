@@ -40,7 +40,7 @@ function MoonIcon({ size = 28, color = 'rgba(255,255,255,0.85)' }: { size?: numb
 // ── Nav config ─────────────────────────────────────────────────────────────
 
 const NAV_BASE = [
-  { label: 'Dashboard',      path: '/app/dashboard',      Icon: LayoutDashboard },
+  { label: 'Inicio',         path: '/app/dashboard',      Icon: LayoutDashboard },
   { label: 'Billeteras',     path: '/app/billeteras',     Icon: Wallet          },
   { label: 'Transacciones',  path: '/app/transacciones',  Icon: ArrowUpDown     },
   { label: 'Presupuestos',   path: '/app/presupuestos',   Icon: PieChart        },
@@ -143,7 +143,12 @@ export default function AppLayout({ children }: AppLayoutProps) {
       <header className={styles.desktopHeader}>
         {/* Left: Brand Logo */}
         <div className={styles.headerLeft}>
-          <Link to="/app/dashboard" className={styles.standaloneLogo} aria-label="Ir al dashboard" title="Argentum">
+          <Link
+            to="/app/dashboard"
+            className={styles.standaloneLogo}
+            aria-label="Ir al Inicio"
+            title="Argentum"
+          >
             <MoonIcon size={24} color="currentColor" />
             <span className={styles.logoTitle}>Argentum</span>
           </Link>

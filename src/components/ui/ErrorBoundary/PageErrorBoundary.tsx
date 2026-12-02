@@ -65,11 +65,12 @@ export function PageErrorBoundary() {
           <AlertCircle size={32} />
         </div>
         <h1 className={styles.title}>
-          {isChunkError ? 'Actualización disponible' : 'No pudimos cargar esta página'}
+          {isChunkError ? 'Actualización disponible' : 'No se pudo cargar esta página'}
         </h1>
         <p className={styles.message}>
           {isChunkError
-            ? 'Hubo una nueva actualización en Argentum. Por favor, recargá la página para continuar con la versión más reciente.'
+            ? 'Hubo una nueva actualización en Argentum. ' +
+              'Recargá la página para continuar con la versión más reciente.'
             : 'Ocurrió un error inesperado al renderizar el contenido. Podés intentar recargarla o volver al inicio.'}
         </p>
         <div className={styles.actions}>

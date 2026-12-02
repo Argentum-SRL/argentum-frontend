@@ -10,6 +10,7 @@ import { EmptyState, MontoFit, BilleteraDetalleSkeleton, TransactionsListSkeleto
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import { sileo } from 'sileo'
 import { useModal } from '@/hooks/useModal'
+import { useTituloPagina } from '@/hooks/useTituloPagina'
 import DayGroup from '@/components/transacciones/DayGroup'
 import ProximosBloque from '@/components/transacciones/ProximosBloque'
 import TarjetaCard from '@/components/tarjetas/TarjetaCard'
@@ -20,6 +21,7 @@ import ActualizarSaldoModal from '@/components/billeteras/ActualizarSaldoModal'
 import CambiarFechaSaldoModal from '@/components/billeteras/CambiarFechaSaldoModal'
 import { getBankById, findBankByNombre, getBankLogoUrl, getInitials } from '@/lib/utils/billeteras.utils'
 import { formatFechaCorta, formatMonto, formatMontoCorto } from '@/utils/format'
+import { posicionLineaSaldo, textoLineaSaldo } from '@/utils/lineaSaldo'
 import { getErrorMessage } from '@/utils/errorMessages'
 import styles from './BilleteraDetallePage.module.css'
 
@@ -40,6 +42,7 @@ const BilleteraDetallePage: React.FC = () => {
   const { open, confirm } = useModal()
 
   const [billetera, setBilletera] = useState<Billetera | null>(null)
+  useTituloPagina(billetera?.nombre || 'Billetera')
   const [rendimientoEstimado, setRendimientoEstimado] = useState<RendimientoEstimadoResponse | null>(null)
   const [isRegistrarModalOpen, setIsRegistrarModalOpen] = useState(false)
   const [isActualizarModalOpen, setIsActualizarModalOpen] = useState(false)
@@ -223,6 +226,21 @@ const BilleteraDetallePage: React.FC = () => {
       })
     return Object.entries(groups).sort((a, b) => b[0].localeCompare(a[0]))
   }, [movimientos])
+
+  const fechaSaldoLinea = billetera?.fecha_saldo || null
+  const indiceLineaSaldo = useMemo(
+    () =>
+      posicionLineaSaldo(
+        groupedMovimientos.map(([fecha]) => ({ fecha })),
+        fechaSaldoLinea,
+        hasMoreMovimientos
+      ),
+    [groupedMovimientos, fechaSaldoLinea, hasMoreMovimientos]
+  )
+  const textoSaldoCargado = useMemo(
+    () => (fechaSaldoLinea ? textoLineaSaldo(fechaSaldoLinea) : ''),
+    [fechaSaldoLinea]
+  )
 
   const refreshData = useCallback(async () => {
     if (!id) return
@@ -601,7 +619,7 @@ const BilleteraDetallePage: React.FC = () => {
                 <div className={styles.rendimientoHeaderRow}>
                   <span className={styles.rendimientoTitle}>Rendimiento</span>
                   <span className={styles.rendimientoTnaTag} title={`Tasa según ${tasaFuenteNombre}`}>
-                    TNA {billetera.tna}%
+                    {billetera.tna}% por año
                   </span>
                 </div>
                 <div className={styles.rendimientoMontoRow}>
@@ -695,17 +713,28 @@ const BilleteraDetallePage: React.FC = () => {
                 />
               ) : (
                 <div className={styles.movimientosList}>
-                  {groupedMovimientos.map(([fecha, movs]) => (
-                    <DayGroup
-                      key={fecha}
-                      fecha={fecha}
-                      movimientos={movs}
-                      categorias={categorias}
-                      billeteras={billeteras.length > 0 ? billeteras : [billetera]}
-                      hideWallet={true}
-                      modo="billetera"
-                    />
+                  {groupedMovimientos.map(([fecha, movs], idx) => (
+                    <React.Fragment key={fecha}>
+                      {indiceLineaSaldo === idx && textoSaldoCargado && (
+                        <div className={styles.lineaSaldo} role="separator">
+                          <span>{textoSaldoCargado}</span>
+                        </div>
+                      )}
+                      <DayGroup
+                        fecha={fecha}
+                        movimientos={movs}
+                        categorias={categorias}
+                        billeteras={billeteras.length > 0 ? billeteras : [billetera]}
+                        hideWallet={true}
+                        modo="billetera"
+                      />
+                    </React.Fragment>
                   ))}
+                  {indiceLineaSaldo === groupedMovimientos.length && textoSaldoCargado && (
+                    <div className={styles.lineaSaldo} role="separator">
+                      <span>{textoSaldoCargado}</span>
+                    </div>
+                  )}
                   {hasMoreMovimientos && (
                     <div className={styles.verMasContainer}>
                       <button
@@ -802,7 +831,18 @@ const BilleteraDetallePage: React.FC = () => {
                         isShrunk={isResumenExpanded}
                       />
                     ) : (
-                      <div className={styles.nuevaTarjetaGhost} onClick={handleCreateTarjeta}>
+                      <div
+                        className={styles.nuevaTarjetaGhost}
+                        role="button"
+                        tabIndex={0}
+                        onClick={handleCreateTarjeta}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault()
+                            handleCreateTarjeta()
+                          }
+                        }}
+                      >
                         <div className={styles.ghostInner}>
                           <Plus size={32} strokeWidth={1.5} />
                           <span>Nueva tarjeta</span>

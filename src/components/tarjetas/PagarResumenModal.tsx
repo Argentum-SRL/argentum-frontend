@@ -14,6 +14,8 @@ import { useSimularPesificacion } from '@/hooks/useSimularPesificacion'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import BilleteraCard from '@/components/billeteras/BilleteraCard'
 import SelectableSurface from '@/components/ui/SelectableSurface'
+import { TextoConAyuda } from '@/components/ui'
+import { AYUDAS } from '@/data/ayudas'
 import styles from './PagarResumenModal.module.css'
 
 export interface PagarResumenModalProps {
@@ -298,7 +300,10 @@ export const PagarResumenModal: React.FC<PagarResumenModalProps> = ({
             )}
             <div className={styles.headerLeft}>
               <h2 className={styles.headerTitle}>
-                Pagar Resumen
+                <TextoConAyuda
+                  texto="Pagar Resumen"
+                  ayuda={AYUDAS.pagarResumen}
+                />
               </h2>
               <div className={styles.headerSubtitleRow}>
                 <span className={styles.tarjetaBadge}>
@@ -691,6 +696,7 @@ export const PagarResumenModal: React.FC<PagarResumenModalProps> = ({
                       <span>$</span>
                       <input
                         type="number"
+                        aria-label="Cotización de pesificación"
                         step="0.01"
                         placeholder="Ej. 1050.00"
                         value={cotizacionEfectiva}

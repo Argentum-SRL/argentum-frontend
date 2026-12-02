@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { sileo } from 'sileo'
-import { AlertCircle, CheckCircle2, Info } from '@/components/ui/icons'
-import { Button } from '@/components/ui'
+import { AlertCircle, CheckCircle2 } from '@/components/ui/icons'
+import { AyudaIcono, Button } from '@/components/ui'
 import { getPerfilFinanciero } from '@/services/perfilFinanciero.service'
 import { triggerBienvenidaFinancieraOnce } from '@/utils/bienvenidaFinancieraManager'
 import { useModal } from '@/hooks/useModal'
@@ -96,15 +96,10 @@ export const PerfilFinancieroCard: React.FC<PerfilFinancieroCardProps> = ({ data
     <section className={styles.pfCard} aria-label={vista.titulo}>
       <div className={styles.pfCardHeader}>
         <h2 className={styles.pfTitle}>{vista.titulo}</h2>
-        <button
-          type="button"
-          className={styles.pfInfoBtn}
+        <AyudaIcono
           onClick={() => open('bienvenidaFinanciera', { data: { initialTab: 'perfil' } })}
-          title="Ver explicación de tu perfil financiero"
-          aria-label="Ver explicación de tu perfil financiero"
-        >
-          <Info size={14} />
-        </button>
+          ariaLabel="Ver explicación de tu perfil financiero"
+        />
       </div>
 
       {vista.subtitulo && <p className={styles.pfSubtitulo}>{vista.subtitulo}</p>}

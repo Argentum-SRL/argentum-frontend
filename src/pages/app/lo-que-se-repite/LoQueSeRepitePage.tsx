@@ -22,6 +22,7 @@ import {
   armarAvisoMovido,
 } from './textos'
 import styles from './LoQueSeRepitePage.module.css'
+import { useTituloPagina } from '@/hooks/useTituloPagina'
 
 interface MoverOpcion {
   caja: 'fijo' | 'costumbre' | 'dia_a_dia'
@@ -29,6 +30,7 @@ interface MoverOpcion {
 }
 
 export const LoQueSeRepitePage: React.FC = () => {
+  useTituloPagina('Lo que se repite')
   const [data, setData] = useState<PatronesResumen | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -55,7 +57,7 @@ export const LoQueSeRepitePage: React.FC = () => {
         return
       }
       console.error(err)
-      const msg = getErrorMessage(err, 'No pudimos cargar los patrones. Probá de nuevo.')
+      const msg = getErrorMessage(err, 'No se pudieron cargar los patrones. Probá de nuevo.')
       setError(msg)
     } finally {
       if (!signal?.aborted) {
@@ -251,7 +253,7 @@ export const LoQueSeRepitePage: React.FC = () => {
         </header>
         <div className={styles.errorContainer}>
           <AlertCircle size={40} className={styles.errorIcon} />
-          <h2 className={styles.errorTitle}>No pudimos cargar los patrones</h2>
+          <h2 className={styles.errorTitle}>No se pudieron cargar los patrones</h2>
           <p className={styles.errorMessage}>{error || TEXTOS.AVISOS.ERROR_DEFAULT}</p>
           <button type="button" className={styles.retryBtn} onClick={() => void loadData()}>
             <RefreshCw size={16} />

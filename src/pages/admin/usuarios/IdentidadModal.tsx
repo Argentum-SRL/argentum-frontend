@@ -13,6 +13,7 @@ interface IdentidadModalProps {
   modo: ModoIdentidadAdmin
   nombreObjetivo: string
   emailObjetivo: string | null
+  telefonoObjetivo?: string | null
   loading: boolean
   errorMsg: string | null
   onClose: () => void
@@ -24,6 +25,7 @@ export const IdentidadModal: React.FC<IdentidadModalProps> = ({
   modo,
   nombreObjetivo,
   emailObjetivo,
+  telefonoObjetivo,
   loading,
   errorMsg,
   onClose,
@@ -36,11 +38,12 @@ export const IdentidadModal: React.FC<IdentidadModalProps> = ({
   const [passwordActual, setPasswordActual] = useState('')
   const [googleError, setGoogleError] = useState<string | null>(null)
 
-  const emailEsperado = (emailObjetivo ?? '').trim().toLowerCase()
+  const usaTelefonoComoIdentificador = !emailObjetivo && Boolean(telefonoObjetivo)
+  const identificadorEsperado = (emailObjetivo || telefonoObjetivo || '').trim().toLowerCase()
   const emailIngresado = emailConfirmacion.trim().toLowerCase()
   const emailValido =
     modo !== 'eliminar' ||
-    (emailEsperado ? emailIngresado === emailEsperado : emailIngresado.length > 0)
+    (identificadorEsperado ? emailIngresado === identificadorEsperado : emailIngresado.length > 0)
   const camposCompletos = emailValido && (!tienePassword || passwordActual.length > 0)
 
   const textoAccion =
@@ -82,31 +85,47 @@ export const IdentidadModal: React.FC<IdentidadModalProps> = ({
       title="Confirmá que sos vos"
       size="sm"
       footer={
-        <ModalFooter
-          secondary={
-            <Button
-              type="button"
-              variant="secondary"
-              fullWidth
-              onClick={onClose}
-              disabled={loading}
-            >
-              Cancelar
-            </Button>
-          }
-          primary={
-            <Button
-              type="button"
-              variant={modo === 'eliminar' ? 'danger' : 'primary'}
-              fullWidth
-              loading={loading}
-              disabled={tienePassword ? !camposCompletos : true}
-              onClick={() => void enviarConPassword()}
-            >
-              {textoBotonPrincipal}
-            </Button>
-          }
-        />
+        tienePassword ? (
+          <ModalFooter
+            secondary={
+              <Button
+                type="button"
+                variant="secondary"
+                fullWidth
+                onClick={onClose}
+                disabled={loading}
+              >
+                Cancelar
+              </Button>
+            }
+            primary={
+              <Button
+                type="button"
+                variant={modo === 'eliminar' ? 'danger' : 'primary'}
+                fullWidth
+                loading={loading}
+                disabled={!camposCompletos}
+                onClick={() => void enviarConPassword()}
+              >
+                {textoBotonPrincipal}
+              </Button>
+            }
+          />
+        ) : (
+          <ModalFooter
+            primary={
+              <Button
+                type="button"
+                variant="secondary"
+                fullWidth
+                onClick={onClose}
+                disabled={loading}
+              >
+                Cancelar
+              </Button>
+            }
+          />
+        )
       }
     >
       <form onSubmit={handleFormSubmit} data-modal-stack="">
@@ -117,14 +136,20 @@ export const IdentidadModal: React.FC<IdentidadModalProps> = ({
         {modo === 'eliminar' && (
           <div className={styles.fieldGroup} data-modal-field="">
             <label htmlFor="admin-identidad-email" className={styles.fieldLabel}>
-              Escribí el email de la cuenta
+              {usaTelefonoComoIdentificador
+                ? 'Escribí el teléfono de la cuenta'
+                : 'Escribí el email de la cuenta'}
             </label>
             <Input
               id="admin-identidad-email"
-              type="email"
+              type={usaTelefonoComoIdentificador ? 'text' : 'email'}
               value={emailConfirmacion}
               onChange={(e) => setEmailConfirmacion(e.target.value)}
-              placeholder={emailObjetivo ?? 'usuario@ejemplo.com'}
+              placeholder={
+                usaTelefonoComoIdentificador
+                  ? (telefonoObjetivo ?? '+54 9 11 ...')
+                  : (emailObjetivo ?? 'usuario@ejemplo.com')
+              }
               autoComplete="off"
               autoFocus={esPunteroFino()}
               disabled={loading}

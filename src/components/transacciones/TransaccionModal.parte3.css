@@ -110,6 +110,186 @@
   text-align: center;
 }
 
+/* ── Toggle "¿Es una compra anterior?" y selector de cuota actual ─────────── */
+.compraAnteriorWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.compraAnteriorToggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
+  background: var(--page);
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 150ms ease, border-color 150ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.compraAnteriorToggle:hover {
+  background: var(--surface-alt);
+}
+
+.compraAnteriorToggle:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.compraAnteriorToggleActive {
+  background: var(--surface-alt);
+  border-color: var(--primary);
+}
+
+.compraAnteriorIcon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  color: var(--text-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.compraAnteriorIconActive {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.compraAnteriorTexts {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.compraAnteriorTitle {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.2;
+}
+
+.compraAnteriorSub {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-2);
+  line-height: 1.3;
+}
+
+.compraAnteriorSwitch {
+  width: 38px;
+  height: 22px;
+  border-radius: 9999px;
+  background: var(--border);
+  padding: 2px;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  transition: background-color 150ms ease;
+}
+
+.compraAnteriorSwitchOn {
+  background: var(--primary);
+}
+
+.compraAnteriorKnob {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: var(--elevation-xs);
+  transform: translateX(0);
+  transition: transform 150ms ease;
+}
+
+.compraAnteriorSwitchOn .compraAnteriorKnob {
+  transform: translateX(16px);
+}
+
+.compraAnteriorDrawer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  animation: fadeIn 150ms ease-out;
+}
+
+.compraAnteriorDrawerLabel {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.cuotaActualStepperRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.cuotaActualInputWrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cuotaActualInput {
+  width: 64px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  text-align: center;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  font-family: inherit;
+  transition: border-color 150ms ease;
+}
+
+.cuotaActualInput:focus,
+.cuotaActualInput:focus-visible {
+  border-color: var(--primary);
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+.cuotaActualDe {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+
+.compraAnteriorHint {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--text-2);
+  line-height: 1.4;
+  text-align: center;
+}
+
+.compraAnteriorHint strong {
+  color: var(--text);
+  font-weight: 700;
+}
+
 /* ── Progressive Disclosure Link & Drawer ────────────────────────────────── */
 .advancedToggleBtn {
   position: relative;
@@ -138,11 +318,11 @@
 }
 
 .advancedDrawer {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  padding: 10px 12px;
-  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
   background: var(--surface-alt);
   border: 1px solid var(--border);
   animation: fadeIn 150ms ease-out;
@@ -151,7 +331,7 @@
 .advField {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
 }
 
 .advLabel {
@@ -437,8 +617,11 @@
   }
 
   .advancedDrawer {
-    grid-template-columns: 1fr;
     gap: 8px;
+  }
+
+  .advInput {
+    font-size: 16px;
   }
 
   .montoHeroPrefix,
@@ -476,6 +659,12 @@
   .planCustomBtn,
 .customStepperRow,
 .stepperBtn,
+.compraAnteriorToggle,
+.compraAnteriorIcon,
+.compraAnteriorSwitch,
+.compraAnteriorKnob,
+.compraAnteriorDrawer,
+.cuotaActualInput,
 .advancedToggleBtn,
 .advancedDrawer,
 .advInput,

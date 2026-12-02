@@ -38,7 +38,6 @@ import SugerenciaCategoriaTexto from './SugerenciaCategoriaTexto'
 import { useResumenDeCompra, formatDDMM } from '@/hooks/useResumenDeCompra'
 import DebitoEnDolares from './DebitoEnDolares'
 import CalculoCuotasResumen from './CalculoCuotasResumen'
-import PrecioContadoCampo from './PrecioContadoCampo'
 import AvisoSaldoAnterior from './AvisoSaldoAnterior'
 import { ReintegroSwitchCard } from './ReintegroBloque'
 import ReintegroPaso from './ReintegroPaso'
@@ -141,6 +140,10 @@ export default function TransaccionModal({
     proximoResumen
   )
   const vencimientoDDMM = resumenCompra?.fecha_vencimiento ? formatDDMM(resumenCompra.fecha_vencimiento) : ''
+  const tarjetaSeleccionada = tarjetas.find(t => t.id === tarjetaId)
+  const vencimientoResumenActualDDMM = tarjetaSeleccionada?.proximo_vencimiento
+    ? formatDDMM(tarjetaSeleccionada.proximo_vencimiento)
+    : vencimientoDDMM
 
   const reintegroHook = useReintegro({
     transaccion,
@@ -1061,10 +1064,13 @@ export default function TransaccionModal({
                     proximoResumen={proximoResumen}
                     monto={monto}
                     moneda={moneda}
+                    precioContado={precioContado}
+                    onPrecioContadoChange={setPrecioContado}
                     resumenCompra={resumenCompra}
                     loadingResumenCompra={loadingResumenCompra}
                     errorResumenCompra={errorResumenCompra}
                     vencimientoDDMM={vencimientoDDMM}
+                    vencimientoResumenActualDDMM={vencimientoResumenActualDDMM}
                     onFieldChange={(field, value) => {
                       if (field === 'proximoResumen') {
                         dispatch({ type: 'SET_FIELD', field, value: Boolean(value) })
@@ -1073,7 +1079,6 @@ export default function TransaccionModal({
                       }
                     }}
                   />
-                  <PrecioContadoCampo value={precioContado} onChange={setPrecioContado} moneda={moneda} />
                 </div>
 
                 <div className={styles.formFooter}>

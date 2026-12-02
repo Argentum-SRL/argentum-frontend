@@ -1,10 +1,11 @@
 import { memo, useState, useMemo } from 'react'
-import { SlidersHorizontal, Plus, Minus } from '@/components/ui/icons'
+import { SlidersHorizontal, Plus, Minus, History } from '@/components/ui/icons'
 import { formatMonto, formatMontoCorto } from '@/utils/format'
 import { MontoFit } from '@/components/ui'
 import type { ResumenDeCompraResponse, PlanCuotas } from '@/types'
 import { useSimularCuotas } from '@/hooks/useSimularCuotas'
 import ResumenDeCompraInfo from './ResumenDeCompraInfo'
+import PrecioContadoCampo from './PrecioContadoCampo'
 import styles from './TransaccionModal.module.css'
 
 interface CalculoCuotasResumenProps {
@@ -13,11 +14,14 @@ interface CalculoCuotasResumenProps {
   tasaInteres: number
   proximoResumen: boolean
   monto: number | null
-  moneda: string
+  moneda: 'ARS' | 'USD'
+  precioContado: number | null
+  onPrecioContadoChange: (val: number | null) => void
   resumenCompra: ResumenDeCompraResponse | null
   loadingResumenCompra: boolean
   errorResumenCompra: boolean
   vencimientoDDMM: string
+  vencimientoResumenActualDDMM?: string
   onFieldChange: {
     (field: 'proximoResumen', value: boolean): void
     (field: 'cantidadCuotas' | 'cuotaInicial' | 'tasaInteres', value: number): void
@@ -31,15 +35,22 @@ export const CalculoCuotasResumen = memo(function CalculoCuotasResumen({
   proximoResumen,
   monto,
   moneda,
+  precioContado,
+  onPrecioContadoChange,
   resumenCompra,
   loadingResumenCompra,
   errorResumenCompra,
   vencimientoDDMM,
+  vencimientoResumenActualDDMM,
   onFieldChange,
 }: CalculoCuotasResumenProps) {
   const [showAdvanced, setShowAdvanced] = useState(false)
   const [isCustomOverride, setIsCustomOverride] = useState(false)
+  const [cuotaDraft, setCuotaDraft] = useState<string | null>(null)
+
   const isCustomCuotas = isCustomOverride || ![1, 3, 6, 12].includes(cantidadCuotas)
+  const esCompraAnterior = cantidadCuotas > 1 && cuotaInicial > 1
+  const vencimientoEfectivoAnterior = vencimientoResumenActualDDMM || vencimientoDDMM
 
   const cantidades = useMemo(() => {
     const base = [3, 6, 12]
@@ -68,6 +79,48 @@ export const CalculoCuotasResumen = memo(function CalculoCuotasResumen({
 
   const currentPlan = planMap.get(cantidadCuotas)
 
+  const handleToggleCompraAnterior = () => {
+    setCuotaDraft(null)
+    if (esCompraAnterior) {
+      onFieldChange('cuotaInicial', 1)
+    } else {
+      onFieldChange('cuotaInicial', Math.min(cantidadCuotas, 2))
+    }
+  }
+
+  const indiceActual = cuotaInicial
+  const ultimoIndicePagado = indiceActual - 1
+
+  const handleStepCuota = (delta: number) => {
+    setCuotaDraft(null)
+    const next = Math.max(2, Math.min(cantidadCuotas, indiceActual + delta))
+    onFieldChange('cuotaInicial', next)
+  }
+
+  const handleCuotaInputChange = (raw: string) => {
+    const digits = raw.replace(/\D/g, '')
+    setCuotaDraft(digits)
+    if (digits !== '') {
+      const parsed = parseInt(digits, 10)
+      if (!Number.isNaN(parsed) && parsed >= 2 && parsed <= cantidadCuotas) {
+        onFieldChange('cuotaInicial', parsed)
+      }
+    }
+  }
+
+  const handleCuotaInputBlur = () => {
+    if (cuotaDraft === null) return
+    const parsed = parseInt(cuotaDraft, 10)
+    if (Number.isNaN(parsed) || parsed < 2) {
+      onFieldChange('cuotaInicial', 2)
+    } else if (parsed > cantidadCuotas) {
+      onFieldChange('cuotaInicial', cantidadCuotas)
+    } else {
+      onFieldChange('cuotaInicial', parsed)
+    }
+    setCuotaDraft(null)
+  }
+
   return (
     <div className={`${styles.formFields} ${styles.financiacionContainer}`}>
       {/* 1. Selector de Cantidad de Cuotas (Presets primarios + Otra) */}
@@ -84,9 +137,12 @@ export const CalculoCuotasResumen = memo(function CalculoCuotasResumen({
                 className={`${styles.planOptionCard} ${isSelected ? styles.planOptionCardActive : ''}`}
                 onClick={() => {
                   setIsCustomOverride(false)
+                  setCuotaDraft(null)
                   onFieldChange('cantidadCuotas', n)
-                  if (cuotaInicial > n) {
+                  if (n === 1) {
                     onFieldChange('cuotaInicial', 1)
+                  } else if (cuotaInicial > n) {
+                    onFieldChange('cuotaInicial', n)
                   }
                 }}
               >
@@ -95,8 +151,8 @@ export const CalculoCuotasResumen = memo(function CalculoCuotasResumen({
                 {n > 1 && monto && planN ? (
                   <span className={styles.planCuotasAmt}>
                     <MontoFit
-                      completo={`${formatMonto(planN.monto_cuota, moneda as 'ARS' | 'USD')}/mes`}
-                      corto={`${formatMontoCorto(planN.monto_cuota, moneda as 'ARS' | 'USD')}/mes`}
+                      completo={`${formatMonto(planN.monto_cuota, moneda)}/mes`}
+                      corto={`${formatMontoCorto(planN.monto_cuota, moneda)}/mes`}
                     />
                   </span>
                 ) : null}
@@ -129,8 +185,13 @@ export const CalculoCuotasResumen = memo(function CalculoCuotasResumen({
               className={styles.stepperBtn}
               onClick={() => {
                 const val = Math.max(1, cantidadCuotas - 1)
+                setCuotaDraft(null)
                 onFieldChange('cantidadCuotas', val)
-                if (cuotaInicial > val) onFieldChange('cuotaInicial', 1)
+                if (val === 1) {
+                  onFieldChange('cuotaInicial', 1)
+                } else if (cuotaInicial > val) {
+                  onFieldChange('cuotaInicial', val)
+                }
               }}
               disabled={cantidadCuotas <= 1}
               aria-label="Menos cuotas"
@@ -156,68 +217,115 @@ export const CalculoCuotasResumen = memo(function CalculoCuotasResumen({
         )}
       </div>
 
-      {/* 2. Resumen de compra */}
-      <ResumenDeCompraInfo
-        resumen={resumenCompra}
-        loading={loadingResumenCompra}
-        error={errorResumenCompra}
-        proximoResumen={proximoResumen}
-        onChangeProximoResumen={(value) => onFieldChange('proximoResumen', value)}
-      />
-
-      {/* 3. Opciones avanzadas (Progressive disclosure: Interés y cuotas ya pagadas) */}
+      {/* 2. Pregunta directa: ¿Es una compra anterior? (solo si tiene más de 1 cuota) */}
       {cantidadCuotas > 1 && (
-        <>
+        <div className={styles.compraAnteriorWrap}>
           <button
             type="button"
-            className={styles.advancedToggleBtn}
-            onClick={() => setShowAdvanced(!showAdvanced)}
+            role="switch"
+            aria-checked={esCompraAnterior}
+            aria-label="¿Es una compra anterior?"
+            className={`${styles.compraAnteriorToggle} ${
+              esCompraAnterior ? styles.compraAnteriorToggleActive : ''
+            }`}
+            onClick={handleToggleCompraAnterior}
           >
-            <SlidersHorizontal size={13} />
-            <span>{showAdvanced ? 'Ocultar opciones avanzadas' : 'Opciones avanzadas (interés o cuota actual)'}</span>
+            <div
+              className={`${styles.compraAnteriorIcon} ${
+                esCompraAnterior ? styles.compraAnteriorIconActive : ''
+              }`}
+            >
+              <History size={16} />
+            </div>
+            <div className={styles.compraAnteriorTexts}>
+              <span className={styles.compraAnteriorTitle}>¿Es una compra anterior?</span>
+              <span className={styles.compraAnteriorSub}>
+                {esCompraAnterior
+                  ? `En el resumen actual entra la cuota ${cuotaInicial} de ${cantidadCuotas}`
+                  : 'Ya pagaste cuotas en resúmenes pasados'}
+              </span>
+            </div>
+            <span
+              className={`${styles.compraAnteriorSwitch} ${
+                esCompraAnterior ? styles.compraAnteriorSwitchOn : ''
+              }`}
+              aria-hidden="true"
+            >
+              <span className={styles.compraAnteriorKnob} />
+            </span>
           </button>
 
-          {showAdvanced && (
-            <div className={styles.advancedDrawer}>
-              <div className={styles.advField}>
-                <label htmlFor="cuota-interes-anual" className={styles.advLabel}>
-                  Interés por año (%)
-                </label>
-                <input
-                  id="cuota-interes-anual"
-                  type="number"
-                  step="0.1"
-                  min={0}
-                  max={3000}
-                  placeholder="0% (Sin interés)"
-                  value={tasaInteres === 0 ? '' : tasaInteres}
-                  onChange={(e) => {
-                    const val = e.target.value === '' ? 0 : parseFloat(e.target.value) || 0
-                    onFieldChange('tasaInteres', val)
-                  }}
-                  className={styles.advInput}
-                />
+          {esCompraAnterior && (
+            <div className={styles.compraAnteriorDrawer}>
+              <label htmlFor="cuota-actual-num" className={styles.compraAnteriorDrawerLabel}>
+                ¿Qué cuota entra en el resumen actual?
+              </label>
+
+              <div className={styles.cuotaActualStepperRow}>
+                <button
+                  type="button"
+                  className={styles.stepperBtn}
+                  onClick={() => handleStepCuota(-1)}
+                  disabled={cuotaInicial <= 2}
+                  aria-label="Cuota anterior"
+                >
+                  <Minus size={14} />
+                </button>
+
+                <div className={styles.cuotaActualInputWrap}>
+                  <input
+                    id="cuota-actual-num"
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    value={cuotaDraft !== null ? cuotaDraft : String(cuotaInicial)}
+                    onChange={(e) => handleCuotaInputChange(e.target.value)}
+                    onBlur={handleCuotaInputBlur}
+                    aria-label="Número de cuota actual"
+                    className={styles.cuotaActualInput}
+                  />
+                  <span className={styles.cuotaActualDe}>de {cantidadCuotas}</span>
+                </div>
+
+                <button
+                  type="button"
+                  className={styles.stepperBtn}
+                  onClick={() => handleStepCuota(1)}
+                  disabled={cuotaInicial >= cantidadCuotas}
+                  aria-label="Cuota siguiente"
+                >
+                  <Plus size={14} />
+                </button>
               </div>
-              <div className={styles.advField}>
-                <label htmlFor="cuota-actual-num" className={styles.advLabel}>
-                  Voy por la cuota
-                </label>
-                <input
-                  id="cuota-actual-num"
-                  type="number"
-                  min={1}
-                  max={cantidadCuotas}
-                  value={cuotaInicial || 1}
-                  onChange={(e) => {
-                    const val = e.target.value === '' ? 1 : Math.max(1, Math.min(cantidadCuotas, parseInt(e.target.value) || 1))
-                    onFieldChange('cuotaInicial', val)
-                  }}
-                  className={styles.advInput}
-                />
-              </div>
+
+              <p className={styles.compraAnteriorHint}>
+                {cuotaInicial === 2
+                  ? 'La cuota 1 queda marcada como pagada.'
+                  : `Las cuotas 1 a ${ultimoIndicePagado} quedan marcadas como pagadas.`}{' '}
+                {vencimientoEfectivoAnterior ? (
+                  <>
+                    En el resumen actual (vence el <strong>{vencimientoEfectivoAnterior}</strong>) entra la cuota <strong>{cuotaInicial}/{cantidadCuotas}</strong>.
+                  </>
+                ) : (
+                  <>
+                    En el resumen actual entra la cuota <strong>{cuotaInicial}/{cantidadCuotas}</strong>.
+                  </>
+                )}
+              </p>
             </div>
           )}
-        </>
+        </div>
+      )}
+
+      {/* 3. Resumen de compra (para compras nuevas; para compras anteriores ya se muestra el resumen actual arriba) */}
+      {!esCompraAnterior && (
+        <ResumenDeCompraInfo
+          resumen={resumenCompra}
+          loading={loadingResumenCompra}
+          error={errorResumenCompra}
+          proximoResumen={proximoResumen}
+          onChangeProximoResumen={(value) => onFieldChange('proximoResumen', value)}
+        />
       )}
 
       {/* 4. Tarjeta Hero de Resumen */}
@@ -247,9 +355,9 @@ export const CalculoCuotasResumen = memo(function CalculoCuotasResumen({
             <>
               Se carga en {vencimientoDDMM ? <>el resumen que vence el <strong>{vencimientoDDMM}</strong></> : <strong>el próximo resumen</strong>}.
             </>
-          ) : cuotaInicial > 1 ? (
+          ) : esCompraAnterior ? (
             <>
-              Pagarás <strong>{cantidadCuotas - cuotaInicial + 1} de {cantidadCuotas} cuotas</strong> a partir del {vencimientoDDMM ? <>resumen que vence el <strong>{vencimientoDDMM}</strong></> : <strong>próximo resumen</strong>}.
+              Te quedan por pagar <strong>{cantidadCuotas - cuotaInicial + 1} de {cantidadCuotas} cuotas</strong> (de la {cuotaInicial} a la {cantidadCuotas}) a partir del {vencimientoEfectivoAnterior ? <>resumen actual que vence el <strong>{vencimientoEfectivoAnterior}</strong></> : <strong>resumen actual</strong>}.
             </>
           ) : (
             <>
@@ -265,6 +373,56 @@ export const CalculoCuotasResumen = memo(function CalculoCuotasResumen({
           )}
         </p>
       </div>
+
+      {/* 5. Opciones avanzadas (Interés y Precio de contado alineados dentro del padding del modal) */}
+      {cantidadCuotas > 1 && (
+        <>
+          <button
+            type="button"
+            className={styles.advancedToggleBtn}
+            onClick={() => setShowAdvanced(!showAdvanced)}
+          >
+            <SlidersHorizontal size={13} />
+            <span>
+              {showAdvanced
+                ? 'Ocultar interés y precio de contado'
+                : 'Interés o precio de contado (opcional)'}
+            </span>
+          </button>
+
+          {showAdvanced && (
+            <div className={styles.advancedDrawer}>
+              <div className={styles.advField}>
+                <label htmlFor="cuota-interes-anual" className={styles.advLabel}>
+                  Interés por año (%)
+                </label>
+                <input
+                  id="cuota-interes-anual"
+                  type="number"
+                  step="0.1"
+                  min={0}
+                  max={3000}
+                  placeholder="0% (Sin interés)"
+                  value={tasaInteres === 0 ? '' : tasaInteres}
+                  onChange={(e) => {
+                    const val = e.target.value === '' ? 0 : parseFloat(e.target.value) || 0
+                    onFieldChange('tasaInteres', val)
+                  }}
+                  className={styles.advInput}
+                />
+              </div>
+
+              <PrecioContadoCampo
+                value={precioContado}
+                onChange={onPrecioContadoChange}
+                moneda={moneda}
+                labelClassName={styles.advLabel}
+                wrapperClassName={styles.advField}
+              />
+            </div>
+          )}
+        </>
+      )}
     </div>
   )
 })

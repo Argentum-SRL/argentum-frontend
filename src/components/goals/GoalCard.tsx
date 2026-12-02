@@ -23,7 +23,7 @@ export default function GoalCard({ goal, onContribute, onDetails }: GoalCardProp
   const objetivo = Number(goal.monto_objetivo || 1)
   const actual = Number(goal.monto_actual || 0)
   const porcentaje = objetivo > 0 ? (actual / objetivo) * 100 : 0
-  const restante = Math.max(0, objetivo - actual)
+  const restante = Number(goal.restante ?? 0)
   const isCompleted = porcentaje >= 100 || goal.estado === EstadoMeta.COMPLETADA
   const isPaused = goal.estado === EstadoMeta.PAUSADA
   const goalColor = goal.color || 'var(--primary)'

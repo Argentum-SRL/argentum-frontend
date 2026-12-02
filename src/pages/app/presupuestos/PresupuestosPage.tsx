@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react'
+import { useState, useEffect, useCallback, useMemo, type ComponentProps } from 'react'
 import { 
   Plus, 
   PieChart,
@@ -9,16 +9,16 @@ import styles from './PresupuestosPage.module.css'
 import presupuestoService from '@/services/presupuesto.service'
 import categoriaService from '@/services/categoria.service'
 import billeteraService from '@/services/billetera.service'
-import type { 
-  Presupuesto, 
-  PeriodoPresupuesto, 
+import type {
+  Presupuesto,
+  PeriodoPresupuesto,
   Categoria,
   Billetera,
-  SugerenciaRubro
+  ResumenPresupuestosResponse,
+  SugerenciaRubro,
 } from '@/types'
 import { formatMonto, formatMontoCorto } from '@/utils/format'
 import { sileo } from 'sileo'
-import { useAuth } from '@/hooks/useAuth'
 import { useModal } from '@/hooks/useModal'
 import { useNotificaciones } from '@/hooks/useNotificaciones'
 import { getErrorMessage } from '@/utils/errorMessages'
@@ -35,17 +35,17 @@ import {
 } from '@/components/ui'
 import { AYUDAS } from '@/data/ayudas'
 import SegmentedControl from '@/components/ui/SegmentedControl'
-import { enRiesgo as contarEnRiesgo } from './resumenPresupuestos'
 import { useTituloPagina } from '@/hooks/useTituloPagina'
 
 export default function PresupuestosPage() {
   useTituloPagina('Presupuestos')
-  const { usuario } = useAuth()
   const { open, confirm } = useModal()
   const { lastDataUpdate } = useNotificaciones()
 
   const [activeTab, setActiveTab] = useState<'activo' | 'pausado'>('activo')
   const [presupuestos, setPresupuestos] = useState<Presupuesto[]>([])
+  const [resumenServidor, setResumenServidor] =
+    useState<ResumenPresupuestosResponse | null>(null)
   const [loading, setLoading] = useState(true)
   const [showDescargarExcel, setShowDescargarExcel] = useState(false)
   
@@ -63,14 +63,17 @@ export default function PresupuestosPage() {
   const fetchPresupuestos = useCallback(async (signal?: AbortSignal) => {
     setLoading(true)
     try {
-      const dataPromise = presupuestoService.getPresupuestos(activeTab, signal)
-      const sugPromise = activeTab === 'activo'
-        ? presupuestoService.getSugerenciaRubro(signal).catch(() => null)
-        : Promise.resolve(null)
-      const [data, sug] = await Promise.all([dataPromise, sugPromise])
+      const data = await presupuestoService.getPresupuestos(activeTab, signal)
+      const [sug, resServ] = activeTab === 'activo'
+        ? await Promise.all([
+            presupuestoService.getSugerenciaRubro(signal).catch(() => null),
+            presupuestoService.getResumen(signal).catch(() => null),
+          ])
+        : [null, null]
       if (!signal?.aborted) {
         setPresupuestos(data)
         setSugerencia(sug)
+        setResumenServidor(resServ)
       }
     } catch (err) {
       if (err instanceof Error && (err.name === 'AbortError' || err.name === 'CanceledError')) {
@@ -257,52 +260,69 @@ export default function PresupuestosPage() {
     }
   }
 
-  const resumen = useMemo(() => {
-    const activos = presupuestos.filter(p => p.estado === 'activo' && p.periodo_actual)
-    const primaryCurrency = (usuario?.moneda_principal as 'ARS' | 'USD') || 'ARS'
+  const summaryItems = useMemo<ComponentProps<typeof PageSummaryBar>['items']>(() => {
+    if (!resumenServidor) return []
+    const items: ComponentProps<typeof PageSummaryBar>['items'] = []
 
-    const totalARS = activos.filter(p => p.moneda === 'ARS').reduce((acc, p) => acc + Number(p.periodo_actual?.monto_usado || 0), 0)
-    const limiteARS = activos.filter(p => p.moneda === 'ARS').reduce((acc, p) => acc + Number(p.periodo_actual?.monto_limite || 0), 0)
-    const totalUSD = activos.filter(p => p.moneda === 'USD').reduce((acc, p) => acc + Number(p.periodo_actual?.monto_usado || 0), 0)
-    const limiteUSD = activos.filter(p => p.moneda === 'USD').reduce((acc, p) => acc + Number(p.periodo_actual?.monto_limite || 0), 0)
+    if (resumenServidor.cantidad_cobro_a_cobro > 0) {
+      const gastadoLabel = resumenServidor.gastado
+        .map((g) => formatMonto(g.monto, g.moneda))
+        .join(' + ')
+      const gastadoCorto = resumenServidor.gastado
+        .map((g) => formatMontoCorto(g.monto, g.moneda))
+        .join(' + ')
+      const limiteLabel =
+        resumenServidor.limite.length > 0
+          ? resumenServidor.limite
+              .map((l) => formatMonto(l.monto, l.moneda))
+              .join(' + ')
+          : null
 
-    const hasUSD = activos.some(p => p.moneda === 'USD')
-    const hasARS = activos.some(p => p.moneda === 'ARS')
+      items.push({
+        label: 'Gastado este ciclo',
+        value: gastadoLabel,
+        valorCorto: gastadoCorto,
+        highlight: true,
+        notice: limiteLabel
+          ? {
+              icon: <Target size={13} />,
+              tooltip:
+                `Límite total de tus presupuestos de cobro a cobro: ${limiteLabel}`,
+              text: (
+                <>
+                  Límite total de tus presupuestos de cobro a cobro:{' '}
+                  <strong>{limiteLabel}</strong>
+                </>
+              ),
+            }
+          : undefined,
+      })
 
-    let gastadoLabel: string
-    let gastadoCorto: string
-    let limiteLabel: string | null = null
-    if (hasARS && hasUSD) {
-      gastadoLabel = `${formatMonto(totalARS, 'ARS')} + ${formatMonto(totalUSD, 'USD')}`
-      gastadoCorto = `${formatMontoCorto(totalARS, 'ARS')} + ${formatMontoCorto(totalUSD, 'USD')}`
-      limiteLabel = `${formatMonto(limiteARS, 'ARS')} + ${formatMonto(limiteUSD, 'USD')}`
-    } else if (hasUSD) {
-      gastadoLabel = formatMonto(totalUSD, 'USD')
-      gastadoCorto = formatMontoCorto(totalUSD, 'USD')
-      limiteLabel = formatMonto(limiteUSD, 'USD')
-    } else if (hasARS) {
-      gastadoLabel = formatMonto(totalARS, 'ARS')
-      gastadoCorto = formatMontoCorto(totalARS, 'ARS')
-      limiteLabel = formatMonto(limiteARS, 'ARS')
-    } else {
-      gastadoLabel = formatMonto(0, primaryCurrency)
-      gastadoCorto = formatMontoCorto(0, primaryCurrency)
+      if (resumenServidor.porcentaje !== null) {
+        const pctNum = resumenServidor.porcentaje
+        const pctLabel = `${String(pctNum).replace('.', ',')}%`
+        items.push({
+          label: 'Del límite total',
+          value: pctLabel,
+          tone:
+            pctNum >= 80
+              ? 'negative'
+              : pctNum >= 60
+                ? 'warning'
+                : 'positive',
+        })
+      }
     }
 
-    const totalGastadoNum = primaryCurrency === 'USD' ? totalUSD : totalARS
-    const totalLimiteNum = primaryCurrency === 'USD' ? limiteUSD : limiteARS
-    const porcentajeGlobal = totalLimiteNum > 0 ? (totalGastadoNum / totalLimiteNum) * 100 : 0
-    const enRiesgo = contarEnRiesgo(activos)
+    const enRiesgo = resumenServidor.en_riesgo
+    items.push({
+      label: 'En riesgo',
+      value: `${enRiesgo} ${enRiesgo === 1 ? 'presupuesto' : 'presupuestos'}`,
+      tone: enRiesgo > 0 ? 'negative' : 'positive',
+    })
 
-    return {
-      activosCount: activos.length,
-      gastadoLabel,
-      gastadoCorto,
-      limiteLabel,
-      porcentajeGlobal,
-      enRiesgo,
-    }
-  }, [presupuestos, usuario?.moneda_principal])
+    return items
+  }, [resumenServidor])
 
   return (
     <div className={styles.page}>
@@ -342,44 +362,8 @@ export default function PresupuestosPage() {
       </div>
 
       {/* ── Hero Resumen (Desktop) ─────────────────────────────────────────── */}
-      {activeTab === 'activo' && !loading && resumen.activosCount > 0 && (
-        <PageSummaryBar
-          mobileVariant="none"
-          items={[
-            {
-              label: 'Gastado este ciclo',
-              value: resumen.gastadoLabel,
-              valorCorto: resumen.gastadoCorto,
-              highlight: true,
-              notice: resumen.limiteLabel
-                ? {
-                    icon: <Target size={13} />,
-                    tooltip: `Límite total asignado ${resumen.limiteLabel}`,
-                    text: (
-                      <>
-                        Límite total asignado <strong>{resumen.limiteLabel}</strong>
-                      </>
-                    ),
-                  }
-                : undefined,
-            },
-            {
-              label: 'Del límite total',
-              value: `${resumen.porcentajeGlobal.toFixed(1)}%`,
-              tone:
-                resumen.porcentajeGlobal >= 80
-                  ? 'negative'
-                  : resumen.porcentajeGlobal >= 60
-                    ? 'warning'
-                    : 'positive',
-            },
-            {
-              label: 'En riesgo',
-              value: `${resumen.enRiesgo} ${resumen.enRiesgo === 1 ? 'presupuesto' : 'presupuestos'}`,
-              tone: resumen.enRiesgo > 0 ? 'negative' : 'positive',
-            },
-          ]}
-        />
+      {activeTab === 'activo' && !loading && presupuestos.length > 0 && summaryItems.length > 0 && (
+        <PageSummaryBar mobileVariant="none" items={summaryItems} />
       )}
 
       {/* ── Controls Row (Tabs) ──────────────────────────────── */}

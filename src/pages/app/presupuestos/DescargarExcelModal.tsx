@@ -4,7 +4,6 @@ import ModalFooter from '@/components/ui/Modal/ModalFooter'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import Button from '@/components/ui/Button/Button'
 import { sileo } from 'sileo'
-import { getErrorMessage } from '@/utils/errorMessages'
 import { leerErrorDescarga } from '@/utils/errorDescarga'
 import presupuestoService from '@/services/presupuesto.service'
 import styles from './DescargarExcelModal.module.css'
@@ -43,16 +42,11 @@ export default function DescargarExcelModal({ isOpen, onClose }: DescargarExcelM
       sileo.success({ title: 'Excel descargado.' })
       onClose()
     } catch (err: unknown) {
-      const msg = await leerErrorDescarga(
+      const titulo = await leerErrorDescarga(
         err,
         'No se pudo armar el Excel. Probá de nuevo en unos minutos.',
       )
-      sileo.error({
-        title: getErrorMessage(
-          { response: { data: { detail: msg } } },
-          'No se pudo armar el Excel. Probá de nuevo en unos minutos.',
-        ),
-      })
+      sileo.error({ title: titulo })
     } finally {
       setDescargando(false)
     }

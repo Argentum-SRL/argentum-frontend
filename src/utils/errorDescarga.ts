@@ -1,4 +1,9 @@
 import { getErrorMessage } from './errorMessages'
+import { problemasTextoWeb } from './reglasTextoWeb'
+
+function aceptarSiCumple(msg: string, porDefecto: string): string {
+  return problemasTextoWeb(msg).length === 0 ? msg : porDefecto
+}
 
 function extraerMensajeDeObjeto(data: unknown): string | null {
   if (!data || typeof data !== 'object') return null
@@ -29,7 +34,7 @@ export async function leerErrorDescarga(
       const texto = await data.text()
       const json: unknown = JSON.parse(texto)
       const msg = extraerMensajeDeObjeto(json)
-      if (msg) return msg
+      if (msg) return aceptarSiCumple(msg, porDefecto)
     } catch {
       // Si el Blob no contiene JSON válido, cae al fallback estándar.
     }
@@ -38,7 +43,7 @@ export async function leerErrorDescarga(
 
   if (data && typeof data === 'object') {
     const msg = extraerMensajeDeObjeto(data)
-    if (msg) return msg
+    if (msg) return aceptarSiCumple(msg, porDefecto)
   }
 
   return getErrorMessage(err, porDefecto)

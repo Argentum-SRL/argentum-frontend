@@ -76,4 +76,18 @@ describe('leerErrorDescarga (EX.3 y EX.4)', () => {
     }
     expect(hallazgos).toEqual([])
   })
+
+  it('SD.1: ninguna de las tres descargas envuelve leerErrorDescarga en objeto falso', () => {
+    const rutas = [
+      'pages/app/perfil/components/TabSeguridad.tsx',
+      'pages/app/presupuestos/DescargarExcelModal.tsx',
+      'pages/app/analisis/DescargarAnalisisModal.tsx',
+    ]
+    for (const rel of rutas) {
+      const code = fs.readFileSync(path.join(SRC_DIR, rel), 'utf-8')
+      expect(code, `${rel} no debe armar objeto falso`).not.toContain(
+        'response: { data: { detail',
+      )
+    }
+  })
 })

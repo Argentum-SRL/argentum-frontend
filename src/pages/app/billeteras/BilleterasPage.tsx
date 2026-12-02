@@ -7,14 +7,18 @@ import { sileo } from 'sileo'
 import { useModal } from '@/hooks/useModal'
 import { useNotificaciones } from '@/hooks/useNotificaciones'
 import { getErrorMessage } from '@/utils/errorMessages'
-import { calcularTotales, sortBilleteras } from '@/lib/utils/billeteras.utils'
+import { sortBilleteras } from '@/lib/utils/billeteras.utils'
 import { formatMonto, formatMontoCorto } from '@/utils/format'
 import BilleteraCard, { NuevaBilleteraCard } from '@/components/billeteras/BilleteraCard'
 import type { CreatePayload } from '@/components/billeteras/BankPickerModal'
 import type { EditPayload } from '@/components/billeteras/EditBilleteraModal'
 import billeteraService from '@/services/billetera.service'
 import { dashboardService } from '@/services/dashboard.service'
-import type { Billetera, CotizacionDolar } from '@/types'
+import type {
+  Billetera,
+  CotizacionDolar,
+  TotalesBilleterasResponse,
+} from '@/types'
 import styles from './BilleterasPage.module.css'
 import { EmptyState, MontoFit, PageSummaryBar, CardsGridSkeleton } from '@/components/ui'
 import SegmentedControl from '@/components/ui/SegmentedControl'
@@ -52,6 +56,8 @@ export default function BilleterasPage() {
   const [frontCardId, setFrontCardId] = useState<string | null>(null)
   const [prevBilleteras, setPrevBilleteras] = useState<Billetera[]>([])
   const [cotizacion, setCotizacion] = useState<CotizacionDolar | null>(null)
+  const [totalesServidor, setTotalesServidor] =
+    useState<TotalesBilleterasResponse | null>(null)
   const [isLoading, setIsLoading] = useState(true)
 
   const [activeTab, setActiveTab] = useState<'billeteras' | 'transferencias'>('billeteras')
@@ -62,11 +68,12 @@ export default function BilleterasPage() {
   const fetchPageData = useCallback(async (signal?: AbortSignal) => {
     setIsLoading(true)
     try {
-      const [bRes, cRes] = await Promise.all([
+      const [bRes, cRes, tRes] = await Promise.all([
         billeteraService.list(signal),
-        dashboardService.getCotizacion(signal).catch(() => null)
+        dashboardService.getCotizacion(signal).catch(() => null),
+        billeteraService.getTotales(signal).catch(() => null),
       ])
-      
+
       if (signal?.aborted) return
 
       if (Array.isArray(bRes)) {
@@ -77,6 +84,7 @@ export default function BilleterasPage() {
         })))
       }
       setCotizacion(cRes)
+      setTotalesServidor(tRes)
     } catch (err) {
       if (err instanceof Error && (err.name === 'AbortError' || err.name === 'CanceledError')) {
         return
@@ -194,10 +202,8 @@ export default function BilleterasPage() {
     }
   }, [billeteras, monedaUsuario])
 
-  const { totalARS, totalUSD } = useMemo(() => {
-    const valorUSD = cotizacion?.venta ?? 0
-    return calcularTotales(billeteras, valorUSD)
-  }, [billeteras, cotizacion])
+  const totalARS = Number(totalesServidor?.total_ars ?? 0)
+  const totalUSD = Number(totalesServidor?.total_usd ?? 0)
 
   const formatCurrency = (monto: number) => formatMonto(monto, 'ARS')
 

@@ -18,7 +18,10 @@ const BASE_JSON_PATH = path.resolve(__dirname, 'formulas-plata-base.json');
 export const PALABRAS_CLAVE = [
   'monto', 'cotizacion', 'percepcion', 'cuota', 'tasa', 'tna',
   'total', 'saldo', 'precio', 'interes', 'subtotal', 'contado',
-  'financiado', 'limite', 'gastado', 'usado', 'ahorro', 'capital'
+  'financiado', 'limite', 'gastado', 'usado', 'ahorro', 'capital',
+  'importe', 'gasto', 'gastos', 'ingreso', 'ingresos', 'balance',
+  'deuda', 'restante', 'sobrante', 'libre', 'disponible', 'patrimonio',
+  'rendimiento', 'aporte', 'objetivo', 'ahorrado', 'presupuesto',
 ];
 
 export const KEYWORD_REGEX = new RegExp(PALABRAS_CLAVE.join('|'), 'i');
@@ -194,8 +197,12 @@ export function esArchivoE5(archivoRel) {
   return ARCHIVOS_E5.some((nombre) => archivoRel.includes(nombre));
 }
 
-export function ejecutarAuditoria({ crearBase = false } = {}) {
-  const archivos = recorrerArchivosSrc();
+export function ejecutarAuditoria({
+  crearBase = false,
+  basePath = BASE_JSON_PATH,
+  srcDir = path.join(REPO_ROOT, 'src'),
+} = {}) {
+  const archivos = recorrerArchivosSrc(srcDir);
   // Mapa de huella -> { archivo, expresion, cantidad }
   const formulasPorHuella = new Map();
 
@@ -227,9 +234,9 @@ export function ejecutarAuditoria({ crearBase = false } = {}) {
   if (crearBase) {
     // Si ya existe base, preservar categoria y motivo si coincide la huella
     let basePrevia = new Map();
-    if (fs.existsSync(BASE_JSON_PATH)) {
+    if (fs.existsSync(basePath)) {
       try {
-        const datosPrevios = JSON.parse(fs.readFileSync(BASE_JSON_PATH, 'utf-8'));
+        const datosPrevios = JSON.parse(fs.readFileSync(basePath, 'utf-8'));
         for (const item of datosPrevios) {
           basePrevia.set(`${item.archivo}::${item.expresion}`, item);
         }
@@ -249,22 +256,24 @@ export function ejecutarAuditoria({ crearBase = false } = {}) {
       };
     });
 
-    fs.writeFileSync(BASE_JSON_PATH, JSON.stringify(nuevaBase, null, 2) + '\n', 'utf-8');
-    console.log(`Línea base creada en ${BASE_JSON_PATH} con ${nuevaBase.length} entradas (${totalSrc} fórmulas).`);
+    fs.writeFileSync(basePath, JSON.stringify(nuevaBase, null, 2) + '\n', 'utf-8');
+    console.log(
+      `Línea base creada en ${basePath} con ${nuevaBase.length} entradas (${totalSrc} fórmulas).`
+    );
     return { codigo: 0, totalSrc, totalBase: nuevaBase.length, problemas: 0 };
   }
 
   // Modo verificación contra línea base
-  if (!fs.existsSync(BASE_JSON_PATH)) {
-    console.error(`ERROR: No existe la línea base en ${BASE_JSON_PATH}. Creala con --crear-base.`);
+  if (!fs.existsSync(basePath)) {
+    console.error(`ERROR: No existe la línea base en ${basePath}. Creala con --crear-base.`);
     return { codigo: 1, totalSrc, totalBase: 0, problemas: 1 };
   }
 
   let baseDatos;
   try {
-    baseDatos = JSON.parse(fs.readFileSync(BASE_JSON_PATH, 'utf-8'));
+    baseDatos = JSON.parse(fs.readFileSync(basePath, 'utf-8'));
   } catch (err) {
-    console.error(`ERROR: Error parseando ${BASE_JSON_PATH}: ${err.message}`);
+    console.error(`ERROR: Error parseando ${basePath}: ${err.message}`);
     return { codigo: 1, totalSrc, totalBase: 0, problemas: 1 };
   }
 
@@ -275,19 +284,18 @@ export function ejecutarAuditoria({ crearBase = false } = {}) {
   }
 
   const problemas = [];
-  const categoriasValidas = new Set(['ayuda_escritura', 'dibujo', 'pendiente']);
+  const categoriasValidas = new Set(['ayuda_escritura', 'dibujo']);
 
-  // 1. Validar integridad de la base
+  // 1. Validar integridad de la base (W14: ninguna entrada puede quedar 'pendiente')
   for (const item of baseDatos) {
     const huella = `${item.archivo}::${item.expresion}`;
-    if (!categoriasValidas.has(item.categoria)) {
+    if (item.categoria === 'pendiente') {
+      problemas.push(`Base: categoría 'pendiente' no permitida en ${huella}`);
+    } else if (!categoriasValidas.has(item.categoria)) {
       problemas.push(`Base: categoría inválida '${item.categoria}' en ${huella}`);
     }
     if (!item.motivo || typeof item.motivo !== 'string' || !item.motivo.trim()) {
       problemas.push(`Base: falta motivo en ${huella}`);
-    }
-    if (item.categoria === 'pendiente' && esArchivoE5(item.archivo)) {
-      problemas.push(`E5: ${item.archivo} tiene entrada clasificada como 'pendiente' (${item.expresion})`);
     }
   }
 

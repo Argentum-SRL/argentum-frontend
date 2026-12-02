@@ -26,7 +26,23 @@ export interface Goal {
   estado: EstadoMeta
   fecha_creacion: string
   movimientos?: GoalMovement[]
+  restante?: number
+  excedente?: number
 }
+
+export interface SimularMovimientoMeta {
+  monto_en_moneda_meta: number
+  cotizacion: number | null
+  monto_actual_despues: number
+  porcentaje_despues: number
+}
+
+export interface TotalMetasMoneda {
+  objetivo: number
+  ahorrado: number
+}
+
+export type TotalesMetas = Record<string, TotalMetasMoneda>
 
 export interface GoalMovement {
   id: string

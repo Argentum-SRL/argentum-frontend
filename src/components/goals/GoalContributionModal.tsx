@@ -10,7 +10,7 @@ import {
   Target
 } from '@/components/ui/icons'
 import Modal from '@/components/ui/Modal/Modal'
-import type { Goal } from '@/types/goals'
+import type { Goal, SimularMovimientoMeta } from '@/types/goals'
 import { TipoMovimientoMeta } from '@/types/goals'
 import type { Billetera } from '@/types'
 import goalsService from '@/services/goals.service'
@@ -118,32 +118,79 @@ export default function GoalContributionModal({
     if (localError) dispatch({ type: 'SET_FIELD', field: 'localError', value: null } as FormAction)
   }, [localError])
 
-  const selectedBilletera = useMemo(() => billeteras.find(b => b.id === billetera_id), [billeteras, billetera_id])
+  const selectedBilletera = useMemo(
+    () => billeteras.find(b => b.id === billetera_id),
+    [billeteras, billetera_id]
+  )
   const needsExchangeRate = moneda !== goal.moneda
+  const [simulacion, setSimulacion] = useState<SimularMovimientoMeta | null>(null)
+  const cotizacionManualRef = useRef(false)
 
-  const resultInGoalCurrency = useMemo(() => {
-    if (!monto) return 0
-    if (!needsExchangeRate) return monto
-    if (cotizacion_usada <= 0) return 0
-    if (moneda === 'USD' && goal.moneda === 'ARS') return monto * cotizacion_usada
-    if (moneda === 'ARS' && goal.moneda === 'USD') return monto / cotizacion_usada
-    return monto
-  }, [monto, needsExchangeRate, cotizacion_usada, moneda, goal.moneda])
+  // Simular impacto en el servidor (misma conversión que al guardar) con debounce 400 ms
+  const puedeSimular = Boolean(open && monto && monto > 0 && billetera_id)
+  useEffect(() => {
+    if (!puedeSimular || !monto || !billetera_id) {
+      return
+    }
+    const controller = new AbortController()
+    const timer = setTimeout(() => {
+      const cotParam =
+        needsExchangeRate && cotizacionManualRef.current && cotizacion_usada > 0
+          ? cotizacion_usada
+          : undefined
+      void goalsService
+        .simularMovimiento(
+          goal.id,
+          { monto, billetera_id, tipo, cotizacion_usada: cotParam },
+          controller.signal
+        )
+        .then((res) => {
+          if (controller.signal.aborted) return
+          setSimulacion(res)
+          if (
+            needsExchangeRate &&
+            !cotizacionManualRef.current &&
+            res.cotizacion !== null &&
+            res.cotizacion > 0
+          ) {
+            dispatch({
+              type: 'SET_FIELD',
+              field: 'cotizacion_usada',
+              value: res.cotizacion,
+            })
+          }
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) {
+            setSimulacion(null)
+          }
+        })
+    }, 400)
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
+  }, [
+    puedeSimular,
+    goal.id,
+    monto,
+    billetera_id,
+    tipo,
+    needsExchangeRate,
+    cotizacion_usada,
+  ])
 
-  const nuevoMontoActual = useMemo(() => {
-    const delta = tipo === 'aporte' ? resultInGoalCurrency : -resultInGoalCurrency
-    return Math.max(0, (goal.monto_actual || 0) + delta)
-  }, [tipo, resultInGoalCurrency, goal.monto_actual])
-
-  const porcentajeProyectado = useMemo(() => {
-    if (!goal.monto_objetivo || goal.monto_objetivo <= 0) return 0
-    return Math.min(100, Math.round((nuevoMontoActual / goal.monto_objetivo) * 100))
-  }, [nuevoMontoActual, goal.monto_objetivo])
+  const simActiva = puedeSimular ? simulacion : null
+  const resultInGoalCurrency = simActiva?.monto_en_moneda_meta ?? 0
+  const nuevoMontoActual = simActiva?.monto_actual_despues ?? (goal.monto_actual || 0)
+  const porcentajeProyectado = simActiva?.porcentaje_despues ?? 0
 
   useEffect(() => {
     if (open) {
+      cotizacionManualRef.current = false
       claveOperacionRef.current = nuevaClaveOperacion()
       const timer = setTimeout(() => {
+        setSimulacion(null)
         dispatch({ type: 'RESET', goal, billeteras })
         setAnimClass('')
       }, 0)
@@ -538,6 +585,7 @@ export default function GoalContributionModal({
                           value={cotizacion_usada || ''}
                           onChange={(e) => {
                             const v = parseFloat(e.target.value) || 0
+                            cotizacionManualRef.current = true
                             setField('cotizacion_usada', v)
                           }}
                           title="Cotización de la moneda"

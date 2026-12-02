@@ -372,7 +372,8 @@ function desenrollar(expr: ts.Expression): ts.Expression {
     ts.isAsExpression(e) ||
     ts.isTypeAssertionExpression(e) ||
     ts.isNonNullExpression(e) ||
-    ts.isSatisfiesExpression(e)
+    ts.isSatisfiesExpression(e) ||
+    ts.isAwaitExpression(e)
   ) {
     e = e.expression
   }
@@ -422,7 +423,10 @@ function resolverExpr(
 
   if (ts.isCallExpression(e)) {
     const callee = desenrollar(e.expression)
-    if (ts.isIdentifier(callee) && callee.text === 'getErrorMessage') {
+    if (
+      ts.isIdentifier(callee) &&
+      (callee.text === 'getErrorMessage' || callee.text === 'leerErrorDescarga')
+    ) {
       if (e.arguments.length < 2) {
         return { textos: [], sinResolver: true }
       }

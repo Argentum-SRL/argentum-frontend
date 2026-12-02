@@ -467,10 +467,14 @@ export default function TransaccionesPage() {
   }, [filteredMovimientos])
 
   // Totales oficiales calculados por el servidor
-  const totalesMonedaActiva = totalesServidor[mainCurrency] || { gastos: 0, ingresos: 0, balance: 0 }
+  const totalesMonedaActiva = totalesServidor[mainCurrency] || {
+    gastos: 0,
+    ingresos: 0,
+    balance: 0,
+  }
   const totalIngresos = Number(totalesMonedaActiva.ingresos) || 0
   const totalGastos = Number(totalesMonedaActiva.gastos) || 0
-  const balance = Number(totalesMonedaActiva.balance) || (totalIngresos - totalGastos)
+  const balance = Number(totalesMonedaActiva.balance ?? 0)
 
   const formatCurrencyPair = (monto: number) => {
     const redondeado = Math.round(monto)

@@ -10,7 +10,7 @@ import { getErrorMessage } from '@/utils/errorMessages'
 import { useBorrador } from '@/hooks/useBorrador'
 import modalStyles from '@/components/ui/Modal/Modal.module.css'
 import { DateInput, MontoFit } from '@/components/ui'
-import { formatMontoCorto } from '@/utils/format'
+import { useSimularSuscripcion } from './useSimularSuscripcion'
 import MontoInput from '@/components/ui/MontoInput/MontoInput'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import SelectableSurface from '@/components/ui/SelectableSurface'
@@ -23,8 +23,14 @@ import suscripcionService from '@/services/suscripcion.service'
 import billeteraService from '@/services/billetera.service'
 import tarjetaService from '@/services/tarjeta.service'
 import categoriaService from '@/services/categoria.service'
-import { dashboardService } from '@/services/dashboard.service'
-import type { Billetera, TarjetaCredito, Categoria, Suscripcion, CotizacionDolar, SuscripcionCreate, SuscripcionUpdate } from '@/types'
+import type {
+  Billetera,
+  TarjetaCredito,
+  Categoria,
+  Suscripcion,
+  SuscripcionCreate,
+  SuscripcionUpdate,
+} from '@/types'
 import styles from './SuscripcionModal.module.css'
 
 export interface SuscripcionModalProps {
@@ -301,7 +307,6 @@ export default function SuscripcionModal({
   const [billeteras, setBilleteras] = useState<Billetera[]>([])
   const [tarjetas, setTarjetas] = useState<TarjetaCredito[]>([])
   const [categorias, setCategorias] = useState<Categoria[]>([])
-  const [cotizacion, setCotizacion] = useState<CotizacionDolar | null>(null)
   const [failedLogos, setFailedLogos] = useState<Record<string, boolean>>({})
 
   const {
@@ -339,12 +344,11 @@ export default function SuscripcionModal({
     let isMounted = true
     const loadInitialData = async () => {
       try {
-        const [b, t, c, cotiz] = (await Promise.all([
+        const [b, t, c] = (await Promise.all([
           billeteraService.list(),
           tarjetaService.getTarjetas(),
           categoriaService.getCategorias(),
-          dashboardService.getCotizacion().catch(() => null),
-        ])) as [Billetera[], TarjetaCredito[], Categoria[], CotizacionDolar | null]
+        ])) as [Billetera[], TarjetaCredito[], Categoria[]]
         if (!isMounted) return
 
         const validBilleteras = sortBilleteras(b.filter((x) => !x.es_efectivo && x.estado === 'activa'))
@@ -352,9 +356,6 @@ export default function SuscripcionModal({
         setBilleteras(validBilleteras)
         setTarjetas(validTarjetas)
         setCategorias(c)
-        if (cotiz) {
-          setCotizacion(cotiz)
-        }
 
         const defB = validBilleteras.find((x) => x.es_principal)?.id || validBilleteras[0]?.id || ''
         const defT = validTarjetas[0]?.id || ''
@@ -404,44 +405,14 @@ export default function SuscripcionModal({
     return billeteras.find((b) => b.id === billeteraId)
   }, [metodoCobro, tarjetaId, billeteraId, tarjetas, billeteras])
 
-  const equivalenteEstimado = useMemo(() => {
-    if (!monto || !selectedMedio || !cotizacion) return null
-    const medioMoneda = selectedMedio.moneda
-    if (moneda === medioMoneda) return null
-
-    const cotizValor = cotizacion.venta || cotizacion.promedio || cotizacion.compra || 0
-    if (cotizValor <= 0) return null
-
-    if (moneda === 'USD' && medioMoneda === 'ARS') {
-      const totalArs = monto * cotizValor
-      return {
-        completo: `≈ $ ${totalArs.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} pesos (cotiz. ${cotizValor.toLocaleString('es-AR', { minimumFractionDigits: 2 })})`,
-        corto: formatMontoCorto(totalArs, 'ARS'),
-      }
-    }
-    if (moneda === 'ARS' && medioMoneda === 'USD') {
-      const totalUsd = monto / cotizValor
-      return {
-        completo: `≈ US$ ${totalUsd.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} dólares (cotiz. ${cotizValor.toLocaleString('es-AR', { minimumFractionDigits: 2 })})`,
-        corto: formatMontoCorto(totalUsd, 'USD'),
-      }
-    }
-    return null
-  }, [monto, moneda, selectedMedio, cotizacion])
-
-  // Cálculo de costo mensual aproximado si la frecuencia no es mensual
-  const costoMensual = useMemo(() => {
-    if (!monto) return null
-    const DIVISORES: Record<FrecuenciaType, number> = {
-      mensual: 1,
-      bimestral: 2,
-      trimestral: 3,
-      semestral: 6,
-      anual: 12,
-    }
-    const val = monto / DIVISORES[frecuencia]
-    return val % 1 === 0 ? val.toString() : val.toFixed(2)
-  }, [monto, frecuencia])
+  const medioMoneda = selectedMedio?.moneda as 'ARS' | 'USD' | undefined
+  const { equivalenteEstimado, costoMensual } = useSimularSuscripcion(
+    open,
+    monto,
+    moneda,
+    frecuencia,
+    medioMoneda
+  )
 
   // Filtro de categoría rápida en picker
   const [categoriaFiltro, setCategoriaFiltro] = useState<string | null>(null)

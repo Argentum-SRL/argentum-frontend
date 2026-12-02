@@ -1,5 +1,10 @@
 import api, { encabezadoClave } from './api'
-import type { GrupoCuotasResumen, GrupoCuotasUpdate, SimularCuotasResponse } from '@/types'
+import type {
+  GrupoCuotasResumen,
+  GrupoCuotasUpdate,
+  SimularCuotasResponse,
+  TotalesGruposCuotas,
+} from '@/types'
 import { invalidateResumen } from './dashboard.service'
 import { invalidateBilleteras } from './billetera.service'
 import { invalidatePresupuestos } from './presupuesto.service'
@@ -14,6 +19,14 @@ export interface SimularCuotasParams {
 const grupoCuotasService = {
   getGruposCuotas: async () => {
     const response = await api.get<GrupoCuotasResumen[]>('/grupos-cuotas')
+    return response.data
+  },
+
+  getTotales: async (signal?: AbortSignal): Promise<TotalesGruposCuotas> => {
+    const response = await api.get<TotalesGruposCuotas>(
+      '/grupos-cuotas/totales',
+      { signal }
+    )
     return response.data
   },
 

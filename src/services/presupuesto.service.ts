@@ -4,6 +4,7 @@ import type {
   PresupuestoCreate, 
   PresupuestoUpdate, 
   PeriodoPresupuesto,
+  ResumenPresupuestosResponse,
   SugerenciaRubro
 } from '@/types'
 import { createKeyedUserCache } from '@/utils/sessionCleanup'
@@ -86,6 +87,14 @@ const presupuestoService = {
       new Date()
     )
     return { blob: response.data, nombreArchivo }
+  },
+
+  getResumen: async (signal?: AbortSignal): Promise<ResumenPresupuestosResponse> => {
+    const response = await api.get<ResumenPresupuestosResponse>(
+      '/presupuestos/resumen',
+      { signal }
+    )
+    return response.data
   },
 
   getSugerenciaRubro: async (signal?: AbortSignal): Promise<SugerenciaRubro | null> => {

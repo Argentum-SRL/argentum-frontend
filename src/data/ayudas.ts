@@ -159,7 +159,8 @@ export const AYUDAS: Record<ClaveAyuda, AyudaContenido> = {
         titulo: 'Si cambian para siempre',
         texto:
           'Editá la tarjeta y poné las fechas de tu último resumen. Cambian ' +
-          'todos los meses que vienen.',
+          'todos los meses que vienen y las compras pasan solas al resumen ' +
+          'que corresponde.',
       },
     ],
     ejemplo:

@@ -5,9 +5,11 @@ import type {
   ControlSaldoPreview,
   ActualizarSaldoPayload,
   AjustesBilleteraResponse,
+  BorradoControlPreview,
   EntidadTasa,
   EstimacionRendimiento,
   PrevisualizarFechaSaldoResponse,
+  TotalesBilleterasResponse,
 } from '@/types'
 import { createUserCache } from '@/utils/sessionCleanup'
 
@@ -48,6 +50,16 @@ const billeteraService = {
     })()
 
     return billeterasPromise
+  },
+
+  getTotales: async (
+    signal?: AbortSignal
+  ): Promise<TotalesBilleterasResponse> => {
+    const { data } = await api.get<TotalesBilleterasResponse>(
+      '/billeteras/totales',
+      { signal }
+    )
+    return data
   },
 
   getById: async (id: string, signal?: AbortSignal): Promise<Billetera> => {
@@ -134,6 +146,15 @@ const billeteraService = {
 
   getAjustes: async (billeteraId: string, signal?: AbortSignal): Promise<AjustesBilleteraResponse> => {
     const { data } = await api.get<AjustesBilleteraResponse>(`/billeteras/${billeteraId}/ajustes`, { signal })
+    return data
+  },
+
+  previsualizarBorradoAjuste: async (
+    billeteraId: string,
+    ajusteId: string
+  ): Promise<BorradoControlPreview> => {
+    const url = `/billeteras/${billeteraId}/ajustes/${ajusteId}/borrado`
+    const { data } = await api.get<BorradoControlPreview>(url)
     return data
   },
 

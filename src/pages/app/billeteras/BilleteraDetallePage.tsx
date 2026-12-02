@@ -23,6 +23,7 @@ import { getBankById, findBankByNombre, getBankLogoUrl, getInitials } from '@/li
 import { formatFechaCorta, formatMonto, formatMontoCorto } from '@/utils/format'
 import { posicionLineaSaldo, textoLineaSaldo } from '@/utils/lineaSaldo'
 import { getErrorMessage } from '@/utils/errorMessages'
+import { descripcionBorradoControl } from './borrarControl'
 import styles from './BilleteraDetallePage.module.css'
 
 function formatDiaMesAnio(fechaStr: string | null | undefined): string {
@@ -345,19 +346,34 @@ const BilleteraDetallePage: React.FC = () => {
     })
   }, [open, billetera, billeteras, categorias, tarjetas, refreshData])
 
-  const handleEliminarAjuste = useCallback((ajuste: AjusteSaldo) => {
+  const handleEliminarAjuste = useCallback(async (ajuste: AjusteSaldo) => {
     if (!billetera) return
-    const nombreBilletera = billetera.nombre
+    let preview
+    try {
+      preview = await billeteraService.previsualizarBorradoAjuste(
+        billetera.id,
+        ajuste.id
+      )
+    } catch (err: unknown) {
+      sileo.error({
+        title: getErrorMessage(
+          err,
+          'No se pudo revisar el control. Probá de nuevo.'
+        ),
+      })
+      return
+    }
 
-    const montoNum = ajuste.monto
-    const cambio = -montoNum
-    const cambioTexto = montoNum !== 0
-      ? `El saldo de ${nombreBilletera} cambia en ${cambio > 0 ? '+' : ''}${formatMonto(cambio, billetera.moneda)}.`
-      : 'Este control no modificó el saldo de la billetera.'
+    const descripcion = descripcionBorradoControl(
+      billetera.nombre,
+      billetera.moneda,
+      preview.saldo_hoy,
+      preview.saldo_despues
+    )
 
     confirm({
       title: '¿Borrar este control?',
-      description: cambioTexto,
+      description: descripcion,
       variant: 'danger',
       confirmLabel: 'Borrar',
       onConfirm: async () => {
@@ -366,8 +382,11 @@ const BilleteraDetallePage: React.FC = () => {
           sileo.success({ title: 'Control eliminado.' })
           await refreshData()
         } catch (err: unknown) {
-                    sileo.error({
-            title: getErrorMessage(err, 'No se pudo eliminar el control. Probá de nuevo.'),
+          sileo.error({
+            title: getErrorMessage(
+              err,
+              'No se pudo eliminar el control. Probá de nuevo.'
+            ),
           })
         }
       },
@@ -772,15 +791,17 @@ const BilleteraDetallePage: React.FC = () => {
                         <span className={styles.controlFecha}>{formatDiaMesAnio(ajuste.fecha)}</span>
                         <span className={styles.controlMonto}>{montoLabel}</span>
                       </div>
-                      <button
-                        type="button"
-                        className={styles.deleteControlBtn}
-                        onClick={() => handleEliminarAjuste(ajuste)}
-                        title="Borrar control"
-                        aria-label="Borrar control"
-                      >
-                        <Trash2 size={15} />
-                      </button>
+                      {ajuste.se_puede_borrar && (
+                        <button
+                          type="button"
+                          className={styles.deleteControlBtn}
+                          onClick={() => handleEliminarAjuste(ajuste)}
+                          title="Borrar control"
+                          aria-label="Borrar control"
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      )}
                     </div>
                   )
                 })}

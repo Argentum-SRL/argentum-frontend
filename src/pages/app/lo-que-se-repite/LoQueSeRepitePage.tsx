@@ -264,7 +264,15 @@ export const LoQueSeRepitePage: React.FC = () => {
     )
   }
 
-  const { fecha_calculo, meses_ventana, ingresos, fijos, costumbre, dia_a_dia } = data
+  const {
+    fecha_calculo,
+    meses_ventana,
+    ingresos,
+    fijos,
+    costumbre,
+    dia_a_dia,
+    totales,
+  } = data
 
   const totalItems = ingresos.length + fijos.length + costumbre.length + dia_a_dia.length
   const descripcionEncabezado = armarEncabezadoDescripcion(fecha_calculo, meses_ventana)
@@ -306,7 +314,7 @@ export const LoQueSeRepitePage: React.FC = () => {
                 <h2 id="sec-ingresos" className={styles.sectionTitle}>
                   {TEXTOS.SECCIONES.ingresos.titulo}
                 </h2>
-                <span className={styles.sectionTotal}>{armarTotalSeccion(ingresos)}</span>
+                <span className={styles.sectionTotal}>{armarTotalSeccion(totales?.ingresos)}</span>
               </div>
               <p className={styles.sectionDescription}>{TEXTOS.SECCIONES.ingresos.descripcion}</p>
             </div>
@@ -385,7 +393,7 @@ export const LoQueSeRepitePage: React.FC = () => {
                 <h2 id="sec-fijos" className={styles.sectionTitle}>
                   {TEXTOS.SECCIONES.fijos.titulo}
                 </h2>
-                <span className={styles.sectionTotal}>{armarTotalSeccion(fijos)}</span>
+                <span className={styles.sectionTotal}>{armarTotalSeccion(totales?.fijos)}</span>
               </div>
               <p className={styles.sectionDescription}>{TEXTOS.SECCIONES.fijos.descripcion}</p>
             </div>
@@ -506,7 +514,7 @@ export const LoQueSeRepitePage: React.FC = () => {
                 <h2 id="sec-costumbre" className={styles.sectionTitle}>
                   {TEXTOS.SECCIONES.costumbre.titulo}
                 </h2>
-                <span className={styles.sectionTotal}>{armarTotalSeccion(costumbre)}</span>
+                <span className={styles.sectionTotal}>{armarTotalSeccion(totales?.costumbre)}</span>
               </div>
               <p className={styles.sectionDescription}>{TEXTOS.SECCIONES.costumbre.descripcion}</p>
             </div>
@@ -621,7 +629,7 @@ export const LoQueSeRepitePage: React.FC = () => {
                 <h2 id="sec-dia-a-dia" className={styles.sectionTitle}>
                   {TEXTOS.SECCIONES.dia_a_dia.titulo}
                 </h2>
-                <span className={styles.sectionTotal}>{armarTotalSeccion(dia_a_dia)}</span>
+                <span className={styles.sectionTotal}>{armarTotalSeccion(totales?.dia_a_dia)}</span>
               </div>
               <p className={styles.sectionDescription}>{TEXTOS.SECCIONES.dia_a_dia.descripcion}</p>
             </div>

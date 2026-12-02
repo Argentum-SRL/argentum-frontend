@@ -6,7 +6,7 @@ import {
 import styles from './MetasPage.module.css'
 import goalsService from '@/services/goals.service'
 import billeteraService from '@/services/billetera.service'
-import type { Goal } from '@/types/goals'
+import type { Goal, TotalesMetas } from '@/types/goals'
 import { EstadoMeta } from '@/types/goals'
 import type { Billetera } from '@/types'
 import { formatMonto, formatMontoCorto } from '@/utils/format'
@@ -25,14 +25,19 @@ export default function MetasPage() {
 
   const [activeTab, setActiveTab] = useState<'activa' | 'completada' | 'pausada'>('activa')
   const [goals, setGoals] = useState<Goal[]>([])
+  const [totalesServidor, setTotalesServidor] = useState<TotalesMetas>({})
   const [billeteras, setBilleteras] = useState<Billetera[]>([])
   const [loading, setLoading] = useState(true)
 
   const fetchGoals = useCallback(async (signal?: AbortSignal) => {
     try {
-      const data = await goalsService.getGoals(undefined, signal)
+      const [data, tot] = await Promise.all([
+        goalsService.getGoals(undefined, signal),
+        goalsService.getTotales(signal).catch(() => ({} as TotalesMetas)),
+      ])
       if (!signal?.aborted) {
         setGoals(data)
+        setTotalesServidor(tot)
       }
     } catch (err) {
       if (err instanceof Error && (err.name === 'AbortError' || err.name === 'CanceledError')) {
@@ -88,20 +93,16 @@ export default function MetasPage() {
   }, [goals, activeTab])
 
   const totals = useMemo(() => {
-    const activeOnes = goals.filter(g => g.estado === 'activa')
-    const totalObjetivoARS = activeOnes.filter(g => (g.moneda || 'ARS') === 'ARS').reduce((acc, g) => acc + Number(g.monto_objetivo), 0)
-    const totalAhorradoARS = activeOnes.filter(g => (g.moneda || 'ARS') === 'ARS').reduce((acc, g) => acc + Number(g.monto_actual), 0)
-    const totalObjetivoUSD = activeOnes.filter(g => g.moneda === 'USD').reduce((acc, g) => acc + Number(g.monto_objetivo), 0)
-    const totalAhorradoUSD = activeOnes.filter(g => g.moneda === 'USD').reduce((acc, g) => acc + Number(g.monto_actual), 0)
-    
+    const ars = totalesServidor.ARS
+    const usd = totalesServidor.USD
     return {
-      totalObjetivoARS,
-      totalAhorradoARS,
-      totalObjetivoUSD,
-      totalAhorradoUSD,
-      completadas: goals.filter(g => g.estado === 'completada').length
+      totalObjetivoARS: Number(ars?.objetivo ?? 0),
+      totalAhorradoARS: Number(ars?.ahorrado ?? 0),
+      totalObjetivoUSD: Number(usd?.objetivo ?? 0),
+      totalAhorradoUSD: Number(usd?.ahorrado ?? 0),
+      completadas: goals.filter(g => g.estado === 'completada').length,
     }
-  }, [goals])
+  }, [goals, totalesServidor])
 
   const handleCreate = () => {
     open('goal', {

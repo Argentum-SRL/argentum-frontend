@@ -1,6 +1,7 @@
-import { useState, useMemo, useCallback } from 'react'
+import { useState, useMemo, useCallback, useEffect } from 'react'
 import type { TransferenciaInterna, Billetera } from '@/types'
 import { usePeriodoActual } from '@/hooks/usePeriodoActual'
+import transferenciaService from '@/services/transferencia.service'
 import type { TipoOperacionFilter, PeriodoPresetFilter } from './TransferenciasFilterBar'
 
 import { toISODateString } from '@/utils/format'
@@ -153,22 +154,48 @@ export function useTransferenciasFilters({
     })
   }, [transferenciasBase, tipoOperacion, busqueda, billeteras])
 
-  // Totales de métricas consolidadas
-  const { totalTransfARS, totalTransfUSD } = useMemo(() => {
-    let ars = 0
-    let usd = 0
-    transferenciasFiltradas.forEach((tx) => {
-      const orig = billeteras.find((b) => b.id === tx.billetera_origen_id)
-      const mOrig = tx.moneda_origen || orig?.moneda || tx.moneda
-      const monto = tx.monto_origen ?? tx.monto
-      if (mOrig === 'ARS') {
-        ars += monto
-      } else if (mOrig === 'USD') {
-        usd += monto
-      }
-    })
-    return { totalTransfARS: ars, totalTransfUSD: usd }
-  }, [transferenciasFiltradas, billeteras])
+  // Totales de métricas consolidadas calculados en el servidor
+  const [totalesServidor, setTotalesServidor] = useState({
+    totalARS: 0,
+    totalUSD: 0,
+  })
+
+  useEffect(() => {
+    const controller = new AbortController()
+    const delay = busqueda.trim() ? 250 : 0
+    const timer = setTimeout(() => {
+      void transferenciaService
+        .getTotales(
+          {
+            desde: dateRange?.desde,
+            hasta: dateRange?.hasta,
+            billetera_id: billeteraId,
+            tipo_operacion: tipoOperacion,
+            busqueda: busqueda.trim() || undefined,
+          },
+          controller.signal
+        )
+        .then((res) => {
+          if (!controller.signal.aborted) {
+            setTotalesServidor({
+              totalARS: Number(res.total_ars ?? 0),
+              totalUSD: Number(res.total_usd ?? 0),
+            })
+          }
+        })
+        .catch(() => {
+          // Si se cancela o falla, conservamos el último total conocido
+        })
+    }, delay)
+
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
+  }, [dateRange, billeteraId, tipoOperacion, busqueda, transferencias])
+
+  const totalTransfARS = totalesServidor.totalARS
+  const totalTransfUSD = totalesServidor.totalUSD
 
   const hasActiveFilters = useMemo(() => {
     return (

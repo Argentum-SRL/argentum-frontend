@@ -31,11 +31,12 @@ import { DateInput, SelectableSurface } from '@/components/ui'
 import BilleteraCard from '@/components/billeteras/BilleteraCard'
 import RealCardPreview from '@/components/tarjetas/RealCardPreview'
 import { RED_LABEL } from '@/lib/utils/tarjeta.utils'
-import { sortBilleteras, getBankById, findBankByNombre } from '@/lib/utils/billeteras.utils'
+import { sortBilleteras, isBankLight } from '@/lib/utils/billeteras.utils'
 import { useMemoriaComercio } from './useMemoriaComercio'
 import MemoriaComercioDialog from './MemoriaComercioDialog'
 import SugerenciaCategoriaTexto from './SugerenciaCategoriaTexto'
-import { useResumenDeCompra, formatDDMM } from '@/hooks/useResumenDeCompra'
+import { useResumenDeCompra } from '@/hooks/useResumenDeCompra'
+import { obtenerVencimientosCompra } from './compraAnterior'
 import DebitoEnDolares from './DebitoEnDolares'
 import CalculoCuotasResumen from './CalculoCuotasResumen'
 import AvisoSaldoAnterior from './AvisoSaldoAnterior'
@@ -46,11 +47,6 @@ import { useReintegro } from './useReintegro'
 import QueEsEstaPlataBloque from './QueEsEstaPlataBloque'
 import { useQueEsEstaPlata } from './useQueEsEstaPlata'
 import { useEliminarTransaccion } from './useEliminarTransaccion'
-
-function isBankLight(b: Billetera): boolean {
-  const bank = b.bank_id ? getBankById(b.bank_id) : findBankByNombre(b.nombre)
-  return !bank || bank.colorTexto === 'white'
-}
 
 export interface TransaccionModalProps {
   open: boolean
@@ -139,11 +135,9 @@ export default function TransaccionModal({
     fecha,
     proximoResumen
   )
-  const vencimientoDDMM = resumenCompra?.fecha_vencimiento ? formatDDMM(resumenCompra.fecha_vencimiento) : ''
-  const tarjetaSeleccionada = tarjetas.find(t => t.id === tarjetaId)
-  const vencimientoResumenActualDDMM = tarjetaSeleccionada?.proximo_vencimiento
-    ? formatDDMM(tarjetaSeleccionada.proximo_vencimiento)
-    : vencimientoDDMM
+  const { vencimientoDDMM, vencimientoResumenActualDDMM } = obtenerVencimientosCompra(
+    resumenCompra, tarjetas, tarjetaId,
+  )
 
   const reintegroHook = useReintegro({
     transaccion,

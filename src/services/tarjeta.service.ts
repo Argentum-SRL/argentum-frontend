@@ -95,8 +95,17 @@ const tarjetaService = {
     })
     return data
   },
-  getPresionFutura: async (meses = 6, signal?: AbortSignal): Promise<PresionFuturaData> => {
-    const { data } = await api.get<{ success: boolean; data: PresionFuturaData }>('/tarjetas/presion-futura', { params: { meses }, signal })
+  getPresionFutura: async (
+    meses = 6,
+    signal?: AbortSignal,
+    tarjetaId?: string
+  ): Promise<PresionFuturaData> => {
+    const params: Record<string, unknown> = { meses }
+    if (tarjetaId) params.tarjeta_id = tarjetaId
+    const { data } = await api.get<{ success: boolean; data: PresionFuturaData }>(
+      '/tarjetas/presion-futura',
+      { params, signal }
+    )
     return data.data
   },
   actualizarFechasResumen: async (

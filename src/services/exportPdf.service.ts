@@ -36,7 +36,7 @@ function cleanPdfText(text: string | null | undefined): string {
 export function exportarTransaccionesPDF(params: {
   movimientos?: MovimientoItem[]
   transacciones?: Transaccion[]
-  totalesServidor?: Record<string, TotalesMoneda>
+  totalesServidor: Record<string, TotalesMoneda>
   resumen?: { totalIngresos: number; totalEgresos: number; balance: number }
   filters: { fecha_desde?: string; fecha_hasta?: string }
   usuario: { nombre: string | null; apellido: string | null } | null
@@ -96,40 +96,14 @@ export function exportarTransaccionesPDF(params: {
   doc.setTextColor(13, 32, 69)
   doc.text(labelPeriodo, 16, 37)
 
-  // --- CÁLCULO COHERENTE DE TOTALES POR MONEDA ---
-  let ingARS = 0, egrARS = 0
-  let ingUSD = 0, egrUSD = 0
-  if (params.totalesServidor) {
-    ingARS = params.totalesServidor['ARS']?.ingresos || 0
-    egrARS = params.totalesServidor['ARS']?.gastos || 0
-    ingUSD = params.totalesServidor['USD']?.ingresos || 0
-    egrUSD = params.totalesServidor['USD']?.gastos || 0
-  } else if (params.movimientos) {
-    for (const m of params.movimientos) {
-      const monto = Number(m.monto) || 0
-      if (m.moneda === 'USD') {
-        if (m.cuenta_como === 'ingreso') ingUSD += monto
-        else if (m.cuenta_como === 'gasto') egrUSD += monto
-      } else {
-        if (m.cuenta_como === 'ingreso') ingARS += monto
-        else if (m.cuenta_como === 'gasto') egrARS += monto
-      }
-    }
-  } else if (params.transacciones) {
-    for (const t of params.transacciones) {
-      const m = Number(t.monto) || 0
-      if (t.moneda === 'USD') {
-        if (t.tipo === 'ingreso') ingUSD += m
-        else egrUSD += m
-      } else {
-        if (t.tipo === 'ingreso') ingARS += m
-        else egrARS += m
-      }
-    }
-  }
-  const balARS = ingARS - egrARS
-  const balUSD = ingUSD - egrUSD
-  const tieneUSD = (ingUSD > 0 || egrUSD > 0)
+  // --- TOTALES OFICIALES DEL SERVIDOR POR MONEDA ---
+  const ingARS = Number(params.totalesServidor['ARS']?.ingresos ?? 0)
+  const egrARS = Number(params.totalesServidor['ARS']?.gastos ?? 0)
+  const balARS = Number(params.totalesServidor['ARS']?.balance ?? 0)
+  const ingUSD = Number(params.totalesServidor['USD']?.ingresos ?? 0)
+  const egrUSD = Number(params.totalesServidor['USD']?.gastos ?? 0)
+  const balUSD = Number(params.totalesServidor['USD']?.balance ?? 0)
+  const tieneUSD = ingUSD > 0 || egrUSD > 0
 
   // --- RECUADRO DE RESUMEN ---
   const boxHeight = tieneUSD ? 25 : 20

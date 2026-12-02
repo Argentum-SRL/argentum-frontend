@@ -12,7 +12,16 @@ import billeteraService from '@/services/billetera.service'
 import categoriaService from '@/services/categoria.service'
 import tarjetaService from '@/services/tarjeta.service'
 import suscripcionService from '@/services/suscripcion.service'
-import type { GrupoCuotasResumen, GrupoCuotasUpdate, Billetera, Categoria, TarjetaCredito, Subcategoria, Suscripcion } from '@/types'
+import type {
+  GrupoCuotasResumen,
+  GrupoCuotasUpdate,
+  Billetera,
+  Categoria,
+  TarjetaCredito,
+  Subcategoria,
+  Suscripcion,
+  TotalesGruposCuotas,
+} from '@/types'
 import { formatFechaCorta, formatMonto, formatMontoCorto } from '@/utils/format'
 import { sortBilleteras } from '@/lib/utils/billeteras.utils'
 import { sileo } from 'sileo'
@@ -44,6 +53,7 @@ interface GruposCuotasTabProps {
 export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpenNew, grupoInicialId }: GruposCuotasTabProps = {}) {
   const { esCelular } = useViewport()
   const [grupos, setGrupos] = useState<GrupoCuotasResumen[]>([])
+  const [totalesServidor, setTotalesServidor] = useState<TotalesGruposCuotas>({})
   const [loading, setLoading] = useState(true)
   const [selectedGrupo, setSelectedGrupo] = useState<GrupoCuotasResumen | null>(null)
   const [editingGrupo, setEditingGrupo] = useState<GrupoCuotasResumen | null>(null)
@@ -133,8 +143,12 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
 
   const fetchGrupos = useCallback(async () => {
     try {
-      const data = await grupoCuotasService.getGruposCuotas()
+      const [data, tot] = await Promise.all([
+        grupoCuotasService.getGruposCuotas(),
+        grupoCuotasService.getTotales().catch(() => ({} as TotalesGruposCuotas)),
+      ])
       setGrupos(data)
+      setTotalesServidor(tot)
     } catch (e) {
       console.error(e)
               sileo.error({
@@ -362,8 +376,12 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
   const handleReintegroGuardado = async () => {
     sileo.success({ title: 'Reintegro guardado.' })
     try {
-      const data = await grupoCuotasService.getGruposCuotas()
+      const [data, tot] = await Promise.all([
+        grupoCuotasService.getGruposCuotas(),
+        grupoCuotasService.getTotales().catch(() => ({} as TotalesGruposCuotas)),
+      ])
       setGrupos(data)
+      setTotalesServidor(tot)
       if (selectedGrupo) {
         const updated = data.find(g => g.id === selectedGrupo.id)
         if (updated) {
@@ -586,37 +604,22 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
 
   const formatFecha = (fechaStr: string) => formatFechaCorta(fechaStr) || fechaStr
 
-  // Métricas globales (Desktop only)
+  // Métricas globales (Desktop only): montos calculados en el servidor
   const metricas = useMemo(() => {
     let cuotasActivas = 0
-    let cuotaMensualARS = 0
-    let cuotaMensualUSD = 0
-    let deudaPendienteARS = 0
-    let deudaPendienteUSD = 0
-
     grupos.forEach((g) => {
-      const isActiva = g.cantidad_pendientes > 0 && g.estado !== 'cancelado'
-      if (isActiva) {
+      if (g.cantidad_pendientes > 0 && g.estado !== 'cancelado') {
         cuotasActivas++
-        const moneda = (g.moneda || 'ARS').toUpperCase()
-        if (moneda === 'USD') {
-          cuotaMensualUSD += Number(g.monto_cuota) || 0
-          deudaPendienteUSD += Number(g.total_pendiente) || 0
-        } else {
-          cuotaMensualARS += Number(g.monto_cuota) || 0
-          deudaPendienteARS += Number(g.total_pendiente) || 0
-        }
       }
     })
-
     return {
       cuotasActivas,
-      cuotaMensualARS,
-      cuotaMensualUSD,
-      deudaPendienteARS,
-      deudaPendienteUSD
+      cuotaMensualARS: Number(totalesServidor.ARS?.cuota_mensual ?? 0),
+      cuotaMensualUSD: Number(totalesServidor.USD?.cuota_mensual ?? 0),
+      deudaPendienteARS: Number(totalesServidor.ARS?.deuda_pendiente ?? 0),
+      deudaPendienteUSD: Number(totalesServidor.USD?.deuda_pendiente ?? 0),
     }
-  }, [grupos])
+  }, [grupos, totalesServidor])
 
   // Filtrado
   const filteredGrupos = useMemo(() => {

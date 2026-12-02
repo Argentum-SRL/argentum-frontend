@@ -80,6 +80,23 @@ const suscripcionService = {
     return data
   },
 
+  simular: async (
+    params: {
+      monto: number
+      moneda: 'ARS' | 'USD'
+      frecuencia: string
+      moneda_destino?: 'ARS' | 'USD'
+    },
+    signal?: AbortSignal
+  ): Promise<{
+    monto_por_mes: number
+    equivalente: { moneda: 'ARS' | 'USD'; monto: number } | null
+    cotizacion: number | null
+  }> => {
+    const { data } = await api.get('/suscripciones/simular', { params, signal })
+    return data
+  },
+
   getSuscripcion: async (id: string, signal?: AbortSignal): Promise<Suscripcion> => {
     const { data } = await api.get<Suscripcion>(`/suscripciones/${id}`, { signal })
     return data

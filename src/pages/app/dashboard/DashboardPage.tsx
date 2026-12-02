@@ -137,15 +137,19 @@ const COLORES_CATEGORIA: Record<string, string> = {
 
 const DEFAULT_COLOR = '#8A95A8'
 
-const CategoriasChart = memo(({ 
-  data, 
-  showPercent, 
+const CategoriasChart = memo(({
+  data,
+  totalServidor,
+  restoServidor,
+  showPercent,
   moneda = 'ARS',
-  onSelectCategory 
-}: { 
-  data: CategoriaGastoItem[], 
-  showPercent: boolean,
-  moneda?: 'ARS' | 'USD',
+  onSelectCategory,
+}: {
+  data: CategoriaGastoItem[]
+  totalServidor?: number
+  restoServidor?: { cantidad: number; monto: number; porcentaje: number } | null
+  showPercent: boolean
+  moneda?: 'ARS' | 'USD'
   onSelectCategory: (id: string, nombre: string) => void
 }) => {
   const [showAll, setShowAll] = useState(false)
@@ -156,9 +160,7 @@ const CategoriasChart = memo(({
       .sort((a, b) => b.monto - a.monto)
   }, [data])
 
-  const total = useMemo(() => {
-    return activeCategories.reduce((acc, curr) => acc + Number(curr.monto), 0)
-  }, [activeCategories])
+  const total = Number(totalServidor ?? 0)
 
   const chartData = useMemo(() => {
     if (showAll || activeCategories.length <= 6) {
@@ -168,12 +170,13 @@ const CategoriasChart = memo(({
   }, [activeCategories, showAll])
 
   const remainingData = useMemo(() => {
-    if (showAll || activeCategories.length <= 6) return null
-    const remaining = activeCategories.slice(5)
-    const sum = remaining.reduce((acc, curr) => acc + Number(curr.monto), 0)
-    const pct = total > 0 ? Math.round((sum / total) * 100) : 0
-    return { count: remaining.length, sum, pct }
-  }, [activeCategories, showAll, total])
+    if (showAll || !restoServidor) return null
+    return {
+      count: restoServidor.cantidad,
+      sum: Number(restoServidor.monto),
+      pct: restoServidor.porcentaje,
+    }
+  }, [showAll, restoServidor])
 
   if (!activeCategories || activeCategories.length === 0) {
     return (
@@ -940,6 +943,16 @@ export default function DashboardPage() {
                 ) : (
                   <CategoriasChart
                     data={data?.gastos_por_categoria?.[moneda === 'ARS' ? 'ars' : 'usd'] ?? []}
+                    totalServidor={
+                      moneda === 'ARS'
+                        ? data?.gastos_por_categoria?.total_ars
+                        : data?.gastos_por_categoria?.total_usd
+                    }
+                    restoServidor={
+                      moneda === 'ARS'
+                        ? data?.gastos_por_categoria?.resto_ars
+                        : data?.gastos_por_categoria?.resto_usd
+                    }
                     showPercent={showChartPercent}
                     moneda={moneda}
                     onSelectCategory={(id, nombre) => setSelectedCategoria({ id, nombre })}

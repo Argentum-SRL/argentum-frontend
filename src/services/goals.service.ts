@@ -1,5 +1,10 @@
 import api, { encabezadoClave } from './api'
-import type { Goal, GoalMovement } from '@/types/goals'
+import type {
+  Goal,
+  GoalMovement,
+  SimularMovimientoMeta,
+  TotalesMetas,
+} from '@/types/goals'
 import { invalidateBilleteras } from './billetera.service'
 import { invalidateResumen } from './dashboard.service'
 import { invalidatePresupuestos } from './presupuesto.service'
@@ -7,6 +12,28 @@ import { invalidatePresupuestos } from './presupuesto.service'
 const goalsService = {
   getGoals: async (activas_solo?: boolean, signal?: AbortSignal): Promise<Goal[]> => {
     const response = await api.get<Goal[]>('/goals', { params: { activas_solo }, signal })
+    return response.data
+  },
+
+  getTotales: async (signal?: AbortSignal): Promise<TotalesMetas> => {
+    const response = await api.get<TotalesMetas>('/goals/totales', { signal })
+    return response.data
+  },
+
+  simularMovimiento: async (
+    id: string,
+    params: {
+      monto: number
+      billetera_id: string
+      tipo: 'aporte' | 'retiro'
+      cotizacion_usada?: number
+    },
+    signal?: AbortSignal
+  ): Promise<SimularMovimientoMeta> => {
+    const response = await api.get<SimularMovimientoMeta>(
+      `/goals/${id}/simular-movimiento`,
+      { params, signal }
+    )
     return response.data
   },
 

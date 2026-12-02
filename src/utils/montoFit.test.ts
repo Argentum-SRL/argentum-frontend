@@ -81,7 +81,11 @@ describe('MontoFit y elegirFormatoMonto (FS2B)', () => {
   it('M6: SuscripcionModal.tsx usa MontoFit para equivalenteMonto', () => {
     const tsx = fs.readFileSync(path.join(SRC_DIR, 'components/suscripciones/SuscripcionModal.tsx'), 'utf-8')
     expect(tsx).toContain('MontoFit')
-    expect(tsx).toContain('formatMontoCorto')
+    const hook = fs.readFileSync(
+      path.join(SRC_DIR, 'components/suscripciones/useSimularSuscripcion.ts'),
+      'utf-8'
+    )
+    expect(hook).toContain('formatMontoCorto')
     expect(tsx).toMatch(/equivalenteMonto[\s\S]{0,200}MontoFit/)
   })
 

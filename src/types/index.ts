@@ -1,3 +1,5 @@
+import type { RestoCategoriasItem } from './resumenes'
+
 export interface Usuario {
   id: string
   nombre: string | null
@@ -324,6 +326,7 @@ export interface AjusteSaldo {
   saldo_declarado: number
   fecha: string
   fecha_creacion: string
+  se_puede_borrar: boolean
 }
 
 export interface CoberturaSaldo {
@@ -508,6 +511,10 @@ export interface DashboardResumen {
   gastos_por_categoria?: {
     ars: CategoriaGastoItem[]
     usd: CategoriaGastoItem[]
+    total_ars?: number
+    total_usd?: number
+    resto_ars?: RestoCategoriasItem | null
+    resto_usd?: RestoCategoriasItem | null
   }
   ultimos_movimientos: MovimientoDashboard[]
   proximos_pagos: PagoDashboard[]
@@ -817,6 +824,8 @@ export interface PeriodoPresupuesto {
   fecha_fin: string
   monto_limite: number
   monto_usado: number
+  restante?: number
+  excedido?: number
   superado: boolean
   porcentaje_usado: number
   dias_restantes: number
@@ -892,6 +901,7 @@ export interface PresupuestoUpdate {
 }
 
 export * from './goals'
+export * from './resumenes'
 
 export type NivelNotificacion = 'CRITICA' | 'FINANCIERA_IMPORTANTE' | 'FINANCIERA_INFORMATIVA' | 'SOFT'
 
@@ -1216,6 +1226,7 @@ export interface PatronesResumen {
   fijos: ItemRepetido[]
   costumbre: ItemRepetido[]
   dia_a_dia: ItemRepetido[]
+  totales?: Record<string, Record<string, number>>
 }
 
 export interface DecisionPatronPayload {

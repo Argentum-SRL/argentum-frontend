@@ -133,7 +133,8 @@ describe('Fechas de un solo resumen (Parte T — FRF.1 a FRF.5)', () => {
           titulo: 'Si cambian para siempre',
           texto:
             'Editá la tarjeta y poné las fechas de tu último resumen. Cambian ' +
-            'todos los meses que vienen.',
+            'todos los meses que vienen y las compras pasan solas al resumen ' +
+            'que corresponde.',
         },
       ],
       ejemplo:

@@ -70,25 +70,10 @@ export function formatSaldoInput(monto: number): string {
   }).format(monto)
 }
 
-/** Calcula totales consolidados de las billeteras activas */
-export function calcularTotales(
-  billeteras: Billetera[],
-  cotizacionUSD: number,
-): {
-  totalARS: number
-  totalUSD: number
-  equivalenteTotal: number
-} {
-  const activas = billeteras.filter((b) => b.estado === 'activa')
-  const totalARS = activas
-    .filter((b) => b.moneda === 'ARS')
-    .reduce((acc, b) => acc + Number(b.saldo_actual), 0)
-  const totalUSD = activas
-    .filter((b) => b.moneda === 'USD')
-    .reduce((acc, b) => acc + Number(b.saldo_actual), 0)
-  const equivalenteTotal = totalARS + totalUSD * cotizacionUSD
-
-  return { totalARS, totalUSD, equivalenteTotal }
+/** Indica si la tarjeta de la billetera usa texto claro (blanco). */
+export function isBankLight(b: Billetera): boolean {
+  const bank = b.bank_id ? getBankById(b.bank_id) : findBankByNombre(b.nombre)
+  return !bank || bank.colorTexto === 'white'
 }
 
 /**

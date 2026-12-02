@@ -117,22 +117,15 @@ export function armarEncabezadoDescripcion(fechaCalculoStr: string, mesesVentana
 }
 
 /**
- * Suma de monto_mensual de la sección.
+ * Formatea los totales por moneda calculados por el servidor para una sección.
  * Si hay una moneda: "Unos {total} por mes".
  * Si hay dos monedas: "Unos $X y US$Y por mes".
  */
 export function armarTotalSeccion(
-  items: Array<{ monto_mensual: number | string; moneda: string }>
+  totalesPorMoneda?: Record<string, number> | null
 ): string {
-  const sumasPorMoneda: Record<string, number> = {}
-
-  for (const it of items) {
-    const monedaNorm = (it.moneda || 'ARS').toUpperCase()
-    const monto = typeof it.monto_mensual === 'number' ? it.monto_mensual : Number(it.monto_mensual) || 0
-    sumasPorMoneda[monedaNorm] = (sumasPorMoneda[monedaNorm] || 0) + monto
-  }
-
-  const monedas = Object.keys(sumasPorMoneda).filter((m) => sumasPorMoneda[m] > 0)
+  const sumas = totalesPorMoneda || {}
+  const monedas = Object.keys(sumas).filter((m) => Number(sumas[m]) > 0)
 
   if (monedas.length === 0) {
     return `Unos ${formatMonto(0, 'ARS')} por mes`
@@ -140,14 +133,14 @@ export function armarTotalSeccion(
 
   if (monedas.length === 1) {
     const m = monedas[0]
-    return `Unos ${formatMonto(sumasPorMoneda[m], m)} por mes`
+    return `Unos ${formatMonto(sumas[m], m)} por mes`
   }
 
-  // Si hay dos monedas (por ejemplo ARS y USD)
-  // Ordenar para mostrar primero ARS luego USD
-  const ordenadas = [...monedas].sort((a, b) => (a === 'ARS' ? -1 : b === 'ARS' ? 1 : a.localeCompare(b)))
-  const formatted0 = formatMonto(sumasPorMoneda[ordenadas[0]], ordenadas[0])
-  const formatted1 = formatMonto(sumasPorMoneda[ordenadas[1]], ordenadas[1])
+  const ordenadas = [...monedas].sort((a, b) =>
+    a === 'ARS' ? -1 : b === 'ARS' ? 1 : a.localeCompare(b)
+  )
+  const formatted0 = formatMonto(sumas[ordenadas[0]], ordenadas[0])
+  const formatted1 = formatMonto(sumas[ordenadas[1]], ordenadas[1])
 
   return `Unos ${formatted0} y ${formatted1} por mes`
 }

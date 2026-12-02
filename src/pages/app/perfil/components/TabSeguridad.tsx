@@ -251,16 +251,11 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
       URL.revokeObjectURL(url)
       sileo.success({ title: 'Datos descargados.' })
     } catch (err: unknown) {
-      const detalleDescarga = await leerErrorDescarga(
+      const titulo = await leerErrorDescarga(
         err,
         'No se pudo armar el archivo. Probá de nuevo en unos minutos.',
       )
-      sileo.error({
-        title: getErrorMessage(
-          { response: { data: { detail: detalleDescarga } } },
-          'No se pudo armar el archivo. Probá de nuevo en unos minutos.',
-        ),
-      })
+      sileo.error({ title: titulo })
     } finally {
       setIsDownloading(false)
     }

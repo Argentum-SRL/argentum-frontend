@@ -6,6 +6,15 @@ import type { ResumenDeCompraResponse, PlanCuotas } from '@/types'
 import { useSimularCuotas } from '@/hooks/useSimularCuotas'
 import ResumenDeCompraInfo from './ResumenDeCompraInfo'
 import PrecioContadoCampo from './PrecioContadoCampo'
+import {
+  SUBTITULO_COMPRA_ANTERIOR_APAGADO,
+  ajustarCuotaPorCantidad,
+  calcularCuotaAlAlternarCompraAnterior,
+  calcularCuotaAlMover,
+  normalizarCuotaAlSalir,
+  parsearBorradorCuotaActual,
+  textoCuotasPagadas,
+} from './compraAnterior'
 import styles from './TransaccionModal.module.css'
 
 interface CalculoCuotasResumenProps {
@@ -81,43 +90,30 @@ export const CalculoCuotasResumen = memo(function CalculoCuotasResumen({
 
   const handleToggleCompraAnterior = () => {
     setCuotaDraft(null)
-    if (esCompraAnterior) {
-      onFieldChange('cuotaInicial', 1)
-    } else {
-      onFieldChange('cuotaInicial', Math.min(cantidadCuotas, 2))
-    }
+    onFieldChange(
+      'cuotaInicial',
+      calcularCuotaAlAlternarCompraAnterior(esCompraAnterior, cantidadCuotas),
+    )
   }
 
   const indiceActual = cuotaInicial
-  const ultimoIndicePagado = indiceActual - 1
 
   const handleStepCuota = (delta: number) => {
     setCuotaDraft(null)
-    const next = Math.max(2, Math.min(cantidadCuotas, indiceActual + delta))
-    onFieldChange('cuotaInicial', next)
+    onFieldChange('cuotaInicial', calcularCuotaAlMover(indiceActual, delta, cantidadCuotas))
   }
 
   const handleCuotaInputChange = (raw: string) => {
-    const digits = raw.replace(/\D/g, '')
+    const { digits, valida } = parsearBorradorCuotaActual(raw, cantidadCuotas)
     setCuotaDraft(digits)
-    if (digits !== '') {
-      const parsed = parseInt(digits, 10)
-      if (!Number.isNaN(parsed) && parsed >= 2 && parsed <= cantidadCuotas) {
-        onFieldChange('cuotaInicial', parsed)
-      }
+    if (valida !== null) {
+      onFieldChange('cuotaInicial', valida)
     }
   }
 
   const handleCuotaInputBlur = () => {
     if (cuotaDraft === null) return
-    const parsed = parseInt(cuotaDraft, 10)
-    if (Number.isNaN(parsed) || parsed < 2) {
-      onFieldChange('cuotaInicial', 2)
-    } else if (parsed > cantidadCuotas) {
-      onFieldChange('cuotaInicial', cantidadCuotas)
-    } else {
-      onFieldChange('cuotaInicial', parsed)
-    }
+    onFieldChange('cuotaInicial', normalizarCuotaAlSalir(cuotaDraft, cantidadCuotas))
     setCuotaDraft(null)
   }
 
@@ -139,10 +135,9 @@ export const CalculoCuotasResumen = memo(function CalculoCuotasResumen({
                   setIsCustomOverride(false)
                   setCuotaDraft(null)
                   onFieldChange('cantidadCuotas', n)
-                  if (n === 1) {
-                    onFieldChange('cuotaInicial', 1)
-                  } else if (cuotaInicial > n) {
-                    onFieldChange('cuotaInicial', n)
+                  const cuotaAjustada = ajustarCuotaPorCantidad(n, cuotaInicial)
+                  if (cuotaAjustada !== cuotaInicial) {
+                    onFieldChange('cuotaInicial', cuotaAjustada)
                   }
                 }}
               >
@@ -187,10 +182,9 @@ export const CalculoCuotasResumen = memo(function CalculoCuotasResumen({
                 const val = Math.max(1, cantidadCuotas - 1)
                 setCuotaDraft(null)
                 onFieldChange('cantidadCuotas', val)
-                if (val === 1) {
-                  onFieldChange('cuotaInicial', 1)
-                } else if (cuotaInicial > val) {
-                  onFieldChange('cuotaInicial', val)
+                const cuotaAjustada = ajustarCuotaPorCantidad(val, cuotaInicial)
+                if (cuotaAjustada !== cuotaInicial) {
+                  onFieldChange('cuotaInicial', cuotaAjustada)
                 }
               }}
               disabled={cantidadCuotas <= 1}
@@ -242,7 +236,7 @@ export const CalculoCuotasResumen = memo(function CalculoCuotasResumen({
               <span className={styles.compraAnteriorSub}>
                 {esCompraAnterior
                   ? `En el resumen actual entra la cuota ${cuotaInicial} de ${cantidadCuotas}`
-                  : 'Ya pagaste cuotas en resúmenes pasados'}
+                  : SUBTITULO_COMPRA_ANTERIOR_APAGADO}
               </span>
             </div>
             <span
@@ -299,9 +293,7 @@ export const CalculoCuotasResumen = memo(function CalculoCuotasResumen({
               </div>
 
               <p className={styles.compraAnteriorHint}>
-                {cuotaInicial === 2
-                  ? 'La cuota 1 queda marcada como pagada.'
-                  : `Las cuotas 1 a ${ultimoIndicePagado} quedan marcadas como pagadas.`}{' '}
+                {textoCuotasPagadas(cuotaInicial)}{' '}
                 {vencimientoEfectivoAnterior ? (
                   <>
                     En el resumen actual (vence el <strong>{vencimientoEfectivoAnterior}</strong>) entra la cuota <strong>{cuotaInicial}/{cantidadCuotas}</strong>.

@@ -33,7 +33,8 @@ export default function BudgetCard({
   const limite = Number(p?.monto_limite || presupuesto.monto || 1)
   const gastado = Number(p?.monto_usado || 0)
   const porcentaje = p && Number.isFinite(p.porcentaje_usado) ? p.porcentaje_usado : (limite > 0 ? (gastado / limite) * 100 : 0)
-  const disponible = Math.max(0, limite - gastado)
+  const disponible = Number(p?.restante ?? presupuesto.monto ?? 0)
+  const excedido = Number(p?.excedido ?? 0)
   const isSuperado = porcentaje >= 100
   const isAlerta = porcentaje >= 80 && porcentaje < 100
   const isPaused = presupuesto.estado === 'pausado'
@@ -205,7 +206,10 @@ export default function BudgetCard({
               <span>Sin ciclo vigente</span>
             ) : isSuperado ? (
               <span className={styles.exceededNote}>
-                Excedido por <strong className={styles.exceededAmount}>{formatMonto(gastado - limite, moneda)}</strong>
+                Excedido por{' '}
+                <strong className={styles.exceededAmount}>
+                  {formatMonto(excedido, moneda)}
+                </strong>
               </span>
             ) : (
               <>

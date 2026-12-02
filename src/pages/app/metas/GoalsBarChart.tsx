@@ -205,7 +205,7 @@ export default function GoalsBarChart({
         {activeGoal && (() => {
           const objetivo = Number(activeGoal.monto_objetivo || 1)
           const actual = Number(activeGoal.monto_actual || 0)
-          const restante = Math.max(0, objetivo - actual)
+          const restante = Number(activeGoal.restante ?? 0)
           const porcentaje = (actual / objetivo) * 100
           const isCompleted = porcentaje >= 100 || activeGoal.estado === EstadoMeta.COMPLETADA
           const isPaused = activeGoal.estado === EstadoMeta.PAUSADA

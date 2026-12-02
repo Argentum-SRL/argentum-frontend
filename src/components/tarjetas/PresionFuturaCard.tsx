@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react'
+import React, { useEffect, useState } from 'react'
 import type { PresionFuturaData } from '@/types'
 import tarjetaService from '@/services/tarjeta.service'
 import { CreditCard, Calendar } from '@/components/ui/icons'
@@ -37,9 +37,11 @@ export const PresionFuturaCard: React.FC<Props> = ({
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
   const [prevMeses, setPrevMeses] = useState(meses)
+  const [prevTarjetaId, setPrevTarjetaId] = useState(tarjetaId)
 
-  if (meses !== prevMeses) {
+  if (meses !== prevMeses || tarjetaId !== prevTarjetaId) {
     setPrevMeses(meses)
+    setPrevTarjetaId(tarjetaId)
     setLoading(true)
     setError(false)
   }
@@ -47,13 +49,14 @@ export const PresionFuturaCard: React.FC<Props> = ({
   useEffect(() => {
     const controller = new AbortController()
 
-    tarjetaService.getPresionFutura(meses, controller.signal)
-      .then(d => {
+    tarjetaService
+      .getPresionFutura(meses, controller.signal, tarjetaId)
+      .then((d) => {
         if (d) {
           setData(d)
         }
       })
-      .catch(err => {
+      .catch((err) => {
         if (err.name === 'AbortError' || err.name === 'CanceledError') return
         console.error('Error loading future financial pressure:', err)
         setError(true)
@@ -67,43 +70,9 @@ export const PresionFuturaCard: React.FC<Props> = ({
     return () => {
       controller.abort()
     }
-  }, [meses])
+  }, [meses, tarjetaId])
 
-  // Filtrar datos según la tarjeta seleccionada
-  const filteredData = useMemo(() => {
-    if (!data) return null
-
-    const mesesProcesados = data.meses.map(mes => {
-      const tarjetasDelMes = tarjetaId
-        ? mes.tarjetas.filter(t => t.tarjeta_id === tarjetaId)
-        : mes.tarjetas
-
-      const totalArs = tarjetasDelMes
-        .filter(t => t.moneda === 'ARS')
-        .reduce((acc, t) => acc + (t.total || 0), 0)
-
-      const totalUsd = tarjetasDelMes
-        .filter(t => t.moneda === 'USD')
-        .reduce((acc, t) => acc + (t.total || 0), 0)
-
-      return {
-        ...mes,
-        total: { ars: totalArs, usd: totalUsd },
-        tarjetas: tarjetasDelMes,
-      }
-    })
-
-    const totalComprometidoArs = mesesProcesados.reduce((acc, m) => acc + m.total.ars, 0)
-    const totalComprometidoUsd = mesesProcesados.reduce((acc, m) => acc + m.total.usd, 0)
-
-    return {
-      meses: mesesProcesados,
-      total_comprometido: {
-        ars: totalComprometidoArs,
-        usd: totalComprometidoUsd,
-      }
-    }
-  }, [data, tarjetaId])
+  const filteredData = data
 
   if (loading) {
     return <PresionFuturaSkeleton />

@@ -60,7 +60,7 @@ describe('Fechas de un solo resumen (Parte T — FRF.1 a FRF.5)', () => {
       'utf-8',
     )
     expect(summaryCode).toContain('puedeCambiarFechasResumen')
-    expect(summaryCode).toContain('¿El banco cambió las fechas de este resumen?')
+    expect(summaryCode).toContain('Corregir fechas de este resumen')
   })
 
   it('FRF.2: arma el pedido con vencimiento_actual y las dos fechas en AAAA-MM-DD', () => {
@@ -154,4 +154,34 @@ describe('Fechas de un solo resumen (Parte T — FRF.1 a FRF.5)', () => {
       expect(problemasTextoWeb(texto), `texto con problemas: ${texto}`).toEqual([])
     }
   })
+
+  it(
+    'FRF.6: el botón de fechas usa nowrap y dice "Corregir fechas de este resumen"',
+    () => {
+      const summaryCss = fs.readFileSync(
+        path.join(TARJETAS_DIR, 'TarjetaSummary.module.css'),
+        'utf-8',
+      )
+      const cssSinComentarios = summaryCss.replace(/\/\*[\s\S]*?\*\//g, '')
+      const bloqueBtn = cssSinComentarios.match(
+        /\.cambiarFechasBtn\s*\{([^{}]*)\}/,
+      )
+      expect(bloqueBtn).not.toBeNull()
+      expect(bloqueBtn![1]).toMatch(/white-space\s*:\s*nowrap\b/)
+      expect(bloqueBtn![1]).not.toMatch(/white-space\s*:\s*normal\b/)
+
+      const summaryCode = fs.readFileSync(
+        path.join(TARJETAS_DIR, 'TarjetaSummary.tsx'),
+        'utf-8',
+      )
+      const btnMatch = summaryCode.match(
+        /className=\{styles\.cambiarFechasBtn\}[\s\S]*?(?<!=)>\s*([^<]+?)\s*<\/Button>/,
+      )
+      expect(btnMatch).not.toBeNull()
+      expect(btnMatch![1].trim()).toBe('Corregir fechas de este resumen')
+      expect(summaryCode).not.toContain(
+        '¿El banco cambió las fechas de este resumen?',
+      )
+    },
+  )
 })

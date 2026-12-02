@@ -463,7 +463,7 @@ const TarjetaSummary: React.FC<TarjetaSummaryProps> = ({
                 className={styles.cambiarFechasBtn}
                 onClick={() => setIsFechasModalOpen(true)}
               >
-                ¿El banco cambió las fechas de este resumen?
+                Corregir fechas de este resumen
               </Button>
             )}
           </div>

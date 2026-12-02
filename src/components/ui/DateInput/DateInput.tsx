@@ -7,21 +7,15 @@ import { WheelPicker, WheelPickerWrapper, type WheelPickerOption } from '@ncdai/
 import '@ncdai/react-wheel-picker/style.css'
 import Modal from '@/components/ui/Modal/Modal'
 import { useViewport } from '@/hooks/useViewport'
+import {
+  formatearFechaDateInput,
+  parsearTextoDateInput,
+  placeholderDateInput,
+} from '@/utils/fechaNacimiento'
 import styles from './DateInput.module.css'
 
 // Formato interno (lo que se almacena y comunica al padre)
 const INTERNAL_FORMAT = 'yyyy-MM-dd'
-// Formato de display completo para parseo manual (DD/MM/AAAA)
-const FULL_DISPLAY_FORMAT = 'dd/MM/yyyy'
-// Formato compacto visible: DD/MM para el año actual y DD/MM/AA para otros años
-const SHORT_DISPLAY_FORMAT = 'dd/MM'
-const SHORT_YEAR_DISPLAY_FORMAT = 'dd/MM/yy'
-
-function formatDisplayDate(date: Date, currentYear: number): string {
-  return date.getFullYear() === currentYear
-    ? format(date, SHORT_DISPLAY_FORMAT)
-    : format(date, SHORT_YEAR_DISPLAY_FORMAT)
-}
 
 // Sensibilidad de interacción para los tres wheels
 const WHEEL_DRAG_SENSITIVITY = 6
@@ -60,6 +54,8 @@ interface DateInputProps {
   required?: boolean
   placeholder?: string
   defaultYear?: number
+  pedirAnio?: boolean
+  onTextChange?: (texto: string) => void
 }
 
 export const DateInput: React.FC<DateInputProps> = ({
@@ -75,9 +71,12 @@ export const DateInput: React.FC<DateInputProps> = ({
   id,
   name,
   required,
-  placeholder = 'DD/MM',
+  placeholder,
   defaultYear,
+  pedirAnio = false,
+  onTextChange,
 }) => {
+  const placeholderEfectivo = placeholderDateInput(pedirAnio, placeholder)
   // Parsear min/max
   const fromDate = useMemo(() => (min ? parse(min, INTERNAL_FORMAT, new Date()) : undefined), [min])
   const toDate = useMemo(() => (max ? parse(max, INTERNAL_FORMAT, new Date()) : undefined), [max])
@@ -96,7 +95,9 @@ export const DateInput: React.FC<DateInputProps> = ({
   const { esCelular: isMobile } = useViewport()
   const [isFocused, setIsFocused] = useState(false)
   const [inputText, setInputText] = useState(
-    parsedValueDate ? formatDisplayDate(parsedValueDate, currentYearNow) : ''
+    parsedValueDate
+      ? formatearFechaDateInput(parsedValueDate, currentYearNow, pedirAnio)
+      : ''
   )
   const [prevValue, setPrevValue] = useState(value)
 
@@ -132,7 +133,7 @@ export const DateInput: React.FC<DateInputProps> = ({
     if (value) {
       const parsed = parse(value, INTERNAL_FORMAT, new Date())
       if (isValid(parsed)) {
-        setInputText(formatDisplayDate(parsed, currentYearNow))
+        setInputText(formatearFechaDateInput(parsed, currentYearNow, pedirAnio))
         setSelectedYear(parsed.getFullYear())
         setSelectedMonth(parsed.getMonth() + 1)
         setSelectedDay(parsed.getDate())
@@ -323,11 +324,13 @@ export const DateInput: React.FC<DateInputProps> = ({
     setSelectedDay(clampedDay)
 
     const internalStr = format(finalDate, INTERNAL_FORMAT)
-    const displayStr = formatDisplayDate(finalDate, currentYearNow)
+    const displayStr = formatearFechaDateInput(finalDate, currentYearNow, pedirAnio)
 
+    if (pedirAnio) setPrevValue(internalStr)
     onChange(internalStr)
     setInputText(displayStr)
-  }, [fromDate, toDate, onChange, currentYearNow])
+    onTextChange?.(displayStr)
+  }, [fromDate, toDate, onChange, currentYearNow, pedirAnio, onTextChange])
 
   const handleDayChange = useCallback((newDay: number) => {
     triggerHapticFeedback()
@@ -349,7 +352,9 @@ export const DateInput: React.FC<DateInputProps> = ({
 
     if (raw === '') {
       setInputText('')
+      if (pedirAnio) setPrevValue('')
       onChange('')
+      onTextChange?.('')
       return
     }
 
@@ -380,25 +385,32 @@ export const DateInput: React.FC<DateInputProps> = ({
 
     setInputText(formatted)
 
-    let parsed: Date | null = null
-    if (formatted.length === 5) {
-      const candidate = parse(`${formatted}/${currentYearNow}`, FULL_DISPLAY_FORMAT, new Date())
-      if (isValid(candidate)) parsed = candidate
-    } else if (formatted.length === 8) {
-      const candidate = parse(formatted, SHORT_YEAR_DISPLAY_FORMAT, new Date())
-      if (isValid(candidate)) parsed = candidate
-    } else if (formatted.length === 10) {
-      const candidate = parse(formatted, FULL_DISPLAY_FORMAT, new Date())
-      if (isValid(candidate)) parsed = candidate
-    }
+    const parsed = parsearTextoDateInput(formatted, currentYearNow, pedirAnio)
 
     if (parsed) {
-      if (fromDate && startOfDay(parsed) < startOfDay(fromDate)) return
-      if (toDate && startOfDay(parsed) > startOfDay(toDate)) return
+      const fueraDeRango =
+        (fromDate && startOfDay(parsed) < startOfDay(fromDate)) ||
+        (toDate && startOfDay(parsed) > startOfDay(toDate))
+      if (fueraDeRango) {
+        if (pedirAnio) {
+          setPrevValue('')
+          onChange('')
+          onTextChange?.(formatted)
+        }
+        return
+      }
+      const nextVal = format(parsed, INTERNAL_FORMAT)
       setSelectedYear(parsed.getFullYear())
       setSelectedMonth(parsed.getMonth() + 1)
       setSelectedDay(parsed.getDate())
-      onChange(format(parsed, INTERNAL_FORMAT))
+      if (pedirAnio) setPrevValue(nextVal)
+      onChange(nextVal)
+      onTextChange?.(formatted)
+    } else if (pedirAnio) {
+      // Con pedirAnio lo incompleto o inválido nunca se autocompleta con otro año
+      setPrevValue('')
+      onChange('')
+      onTextChange?.(formatted)
     }
   }
 
@@ -415,10 +427,17 @@ export const DateInput: React.FC<DateInputProps> = ({
 
   const handleBlur = () => {
     setIsFocused(false)
+    if (pedirAnio) {
+      // Conservar lo escrito para que el formulario muestre el error exacto
+      if (inputText.length > 0 && parsedValueDate && isValid(parsedValueDate)) {
+        setInputText(formatearFechaDateInput(parsedValueDate, currentYearNow, true))
+      }
+      return
+    }
     // Restaurar formato limpio o valor válido si quedó incompleto
     if (inputText.length > 0) {
       if (parsedValueDate && isValid(parsedValueDate)) {
-        setInputText(formatDisplayDate(parsedValueDate, currentYearNow))
+        setInputText(formatearFechaDateInput(parsedValueDate, currentYearNow, false))
       } else {
         setInputText('')
         onChange('')
@@ -454,8 +473,10 @@ export const DateInput: React.FC<DateInputProps> = ({
 
   const handleClear = (e: React.MouseEvent) => {
     e.stopPropagation()
+    if (pedirAnio) setPrevValue('')
     onChange('')
     setInputText('')
+    onTextChange?.('')
     closePicker()
   }
 
@@ -574,7 +595,7 @@ export const DateInput: React.FC<DateInputProps> = ({
           {label && <span className={styles.compactLabel}>{label}</span>}
           <div className={styles.compactValueGroup}>
             <span className={[styles.compactValue, !inputText ? styles.compactPlaceholder : ''].filter(Boolean).join(' ')}>
-              {inputText || placeholder}
+              {inputText || placeholderEfectivo}
             </span>
             <span className={styles.compactIcon}>
               <Calendar size={15} />
@@ -639,7 +660,7 @@ export const DateInput: React.FC<DateInputProps> = ({
           aria-invalid={error ? true : undefined}
           aria-describedby={error && id ? `${id}-error` : undefined}
           value={inputText}
-          placeholder={placeholder}
+          placeholder={placeholderEfectivo}
           disabled={disabled}
           required={required}
           readOnly={isMobile}
@@ -649,7 +670,11 @@ export const DateInput: React.FC<DateInputProps> = ({
           onFocus={handleFocus}
           onBlur={handleBlur}
           onKeyDown={handleKeyDown}
-          title={isMobile ? undefined : "Escribí la fecha (DD/MM) o abrí el calendario"}
+          title={
+            isMobile
+              ? undefined
+              : `Escribí la fecha (${pedirAnio ? 'DD/MM/AAAA' : 'DD/MM'}) o abrí el calendario`
+          }
           className={[
             styles.input,
             isFocused ? styles.inputFocused : '',
@@ -678,7 +703,7 @@ export const DateInput: React.FC<DateInputProps> = ({
         {isFocused && !isMobile && (
           <div className={styles.formatHintBadge} aria-hidden="true">
             <Keyboard size={12} className={styles.formatHintIcon} />
-            <span>DD/MM</span>
+            <span>{pedirAnio ? 'DD/MM/AAAA' : 'DD/MM'}</span>
           </div>
         )}
       </div>

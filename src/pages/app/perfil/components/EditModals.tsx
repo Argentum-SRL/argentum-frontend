@@ -4,6 +4,7 @@ import type { Usuario } from '@/types'
 import usuarioService from '@/services/usuario.service'
 import { sileo } from 'sileo'
 import { getErrorMessage } from '@/utils/errorMessages'
+import { validarFechaNacimiento } from '@/utils/fechaNacimiento'
 import { Modal, DateInput, SelectInput, type SelectOption } from '@/components/ui'
 import styles from '../PerfilPage.module.css'
 
@@ -37,6 +38,7 @@ const DatosPersonalesForm: React.FC<{
     fecha_nacimiento: usuario?.fecha_nacimiento || '',
     sexo: usuario?.sexo || '',
   })
+  const [fechaTexto, setFechaTexto] = useState(usuario?.fecha_nacimiento || '')
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -58,34 +60,11 @@ const DatosPersonalesForm: React.FC<{
       return
     }
 
-    if (formDatos.fecha_nacimiento) {
-      const parts = formDatos.fecha_nacimiento.split('-').map((v) => parseInt(v, 10))
-      if (parts.length !== 3 || parts.some(isNaN)) {
-        setErrorMsg('La fecha de nacimiento no es válida.')
-        setIsSaving(false)
-        return
-      }
-      const [year, month, day] = parts
-      const selectedDate = new Date(year, month - 1, day)
-      const today = new Date()
-      today.setHours(0, 0, 0, 0)
-      if (isNaN(selectedDate.getTime()) || selectedDate > today) {
-        setErrorMsg('La fecha ingresada no puede ser futura ni inválida.')
-        setIsSaving(false)
-        return
-      }
-      let age = today.getFullYear() - year
-      const m = (today.getMonth() + 1) - month
-      if (m < 0 || (m === 0 && today.getDate() < day)) {
-        age--
-      }
-      if (age < 18) {
-        setErrorMsg('Debés tener al menos 18 años para utilizar Argentum.')
-        setIsSaving(false)
-        return
-      }
-      if (age > 120) {
-        setErrorMsg('La fecha de nacimiento ingresada no es válida.')
+    const entradaFecha = fechaTexto.trim() || formDatos.fecha_nacimiento
+    if (entradaFecha) {
+      const errorFecha = validarFechaNacimiento(entradaFecha)
+      if (errorFecha) {
+        setErrorMsg(errorFecha)
         setIsSaving(false)
         return
       }
@@ -196,8 +175,9 @@ const DatosPersonalesForm: React.FC<{
                 value={formDatos.fecha_nacimiento}
                 min={minBirthDate}
                 max={maxBirthDate}
-                defaultYear={2000}
+                pedirAnio
                 onChange={(val) => setFormDatos({ ...formDatos, fecha_nacimiento: val })}
+                onTextChange={(txt) => setFechaTexto(txt)}
               />
             </div>
 

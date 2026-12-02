@@ -15,6 +15,7 @@ interface IdentidadModalProps {
   modo: ModoIdentidadAdmin
   nombreObjetivo: string
   emailObjetivo: string | null
+  telefonoObjetivo?: string | null
   loading: boolean
   errorMsg: string | null
   onClose: () => void
@@ -26,6 +27,7 @@ export const IdentidadModal: React.FC<IdentidadModalProps> = ({
   modo,
   nombreObjetivo,
   emailObjetivo,
+  telefonoObjetivo,
   loading,
   errorMsg,
   onClose,
@@ -40,11 +42,12 @@ export const IdentidadModal: React.FC<IdentidadModalProps> = ({
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const formRef = useRef<HTMLFormElement>(null)
 
-  const emailEsperado = (emailObjetivo ?? '').trim().toLowerCase()
+  const usaTelefonoComoIdentificador = !emailObjetivo && Boolean(telefonoObjetivo)
+  const identificadorEsperado = (emailObjetivo || telefonoObjetivo || '').trim().toLowerCase()
   const emailIngresado = emailConfirmacion.trim().toLowerCase()
   const emailValido =
     modo !== 'eliminar' ||
-    (emailEsperado ? emailIngresado === emailEsperado : emailIngresado.length > 0)
+    (identificadorEsperado ? emailIngresado === identificadorEsperado : emailIngresado.length > 0)
   const camposCompletos = emailValido && (!tienePassword || passwordActual.length > 0)
 
   const textoAccion =
@@ -65,7 +68,9 @@ export const IdentidadModal: React.FC<IdentidadModalProps> = ({
     if (loading) return
     const nuevos: Record<string, string> = {}
     if (!emailValido) {
-      nuevos.email = 'Escribí el correo de la cuenta para confirmar.'
+      nuevos.email = usaTelefonoComoIdentificador
+        ? 'Escribí el teléfono de la cuenta para confirmar.'
+        : 'Escribí el correo de la cuenta para confirmar.'
     }
     if (tienePassword && !passwordActual) {
       nuevos.password_actual = 'Ingresá tu contraseña.'
@@ -115,31 +120,47 @@ export const IdentidadModal: React.FC<IdentidadModalProps> = ({
       title="Confirmá que sos vos"
       size="sm"
       footer={
-        <ModalFooter
-          secondary={
-            <Button
-              type="button"
-              variant="secondary"
-              fullWidth
-              onClick={onClose}
-              disabled={loading}
-            >
-              Cancelar
-            </Button>
-          }
-          primary={
-            <Button
-              type="button"
-              variant={modo === 'eliminar' ? 'danger' : 'primary'}
-              fullWidth
-              loading={loading}
-              disabled={tienePassword ? !camposCompletos : true}
-              onClick={() => void enviarConPassword()}
-            >
-              {textoBotonPrincipal}
-            </Button>
-          }
-        />
+        tienePassword ? (
+          <ModalFooter
+            secondary={
+              <Button
+                type="button"
+                variant="secondary"
+                fullWidth
+                onClick={onClose}
+                disabled={loading}
+              >
+                Cancelar
+              </Button>
+            }
+            primary={
+              <Button
+                type="button"
+                variant={modo === 'eliminar' ? 'danger' : 'primary'}
+                fullWidth
+                loading={loading}
+                disabled={!camposCompletos}
+                onClick={() => void enviarConPassword()}
+              >
+                {textoBotonPrincipal}
+              </Button>
+            }
+          />
+        ) : (
+          <ModalFooter
+            primary={
+              <Button
+                type="button"
+                variant="secondary"
+                fullWidth
+                onClick={onClose}
+                disabled={loading}
+              >
+                Cancelar
+              </Button>
+            }
+          />
+        )
       }
     >
       <form ref={formRef} onSubmit={handleFormSubmit} data-modal-stack="">
@@ -150,12 +171,14 @@ export const IdentidadModal: React.FC<IdentidadModalProps> = ({
         {modo === 'eliminar' && (
           <div className={styles.fieldGroup} data-modal-field="">
             <label htmlFor="admin-identidad-email" className={styles.fieldLabel}>
-              Escribí el email de la cuenta
+              {usaTelefonoComoIdentificador
+                ? 'Escribí el teléfono de la cuenta'
+                : 'Escribí el email de la cuenta'}
             </label>
             <Input
               id="admin-identidad-email"
               name="email"
-              type="email"
+              type={usaTelefonoComoIdentificador ? 'text' : 'email'}
               value={emailConfirmacion}
               onChange={(e) => {
                 setEmailConfirmacion(e.target.value)
@@ -163,8 +186,12 @@ export const IdentidadModal: React.FC<IdentidadModalProps> = ({
                   setFieldErrors((prev) => ({ ...prev, email: '' }))
                 }
               }}
-              placeholder={emailObjetivo ?? 'usuario@ejemplo.com'}
-              autoComplete="email"
+              placeholder={
+                usaTelefonoComoIdentificador
+                  ? (telefonoObjetivo ?? '+54 9 11 ...')
+                  : (emailObjetivo ?? 'usuario@ejemplo.com')
+              }
+              autoComplete="off"
               aria-invalid={fieldErrors.email ? true : undefined}
               aria-describedby={
                 fieldErrors.email ? 'admin-identidad-email-error' : undefined

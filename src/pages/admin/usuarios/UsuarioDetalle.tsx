@@ -544,6 +544,7 @@ export const UsuarioDetalle: React.FC<UsuarioDetalleProps> = ({
           modo={identidadModo}
           nombreObjetivo={nombreCompleto}
           emailObjetivo={usuario.email}
+          telefonoObjetivo={usuario.telefono}
           loading={identidadLoading}
           errorMsg={identidadError}
           onClose={() => {

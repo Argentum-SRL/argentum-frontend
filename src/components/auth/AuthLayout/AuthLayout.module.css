@@ -1,40 +1,341 @@
+/* ── Desktop & Tablet (>= 768px): Dos planos puros, cero cards anidadas ── */
+/* Plano izquierdo: cielo estrellado abierto. Plano derecho: hoja --surface a sangre con curva 32px. */
 .root {
+  position: relative;
   min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  background: var(--page);
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(360px, 0.95fr);
+  background-color: var(--auth-hero-bg, #0A1938);
+  background-image: radial-gradient(ellipse 95% 75% at 28% 34%, #18376E 0%, #0D2045 52%, #0A1938 100%);
+  color: #F8FAFC;
+  overflow-x: clip;
   transition: color 0.2s ease;
 }
 
-/* ── Desktop split layout ────────────────────── */
-.desktop {
-  display: none;
-  height: 100dvh;
+:global([data-theme="dark"]) .root,
+:global(.dark) .root {
+  background-color: var(--auth-hero-bg, #060D1D);
+  background-image: radial-gradient(ellipse 95% 75% at 28% 34%, #112346 0%, #09152B 52%, #060D1D 100%);
 }
 
-.leftPanel {
-  width: 50%;
-  height: 100%;
+/* ── Plano izquierdo: cielo nocturno frameless ── */
+.skyStage {
   position: relative;
+  min-width: 0;
+  min-height: 100dvh;
+  padding: calc(32px + var(--alto-sin-conexion, 0px)) 32px 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  box-sizing: border-box;
+}
+
+.desktopSkyArt {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
   overflow: hidden;
 }
 
-.rightPanel {
-  width: 50%;
+.desktopStarfield {
+  width: 100%;
   height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  overflow-y: auto;
-  background: var(--page);
-  transition: color 0.2s ease;
+  display: block;
 }
 
-.formWrap {
+.desktopStarTwinkle {
+  animation: desktopStarTwinkle 6.5s ease-in-out infinite alternate;
+  will-change: opacity;
+}
+
+@keyframes desktopStarTwinkle {
+  0% {
+    opacity: 0.4;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.skyHeader {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.skyWordmark {
+  font-weight: 600;
+  font-size: 1rem;
+  color: #F8FAFC;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  padding-left: 0.24em;
+  line-height: 1;
+}
+
+.desktopMoonStage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.desktopMoonCorona {
+  position: absolute;
+  inset: -16px;
+  border-radius: 50%;
+  pointer-events: none;
+  transition: transform 0.5s var(--ease-out);
+}
+
+.desktopMoonCore {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.skyCenter {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+
+.skyShowcaseWrap {
   width: 100%;
-  max-width: 500px;
-  padding: 32px 32px 40px;
-  margin: auto 0;
+  max-width: 680px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.skyHeadlineBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 440px;
+}
+
+.editorialHeadline {
+  font-size: clamp(1.75rem, 2.7vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: #F8FAFC;
+  white-space: pre-line;
+  margin: 0;
+}
+
+.editorialSubline {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: rgba(203, 213, 225, 0.80);
+  margin: 0;
+  max-width: 40ch;
+}
+
+.skyMockupSlot {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.lunarCenterpiece {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+  max-width: 460px;
+}
+
+.skyBottomLine {
+  position: relative;
+  z-index: 2;
+  min-height: 24px;
+  display: flex;
+  align-items: center;
+}
+
+.desktopPhrase {
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: rgba(203, 213, 225, 0.72);
+  letter-spacing: 0.01em;
+  line-height: 1.35;
+  margin: 0;
+  transition: opacity 0.38s var(--ease-out), transform 0.38s var(--ease-out);
+}
+
+.desktopPhraseFading {
+  opacity: 0;
+  transform: translateY(-2px);
+}
+
+/* ── Plano derecho: hoja --surface a sangre (gemela horizontal del móvil) ── */
+.rightPanel {
+  position: relative;
+  z-index: 3;
+  min-width: 0;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background-color: var(--surface);
+  color: var(--text);
+  border-radius: 32px 0 0 32px;
+  box-shadow: var(--elevation-xl);
+  padding: calc(32px + var(--alto-sin-conexion, 0px)) 32px 28px;
+  box-sizing: border-box;
+  transition: color 0.2s ease;
+  --field-mb: 12px;
+  --field-label-mb: 4px;
+}
+
+.rightPanelCompact {
+  padding: calc(28px + var(--alto-sin-conexion, 0px)) 28px 24px;
+}
+
+.surfaceTopRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 40px;
+  flex-shrink: 0;
+}
+
+.surfaceBackLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  background: transparent;
+  border: none;
+  color: var(--text-2);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color var(--motion-fast) var(--ease-out);
+}
+
+.surfaceBackLink:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: 6px;
+}
+
+.surfaceThemeToggle {
+  box-shadow: none;
+}
+
+.surfaceBody {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 20px 0;
+}
+
+.surfaceFormWrap {
+  width: 100%;
+  max-width: 400px;
+}
+
+.surfaceHeading {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 24px;
+}
+
+.surfaceTitle {
+  font-size: 1.875rem;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  color: var(--text);
+  margin: 0;
+}
+
+.surfaceSubtitle {
+  font-size: 0.875rem;
+  color: var(--text-2);
+  line-height: 1.45;
+  margin: 0;
+}
+
+.surfaceFormContent {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Mismos controles limpios 2026 del móvil aplicados a los Field de escritorio/tablet */
+.surfaceFormContent input[data-field-input] {
+  height: 44px;
+  border-radius: 12px;
+  background: var(--page);
+  border: 1px solid rgba(13, 32, 69, 0.12);
+}
+
+.surfaceFormContent input[data-field-input]:focus {
+  background: var(--surface);
+  border-color: var(--primary);
+}
+
+:global([data-theme="dark"]) .surfaceFormContent input[data-field-input],
+:global(.dark) .surfaceFormContent input[data-field-input] {
+  background: var(--surface-2);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+:global([data-theme="dark"]) .surfaceFormContent input[data-field-input]:focus,
+:global(.dark) .surfaceFormContent input[data-field-input]:focus {
+  background: var(--surface-3);
+  border-color: var(--primary);
+}
+
+.surfaceBottomLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 24px;
+  font-size: 0.75rem;
+  color: var(--text-3);
+  flex-shrink: 0;
+}
+
+.surfaceLegalLink {
+  color: var(--text-2);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color var(--motion-fast) var(--ease-out);
+}
+
+.surfaceLegalLink:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: 4px;
 }
 
 /* ── Mobile 2026 Minimal Fintech Auth Shell ──── */
@@ -472,180 +773,64 @@
   }
 }
 
-/* ── Standalone (no left panel — tablet/desktop) ─ */
-.standalone {
-  min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: calc(env(safe-area-inset-top, 0px) + 40px) max(20px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 48px) max(20px, env(safe-area-inset-left, 0px));
-  box-sizing: border-box;
-  position: relative;
-}
-
-.standaloneCard {
-  width: 100%;
-  max-width: var(--card-max-width, 480px);
-  padding: var(--card-padding, 36px 32px);
-  border-radius: 20px;
-  background: rgba(255, 255, 255, 0.88);
-  border: 1px solid rgba(13, 32, 69, 0.08);
-  box-shadow: var(--elevation-lg);
-  -webkit-backdrop-filter: blur(24px);
-  backdrop-filter: blur(24px);
-  box-sizing: border-box;
-  position: relative;
-  z-index: 10;
-  margin: auto;
-  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-:global([data-theme="dark"]) .standaloneCard {
-  background: rgba(13, 26, 54, 0.82);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: var(--elevation-lg);
-}
-
-.standalone .logoText {
-  color: var(--primary);
-  transition: color 0.2s ease;
-}
-
-:global([data-theme="dark"]) .standalone .logoText {
-  color: var(--silver, #cbd5e1);
-}
-
-.standalone .title {
-  color: var(--text);
-  transition: color 0.2s ease;
-}
-
-:global([data-theme="dark"]) .standalone .title {
-  color: #ffffff;
-}
-
-/* ── Shared content pieces (desktop/tablet) ──── */
-.logo {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 24px;
-}
-
-.logoCompact {
-  margin-bottom: 12px;
-}
-
-.logoText {
-  font-weight: 700;
-  font-size: 2rem;
-  color: var(--primary);
-  letter-spacing: -0.5px;
-}
-
-.logoTextCompact {
-  font-size: 1.375rem;
-}
-
-.title {
-  font-weight: 700;
-  font-size: 1.5rem;
-  color: var(--text);
-  margin-bottom: 20px;
-}
-
-.titleCompact {
-  font-size: 1.375rem;
-  margin-bottom: 12px;
-}
-
-.themeToggle {
-  position: fixed;
-  top: calc(
-    env(safe-area-inset-top, 0px) + 16px + var(--alto-sin-conexion, 0px)
-  );
-  right: calc(env(safe-area-inset-right, 0px) + 16px);
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text-2);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
-  z-index: 10;
-}
-
-.themeToggle::before {
-  content: '';
-  position: absolute;
-  inset: -3px;
-}
-
-.themeToggle:hover {
-  background: var(--surface-alt);
-  color: var(--text);
-}
-
 @media (hover: hover) and (pointer: fine) {
   .mobileBackBtn:hover {
     background: rgba(248, 250, 252, 0.16);
     border-color: rgba(248, 250, 252, 0.28);
   }
-}
 
-@media (max-width: 767.98px) {
-  .standalone {
-    padding-top: calc(
-      env(safe-area-inset-top, 0px) +
-      var(--mobile-top-clearance, 48px) +
-      var(--alto-sin-conexion, 0px)
-    );
+  .surfaceBackLink:hover {
+    color: var(--text);
   }
 
-  .standaloneCard {
-    padding: clamp(27.22px, calc(20.9412px + 1.9608vw), 36px) clamp(18.82px, calc(9.4118px + 2.9412vw), 32px);
-  }
-
-  .themeToggle {
-    top: calc(env(safe-area-inset-top, 0px) + var(--mobile-top-clearance, 48px));
+  .surfaceLegalLink:hover {
+    color: var(--primary);
   }
 }
 
 @media (min-width: 768px) {
-  .desktop {
-    display: flex;
-  }
-
   .mobile {
     display: none;
   }
 }
 
 @media (min-width: 1024px) {
-  .formWrap {
-    max-width: 520px;
+  .root {
+    grid-template-columns: minmax(0, 1.25fr) minmax(440px, 0.75fr);
+  }
+
+  .skyStage {
+    padding: calc(40px + var(--alto-sin-conexion, 0px)) 56px 36px;
+  }
+
+  .skyShowcaseWrap {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 40px;
+    max-width: 780px;
+  }
+
+  .rightPanel {
+    padding: calc(40px + var(--alto-sin-conexion, 0px)) 56px 36px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .root,
   .rightPanel,
+  .desktopStarTwinkle,
+  .desktopMoonCorona,
+  .desktopPhrase,
+  .surfaceBackLink,
+  .surfaceLegalLink,
   .mobile,
   .mobileHero,
   .mobileSheet,
   .mobileMoonCorona,
   .mobileStarTwinkle,
   .mobileBrandTagline,
-  .mobileBackBtn,
-  .standaloneCard,
-  .standalone .logoText,
-  .standalone .title,
-  .themeToggle {
+  .mobileBackBtn {
     transition: none;
     animation: none;
   }

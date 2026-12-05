@@ -1,58 +1,62 @@
 import { useLayoutEffect, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
-import { AtmosphericBackground, AtmosphericMoonIcon, ThemeToggle } from '@/components/ui'
+import { Link, useInRouterContext } from 'react-router-dom'
+import { ThemeToggle } from '@/components/ui'
 import { ArrowLeft } from '@/components/ui/icons'
 import { useViewport } from '@/hooks/useViewport'
 import { registerSystemBarSurface } from '@/utils/systemTheme'
 import { MobileAuthHeroArt, MobileAuthBrandStage } from './MobileAuthHeroArt'
+import {
+  DesktopStarfield,
+  DesktopLiveMoon,
+  DesktopCyclePhrase,
+  DesktopLunarCenterpiece,
+} from './DesktopAuthStage'
+import { useDesktopLunarCycle } from './useDesktopLunarCycle'
 import styles from './AuthLayout.module.css'
-
-interface FormContentProps {
-  title: string
-  children: ReactNode
-  compact?: boolean
-}
-
-function FormContent({ title, children, compact }: FormContentProps) {
-  const logoCls = [styles.logo, compact ? styles.logoCompact : '']
-    .filter(Boolean)
-    .join(' ')
-  const logoTextCls = [styles.logoText, compact ? styles.logoTextCompact : '']
-    .filter(Boolean)
-    .join(' ')
-  const titleCls = [styles.title, compact ? styles.titleCompact : '']
-    .filter(Boolean)
-    .join(' ')
-
-  return (
-    <>
-      <div className={logoCls}>
-        <AtmosphericMoonIcon size={compact ? 36 : 56} />
-        <span className={logoTextCls}>Argentum</span>
-      </div>
-      <h1 className={titleCls}>{title}</h1>
-      {children}
-    </>
-  )
-}
 
 export interface AuthLayoutProps {
   title: string
   /** Título opcional más breve para la hoja móvil (si se omite, usa `title`) */
   mobileTitle?: string
-  /** Subtítulo opcional breve en la hoja móvil debajo del título */
+  /** Subtítulo opcional breve debajo del título */
   mobileSubtitle?: string
-  /** Ruta opcional para el botón volver en la barra superior móvil */
+  /** Ruta opcional para el botón volver */
   mobileBackTo?: string
   /** Acción alternativa de volver (cuando no navega por enlace) */
   onMobileBack?: () => void
-  /** Etiqueta accesible para el botón volver móvil */
+  /** Etiqueta accesible para el botón volver */
   mobileBackLabel?: string
   children: ReactNode
   leftPanel?: ReactNode
   cardMaxWidth?: number | string
   cardPadding?: string
   compact?: boolean
+}
+
+function getEditorialCopy(title: string) {
+  const lower = title.toLowerCase()
+  if (lower.includes('crear cuenta') || lower.includes('registr')) {
+    return {
+      headline: 'Tu plata en orden,\nciclo a ciclo.',
+      subline: 'Pesos, dólares y movimientos diarios en una sola vista clara.',
+    }
+  }
+  if (lower.includes('iniciar') || lower.includes('ingres') || lower.includes('teléfono')) {
+    return {
+      headline: 'Anotá por WhatsApp.\nSeguí todo en vivo.',
+      subline: 'Mandás un audio o un mensaje y tu balance se actualiza solo.',
+    }
+  }
+  if (lower.includes('contraseña') || lower.includes('recuperar') || lower.includes('restablecer') || lower.includes('link')) {
+    return {
+      headline: 'Tu cuenta, siempre\nbajo tu control.',
+      subline: 'Restablecé tu acceso en segundos para volver a tu ciclo.',
+    }
+  }
+  return {
+    headline: 'Un último paso\nantes de empezar.',
+    subline: 'Confirmá tus datos para mantener tus billeteras protegidas.',
+  }
 }
 
 export default function AuthLayout({
@@ -64,19 +68,16 @@ export default function AuthLayout({
   mobileBackLabel = 'Volver',
   children,
   leftPanel,
-  cardMaxWidth,
-  cardPadding,
   compact,
 }: AuthLayoutProps) {
   const { esCelular } = useViewport()
-  const themeBtn = <ThemeToggle variant="floating" />
+  const inRouter = useInRouterContext()
+  const moonProgress = useDesktopLunarCycle()
 
-  // En móvil la cabecera superior sangra edge-to-edge bajo notch / Dynamic Island:
-  // sincronizamos theme-color y barras del sistema con el tono exacto del borde superior.
+  // Sincronizamos barras del sistema y fondo raíz con el cielo nocturno de Argentum
   useLayoutEffect(() => {
-    if (!esCelular) return
     return registerSystemBarSurface('authHero')
-  }, [esCelular])
+  }, [])
 
   if (esCelular) {
     const sheetTitle = mobileTitle || title
@@ -136,47 +137,87 @@ export default function AuthLayout({
     )
   }
 
-  if (leftPanel) {
-    // D-FC1a: se monta una única rama según el viewport para no duplicar children ni ThemeToggle en el DOM
-    return (
-      <div className={styles.desktop}>
-        {themeBtn}
-        <div className={styles.leftPanel}>{leftPanel}</div>
-        <div className={styles.rightPanel}>
-          <div className={styles.formWrap}>
-            <FormContent title={title} compact>{children}</FormContent>
-          </div>
-        </div>
-      </div>
-    )
-  }
+  // ── Desktop & Tablet (>= 768px): Dos planos puros sin cards anidadas ─────────
+  // Plano izquierdo: cielo estrellado abierto + luna viva + pieza focal directa (WppChat / Dashboard / Luna)
+  // Plano derecho: hoja --surface con curva 32px a sangre contra el borde (gemela horizontal del móvil)
+  const editorial = getEditorialCopy(title)
 
   return (
-    <AtmosphericBackground
-      fullScreen={false}
-      centered
-      compensateBottomNav={false}
-      className={styles.standalone}
-    >
-      {themeBtn}
-      <div
-        className={styles.standaloneCard}
-        style={
-          cardMaxWidth || cardPadding
-            ? ({
-                ...(cardMaxWidth
-                  ? {
-                      '--card-max-width':
-                        typeof cardMaxWidth === 'number' ? `${cardMaxWidth}px` : cardMaxWidth,
-                    }
-                  : {}),
-                ...(cardPadding ? { '--card-padding': cardPadding } : {}),
-              } as React.CSSProperties)
-            : undefined
-        }
-      >
-        <FormContent title={title} compact={compact}>{children}</FormContent>
-      </div>
-    </AtmosphericBackground>
+    <div className={styles.root}>
+      {/* Plano izquierdo: cielo nocturno abierto sin marcos ni cajas */}
+      <section className={styles.skyStage} aria-label="Argentum">
+        <DesktopStarfield />
+
+        <header className={styles.skyHeader}>
+          <DesktopLiveMoon size={32} progress={moonProgress} />
+          <span className={styles.skyWordmark}>Argentum</span>
+        </header>
+
+        <div className={styles.skyCenter}>
+          {leftPanel ? (
+            <div className={styles.skyShowcaseWrap}>
+              <div className={styles.skyHeadlineBlock}>
+                <h2 className={styles.editorialHeadline}>{editorial.headline}</h2>
+                <p className={styles.editorialSubline}>{editorial.subline}</p>
+              </div>
+              <div className={styles.skyMockupSlot}>{leftPanel}</div>
+            </div>
+          ) : (
+            <DesktopLunarCenterpiece
+              headline={editorial.headline}
+              subline={editorial.subline}
+              progress={moonProgress}
+            />
+          )}
+        </div>
+
+        <div className={styles.skyBottomLine}>
+          <DesktopCyclePhrase />
+        </div>
+      </section>
+
+      {/* Plano derecho: superficie --surface continua a sangre con curva orgánica */}
+      <main className={[styles.rightPanel, compact ? styles.rightPanelCompact : ''].filter(Boolean).join(' ')}>
+        <div className={styles.surfaceTopRow}>
+          {inRouter && mobileBackTo ? (
+            <Link to={mobileBackTo} className={styles.surfaceBackLink}>
+              <ArrowLeft size={16} />
+              <span>{mobileBackLabel}</span>
+            </Link>
+          ) : onMobileBack ? (
+            <button type="button" onClick={onMobileBack} className={styles.surfaceBackLink}>
+              <ArrowLeft size={16} />
+              <span>{mobileBackLabel}</span>
+            </button>
+          ) : (
+            <span aria-hidden="true" />
+          )}
+
+          <ThemeToggle variant="inline" className={styles.surfaceThemeToggle} />
+        </div>
+
+        <div className={styles.surfaceBody}>
+          <div className={styles.surfaceFormWrap}>
+            <div className={styles.surfaceHeading}>
+              <h1 className={styles.surfaceTitle}>{title}</h1>
+              {mobileSubtitle && (
+                <p className={styles.surfaceSubtitle}>{mobileSubtitle}</p>
+              )}
+            </div>
+
+            <div className={styles.surfaceFormContent}>{children}</div>
+          </div>
+        </div>
+
+        <div className={styles.surfaceBottomLine}>
+          <span>Argentum · Finanzas personales</span>
+          {inRouter && (
+            <Link to="/terminos" className={styles.surfaceLegalLink}>
+              Términos y privacidad
+            </Link>
+          )}
+        </div>
+      </main>
+    </div>
   )
 }

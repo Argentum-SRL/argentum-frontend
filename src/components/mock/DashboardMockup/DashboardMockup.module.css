@@ -1,49 +1,18 @@
 .root {
-  height: 100%;
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   position: relative;
-  overflow: hidden;
-  background: radial-gradient(ellipse at 60% 40%, #1a3a6e 0%, #0D2045 55%, #070f24 100%);
-  padding: 40px 48px;
-}
-
-.decoMoon {
-  position: absolute;
-  pointer-events: none;
-  top: var(--top);
-  left: var(--left);
-  right: var(--right);
-  opacity: var(--opacity);
-  animation: var(--anim);
-}
-
-.logoArea {
-  position: relative;
-  z-index: 10;
-}
-
-.logoText {
-  font-weight: 700;
-  font-size: 32px;
-  color: var(--silver);
-  letter-spacing: -0.5px;
-}
-
-.logoSubtitle {
-  font-size: 16px;
-  color: var(--silver);
-  opacity: 0.7;
 }
 
 .cardArea {
-  flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
   z-index: 10;
-  padding: 16px 0;
+  width: 100%;
+  max-width: 340px;
 }
 
 .card {
@@ -155,47 +124,21 @@
   color: var(--secondary);
 }
 
-.bullets {
-  position: relative;
-  z-index: 10;
-  display: none;
-  flex-direction: column;
-  gap: 12px;
-}
-
-@media (min-width: 1024px) {
-  .bullets {
-    display: flex;
-  }
-}
-
-.bullet {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.bulletIcon {
-  color: var(--silver);
-  opacity: 0.7;
-  flex-shrink: 0;
-}
-
-.bulletText {
-  font-size: 14px;
-  color: var(--silver);
-  opacity: 0.7;
-}
-
 @keyframes fade-tx {
   to { opacity: 1; transform: translateY(0); }
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (min-width: 1024px) {
+  .cardArea {
+    width: 340px;
+  }
+}
 
-  .decoMoon,
-.txRow {
+@media (prefers-reduced-motion: reduce) {
+  .txRow {
     transition: none;
     animation: none;
+    opacity: 1;
+    transform: none;
   }
 }

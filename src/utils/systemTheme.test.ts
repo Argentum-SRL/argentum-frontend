@@ -394,6 +394,12 @@ describe('systemTheme — sincronización de barras del sistema en móviles y PW
     })
     assertNoBackgroundTransition('src/components/auth/AuthLayout/AuthLayout.module.css', '.mobileHeroTopBlend')
     assertNoBackgroundTransition('src/components/auth/AuthLayout/AuthLayout.module.css', '.mobileSheetBottomBlend')
+    assertNoBackgroundTransition('src/pages/onboarding/OnboardingPage.module.css', '.desktopRoot', {
+      requireExplicitTransition: true,
+    })
+    assertNoBackgroundTransition('src/pages/onboarding/OnboardingPage.module.css', '.desktopSurface', {
+      requireExplicitTransition: true,
+    })
     assertNoBackgroundTransition('src/pages/TermsPage.module.css', '.container', {
       requireExplicitTransition: true,
     })
@@ -462,10 +468,10 @@ describe('systemTheme — sincronización de barras del sistema en móviles y PW
     // Todas las pantallas full-bleed restantes delegan en <AtmosphericBackground>
     expect(read('src/components/ui/ErrorBoundary/RootErrorBoundary.tsx')).toContain('<AtmosphericBackground')
     expect(read('src/components/ui/ErrorBoundary/PageErrorBoundary.tsx')).toContain('<AtmosphericBackground')
-    expect(read('src/components/auth/CrearPasswordBloqueo/CrearPasswordBloqueo.tsx')).toContain('<AtmosphericBackground')
+    expect(read('src/components/auth/CrearPasswordBloqueo/CrearPasswordBloqueo.tsx')).toContain('<AuthLayout')
     expect(read('src/pages/NotFoundPage.tsx')).toContain('<AtmosphericBackground')
     expect(read('src/pages/onboarding/OnboardingPage.tsx')).toContain('<AtmosphericBackground')
-    expect(read('src/components/auth/AuthLayout/AuthLayout.tsx')).toContain('<AtmosphericBackground')
+    expect(read('src/components/auth/AuthLayout/AuthLayout.tsx')).toContain("registerSystemBarSurface('authHero')")
   })
 
   it('garantiza --mobile-top-clearance (48px) en todos los shells, pantallas y overlays para despejar el blur superior de iOS 26', () => {

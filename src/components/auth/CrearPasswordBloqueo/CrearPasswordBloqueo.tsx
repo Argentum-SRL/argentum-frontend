@@ -3,7 +3,6 @@ import { esPunteroFino } from '@/utils/foco'
 import { Eye, EyeOff, LogOut } from '@/components/ui/icons'
 import type { Usuario } from '@/types'
 import { useAuth } from '@/hooks/useAuth'
-import { useViewport } from '@/hooks/useViewport'
 import { sileo } from 'sileo'
 import usuarioService from '@/services/usuario.service'
 import { getErrorMessage } from '@/utils/errorMessages'
@@ -13,13 +12,7 @@ import {
   validatePasswordConfirmation,
 } from '@/utils/password.utils'
 import AuthLayout from '@/components/auth/AuthLayout/AuthLayout'
-import {
-  AtmosphericBackground,
-  AtmosphericMoonIcon,
-  ThemeToggle,
-  Field,
-  Button,
-} from '@/components/ui'
+import { Field, Button } from '@/components/ui'
 import styles from './CrearPasswordBloqueo.module.css'
 
 interface Props {
@@ -28,7 +21,6 @@ interface Props {
 
 export default function CrearPasswordBloqueo({ usuario }: Props) {
   const { updateUsuario, logout } = useAuth()
-  const { esCelular } = useViewport()
 
   const [password, setPassword] = useState('')
   const [passwordConfirm, setPasswordConfirm] = useState('')
@@ -164,45 +156,16 @@ export default function CrearPasswordBloqueo({ usuario }: Props) {
     </>
   )
 
-  if (esCelular) {
-    return (
-      <AuthLayout
-        title="Creá tu contraseña"
-        mobileTitle="Creá tu contraseña"
-        mobileSubtitle="Un último paso antes de entrar a tu cuenta."
-      >
-        {formBlock}
-        <p className={styles.footer}>
-          Podés cambiarla en cualquier momento desde tu perfil.
-        </p>
-      </AuthLayout>
-    )
-  }
-
   return (
-    <AtmosphericBackground
-      fullScreen={false}
-      centered={false}
-      compensateBottomNav={false}
-      className={styles.page}
+    <AuthLayout
+      title="Creá tu contraseña"
+      mobileTitle="Creá tu contraseña"
+      mobileSubtitle="Un último paso antes de entrar a tu cuenta."
     >
-      <ThemeToggle />
-
-      <div className={styles.inner}>
-        <header className={styles.header}>
-          <AtmosphericMoonIcon size={32} />
-          <span className={styles.logoText}>Argentum</span>
-        </header>
-
-        <main className={styles.card}>
-          <h1 className={styles.title}>Creá tu contraseña</h1>
-          {formBlock}
-        </main>
-
-        <p className={styles.footer}>
-          Podés cambiarla en cualquier momento desde tu perfil.
-        </p>
-      </div>
-    </AtmosphericBackground>
+      {formBlock}
+      <p className={styles.footer}>
+        Podés cambiarla en cualquier momento desde tu perfil.
+      </p>
+    </AuthLayout>
   )
 }

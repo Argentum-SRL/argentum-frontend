@@ -1,3 +1,204 @@
+/* ── Desktop & Tablet (>= 768px): Dos planos puros sin card dentro de card ── */
+.desktopRoot {
+  position: relative;
+  min-height: 100dvh;
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(280px, 0.85fr) minmax(0, 1.15fr);
+  background-color: var(--auth-hero-bg, #0A1938);
+  background-image: radial-gradient(ellipse 95% 75% at 24% 38%, #18376E 0%, #0D2045 52%, #0A1938 100%);
+  color: #F8FAFC;
+  overflow-x: clip;
+  transition: color 0.2s ease;
+}
+
+:global([data-theme="dark"]) .desktopRoot,
+:global(.dark) .desktopRoot {
+  background-color: var(--auth-hero-bg, #060D1D);
+  background-image: radial-gradient(ellipse 95% 75% at 24% 38%, #112346 0%, #09152B 52%, #060D1D 100%);
+}
+
+.desktopSky {
+  position: relative;
+  min-width: 0;
+  min-height: 100dvh;
+  padding: calc(32px + var(--alto-sin-conexion, 0px)) 32px 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  box-sizing: border-box;
+}
+
+.desktopHeader {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.desktopWordmark {
+  font-weight: 600;
+  font-size: 1rem;
+  color: #F8FAFC;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  padding-left: 0.24em;
+  line-height: 1;
+}
+
+.desktopSkyCenter {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  max-width: 380px;
+}
+
+.desktopSkyTitle {
+  font-size: clamp(1.75rem, 2.5vw, 2.375rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: #F8FAFC;
+  white-space: pre-line;
+  margin: 4px 0 0;
+}
+
+.desktopSkySub {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: rgba(203, 213, 225, 0.80);
+  margin: 0;
+}
+
+.desktopStepList {
+  position: relative;
+  z-index: 2;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.desktopStepItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: rgba(203, 213, 225, 0.48);
+  transition: color var(--motion-fast) var(--ease-out);
+}
+
+.desktopStepItemActive {
+  color: #F8FAFC;
+}
+
+.desktopStepItemDone {
+  color: rgba(203, 213, 225, 0.82);
+}
+
+.desktopStepDot {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 1.5px solid rgba(203, 213, 225, 0.26);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  flex-shrink: 0;
+  transition: border-color var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
+}
+
+.desktopStepDotActive {
+  border-color: #F8FAFC;
+  color: #F8FAFC;
+}
+
+.desktopStepDotDone {
+  border-color: var(--primary-light);
+  background-color: var(--primary-light);
+  color: #FFFFFF;
+}
+
+.desktopStepLabel {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.desktopSurface {
+  position: relative;
+  z-index: 3;
+  min-width: 0;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background-color: var(--surface);
+  color: var(--text);
+  border-radius: 32px 0 0 32px;
+  box-shadow: var(--elevation-xl);
+  padding: calc(32px + var(--alto-sin-conexion, 0px)) 36px 28px;
+  box-sizing: border-box;
+  transition: color 0.2s ease;
+}
+
+.desktopSurfaceTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 40px;
+  flex-shrink: 0;
+}
+
+.desktopStepCounter {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-3);
+}
+
+.desktopThemeToggle {
+  box-shadow: none;
+}
+
+.desktopSurfaceBody {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 20px 0;
+}
+
+.desktopFormWrap {
+  width: 100%;
+  max-width: 480px;
+}
+
+.desktopFormWrapWide {
+  max-width: 640px;
+}
+
+.desktopBottomNote {
+  font-size: 0.75rem;
+  color: var(--text-3);
+  margin: 0;
+  flex-shrink: 0;
+}
+
+/* ── Mobile (intacto) ────────────────────────── */
 .page {
   min-height: 100dvh;
   display: flex;
@@ -59,7 +260,7 @@
 /* ── Card ────────────────────────────────────── */
 .card {
   background: rgba(255, 255, 255, 0.88);
-  border-radius:20px;
+  border-radius: 20px;
   border: 1px solid rgba(13, 32, 69, 0.08);
   box-shadow: var(--elevation-xl);
   -webkit-backdrop-filter: blur(24px);
@@ -135,14 +336,31 @@
   color: #ffffff;
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (min-width: 1024px) {
+  .desktopRoot {
+    grid-template-columns: minmax(340px, 0.82fr) minmax(0, 1.18fr);
+  }
 
+  .desktopSky {
+    padding: calc(40px + var(--alto-sin-conexion, 0px)) 56px 36px;
+  }
+
+  .desktopSurface {
+    padding: calc(40px + var(--alto-sin-conexion, 0px)) 56px 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desktopRoot,
+  .desktopSurface,
+  .desktopStepItem,
+  .desktopStepDot,
   .inner,
-.headerMoon,
-.logoText,
-.card,
-.stepWrap,
-.footer {
+  .headerMoon,
+  .logoText,
+  .card,
+  .stepWrap,
+  .footer {
     transition: none;
     animation: none;
   }

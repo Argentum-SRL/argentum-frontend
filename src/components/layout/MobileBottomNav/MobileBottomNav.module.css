@@ -1,4 +1,4 @@
-/* ── Degradado sutil inferior para separar la barra del contenido en scroll ── */
+/* ── Degradado sutil inferior + sello sólido edge-to-edge (iOS 26 Liquid Glass & Android) ── */
 .bottomScrim {
   position: fixed;
   left: 0;
@@ -7,12 +7,27 @@
   height: calc(96px + env(safe-area-inset-bottom, 0px));
   background: linear-gradient(
     to top,
-    color-mix(in srgb, var(--page) 88%, transparent) 0%,
-    color-mix(in srgb, var(--page) 38%, transparent) 52%,
+    var(--page) 0%,
+    var(--page) env(safe-area-inset-bottom, 0px),
+    color-mix(in srgb, var(--page) 88%, transparent) calc(env(safe-area-inset-bottom, 0px) + 28px),
+    color-mix(in srgb, var(--page) 36%, transparent) calc(env(safe-area-inset-bottom, 0px) + 60px),
     transparent 100%
   );
   pointer-events: none;
+  transition: none;
   z-index: 39;
+}
+
+.bottomScrim::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: max(2px, env(safe-area-inset-bottom, 0px));
+  background-color: var(--page);
+  pointer-events: none;
+  transition: none;
 }
 
 /* ── Cápsula Flotante Moderna (Obsidiana Mate / Cerámica Esmerilada) ── */
@@ -24,7 +39,7 @@
   right: 0;
   margin-inline: auto;
   width: fit-content;
-  max-width: calc(100vw - 24px);
+  max-width: calc(100% - 24px);
   background: var(--nav-surface-bg, rgba(255, 255, 255, 0.90));
   background-clip: padding-box;
   border-radius: 9999px;
@@ -68,7 +83,7 @@
   position: absolute;
   top: 0;
   left: 0;
-  width: 58px;
+  width: clamp(52px, calc(16vw - 2px), 58px);
   height: 44px;
   border-radius: 9999px;
   background: var(--nav-pill-bg, var(--primary));
@@ -95,7 +110,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 58px;
+  width: clamp(52px, calc(16vw - 2px), 58px);
   height: 44px;
   border-radius: 9999px;
   color: var(--nav-icon-muted, rgba(13, 32, 69, 0.52));
@@ -133,19 +148,6 @@
   height: 20px;
   position: relative;
   pointer-events: none;
-}
-
-@media (max-width: 360px) {
-  .itemsWrapper {
-    height: 42px;
-    gap: 2px;
-  }
-
-  .indicator,
-  .mobileNavItem {
-    width: 52px;
-    height: 42px;
-  }
 }
 
 /* ── Accesibilidad: Transparencia Reducida, Alto Contraste y Movimiento Reducido ── */

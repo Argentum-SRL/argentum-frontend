@@ -682,6 +682,8 @@ Toda superficie de borde en la aplicación corresponde exclusivamente a una de l
 | `'loading'` | `--lunar-bg` | `#FAF7F2` | `#060B14` | `LunarLoading` / `AtmosphericLoading` fullscreen (`fullScreen={true}`), `AnimacionPreviewPage` |
 | `'atmospheric'` | top/bottom de `AtmosphericBackground` + `--lunar-bg-deep` en oscuro | `#FAF4EC` | `#020408` | `AtmosphericBackground` montado en `OnboardingPage`, `CrearPasswordBloqueo`, `NotFoundPage`, `RootErrorBoundary`, `PageErrorBoundary`, preview `ambient` |
 | `'surface'` | `--surface` | `#FFFFFF` | `#161B24` | Pantallas independientes con cabecera `sticky`/`fixed` flush en `top: 0` usando `--surface` (ej. `TermsPage`) |
+| `'authHero'` | `--auth-hero-bg` | `#0A1938` | `#060D1D` | Borde superior del hero nocturno de `AuthLayout` móvil |
+| `'dashboardHero'` | `--dashboard-hero-bg` | `#0C1728` | `#08101E` | Hero inmersivo full-bleed de saldos en `DashboardPage` móvil (conmuta a `'app'` al scrollear fuera del hero) |
 
 ---
 
@@ -838,6 +840,7 @@ Antes de crear cualquier página o vista nueva, elegir **exactamente uno** de es
 | :--- | :--- | :--- |
 | **`AuthLayout` móvil** (Login, Register, Recuperar, Reset, Verificar Email/Tel, PhoneLogin, CrearPasswordBloqueo) | `authHero` (`--auth-hero-bg`) → `--surface` (`.mobileHeroTopBlend` + `.mobileSheetBottomBlend` fijos `z-index: 20`) | Verificado y blindado en test |
 | **`AtmosphericBackground` + `OnboardingPage`** (y `NotFound`, `ErrorBoundary`, `CrearPasswordBloqueo` tablet/desktop) | `atmospheric` (`#FAF4EC` / `#020408`) → `atmospheric` (`.topVignette` y `.bottomVignette` fuera de `.decorationsLayer`, fijos `z-index: 25` en móvil + `padding-bottom` 48px en Onboarding) | Verificado y blindado en test |
+| **`DashboardPage` móvil + `MobileBottomNav`** (`/app/dashboard` en `<= 767.98px`) | `dashboardHero` (`--dashboard-hero-bg` `#0C1728` / `#08101E`) → `--page` (`.mobileHeroTopBlend` fijo `z-index: 25` con conmutación por `IntersectionObserver` a `.mobileHeroTopBlendScrolled` + `registerSystemBarSurface('dashboardHero')` ↔ `'app'` en scroll; `.bottomScrim::after` sólido en `--page` en `MobileBottomNav`) | Verificado y blindado en test |
 | **Resto de módulos `/app/*` (`AppLayout`, `TermsPage`, `LunarLoading`, etc.)** | Pendiente de auditoría integral por módulo en la siguiente fase | Próxima fase |
 
 ---

@@ -106,6 +106,7 @@ p, h1, h2, h3, h4, h5, h6 {
   --lunar-bg: #FAF7F2;
   --lunar-bg-deep: #EDE4D4;
   --auth-hero-bg: #0A1938;
+  --dashboard-hero-bg: #0C1728;
   --lunar-ink: #14161D;
   --lunar-ink-muted: #5C5854;
   --lunar-silver: #8A95A8;
@@ -162,6 +163,7 @@ p, h1, h2, h3, h4, h5, h6 {
   --lunar-bg: #060B14;
   --lunar-bg-deep: #020408;
   --auth-hero-bg: #060D1D;
+  --dashboard-hero-bg: #08101E;
   --lunar-ink: #F8FAFC;
   --lunar-ink-muted: #94A3B8;
   --lunar-silver: #A8B4C5;

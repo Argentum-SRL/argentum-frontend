@@ -12,7 +12,14 @@ import { etiquetaCampanita, mostrarPuntito } from './avisosInicio'
 import styles from './DashboardPage.module.css'
 
 // Saludo superior del Inicio en celular, con acceso a avisos y a la hoja Mi Cuenta.
-const MobileGreeting = memo(({ usuario }: { usuario: Usuario | null }) => {
+const MobileGreeting = memo(({
+  usuario,
+  variant = 'default',
+}: {
+  usuario: Usuario | null
+  variant?: 'default' | 'hero'
+}) => {
+  const isHero = variant === 'hero'
   const { logout } = useAuth()
   const { theme, toggleTheme } = useTheme()
   const { unreadCount } = useNotificaciones()
@@ -40,7 +47,7 @@ const MobileGreeting = memo(({ usuario }: { usuario: Usuario | null }) => {
 
   return (
     <>
-      <div className={styles.mobileGreetingWrap}>
+      <div className={`${styles.mobileGreetingWrap} ${isHero ? styles.mobileGreetingWrapHero : ''}`}>
         <div className={styles.mobileGreetingText}>
           <span className={styles.mobileGreetingSubtitle}>{greeting},</span>
           <span className={styles.mobileGreetingName}>{usuario?.nombre}</span>
@@ -52,12 +59,13 @@ const MobileGreeting = memo(({ usuario }: { usuario: Usuario | null }) => {
             onClick={abrirPanel}
             aria-label={etiquetaCampanita(unreadCount)}
           >
-            <Bell size={22} strokeWidth={1.75} />
+            <Bell size={20} strokeWidth={1.8} />
             {mostrarPuntito(unreadCount) && (
               <span className={styles.mobileBellDot} aria-hidden="true" />
             )}
           </button>
           <button
+            type="button"
             className={styles.mobileAvatarBtn}
             onClick={() => setIsMenuOpen(true)}
             aria-label="Menú de perfil"

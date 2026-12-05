@@ -89,5 +89,21 @@ describe('DashboardPage topRow y BalanceCard layout consistente entre usuarios',
     expect(parte1).toMatch(/@media\s*\(min-width:\s*1024px\)\s*\{[^}]*\.insightsRow\s*\{[^}]*grid-auto-flow:\s*column[^}]*grid-auto-columns:\s*minmax\(0,\s*1fr\)[^}]*align-items:\s*stretch/)
     expect(parte1).not.toContain('.bottomRowSingle')
   })
+
+  it('integra saludo, BalanceCard y avisos en un hero inmersivo full-bleed solo en celular sin tocar BalanceCard', () => {
+    const tsxPath = path.resolve(rootDir, 'src/pages/app/dashboard/DashboardPage.tsx')
+    const tsx = fs.readFileSync(tsxPath, 'utf-8')
+    const parte1 = fs.readFileSync(parte1Path, 'utf-8')
+
+    expect(tsx).toContain('useViewport()')
+    expect(tsx).toContain('styles.mobileHero')
+    expect(tsx).toContain('styles.balanceCardInHero')
+    expect(tsx).toContain('variant="hero"')
+
+    // El hero sangra hasta safe-area superior y laterales respetando el despeje móvil
+    expect(parte1).toContain('margin-top: calc(-1 * (var(--mobile-top-clearance, 48px) + env(safe-area-inset-top, 0px)))')
+    expect(parte1).toContain('padding-top: calc(env(safe-area-inset-top, 0px) + var(--mobile-top-clearance, 48px))')
+    expect(parte1).toContain('border-radius: 0 0 28px 28px')
+  })
 })
 

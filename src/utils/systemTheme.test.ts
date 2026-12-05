@@ -143,6 +143,8 @@ describe('systemTheme — sincronización de barras del sistema en móviles y PW
     expect(css).toContain(`--lunar-bg: ${SYSTEM_BAR_COLORS.loading.dark};`)
     expect(css).toContain(`--auth-hero-bg: ${SYSTEM_BAR_COLORS.authHero.light};`)
     expect(css).toContain(`--auth-hero-bg: ${SYSTEM_BAR_COLORS.authHero.dark};`)
+    expect(css).toContain(`--dashboard-hero-bg: ${SYSTEM_BAR_COLORS.dashboardHero.light};`)
+    expect(css).toContain(`--dashboard-hero-bg: ${SYSTEM_BAR_COLORS.dashboardHero.dark};`)
   })
 
   it('consolida etiquetas meta theme-color, elimina media queries obsoletas y preserva status bar default', () => {
@@ -301,6 +303,16 @@ describe('systemTheme — sincronización de barras del sistema en móviles y PW
     unregisterAuthHero()
     expect(getActiveSystemBarSurface()).toBe('app')
     expect(metas.find((m) => m.attrs.name === 'theme-color')?.attrs.content).toBe('#F5F4F0')
+
+    // Superficie 'dashboardHero' sincroniza con el hero inmersivo de saldos móvil
+    const unregisterDashboardHero = registerSystemBarSurface('dashboardHero')
+    expect(getActiveSystemBarSurface()).toBe('dashboardHero')
+    expect(metas.find((m) => m.attrs.name === 'theme-color')?.attrs.content).toBe('#0C1728')
+    syncSystemBarsForTheme(true)
+    expect(metas.find((m) => m.attrs.name === 'theme-color')?.attrs.content).toBe('#08101E')
+    unregisterDashboardHero()
+    expect(getActiveSystemBarSurface()).toBe('app')
+    expect(metas.find((m) => m.attrs.name === 'theme-color')?.attrs.content).toBe('#0E1117')
   })
 
   it('sincroniza tokens de index.css, public/manifest.json y reglas sin transición de fondo en raíz', () => {
@@ -425,6 +437,11 @@ describe('systemTheme — sincronización de barras del sistema en móviles y PW
     assertNoBackgroundTransition('src/pages/app/suscripciones/SuscripcionesPage.module.css', '.emptyState', {
       requireExplicitTransition: true,
     })
+    assertNoBackgroundTransition('src/pages/app/dashboard/DashboardPage.parte1.css', '.mobileHero', {
+      requireExplicitTransition: true,
+    })
+    assertNoBackgroundTransition('src/pages/app/dashboard/DashboardPage.parte1.css', '.mobileHeroTopBlend')
+    assertNoBackgroundTransition('src/components/layout/MobileBottomNav/MobileBottomNav.module.css', '.bottomScrim')
 
     // Verificar que los fondos atmosféricos extiendan color sólido a env(safe-area-inset-*) y no reseteen background-color
     const atmosCss = fs.readFileSync(
@@ -472,6 +489,7 @@ describe('systemTheme — sincronización de barras del sistema en móviles y PW
     expect(read('src/pages/NotFoundPage.tsx')).toContain('<AtmosphericBackground')
     expect(read('src/pages/onboarding/OnboardingPage.tsx')).toContain('<AtmosphericBackground')
     expect(read('src/components/auth/AuthLayout/AuthLayout.tsx')).toContain("registerSystemBarSurface('authHero')")
+    expect(read('src/pages/app/dashboard/DashboardPage.tsx')).toContain("registerSystemBarSurface('dashboardHero')")
   })
 
   it('garantiza --mobile-top-clearance (48px) en todos los shells, pantallas y overlays para despejar el blur superior de iOS 26', () => {
@@ -611,6 +629,35 @@ describe('systemTheme — sincronización de barras del sistema en móviles y PW
 
     // Onboarding móvil despeja el velo inferior fijo de 44px para que el pie no quede tapado
     expect(onboardingCss).toMatch(/@media\s*\(max-width:\s*767\.98px\)\s*\{[^}]*\.page\s*\{[^}]*padding-bottom:\s*calc\(env\(safe-area-inset-bottom,\s*0px\)\s*\+\s*48px\);/s)
+
+    // 3. DashboardPage móvil bicolor (hero --dashboard-hero-bg arriba, --page abajo + transición scroll)
+    const dashTsx = read('src/pages/app/dashboard/DashboardPage.tsx')
+    const dashParte1 = read('src/pages/app/dashboard/DashboardPage.parte1.css')
+    const bottomNavCss = read('src/components/layout/MobileBottomNav/MobileBottomNav.module.css')
+
+    expect(dashTsx).toContain('styles.mobileHeroTopBlend')
+    expect(dashTsx).toContain('styles.mobileHeroTopBlendScrolled')
+    expect(dashTsx).toContain('styles.mobileHero')
+    expect(dashTsx).toContain('IntersectionObserver')
+
+    const dashTopMatch = dashParte1.match(/\.mobileHeroTopBlend\s*\{([^}]*)\}/)
+    expect(dashTopMatch?.[1]).toBeDefined()
+    expect(dashTopMatch?.[1]).toContain('position: fixed;')
+    expect(dashTopMatch?.[1]).toContain('top: var(--alto-sin-conexion, 0px);')
+    expect(dashTopMatch?.[1]).toContain('pointer-events: none;')
+    expect(dashTopMatch?.[1]).toContain('transition: none;')
+    const dashTopZ = Number(dashTopMatch?.[1].match(/z-index:\s*(\d+)/)?.[1] ?? 0)
+    expect(dashTopZ).toBeGreaterThanOrEqual(20)
+    expect(dashTopZ).toBeLessThan(50)
+    expect(dashParte1).toMatch(/\.mobileHeroTopBlend::before\s*\{[^}]*height:\s*max\(2px,\s*env\(safe-area-inset-top,\s*0px\)\)/s)
+    expect(dashParte1).toContain(':global([data-theme="dark"]) .mobileHeroTopBlend')
+    expect(dashParte1).toContain(':global(.dark) .mobileHeroTopBlend')
+    expect(dashParte1).toContain(':global([data-theme="dark"]) .mobileHeroTopBlendScrolled')
+    expect(dashParte1).toContain(':global(.dark) .mobileHeroTopBlendScrolled')
+
+    // MobileBottomNav sella bottom: 0 con var(--page) sólido para iOS 26 Liquid Glass y Android
+    expect(bottomNavCss).toMatch(/\.bottomScrim\s*\{[^}]*transition:\s*none;/s)
+    expect(bottomNavCss).toMatch(/\.bottomScrim::after\s*\{[^}]*height:\s*max\(2px,\s*env\(safe-area-inset-bottom,\s*0px\)\)[^}]*background-color:\s*var\(--page\)/s)
   })
 })
 

@@ -383,6 +383,258 @@
   border-color: var(--surface-alt);
 }
 
+/* ── Hero Inmersivo Móvil (solo celular <= 767.98px, inspirado en header full-bleed) ── */
+
+/* Sello superior fijo edge-to-edge: fija muestreo iOS 26 Liquid Glass / Dynamic Island / Android
+   con el color exacto del Hero y conmuta instantáneamente a --page cuando el Hero sale en scroll. */
+.mobileHeroTopBlend {
+  position: fixed;
+  top: var(--alto-sin-conexion, 0px);
+  left: 0;
+  right: 0;
+  height: calc(env(safe-area-inset-top, 0px) + var(--mobile-top-clearance, 48px));
+  background: linear-gradient(
+    to bottom,
+    #0C1728 0%,
+    #0C1728 env(safe-area-inset-top, 0px),
+    rgba(12, 23, 40, 0.90) calc(env(safe-area-inset-top, 0px) + 14px),
+    rgba(12, 23, 40, 0.42) calc(env(safe-area-inset-top, 0px) + 30px),
+    rgba(12, 23, 40, 0) 100%
+  );
+  pointer-events: none;
+  transition: none;
+  z-index: 25;
+}
+
+.mobileHeroTopBlend::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: max(2px, env(safe-area-inset-top, 0px));
+  background-color: var(--dashboard-hero-bg, #0C1728);
+  transition: none;
+}
+
+:global([data-theme="dark"]) .mobileHeroTopBlend,
+:global(.dark) .mobileHeroTopBlend {
+  background: linear-gradient(
+    to bottom,
+    #08101E 0%,
+    #08101E env(safe-area-inset-top, 0px),
+    rgba(8, 16, 30, 0.90) calc(env(safe-area-inset-top, 0px) + 14px),
+    rgba(8, 16, 30, 0.42) calc(env(safe-area-inset-top, 0px) + 30px),
+    rgba(8, 16, 30, 0) 100%
+  );
+}
+
+:global([data-theme="dark"]) .mobileHeroTopBlend::before,
+:global(.dark) .mobileHeroTopBlend::before {
+  background-color: var(--dashboard-hero-bg, #08101E);
+}
+
+.mobileHeroTopBlendScrolled {
+  background: linear-gradient(
+    to bottom,
+    #F5F4F0 0%,
+    #F5F4F0 env(safe-area-inset-top, 0px),
+    rgba(245, 244, 240, 0.90) calc(env(safe-area-inset-top, 0px) + 14px),
+    rgba(245, 244, 240, 0.44) calc(env(safe-area-inset-top, 0px) + 30px),
+    rgba(245, 244, 240, 0) 100%
+  );
+}
+
+.mobileHeroTopBlendScrolled::before {
+  background-color: var(--page);
+}
+
+:global([data-theme="dark"]) .mobileHeroTopBlendScrolled,
+:global(.dark) .mobileHeroTopBlendScrolled {
+  background: linear-gradient(
+    to bottom,
+    #0E1117 0%,
+    #0E1117 env(safe-area-inset-top, 0px),
+    rgba(14, 17, 23, 0.90) calc(env(safe-area-inset-top, 0px) + 14px),
+    rgba(14, 17, 23, 0.44) calc(env(safe-area-inset-top, 0px) + 30px),
+    rgba(14, 17, 23, 0) 100%
+  );
+}
+
+:global([data-theme="dark"]) .mobileHeroTopBlendScrolled::before,
+:global(.dark) .mobileHeroTopBlendScrolled::before {
+  background-color: var(--page);
+}
+
+.mobileHero {
+  position: relative;
+  z-index: 2;
+  /* r03-ok: sangrado superior full-bleed del hero móvil hasta el borde físico bajo status bar */
+  margin-top: calc(-1 * (var(--mobile-top-clearance, 48px) + env(safe-area-inset-top, 0px)));
+  /* r03-ok: sangrado izquierdo full-bleed compensando padding lateral de AppLayout */
+  margin-left: calc(-1 * max(var(--container-px-mobile, 20px), env(safe-area-inset-left, 0px)));
+  /* r03-ok: sangrado derecho full-bleed compensando padding lateral de AppLayout */
+  margin-right: calc(-1 * max(var(--container-px-mobile, 20px), env(safe-area-inset-right, 0px)));
+  background-color: var(--dashboard-hero-bg, #0C1728);
+  background-image: linear-gradient(165deg, #0C1728 0%, #11223B 58%, #0E1B2E 100%);
+  color: #ffffff;
+  border-radius: 0 0 28px 28px;
+  box-shadow: var(--elevation-md);
+  box-sizing: border-box;
+  transition: color 0.2s ease;
+}
+
+/* Extensión silenciosa hacia arriba para absorber overscroll rubber-band en iOS/Android sin flash */
+.mobileHero::before {
+  content: '';
+  position: absolute;
+  top: -30dvh;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  background-color: var(--dashboard-hero-bg, #0C1728);
+  pointer-events: none;
+  transition: none;
+}
+
+:global([data-theme="dark"]) .mobileHero,
+:global(.dark) .mobileHero {
+  background-color: var(--dashboard-hero-bg, #08101E);
+  background-image: linear-gradient(165deg, #08101E 0%, #0C1A2E 58%, #091322 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+:global([data-theme="dark"]) .mobileHero::before,
+:global(.dark) .mobileHero::before {
+  background-color: var(--dashboard-hero-bg, #08101E);
+}
+
+.mobileHeroInner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: calc(env(safe-area-inset-top, 0px) + var(--mobile-top-clearance, 48px));
+  padding-left: max(var(--container-px-mobile, 20px), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--container-px-mobile, 20px), env(safe-area-inset-right, 0px));
+  padding-bottom: 16px;
+  box-sizing: border-box;
+}
+
+.mobileGreetingWrapHero {
+  align-items: center;
+  gap: 12px;
+}
+
+.mobileGreetingWrapHero .mobileGreetingSubtitle {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.68);
+  letter-spacing: 0.06em;
+}
+
+.mobileGreetingWrapHero .mobileGreetingName {
+  font-size: clamp(1.25rem, calc(1.25rem + 4 * (100% - 240px) / 400), 1.5rem);
+  font-weight: 750;
+  color: #ffffff;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+.mobileGreetingWrapHero .mobileBellBtn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.10);
+  border: none;
+  box-shadow: none;
+  color: #ffffff;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.mobileGreetingWrapHero .mobileBellBtn:active {
+  background: rgba(255, 255, 255, 0.18);
+  transform: scale(0.94);
+}
+
+.mobileGreetingWrapHero .mobileBellBtn:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.85);
+  outline-offset: 2px;
+}
+
+.mobileGreetingWrapHero .mobileBellDot {
+  top: 9px;
+  right: 9px;
+  border-color: var(--dashboard-hero-bg, #0C1728);
+}
+
+:global([data-theme="dark"]) .mobileGreetingWrapHero .mobileBellDot,
+:global(.dark) .mobileGreetingWrapHero .mobileBellDot {
+  border-color: var(--dashboard-hero-bg, #08101E);
+}
+
+.mobileGreetingWrapHero .mobileAvatar {
+  width: 44px;
+  height: 44px;
+  border: none;
+  box-shadow: none;
+  background: linear-gradient(135deg, #1E3A6E 0%, #32588A 100%);
+}
+
+.mobileHeroBalanceSlot {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Integra BalanceCard sin costuras dentro del Hero oscuro sin modificar BalanceCard.* */
+.mobileHero .mobileHeroBalanceSlot .balanceCardInHero,
+:global([data-theme="dark"]) .mobileHero .mobileHeroBalanceSlot .balanceCardInHero,
+:global(.dark) .mobileHero .mobileHeroBalanceSlot .balanceCardInHero {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+  height: auto;
+  overflow: visible;
+  transition: none;
+}
+
+.mobileHero .mobileHeroBalanceSlot .balanceCardInHero [class*="trendsBar"] {
+  border-top: none;
+  padding-top: 0;
+}
+
+/* Adapta BalanceCardSkeleton sobre fondo oscuro sin flash blanco ni tocar Skeleton.* */
+.mobileHero .mobileHeroBalanceSlot .mobileHeroBalanceSkeleton,
+:global([data-theme="dark"]) .mobileHero .mobileHeroBalanceSlot .mobileHeroBalanceSkeleton,
+:global(.dark) .mobileHero .mobileHeroBalanceSlot .mobileHeroBalanceSkeleton {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+  --surface: rgba(255, 255, 255, 0.08);
+  --surface-alt: rgba(255, 255, 255, 0.14);
+  --border: rgba(255, 255, 255, 0.10);
+}
+
+.mobileHeroBanners {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.mobileHeroBanners:empty {
+  display: none;
+}
+
 .topRow {
   display: grid;
   grid-template-columns: 1fr;
@@ -704,17 +956,18 @@
 @media (prefers-reduced-motion: reduce) {
   .currencyBtn,
   .headerLeft,
-.cycleDates,
-.navBtn,
-.datePickerPopover,
-.actionBtn,
-.mobileAvatar,
-.mobileBellBtn,
-.topRow,
-.topRowCompact .card,
-.topRowExpanded .card,
-.topRowCompact .balanceCardTopRow,
-.topRowExpanded .balanceCardTopRow {
+  .cycleDates,
+  .navBtn,
+  .datePickerPopover,
+  .actionBtn,
+  .mobileHero,
+  .mobileAvatar,
+  .mobileBellBtn,
+  .topRow,
+  .topRowCompact .card,
+  .topRowExpanded .card,
+  .topRowCompact .balanceCardTopRow,
+  .topRowExpanded .balanceCardTopRow {
     transition: none;
     animation: none;
   }

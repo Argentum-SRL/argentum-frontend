@@ -161,7 +161,7 @@ export default function WppChatMockup() {
 
   return (
     <div className={styles.root}>
-      <ConstellationCanvas intensity="hero" themeOverride="dark" />
+      <ConstellationCanvas intensity="hero" layout="authPanel" themeOverride="dark" />
 
       {/* Logo */}
       <div className={styles.logoArea}>
@@ -182,7 +182,12 @@ export default function WppChatMockup() {
           {/* WA header */}
           <div className={styles.waHeader}>
             <div className={styles.waAvatarWrap}>
-              <MoonIcon size={20} />
+              <img
+                src="/argentum-app-icon.svg"
+                alt=""
+                aria-hidden="true"
+                className={styles.waAvatarImg}
+              />
             </div>
             <div>
               <p className={styles.waName}>Argentum</p>
@@ -191,19 +196,21 @@ export default function WppChatMockup() {
           </div>
 
           {/* Messages */}
-          <div
-            ref={messagesListRef}
-            className={`${styles.messages} scrollbar-none`}
-            style={{
-              '--chat-opacity': chatFading ? 0 : 1,
-            } as React.CSSProperties}
-          >
-            {visibleMsgs >= 1 && <ChatBubble key="msg-0" msg={ALL_MSGS[0]} />}
-            {typingState === 'bot1' && <TypingIndicator key="typing-1" />}
-            {visibleMsgs >= 2 && <ChatBubble key="msg-1" msg={ALL_MSGS[1]} />}
-            {visibleMsgs >= 3 && <ChatBubble key="msg-2" msg={ALL_MSGS[2]} />}
-            {typingState === 'bot2' && <TypingIndicator key="typing-2" />}
-            {visibleMsgs >= 4 && <ChatBubble key="msg-3" msg={ALL_MSGS[3]} />}
+          <div className={styles.chatBody}>
+            <div
+              ref={messagesListRef}
+              className={`${styles.messages} scrollbar-none`}
+              style={{
+                '--chat-opacity': chatFading ? 0 : 1,
+              } as React.CSSProperties}
+            >
+              {visibleMsgs >= 1 && <ChatBubble key="msg-0" msg={ALL_MSGS[0]} />}
+              {typingState === 'bot1' && <TypingIndicator key="typing-1" />}
+              {visibleMsgs >= 2 && <ChatBubble key="msg-1" msg={ALL_MSGS[1]} />}
+              {visibleMsgs >= 3 && <ChatBubble key="msg-2" msg={ALL_MSGS[2]} />}
+              {typingState === 'bot2' && <TypingIndicator key="typing-2" />}
+              {visibleMsgs >= 4 && <ChatBubble key="msg-3" msg={ALL_MSGS[3]} />}
+            </div>
           </div>
         </div>
       </div>

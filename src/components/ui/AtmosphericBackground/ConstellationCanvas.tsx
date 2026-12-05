@@ -16,6 +16,13 @@ import styles from './ConstellationCanvas.module.css'
 export interface ConstellationCanvasProps {
   /** Nivel de intensidad: 'ambient' para fondo sutil, 'hero' para loading */
   intensity?: 'ambient' | 'hero'
+  /**
+   * Disposición de la constelación:
+   * - 'default': encuadre de pantalla completa (loading / fondos standalone)
+   * - 'authPanel': encuadra la constelación en zona segura del panel izquierdo
+   *   de auth sin superponerse al logo, subtítulo, tarjeta ni bullets
+   */
+  layout?: 'default' | 'authPanel'
   /** Selección de constelación a mostrar: alternar ambas o una fija */
   constellationSelect?: 'both' | 'capricorn' | 'leo'
   /** Constelación inicial cuando constellationSelect es 'both' */
@@ -36,6 +43,7 @@ export interface ConstellationCanvasProps {
 
 export function ConstellationCanvas({
   intensity = 'ambient',
+  layout = 'default',
   constellationSelect = 'both',
   initialConstellation = 'capricorn',
   themeOverride,
@@ -57,7 +65,8 @@ export function ConstellationCanvas({
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches
   })
 
-  const { esCelular: isMobile } = useViewport()
+  const { esCelular: isMobile, esTablet: isTablet } = useViewport()
+  const isAuthPanel = layout === 'authPanel' && !isMobile
 
   // Escuchar preferencia de accesibilidad
   useEffect(() => {
@@ -249,6 +258,12 @@ export function ConstellationCanvas({
 
   // Radio de estrella según magnitud visual astronómica (escala óptica contenida)
   const getStarRadius = (mag: number) => {
+    if (isAuthPanel) {
+      if (mag < 2.0) return 6.2
+      if (mag < 3.0) return 5.0
+      if (mag < 3.8) return 4.0
+      return 3.0
+    }
     if (isMobile) {
       if (mag < 2.0) return 2.4
       if (mag < 3.0) return 2.0
@@ -261,6 +276,108 @@ export function ConstellationCanvas({
     return 1.4 // Menores
   }
 
+  const constellationLayers = (
+    <>
+      <defs>
+        {/* Filtro tenue para el halo de la estrella guía */}
+        <radialGradient id={guideGlowId} cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor={palette.guideStarCore} stopOpacity="0.9" />
+          <stop offset="45%" stopColor={palette.guideStarHalo} stopOpacity="0.4" />
+          <stop offset="100%" stopColor={palette.guideStarBlur} stopOpacity="0" />
+        </radialGradient>
+      </defs>
+
+      {/* ── B. Trazo Vectorial Progresivo de la Constelación Activa ──────── */}
+      <g id="arg-constellation-lines" opacity={lineOpacity}>
+        {/* Path medible */}
+        <path
+          ref={pathRef}
+          d={activeDef.svgPath}
+          stroke="transparent"
+          fill="none"
+          strokeWidth="1"
+        />
+
+        {/* Línea nítida de plata esterlina 925 */}
+        <path
+          d={activeDef.svgPath}
+          stroke={palette.lineColor}
+          strokeWidth={isAuthPanel ? (isDark ? '1.25' : '1.35') : (isDark ? '1.15' : '1.3')}
+          vectorEffect={isAuthPanel ? 'non-scaling-stroke' : undefined}
+          strokeDasharray={`${pathLength} ${pathLength}`}
+          strokeDashoffset={dashOffset}
+          className={`${styles.constellationLine} ${intensity === 'hero' ? styles.heroLineGlow : ''}`}
+          fill="none"
+        />
+      </g>
+
+      {/* ── C. Estrellas de la Constelación Activa ───────────────────────── */}
+      <g id="arg-constellation-stars" opacity={lineOpacity}>
+        {activeDef.stars.map((star) => {
+          const radius = getStarRadius(star.mag)
+          const isPrimary = Boolean(star.isPrimary)
+
+          return (
+            <g key={star.id} className={styles.constellationStar}>
+              {/* Halo sutil para estrellas principales (Regulus, Algieba, Denebola, etc.) */}
+              {isPrimary && (
+                <circle
+                  cx={star.x}
+                  cy={star.y}
+                  r={radius * (isAuthPanel ? 2.4 : 2.6)}
+                  fill={palette.primaryStarHalo}
+                  className={resolvedPhase === 'hold' ? styles.primaryStarPulse : undefined}
+                />
+              )}
+
+              {/* Núcleo de la estrella de la constelación */}
+              <circle
+                cx={star.x}
+                cy={star.y}
+                r={radius}
+                fill={isDark ? '#F8FAFC' : '#0D2045'}
+                stroke={palette.lineColor}
+                strokeWidth={isAuthPanel ? '1.1' : '0.5'}
+                opacity={isDark ? 0.95 : 0.85}
+              />
+            </g>
+          )
+        })}
+      </g>
+
+      {/* ── D. Estrella Guía (Puntero de Alta Relojería en Trazado) ──────── */}
+      {!prefersReducedMotion && guideOpacity > 0 && (
+        <g
+          id="arg-guide-star"
+          opacity={guideOpacity}
+          transform={`translate(${guidePos.x}, ${guidePos.y})`}
+          className={styles.guideStarCore}
+        >
+          {/* Halo sutil contenido */}
+          <circle cx="0" cy="0" r={isAuthPanel ? 14 : 7} fill={`url(#${guideGlowId})`} />
+          {/* Anillo de precisión de grabado */}
+          <circle
+            cx="0"
+            cy="0"
+            r={isAuthPanel ? 7 : 3.5}
+            fill="none"
+            stroke={palette.guideStarCore}
+            strokeWidth={isAuthPanel ? '1.5' : '0.75'}
+            opacity="0.6"
+          />
+          {/* Núcleo central blanco/plateado */}
+          <circle
+            cx="0"
+            cy="0"
+            r={isAuthPanel ? 4.4 : 2.2}
+            fill={palette.guideStarCore}
+            opacity="0.95"
+          />
+        </g>
+      )}
+    </>
+  )
+
   return (
     <div className={styles.container} aria-hidden="true">
       {/* 1. Resplandor Difuso Ambiental Fuera de Cuadro (Zenith-East) */}
@@ -269,22 +386,13 @@ export function ConstellationCanvas({
         style={{ background: palette.ambientGlow }}
       />
 
-      {/* 2. Lienzo Vectorial de Cielo y Constelaciones */}
+      {/* 2. Lienzo Vectorial de Cielo y Campo Estelar */}
       <svg
         className={styles.skySvg}
         viewBox={isMobile ? '0 0 420 740' : '0 0 1000 600'}
         preserveAspectRatio="xMidYMid slice"
         fill="none"
       >
-        <defs>
-          {/* Filtro tenue para el halo de la estrella guía */}
-          <radialGradient id={guideGlowId} cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor={palette.guideStarCore} stopOpacity="0.9" />
-            <stop offset="45%" stopColor={palette.guideStarHalo} stopOpacity="0.4" />
-            <stop offset="100%" stopColor={palette.guideStarBlur} stopOpacity="0" />
-          </radialGradient>
-        </defs>
-
         {/* ── A. Campo Estelar Discreto Permanente ────────────────────────── */}
         <g id="arg-starfield" opacity={intensity === 'hero' ? 0.95 : 0.78}>
           {backgroundStars.map((star) => {
@@ -318,94 +426,20 @@ export function ConstellationCanvas({
           })}
         </g>
 
-        {/* ── B. Trazo Vectorial Progresivo de la Constelación Activa ──────── */}
-        <g id="arg-constellation-lines" opacity={lineOpacity}>
-          {/* Path medible */}
-          <path
-            ref={pathRef}
-            d={activeDef.svgPath}
-            stroke="transparent"
-            fill="none"
-            strokeWidth="1"
-          />
-
-          {/* Línea nítida de plata esterlina 925 */}
-          <path
-            d={activeDef.svgPath}
-            stroke={palette.lineColor}
-            strokeWidth={isDark ? '1.15' : '1.3'}
-            strokeDasharray={`${pathLength} ${pathLength}`}
-            strokeDashoffset={dashOffset}
-            className={`${styles.constellationLine} ${intensity === 'hero' ? styles.heroLineGlow : ''}`}
-            fill="none"
-          />
-        </g>
-
-        {/* ── C. Estrellas de la Constelación Activa ───────────────────────── */}
-        <g id="arg-constellation-stars" opacity={lineOpacity}>
-          {activeDef.stars.map((star) => {
-            const radius = getStarRadius(star.mag)
-            const isPrimary = Boolean(star.isPrimary)
-
-            return (
-              <g key={star.id} className={styles.constellationStar}>
-                {/* Halo sutil para estrellas principales (Regulus, Algieba, Denebola, etc.) */}
-                {isPrimary && (
-                  <circle
-                    cx={star.x}
-                    cy={star.y}
-                    r={radius * 2.6}
-                    fill={palette.primaryStarHalo}
-                    className={resolvedPhase === 'hold' ? styles.primaryStarPulse : undefined}
-                  />
-                )}
-
-                {/* Núcleo de la estrella de la constelación */}
-                <circle
-                  cx={star.x}
-                  cy={star.y}
-                  r={radius}
-                  fill={isDark ? '#F8FAFC' : '#0D2045'}
-                  stroke={palette.lineColor}
-                  strokeWidth="0.5"
-                  opacity={isDark ? 0.95 : 0.85}
-                />
-              </g>
-            )
-          })}
-        </g>
-
-        {/* ── D. Estrella Guía (Puntero de Alta Relojería en Trazado) ──────── */}
-        {!prefersReducedMotion && guideOpacity > 0 && (
-          <g
-            id="arg-guide-star"
-            opacity={guideOpacity}
-            transform={`translate(${guidePos.x}, ${guidePos.y})`}
-            className={styles.guideStarCore}
-          >
-            {/* Halo sutil contenido */}
-            <circle cx="0" cy="0" r="7" fill={`url(#${guideGlowId})`} />
-            {/* Anillo de precisión de grabado */}
-            <circle
-              cx="0"
-              cy="0"
-              r="3.5"
-              fill="none"
-              stroke={palette.guideStarCore}
-              strokeWidth="0.75"
-              opacity="0.6"
-            />
-            {/* Núcleo central blanco/plateado */}
-            <circle
-              cx="0"
-              cy="0"
-              r="2.2"
-              fill={palette.guideStarCore}
-              opacity="0.95"
-            />
-          </g>
-        )}
+        {!isAuthPanel && constellationLayers}
       </svg>
+
+      {/* 3. Constelación en zona segura del panel de autenticación */}
+      {isAuthPanel && (
+        <svg
+          className={styles.constellationAuthPanel}
+          viewBox="90 25 840 490"
+          preserveAspectRatio={isTablet ? 'xMidYMid meet' : 'xMaxYMid meet'}
+          fill="none"
+        >
+          {constellationLayers}
+        </svg>
+      )}
     </div>
   )
 }

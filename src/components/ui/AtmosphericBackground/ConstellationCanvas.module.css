@@ -59,6 +59,32 @@
   shape-rendering: geometricPrecision;
 }
 
+/* ── Constelación en zona segura del panel de autenticación ─────────────── */
+/* Se ubica en el cielo libre superior derecho (despejando el logo/subtítulo
+   izquierdo y la tarjeta central), y pasa al cielo libre inferior en tablet
+   donde se ocultan los bullets. */
+.constellationAuthPanel {
+  position: absolute;
+  top: 16px;
+  right: 24px;
+  width: min(calc(100% - 332px), 390px);
+  height: clamp(92px, calc(50% - 178px), 230px);
+  display: block;
+  overflow: visible;
+  shape-rendering: geometricPrecision;
+}
+
+@media (max-width: 1023.98px) {
+  .constellationAuthPanel {
+    top: auto;
+    left: 24px;
+    right: 24px;
+    bottom: 16px;
+    width: calc(100% - 48px);
+    height: clamp(76px, calc(50% - 224px), 176px);
+  }
+}
+
 /* ── Micro-titileo astronómico desincronizado (muy sutil) ───────────────── */
 .twinkleStar {
   animation: starBreathe ease-in-out infinite alternate;

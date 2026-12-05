@@ -54,9 +54,8 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: var(--elevation-xl);
-  background: #ECE5DD;
+  background: transparent;
 }
 
 .waHeader {
@@ -75,8 +74,16 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
+  overflow: hidden;
   flex-shrink: 0;
-  background: var(--primary);
+  background: #0D2045;
+}
+
+.waAvatarImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .waName {
@@ -89,6 +96,14 @@
 .waStatus {
   font-size: 11px;
   color: #25D366;
+}
+
+.chatBody {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #ECE5DD;
 }
 
 .messages {

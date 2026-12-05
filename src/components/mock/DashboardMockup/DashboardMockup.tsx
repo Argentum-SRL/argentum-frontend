@@ -91,7 +91,7 @@ export default function DashboardMockup() {
 
   return (
     <div className={styles.root}>
-      <ConstellationCanvas intensity="hero" themeOverride="dark" />
+      <ConstellationCanvas intensity="hero" layout="authPanel" themeOverride="dark" />
 
       {/* Logo */}
       <div className={styles.logoArea}>

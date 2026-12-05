@@ -3,6 +3,7 @@ import { esPunteroFino } from '@/utils/foco'
 import { Eye, EyeOff, LogOut } from '@/components/ui/icons'
 import type { Usuario } from '@/types'
 import { useAuth } from '@/hooks/useAuth'
+import { useViewport } from '@/hooks/useViewport'
 import { sileo } from 'sileo'
 import usuarioService from '@/services/usuario.service'
 import { getErrorMessage } from '@/utils/errorMessages'
@@ -11,6 +12,7 @@ import {
   validatePassword,
   validatePasswordConfirmation,
 } from '@/utils/password.utils'
+import AuthLayout from '@/components/auth/AuthLayout/AuthLayout'
 import {
   AtmosphericBackground,
   AtmosphericMoonIcon,
@@ -26,6 +28,7 @@ interface Props {
 
 export default function CrearPasswordBloqueo({ usuario }: Props) {
   const { updateUsuario, logout } = useAuth()
+  const { esCelular } = useViewport()
 
   const [password, setPassword] = useState('')
   const [passwordConfirm, setPasswordConfirm] = useState('')
@@ -67,6 +70,115 @@ export default function CrearPasswordBloqueo({ usuario }: Props) {
     }
   }
 
+  const formBlock = (
+    <>
+      <form onSubmit={handleSubmit} noValidate>
+        <Field
+          id="bloqueo-nueva-pw"
+          name="new_password"
+          label="Nueva contraseña"
+          type={showPassword ? 'text' : 'password'}
+          value={password}
+          onChange={(val) => {
+            setPassword(val)
+            if (errorMsg) setErrorMsg(null)
+          }}
+          placeholder="Mínimo 8 caracteres"
+          autoComplete="new-password"
+          enterKeyHint="next"
+          autoFocus={esPunteroFino()}
+          maxLength={128}
+          error={passwordError}
+          disabled={isSubmitting}
+          rightSlot={
+            <button
+              type="button"
+              className={styles.togglePassword}
+              onClick={() => setShowPassword((v) => !v)}
+              aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+              aria-pressed={showPassword}
+              disabled={isSubmitting}
+            >
+              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
+          }
+        />
+
+        <Field
+          id="bloqueo-confirm-pw"
+          name="confirm_password"
+          label="Confirmar contraseña"
+          type={showPasswordConfirm ? 'text' : 'password'}
+          value={passwordConfirm}
+          onChange={(val) => {
+            setPasswordConfirm(val)
+            if (errorMsg) setErrorMsg(null)
+          }}
+          placeholder="Repetí tu contraseña"
+          autoComplete="new-password"
+          enterKeyHint="done"
+          maxLength={128}
+          error={confirmError}
+          disabled={isSubmitting}
+          rightSlot={
+            <button
+              type="button"
+              className={styles.togglePassword}
+              onClick={() => setShowPasswordConfirm((v) => !v)}
+              aria-label={showPasswordConfirm ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+              aria-pressed={showPasswordConfirm}
+              disabled={isSubmitting}
+            >
+              {showPasswordConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
+          }
+        />
+
+        {errorMsg && (
+          <p className={styles.error} role="alert">
+            {errorMsg}
+          </p>
+        )}
+
+        <Button
+          type="submit"
+          loading={isSubmitting}
+          fullWidth
+          className={styles.submitBtn}
+        >
+          {isSubmitting ? 'Guardando...' : 'Guardar contraseña'}
+        </Button>
+      </form>
+
+      <div className={styles.logoutWrap}>
+        <button
+          type="button"
+          onClick={() => logout()}
+          className={styles.logoutBtn}
+          disabled={isSubmitting}
+        >
+          <LogOut size={14} />
+          <span>Cerrar sesión</span>
+        </button>
+      </div>
+    </>
+  )
+
+  if (esCelular) {
+    return (
+      <AuthLayout
+        title="Creá tu contraseña"
+        mobileTitle="Creá tu contraseña"
+        mobileSubtitle="Un último paso antes de entrar a tu cuenta."
+      >
+        {formBlock}
+        <p className={styles.footer}>
+          Podés cambiarla en cualquier momento desde tu perfil.
+        </p>
+      </AuthLayout>
+    )
+  }
+
   return (
     <AtmosphericBackground
       fullScreen={false}
@@ -84,92 +196,7 @@ export default function CrearPasswordBloqueo({ usuario }: Props) {
 
         <main className={styles.card}>
           <h1 className={styles.title}>Creá tu contraseña</h1>
-
-          <form onSubmit={handleSubmit} noValidate>
-            <Field
-              id="bloqueo-nueva-pw"
-              name="new_password"
-              label="Nueva contraseña"
-              type={showPassword ? 'text' : 'password'}
-              value={password}
-              onChange={(val) => {
-                setPassword(val)
-                if (errorMsg) setErrorMsg(null)
-              }}
-              placeholder="Mínimo 8 caracteres"
-              autoComplete="new-password"
-              autoFocus={esPunteroFino()}
-              maxLength={128}
-              error={passwordError}
-              disabled={isSubmitting}
-              rightSlot={
-                <button
-                  type="button"
-                  className={styles.togglePassword}
-                  onClick={() => setShowPassword((v) => !v)}
-                  aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-                  disabled={isSubmitting}
-                >
-                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                </button>
-              }
-            />
-
-            <Field
-              id="bloqueo-confirm-pw"
-              name="confirm_password"
-              label="Confirmar contraseña"
-              type={showPasswordConfirm ? 'text' : 'password'}
-              value={passwordConfirm}
-              onChange={(val) => {
-                setPasswordConfirm(val)
-                if (errorMsg) setErrorMsg(null)
-              }}
-              placeholder="Repetí tu contraseña"
-              autoComplete="new-password"
-              maxLength={128}
-              error={confirmError}
-              disabled={isSubmitting}
-              rightSlot={
-                <button
-                  type="button"
-                  className={styles.togglePassword}
-                  onClick={() => setShowPasswordConfirm((v) => !v)}
-                  aria-label={showPasswordConfirm ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-                  disabled={isSubmitting}
-                >
-                  {showPasswordConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
-                </button>
-              }
-            />
-
-            {errorMsg && (
-              <p className={styles.error} role="alert">
-                {errorMsg}
-              </p>
-            )}
-
-            <Button
-              type="submit"
-              loading={isSubmitting}
-              fullWidth
-              className={styles.submitBtn}
-            >
-              {isSubmitting ? 'Guardando...' : 'Guardar contraseña'}
-            </Button>
-          </form>
-
-          <div className={styles.logoutWrap}>
-            <button
-              type="button"
-              onClick={() => logout()}
-              className={styles.logoutBtn}
-              disabled={isSubmitting}
-            >
-              <LogOut size={14} />
-              <span>Cerrar sesión</span>
-            </button>
-          </div>
+          {formBlock}
         </main>
 
         <p className={styles.footer}>

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { Check } from '@/components/ui/icons'
 import { useAuth } from '@/hooks/useAuth'
 import VinculacionWhatsAppCard from '@/components/whatsapp/VinculacionWhatsAppCard'
 import usuarioService from '@/services/usuario.service'
@@ -77,13 +78,27 @@ export default function StepWhatsApp({ onNext }: Props) {
 
       <div className={styles.permisoBox}>
         <label className={styles.permisoLabel}>
-          <input
-            type="checkbox"
-            className={styles.permisoCheckbox}
-            checked={permiso}
-            onChange={handleTogglePermiso}
-            disabled={loadingPermiso}
-          />
+          <span className={styles.checkboxControl}>
+            <input
+              type="checkbox"
+              className={styles.permisoCheckbox}
+              checked={permiso}
+              onChange={handleTogglePermiso}
+              disabled={loadingPermiso}
+            />
+            <span
+              className={[
+                styles.moduloCheck,
+                permiso ? styles.moduloCheckActive : '',
+                loadingPermiso ? styles.moduloCheckDisabled : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+              aria-hidden="true"
+            >
+              {permiso && <Check size={12} strokeWidth={2.5} />}
+            </span>
+          </span>
           <span className={styles.permisoTexto}>
             Permitir que el equipo de Argentum lea mis mensajes con el asistente para mejorarlo.
           </span>

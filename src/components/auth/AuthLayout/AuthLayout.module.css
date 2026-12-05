@@ -37,40 +37,442 @@
   margin: auto 0;
 }
 
-@media (min-width: 1024px) {
-  .formWrap {
-    max-width: 520px;
-  }
-}
-
-/* ── Mobile full-screen ──────────────────────── */
+/* ── Mobile 2026 Minimal Fintech Auth Shell ──── */
 .mobile {
+  position: relative;
   min-height: 100dvh;
+  width: 100%;
   display: flex;
   flex-direction: column;
-  background: var(--page);
+  background-color: var(--auth-hero-bg, #0A1938);
+  background-image: radial-gradient(ellipse 125% 58% at 50% 18%, #18366B 0%, #0E2248 54%, #0A1938 100%);
+  transition: color 0.2s ease;
+  overflow-x: clip;
+}
+
+:global([data-theme="dark"]) .mobile,
+:global(.dark) .mobile {
+  background-color: var(--auth-hero-bg, #060D1D);
+  background-image: radial-gradient(ellipse 125% 58% at 50% 18%, #122346 0%, #09152B 54%, #060D1D 100%);
+}
+
+/* Hero lunar Argentum: fondo transparente sobre el lienzo continuo de .mobile (cero corte en las curvas) */
+.mobileHero {
+  position: relative;
+  width: 100%;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  background: transparent;
   transition: color 0.2s ease;
 }
 
-@media (min-width: 768px) {
-  .desktop {
-    display: flex;
-  }
-
-  .mobile {
-    display: none;
-  }
+.mobileHeroArt {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
 }
 
-.mobileInner {
-  flex: 1;
+.mobileStarfield {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  max-width: 500px;
-  margin: 0 auto;
-  padding: calc(env(safe-area-inset-top, 0px) + var(--mobile-top-clearance, 48px)) max(24px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 40px) max(24px, env(safe-area-inset-left, 0px));
+  height: 100%;
+  display: block;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black 16%,
+    black 84%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black 16%,
+    black 84%,
+    transparent 100%
+  );
 }
 
-/* ── Standalone (no left panel) ──────────────── */
+.mobileStarTwinkle {
+  animation: mobileStarTwinkle 6s ease-in-out infinite alternate;
+  will-change: opacity;
+}
+
+@keyframes mobileStarTwinkle {
+  0% {
+    opacity: 0.42;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Velo superior fijo edge-to-edge: fija el muestreo de iOS 26 (Liquid Glass),
+   Dynamic Island / Centro de Notificaciones y barra de estado Android, y difumina
+   el contenido al scrollear formularios largos (p. ej. Registro). */
+.mobileHeroTopBlend {
+  position: fixed;
+  top: var(--alto-sin-conexion, 0px);
+  left: 0;
+  right: 0;
+  height: calc(env(safe-area-inset-top, 0px) + var(--mobile-top-clearance, 48px));
+  background: linear-gradient(
+    to bottom,
+    #0A1938 0%,
+    #0A1938 env(safe-area-inset-top, 0px),
+    rgba(10, 25, 56, 0.90) calc(env(safe-area-inset-top, 0px) + 14px),
+    rgba(10, 25, 56, 0.44) calc(env(safe-area-inset-top, 0px) + 30px),
+    rgba(10, 25, 56, 0) 100%
+  );
+  pointer-events: none;
+  transition: none;
+  z-index: 20;
+}
+
+.mobileHeroTopBlend::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: max(2px, env(safe-area-inset-top, 0px));
+  background-color: var(--auth-hero-bg, #0A1938);
+  transition: none;
+}
+
+:global([data-theme="dark"]) .mobileHeroTopBlend,
+:global(.dark) .mobileHeroTopBlend {
+  background: linear-gradient(
+    to bottom,
+    #060D1D 0%,
+    #060D1D env(safe-area-inset-top, 0px),
+    rgba(6, 13, 29, 0.90) calc(env(safe-area-inset-top, 0px) + 14px),
+    rgba(6, 13, 29, 0.44) calc(env(safe-area-inset-top, 0px) + 30px),
+    rgba(6, 13, 29, 0) 100%
+  );
+}
+
+:global([data-theme="dark"]) .mobileHeroTopBlend::before,
+:global(.dark) .mobileHeroTopBlend::before {
+  background-color: var(--auth-hero-bg, #060D1D);
+}
+
+/* Sello inferior fijo edge-to-edge en --surface: alinea la barra de comandos/gestos
+   inferior de Safari iOS 26, Home Indicator de iPhone y barra Android con la hoja
+   del formulario (evitando que muestreen el azul marino del hero superior). */
+.mobileSheetBottomBlend {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: max(2px, env(safe-area-inset-bottom, 0px));
+  background-color: var(--surface);
+  pointer-events: none;
+  transition: none;
+  z-index: 20;
+}
+
+.mobileSheetBottomBlend::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 18px;
+  background: linear-gradient(
+    to top,
+    #FFFFFF 0%,
+    rgba(255, 255, 255, 0.72) 45%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  pointer-events: none;
+  transition: none;
+}
+
+:global([data-theme="dark"]) .mobileSheetBottomBlend::before,
+:global(.dark) .mobileSheetBottomBlend::before {
+  background: linear-gradient(
+    to top,
+    #161B24 0%,
+    rgba(22, 27, 36, 0.72) 45%,
+    rgba(22, 27, 36, 0) 100%
+  );
+}
+
+.mobileHeroContent {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  padding-top: calc(
+    env(safe-area-inset-top, 0px) +
+    var(--mobile-top-clearance, 48px) +
+    var(--alto-sin-conexion, 0px)
+  );
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+  padding-bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Controles superiores anclados al safe area sin empujar la luna hacia abajo */
+.mobileHeroTopBar {
+  position: absolute;
+  top: calc(
+    env(safe-area-inset-top, 0px) +
+    var(--mobile-top-clearance, 48px) +
+    var(--alto-sin-conexion, 0px)
+  );
+  left: max(20px, env(safe-area-inset-left, 0px));
+  right: max(20px, env(safe-area-inset-right, 0px));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+  z-index: 4;
+}
+
+.mobileTopSpacer {
+  width: 40px;
+  height: 40px;
+}
+
+.mobileBrandCenter {
+  margin: auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  padding: 6px 0;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Luna viva limpia con halo ambiental suave (sin órbitas ni puntos alrededor) */
+.mobileMoonStage {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 6px;
+}
+
+.mobileMoonCorona {
+  position: absolute;
+  inset: -18px;
+  border-radius: 50%;
+  pointer-events: none;
+  transition: transform 0.5s var(--ease-out);
+}
+
+.mobileMoonCore {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mobileBrandText {
+  font-weight: 600;
+  font-size: 1.1875rem;
+  color: #F8FAFC;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  padding-left: 0.24em;
+  line-height: 1.15;
+}
+
+.mobileBrandTagline {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: rgba(203, 213, 225, 0.78);
+  line-height: 1.35;
+  min-height: 1.35em;
+  margin: 0;
+  transition: opacity 0.38s var(--ease-out), transform 0.38s var(--ease-out);
+}
+
+.mobileBrandTaglineFading {
+  opacity: 0;
+  transform: translateY(-3px);
+}
+
+.mobileBackBtn {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(248, 250, 252, 0.16);
+  background: rgba(248, 250, 252, 0.08);
+  color: #F8FAFC;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--motion-fast) var(--ease-out),
+              border-color var(--motion-fast) var(--ease-out),
+              transform var(--motion-fast) var(--ease-out);
+}
+
+.mobileBackBtn::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+}
+
+.mobileBackBtn:active {
+  transform: scale(0.94);
+  background: rgba(248, 250, 252, 0.18);
+}
+
+.mobileBackBtn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.mobileThemeToggle {
+  background: rgba(248, 250, 252, 0.08);
+  border-color: rgba(248, 250, 252, 0.16);
+  color: #F8FAFC;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.mobileThemeToggle svg {
+  color: #F8FAFC;
+}
+
+:global([data-theme="dark"]) .mobileThemeToggle,
+:global(.dark) .mobileThemeToggle {
+  background: rgba(248, 250, 252, 0.07);
+  border-color: rgba(248, 250, 252, 0.14);
+  color: #F8FAFC;
+}
+
+/* Hoja inferior compacta anclada abajo (NO se estira al techo) */
+.mobileSheet {
+  position: relative;
+  z-index: 3;
+  flex: 0 0 auto;
+  width: 100%;
+  background-color: var(--surface);
+  border-radius: 28px 28px 0 0;
+  box-shadow: var(--elevation-lg);
+  transition: color 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  --field-mb: 8px;
+  --field-label-mb: 3px;
+  animation: authSheetRise 220ms var(--ease-out) both;
+}
+
+.mobileSheetInner {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  padding-top: 18px;
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+  padding-bottom: max(20px, calc(env(safe-area-inset-bottom, 0px) + 20px));
+  display: flex;
+  flex-direction: column;
+}
+
+.mobileSheetHeader {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.mobileTitle {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  color: var(--text);
+  margin: 0;
+}
+
+.mobileSubtitle {
+  font-size: 0.8125rem;
+  color: var(--text-2);
+  line-height: 1.4;
+  margin: 0;
+}
+
+.mobileSheetBody {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Campos Field limpios y compactos (44px táctil exacto; no toca inputs embebidos como .phoneInput ni .otpHiddenInput) */
+.mobileSheetBody input[data-field-input] {
+  height: 44px;
+  border-radius: 12px;
+  background: var(--page);
+  border: 1px solid rgba(13, 32, 69, 0.10);
+  font-size: var(--control-font-mobile);
+}
+
+.mobileSheetBody input[data-field-input]:focus {
+  background: var(--surface);
+  border-color: var(--primary);
+}
+
+:global([data-theme="dark"]) .mobileSheetBody input[data-field-input],
+:global(.dark) .mobileSheetBody input[data-field-input] {
+  background: var(--surface-2);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+:global([data-theme="dark"]) .mobileSheetBody input[data-field-input]:focus,
+:global(.dark) .mobileSheetBody input[data-field-input]:focus {
+  background: var(--surface-3);
+  border-color: var(--primary);
+}
+
+.mobileSheetBody label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--text-2);
+}
+
+@keyframes authSheetRise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ── Standalone (no left panel — tablet/desktop) ─ */
 .standalone {
   min-height: 100dvh;
   display: flex;
@@ -86,7 +488,7 @@
   width: 100%;
   max-width: var(--card-max-width, 480px);
   padding: var(--card-padding, 36px 32px);
-  border-radius:20px;
+  border-radius: 20px;
   background: rgba(255, 255, 255, 0.88);
   border: 1px solid rgba(13, 32, 69, 0.08);
   box-shadow: var(--elevation-lg);
@@ -123,7 +525,7 @@
   color: #ffffff;
 }
 
-/* ── Shared content pieces ───────────────────── */
+/* ── Shared content pieces (desktop/tablet) ──── */
 .logo {
   display: flex;
   align-items: center;
@@ -166,7 +568,7 @@
   right: calc(env(safe-area-inset-right, 0px) + 16px);
   width: 40px;
   height: 40px;
-  border-radius:50%;
+  border-radius: 50%;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text-2);
@@ -182,6 +584,18 @@
   content: '';
   position: absolute;
   inset: -3px;
+}
+
+.themeToggle:hover {
+  background: var(--surface-alt);
+  color: var(--text);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mobileBackBtn:hover {
+    background: rgba(248, 250, 252, 0.16);
+    border-color: rgba(248, 250, 252, 0.28);
+  }
 }
 
 @media (max-width: 767.98px) {
@@ -202,19 +616,36 @@
   }
 }
 
-.themeToggle:hover {
-  background: var(--surface-alt);
-  color: var(--text);
+@media (min-width: 768px) {
+  .desktop {
+    display: flex;
+  }
+
+  .mobile {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .formWrap {
+    max-width: 520px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .root,
   .rightPanel,
   .mobile,
+  .mobileHero,
+  .mobileSheet,
+  .mobileMoonCorona,
+  .mobileStarTwinkle,
+  .mobileBrandTagline,
+  .mobileBackBtn,
   .standaloneCard,
-.standalone .logoText,
-.standalone .title,
-.themeToggle {
+  .standalone .logoText,
+  .standalone .title,
+  .themeToggle {
     transition: none;
     animation: none;
   }

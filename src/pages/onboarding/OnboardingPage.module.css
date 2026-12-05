@@ -82,6 +82,7 @@
       var(--mobile-top-clearance, 48px) +
       var(--alto-sin-conexion, 0px)
     );
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 48px);
   }
 
   .header {

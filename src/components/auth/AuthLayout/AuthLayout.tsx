@@ -1,6 +1,10 @@
-import { type ReactNode } from 'react'
+import { useLayoutEffect, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import { AtmosphericBackground, AtmosphericMoonIcon, ThemeToggle } from '@/components/ui'
+import { ArrowLeft } from '@/components/ui/icons'
 import { useViewport } from '@/hooks/useViewport'
+import { registerSystemBarSurface } from '@/utils/systemTheme'
+import { MobileAuthHeroArt, MobileAuthBrandStage } from './MobileAuthHeroArt'
 import styles from './AuthLayout.module.css'
 
 interface FormContentProps {
@@ -32,8 +36,18 @@ function FormContent({ title, children, compact }: FormContentProps) {
   )
 }
 
-interface AuthLayoutProps {
+export interface AuthLayoutProps {
   title: string
+  /** Título opcional más breve para la hoja móvil (si se omite, usa `title`) */
+  mobileTitle?: string
+  /** Subtítulo opcional breve en la hoja móvil debajo del título */
+  mobileSubtitle?: string
+  /** Ruta opcional para el botón volver en la barra superior móvil */
+  mobileBackTo?: string
+  /** Acción alternativa de volver (cuando no navega por enlace) */
+  onMobileBack?: () => void
+  /** Etiqueta accesible para el botón volver móvil */
+  mobileBackLabel?: string
   children: ReactNode
   leftPanel?: ReactNode
   cardMaxWidth?: number | string
@@ -43,6 +57,11 @@ interface AuthLayoutProps {
 
 export default function AuthLayout({
   title,
+  mobileTitle,
+  mobileSubtitle,
+  mobileBackTo,
+  onMobileBack,
+  mobileBackLabel = 'Volver',
   children,
   leftPanel,
   cardMaxWidth,
@@ -52,19 +71,73 @@ export default function AuthLayout({
   const { esCelular } = useViewport()
   const themeBtn = <ThemeToggle variant="floating" />
 
+  // En móvil la cabecera superior sangra edge-to-edge bajo notch / Dynamic Island:
+  // sincronizamos theme-color y barras del sistema con el tono exacto del borde superior.
+  useLayoutEffect(() => {
+    if (!esCelular) return
+    return registerSystemBarSurface('authHero')
+  }, [esCelular])
+
+  if (esCelular) {
+    const sheetTitle = mobileTitle || title
+
+    return (
+      <div className={styles.mobile}>
+        <div className={styles.mobileHeroTopBlend} aria-hidden="true" />
+
+        <header className={styles.mobileHero}>
+          <MobileAuthHeroArt />
+
+          <div className={styles.mobileHeroContent}>
+            <div className={styles.mobileHeroTopBar}>
+              {mobileBackTo ? (
+                <Link
+                  to={mobileBackTo}
+                  className={styles.mobileBackBtn}
+                  aria-label={mobileBackLabel}
+                >
+                  <ArrowLeft size={18} />
+                </Link>
+              ) : onMobileBack ? (
+                <button
+                  type="button"
+                  onClick={onMobileBack}
+                  className={styles.mobileBackBtn}
+                  aria-label={mobileBackLabel}
+                >
+                  <ArrowLeft size={18} />
+                </button>
+              ) : (
+                <span className={styles.mobileTopSpacer} aria-hidden="true" />
+              )}
+
+              <ThemeToggle variant="inline" className={styles.mobileThemeToggle} />
+            </div>
+
+            <MobileAuthBrandStage />
+          </div>
+        </header>
+
+        <main className={styles.mobileSheet}>
+          <div className={styles.mobileSheetInner}>
+            <div className={styles.mobileSheetHeader}>
+              <h1 className={styles.mobileTitle}>{sheetTitle}</h1>
+              {mobileSubtitle && (
+                <p className={styles.mobileSubtitle}>{mobileSubtitle}</p>
+              )}
+            </div>
+
+            <div className={styles.mobileSheetBody}>{children}</div>
+          </div>
+        </main>
+
+        <div className={styles.mobileSheetBottomBlend} aria-hidden="true" />
+      </div>
+    )
+  }
+
   if (leftPanel) {
     // D-FC1a: se monta una única rama según el viewport para no duplicar children ni ThemeToggle en el DOM
-    if (esCelular) {
-      return (
-        <div className={styles.mobile}>
-          {themeBtn}
-          <div className={styles.mobileInner}>
-            <FormContent title={title}>{children}</FormContent>
-          </div>
-        </div>
-      )
-    }
-
     return (
       <div className={styles.desktop}>
         {themeBtn}

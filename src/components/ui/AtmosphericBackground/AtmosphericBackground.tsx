@@ -284,21 +284,19 @@ export function AtmosphericBackground({
     >
       {/* Atmósfera Editorial: Mareas de Luz o Sistema de Constelaciones de Relojería */}
       <div className={styles.decorationsLayer} aria-hidden="true">
-        {/* Viñeta de protección para iOS status bar y Dynamic Island */}
-        <div className={styles.topVignette} />
-
         {/* Escena de fondo ambiental */}
         {variant === 'constellations' ? (
           <ConstellationCanvas intensity={intensity} {...constellationProps} />
         ) : (
           intensity === 'ambient' && <TidalAtmosphereScene />
         )}
-
-        {/* Viñeta de protección para home bar y barra inferior */}
-        <div className={styles.bottomVignette} />
       </div>
 
       {children}
+
+      {/* Viñetas edge-to-edge encima de tarjetas al scrollear en móvil, debajo de controles flotantes y modales */}
+      <div className={styles.topVignette} aria-hidden="true" />
+      <div className={styles.bottomVignette} aria-hidden="true" />
     </div>
   )
 }

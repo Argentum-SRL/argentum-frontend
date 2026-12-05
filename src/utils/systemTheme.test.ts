@@ -141,6 +141,8 @@ describe('systemTheme — sincronización de barras del sistema en móviles y PW
     expect(css).toContain(`--page: ${SYSTEM_BAR_COLORS.app.dark};`)
     expect(css).toContain(`--lunar-bg: ${SYSTEM_BAR_COLORS.loading.light};`)
     expect(css).toContain(`--lunar-bg: ${SYSTEM_BAR_COLORS.loading.dark};`)
+    expect(css).toContain(`--auth-hero-bg: ${SYSTEM_BAR_COLORS.authHero.light};`)
+    expect(css).toContain(`--auth-hero-bg: ${SYSTEM_BAR_COLORS.authHero.dark};`)
   })
 
   it('consolida etiquetas meta theme-color, elimina media queries obsoletas y preserva status bar default', () => {
@@ -289,6 +291,16 @@ describe('systemTheme — sincronización de barras del sistema en móviles y PW
     unregisterAtmos()
     expect(getActiveSystemBarSurface()).toBe('app')
     expect(metas.find((m) => m.attrs.name === 'theme-color')?.attrs.content).toBe('#0E1117')
+
+    // Superficie 'authHero' sincroniza con el borde superior del hero marino móvil
+    const unregisterAuthHero = registerSystemBarSurface('authHero')
+    expect(getActiveSystemBarSurface()).toBe('authHero')
+    expect(metas.find((m) => m.attrs.name === 'theme-color')?.attrs.content).toBe('#060D1D')
+    syncSystemBarsForTheme(false)
+    expect(metas.find((m) => m.attrs.name === 'theme-color')?.attrs.content).toBe('#0A1938')
+    unregisterAuthHero()
+    expect(getActiveSystemBarSurface()).toBe('app')
+    expect(metas.find((m) => m.attrs.name === 'theme-color')?.attrs.content).toBe('#F5F4F0')
   })
 
   it('sincroniza tokens de index.css, public/manifest.json y reglas sin transición de fondo en raíz', () => {
@@ -374,6 +386,14 @@ describe('systemTheme — sincronización de barras del sistema en móviles y PW
     assertNoBackgroundTransition('src/components/auth/AuthLayout/AuthLayout.module.css', '.mobile', {
       requireExplicitTransition: true,
     })
+    assertNoBackgroundTransition('src/components/auth/AuthLayout/AuthLayout.module.css', '.mobileHero', {
+      requireExplicitTransition: true,
+    })
+    assertNoBackgroundTransition('src/components/auth/AuthLayout/AuthLayout.module.css', '.mobileSheet', {
+      requireExplicitTransition: true,
+    })
+    assertNoBackgroundTransition('src/components/auth/AuthLayout/AuthLayout.module.css', '.mobileHeroTopBlend')
+    assertNoBackgroundTransition('src/components/auth/AuthLayout/AuthLayout.module.css', '.mobileSheetBottomBlend')
     assertNoBackgroundTransition('src/pages/TermsPage.module.css', '.container', {
       requireExplicitTransition: true,
     })
@@ -410,6 +430,15 @@ describe('systemTheme — sincronización de barras del sistema en móviles y PW
     expect(atmosCss).toContain('#020408 env(safe-area-inset-top, 0px)')
     expect(atmosCss).toContain('#FAF4EC env(safe-area-inset-bottom, 0px)')
     expect(atmosCss).toContain('#020408 env(safe-area-inset-bottom, 0px)')
+    expect(atmosCss).toContain('position: fixed;')
+
+    const authCss = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/components/auth/AuthLayout/AuthLayout.module.css'),
+      'utf-8',
+    )
+    expect(authCss).toContain('.mobileHeroTopBlend')
+    expect(authCss).toContain('.mobileSheetBottomBlend')
+    expect(authCss).toContain('env(safe-area-inset-bottom, 0px)')
 
     const lunarCss = fs.readFileSync(
       path.resolve(process.cwd(), 'src/components/ui/AtmosphericBackground/LunarLoading.module.css'),
@@ -494,6 +523,88 @@ describe('systemTheme — sincronización de barras del sistema en móviles y PW
       expect(content, `${modPath} debe usar --mobile-top-clearance`).toContain('--mobile-top-clearance')
       expect(content, `${modPath} debe combinar con env(safe-area-inset-top`).toContain('env(safe-area-inset-top')
     }
+  })
+
+  it('garantiza difuminado edge-to-edge fijo (iOS 18/26 Liquid Glass y Android) por encima de cards en pantallas verificadas (§16.7)', () => {
+    const read = (relPath: string) => fs.readFileSync(path.resolve(process.cwd(), relPath), 'utf-8')
+
+    // 1. AuthLayout móvil (pantalla bicolor: hero --auth-hero-bg arriba, hoja --surface abajo)
+    const authTsx = read('src/components/auth/AuthLayout/AuthLayout.tsx')
+    const authCss = read('src/components/auth/AuthLayout/AuthLayout.module.css')
+
+    // Ambos sellos se montan directamente en .mobile (fuera de .mobileHero) para sobrevivir al scroll
+    expect(authTsx).toContain('styles.mobileHeroTopBlend')
+    expect(authTsx).toContain('styles.mobileSheetBottomBlend')
+    expect(authTsx.indexOf('styles.mobileHeroTopBlend')).toBeLessThan(authTsx.indexOf('<header className={styles.mobileHero}>'))
+    expect(authTsx.indexOf('styles.mobileSheetBottomBlend')).toBeGreaterThan(authTsx.indexOf('</main>'))
+
+    // Sello superior fijo + franja sólida ::before en safe-area-inset-top + cobertura dark dual
+    const topBlendMatch = authCss.match(/\.mobileHeroTopBlend\s*\{([^}]*)\}/)
+    expect(topBlendMatch?.[1]).toBeDefined()
+    expect(topBlendMatch?.[1]).toContain('position: fixed;')
+    expect(topBlendMatch?.[1]).toContain('top: var(--alto-sin-conexion, 0px);')
+    expect(topBlendMatch?.[1]).toContain('pointer-events: none;')
+    expect(topBlendMatch?.[1]).toContain('transition: none;')
+    const topBlendZ = Number(topBlendMatch?.[1].match(/z-index:\s*(\d+)/)?.[1] ?? 0)
+    expect(topBlendZ).toBeGreaterThanOrEqual(20)
+    expect(topBlendZ).toBeLessThan(50)
+    expect(authCss).toMatch(/\.mobileHeroTopBlend::before\s*\{[^}]*height:\s*max\(2px,\s*env\(safe-area-inset-top,\s*0px\)\)/s)
+    expect(authCss).toContain(':global([data-theme="dark"]) .mobileHeroTopBlend')
+    expect(authCss).toContain(':global(.dark) .mobileHeroTopBlend')
+
+    // Sello inferior fijo en var(--surface) para que Safari iOS 26 / Home Indicator / Android no muestreen el azul marino del hero
+    const bottomBlendMatch = authCss.match(/\.mobileSheetBottomBlend\s*\{([^}]*)\}/)
+    expect(bottomBlendMatch?.[1]).toBeDefined()
+    expect(bottomBlendMatch?.[1]).toContain('position: fixed;')
+    expect(bottomBlendMatch?.[1]).toContain('bottom: 0;')
+    expect(bottomBlendMatch?.[1]).toContain('height: max(2px, env(safe-area-inset-bottom, 0px));')
+    expect(bottomBlendMatch?.[1]).toContain('background-color: var(--surface);')
+    expect(bottomBlendMatch?.[1]).toContain('pointer-events: none;')
+    expect(bottomBlendMatch?.[1]).toContain('transition: none;')
+    const bottomBlendZ = Number(bottomBlendMatch?.[1].match(/z-index:\s*(\d+)/)?.[1] ?? 0)
+    expect(bottomBlendZ).toBeGreaterThanOrEqual(20)
+    expect(bottomBlendZ).toBeLessThan(50)
+    expect(authCss).toMatch(/\.mobileSheetBottomBlend::before\s*\{[^}]*linear-gradient/s)
+    expect(authCss).toContain(':global([data-theme="dark"]) .mobileSheetBottomBlend::before')
+    expect(authCss).toContain(':global(.dark) .mobileSheetBottomBlend::before')
+
+    // 2. AtmosphericBackground + OnboardingPage (viñetas encima de cards y fijas en móvil)
+    const atmosTsx = read('src/components/ui/AtmosphericBackground/AtmosphericBackground.tsx')
+    const atmosCss = read('src/components/ui/AtmosphericBackground/AtmosphericBackground.module.css')
+    const onboardingCss = read('src/pages/onboarding/OnboardingPage.module.css')
+
+    // Viñetas renderizadas DESPUÉS de {children} (nunca atrapadas dentro de .decorationsLayer z-index: 0)
+    const childrenPos = atmosTsx.indexOf('{children}')
+    expect(childrenPos).toBeGreaterThan(-1)
+    expect(atmosTsx.indexOf('styles.topVignette')).toBeGreaterThan(childrenPos)
+    expect(atmosTsx.indexOf('styles.bottomVignette')).toBeGreaterThan(childrenPos)
+
+    // z-index > 10 (encima de .card/.inner) y < 50 (debajo de ThemeToggle/Modal/Toast) + transition: none
+    const topVigMatch = atmosCss.match(/\.topVignette\s*\{([^}]*)\}/)
+    const bottomVigMatch = atmosCss.match(/\.bottomVignette\s*\{([^}]*)\}/)
+    expect(topVigMatch?.[1]).toContain('transition: none;')
+    expect(topVigMatch?.[1]).toContain('pointer-events: none;')
+    expect(bottomVigMatch?.[1]).toContain('transition: none;')
+    expect(bottomVigMatch?.[1]).toContain('pointer-events: none;')
+    const topVigZ = Number(topVigMatch?.[1].match(/z-index:\s*(\d+)/)?.[1] ?? 0)
+    const bottomVigZ = Number(bottomVigMatch?.[1].match(/z-index:\s*(\d+)/)?.[1] ?? 0)
+    expect(topVigZ).toBeGreaterThan(10)
+    expect(topVigZ).toBeLessThan(50)
+    expect(bottomVigZ).toBeGreaterThan(10)
+    expect(bottomVigZ).toBeLessThan(50)
+
+    // Franjas sólidas de muestreo iOS 26 / Android y paridad dark mode ([data-theme="dark"] y .dark)
+    expect(atmosCss).toMatch(/\.topVignette::before\s*\{[^}]*height:\s*max\(2px,\s*env\(safe-area-inset-top,\s*0px\)\)/s)
+    expect(atmosCss).toMatch(/\.bottomVignette::after\s*\{[^}]*height:\s*max\(2px,\s*env\(safe-area-inset-bottom,\s*0px\)\)/s)
+    expect(atmosCss).toContain(':global(.dark) .topVignette')
+    expect(atmosCss).toContain(':global(.dark) .bottomVignette')
+
+    // En móvil (<= 767.98px) ambas viñetas pasan a position: fixed ancladas al viewport
+    expect(atmosCss).toMatch(/@media\s*\(max-width:\s*767\.98px\)\s*\{[\s\S]*\.topVignette\s*\{[^}]*position:\s*fixed;[^}]*top:\s*var\(--alto-sin-conexion,\s*0px\);/s)
+    expect(atmosCss).toMatch(/@media\s*\(max-width:\s*767\.98px\)\s*\{[\s\S]*\.bottomVignette\s*\{[^}]*position:\s*fixed;[^}]*bottom:\s*0;/s)
+
+    // Onboarding móvil despeja el velo inferior fijo de 44px para que el pie no quede tapado
+    expect(onboardingCss).toMatch(/@media\s*\(max-width:\s*767\.98px\)\s*\{[^}]*\.page\s*\{[^}]*padding-bottom:\s*calc\(env\(safe-area-inset-bottom,\s*0px\)\s*\+\s*48px\);/s)
   })
 })
 

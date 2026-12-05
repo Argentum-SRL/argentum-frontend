@@ -126,7 +126,13 @@ export default function RecuperarPassword() {
 
   if (tieneParams) {
     return (
-      <AuthLayout title="Restablecer contraseña" leftPanel={<WppChatMockup />}>
+      <AuthLayout
+        title="Restablecer contraseña"
+        mobileTitle="Nueva contraseña"
+        mobileBackTo="/login"
+        mobileBackLabel="Volver al inicio de sesión"
+        leftPanel={<WppChatMockup />}
+      >
         <form onSubmit={handleResetPassword} noValidate>
           <div className={styles.stepHeader}>
             <p className={styles.description}>
@@ -140,14 +146,17 @@ export default function RecuperarPassword() {
                 label="Nueva contraseña"
                 type={showPassword ? 'text' : 'password'}
                 autoComplete="new-password"
+                enterKeyHint="next"
                 value={nuevaPassword}
                 onChange={setNuevaPassword}
                 error={passwordError}
+                placeholder="Mínimo 8 caracteres"
                 rightSlot={
                   <button
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
                     aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                    aria-pressed={showPassword}
                     className={styles.togglePassword}
                   >
                     {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -160,14 +169,17 @@ export default function RecuperarPassword() {
                 label="Confirmar"
                 type={showConfirmPassword ? 'text' : 'password'}
                 autoComplete="new-password"
+                enterKeyHint="done"
                 value={confirmarPassword}
                 onChange={setConfirmarPassword}
                 error={confirmarPasswordError}
+                placeholder="Repetí tu contraseña"
                 rightSlot={
                   <button
                     type="button"
                     onClick={() => setShowConfirmPassword((v) => !v)}
                     aria-label={showConfirmPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                    aria-pressed={showConfirmPassword}
                     className={styles.togglePassword}
                   >
                     {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -177,7 +189,7 @@ export default function RecuperarPassword() {
             </div>
           </div>
 
-          {apiError && <p className={styles.error}>{apiError}</p>}
+          {apiError && <p className={styles.error} role="alert">{apiError}</p>}
 
           <button type="submit" disabled={loading} className={styles.submitBtn}>
             {loading ? 'Restableciendo...' : 'Restablecer contraseña'}
@@ -196,7 +208,17 @@ export default function RecuperarPassword() {
 
   if (modoManual) {
     return (
-      <AuthLayout title="Restablecer contraseña" leftPanel={<WppChatMockup />}>
+      <AuthLayout
+        title="Restablecer contraseña"
+        mobileTitle="Ingresar código"
+        onMobileBack={() => {
+          setModoManual(false)
+          setHasSubmitted(false)
+          setApiError(null)
+        }}
+        mobileBackLabel="Volver a solicitar código"
+        leftPanel={<WppChatMockup />}
+      >
         <form onSubmit={handleResetPassword} noValidate>
           <p className={styles.description}>
             Ingresá tu mail, el código de 6 dígitos recibido y tu nueva contraseña.
@@ -206,15 +228,23 @@ export default function RecuperarPassword() {
             label="Mail"
             type="email"
             autoComplete="email"
+            inputMode="email"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            enterKeyHint="next"
             value={email}
             onChange={setEmail}
             error={emailError}
+            placeholder="tu@email.com"
           />
 
           <Field
             label="Código de recuperación"
             type="text"
             inputMode="numeric"
+            autoComplete="one-time-code"
+            enterKeyHint="next"
             maxLength={6}
             placeholder="123456"
             value={codigo}
@@ -228,14 +258,17 @@ export default function RecuperarPassword() {
                 label="Nueva contraseña"
                 type={showPassword ? 'text' : 'password'}
                 autoComplete="new-password"
+                enterKeyHint="next"
                 value={nuevaPassword}
                 onChange={setNuevaPassword}
                 error={passwordError}
+                placeholder="Mínimo 8 caracteres"
                 rightSlot={
                   <button
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
                     aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                    aria-pressed={showPassword}
                     className={styles.togglePassword}
                   >
                     {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -248,14 +281,17 @@ export default function RecuperarPassword() {
                 label="Confirmar"
                 type={showConfirmPassword ? 'text' : 'password'}
                 autoComplete="new-password"
+                enterKeyHint="done"
                 value={confirmarPassword}
                 onChange={setConfirmarPassword}
                 error={confirmarPasswordError}
+                placeholder="Repetí tu contraseña"
                 rightSlot={
                   <button
                     type="button"
                     onClick={() => setShowConfirmPassword((v) => !v)}
                     aria-label={showConfirmPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                    aria-pressed={showConfirmPassword}
                     className={styles.togglePassword}
                   >
                     {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -265,7 +301,7 @@ export default function RecuperarPassword() {
             </div>
           </div>
 
-          {apiError && <p className={styles.error}>{apiError}</p>}
+          {apiError && <p className={styles.error} role="alert">{apiError}</p>}
 
           <Button
             type="submit"
@@ -303,7 +339,17 @@ export default function RecuperarPassword() {
 
   if (enviado) {
     return (
-      <AuthLayout title="Código de recuperación enviado" leftPanel={<WppChatMockup />}>
+      <AuthLayout
+        title="Código de recuperación enviado"
+        mobileTitle="Revisá tu mail"
+        onMobileBack={() => {
+          setEnviado(false)
+          setHasSubmitted(false)
+          setApiError(null)
+        }}
+        mobileBackLabel="Cambiar email"
+        leftPanel={<WppChatMockup />}
+      >
         <div className={styles.successContainer}>
           <div className={styles.successIconWrap}>
             <CheckCircle2 size={48} className={styles.successIcon} />
@@ -349,7 +395,13 @@ export default function RecuperarPassword() {
   }
 
   return (
-    <AuthLayout title="Restablecer contraseña" leftPanel={<WppChatMockup />}>
+    <AuthLayout
+      title="Restablecer contraseña"
+      mobileTitle="Recuperar contraseña"
+      mobileBackTo="/login"
+      mobileBackLabel="Volver al inicio de sesión"
+      leftPanel={<WppChatMockup />}
+    >
       <form onSubmit={handleSendCode} noValidate>
         <p className={styles.description}>
           Ingresá tu mail y te va a llegar un enlace y un código para restablecer tu contraseña.
@@ -359,13 +411,19 @@ export default function RecuperarPassword() {
           label="Mail"
           type="email"
           autoComplete="email"
+          inputMode="email"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          enterKeyHint="send"
           value={email}
           onChange={setEmail}
           autoFocus={esPunteroFino()}
           error={emailError}
+          placeholder="tu@email.com"
         />
 
-        {apiError && <p className={styles.error}>{apiError}</p>}
+        {apiError && <p className={styles.error} role="alert">{apiError}</p>}
 
         <Button
           type="submit"

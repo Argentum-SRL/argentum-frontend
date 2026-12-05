@@ -14,7 +14,8 @@
   background-image: radial-gradient(circle at 82% 14%, #FFFDF8 0%, #FAF4EC 28%, #F3EBE0 62%, #ECE2D2 100%);
 }
 
-:global([data-theme="dark"]) .container {
+:global([data-theme="dark"]) .container,
+:global(.dark) .container {
   /* Modo Oscuro: Noche Lunar — Luz de plata fría sobre obsidiana e índigo de medianoche */
   background-color: #020408;
   background-image: radial-gradient(circle at 82% 14%, #0E1B33 0%, #071021 32%, #040813 65%, #020408 100%);
@@ -145,7 +146,7 @@
   user-select: none;
 }
 
-/* ── Viñetas de Camuflaje para Safe Areas (iOS Status Bar & Home Bar) ───── */
+/* ── Viñetas de Camuflaje para Safe Areas (iOS Status Bar, Liquid Glass & Home Bar) ── */
 .topVignette {
   position: absolute;
   top: 0;
@@ -157,20 +158,40 @@
     #FAF4EC 0%,
     #FAF4EC env(safe-area-inset-top, 0px),
     rgba(250, 244, 236, 0.94) calc(env(safe-area-inset-top, 0px) + 14px),
+    rgba(250, 244, 236, 0.48) calc(env(safe-area-inset-top, 0px) + 32px),
     rgba(250, 244, 236, 0) 100%
   );
   pointer-events: none;
-  z-index: 5;
+  transition: none;
+  z-index: 25;
 }
 
-:global([data-theme="dark"]) .topVignette {
+.topVignette::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: max(2px, env(safe-area-inset-top, 0px));
+  background-color: #FAF4EC;
+  transition: none;
+}
+
+:global([data-theme="dark"]) .topVignette,
+:global(.dark) .topVignette {
   background: linear-gradient(
     to bottom,
     #020408 0%,
     #020408 env(safe-area-inset-top, 0px),
     rgba(2, 4, 8, 0.94) calc(env(safe-area-inset-top, 0px) + 14px),
+    rgba(2, 4, 8, 0.48) calc(env(safe-area-inset-top, 0px) + 32px),
     rgba(2, 4, 8, 0) 100%
   );
+}
+
+:global([data-theme="dark"]) .topVignette::before,
+:global(.dark) .topVignette::before {
+  background-color: #020408;
 }
 
 .bottomVignette {
@@ -184,20 +205,40 @@
     #FAF4EC 0%,
     #FAF4EC env(safe-area-inset-bottom, 0px),
     rgba(250, 244, 236, 0.92) calc(env(safe-area-inset-bottom, 0px) + 12px),
+    rgba(250, 244, 236, 0.46) calc(env(safe-area-inset-bottom, 0px) + 28px),
     rgba(250, 244, 236, 0) 100%
   );
   pointer-events: none;
-  z-index: 5;
+  transition: none;
+  z-index: 25;
 }
 
-:global([data-theme="dark"]) .bottomVignette {
+.bottomVignette::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: max(2px, env(safe-area-inset-bottom, 0px));
+  background-color: #FAF4EC;
+  transition: none;
+}
+
+:global([data-theme="dark"]) .bottomVignette,
+:global(.dark) .bottomVignette {
   background: linear-gradient(
     to top,
     #020408 0%,
     #020408 env(safe-area-inset-bottom, 0px),
     rgba(2, 4, 8, 0.92) calc(env(safe-area-inset-bottom, 0px) + 12px),
+    rgba(2, 4, 8, 0.46) calc(env(safe-area-inset-bottom, 0px) + 28px),
     rgba(2, 4, 8, 0) 100%
   );
+}
+
+:global([data-theme="dark"]) .bottomVignette::after,
+:global(.dark) .bottomVignette::after {
+  background-color: #020408;
 }
 
 /* ── Tarjeta Elevada de Primer Plano (Monolito de Cristal y Plata) ──────── */
@@ -248,6 +289,22 @@
   to {
     opacity: 1;
     transform: scale(1) translateY(0);
+  }
+}
+
+/* En móvil las viñetas permanecen fijas al viewport para difuminar tarjetas al scrollear
+   y fijar el muestreo de barras superior/inferior de iOS (Liquid Glass) y Android. */
+@media (max-width: 767.98px) {
+  .topVignette {
+    position: fixed;
+    top: var(--alto-sin-conexion, 0px);
+    height: calc(env(safe-area-inset-top, 0px) + var(--mobile-top-clearance, 48px));
+  }
+
+  .bottomVignette {
+    position: fixed;
+    bottom: 0;
+    height: calc(env(safe-area-inset-bottom, 0px) + 44px);
   }
 }
 

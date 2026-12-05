@@ -107,9 +107,13 @@ export default function LoginPage() {
   }
 
   return (
-    <AuthLayout title="Te damos la bienvenida de vuelta" leftPanel={<WppChatMockup />}>
+    <AuthLayout
+      title="Te damos la bienvenida de vuelta"
+      mobileTitle="Iniciar sesión"
+      leftPanel={<WppChatMockup />}
+    >
       {successMessage && (
-        <div className={styles.successBanner}>
+        <div className={styles.successBanner} role="status">
           <CheckCircle2 size={20} />
           <p className={styles.successText}>{successMessage}</p>
         </div>
@@ -119,6 +123,11 @@ export default function LoginPage() {
           id="login-email"
           name="email"
           autoComplete="username email"
+          inputMode="email"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          enterKeyHint="next"
           label="Mail"
           type="email"
           value={email}
@@ -132,6 +141,7 @@ export default function LoginPage() {
           id="login-password"
           name="password"
           autoComplete="current-password"
+          enterKeyHint="done"
           label="Contraseña"
           type={showPassword ? 'text' : 'password'}
           value={password}
@@ -143,6 +153,7 @@ export default function LoginPage() {
               type="button"
               onClick={() => setShowPassword((v) => !v)}
               aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+              aria-pressed={showPassword}
               className={styles.togglePassword}
             >
               {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -157,7 +168,7 @@ export default function LoginPage() {
         </div>
 
         {apiError && (
-          <div className={styles.errorContainer}>
+          <div className={styles.errorContainer} role="alert">
             <p className={styles.error}>{apiError}</p>
             {isEmailNoVerificado && (
               <Link

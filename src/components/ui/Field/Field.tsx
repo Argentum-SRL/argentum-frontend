@@ -9,6 +9,10 @@ interface FieldProps {
   name?: string
   autoComplete?: string
   autoFocus?: boolean
+  autoCapitalize?: 'off' | 'none' | 'on' | 'sentences' | 'words' | 'characters'
+  autoCorrect?: 'on' | 'off'
+  spellCheck?: boolean
+  enterKeyHint?: 'enter' | 'done' | 'go' | 'next' | 'previous' | 'search' | 'send'
   error?: string | null
   rightSlot?: ReactNode
   placeholder?: string
@@ -32,6 +36,10 @@ const Field = memo(({
   name,
   autoComplete,
   autoFocus,
+  autoCapitalize,
+  autoCorrect,
+  spellCheck,
+  enterKeyHint,
   error,
   rightSlot,
   placeholder,
@@ -61,6 +69,7 @@ const Field = memo(({
       </label>
       <div className={styles.inputWrap}>
         <input
+          data-field-input=""
           id={id}
           name={name}
           type={type}
@@ -68,6 +77,10 @@ const Field = memo(({
           onChange={(e) => onChange(e.target.value)}
           autoFocus={autoFocus}
           autoComplete={autoComplete}
+          autoCapitalize={autoCapitalize}
+          autoCorrect={autoCorrect}
+          spellCheck={spellCheck}
+          enterKeyHint={enterKeyHint}
           className={inputCls}
           placeholder={placeholder}
           inputMode={inputMode}

@@ -1,6 +1,6 @@
 [
-  {"id":"components/auth/CrearPasswordBloqueo/CrearPasswordBloqueo.tsx:56","archivo":"components/auth/CrearPasswordBloqueo/CrearPasswordBloqueo.tsx","linea":56,"tipo":"success","titulo":"Contraseña creada.","largo":18},
-  {"id":"components/auth/CrearPasswordBloqueo/CrearPasswordBloqueo.tsx:64","archivo":"components/auth/CrearPasswordBloqueo/CrearPasswordBloqueo.tsx","linea":64,"tipo":"error","titulo":"No se pudo guardar la contraseña. Revisá los datos y probá de nuevo.","largo":68},
+  {"id":"components/auth/CrearPasswordBloqueo/CrearPasswordBloqueo.tsx:59","archivo":"components/auth/CrearPasswordBloqueo/CrearPasswordBloqueo.tsx","linea":59,"tipo":"success","titulo":"Contraseña creada.","largo":18},
+  {"id":"components/auth/CrearPasswordBloqueo/CrearPasswordBloqueo.tsx:67","archivo":"components/auth/CrearPasswordBloqueo/CrearPasswordBloqueo.tsx","linea":67,"tipo":"error","titulo":"No se pudo guardar la contraseña. Revisá los datos y probá de nuevo.","largo":68},
   {"id":"components/billeteras/ActualizarSaldoModal.tsx:98","archivo":"components/billeteras/ActualizarSaldoModal.tsx","linea":98,"tipo":"error","titulo":"No se pudo revisar el saldo. Probá de nuevo.","largo":44},
   {"id":"components/billeteras/ActualizarSaldoModal.tsx:127","archivo":"components/billeteras/ActualizarSaldoModal.tsx","linea":127,"tipo":"success","titulo":"Saldo actualizado.","largo":18},
   {"id":"components/billeteras/ActualizarSaldoModal.tsx:133","archivo":"components/billeteras/ActualizarSaldoModal.tsx","linea":133,"tipo":"error","titulo":"No se pudo actualizar el saldo. Probá de nuevo.","largo":47},
@@ -26,7 +26,7 @@
   {"id":"components/onboarding/StepCicloFinanciero.tsx:80","archivo":"components/onboarding/StepCicloFinanciero.tsx","linea":80,"tipo":"error","titulo":"No se pudieron guardar tus preferencias. Probá de nuevo.","largo":56},
   {"id":"components/onboarding/StepDatosPersonales.tsx:71","archivo":"components/onboarding/StepDatosPersonales.tsx","linea":71,"tipo":"error","titulo":"No se pudieron guardar tus datos. Probá de nuevo.","largo":49},
   {"id":"components/onboarding/StepMoneda.tsx:102","archivo":"components/onboarding/StepMoneda.tsx","linea":102,"tipo":"error","titulo":"No se pudo terminar de configurar tu cuenta. Probá de nuevo.","largo":60},
-  {"id":"components/onboarding/StepWhatsApp.tsx:34","archivo":"components/onboarding/StepWhatsApp.tsx","linea":34,"tipo":"error","titulo":"No se pudo cambiar el permiso de lectura de mensajes. Probá de nuevo.","largo":69},
+  {"id":"components/onboarding/StepWhatsApp.tsx:35","archivo":"components/onboarding/StepWhatsApp.tsx","linea":35,"tipo":"error","titulo":"No se pudo cambiar el permiso de lectura de mensajes. Probá de nuevo.","largo":69},
   {"id":"components/perfil/FotoCropModal.tsx:161","archivo":"components/perfil/FotoCropModal.tsx","linea":161,"tipo":"success","titulo":"Foto de perfil actualizada.","largo":27},
   {"id":"components/perfil/FotoCropModal.tsx:169","archivo":"components/perfil/FotoCropModal.tsx","linea":169,"tipo":"error","titulo":"No se pudo subir la foto. Probá de nuevo.","largo":41},
   {"id":"components/perfil/PerfilFinancieroCard.tsx:78","archivo":"components/perfil/PerfilFinancieroCard.tsx","linea":78,"tipo":"error","titulo":"No se pudo abrir el formulario. Probá de nuevo.","largo":47},

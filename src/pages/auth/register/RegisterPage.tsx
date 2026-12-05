@@ -1,7 +1,7 @@
 import { type FormEvent, useState, useEffect, useCallback, useRef } from 'react'
 import { esPunteroFino } from '@/utils/foco'
 import { useNavigate, Link } from 'react-router-dom'
-import { Eye, EyeOff } from '@/components/ui/icons'
+import { Eye, EyeOff, Check } from '@/components/ui/icons'
 import GoogleLoginButton from '@/components/ui/GoogleLoginButton/GoogleLoginButton'
 import AuthLayout from '@/components/auth/AuthLayout/AuthLayout'
 import DashboardMockup from '@/components/mock/DashboardMockup/DashboardMockup'
@@ -299,7 +299,11 @@ export default function RegisterPage() {
   }, [])
 
   return (
-    <AuthLayout title="Crear cuenta" leftPanel={<DashboardMockup />}>
+    <AuthLayout
+      title="Crear cuenta"
+      mobileTitle="Crear cuenta"
+      leftPanel={<DashboardMockup />}
+    >
       <form onSubmit={handleSubmit} noValidate>
         <div className={styles.nameRow}>
           <div className={styles.nameCol}>
@@ -307,6 +311,7 @@ export default function RegisterPage() {
               id="register-nombre"
               name="given-name"
               autoComplete="given-name"
+              enterKeyHint="next"
               label="Nombre"
               type="text"
               value={nombre}
@@ -321,6 +326,7 @@ export default function RegisterPage() {
               id="register-apellido"
               name="family-name"
               autoComplete="family-name"
+              enterKeyHint="next"
               label="Apellido"
               type="text"
               value={apellido}
@@ -335,6 +341,11 @@ export default function RegisterPage() {
           id="register-email"
           name="email"
           autoComplete="email"
+          inputMode="email"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          enterKeyHint="next"
           label="Mail"
           type="email"
           value={email}
@@ -349,16 +360,19 @@ export default function RegisterPage() {
               id="register-password"
               name="new-password"
               autoComplete="new-password"
+              enterKeyHint="next"
               label="Contraseña"
               type={showPassword ? 'text' : 'password'}
               value={password}
               onChange={setPassword}
               error={passwordError}
+              placeholder="Mínimo 8 caracteres"
               rightSlot={
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
                   aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                  aria-pressed={showPassword}
                   className={styles.togglePassword}
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -371,16 +385,19 @@ export default function RegisterPage() {
               id="register-confirm-password"
               name="confirm-password"
               autoComplete="new-password"
+              enterKeyHint="done"
               label="Repetir"
               type={showConfirmPassword ? 'text' : 'password'}
               value={confirmPassword}
               onChange={setConfirmPassword}
               error={confirmPasswordError}
+              placeholder="Repetí tu contraseña"
               rightSlot={
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword((v) => !v)}
                   aria-label={showConfirmPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                  aria-pressed={showConfirmPassword}
                   className={styles.togglePassword}
                 >
                   {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -391,13 +408,21 @@ export default function RegisterPage() {
         </div>
 
         <div className={styles.termsRow}>
-          <input
-            id="acepta-terminos"
-            type="checkbox"
-            checked={aceptaTerminos}
-            onChange={(e) => setAceptaTerminos(e.target.checked)}
-            className={styles.checkbox}
-          />
+          <span className={styles.checkboxControl}>
+            <input
+              id="acepta-terminos"
+              type="checkbox"
+              checked={aceptaTerminos}
+              onChange={(e) => setAceptaTerminos(e.target.checked)}
+              className={styles.checkboxNative}
+            />
+            <span
+              className={[styles.moduloCheck, aceptaTerminos ? styles.moduloCheckActive : ''].filter(Boolean).join(' ')}
+              aria-hidden="true"
+            >
+              {aceptaTerminos && <Check size={12} strokeWidth={2.5} />}
+            </span>
+          </span>
           <label htmlFor="acepta-terminos" className={styles.checkboxLabel}>
             Acepto los <Link to="/terminos" target="_blank" rel="noopener noreferrer" className={styles.termsLink}>Términos y Condiciones</Link> y la <Link to="/terminos#politica" target="_blank" rel="noopener noreferrer" className={styles.termsLink}>Política de Privacidad</Link> de Argentum, incluyendo el procesamiento de mis datos financieros mediante servicios de inteligencia artificial de terceros para brindar las funcionalidades del producto, y confirmo que soy mayor de 18 años.
           </label>

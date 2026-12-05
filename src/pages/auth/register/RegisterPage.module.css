@@ -228,20 +228,64 @@
   text-align: left;
 }
 
-.checkbox {
+.checkboxControl {
   position: relative;
-  width: 16px;
-  height: 16px;
-  margin-top: 2px;
-  cursor: pointer;
-  accent-color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
   flex-shrink: 0;
 }
 
-.checkbox::before {
-  content: '';
+.checkboxNative {
   position: absolute;
-  inset: -14px;
+  inset: -12px;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 1;
+}
+
+.moduloCheck {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-alt);
+  color: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  pointer-events: none;
+  transition: border-color var(--motion-fast) ease, background-color var(--motion-fast) ease, color var(--motion-fast) ease;
+}
+
+:global([data-theme="dark"]) .moduloCheck,
+:global(.dark) .moduloCheck {
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.moduloCheckActive {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+:global([data-theme="dark"]) .moduloCheckActive,
+:global(.dark) .moduloCheckActive {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.checkboxNative:focus-visible + .moduloCheck {
+  border-color: var(--primary);
+  box-shadow: var(--focus-ring);
 }
 
 .checkboxLabel {
@@ -282,9 +326,67 @@
 }
 
 @media (max-width: 767.98px) {
+  .nameRow {
+    gap: 8px;
+  }
+
   .passwordRow {
     flex-direction: column;
     gap: 0;
+  }
+
+  .termsRow {
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .checkboxLabel {
+    font-size: 0.75rem;
+    line-height: 1.35;
+  }
+
+  .turnstileWrap {
+    margin: 8px 0 10px;
+    min-height: 60px;
+  }
+
+  .error {
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--error-bg);
+    border: 1px solid rgba(var(--error-rgb), 0.25);
+    margin-bottom: 10px;
+  }
+
+  .submitBtn {
+    height: 44px;
+    border-radius: 9999px;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    box-shadow: var(--elevation-xs);
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .divider {
+    margin: 10px 0;
+  }
+
+  .infoText {
+    font-size: 0.75rem;
+    margin-top: 10px;
+    line-height: 1.35;
+  }
+
+  .footer {
+    margin-top: 12px;
+    font-size: 0.8125rem;
+  }
+
+  .footerLink {
+    font-weight: 700;
+    touch-action: manipulation;
   }
 }
 
@@ -293,7 +395,8 @@
   .phoneInputWrap,
 .submitBtn,
 .altBtn,
-.termsLink {
+.termsLink,
+.moduloCheck {
     transition: none;
     animation: none;
   }

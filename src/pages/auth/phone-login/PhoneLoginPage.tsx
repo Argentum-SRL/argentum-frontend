@@ -8,7 +8,13 @@ import { useTituloPagina } from '@/hooks/useTituloPagina'
 export default function PhoneLoginPage() {
   useTituloPagina('Ingresar con teléfono')
   return (
-    <AuthLayout title="Ingreso con teléfono" leftPanel={<WppChatMockup />}>
+    <AuthLayout
+      title="Ingreso con teléfono"
+      mobileTitle="Ingreso con teléfono"
+      mobileBackTo="/login"
+      mobileBackLabel="Volver al inicio de sesión"
+      leftPanel={<WppChatMockup />}
+    >
       <div className={styles.disabledContainer}>
         <div className={styles.iconWrap}>
           <ShieldAlert size={36} className={styles.noticeIcon} />

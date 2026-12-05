@@ -87,7 +87,11 @@ export default function RegisterPage() {
 
   useEffect(() => {
     let isMounted = true
+    let pollInterval: ReturnType<typeof setInterval> | null = null
     let retryTimer: ReturnType<typeof setTimeout> | null = null
+    let attachedScript: HTMLScriptElement | null = null
+    let onScriptLoad: (() => void) | null = null
+    const container = turnstileContainerRef.current
 
     reportarErrorFrontend({ componente: 'TurnstileDiag', mensaje: 'TURNSTILE_DIAG:mount' })
 
@@ -98,13 +102,20 @@ export default function RegisterPage() {
     const doRender = () => {
       reportarErrorFrontend({
         componente: 'TurnstileDiag',
-        mensaje: `TURNSTILE_DIAG:render_attempt ref=${turnstileContainerRef.current ? 'ok' : 'null'}`,
+        mensaje: `TURNSTILE_DIAG:render_attempt ref=${container ? 'ok' : 'null'}`,
       })
-      if (!isMounted || !window.turnstile?.render || !turnstileContainerRef.current || widgetIdRef.current || !siteKey) {
+      if (
+        !isMounted ||
+        !window.turnstile?.render ||
+        !container ||
+        !container.isConnected ||
+        widgetIdRef.current ||
+        !siteKey
+      ) {
         return
       }
       try {
-        const id = window.turnstile.render(turnstileContainerRef.current, {
+        const id = window.turnstile.render(container, {
           sitekey: siteKey,
           theme: 'auto',
           callback: (token: string) => {
@@ -148,64 +159,90 @@ export default function RegisterPage() {
     }
 
     const renderWidget = () => {
-      if (!isMounted || !turnstileContainerRef.current || widgetIdRef.current || !siteKey) {
+      if (!isMounted || !container || !container.isConnected || widgetIdRef.current || !siteKey) {
         return
       }
       if (window.turnstile?.render) {
         doRender()
       } else {
         let attempts = 0
-        const interval = setInterval(() => {
+        pollInterval = setInterval(() => {
           attempts++
           if (!isMounted || widgetIdRef.current || attempts > 50) {
-            clearInterval(interval)
+            if (pollInterval) {
+              clearInterval(pollInterval)
+              pollInterval = null
+            }
             return
           }
           if (window.turnstile?.render) {
-            clearInterval(interval)
+            if (pollInterval) {
+              clearInterval(pollInterval)
+              pollInterval = null
+            }
             doRender()
           }
         }, 100)
-        retryTimer = setTimeout(() => clearInterval(interval), 5000)
+        retryTimer = setTimeout(() => {
+          if (pollInterval) {
+            clearInterval(pollInterval)
+            pollInterval = null
+          }
+        }, 5000)
       }
     }
 
-    const scriptId = 'cf-turnstile-script'
-    let script = document.getElementById(scriptId) as HTMLScriptElement | null
+    // Diferir un tick evita crear y destruir un iframe a medio montar bajo React StrictMode en dev
+    const mountTimer = setTimeout(() => {
+      if (!isMounted) return
 
-    if (!script) {
-      reportarErrorFrontend({ componente: 'TurnstileDiag', mensaje: 'TURNSTILE_DIAG:script_created' })
-      script = document.createElement('script')
-      script.id = scriptId
-      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
-      script.async = true
-      script.defer = true
-      script.onload = () => {
-        reportarErrorFrontend({ componente: 'TurnstileDiag', mensaje: 'TURNSTILE_DIAG:script_loaded' })
+      const scriptId = 'cf-turnstile-script'
+      let script = document.getElementById(scriptId) as HTMLScriptElement | null
+
+      if (!script) {
+        reportarErrorFrontend({ componente: 'TurnstileDiag', mensaje: 'TURNSTILE_DIAG:script_created' })
+        script = document.createElement('script')
+        script.id = scriptId
+        script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+        script.async = true
+        script.defer = true
+        onScriptLoad = () => {
+          reportarErrorFrontend({ componente: 'TurnstileDiag', mensaje: 'TURNSTILE_DIAG:script_loaded' })
+          renderWidget()
+        }
+        attachedScript = script
+        script.addEventListener('load', onScriptLoad)
+        document.head.appendChild(script)
+      } else if (window.turnstile?.render) {
+        reportarErrorFrontend({ componente: 'TurnstileDiag', mensaje: 'TURNSTILE_DIAG:script_reused' })
         renderWidget()
+      } else {
+        reportarErrorFrontend({ componente: 'TurnstileDiag', mensaje: 'TURNSTILE_DIAG:script_reused' })
+        onScriptLoad = () => {
+          reportarErrorFrontend({ componente: 'TurnstileDiag', mensaje: 'TURNSTILE_DIAG:script_loaded' })
+          renderWidget()
+        }
+        attachedScript = script
+        script.addEventListener('load', onScriptLoad)
       }
-      document.head.appendChild(script)
-    } else if (window.turnstile?.render) {
-      reportarErrorFrontend({ componente: 'TurnstileDiag', mensaje: 'TURNSTILE_DIAG:script_reused' })
-      renderWidget()
-    } else {
-      reportarErrorFrontend({ componente: 'TurnstileDiag', mensaje: 'TURNSTILE_DIAG:script_reused' })
-      script.addEventListener('load', () => {
-        reportarErrorFrontend({ componente: 'TurnstileDiag', mensaje: 'TURNSTILE_DIAG:script_loaded' })
-        renderWidget()
-      })
-    }
+    }, 0)
 
     return () => {
       isMounted = false
+      clearTimeout(mountTimer)
+      if (pollInterval) clearInterval(pollInterval)
       if (retryTimer) clearTimeout(retryTimer)
-      if (widgetIdRef.current && window.turnstile) {
+      if (attachedScript && onScriptLoad) {
+        attachedScript.removeEventListener('load', onScriptLoad)
+      }
+      const activeWidgetId = widgetIdRef.current
+      widgetIdRef.current = null
+      if (activeWidgetId && window.turnstile && container?.childElementCount) {
         try {
-          window.turnstile.remove(widgetIdRef.current)
+          window.turnstile.remove(activeWidgetId)
         } catch {
           // ignore
         }
-        widgetIdRef.current = null
       }
     }
   }, [siteKey])

@@ -49,6 +49,10 @@ export default defineConfig(({ command, mode }) => {
     },
   },
   server: {
+    headers: {
+      // Evita el warning de Cross-Origin-Opener-Policy del popup de Google Identity Services en dev
+      'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
+    },
     fs: {
       allow: [rootDir],
     },

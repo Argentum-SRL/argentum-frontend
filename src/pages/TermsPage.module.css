@@ -62,6 +62,18 @@
   margin: 0 auto;
   padding: 32px 24px;
   box-sizing: border-box;
+  animation: termsEnter var(--motion-base) var(--ease-out) backwards;
+}
+
+@keyframes termsEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(14px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
 }
 
 .card {
@@ -187,6 +199,7 @@
 @media (prefers-reduced-motion: reduce) {
   .container,
   .header,
+  .mainContent,
   .footer,
   .backBtn,
   .navLink {

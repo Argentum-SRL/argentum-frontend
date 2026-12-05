@@ -303,6 +303,7 @@ export default function RegisterPage() {
       title="Crear cuenta"
       mobileTitle="Crear cuenta"
       leftPanel={<DashboardMockup />}
+      compact
     >
       <form onSubmit={handleSubmit} noValidate>
         <div className={styles.nameRow}>
@@ -366,7 +367,7 @@ export default function RegisterPage() {
               value={password}
               onChange={setPassword}
               error={passwordError}
-              placeholder="Mínimo 8 caracteres"
+              placeholder="Mín. 8 caracteres"
               rightSlot={
                 <button
                   type="button"
@@ -391,7 +392,7 @@ export default function RegisterPage() {
               value={confirmPassword}
               onChange={setConfirmPassword}
               error={confirmPasswordError}
-              placeholder="Repetí tu contraseña"
+              placeholder="Repetí tu clave"
               rightSlot={
                 <button
                   type="button"
@@ -424,7 +425,7 @@ export default function RegisterPage() {
             </span>
           </span>
           <label htmlFor="acepta-terminos" className={styles.checkboxLabel}>
-            Acepto los <Link to="/terminos" target="_blank" rel="noopener noreferrer" className={styles.termsLink}>Términos y Condiciones</Link> y la <Link to="/terminos#politica" target="_blank" rel="noopener noreferrer" className={styles.termsLink}>Política de Privacidad</Link> de Argentum, incluyendo el procesamiento de mis datos financieros mediante servicios de inteligencia artificial de terceros para brindar las funcionalidades del producto, y confirmo que soy mayor de 18 años.
+            Acepto los <Link to="/terminos" target="_blank" rel="noopener noreferrer" className={styles.termsLink}>Términos</Link>, la <Link to="/terminos#politica" target="_blank" rel="noopener noreferrer" className={styles.termsLink}>Política de Privacidad</Link> (incl. IA) y confirmo ser mayor de 18 años.
           </label>
         </div>
 
@@ -455,8 +456,7 @@ export default function RegisterPage() {
         </div>
 
         <p className={styles.infoText}>
-          Una vez registrado, podrás asociar tu WhatsApp desde tu perfil
-          para anotar y consultar por chat.
+          Podés vincular WhatsApp después desde tu perfil.
         </p>
 
         <p className={styles.footer}>

@@ -24,11 +24,11 @@
   position: relative;
   min-width: 0;
   min-height: 100dvh;
-  padding: calc(32px + var(--alto-sin-conexion, 0px)) 32px 28px;
+  padding: calc(20px + var(--alto-sin-conexion, 0px)) 32px 18px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 24px;
+  gap: 16px;
   box-sizing: border-box;
 }
 
@@ -153,7 +153,11 @@
   width: 100%;
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: center;
+}
+
+.skyMockupSlot > * {
+  width: 100%;
 }
 
 .lunarCenterpiece {
@@ -200,24 +204,64 @@
   color: var(--text);
   border-radius: 32px 0 0 32px;
   box-shadow: var(--elevation-xl);
-  padding: calc(32px + var(--alto-sin-conexion, 0px)) 32px 28px;
+  padding: calc(20px + var(--alto-sin-conexion, 0px)) 32px 16px;
   box-sizing: border-box;
   transition: color 0.2s ease;
-  --field-mb: 12px;
-  --field-label-mb: 4px;
+  --field-mb: 10px;
+  --field-label-mb: 3px;
 }
 
 .rightPanelCompact {
-  padding: calc(28px + var(--alto-sin-conexion, 0px)) 28px 24px;
+  padding: calc(12px + var(--alto-sin-conexion, 0px)) 28px 10px;
+  --field-mb: 8px;
+  --field-label-mb: 2px;
+}
+
+.rightPanelCompact .surfaceBody {
+  padding: 10px 0 4px;
+}
+
+.rightPanelCompact .surfaceHeading {
+  margin-bottom: 10px;
+}
+
+.rightPanelCompact .surfaceTitle {
+  font-size: 1.4375rem;
+}
+
+.rightPanelCompact .surfaceFormContent label {
+  font-size: 0.75rem;
+  line-height: 1.2;
+}
+
+.rightPanelCompact .surfaceFormContent input[data-field-input] {
+  height: 38px;
+}
+
+.rightPanelCompact .surfaceFormContent button[type="submit"] {
+  height: 40px;
+}
+
+.rightPanelCompact .surfaceBottomLine {
+  min-height: 18px;
 }
 
 .surfaceTopRow {
+  position: absolute;
+  top: calc(18px + var(--alto-sin-conexion, 0px));
+  left: 32px;
+  right: 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-height: 40px;
-  flex-shrink: 0;
+  min-height: 36px;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.surfaceTopRow > * {
+  pointer-events: auto;
 }
 
 .surfaceBackLink {
@@ -253,7 +297,7 @@
   align-items: center;
   min-height: 0;
   overflow-y: auto;
-  padding: 20px 0;
+  padding: 28px 0 8px;
 }
 
 .surfaceFormWrap {
@@ -264,14 +308,14 @@
 .surfaceHeading {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  margin-bottom: 24px;
+  gap: 4px;
+  margin-bottom: 14px;
 }
 
 .surfaceTitle {
-  font-size: 1.875rem;
+  font-size: 1.625rem;
   font-weight: 700;
-  line-height: 1.12;
+  line-height: 1.15;
   letter-spacing: -0.03em;
   color: var(--text);
   margin: 0;
@@ -280,7 +324,7 @@
 .surfaceSubtitle {
   font-size: 0.875rem;
   color: var(--text-2);
-  line-height: 1.45;
+  line-height: 1.4;
   margin: 0;
 }
 
@@ -291,7 +335,7 @@
 
 /* Mismos controles limpios 2026 del móvil aplicados a los Field de escritorio/tablet */
 .surfaceFormContent input[data-field-input] {
-  height: 44px;
+  height: 42px;
   border-radius: 12px;
   background: var(--page);
   border: 1px solid rgba(13, 32, 69, 0.12);
@@ -312,6 +356,20 @@
 :global(.dark) .surfaceFormContent input[data-field-input]:focus {
   background: var(--surface-3);
   border-color: var(--primary);
+}
+
+/* Botón primario tipo píldora unificado con mobile (especificidad superior a Button.module.css .btn) */
+.surfaceFormContent button[type="submit"] {
+  height: 44px;
+  border-radius: 9999px;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  box-shadow: var(--elevation-xs);
+}
+
+.surfaceFormContent button[type="submit"]:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .surfaceBottomLine {
@@ -685,7 +743,10 @@
   flex-direction: column;
   --field-mb: 8px;
   --field-label-mb: 3px;
-  animation: authSheetRise 220ms var(--ease-out) both;
+}
+
+.mobileSheetInitial {
+  animation: authSheetRise var(--motion-base) var(--ease-out) backwards;
 }
 
 .mobileSheetInner {
@@ -762,14 +823,105 @@
   color: var(--text-2);
 }
 
+.mobileSheetBody button[type="submit"] {
+  height: 44px;
+  border-radius: 9999px;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  box-shadow: var(--elevation-xs);
+}
+
+.mobileSheetBody button[type="submit"]:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
 @keyframes authSheetRise {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translate3d(0, 8px, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* ── Transiciones direccionales fluidas entre pantallas de auth ── */
+/* `backwards` (sin `forwards`) asegura que al finalizar no quede ningún `transform`
+   activo que altere el contexto de posicionamiento `fixed` en hijos. */
+.slideInForward {
+  animation: authSlideForward 240ms var(--ease-out) backwards;
+}
+
+.slideInBack {
+  animation: authSlideBack 240ms var(--ease-out) backwards;
+}
+
+.slideInSubtle {
+  animation: authSlideSubtle var(--motion-base) var(--ease-out) backwards;
+}
+
+.skyGlideForward {
+  animation: authSkyForward 260ms var(--ease-out) backwards;
+}
+
+.skyGlideBack {
+  animation: authSkyBack 260ms var(--ease-out) backwards;
+}
+
+@keyframes authSlideForward {
+  from {
+    opacity: 0;
+    transform: translate3d(20px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes authSlideBack {
+  from {
+    opacity: 0;
+    transform: translate3d(-20px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes authSlideSubtle {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes authSkyForward {
+  from {
+    opacity: 0.35;
+    transform: translate3d(12px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes authSkyBack {
+  from {
+    opacity: 0.35;
+    transform: translate3d(-12px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
   }
 }
 
@@ -800,19 +952,50 @@
   }
 
   .skyStage {
-    padding: calc(40px + var(--alto-sin-conexion, 0px)) 56px 36px;
+    padding: calc(24px + var(--alto-sin-conexion, 0px)) 0 20px 48px;
+  }
+
+  .skyHeader,
+  .skyBottomLine,
+  .lunarCenterpiece {
+    padding-right: 48px;
   }
 
   .skyShowcaseWrap {
     flex-direction: row;
     align-items: center;
-    justify-content: space-between;
-    gap: 40px;
-    max-width: 780px;
+    justify-content: flex-start;
+    gap: 0;
+    max-width: none;
+    width: 100%;
+  }
+
+  .skyHeadlineBlock {
+    flex: 0 0 auto;
+    width: clamp(220px, 22vw, 320px);
+    max-width: 320px;
+  }
+
+  .skyMockupSlot {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    justify-content: center;
+    padding-inline: 24px;
   }
 
   .rightPanel {
-    padding: calc(40px + var(--alto-sin-conexion, 0px)) 56px 36px;
+    padding: calc(22px + var(--alto-sin-conexion, 0px)) 48px 18px;
+  }
+
+  .rightPanelCompact {
+    padding: calc(12px + var(--alto-sin-conexion, 0px)) 48px 10px;
+  }
+
+  .surfaceTopRow {
+    top: calc(20px + var(--alto-sin-conexion, 0px));
+    left: 48px;
+    right: 28px;
   }
 }
 
@@ -827,6 +1010,12 @@
   .mobile,
   .mobileHero,
   .mobileSheet,
+  .mobileSheetInitial,
+  .slideInForward,
+  .slideInBack,
+  .slideInSubtle,
+  .skyGlideForward,
+  .skyGlideBack,
   .mobileMoonCorona,
   .mobileStarTwinkle,
   .mobileBrandTagline,

@@ -1,20 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
-
-const HERO_LUNAR_CYCLE_MS = 14000
-const INITIAL_CRESCENT_PROGRESS = 0.16
+import { getContinuousMoonProgress, getStaticMoonProgress } from './lunarClock'
 
 /**
  * Ciclo lunar contemplativo de 14s para el escenario nocturno de escritorio y tablet
- * (se pausa si la pestaña está oculta y respeta `prefers-reduced-motion`).
+ * sincronizado con el reloj lunar continuo de sesión (sin saltos al navegar entre rutas auth).
  */
 export function useDesktopLunarCycle() {
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(() => {
     if (typeof window === 'undefined') return false
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches
   })
-  const [progress, setProgress] = useState(INITIAL_CRESCENT_PROGRESS)
+  const [progress, setProgress] = useState(getStaticMoonProgress)
   const rafRef = useRef<number | null>(null)
-  const startRef = useRef<number | null>(null)
 
   useEffect(() => {
     if (typeof window === 'undefined') return
@@ -30,18 +27,12 @@ export function useDesktopLunarCycle() {
     let visible = !document.hidden
     const onVis = () => {
       visible = !document.hidden
-      if (!visible) startRef.current = null
     }
     document.addEventListener('visibilitychange', onVis)
 
-    const initialOffsetMs = INITIAL_CRESCENT_PROGRESS * HERO_LUNAR_CYCLE_MS
     const step = (timestamp: number) => {
       if (visible) {
-        if (startRef.current === null) {
-          startRef.current = timestamp - initialOffsetMs
-        }
-        const elapsed = timestamp - startRef.current
-        setProgress((elapsed / HERO_LUNAR_CYCLE_MS) % 1)
+        setProgress(getContinuousMoonProgress(timestamp))
       }
       rafRef.current = requestAnimationFrame(step)
     }
@@ -53,5 +44,5 @@ export function useDesktopLunarCycle() {
     }
   }, [prefersReducedMotion])
 
-  return prefersReducedMotion ? INITIAL_CRESCENT_PROGRESS : progress
+  return prefersReducedMotion ? 0.16 : progress
 }

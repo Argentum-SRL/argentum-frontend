@@ -108,7 +108,7 @@ export default function LoginPage() {
 
   return (
     <AuthLayout
-      title="Te damos la bienvenida de vuelta"
+      title="Iniciar sesión"
       mobileTitle="Iniciar sesión"
       leftPanel={<WppChatMockup />}
     >

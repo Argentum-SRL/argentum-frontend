@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTheme } from '@/hooks/useTheme'
 import { LunarPhase } from '@/components/ui/AtmosphericBackground/LunarPhase'
+import { getContinuousMoonProgress, getStaticMoonProgress } from './lunarClock'
 import styles from './AuthLayout.module.css'
 
 /**
@@ -18,7 +19,6 @@ const AUTH_HERO_PHRASES = [
  * Ciclo contemplativo de 14 segundos (más sereno que el loader de 6s):
  * evoca la alquimia de Argentum (plata · luna · ciclos financieros) sin distraer del formulario.
  */
-const HERO_LUNAR_CYCLE_MS = 14000
 const INITIAL_CRESCENT_PROGRESS = 0.16
 const PHRASE_ROTATION_MS = 35000
 const PHRASE_FADE_MS = 380
@@ -146,12 +146,11 @@ export function MobileAuthBrandStage() {
     if (typeof window === 'undefined') return false
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches
   })
-  const [progress, setProgress] = useState(INITIAL_CRESCENT_PROGRESS)
+  const [progress, setProgress] = useState(getStaticMoonProgress)
   const [phraseIdx, setPhraseIdx] = useState(0)
   const [isFading, setIsFading] = useState(false)
 
   const rafRef = useRef<number | null>(null)
-  const startRef = useRef<number | null>(null)
 
   useEffect(() => {
     if (typeof window === 'undefined') return
@@ -161,25 +160,19 @@ export function MobileAuthBrandStage() {
     return () => mq.removeEventListener('change', onChange)
   }, [])
 
-  // Transformación continua y pausada de fases lunares (se pausa si la pestaña no está visible)
+  // Transformación continua y pausada de fases lunares sincronizada entre rutas auth
   useEffect(() => {
     if (prefersReducedMotion) return
 
     let visible = !document.hidden
     const onVis = () => {
       visible = !document.hidden
-      if (!visible) startRef.current = null
     }
     document.addEventListener('visibilitychange', onVis)
 
-    const initialOffsetMs = INITIAL_CRESCENT_PROGRESS * HERO_LUNAR_CYCLE_MS
     const step = (timestamp: number) => {
       if (visible) {
-        if (startRef.current === null) {
-          startRef.current = timestamp - initialOffsetMs
-        }
-        const elapsed = timestamp - startRef.current
-        setProgress((elapsed / HERO_LUNAR_CYCLE_MS) % 1)
+        setProgress(getContinuousMoonProgress(timestamp))
       }
       rafRef.current = requestAnimationFrame(step)
     }

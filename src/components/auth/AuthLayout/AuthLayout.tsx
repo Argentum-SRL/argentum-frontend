@@ -4,6 +4,11 @@ import { ThemeToggle } from '@/components/ui'
 import { ArrowLeft } from '@/components/ui/icons'
 import { useViewport } from '@/hooks/useViewport'
 import { registerSystemBarSurface } from '@/utils/systemTheme'
+import {
+  usePrefetchAuthRoutes,
+  useRouteDirection,
+  type RouteDirection,
+} from '@/utils/routeTransition'
 import { MobileAuthHeroArt, MobileAuthBrandStage } from './MobileAuthHeroArt'
 import {
   DesktopStarfield,
@@ -41,7 +46,12 @@ function getEditorialCopy(title: string) {
       subline: 'Pesos, dólares y movimientos diarios en una sola vista clara.',
     }
   }
-  if (lower.includes('iniciar') || lower.includes('ingres') || lower.includes('teléfono')) {
+  if (
+    lower.includes('iniciar') ||
+    lower.includes('ingres') ||
+    lower.includes('bienvenida') ||
+    lower.includes('teléfono')
+  ) {
     return {
       headline: 'Anotá por WhatsApp.\nSeguí todo en vivo.',
       subline: 'Mandás un audio o un mensaje y tu balance se actualiza solo.',
@@ -59,7 +69,12 @@ function getEditorialCopy(title: string) {
   }
 }
 
-export default function AuthLayout({
+interface AuthLayoutViewProps extends AuthLayoutProps {
+  direction: RouteDirection
+  inRouter: boolean
+}
+
+function AuthLayoutView({
   title,
   mobileTitle,
   mobileSubtitle,
@@ -69,10 +84,14 @@ export default function AuthLayout({
   children,
   leftPanel,
   compact,
-}: AuthLayoutProps) {
+  direction,
+  inRouter,
+}: AuthLayoutViewProps) {
   const { esCelular } = useViewport()
-  const inRouter = useInRouterContext()
   const moonProgress = useDesktopLunarCycle()
+
+  // Precarga silenciosa de las rutas hermanas de auth para transiciones sin corte de Suspense
+  usePrefetchAuthRoutes()
 
   // Sincronizamos barras del sistema y fondo raíz con el cielo nocturno de Argentum
   useLayoutEffect(() => {
@@ -81,6 +100,19 @@ export default function AuthLayout({
 
   if (esCelular) {
     const sheetTitle = mobileTitle || title
+    const sheetCls = [
+      styles.mobileSheet,
+      direction === 'none' ? styles.mobileSheetInitial : '',
+    ]
+      .filter(Boolean)
+      .join(' ')
+    const innerMotionCls = [
+      styles.mobileSheetInner,
+      direction === 'forward' ? styles.slideInForward : '',
+      direction === 'back' ? styles.slideInBack : '',
+    ]
+      .filter(Boolean)
+      .join(' ')
 
     return (
       <div className={styles.mobile}>
@@ -119,8 +151,8 @@ export default function AuthLayout({
           </div>
         </header>
 
-        <main className={styles.mobileSheet}>
-          <div className={styles.mobileSheetInner}>
+        <main className={sheetCls}>
+          <div className={innerMotionCls}>
             <div className={styles.mobileSheetHeader}>
               <h1 className={styles.mobileTitle}>{sheetTitle}</h1>
               {mobileSubtitle && (
@@ -141,6 +173,21 @@ export default function AuthLayout({
   // Plano izquierdo: cielo estrellado abierto + luna viva + pieza focal directa (WppChat / Dashboard / Luna)
   // Plano derecho: hoja --surface con curva 32px a sangre contra el borde (gemela horizontal del móvil)
   const editorial = getEditorialCopy(title)
+  const skyMotionCls = [
+    styles.skyCenter,
+    direction === 'forward' ? styles.skyGlideForward : '',
+    direction === 'back' ? styles.skyGlideBack : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
+  const formMotionCls = [
+    styles.surfaceFormWrap,
+    direction === 'forward' ? styles.slideInForward : '',
+    direction === 'back' ? styles.slideInBack : '',
+    direction === 'none' ? styles.slideInSubtle : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
 
   return (
     <div className={styles.root}>
@@ -153,7 +200,7 @@ export default function AuthLayout({
           <span className={styles.skyWordmark}>Argentum</span>
         </header>
 
-        <div className={styles.skyCenter}>
+        <div className={skyMotionCls}>
           {leftPanel ? (
             <div className={styles.skyShowcaseWrap}>
               <div className={styles.skyHeadlineBlock}>
@@ -197,7 +244,7 @@ export default function AuthLayout({
         </div>
 
         <div className={styles.surfaceBody}>
-          <div className={styles.surfaceFormWrap}>
+          <div className={formMotionCls}>
             <div className={styles.surfaceHeading}>
               <h1 className={styles.surfaceTitle}>{title}</h1>
               {mobileSubtitle && (
@@ -220,4 +267,17 @@ export default function AuthLayout({
       </main>
     </div>
   )
+}
+
+function AuthLayoutRouted(props: AuthLayoutProps) {
+  const { direction } = useRouteDirection()
+  return <AuthLayoutView {...props} direction={direction} inRouter={true} />
+}
+
+export default function AuthLayout(props: AuthLayoutProps) {
+  const inRouter = useInRouterContext()
+  if (inRouter) {
+    return <AuthLayoutRouted {...props} />
+  }
+  return <AuthLayoutView {...props} direction="none" inRouter={false} />
 }

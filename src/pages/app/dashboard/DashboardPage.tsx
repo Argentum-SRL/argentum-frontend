@@ -1069,14 +1069,14 @@ export default function DashboardPage() {
         </WidgetErrorBoundary>
       )}
 
-      {/* Perfil Financiero */}
-      <WidgetErrorBoundary title="Perfil financiero">
-        <PerfilFinancieroCard />
-      </WidgetErrorBoundary>
+      {/* ── Fila de Diagnóstico y Proyección (Perfil Financiero + Fin de Mes) ─── */}
+      <div className={styles.insightsRow}>
+        {/* Col 1: Perfil Financiero */}
+        <WidgetErrorBoundary title="Perfil financiero">
+          <PerfilFinancieroCard />
+        </WidgetErrorBoundary>
 
-      {/* ── Bottom Row (2 Cols si hay proyección, 1 Col full width si no) ─── */}
-      <div className={`${styles.bottomRow} ${!mostrarColumnaProyeccion ? styles.bottomRowSingle : ''}`}>
-        {/* Col 1: Proyección */}
+        {/* Col 2: ¿Cómo llegás a fin de mes? */}
         {mostrarColumnaProyeccion && finDeMes?.tarjeta && (
           <div className={styles.proyeccionSection}>
             <WidgetErrorBoundary title="¿Cómo llegás a fin de mes?">
@@ -1084,10 +1084,12 @@ export default function DashboardPage() {
             </WidgetErrorBoundary>
           </div>
         )}
+      </div>
 
-        {/* Col 2 (o Col 1 full width): Últimos Movimientos */}
+      {/* ── Bottom Row: Últimos Movimientos (ancho completo) ─────────────── */}
+      <div className={styles.bottomRow}>
         <WidgetErrorBoundary title="Últimos movimientos">
-          <div className={`${styles.card} ${!mostrarColumnaProyeccion ? styles.cardFullWidth : ''}`}>
+          <div className={`${styles.card} ${styles.cardFullWidth}`}>
             <div className={styles.cardHeader}>
               <h3 className={styles.cardTitleUnaLinea}>Últimos movimientos</h3>
               <Link to="/app/transacciones" className={styles.seeAll}>

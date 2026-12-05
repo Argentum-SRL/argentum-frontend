@@ -599,6 +599,20 @@ export interface Factura {
   vencida: boolean
 }
 
+export interface FinDeMesProgresoCiclo {
+  porcentaje: number
+  etiqueta_izq: string
+  etiqueta_der: string
+}
+
+export interface FinDeMesFila {
+  id: string
+  titulo: string
+  estado: 'bien' | 'atencion' | 'neutral'
+  texto: string
+  notas: string[]
+}
+
 export interface FinDeMesTarjeta {
   titulo: string
   monto: string
@@ -606,6 +620,8 @@ export interface FinDeMesTarjeta {
   linea_riesgo: string | null
   linea_cobro: string | null
   linea_cobertura: string | null
+  progreso_ciclo?: FinDeMesProgresoCiclo | null
+  filas?: FinDeMesFila[]
 }
 
 export interface FinDeMesResponse {

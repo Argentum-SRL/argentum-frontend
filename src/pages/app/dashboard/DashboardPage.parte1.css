@@ -440,21 +440,33 @@
   }
 }
 
-.bottomRow {
+.insightsRow {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 24px;
+  gap: var(--space-2xl);
   width: 100%;
   min-width: 0;
 }
+
+.insightsRow:empty {
+  display: none;
+}
+
 @media (min-width: 1024px) {
-  .bottomRow {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .insightsRow {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    align-items: stretch;
   }
 }
 
-.bottomRowSingle {
-  grid-template-columns: 1fr !important;
+.bottomRow {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-2xl);
+  width: 100%;
+  min-width: 0;
 }
 
 .cardFullWidth {
@@ -676,8 +688,9 @@
     min-height: 175px;
   }
 
-  .topRow {
-    gap: 16px;
+  .topRow,
+  .insightsRow {
+    gap: var(--space-lg);
   }
 
   .cardTitle {

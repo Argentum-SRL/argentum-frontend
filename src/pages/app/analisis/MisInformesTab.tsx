@@ -35,7 +35,9 @@ export default function MisInformesTab({
   const [informes, setInformes] = useState<InformePersonalizadoItem[]>([])
   const [mostrarTodosInformes, setMostrarTodosInformes] = useState<boolean>(false)
   const [loadingList, setLoadingList] = useState<boolean>(true)
-  const [modoVista, setModoVista] = useState<'galeria' | 'constructor' | 'visor'>('galeria')
+  const [modoVista, setModoVista] = useState<'galeria' | 'visor'>('galeria')
+  const [editorOpen, setEditorOpen] = useState<boolean>(false)
+  const [editingInforme, setEditingInforme] = useState<InformePersonalizadoItem | null>(null)
   const [activeInforme, setActiveInforme] = useState<InformePersonalizadoItem | null>(null)
   const [visorData, setVisorData] = useState<AnalisisResumenResponse | null>(null)
   const [loadingVisor, setLoadingVisor] = useState<boolean>(false)
@@ -47,23 +49,17 @@ export default function MisInformesTab({
     setLoadingList(true)
     try {
       const items = await analisisService.getInformes(signal)
-      if (!signal?.aborted) {
-        setInformes(items)
-      }
+      if (!signal?.aborted) setInformes(items)
     } catch {
       // Silencioso en carga inicial
     } finally {
-      if (!signal?.aborted) {
-        setLoadingList(false)
-      }
+      if (!signal?.aborted) setLoadingList(false)
     }
   }, [])
 
   useEffect(() => {
     const controller = new AbortController()
-    const timer = setTimeout(() => {
-      void fetchInformes(controller.signal)
-    }, 0)
+    const timer = setTimeout(() => void fetchInformes(controller.signal), 0)
     return () => {
       clearTimeout(timer)
       controller.abort()
@@ -89,19 +85,9 @@ export default function MisInformesTab({
       setLoadingVisor(true)
       analisisService
         .getResumen(visorQueryParams, controller.signal)
-        .then((res) => {
-          if (!controller.signal.aborted) {
-            setVisorData(res)
-          }
-        })
-        .catch(() => {
-          // Silencioso
-        })
-        .finally(() => {
-          if (!controller.signal.aborted) {
-            setLoadingVisor(false)
-          }
-        })
+        .then((res) => { if (!controller.signal.aborted) setVisorData(res) })
+        .catch(() => { /* Silencioso */ })
+        .finally(() => { if (!controller.signal.aborted) setLoadingVisor(false) })
     }, 0)
     return () => {
       clearTimeout(timer)
@@ -110,13 +96,40 @@ export default function MisInformesTab({
   }, [modoVista, visorQueryParams])
 
   const handleIniciarNuevo = () => {
-    setActiveInforme(null)
-    setModoVista('constructor')
+    setEditingInforme(null)
+    setEditorOpen(true)
   }
 
   const handleEditarInforme = (inf: InformePersonalizadoItem) => {
-    setActiveInforme(inf)
-    setModoVista('constructor')
+    setEditingInforme(inf)
+    setEditorOpen(true)
+  }
+
+  const handleCerrarEditor = () => {
+    setEditorOpen(false)
+    setEditingInforme(null)
+  }
+
+  const handleGuardarExito = (guardado: InformePersonalizadoItem) => {
+    setInformes((prev) => {
+      const idx = prev.findIndex((i) => i.id === guardado.id)
+      if (idx >= 0) {
+        const copy = [...prev]
+        copy[idx] = guardado
+        return copy
+      }
+      return [guardado, ...prev]
+    })
+    setActiveInforme(guardado)
+    setModoVista('visor')
+  }
+
+  const handleEliminarDesdeModal = (id: string) => {
+    setInformes((prev) => prev.filter((i) => i.id !== id))
+    if (activeInforme?.id === id) {
+      setActiveInforme(null)
+      setModoVista('galeria')
+    }
   }
 
   const handleEliminarInforme = async (id: string) => {
@@ -198,9 +211,7 @@ export default function MisInformesTab({
     onPedidoInformeChange,
   ])
 
-  const handleVolverGaleria = useCallback(() => {
-    setModoVista('galeria')
-  }, [])
+  const handleVolverGaleria = useCallback(() => setModoVista('galeria'), [])
 
   useEffect(() => {
     if (modoVista === 'visor' && activeInforme) {
@@ -214,40 +225,27 @@ export default function MisInformesTab({
     onInformeActivoChange?.(null)
   }, [modoVista, activeInforme, onInformeActivoChange, handleVolverGaleria])
 
-  useEffect(() => {
-    return () => {
-      onPedidoInformeChange?.(null)
-      onInformeActivoChange?.(null)
-    }
+  useEffect(() => () => {
+    onPedidoInformeChange?.(null)
+    onInformeActivoChange?.(null)
   }, [onPedidoInformeChange, onInformeActivoChange])
 
-  if (modoVista === 'constructor') {
-    return (
-      <InformeEditor
-        initialInforme={activeInforme}
-        onCancelar={() => setModoVista('galeria')}
-        onGuardarExito={(guardado) => {
-          setInformes((prev) => {
-            const idx = prev.findIndex((i) => i.id === guardado.id)
-            if (idx >= 0) {
-              const copy = [...prev]
-              copy[idx] = guardado
-              return copy
-            }
-            return [guardado, ...prev]
-          })
-          setActiveInforme(guardado)
-          setModoVista('visor')
-        }}
-      />
-    )
-  }
+  const editorModal = (
+    <InformeEditor
+      open={editorOpen}
+      initialInforme={editingInforme}
+      onClose={handleCerrarEditor}
+      onGuardarExito={handleGuardarExito}
+      onEliminarExito={handleEliminarDesdeModal}
+    />
+  )
 
   if (modoVista === 'visor' && activeInforme && visorQueryParams) {
     const monedaVis = visorData?.moneda_visual ?? (visorQueryParams.moneda_modo.includes('usd') ? 'USD' : 'ARS')
     const tiposActivos = activeInforme.configuracion.bloques.map((b) => b.tipo)
 
     return (
+      <>
       <div className={styles.viewerWrap}>
         {!onInformeActivoChange && (
           <header className={styles.viewerHeader}>
@@ -328,10 +326,13 @@ export default function MisInformesTab({
           </div>
         )}
       </div>
+      {editorModal}
+      </>
     )
   }
 
   return (
+    <>
     <div className={styles.galleryContainer}>
       {/* Acción Nuevo Informe cuando hay informes guardados */}
       {informes.length > 0 && (
@@ -411,5 +412,7 @@ export default function MisInformesTab({
         </div>
       </div>
     </div>
+    {editorModal}
+    </>
   )
 }

@@ -19,6 +19,7 @@ export const ALLOWED_FOCUS_FILES = [
   'SegmentedControl.tsx',
   'VerificarEmail.tsx',
   'SuscripcionModal.tsx',
+  'InformeEditor.tsx',
   'useDevolverFoco.ts',
   // El foco vuelve al buscador solo cuando la persona toca el botón de limpiar
   'SelectInput.tsx',
@@ -38,6 +39,7 @@ export const ALLOWED_NAME_INPUT_FILES = [
   'src/components/billeteras/BankPickerModal.tsx',
   'src/components/billeteras/EditBilleteraModal.tsx',
   'src/components/suscripciones/SuscripcionModal.tsx',
+  'src/pages/app/analisis/InformeEditor.tsx',
 ];
 
 /**

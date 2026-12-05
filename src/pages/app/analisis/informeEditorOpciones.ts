@@ -89,12 +89,33 @@ export const OPCIONES_NATURALEZA: Array<{
   { value: 'cuotas', label: 'Cuotas' },
 ]
 
-export function validarInformeCampos(
+export const BLOQUES_POR_DEFECTO: TipoBloqueInforme[] = [
+  'kpis',
+  'evolucion_ciclos',
+  'desglose_categorias',
+  'comparativa_ciclos',
+]
+
+export function validarPasoDetallesInforme(
   nombre: string,
-  bloques: TipoBloqueInforme[]
+  descripcion = ''
 ): Record<string, string> {
   const err: Record<string, string> = {}
-  if (!nombre.trim()) err.nombre = 'Ingresá un nombre para el informe.'
+  const limpio = nombre.trim()
+  if (!limpio) err.nombre = 'Ingresá un nombre para el informe.'
+  else if (limpio.length > 120) err.nombre = 'El nombre no puede tener más de 120 caracteres.'
+  if (descripcion.trim().length > 300) {
+    err.descripcion = 'La descripción no puede tener más de 300 caracteres.'
+  }
+  return err
+}
+
+export function validarInformeCampos(
+  nombre: string,
+  bloques: TipoBloqueInforme[],
+  descripcion = ''
+): Record<string, string> {
+  const err = validarPasoDetallesInforme(nombre, descripcion)
   if (bloques.length === 0) err.bloques = 'Elegí al menos un bloque para el informe.'
   return err
 }

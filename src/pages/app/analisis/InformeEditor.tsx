@@ -1,8 +1,9 @@
-import { useRef, useState } from 'react'
-import { ArrowLeft, Check } from '@/components/ui/icons'
-import { Button, SelectInput } from '@/components/ui'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Pencil, Trash2, X } from '@/components/ui/icons'
+import Modal from '@/components/ui/Modal/Modal'
 import { useViewport } from '@/hooks/useViewport'
-import SegmentedControl from '@/components/ui/SegmentedControl'
+import { useModal } from '@/hooks/useModal'
+import { useBorrador } from '@/hooks/useBorrador'
 import analisisService, {
   type InformePersonalizadoItem,
   type MonedaModoAnalisis,
@@ -11,49 +12,95 @@ import analisisService, {
 } from '@/services/analisis.service'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
-import { useBorrador } from '@/hooks/useBorrador'
+import modalStyles from '@/components/ui/Modal/Modal.module.css'
 import fieldStyles from '@/components/ui/Field/Field.module.css'
 import { sileo } from 'sileo'
 import {
   armarConfigInforme,
-  CATALOGO_BLOQUES,
-  OPCIONES_CICLOS_DESKTOP,
-  OPCIONES_CICLOS_MOBILE,
-  OPCIONES_MONEDA,
-  OPCIONES_NATURALEZA,
+  BLOQUES_POR_DEFECTO,
   validarInformeCampos,
-  type BloqueCatalogoItem,
+  validarPasoDetallesInforme,
 } from './informeEditorOpciones'
-import styles from './MisInformesTab.module.css'
+import InformeFiltrosBloque from './InformeFiltrosBloque'
+import InformeModulosPaso from './InformeModulosPaso'
+import styles from './InformeEditor.module.css'
 
-export { type TipoBloqueInforme, type BloqueCatalogoItem }
-
-interface InformeEditorProps {
+export interface InformeEditorProps {
+  open: boolean
   initialInforme?: InformePersonalizadoItem | null
-  onCancelar: () => void
+  onClose: () => void
   onGuardarExito: (guardado: InformePersonalizadoItem) => void
+  onEliminarExito?: (id: string) => void
 }
 
+const NOMBRE_POR_DEFECTO = 'Nuevo informe'
+
 export default function InformeEditor({
-  initialInforme,
-  onCancelar,
-  onGuardarExito,
+  open, initialInforme, onClose, onGuardarExito, onEliminarExito,
 }: InformeEditorProps) {
   const editingId = initialInforme?.id ?? null
-  const cfg = initialInforme?.configuracion
+  const isEdit = Boolean(editingId)
+  const { esCelular: isMobile } = useViewport()
+  const { confirm } = useModal()
 
-  const [formNombre, setFormNombre] = useState<string>(initialInforme?.nombre ?? 'Informe Personalizado')
-  const [formDesc, setFormDesc] = useState<string>(initialInforme?.descripcion ?? '')
-  const [formMoneda, setFormMoneda] = useState<MonedaModoAnalisis>(cfg?.moneda_modo ?? 'solo_ars')
-  const [formCiclos, setFormCiclos] = useState<number>(cfg?.ciclos ?? 6)
-  const [formNaturaleza, setFormNaturaleza] = useState<NaturalezaGastoFiltro>(cfg?.naturaleza ?? 'todos')
-  const [formBloques, setFormBloques] = useState<TipoBloqueInforme[]>(
-    cfg?.bloques?.map((b) => b.tipo) ?? ['kpis', 'evolucion_ciclos', 'desglose_categorias', 'comparativa_ciclos']
-  )
+  const [step, setStep] = useState<1 | 2>(1)
+  const [animClass, setAnimClass] = useState('')
+  const [formNombre, setFormNombre] = useState(NOMBRE_POR_DEFECTO)
+  const [isEditingName, setIsEditingName] = useState(false)
+  const [formDesc, setFormDesc] = useState('')
+  const [formMoneda, setFormMoneda] = useState<MonedaModoAnalisis>('solo_ars')
+  const [formCiclos, setFormCiclos] = useState<number>(6)
+  const [formNaturaleza, setFormNaturaleza] = useState<NaturalezaGastoFiltro>('todos')
+  const [formBloques, setFormBloques] = useState<TipoBloqueInforme[]>(BLOQUES_POR_DEFECTO)
   const [saving, setSaving] = useState<boolean>(false)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
-  const formRef = useRef<HTMLElement>(null)
-  const { esCelular: isMobile } = useViewport()
+
+  const modalFormRef = useRef<HTMLDivElement>(null)
+  const nameInputRef = useRef<HTMLInputElement>(null)
+  const nombrePrevioRef = useRef<string>(NOMBRE_POR_DEFECTO)
+  const submittingRef = useRef(false)
+
+  const fallbackNombre = initialInforme?.nombre || NOMBRE_POR_DEFECTO
+
+  const resetForm = useCallback((inf: InformePersonalizadoItem | null | undefined) => {
+    const cfg = inf?.configuracion
+    setStep(1)
+    setAnimClass('')
+    setFormNombre(inf?.nombre ?? NOMBRE_POR_DEFECTO)
+    setIsEditingName(false)
+    setFormDesc(inf?.descripcion ?? '')
+    setFormMoneda(cfg?.moneda_modo ?? 'solo_ars')
+    setFormCiclos(cfg?.ciclos ?? 6)
+    setFormNaturaleza(cfg?.naturaleza ?? 'todos')
+    setFormBloques(cfg?.bloques?.map((b) => b.tipo) ?? BLOQUES_POR_DEFECTO)
+    setFieldErrors({})
+    setSaving(false)
+  }, [])
+
+  const openKey = open ? (editingId ?? 'nuevo') : null
+  const [prevOpenKey, setPrevOpenKey] = useState<string | null>(null)
+  if (openKey !== prevOpenKey) {
+    setPrevOpenKey(openKey)
+    if (openKey !== null) resetForm(initialInforme)
+  }
+
+  useEffect(() => {
+    if (!isEditingName || !nameInputRef.current) return
+    const input = nameInputRef.current
+    input.focus()
+    if (!isEdit && input.value === NOMBRE_POR_DEFECTO) input.select()
+    else input.setSelectionRange(input.value.length, input.value.length)
+  }, [isEditingName, isEdit])
+
+  const handleStartEditingName = () => {
+    nombrePrevioRef.current = formNombre.trim() || fallbackNombre
+    setIsEditingName(true)
+  }
+
+  const handleCommitName = () => {
+    setFormNombre(formNombre.trim() || fallbackNombre)
+    setIsEditingName(false)
+  }
 
   const { recuperado, descartar, limpiar } = useBorrador(
     editingId ? `informe:${editingId}` : 'informe:nuevo',
@@ -61,29 +108,43 @@ export default function InformeEditor({
     (b) => {
       if (typeof b.formNombre === 'string') setFormNombre(b.formNombre)
       if (typeof b.formDesc === 'string') setFormDesc(b.formDesc)
-      if (typeof b.formMoneda === 'string') {
-        setFormMoneda(b.formMoneda as MonedaModoAnalisis)
-      }
+      if (typeof b.formMoneda === 'string') setFormMoneda(b.formMoneda as MonedaModoAnalisis)
       if (typeof b.formCiclos === 'number') setFormCiclos(b.formCiclos)
-      if (typeof b.formNaturaleza === 'string') {
-        setFormNaturaleza(b.formNaturaleza as NaturalezaGastoFiltro)
-      }
-      if (Array.isArray(b.formBloques)) {
-        setFormBloques(b.formBloques as TipoBloqueInforme[])
-      }
+      if (typeof b.formNaturaleza === 'string') setFormNaturaleza(b.formNaturaleza as NaturalezaGastoFiltro)
+      if (Array.isArray(b.formBloques)) setFormBloques(b.formBloques as TipoBloqueInforme[])
     },
-    {
-      activo: true,
-      alDescartar: () => {
-        setFormNombre('')
-        setFormDesc('')
-      },
-    }
+    { activo: open, alDescartar: () => resetForm(initialInforme) }
   )
 
-  const handleCancelar = () => {
+  const handleClose = useCallback(() => {
+    if (saving || submittingRef.current) return
     limpiar()
-    onCancelar()
+    onClose()
+  }, [saving, limpiar, onClose])
+
+  const goNext = () => {
+    const nombreEfectivo = formNombre.trim() || fallbackNombre
+    if (formNombre !== nombreEfectivo) setFormNombre(nombreEfectivo)
+    setIsEditingName(false)
+    const errores = validarPasoDetallesInforme(nombreEfectivo, formDesc)
+    if (Object.keys(errores).length > 0) {
+      setFieldErrors(errores)
+      if (errores.nombre) setIsEditingName(true)
+      enfocarPrimerError(
+        modalFormRef.current,
+        [errores.nombre ? 'inf-nombre' : '', errores.descripcion ? 'inf-desc' : ''].filter(Boolean)
+      )
+      return
+    }
+    setFieldErrors({})
+    setAnimClass(styles.slideForward)
+    setStep(2)
+  }
+
+  const goBack = () => {
+    setFieldErrors({})
+    setAnimClass(styles.slideBack)
+    setStep(1)
   }
 
   const handleToggleBloque = (tipo: TipoBloqueInforme) => {
@@ -95,27 +156,57 @@ export default function InformeEditor({
         }
         return prev.filter((t) => t !== tipo)
       }
+      if (fieldErrors.bloques) setFieldErrors((e) => ({ ...e, bloques: '' }))
       return [...prev, tipo]
     })
   }
 
+  const handleDeleteInforme = () => {
+    if (!initialInforme || !onEliminarExito) return
+    confirm({
+      title: '¿Eliminás este informe?',
+      description: 'Se borra tu configuración guardada. Tus movimientos no cambian.',
+      variant: 'danger',
+      confirmLabel: 'Eliminar informe',
+      cancelLabel: 'Cancelar',
+      onConfirm: async () => {
+        try {
+          await analisisService.deleteInforme(initialInforme.id)
+          limpiar()
+          onEliminarExito(initialInforme.id)
+          onClose()
+          sileo.success({ title: 'Informe eliminado.' })
+        } catch (err) {
+          sileo.error({ title: getErrorMessage(err, 'No se pudo eliminar el informe. Probá de nuevo.') })
+        }
+      },
+    })
+  }
+
   const handleGuardarInforme = async () => {
-    const nuevos = validarInformeCampos(formNombre, formBloques)
+    if (saving || submittingRef.current) return
+    const nuevos = validarInformeCampos(formNombre, formBloques, formDesc)
     if (Object.keys(nuevos).length > 0) {
       setFieldErrors(nuevos)
+      if (nuevos.nombre || nuevos.descripcion) {
+        setAnimClass(styles.slideBack)
+        setStep(1)
+        if (nuevos.nombre) setIsEditingName(true)
+      }
       enfocarPrimerError(
-        formRef.current,
-        [nuevos.nombre ? 'inf-nombre' : '', nuevos.bloques ? 'inf-bloques' : ''].filter(Boolean)
+        modalFormRef.current,
+        [nuevos.nombre ? 'inf-nombre' : '', nuevos.descripcion ? 'inf-desc' : '', nuevos.bloques ? 'inf-bloques' : ''].filter(Boolean)
       )
       return
     }
+
     setFieldErrors({})
+    submittingRef.current = true
     setSaving(true)
-    const configuracion = armarConfigInforme(formMoneda, formCiclos, formNaturaleza, formBloques)
     const payload = {
       nombre: formNombre.trim(),
       descripcion: formDesc.trim() || null,
-      configuracion,
+      configuracion: armarConfigInforme(formMoneda, formCiclos, formNaturaleza, formBloques),
     }
 
     try {
@@ -125,270 +216,172 @@ export default function InformeEditor({
       sileo.success({ title: editingId ? 'Informe actualizado.' : 'Informe guardado.' })
       limpiar()
       onGuardarExito(guardado)
+      onClose()
     } catch (err) {
       const campos = erroresPorCampo(err)
       if (Object.keys(campos).length > 0) {
         setFieldErrors(campos)
-        const ids = [
-          campos.nombre ? 'inf-nombre' : '',
-          campos.descripcion ? 'inf-desc' : '',
-          ...Object.keys(campos),
-        ].filter(Boolean)
-        enfocarPrimerError(formRef.current, ids)
+        if (campos.nombre || campos.descripcion) {
+          setAnimClass(styles.slideBack)
+          setStep(1)
+          if (campos.nombre) setIsEditingName(true)
+        }
+        enfocarPrimerError(
+          modalFormRef.current,
+          [campos.nombre ? 'inf-nombre' : '', campos.descripcion ? 'inf-desc' : '', ...Object.keys(campos)].filter(Boolean)
+        )
       } else {
-        sileo.error({
-          title: getErrorMessage(err, 'No se pudo guardar el informe. Probá de nuevo.'),
-        })
+        sileo.error({ title: getErrorMessage(err, 'No se pudo guardar el informe. Probá de nuevo.') })
       }
     } finally {
+      submittingRef.current = false
       setSaving(false)
     }
   }
 
+  const displayNombre = formNombre.trim() || fallbackNombre
+  const submitLabel = saving ? 'Guardando...' : isEdit ? 'Guardar cambios' : 'Crear informe'
+
   return (
-    <section
-      ref={formRef}
-      className={styles.builderCard}
-      aria-label="Constructor de informe personalizado"
+    <Modal
+      isOpen={open}
+      onClose={handleClose}
+      showHeader={false}
+      noPadding
+      autoHeight
+      stepDots={{ total: 2, current: step - 1 }}
+      className={styles.modalInforme}
+      ariaLabel={isEdit ? 'Editar informe' : 'Nuevo informe'}
+      closeOnOverlayClick={!saving}
+      closeOnEscape={!saving && !isEditingName}
     >
-      <header className={styles.builderHeader}>
-        <div className={styles.builderHeaderLeft}>
-          <button type="button" className={styles.backBtn} onClick={onCancelar} aria-label="Volver a Mis Informes">
-            <ArrowLeft size={15} />
-            <span>{isMobile ? 'Volver' : 'Volver a Mis Informes'}</span>
-          </button>
-          <div className={styles.titleWithBadge}>
-            <h2 className={styles.builderTitle} title={editingId ? 'Editar Informe' : 'Crear Informe'}>
-              {editingId ? 'Editar Informe' : 'Crear Informe'}
-            </h2>
-            {!isMobile && (
-              <span className={styles.statusBadge}>
-                {formBloques.length} {formBloques.length === 1 ? 'bloque' : 'bloques'}
-              </span>
-            )}
-          </div>
-        </div>
-
-        <div className={styles.builderHeaderActions}>
-          {!isMobile && (
-            <Button variant="secondary" className={styles.headerBtnSecondary} onClick={handleCancelar} disabled={saving}>
-              Cancelar
-            </Button>
-          )}
-          <Button className={styles.headerBtnPrimary} onClick={() => void handleGuardarInforme()} disabled={saving} loading={saving}>
-            <Check size={15} />
-            <span>{isMobile ? 'Guardar' : 'Guardar y Abrir'}</span>
-          </Button>
-        </div>
-      </header>
-
-      <div className={styles.builderLayout}>
-        <div className={styles.builderParamsCol}>
-          {recuperado && (
-            <div className={styles.borradorBanner} role="status">
-              <span className={styles.borradorText}>
-                Se recuperó lo que estabas cargando.
-              </span>
-              <button
-                type="button"
-                className={styles.borradorBtn}
-                onClick={descartar}
-              >
-                Descartar
-              </button>
-            </div>
-          )}
-          <div className={styles.sectionPanel}>
-            <h3 className={styles.sectionHeaderTitle}>Detalles del informe</h3>
-            <div className={styles.compactInputsRow}>
-              <div className={styles.fieldGroup}>
-                <label htmlFor="inf-nombre" className={styles.fieldLabel}>Nombre</label>
-                <input
-                  id="inf-nombre"
-                  name="nombre"
-                  type="text"
-                  className={styles.textInput}
-                  value={formNombre}
-                  onChange={(e) => {
-                    setFormNombre(e.target.value)
-                    if (fieldErrors.nombre) {
-                      setFieldErrors((prev) => ({ ...prev, nombre: '' }))
-                    }
-                  }}
-                  aria-invalid={fieldErrors.nombre ? true : undefined}
-                  aria-describedby={
-                    fieldErrors.nombre ? 'inf-nombre-error' : undefined
-                  }
-                  placeholder="Ej: Cierre mensual familiar"
-                  maxLength={120}
-                />
-                {fieldErrors.nombre && (
-                  <p id="inf-nombre-error" className={fieldStyles.error}>
-                    {fieldErrors.nombre}
-                  </p>
-                )}
-              </div>
-
-              <div className={styles.fieldGroup}>
-                <label htmlFor="inf-desc" className={styles.fieldLabel}>
-                  Descripción <span className={styles.labelSub}>(opcional)</span>
-                </label>
-                <input
-                  id="inf-desc"
-                  name="descripcion"
-                  type="text"
-                  className={styles.textInput}
-                  value={formDesc}
-                  onChange={(e) => {
-                    setFormDesc(e.target.value)
-                    if (fieldErrors.descripcion) {
-                      setFieldErrors((prev) => ({ ...prev, descripcion: '' }))
-                    }
-                  }}
-                  aria-invalid={fieldErrors.descripcion ? true : undefined}
-                  aria-describedby={
-                    fieldErrors.descripcion ? 'inf-desc-error' : undefined
-                  }
-                  placeholder="Ej: Seguimiento de gastos y tarjetas"
-                  maxLength={300}
-                />
-                {fieldErrors.descripcion && (
-                  <p id="inf-desc-error" className={fieldStyles.error}>
-                    {fieldErrors.descripcion}
-                  </p>
-                )}
-              </div>
-            </div>
-          </div>
-
-          <div className={styles.sectionPanel}>
-            <div className={styles.sectionHeader}>
-              <div className={styles.sectionHeaderTexts}>
-                <h3 className={styles.sectionHeaderTitle}>Filtros iniciales</h3>
-                <span className={styles.sectionHint}>Se aplican al abrir este informe</span>
-              </div>
-            </div>
-
-            <div className={styles.filterControlsList}>
-              {isMobile ? (
-                <>
-                  <div className={styles.mobileFilterRow}>
-                    <SelectInput
-                      id="inf-moneda-select"
-                      label="Moneda"
-                      size="sm"
-                      value={formMoneda}
-                      onChange={(v) => setFormMoneda(v as MonedaModoAnalisis)}
-                      options={OPCIONES_MONEDA}
-                    />
-
-                    <SelectInput
-                      id="inf-naturaleza-select"
-                      label="Tipo de gasto"
-                      size="sm"
-                      value={formNaturaleza}
-                      onChange={(v) => setFormNaturaleza(v as NaturalezaGastoFiltro)}
-                      options={OPCIONES_NATURALEZA}
-                    />
-                  </div>
-
-                  <div className={styles.fieldGroup}>
-                    <span className={styles.fieldLabel}>Período a mostrar</span>
-                    <SegmentedControl
-                      options={OPCIONES_CICLOS_MOBILE}
-                      value={String(formCiclos)}
-                      onChange={(v: string) => setFormCiclos(Number(v))}
-                      ariaLabel="Período a mostrar"
-                      fullWidth
-                      size="lg"
-                    />
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div className={styles.fieldGroup}>
-                    <span className={styles.fieldLabel}>Moneda por defecto</span>
-                    <SegmentedControl
-                      options={OPCIONES_MONEDA}
-                      value={formMoneda}
-                      onChange={(v: string) => setFormMoneda(v as MonedaModoAnalisis)}
-                      ariaLabel="Moneda del informe"
-                      fullWidth
-                      size="lg"
-                    />
-                  </div>
-
-                  <div className={styles.fieldGroup}>
-                    <span className={styles.fieldLabel}>Período a mostrar</span>
-                    <SegmentedControl
-                      options={OPCIONES_CICLOS_DESKTOP}
-                      value={String(formCiclos)}
-                      onChange={(v: string) => setFormCiclos(Number(v))}
-                      ariaLabel="Cuántos ciclos ver en el informe"
-                      fullWidth
-                      size="lg"
-                    />
-                  </div>
-
-                  <div className={styles.fieldGroup}>
-                    <span className={styles.fieldLabel}>Tipo de gasto</span>
-                    <SegmentedControl
-                      options={OPCIONES_NATURALEZA}
-                      value={formNaturaleza}
-                      onChange={(v: string) => setFormNaturaleza(v as NaturalezaGastoFiltro)}
-                      ariaLabel="Tipo de gasto del informe"
-                      fullWidth
-                      size="lg"
-                    />
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-
-        <div className={styles.builderBlocksCol}>
-          <div className={styles.sectionPanel}>
-            <div className={styles.sectionHeader}>
-              <div className={styles.sectionHeaderTexts}>
-                <h3 className={styles.sectionHeaderTitle}>Módulos incluidos</h3>
-                <span className={styles.sectionHint}>Elegí qué bloques querés que aparezcan en tu informe</span>
-              </div>
-              <span className={styles.blocksCounterBadge}>
-                {formBloques.length} de {CATALOGO_BLOQUES.length}
-              </span>
-            </div>
-
-            <div className={styles.blocksList}>
-              {CATALOGO_BLOQUES.map((b) => {
-                const active = formBloques.includes(b.tipo)
-                const Icon = b.icon
-                return (
-                  <button
-                    key={b.tipo}
-                    type="button"
-                    role="checkbox"
-                    aria-checked={active}
-                    className={`${styles.blockRow} ${active ? styles.blockRowActive : ''}`}
-                    onClick={() => handleToggleBloque(b.tipo)}
-                  >
-                    <div className={`${styles.blockIconWrap} ${active ? styles.blockIconActive : ''}`}>
-                      <Icon size={16} />
+      <div ref={modalFormRef} className={styles.slidesContainer}>
+        {step === 1 && (
+          <div className={`${styles.slide} ${animClass}`} data-modal-frame>
+            <form className={styles.formContainer} onSubmit={(e) => { e.preventDefault(); goNext() }}>
+              <div className={styles.formHeader}>
+                <div className={styles.headerLeft}>
+                  {isEditingName ? (
+                    <div className={styles.inlineNameWrap}>
+                      <input
+                        ref={nameInputRef}
+                        id="inf-nombre"
+                        name="nombre"
+                        type="text"
+                        aria-label="Nombre del informe"
+                        aria-invalid={fieldErrors.nombre ? true : undefined}
+                        aria-describedby={fieldErrors.nombre ? 'inf-nombre-error' : undefined}
+                        className={styles.inlineNameInput}
+                        value={formNombre}
+                        onChange={(e) => {
+                          setFormNombre(e.target.value)
+                          if (fieldErrors.nombre) setFieldErrors((prev) => ({ ...prev, nombre: '' }))
+                        }}
+                        onBlur={handleCommitName}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') { e.preventDefault(); handleCommitName() }
+                          else if (e.key === 'Escape') {
+                            e.preventDefault(); e.stopPropagation()
+                            setFormNombre(nombrePrevioRef.current); setIsEditingName(false)
+                          }
+                        }}
+                        placeholder="Ej: Cierre mensual familiar"
+                        maxLength={120}
+                        autoFocus
+                      />
                     </div>
-                    <div className={styles.blockTexts}>
-                      <span className={styles.blockTitle}>{b.titulo}</span>
-                      <span className={styles.blockDesc}>{b.descripcion}</span>
-                    </div>
-                    <div className={`${styles.blockCheckCircle} ${active ? styles.blockCheckActive : ''}`}>
-                      {active && <Check size={12} strokeWidth={2.5} />}
-                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      className={styles.headerTitleBtn}
+                      onClick={handleStartEditingName}
+                      title="Editar nombre del informe"
+                      aria-label={`Editar nombre del informe: ${displayNombre}`}
+                    >
+                      <h2 className={styles.headerTitle} title={displayNombre}>{displayNombre}</h2>
+                      <span className={styles.pencilIcon} aria-hidden="true">
+                        <Pencil size={15} strokeWidth={2} />
+                      </span>
+                    </button>
+                  )}
+                </div>
+                <div className={styles.headerRightActions}>
+                  <button type="button" className={styles.closeBtn} onClick={handleClose} title="Cerrar" aria-label="Cerrar">
+                    <X size={18} strokeWidth={1.75} />
                   </button>
-                )
-              })}
-            </div>
+                </div>
+              </div>
+
+              <div className={styles.formBody}>
+                <div className={styles.formFields} data-modal-stack>
+                  {recuperado && (
+                    <div className={modalStyles.borradorBanner} role="status">
+                      <span className={modalStyles.borradorText}>Se recuperó lo que estabas cargando.</span>
+                      <button type="button" className={modalStyles.borradorBtn} onClick={descartar}>
+                        Descartar
+                      </button>
+                    </div>
+                  )}
+
+                  {fieldErrors.nombre && (
+                    <p id="inf-nombre-error" className={fieldStyles.error}>{fieldErrors.nombre}</p>
+                  )}
+
+                  <div data-modal-block>
+                    <div className={styles.formField} data-modal-field>
+                      <label htmlFor="inf-desc" className={styles.fieldLabel}>
+                        Descripción <span className={styles.labelSub}>(opcional)</span>
+                      </label>
+                      <input
+                        id="inf-desc"
+                        name="descripcion"
+                        type="text"
+                        className={styles.fieldInput}
+                        value={formDesc}
+                        onChange={(e) => {
+                          setFormDesc(e.target.value)
+                          if (fieldErrors.descripcion) setFieldErrors((prev) => ({ ...prev, descripcion: '' }))
+                        }}
+                        aria-invalid={fieldErrors.descripcion ? true : undefined}
+                        aria-describedby={fieldErrors.descripcion ? 'inf-desc-error' : undefined}
+                        placeholder="Ej: Seguimiento de gastos y tarjetas"
+                        maxLength={300}
+                      />
+                      {fieldErrors.descripcion && <p id="inf-desc-error" className={fieldStyles.error}>{fieldErrors.descripcion}</p>}
+                    </div>
+                  </div>
+
+                  <InformeFiltrosBloque
+                    isMobile={isMobile} moneda={formMoneda} ciclos={formCiclos} naturaleza={formNaturaleza}
+                    onMonedaChange={setFormMoneda} onCiclosChange={setFormCiclos} onNaturalezaChange={setFormNaturaleza}
+                  />
+
+                  {isEdit && onEliminarExito && (
+                    <div className={styles.bodyDeleteBlock} data-modal-block>
+                      <button type="button" className={styles.bodyDeleteBtn} onClick={handleDeleteInforme} data-modal-delete>
+                        <Trash2 size={15} /><span>Eliminar informe</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className={styles.formFooter}>
+                <button type="button" className={styles.cancelBtn} onClick={handleClose}>Cancelar</button>
+                <button type="submit" className={styles.submitBtn}>Continuar</button>
+              </div>
+            </form>
           </div>
-        </div>
+        )}
+
+        {step === 2 && (
+          <InformeModulosPaso
+            animClass={animClass} bloques={formBloques} errorBloques={fieldErrors.bloques}
+            saving={saving} submitLabel={submitLabel} onToggleBloque={handleToggleBloque}
+            onBack={goBack} onClose={handleClose} onSubmit={() => void handleGuardarInforme()}
+          />
+        )}
       </div>
-    </section>
+    </Modal>
   )
 }

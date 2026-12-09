@@ -33,12 +33,13 @@ describe('toolsTabs / pestanaInicial', () => {
     expect(pageTsx).toContain('SegmentedControl');
     expect(pageTsx).toContain('navCapsule');
     expect(pageTsx).toContain('controlsRowRef');
-    expect(appCss).toContain('border-radius: 26px');
-    expect(pageCss).toContain('border-radius: 26px');
+    // Misma cápsula que el navbar principal (pastilla completa)
+    expect(appCss).toContain('border-radius: 9999px');
+    expect(pageCss).toContain('border-radius: 9999px');
     expect(pageCss).toContain('#0b1729');
     expect(pageCss).toContain('var(--elevation-md)');
     expect(pageCss).toContain('backdrop-filter: blur(16px)');
-    expect(pageCss).toContain('border-radius: 18px');
+    expect(pageCss).not.toContain('border-radius: 18px');
     expect(pageCss).toContain('overflow-x: auto');
     expect(pageCss).toContain('max-width: none');
     expect(pageCss).toContain('width: max-content');

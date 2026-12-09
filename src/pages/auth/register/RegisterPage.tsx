@@ -1,7 +1,7 @@
 import { type FormEvent, useState, useEffect, useCallback, useRef } from 'react'
 import { esPunteroFino } from '@/utils/foco'
 import { useNavigate, Link } from 'react-router-dom'
-import { Eye, EyeOff } from '@/components/ui/icons'
+import { Eye, EyeOff, Check } from '@/components/ui/icons'
 import GoogleLoginButton from '@/components/ui/GoogleLoginButton/GoogleLoginButton'
 import AuthLayout from '@/components/auth/AuthLayout/AuthLayout'
 import DashboardMockup from '@/components/mock/DashboardMockup/DashboardMockup'
@@ -87,7 +87,11 @@ export default function RegisterPage() {
 
   useEffect(() => {
     let isMounted = true
+    let pollInterval: ReturnType<typeof setInterval> | null = null
     let retryTimer: ReturnType<typeof setTimeout> | null = null
+    let attachedScript: HTMLScriptElement | null = null
+    let onScriptLoad: (() => void) | null = null
+    const container = turnstileContainerRef.current
 
     reportarErrorFrontend({ componente: 'TurnstileDiag', mensaje: 'TURNSTILE_DIAG:mount' })
 
@@ -98,13 +102,20 @@ export default function RegisterPage() {
     const doRender = () => {
       reportarErrorFrontend({
         componente: 'TurnstileDiag',
-        mensaje: `TURNSTILE_DIAG:render_attempt ref=${turnstileContainerRef.current ? 'ok' : 'null'}`,
+        mensaje: `TURNSTILE_DIAG:render_attempt ref=${container ? 'ok' : 'null'}`,
       })
-      if (!isMounted || !window.turnstile?.render || !turnstileContainerRef.current || widgetIdRef.current || !siteKey) {
+      if (
+        !isMounted ||
+        !window.turnstile?.render ||
+        !container ||
+        !container.isConnected ||
+        widgetIdRef.current ||
+        !siteKey
+      ) {
         return
       }
       try {
-        const id = window.turnstile.render(turnstileContainerRef.current, {
+        const id = window.turnstile.render(container, {
           sitekey: siteKey,
           theme: 'auto',
           callback: (token: string) => {
@@ -148,64 +159,90 @@ export default function RegisterPage() {
     }
 
     const renderWidget = () => {
-      if (!isMounted || !turnstileContainerRef.current || widgetIdRef.current || !siteKey) {
+      if (!isMounted || !container || !container.isConnected || widgetIdRef.current || !siteKey) {
         return
       }
       if (window.turnstile?.render) {
         doRender()
       } else {
         let attempts = 0
-        const interval = setInterval(() => {
+        pollInterval = setInterval(() => {
           attempts++
           if (!isMounted || widgetIdRef.current || attempts > 50) {
-            clearInterval(interval)
+            if (pollInterval) {
+              clearInterval(pollInterval)
+              pollInterval = null
+            }
             return
           }
           if (window.turnstile?.render) {
-            clearInterval(interval)
+            if (pollInterval) {
+              clearInterval(pollInterval)
+              pollInterval = null
+            }
             doRender()
           }
         }, 100)
-        retryTimer = setTimeout(() => clearInterval(interval), 5000)
+        retryTimer = setTimeout(() => {
+          if (pollInterval) {
+            clearInterval(pollInterval)
+            pollInterval = null
+          }
+        }, 5000)
       }
     }
 
-    const scriptId = 'cf-turnstile-script'
-    let script = document.getElementById(scriptId) as HTMLScriptElement | null
+    // Diferir un tick evita crear y destruir un iframe a medio montar bajo React StrictMode en dev
+    const mountTimer = setTimeout(() => {
+      if (!isMounted) return
 
-    if (!script) {
-      reportarErrorFrontend({ componente: 'TurnstileDiag', mensaje: 'TURNSTILE_DIAG:script_created' })
-      script = document.createElement('script')
-      script.id = scriptId
-      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
-      script.async = true
-      script.defer = true
-      script.onload = () => {
-        reportarErrorFrontend({ componente: 'TurnstileDiag', mensaje: 'TURNSTILE_DIAG:script_loaded' })
+      const scriptId = 'cf-turnstile-script'
+      let script = document.getElementById(scriptId) as HTMLScriptElement | null
+
+      if (!script) {
+        reportarErrorFrontend({ componente: 'TurnstileDiag', mensaje: 'TURNSTILE_DIAG:script_created' })
+        script = document.createElement('script')
+        script.id = scriptId
+        script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+        script.async = true
+        script.defer = true
+        onScriptLoad = () => {
+          reportarErrorFrontend({ componente: 'TurnstileDiag', mensaje: 'TURNSTILE_DIAG:script_loaded' })
+          renderWidget()
+        }
+        attachedScript = script
+        script.addEventListener('load', onScriptLoad)
+        document.head.appendChild(script)
+      } else if (window.turnstile?.render) {
+        reportarErrorFrontend({ componente: 'TurnstileDiag', mensaje: 'TURNSTILE_DIAG:script_reused' })
         renderWidget()
+      } else {
+        reportarErrorFrontend({ componente: 'TurnstileDiag', mensaje: 'TURNSTILE_DIAG:script_reused' })
+        onScriptLoad = () => {
+          reportarErrorFrontend({ componente: 'TurnstileDiag', mensaje: 'TURNSTILE_DIAG:script_loaded' })
+          renderWidget()
+        }
+        attachedScript = script
+        script.addEventListener('load', onScriptLoad)
       }
-      document.head.appendChild(script)
-    } else if (window.turnstile?.render) {
-      reportarErrorFrontend({ componente: 'TurnstileDiag', mensaje: 'TURNSTILE_DIAG:script_reused' })
-      renderWidget()
-    } else {
-      reportarErrorFrontend({ componente: 'TurnstileDiag', mensaje: 'TURNSTILE_DIAG:script_reused' })
-      script.addEventListener('load', () => {
-        reportarErrorFrontend({ componente: 'TurnstileDiag', mensaje: 'TURNSTILE_DIAG:script_loaded' })
-        renderWidget()
-      })
-    }
+    }, 0)
 
     return () => {
       isMounted = false
+      clearTimeout(mountTimer)
+      if (pollInterval) clearInterval(pollInterval)
       if (retryTimer) clearTimeout(retryTimer)
-      if (widgetIdRef.current && window.turnstile) {
+      if (attachedScript && onScriptLoad) {
+        attachedScript.removeEventListener('load', onScriptLoad)
+      }
+      const activeWidgetId = widgetIdRef.current
+      widgetIdRef.current = null
+      if (activeWidgetId && window.turnstile && container?.childElementCount) {
         try {
-          window.turnstile.remove(widgetIdRef.current)
+          window.turnstile.remove(activeWidgetId)
         } catch {
           // ignore
         }
-        widgetIdRef.current = null
       }
     }
   }, [siteKey])
@@ -299,7 +336,12 @@ export default function RegisterPage() {
   }, [])
 
   return (
-    <AuthLayout title="Crear cuenta" leftPanel={<DashboardMockup />}>
+    <AuthLayout
+      title="Crear cuenta"
+      mobileTitle="Crear cuenta"
+      leftPanel={<DashboardMockup />}
+      compact
+    >
       <form onSubmit={handleSubmit} noValidate>
         <div className={styles.nameRow}>
           <div className={styles.nameCol}>
@@ -307,6 +349,7 @@ export default function RegisterPage() {
               id="register-nombre"
               name="given-name"
               autoComplete="given-name"
+              enterKeyHint="next"
               label="Nombre"
               type="text"
               value={nombre}
@@ -321,6 +364,7 @@ export default function RegisterPage() {
               id="register-apellido"
               name="family-name"
               autoComplete="family-name"
+              enterKeyHint="next"
               label="Apellido"
               type="text"
               value={apellido}
@@ -335,6 +379,11 @@ export default function RegisterPage() {
           id="register-email"
           name="email"
           autoComplete="email"
+          inputMode="email"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          enterKeyHint="next"
           label="Mail"
           type="email"
           value={email}
@@ -349,16 +398,19 @@ export default function RegisterPage() {
               id="register-password"
               name="new-password"
               autoComplete="new-password"
+              enterKeyHint="next"
               label="Contraseña"
               type={showPassword ? 'text' : 'password'}
               value={password}
               onChange={setPassword}
               error={passwordError}
+              placeholder="Mín. 8 caracteres"
               rightSlot={
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
                   aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                  aria-pressed={showPassword}
                   className={styles.togglePassword}
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -371,16 +423,19 @@ export default function RegisterPage() {
               id="register-confirm-password"
               name="confirm-password"
               autoComplete="new-password"
+              enterKeyHint="done"
               label="Repetir"
               type={showConfirmPassword ? 'text' : 'password'}
               value={confirmPassword}
               onChange={setConfirmPassword}
               error={confirmPasswordError}
+              placeholder="Repetí tu clave"
               rightSlot={
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword((v) => !v)}
                   aria-label={showConfirmPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                  aria-pressed={showConfirmPassword}
                   className={styles.togglePassword}
                 >
                   {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -391,15 +446,23 @@ export default function RegisterPage() {
         </div>
 
         <div className={styles.termsRow}>
-          <input
-            id="acepta-terminos"
-            type="checkbox"
-            checked={aceptaTerminos}
-            onChange={(e) => setAceptaTerminos(e.target.checked)}
-            className={styles.checkbox}
-          />
+          <span className={styles.checkboxControl}>
+            <input
+              id="acepta-terminos"
+              type="checkbox"
+              checked={aceptaTerminos}
+              onChange={(e) => setAceptaTerminos(e.target.checked)}
+              className={styles.checkboxNative}
+            />
+            <span
+              className={[styles.moduloCheck, aceptaTerminos ? styles.moduloCheckActive : ''].filter(Boolean).join(' ')}
+              aria-hidden="true"
+            >
+              {aceptaTerminos && <Check size={12} strokeWidth={2.5} />}
+            </span>
+          </span>
           <label htmlFor="acepta-terminos" className={styles.checkboxLabel}>
-            Acepto los <Link to="/terminos" target="_blank" rel="noopener noreferrer" className={styles.termsLink}>Términos y Condiciones</Link> y la <Link to="/terminos#politica" target="_blank" rel="noopener noreferrer" className={styles.termsLink}>Política de Privacidad</Link> de Argentum, incluyendo el procesamiento de mis datos financieros mediante servicios de inteligencia artificial de terceros para brindar las funcionalidades del producto, y confirmo que soy mayor de 18 años.
+            Acepto los <Link to="/terminos" target="_blank" rel="noopener noreferrer" className={styles.termsLink}>Términos</Link>, la <Link to="/terminos#politica" target="_blank" rel="noopener noreferrer" className={styles.termsLink}>Política de Privacidad</Link> (incl. IA) y confirmo ser mayor de 18 años.
           </label>
         </div>
 
@@ -430,8 +493,7 @@ export default function RegisterPage() {
         </div>
 
         <p className={styles.infoText}>
-          Una vez registrado, podrás asociar tu WhatsApp desde tu perfil
-          para anotar y consultar por chat.
+          Podés vincular WhatsApp después desde tu perfil.
         </p>
 
         <p className={styles.footer}>

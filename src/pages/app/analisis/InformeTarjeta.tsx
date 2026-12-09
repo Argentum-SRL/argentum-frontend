@@ -112,9 +112,6 @@ export default function InformeTarjeta({
       <div className={styles.reportCardMeta}>
         <div className={styles.badgesRow}>
           <span className={styles.metaBadge}>
-            {informe.configuracion.ciclos ?? 6} ciclos
-          </span>
-          <span className={styles.metaBadge}>
             {formatModoMonedaBadge(informe.configuracion.moneda_modo)}
           </span>
           {informe.configuracion.naturaleza && informe.configuracion.naturaleza !== 'todos' && (
@@ -126,9 +123,6 @@ export default function InformeTarjeta({
                   : 'Cuotas'}
             </span>
           )}
-          <span className={styles.metaBadgeMuted}>
-            {bloques.length} {bloques.length === 1 ? 'bloque' : 'bloques'}
-          </span>
         </div>
 
         {bloques.length > 0 && (
@@ -200,13 +194,6 @@ export function PlantillaTarjeta({
       </div>
 
       <div className={styles.reportCardMeta}>
-        <div className={styles.badgesRow}>
-          <span className={styles.metaBadge}>{plantilla.configuracion.ciclos} ciclos</span>
-          <span className={styles.metaBadgeMuted}>
-            {bloques.length} {bloques.length === 1 ? 'bloque' : 'bloques'}
-          </span>
-        </div>
-
         {bloques.length > 0 && (
           <div className={styles.blockChipsPreview}>
             <span className={styles.blockChipsLabel}>Módulos:</span>

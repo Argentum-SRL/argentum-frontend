@@ -12,16 +12,18 @@ import ActualizarSaldoModal from '@/components/billeteras/ActualizarSaldoModal'
 import billeteraService from '@/services/billetera.service'
 import categoriaService from '@/services/categoria.service'
 import tarjetaService from '@/services/tarjeta.service'
-import { AlertCircle, Wallet, X } from '@/components/ui/icons'
+import { AlertCircle, ChevronRight, Wallet, X } from '@/components/ui/icons'
 import styles from './AvisosConfianza.module.css'
 import { nombreCuenta } from '@/lib/utils/cuentas.utils'
 
 interface AvisosConfianzaProps {
   frescura: Frescura | null
   onActualizado: () => void
+  variant?: 'default' | 'hero'
 }
 
-export default function AvisosConfianza({ frescura, onActualizado }: AvisosConfianzaProps) {
+export default function AvisosConfianza({ frescura, onActualizado, variant = 'default' }: AvisosConfianzaProps) {
+  const isHero = variant === 'hero'
   const { open } = useModal()
   const [billeteraPregunta, setBilleteraPregunta] = useState<Billetera | null>(null)
   const [cargandoForm, setCargandoForm] = useState(false)
@@ -98,21 +100,22 @@ export default function AvisosConfianza({ frescura, onActualizado }: AvisosConfi
     if (oculta) return null
 
     return (
-      <div className={styles.container}>
+      <div className={`${styles.container} ${isHero ? styles.containerHero : ''}`}>
         <button
           type="button"
           className={styles.mainAction}
           onClick={() => void abrirModalMovimiento()}
           disabled={cargandoForm}
         >
-          <div className={styles.iconBox}>
-            <AlertCircle size={16} />
+          <div className={`${styles.iconBox} ${isHero ? styles.iconBoxHero : ''}`}>
+            <AlertCircle size={isHero ? 14 : 16} />
           </div>
           <div className={styles.textGroup}>
-            <p className={styles.datosViejosText}>
+            <p className={`${styles.datosViejosText} ${isHero ? styles.datosViejosTextHero : ''}`}>
               {textoDatosViejos(frescura.dias_sin_cargar ?? 0)}
             </p>
           </div>
+          {isHero && <ChevronRight size={14} className={styles.heroChevron} aria-hidden="true" />}
         </button>
         <button
           type="button"
@@ -131,23 +134,24 @@ export default function AvisosConfianza({ frescura, onActualizado }: AvisosConfi
   if (billeteraPregunta && esBilleteraElegiblePreguntaSaldo(billeteraPregunta) && !oculta) {
     return (
       <>
-        <div className={styles.container}>
+        <div className={`${styles.container} ${isHero ? styles.containerHero : ''}`}>
           <button
             type="button"
             className={styles.mainAction}
             onClick={() => setModalOpen(true)}
           >
-            <div className={styles.iconBox}>
-              <Wallet size={16} />
+            <div className={`${styles.iconBox} ${isHero ? styles.iconBoxHero : ''}`}>
+              <Wallet size={isHero ? 14 : 16} />
             </div>
             <div className={styles.textGroup}>
-              <h4 className={styles.title}>
+              <h4 className={`${styles.title} ${isHero ? styles.titleHero : ''}`}>
                 {textoPreguntaSaldo(nombreCuenta(billeteraPregunta))}
               </h4>
-              <p className={styles.subtitle}>
+              <p className={`${styles.subtitle} ${isHero ? styles.subtitleHero : ''}`}>
                 Así tus números quedan al día.
               </p>
             </div>
+            {isHero && <ChevronRight size={14} className={styles.heroChevron} aria-hidden="true" />}
           </button>
           <button
             type="button"

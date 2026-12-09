@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, memo, useMemo, useRef } from 'react'
+import { useState, useEffect, useLayoutEffect, useCallback, memo, useMemo, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { 
   ArrowUpDown, 
@@ -14,6 +14,8 @@ import {
 } from '@/components/ui/icons'
 import { BadgePercent } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
+import { useViewport } from '@/hooks/useViewport'
+import { registerSystemBarSurface } from '@/utils/systemTheme'
 import { sileo } from 'sileo'
 import { useNotificaciones } from '@/hooks/useNotificaciones'
 import { useModal } from '@/hooks/useModal'
@@ -439,8 +441,11 @@ AppleCalendarIcon.displayName = 'AppleCalendarIcon'
 export default function DashboardPage() {
   useTituloPagina('Inicio')
   const { usuario } = useAuth()
+  const { esCelular } = useViewport()
   const { lastDataUpdate } = useNotificaciones()
   const navigate = useNavigate()
+  const mobileHeroRef = useRef<HTMLElement | null>(null)
+  const [heroScrolledPast, setHeroScrolledPast] = useState(false)
   const [data, setData] = useState<DashboardResumen | null>(null)
   const [billeteras, setBilleteras] = useState<Billetera[]>([])
   const [billeterasSeleccionadas, setBilleterasSeleccionadas] = useState<string[]>(() => {
@@ -728,6 +733,38 @@ export default function DashboardPage() {
     fetchData()
   }, [fetchData])
 
+  // Observa cuándo el hero móvil sale por debajo de la franja superior para conmutar
+  // limpiamente el difuminado y las barras del sistema entre 'dashboardHero' y 'app' (--page).
+  useEffect(() => {
+    if (!esCelular || error) return
+    const heroEl = mobileHeroRef.current
+    if (!heroEl || typeof IntersectionObserver === 'undefined') return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0]
+        if (!entry) return
+        setHeroScrolledPast(!entry.isIntersecting && entry.boundingClientRect.bottom <= 56)
+      },
+      {
+        root: null,
+        rootMargin: '-56px 0px 0px 0px',
+        threshold: 0,
+      },
+    )
+
+    observer.observe(heroEl)
+    return () => observer.disconnect()
+  }, [esCelular, error])
+
+  const heroScrolled = esCelular && !error && heroScrolledPast
+  const heroSystemBarActive = esCelular && !error && !heroScrolledPast
+
+  useLayoutEffect(() => {
+    if (!heroSystemBarActive) return
+    return registerSystemBarSurface('dashboardHero')
+  }, [heroSystemBarActive])
+
   const monedaKey = moneda === 'ARS' ? 'ars' : 'usd'
   const saldoInfo = data?.saldo_disponible?.[monedaKey]
   const saldoTotal = saldoInfo ? Number(saldoInfo.saldo_total) : (moneda === 'ARS' ? (data?.disponible_real.ars.saldo_billeteras ?? 0) : (data?.disponible_real.usd.saldo_billeteras ?? 0))
@@ -786,7 +823,11 @@ export default function DashboardPage() {
   if (error) {
     return (
       <div className={styles.root}>
-        <Greeting nombre={usuario?.nombre ?? null} />
+        {esCelular ? (
+          <MobileGreeting usuario={usuario} />
+        ) : (
+          <Greeting nombre={usuario?.nombre ?? null} />
+        )}
         <div className={styles.errorState}>
           <AlertCircle size={48} color="var(--error)" />
           <p>No se pudo cargar tu resumen. Probá de nuevo.</p>
@@ -798,96 +839,140 @@ export default function DashboardPage() {
 
   const isAnyTopRowExpanded = isAccountsOpen || isCompromisosOpen
 
+  const balanceSection = (
+    <WidgetErrorBoundary title="Saldo disponible">
+      {loading ? (
+        <BalanceCardSkeleton
+          className={esCelular ? styles.mobileHeroBalanceSkeleton : styles.balanceCardSkeletonWrap}
+        />
+      ) : (
+        data && (
+          <BalanceCard
+            className={esCelular ? styles.balanceCardInHero : styles.balanceCardTopRow}
+            moneda={moneda}
+            onToggleMoneda={handleToggleMoneda}
+            tieneBilleterasUsd={tieneBilleterasUsd}
+            billeterasActivas={cuentasDelSaldo}
+            billeterasSeleccionadas={billeterasSeleccionadas}
+            onToggleBilletera={handleToggleBilletera}
+            saldoTotal={saldoTotal}
+            saldoDisponible={saldoDisponible}
+            cuotasPendientes={cuotasPendientes}
+            suscripcionesPendientes={suscripcionesPendientes}
+            showBalance={showBalance}
+            onTogglePrivacy={handleTogglePrivacy}
+            ingresos={moneda === 'ARS' ? (data.balance?.ars?.ingresos ?? 0) : (data.balance?.usd?.ingresos ?? 0)}
+            egresos={moneda === 'ARS' ? (data.balance?.ars?.egresos ?? 0) : (data.balance?.usd?.egresos ?? 0)}
+            isAccountsOpen={isAccountsOpen}
+            onToggleAccounts={handleToggleAccounts}
+            isCompromisosOpen={isCompromisosOpen}
+            onToggleCompromisos={handleToggleCompromisos}
+            onCloseDropdowns={handleCloseDropdowns}
+            compromisos={compromisos}
+            totalCompromisos={saldoInfo ? Number(saldoInfo.total_compromisos) : 0}
+            lineaSaldo={debeMostrarLineaSaldo(moneda, customRange, billeterasSeleccionadas.length) ? (finDeMes?.linea_saldo ?? null) : null}
+          />
+        )
+      )}
+    </WidgetErrorBoundary>
+  )
+
+  const bannersContent = (
+    <>
+      {!usuario?.telefono_verificado && !bannerDismissed && (
+        <div className={`${styles.whatsappBanner} ${esCelular ? styles.whatsappBannerHero : ''}`}>
+          <Link to="/auth/verificar-telefono" className={styles.whatsappBannerMainLink}>
+            <div className={`${styles.whatsappBannerIconBox} ${esCelular ? styles.whatsappBannerIconBoxHero : ''}`}>
+              <MessageSquare size={esCelular ? 14 : 16} className={styles.whatsappBannerIcon} />
+            </div>
+            <div className={styles.whatsappBannerText}>
+              <div className={styles.whatsappBannerTitleRow}>
+                <span className={styles.whatsappBannerTitle} title="Vinculá tu WhatsApp">Vinculá tu WhatsApp</span>
+                <span className={styles.whatsappBannerBadge}>Nuevo</span>
+              </div>
+              <p className={styles.whatsappBannerSubtitle}>
+                Registrá gastos al instante enviando audios o mensajes a tu asistente inteligente.
+              </p>
+            </div>
+            <div className={styles.whatsappBannerActionMobile}>
+              <span className={styles.whatsappBannerActionMobileText}>Vincular</span>
+              <ChevronRight size={14} className={styles.whatsappBannerArrow} />
+            </div>
+          </Link>
+          <div className={styles.whatsappBannerActionsDesktop}>
+            <Link to="/auth/verificar-telefono" className={styles.whatsappBannerBtn}>
+              Vincular ahora
+            </Link>
+          </div>
+          <button
+            type="button"
+            className={styles.whatsappBannerCloseBtn}
+            onClick={handleDismissBanner}
+            aria-label="Cerrar aviso"
+            title="Cerrar aviso"
+          >
+            <X size={15} />
+          </button>
+        </div>
+      )}
+
+      <AvisosConfianza
+        frescura={data?.frescura ?? null}
+        onActualizado={() => { void fetchData() }}
+        variant={esCelular ? 'hero' : 'default'}
+      />
+    </>
+  )
+
   return (
     <div className={styles.root}>
-      {/* Header */}
-      <header className={styles.header}>
-        <div className={styles.desktopGreeting}>
-          <Greeting nombre={usuario?.nombre ?? null} />
-        </div>
-        <div className={styles.mobileGreetingHeader}>
-          <MobileGreeting usuario={usuario} />
-        </div>
-      </header>
+      {esCelular ? (
+        <>
+          {/* Sello superior fijo edge-to-edge (iOS 18/26 Liquid Glass y Android, §16.7) */}
+          <div
+            className={`${styles.mobileHeroTopBlend} ${heroScrolled ? styles.mobileHeroTopBlendScrolled : ''}`}
+            aria-hidden="true"
+          />
 
-      {/* ── Avisos y Banners Superiores ─────────────────────────────────────── */}
-      <div className={styles.topBannersStack}>
-        {!usuario?.telefono_verificado && !bannerDismissed && (
-          <div className={styles.whatsappBanner}>
-            <Link to="/auth/verificar-telefono" className={styles.whatsappBannerMainLink}>
-              <div className={styles.whatsappBannerIconBox}>
-                <MessageSquare size={16} className={styles.whatsappBannerIcon} />
+          {/* Hero inmersivo móvil: nace en las barras del sistema y cierra al terminar saldo y avisos */}
+          <section
+            ref={mobileHeroRef}
+            className={styles.mobileHero}
+            aria-label="Resumen de cuenta"
+          >
+            <div className={styles.mobileHeroInner}>
+              <MobileGreeting usuario={usuario} variant="hero" />
+
+              <div className={styles.mobileHeroBalanceSlot}>
+                {balanceSection}
               </div>
-              <div className={styles.whatsappBannerText}>
-                <div className={styles.whatsappBannerTitleRow}>
-                  <span className={styles.whatsappBannerTitle} title="Vinculá tu WhatsApp">Vinculá tu WhatsApp</span>
-                  <span className={styles.whatsappBannerBadge}>Nuevo</span>
-                </div>
-                <p className={styles.whatsappBannerSubtitle}>
-                  Registrá gastos al instante enviando audios o mensajes a tu asistente inteligente.
-                </p>
+
+              <div className={styles.mobileHeroBanners}>
+                {bannersContent}
               </div>
-              <div className={styles.whatsappBannerActionMobile}>
-                <span className={styles.whatsappBannerActionMobileText}>Vincular</span>
-                <ChevronRight size={14} className={styles.whatsappBannerArrow} />
-              </div>
-            </Link>
-            <div className={styles.whatsappBannerActionsDesktop}>
-              <Link to="/auth/verificar-telefono" className={styles.whatsappBannerBtn}>
-                Vincular ahora
-              </Link>
             </div>
-            <button
-              type="button"
-              className={styles.whatsappBannerCloseBtn}
-              onClick={handleDismissBanner}
-              aria-label="Cerrar aviso"
-              title="Cerrar aviso"
-            >
-              <X size={15} />
-            </button>
+          </section>
+        </>
+      ) : (
+        <>
+          {/* Header Desktop & Tablet */}
+          <header className={styles.header}>
+            <div className={styles.desktopGreeting}>
+              <Greeting nombre={usuario?.nombre ?? null} />
+            </div>
+          </header>
+
+          {/* ── Avisos y Banners Superiores (Desktop & Tablet) ──────────────────── */}
+          <div className={styles.topBannersStack}>
+            {bannersContent}
           </div>
-        )}
+        </>
+      )}
 
-        <AvisosConfianza frescura={data?.frescura ?? null} onActualizado={() => { void fetchData() }} />
-      </div>
-
-      {/* ── Top Row (3 Cols) ──────────────────────────────────────────────── */}
+      {/* ── Top Row (3 Cols en Desktop, 2 Cards bajo el Hero en Móvil) ──────── */}
       <div className={`${styles.topRow} ${isAnyTopRowExpanded ? styles.topRowExpanded : styles.topRowCompact}`}>
-        {/* Col 1: Balance */}
-        <WidgetErrorBoundary title="Saldo disponible">
-          {loading ? (
-            <BalanceCardSkeleton className={styles.balanceCardSkeletonWrap} />
-          ) : (
-            data && (
-              <BalanceCard
-                className={styles.balanceCardTopRow}
-                moneda={moneda}
-                onToggleMoneda={handleToggleMoneda}
-                tieneBilleterasUsd={tieneBilleterasUsd}
-                billeterasActivas={cuentasDelSaldo}
-                billeterasSeleccionadas={billeterasSeleccionadas}
-                onToggleBilletera={handleToggleBilletera}
-                saldoTotal={saldoTotal}
-                saldoDisponible={saldoDisponible}
-                cuotasPendientes={cuotasPendientes}
-                suscripcionesPendientes={suscripcionesPendientes}
-                showBalance={showBalance}
-                onTogglePrivacy={handleTogglePrivacy}
-                ingresos={moneda === 'ARS' ? (data.balance?.ars?.ingresos ?? 0) : (data.balance?.usd?.ingresos ?? 0)}
-                egresos={moneda === 'ARS' ? (data.balance?.ars?.egresos ?? 0) : (data.balance?.usd?.egresos ?? 0)}
-                isAccountsOpen={isAccountsOpen}
-                onToggleAccounts={handleToggleAccounts}
-                isCompromisosOpen={isCompromisosOpen}
-                onToggleCompromisos={handleToggleCompromisos}
-                onCloseDropdowns={handleCloseDropdowns}
-                compromisos={compromisos}
-                totalCompromisos={saldoInfo ? Number(saldoInfo.total_compromisos) : 0}
-                lineaSaldo={debeMostrarLineaSaldo(moneda, customRange, billeterasSeleccionadas.length) ? (finDeMes?.linea_saldo ?? null) : null}
-              />
-            )
-          )}
-        </WidgetErrorBoundary>
+        {/* Col 1: Balance (solo en Tablet/Desktop; en móvil vive integrado en el Hero) */}
+        {!esCelular && balanceSection}
 
         {/* Col 2: Gastos por Categoría */}
         <WidgetErrorBoundary title="Gastos por categoría">
@@ -1076,14 +1161,14 @@ export default function DashboardPage() {
         </WidgetErrorBoundary>
       )}
 
-      {/* Perfil Financiero */}
-      <WidgetErrorBoundary title="Perfil financiero">
-        <PerfilFinancieroCard />
-      </WidgetErrorBoundary>
+      {/* ── Fila de Diagnóstico y Proyección (Perfil Financiero + Fin de Mes) ─── */}
+      <div className={styles.insightsRow}>
+        {/* Col 1: Perfil Financiero */}
+        <WidgetErrorBoundary title="Perfil financiero">
+          <PerfilFinancieroCard />
+        </WidgetErrorBoundary>
 
-      {/* ── Bottom Row (2 Cols si hay proyección, 1 Col full width si no) ─── */}
-      <div className={`${styles.bottomRow} ${!mostrarColumnaProyeccion ? styles.bottomRowSingle : ''}`}>
-        {/* Col 1: Proyección */}
+        {/* Col 2: ¿Cómo llegás a fin de mes? */}
         {mostrarColumnaProyeccion && finDeMes?.tarjeta && (
           <div className={styles.proyeccionSection}>
             <WidgetErrorBoundary title="¿Cómo llegás a fin de mes?">
@@ -1091,10 +1176,12 @@ export default function DashboardPage() {
             </WidgetErrorBoundary>
           </div>
         )}
+      </div>
 
-        {/* Col 2 (o Col 1 full width): Últimos Movimientos */}
+      {/* ── Bottom Row: Últimos Movimientos (ancho completo) ─────────────── */}
+      <div className={styles.bottomRow}>
         <WidgetErrorBoundary title="Últimos movimientos">
-          <div className={`${styles.card} ${!mostrarColumnaProyeccion ? styles.cardFullWidth : ''}`}>
+          <div className={`${styles.card} ${styles.cardFullWidth}`}>
             <div className={styles.cardHeader}>
               <h3 className={styles.cardTitleUnaLinea}>Últimos movimientos</h3>
               <Link to="/app/transacciones" className={styles.seeAll}>

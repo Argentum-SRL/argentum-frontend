@@ -46,13 +46,14 @@
 
 .submitBtn {
   width: 100%;
-  height: 48px;
-  border-radius: 10px;
+  height: 44px;
+  border-radius: 9999px;
   font-weight: 600;
   font-size: 0.9375rem;
   color: #fff;
   background: var(--primary);
   border: none;
+  box-shadow: var(--elevation-xs);
   cursor: pointer;
   transition: opacity 0.15s;
 }
@@ -67,7 +68,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: 20px 0;
+  margin: 12px 0;
 }
 
 .dividerLine {
@@ -117,7 +118,7 @@
   font-size: 0.8125rem;
   color: var(--text-3);
   text-align: center;
-  margin-top: 24px;
+  margin-top: 14px;
 }
 
 .footerLink {
@@ -158,8 +159,8 @@
   display: flex;
   justify-content: flex-end;
   /* r03-ok: alineacion optica vertical de enlace olvide contrasena */
-  margin-top: -8px;
-  margin-bottom: 20px;
+  margin-top: -4px;
+  margin-bottom: 12px;
 }
 
 .forgotLink {
@@ -181,6 +182,59 @@
 .forgotLink:hover {
   text-decoration: underline;
   opacity: 0.85;
+}
+
+@media (max-width: 767.98px) {
+  .successBanner {
+    margin-bottom: 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+  }
+
+  .errorContainer {
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--error-bg);
+    border: 1px solid rgba(var(--error-rgb), 0.25);
+    margin-bottom: 10px;
+  }
+
+  .forgotContainer {
+    /* r03-ok: ajuste optico compacto en enlace olvide clave movil */
+    margin-top: -2px;
+    margin-bottom: 12px;
+  }
+
+  .submitBtn {
+    height: 44px;
+    border-radius: 9999px;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    box-shadow: var(--elevation-xs);
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .divider {
+    margin: 10px 0;
+  }
+
+  .forgotLink {
+    font-size: 0.75rem;
+    font-weight: 600;
+    touch-action: manipulation;
+  }
+
+  .footer {
+    margin-top: 12px;
+    font-size: 0.8125rem;
+  }
+
+  .footerLink {
+    font-weight: 700;
+    touch-action: manipulation;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

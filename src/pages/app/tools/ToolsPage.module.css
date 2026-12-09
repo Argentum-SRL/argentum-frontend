@@ -196,7 +196,7 @@
   max-width: none;
   background: var(--tnp-bg);
   background-clip: padding-box;
-  border-radius: 26px;
+  border-radius: 9999px;
   padding: 4px;
   gap: 4px;
   border: 1px solid var(--tnp-border);
@@ -220,7 +220,7 @@
 .controlsRow .navCapsule [role="radio"] {
   flex: 0 0 auto;
   min-width: 0;
-  border-radius: 18px;
+  border-radius: 9999px;
   background: transparent;
   color: var(--tnp-text);
   padding-inline: 14px;

@@ -121,8 +121,79 @@
   box-shadow: var(--focus-ring);
 }
 
+/* ── Variante Hero Móvil (Tirita compacta sobre fondo marino del Hero) ── */
+.containerHero {
+  padding: 6px 8px 6px 10px;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-left: 3px solid #5B8FD9;
+  border-radius: 10px;
+  box-shadow: none;
+}
+
+:global([data-theme="dark"]) .containerHero,
+:global(.dark) .containerHero {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.08);
+  border-left-color: #6B9BD8;
+  box-shadow: none;
+}
+
+.iconBoxHero {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: rgba(107, 155, 216, 0.16);
+  color: #6B9BD8;
+}
+
+.titleHero,
+.datosViejosTextHero {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #F8FAFC;
+  line-height: 1.25;
+}
+
+.subtitleHero {
+  display: none;
+}
+
+.heroChevron {
+  color: #6B9BD8;
+  flex-shrink: 0;
+}
+
+.containerHero .closeBtn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.containerHero .closeBtn::before {
+  content: '';
+  position: absolute;
+  /* toque-ok: gap 8px con .mainAction en aviso compacto del hero */
+  inset: -9px -4px;
+}
+
+.containerHero .closeBtn:hover,
+.containerHero .closeBtn:active {
+  color: #F8FAFC;
+  background: rgba(255, 255, 255, 0.08);
+}
+
 @media (max-width: 767.98px) {
   .container {
+    padding: 6px 8px 6px 10px;
+    gap: 8px;
+    border-radius: 10px;
+  }
+
+  .containerHero {
     padding: 6px 8px 6px 10px;
     gap: 8px;
     border-radius: 10px;
@@ -133,6 +204,12 @@
   }
 
   .iconBox {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+  }
+
+  .iconBoxHero {
     width: 26px;
     height: 26px;
     border-radius: 6px;
@@ -156,10 +233,21 @@
     /* toque-ok: gap 8px con .mainAction en celular */
     inset: -9px -4px;
   }
+
+  .containerHero .closeBtn {
+    width: 26px;
+    height: 26px;
+  }
+
+  .containerHero .closeBtn::before {
+    /* toque-ok: gap 8px con .mainAction en celular */
+    inset: -9px -4px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .container,
+  .containerHero,
   .closeBtn {
     transition: none;
     animation: none;

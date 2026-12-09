@@ -134,12 +134,15 @@ export default function VerificarEmail() {
 
   if (yaVerificado) {
     return (
-      <AuthLayout title="¡Email Verificado!">
+      <AuthLayout
+        title="¡Email Verificado!"
+        mobileTitle="Mail verificado"
+      >
         <div className={styles.successContainer}>
           <p className={styles.subtitle}>
             ¡Tu email quedó verificado! Ya podés entrar a Argentum.
           </p>
-          <Link to="/login" className={styles.submitBtn} style={{ textDecoration: 'none', textAlign: 'center', display: 'block' }}>
+          <Link to="/login" className={styles.submitBtn} style={{ textDecoration: 'none', textAlign: 'center', display: 'flex' }}>
             Ir a ingresar
           </Link>
         </div>
@@ -149,7 +152,12 @@ export default function VerificarEmail() {
 
   if (modoIngresoEmail) {
     return (
-      <AuthLayout title="Verificá tu mail">
+      <AuthLayout
+        title="Verificá tu mail"
+        mobileTitle="Verificá tu mail"
+        mobileBackTo={fromPath || '/login'}
+        mobileBackLabel={fromPath ? 'Volver al perfil' : 'Volver al login'}
+      >
         <form onSubmit={handlePedirCodigo} noValidate>
           <button type="button" onClick={() => navigate(fromPath || '/login')} className={styles.backBtn}>
             <ArrowLeft size={14} />
@@ -165,6 +173,11 @@ export default function VerificarEmail() {
             name="email"
             type="email"
             autoComplete="email"
+            inputMode="email"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            enterKeyHint="send"
             label="Correo electrónico"
             value={email}
             onChange={(val) => {
@@ -176,7 +189,7 @@ export default function VerificarEmail() {
             autoFocus={esPunteroFino()}
           />
 
-          {apiError && <p className={styles.error}>{apiError}</p>}
+          {apiError && <p className={styles.error} role="alert">{apiError}</p>}
 
           <Button
             type="submit"
@@ -193,7 +206,12 @@ export default function VerificarEmail() {
   }
 
   return (
-    <AuthLayout title="Verificá tu mail">
+    <AuthLayout
+      title="Verificá tu mail"
+      mobileTitle="Verificá tu mail"
+      mobileBackTo={fromPath || '/login'}
+      mobileBackLabel={fromPath ? 'Volver al perfil' : 'Volver al login'}
+    >
       <form onSubmit={handleVerificar} noValidate>
         <button type="button" onClick={() => navigate(fromPath || '/login')} className={styles.backBtn}>
           <ArrowLeft size={14} />
@@ -227,6 +245,9 @@ export default function VerificarEmail() {
             ref={inputRef}
             type="text"
             inputMode="numeric"
+            pattern="[0-9]*"
+            autoComplete="one-time-code"
+            enterKeyHint="done"
             maxLength={6}
             value={codigo}
             onChange={(e) => setCodigo(e.target.value.replace(/\D/g, '').slice(0, 6))}
@@ -235,7 +256,7 @@ export default function VerificarEmail() {
           />
         </div>
 
-        {apiError && <p className={styles.error}>{apiError}</p>}
+        {apiError && <p className={styles.error} role="alert">{apiError}</p>}
 
         <Button
           type="submit"

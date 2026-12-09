@@ -108,7 +108,11 @@ export default function ResetPasswordPage() {
   // --- Estado 1: VALIDANDO ---
   if (status === 'validando') {
     return (
-      <AuthLayout title="Restablecer contraseña" leftPanel={<WppChatMockup />}>
+      <AuthLayout
+        title="Restablecer contraseña"
+        mobileTitle="Validando enlace"
+        leftPanel={<WppChatMockup />}
+      >
         <div className={styles.centerContainer}>
           <div className={`${styles.iconWrap} ${styles.loading}`}>
             <LunarLoader size={40} color="var(--primary)" />
@@ -122,7 +126,13 @@ export default function ResetPasswordPage() {
   // --- Estado 2a: TOKEN INVÁLIDO ---
   if (status === 'invalido') {
     return (
-      <AuthLayout title="El link venció o ya se usó" leftPanel={<WppChatMockup />}>
+      <AuthLayout
+        title="El link venció o ya se usó"
+        mobileTitle="Enlace vencido"
+        mobileBackTo="/login"
+        mobileBackLabel="Volver al inicio de sesión"
+        leftPanel={<WppChatMockup />}
+      >
         <div className={styles.centerContainer}>
           <div className={`${styles.iconWrap} ${styles.error}`}>
             <Lock size={48} />
@@ -144,7 +154,11 @@ export default function ResetPasswordPage() {
   // --- Estado 4b: ÉXITO (CONFIRMADO) ---
   if (status === 'confirmado') {
     return (
-      <AuthLayout title="¡Contraseña actualizada!" leftPanel={<WppChatMockup />}>
+      <AuthLayout
+        title="¡Contraseña actualizada!"
+        mobileTitle="Contraseña actualizada"
+        leftPanel={<WppChatMockup />}
+      >
         <div className={styles.centerContainer}>
           <div className={`${styles.iconWrap} ${styles.success}`}>
             <CheckCircle2 size={48} />
@@ -160,7 +174,13 @@ export default function ResetPasswordPage() {
 
   // --- Estado 2b: FORMULARIO (TOKEN VÁLIDO) ---
   return (
-    <AuthLayout title="Restablecer contraseña" leftPanel={<WppChatMockup />}>
+    <AuthLayout
+      title="Restablecer contraseña"
+      mobileTitle="Nueva contraseña"
+      mobileBackTo="/login"
+      mobileBackLabel="Volver al inicio de sesión"
+      leftPanel={<WppChatMockup />}
+    >
       <form onSubmit={handleSubmit} noValidate>
         <div className={styles.stepHeader}>
           <p className={styles.description}>
@@ -174,14 +194,17 @@ export default function ResetPasswordPage() {
               label="Nueva contraseña"
               type={showPassword ? 'text' : 'password'}
               autoComplete="new-password"
+              enterKeyHint="next"
               value={nuevaPassword}
               onChange={setNuevaPassword}
               error={passwordError}
+              placeholder="Mínimo 8 caracteres"
               rightSlot={
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
                   aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                  aria-pressed={showPassword}
                   className={styles.togglePassword}
                   disabled={loading}
                 >
@@ -195,14 +218,17 @@ export default function ResetPasswordPage() {
               label="Confirmar contraseña"
               type={showConfirmPassword ? 'text' : 'password'}
               autoComplete="new-password"
+              enterKeyHint="done"
               value={confirmarPassword}
               onChange={setConfirmarPassword}
               error={confirmarPasswordError}
+              placeholder="Repetí tu contraseña"
               rightSlot={
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword((v) => !v)}
                   aria-label={showConfirmPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                  aria-pressed={showConfirmPassword}
                   className={styles.togglePassword}
                   disabled={loading}
                 >
@@ -214,7 +240,7 @@ export default function ResetPasswordPage() {
         </div>
 
         {apiError && (
-          <div className={styles.errorFlex}>
+          <div className={styles.errorFlex} role="alert">
             <AlertTriangle size={16} />
             <span>{apiError}</span>
           </div>

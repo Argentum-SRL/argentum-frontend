@@ -682,6 +682,8 @@ Toda superficie de borde en la aplicación corresponde exclusivamente a una de l
 | `'loading'` | `--lunar-bg` | `#FAF7F2` | `#060B14` | `LunarLoading` / `AtmosphericLoading` fullscreen (`fullScreen={true}`), `AnimacionPreviewPage` |
 | `'atmospheric'` | top/bottom de `AtmosphericBackground` + `--lunar-bg-deep` en oscuro | `#FAF4EC` | `#020408` | `AtmosphericBackground` montado en `OnboardingPage`, `CrearPasswordBloqueo`, `NotFoundPage`, `RootErrorBoundary`, `PageErrorBoundary`, preview `ambient` |
 | `'surface'` | `--surface` | `#FFFFFF` | `#161B24` | Pantallas independientes con cabecera `sticky`/`fixed` flush en `top: 0` usando `--surface` (ej. `TermsPage`) |
+| `'authHero'` | `--auth-hero-bg` | `#0A1938` | `#060D1D` | Borde superior del hero nocturno de `AuthLayout` móvil |
+| `'dashboardHero'` | `--dashboard-hero-bg` | `#0C1728` | `#08101E` | Hero inmersivo full-bleed de saldos en `DashboardPage` móvil (conmuta a `'app'` al scrollear fuera del hero) |
 
 ---
 
@@ -797,14 +799,49 @@ Antes de crear cualquier página o vista nueva, elegir **exactamente uno** de es
 | **Normalización interna `/app/*`** | `PerfilPage.parte1.css`, `DashboardPage.parte1.css`, `LoQueSeRepitePage.module.css`, `AnalisisPage.module.css`, `DisenoPage.module.css` | Eliminado doble `env(safe-area-inset-top)` en Perfil; `padding-top: 0` móvil para alineación exacta en `48px` |
 | **Sangrado full-bleed Suscripciones** | `src/pages/app/suscripciones/SuscripcionesPage.module.css` | `.emptyRoot` (margen negativo) y `.emptyState` sincronizados con `var(--mobile-top-clearance, 48px)` |
 | **Términos y Condiciones (`/terminos`)** | `src/pages/TermsPage.module.css` | Removido `backdrop-filter` de `.header`; `.headerContent` móvil a `+ var(--mobile-top-clearance, 48px)` y `.section` `scroll-margin-top` compensado |
-| **Auth (`/login`, `/register`, `/login/telefono`, `/auth/*`, `/reset-password`)** | `src/components/auth/AuthLayout/AuthLayout.module.css` | `.mobileInner` y `.standalone` (móvil) a `+ var(--mobile-top-clearance, 48px)`; `.themeToggle` alineado |
+| **Auth (`/login`, `/register`, `/login/telefono`, `/auth/*`, `/reset-password`)** | `src/components/auth/AuthLayout/AuthLayout.module.css` | Superficie `authHero` (`--auth-hero-bg`), `.mobileHeroTopBlend` fijo en `top` con `--mobile-top-clearance`, `.mobileSheetBottomBlend` fijo en `bottom` con `--surface`, `.standalone` y `.themeToggle` alineados |
 | **Botón flotante de tema** | `src/components/ui/ThemeToggle/ThemeToggle.module.css` | `.floating` móvil en `top: calc(env(safe-area-inset-top, 0px) + var(--mobile-top-clearance, 48px))` |
-| **Onboarding (`/onboarding`)** | `src/pages/onboarding/OnboardingPage.module.css` | `.page` móvil con `padding-top: + var(--mobile-top-clearance, 48px)` y `.header` `padding-right: 52px` para despejar `ThemeToggle` |
+| **Onboarding (`/onboarding`)** | `src/pages/onboarding/OnboardingPage.module.css` | `.page` móvil con `padding-top: + var(--mobile-top-clearance, 48px)`, `padding-bottom: + 48px` sobre viñetas fijas de `AtmosphericBackground` y `.header` `padding-right: 52px` para despejar `ThemeToggle` |
 | **Bloqueo crear contraseña** | `src/components/auth/CrearPasswordBloqueo/CrearPasswordBloqueo.module.css` | `.bgHeader` móvil (`< 768px`) a `+ var(--mobile-top-clearance, 48px)` |
 | **Preview Admin (`/animacion`, `/app/animacion` e íconos)** | `AnimacionPreviewPage.module.css`, `IconPlayground.tsx` | `.reopenControlsBtn`, `.modularShowcase` e `IconPlayground` en móvil despejan `env(safe-area-inset-top) + var(--mobile-top-clearance, 48px)` |
 | **Pantallas de carga, Error 404 y ErrorBoundaries** | `LunarLoading.module.css`, `AtmosphericBackground.module.css` | Conservan velos opacos sobre el safe area e inyectan `padding-top: + var(--mobile-top-clearance, 48px)` en móvil |
 | **Modales y Bottom Sheets** | `src/components/ui/Modal/Modal.module.css` | `.sheet` y `.container` móvil limitados por `min(var(--modal-max-h), calc(100dvh - env(safe-area-inset-top, 0px) - var(--mobile-top-clearance, 48px)))` |
 | **Toasts móviles (`Sileo`)** | `SileoToaster.tsx`, `src/styles/sileo.css` | `[data-sileo-viewport]` y `offset.top` unificados en `calc(var(--mobile-top-clearance, 48px) + env(safe-area-inset-top, 0px))` |
+
+---
+
+### 16.7 Difuminado Edge-to-Edge con Barras del Sistema en iOS (iPhone 16 Pro / iOS 18 y iOS 26 Liquid Glass) y Android
+
+1. **Diagnóstico técnico de plataformas móviles:**
+   - **iOS 15–18 Safari / PWA y Android Chrome / Edge:** leen `<meta name="theme-color">` y el `background-color` de `<html>`/`<body>` sincronizados por `src/utils/systemTheme.ts` (`registerSystemBarSurface`).
+   - **iOS 26 Safari (Liquid Glass):** ignora `<meta name="theme-color">` para el tinte dinámico de las barras superior e inferior y aplica un algoritmo de muestreo de bordes por prioridad: **1)** elementos `position: fixed` / `sticky` pegados a `top: 0` o `bottom: 0` con color de fondo, **2)** `background-color` de `<body>`, **3)** fallback del sistema.
+   - **Fallas típicas que esta norma elimina:**
+     - Viñetas en `position: absolute` dentro de pantallas con scroll (`Onboarding`, `Register`): al scrollear desaparecen y las tarjetas blancas chocan en seco contra la Dynamic Island / Centro de Notificaciones o la barra inferior.
+     - Viñetas anidadas dentro de capas decorativas con `z-index: 0` (`.decorationsLayer`): quedan **detrás** de las cards (`z-index: 10`) y nunca las difuminan.
+     - Pantallas bicolor (p. ej. Auth móvil con cielo `--auth-hero-bg` arriba y hoja `--surface` abajo): sin sello `position: fixed; bottom: 0` en `--surface`, Safari iOS 26 muestrea `<body>` y tiñe la barra inferior de azul marino debajo de una hoja blanca.
+
+2. **Reglas obligatorias para todo shell y módulo móvil (`<= 767.98px`):**
+   - **Sellos fijos en ambos bordes (`top` y `bottom`):**
+     - Borde superior: `position: fixed; top: var(--alto-sin-conexion, 0px); left: 0; right: 0;` con altura `calc(env(safe-area-inset-top, 0px) + var(--mobile-top-clearance, 48px))`, degradado multi-stop hacia `transparent` y franja sólida `::before` de `height: max(2px, env(safe-area-inset-top, 0px))` con el color exacto del borde superior.
+     - Borde inferior: `position: fixed; bottom: 0; left: 0; right: 0;` con franja sólida de `height: max(2px, env(safe-area-inset-bottom, 0px))` en el color exacto de la superficie inferior (en pantallas bicolor usa el color de la hoja inferior, no el de `<body>`) + velo degradado hacia arriba que difumina el contenido scrolleado.
+   - **Jerarquía estricta de `z-index`:**
+     - Capa decorativa de fondo: `0`
+     - Contenido / cards scrolleables: `10`
+     - Sellos/viñetas edge-to-edge fijas (`pointer-events: none`): `20–25` (siempre **encima** de cards, nunca dentro de un contenedor `z-index: 0`)
+     - Controles flotantes (`ThemeToggle.floating`): `50`
+     - Modales y sheets (`--z-modal`): `500`
+     - Toasts y banner offline (`--z-toast`): `600`
+   - **Snap instantáneo de tema y paridad dark mode:** todo sello/viñeta declara `transition: none;` (cero lag al alternar tema) y cubre explícitamente ambos selectores `:global([data-theme="dark"])` y `:global(.dark)`.
+   - **Despeje inferior real:** las vistas con velo inferior fijo garantizan `padding-bottom` suficiente (ej. `max(20px, calc(env(safe-area-inset-bottom, 0px) + 20px))` en hojas compactas o `calc(env(safe-area-inset-bottom, 0px) + 48px)` en páginas con viñeta de `44px`) para que el último link o pie no quede tapado por el difuminado.
+
+3. **Estado de verificación y despliegue por módulo (custodiado por `src/utils/systemTheme.test.ts`):**
+
+| Shell / Módulo | Superficie Top → Bottom | Estado |
+| :--- | :--- | :--- |
+| **`AuthLayout` móvil** (Login, Register, Recuperar, Reset, Verificar Email/Tel, PhoneLogin, CrearPasswordBloqueo) | `authHero` (`--auth-hero-bg`) → `--surface` (`.mobileHeroTopBlend` + `.mobileSheetBottomBlend` fijos `z-index: 20`) | Verificado y blindado en test |
+| **`AtmosphericBackground` + `OnboardingPage`** (y `NotFound`, `ErrorBoundary`, `CrearPasswordBloqueo` tablet/desktop) | `atmospheric` (`#FAF4EC` / `#020408`) → `atmospheric` (`.topVignette` y `.bottomVignette` fuera de `.decorationsLayer`, fijos `z-index: 25` en móvil + `padding-bottom` 48px en Onboarding) | Verificado y blindado en test |
+| **`DashboardPage` móvil + `MobileBottomNav`** (`/app/dashboard` en `<= 767.98px`) | `dashboardHero` (`--dashboard-hero-bg` `#0C1728` / `#08101E`) → `--page` (`.mobileHeroTopBlend` fijo `z-index: 25` con conmutación por `IntersectionObserver` a `.mobileHeroTopBlendScrolled` + `registerSystemBarSurface('dashboardHero')` ↔ `'app'` en scroll; `.bottomScrim::after` sólido en `--page` en `MobileBottomNav`) | Verificado y blindado en test |
+| **Resto de módulos `/app/*` (`AppLayout`, `TermsPage`, `LunarLoading`, etc.)** | Pendiente de auditoría integral por módulo en la siguiente fase | Próxima fase |
 
 ---
 

@@ -8,11 +8,19 @@
   min-height: 40px;
   margin: 0 auto;
   border-radius: 9999px;
+  /* Alinea color-scheme con el documento interno del iframe de Google (light)
+     para evitar que el navegador pinte un fondo blanco opaco en modo oscuro. */
+  color-scheme: light;
 }
 
-.container > div,
-.container iframe {
+.container > div {
   border-radius: 9999px !important;
   overflow: hidden !important;
+}
+
+.container iframe {
+  color-scheme: light;
+  background: transparent;
+  border: 0;
 }
 

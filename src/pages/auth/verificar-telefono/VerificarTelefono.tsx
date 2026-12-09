@@ -21,6 +21,7 @@ export default function VerificarTelefono() {
   return (
     <AuthLayout
       title="Vinculá tu WhatsApp"
+      mobileTitle="Vinculá tu WhatsApp"
       cardMaxWidth={700}
       cardPadding="20px 24px"
       compact

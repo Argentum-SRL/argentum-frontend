@@ -57,6 +57,7 @@ const CERRAR: CerrarSpec[] = [
   { css: 'pages/admin/AnimacionPreviewPage.module.css', selector: '.closeBtn', excepcion: 'separación 8px con .minimizeBtn en .dockActions < 2*10=20px; N máximo sin superposición = 4' },
   { css: 'pages/admin/usuarios/UsuariosPanel.module.css', selector: '.closeBtn' },
   { css: 'pages/app/analisis/FiltrosAnalisis.module.css', selector: '.sideMenuCloseBtn' },
+  { css: 'pages/app/analisis/InformeEditor.module.css', selector: '.closeBtn' },
   {
     css: 'pages/app/dashboard/DashboardPage.parte3.css',
     selector: '.whatsappBannerCloseBtn',

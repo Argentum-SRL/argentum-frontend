@@ -1,6 +1,4 @@
 import { useEffect, useId, useState } from 'react'
-import { CreditCard, Target, TrendingUp } from '@/components/ui/icons'
-import { ConstellationCanvas } from '@/components/ui'
 import styles from './DashboardMockup.module.css'
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
@@ -91,22 +89,7 @@ export default function DashboardMockup() {
 
   return (
     <div className={styles.root}>
-      <ConstellationCanvas intensity="hero" themeOverride="dark" />
-
-      {/* Logo */}
-      <div className={styles.logoArea}>
-        <div className="flex items-center gap-3 mb-3">
-          <MoonIcon size={64} />
-          <span className={styles.logoText}>
-            Argentum
-          </span>
-        </div>
-        <p className={styles.logoSubtitle}>
-          Tu plata, siempre al día.
-        </p>
-      </div>
-
-      {/* Dashboard card */}
+      {/* Maqueta animada de balance flotando directo sobre el cielo nocturno */}
       <div className={styles.cardArea}>
         <div className={styles.card}>
           {/* Balance */}
@@ -127,6 +110,7 @@ export default function DashboardMockup() {
             {['Hoy', 'Semana', 'Mes', 'Dólares'].map((tab) => (
               <button
                 key={tab}
+                type="button"
                 className={`${styles.tab} ${tab === 'Hoy' ? styles.tabActive : ''}`}
               >
                 {tab}
@@ -143,20 +127,6 @@ export default function DashboardMockup() {
             </div>
           )}
         </div>
-      </div>
-
-      {/* Bullets — lg+ only */}
-      <div className={styles.bullets}>
-        {[
-          { Icon: Target,    text: 'Metas de ahorro con progreso en tiempo real' },
-          { Icon: CreditCard, text: 'Control de cuotas y suscripciones' },
-          { Icon: TrendingUp, text: 'Proyecciones basadas en tus patrones reales' },
-        ].map(({ Icon, text }) => (
-          <div key={text} className={styles.bullet}>
-            <Icon size={16} className={styles.bulletIcon} />
-            <span className={styles.bulletText}>{text}</span>
-          </div>
-        ))}
       </div>
     </div>
   )

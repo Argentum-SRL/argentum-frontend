@@ -3,7 +3,7 @@
  * del sistema operativo móvil en la parte superior/inferior del viewport.
  * Ver `DISENO_UNIFICADO.md` §16 para la tabla de rutas y las reglas para módulos nuevos.
  */
-export type SystemBarSurface = 'app' | 'loading' | 'atmospheric' | 'surface'
+export type SystemBarSurface = 'app' | 'loading' | 'atmospheric' | 'surface' | 'authHero' | 'dashboardHero'
 
 /**
  * Fuente única de verdad (hex exactos por tema) para las barras del sistema:
@@ -11,12 +11,16 @@ export type SystemBarSurface = 'app' | 'loading' | 'atmospheric' | 'surface'
  * - `loading`: coincide 1:1 con `--lunar-bg` en `src/index.css` y `public/manifest.json`.
  * - `atmospheric`: coincide 1:1 con el tope de las viñetas de `AtmosphericBackground`.
  * - `surface`: coincide 1:1 con `--surface` para pantallas con header sticky flush en `top: 0`.
+ * - `authHero`: coincide 1:1 con el borde superior del hero curvo de autenticación móvil.
+ * - `dashboardHero`: coincide 1:1 con el borde superior del hero inmersivo de saldos móvil.
  */
 export const SYSTEM_BAR_COLORS: Record<SystemBarSurface, { light: string; dark: string }> = {
   app: { light: '#F5F4F0', dark: '#0E1117' },
   loading: { light: '#FAF7F2', dark: '#060B14' },
   atmospheric: { light: '#FAF4EC', dark: '#020408' },
   surface: { light: '#FFFFFF', dark: '#161B24' },
+  authHero: { light: '#0A1938', dark: '#060D1D' },
+  dashboardHero: { light: '#0C1728', dark: '#08101E' },
 }
 
 interface SurfaceRegistration {

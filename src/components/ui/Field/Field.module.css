@@ -1,5 +1,5 @@
 .field {
-  margin-bottom: 16px;
+  margin-bottom: var(--field-mb, 16px);
 }
 
 .label {
@@ -7,7 +7,7 @@
   font-weight: 500;
   color: var(--text-2);
   display: block;
-  margin-bottom: 6px;
+  margin-bottom: var(--field-label-mb, 6px);
 }
 
 .inputWrap {

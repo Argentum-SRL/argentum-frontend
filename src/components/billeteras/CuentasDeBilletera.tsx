@@ -381,7 +381,7 @@ export default function CuentasDeBilletera({
         ref={triggerRef}
         type="button"
         className={`${styles.trigger} ${isLight ? styles.sobreOscuro : styles.sobreClaro}`}
-        aria-haspopup="menu"
+        aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={`${titulo}. Cambiar o agregar cuenta`}
         onClick={() => setOpen((prev) => !prev)}

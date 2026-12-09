@@ -1,5 +1,26 @@
 [
   {
+    "archivo": "src/components/layout/AppLayout/AppLayout.tsx",
+    "expresion": "total - 1",
+    "cantidad": 1,
+    "categoria": "dibujo",
+    "motivo": "Índice del último ítem del navbar para el indicador (no es plata)"
+  },
+  {
+    "archivo": "src/components/layout/MobileBottomNav/MobileBottomNav.tsx",
+    "expresion": "TOTAL_SLOTS - 1",
+    "cantidad": 1,
+    "categoria": "dibujo",
+    "motivo": "Índice del último lugar de la barra inferior (no es plata)"
+  },
+  {
+    "archivo": "src/pages/onboarding/OnboardingPage.tsx",
+    "expresion": "Math.min(pasoActual, totalPasos) - 1",
+    "cantidad": 1,
+    "categoria": "dibujo",
+    "motivo": "Índice del paso actual del onboarding (no es plata)"
+  },
+  {
     "archivo": "src/components/dashboard/BalanceCard/BalanceCard.tsx",
     "expresion": "Math.round(Number(item.percepcion))",
     "cantidad": 1,

@@ -148,13 +148,14 @@
 
 .submitBtn {
   width: 100%;
-  height: 48px;
-  border-radius: 10px;
+  height: 44px;
+  border-radius: 9999px;
   font-weight: 600;
   font-size: 0.9375rem;
   color: #fff;
   background: var(--primary);
   border: none;
+  box-shadow: var(--elevation-xs);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -357,6 +358,33 @@
   color: var(--text-3);
   line-height: 1.4;
   margin-bottom: 24px;
+}
+
+@media (max-width: 767.98px) {
+  .submitBtn {
+    height: 44px;
+    border-radius: 9999px;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    box-shadow: var(--elevation-xs);
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .divider {
+    margin: 12px 0;
+  }
+
+  .footer {
+    margin-top: 12px;
+    font-size: 0.8125rem;
+  }
+
+  .footerLink {
+    font-weight: 700;
+    touch-action: manipulation;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

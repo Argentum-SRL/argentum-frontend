@@ -4,6 +4,7 @@ import Modal from '@/components/ui/Modal/Modal'
 import type { Billetera } from '@/types'
 import { sortBilleteras } from '@/lib/utils/billeteras.utils'
 import styles from './ModalesImportacion.module.css'
+import { cuentasPara, nombreCuenta } from '@/lib/utils/cuentas.utils'
 
 interface ModalBilleteraUSDProps {
   isOpen: boolean
@@ -32,7 +33,9 @@ export const ModalBilleteraUSD: React.FC<ModalBilleteraUSDProps> = ({
 }) => {
   // Filtrar billeteras USD activas (ordenadas con principal primero y luego mayor a menor saldo)
   const usdWallets = sortBilleteras(
-    billeteras.filter(b => b.moneda === 'USD' && b.estado === 'activa'),
+    cuentasPara(billeteras, 'pago_tarjeta').filter(
+      b => b.moneda === 'USD' && b.estado === 'activa'
+    ),
     'USD'
   )
 
@@ -128,7 +131,7 @@ export const ModalBilleteraUSD: React.FC<ModalBilleteraUSDProps> = ({
                       >
                         {usdWallets.map(b => (
                           <option key={b.id} value={b.id}>
-                            {b.nombre} (Dólares)
+                            {nombreCuenta(b)} (Dólares)
                           </option>
                         ))}
                       </select>

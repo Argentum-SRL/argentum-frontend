@@ -10,8 +10,21 @@ import type {
   EstimacionRendimiento,
   PrevisualizarFechaSaldoResponse,
   TotalesBilleterasResponse,
+  ModalidadPlazoFijo,
+  PropositoApartado,
+  TipoCuenta,
 } from '@/types'
 import { createUserCache } from '@/utils/sessionCleanup'
+
+export interface DatosDeCuenta {
+  tipo_cuenta?: TipoCuenta
+  proposito_apartado?: PropositoApartado | null
+  tope_tasa?: number | null
+  pf_monto?: number | null
+  pf_fecha_constitucion?: string | null
+  pf_fecha_vencimiento?: string | null
+  pf_modalidad?: ModalidadPlazoFijo | null
+}
 
 // Cache storage con validación automática por usuario autenticado
 const BILLETERAS_TTL = 30 * 1000 // 30 seconds for wallets
@@ -73,7 +86,14 @@ const billeteraService = {
   },
 
   estimarRendimiento: async (
-    params: { saldo: number; entidad_id?: string | null; nivel?: string | null; tna?: number | null },
+    params: {
+      saldo: number
+      entidad_id?: string | null
+      nivel?: string | null
+      tna?: number | null
+      moneda?: string
+      tipo_cuenta?: TipoCuenta
+    },
     signal?: AbortSignal
   ): Promise<EstimacionRendimiento> => {
     const { data } = await api.get<EstimacionRendimiento>('/billeteras/estimar-rendimiento', {
@@ -93,7 +113,8 @@ const billeteraService = {
     tna?: number | null
     bank_id?: string | null
     fecha_saldo?: string | null
-  }) => {
+    contenedor_id?: string | null
+  } & DatosDeCuenta) => {
     const { data } = await api.post<Billetera>('/billeteras', payload)
     invalidateBilleteras()
     return data
@@ -111,7 +132,7 @@ const billeteraService = {
       estado?: string
       bank_id?: string | null
       nivel_tasa?: string | null
-    }
+    } & DatosDeCuenta
   ) => {
     const { data } = await api.put<Billetera>(`/billeteras/${id}`, payload)
     invalidateBilleteras()

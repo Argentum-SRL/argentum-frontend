@@ -32,6 +32,7 @@ import BilleteraCard from '@/components/billeteras/BilleteraCard'
 import RealCardPreview from '@/components/tarjetas/RealCardPreview'
 import { RED_LABEL } from '@/lib/utils/tarjeta.utils'
 import { sortBilleteras, isBankLight } from '@/lib/utils/billeteras.utils'
+import { cuentasPara, nombreCuenta } from '@/lib/utils/cuentas.utils'
 import { useMemoriaComercio } from './useMemoriaComercio'
 import MemoriaComercioDialog from './MemoriaComercioDialog'
 import SugerenciaCategoriaTexto from './SugerenciaCategoriaTexto'
@@ -251,18 +252,22 @@ export default function TransaccionModal({
     })
   }, [tarjetas, tarjetaId, billeteras])
 
-  // Billeteras activas para la moneda seleccionada
-  const billeterasMoneda = useMemo(() => {
-    return billeteras.filter(b => b.moneda === moneda && (b.estado === 'activa' || b.id === billeteraId))
-  }, [billeteras, moneda, billeteraId])
+  // Cuentas que sirven para este movimiento, y las de la moneda seleccionada
+  const guardadaId = transaccion?.billetera_id
+  const utiles = useMemo(
+    () => cuentasPara(billeteras, tipo === 'ingreso' ? 'ingreso' : 'gasto', guardadaId)
+      .filter(b => b.estado === 'activa' || b.id === guardadaId),
+    [billeteras, tipo, guardadaId])
+  const billeterasMoneda = useMemo(() => utiles.filter(b => b.moneda === moneda), [utiles, moneda])
+  const nombreDeTarjeta = (id: string) => billeteras.filter(b => b.id === id).map(nombreCuenta)[0]
 
   const hasBancos = useMemo(() => {
     if (billeterasMoneda.some(b => !b.es_efectivo)) return true
     if (tipo === 'egreso' && moneda === 'USD') {
-      return billeteras.some(b => b.moneda === 'ARS' && !b.es_efectivo && (b.estado === 'activa' || b.id === billeteraId))
+      return utiles.some(b => b.moneda === 'ARS' && !b.es_efectivo)
     }
     return false
-  }, [billeterasMoneda, tipo, moneda, billeteras, billeteraId])
+  }, [billeterasMoneda, tipo, moneda, utiles])
 
   const hasEfectivo = useMemo(() => {
     return billeterasMoneda.some(b => b.es_efectivo)
@@ -330,13 +335,13 @@ export default function TransaccionModal({
     } else if (metodoPago === 'debito' || metodoPago === 'transferencia') {
       filtered = filtered.filter(b => !b.es_efectivo)
       if (tipo === 'egreso' && moneda === 'USD') {
-        const enPesos = billeteras.filter(b => b.moneda === 'ARS' && !b.es_efectivo && (b.estado === 'activa' || b.id === billeteraId))
+        const enPesos = utiles.filter(b => b.moneda === 'ARS' && !b.es_efectivo)
         filtered = [...filtered, ...enPesos]
       }
     }
 
     return sortBilleteras(filtered, moneda)
-  }, [billeterasMoneda, metodoPago, moneda, tipo, billeteras, billeteraId])
+  }, [billeterasMoneda, metodoPago, moneda, tipo, utiles])
 
   const handleSelectTipo = (nuevoTipo: 'egreso' | 'ingreso') => {
     if (isCuotaHija) return
@@ -345,11 +350,8 @@ export default function TransaccionModal({
     if (nuevoTipo === 'ingreso' && (metodoPago === 'credito' || metodoPago === 'debito')) {
       const nextMethod = hasBancos ? 'transferencia' : 'efectivo'
       dispatch({ type: 'SET_FIELD', field: 'metodoPago', value: nextMethod })
-      const firstWallet = billeteras.find(
-        (b) =>
-          (nextMethod === 'efectivo' ? b.es_efectivo : !b.es_efectivo) &&
-          b.moneda === moneda &&
-          b.estado === 'activa'
+      const firstWallet = sortBilleteras(billeterasMoneda, moneda).find(
+        (b) => (nextMethod === 'efectivo' ? b.es_efectivo : !b.es_efectivo)
       )
       if (firstWallet) {
         dispatch({ type: 'SET_FIELD', field: 'billeteraId', value: firstWallet.id })
@@ -376,12 +378,7 @@ export default function TransaccionModal({
     }
     const quiereEfectivo = key === 'efectivo'
     const candidatas = sortBilleteras(
-      billeteras.filter(
-        (b) =>
-          b.es_efectivo === quiereEfectivo &&
-          b.moneda === moneda &&
-          (b.estado === 'activa' || b.id === billeteraId)
-      ),
+      billeterasMoneda.filter((b) => b.es_efectivo === quiereEfectivo),
       moneda
     )
     if (candidatas.length > 0) {
@@ -966,7 +963,8 @@ export default function TransaccionModal({
                                     proximoCierre={t.proximo_cierre}
                                     proximoVencimiento={t.proximo_vencimiento}
                                     color={t.color || '#0D2045'}
-                                    billeteraNombre={billeteras.find(b => b.id === t.billetera_id)?.nombre || RED_LABEL[t.red]}
+                                    billeteraNombre={
+                                      nombreDeTarjeta(t.billetera_id) || RED_LABEL[t.red]}
                                   />
                                 </SelectableSurface>
                               ))}
@@ -1001,8 +999,8 @@ export default function TransaccionModal({
                                   onClick={() => !isCuotaHija && dispatch({ type: 'SET_FIELD', field: 'billeteraId', value: b.id })}
                                   disabled={isCuotaHija}
                                   ref={(el) => setCardNode(b.id, el as HTMLDivElement | null)}
-                                  title={`Seleccionar billetera ${b.nombre}`}
-                                  aria-label={`Seleccionar billetera ${b.nombre}`}
+                                  title={`Seleccionar cuenta ${nombreCuenta(b)}`}
+                                  aria-label={`Seleccionar cuenta ${nombreCuenta(b)}`}
                                 >
                                   <BilleteraCard
                                     billetera={b}
@@ -1252,7 +1250,8 @@ export default function TransaccionModal({
                       <DebitoEnDolares
                         montoUsd={monto}
                         montoPesos={montoPesosDebito}
-                        billeteraNombre={billeteraSeleccionada?.nombre}
+                        billeteraNombre={
+                          billeteraSeleccionada && nombreCuenta(billeteraSeleccionada)}
                         descripcion={descripcion}
                         categoriaNombre={categorias.find(c => c.id === categoriaId)?.nombre}
                         onChangeMontoPesos={(val) => dispatch({ type: 'SET_FIELD', field: 'montoPesosDebito', value: val })}

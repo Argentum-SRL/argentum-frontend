@@ -28,6 +28,35 @@ export interface Goal {
   movimientos?: GoalMovement[]
   restante?: number
   excedente?: number
+  avance?: number | null
+  aportado_fuera?: number
+  cuentas?: GoalCuenta[]
+  pregunta_aportes_viejos?: boolean
+}
+
+export interface GoalCuenta {
+  billetera_id: string
+  nombre_visible: string
+  moneda: 'ARS' | 'USD'
+  saldo_actual: number
+  tipo_cuenta: import('@/types').TipoCuenta
+  es_plazo_fijo: boolean
+}
+
+export interface CuentasParaUnir {
+  pregunta_aportes_viejos: boolean
+  aportado_fuera: number
+  cuentas: GoalCuenta[]
+}
+
+export interface PaseMeta {
+  tipo: TipoMovimientoMeta
+  billetera_id: string
+  cuenta_meta_id: string | null
+  monto: number
+  monto_destino: number | null
+  cotizacion: number | null
+  fecha: string
 }
 
 export interface SimularMovimientoMeta {

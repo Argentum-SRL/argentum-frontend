@@ -28,6 +28,7 @@ import ReintegroBloque, { ReintegroSwitchCard } from './ReintegroBloque'
 import { useReintegro } from './useReintegro'
 import { sileo } from 'sileo'
 import { getErrorMessage } from '@/utils/errorMessages'
+import { nombreCuenta } from '@/lib/utils/cuentas.utils'
 
 export interface GrupoCuotasDetalleModalProps {
   selectedGrupo: GrupoCuotasResumen | null
@@ -498,7 +499,7 @@ export default function GrupoCuotasDetalleModal({
                                     data-id={b.id}
                                     selected={billeteraSeleccionada === b.id}
                                     onClick={() => setBilleteraSeleccionada(b.id)}
-                                    aria-label={`Seleccionar cuenta ${b.nombre}`}
+                                    aria-label={`Seleccionar cuenta ${nombreCuenta(b)}`}
                                   >
                                     <BilleteraCard
                                       billetera={b}

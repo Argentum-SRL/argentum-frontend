@@ -14,6 +14,7 @@ import billeteraService from '@/services/billetera.service'
 import { formatFechaCorta, formatMonto } from '@/utils/format'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import { usePeriodoActual } from '@/hooks/usePeriodoActual'
+import { nombreCuenta } from '@/lib/utils/cuentas.utils'
 
 export interface CreatePayload {
   nombre: string
@@ -891,7 +892,7 @@ export default function BankPickerModal({
                     </span>
                     <p className={styles.warningText}>
                       Esto va a quitar el estado principal de{' '}
-                      <strong>{billeteraPrincipalActual.nombre}</strong>.
+                      <strong>{nombreCuenta(billeteraPrincipalActual)}</strong>.
                     </p>
                   </div>
                 )}

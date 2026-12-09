@@ -24,6 +24,7 @@ import RealCardPreview from '@/components/tarjetas/RealCardPreview'
 import SelectableSurface from '@/components/ui/SelectableSurface'
 import { RED_LABEL } from '@/lib/utils/tarjeta.utils'
 import Modal from '@/components/ui/Modal/Modal'
+import { nombreCuenta } from '@/lib/utils/cuentas.utils'
 
 export interface GrupoCuotasEditarModalProps {
   editingGrupo: GrupoCuotasResumen | null
@@ -281,7 +282,11 @@ export default function GrupoCuotasEditarModal({
                                     proximoCierre={t.proximo_cierre}
                                     proximoVencimiento={t.proximo_vencimiento}
                                     color={t.color || '#0D2045'}
-                                    billeteraNombre={billeteras.find(b => b.id === t.billetera_id)?.nombre || RED_LABEL[t.red]}
+                                    billeteraNombre={
+                                      billeteras.filter(b => b.id === t.billetera_id)
+                                        .map(nombreCuenta)[0]
+                                        || RED_LABEL[t.red]
+                                    }
                                   />
                                 </SelectableSurface>
                               ))}

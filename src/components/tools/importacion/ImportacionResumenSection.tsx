@@ -27,6 +27,7 @@ import type {
   TransaccionConfirmarItem,
 } from '@/types'
 import styles from './ImportacionResumenSection.module.css'
+import { nombreCuenta } from '@/lib/utils/cuentas.utils'
 
 export const ImportacionResumenSection: React.FC = () => {
   const { is_admin } = useAuth()
@@ -398,12 +399,19 @@ export const ImportacionResumenSection: React.FC = () => {
                   </div>
                   <div>
                     <span className={styles.metaItemLabel}>Billetera en Pesos:</span>{' '}
-                    <strong className={styles.metaItemValue}>{billeteras.find(b => b.id === selectedBilleteraId)?.nombre || selectedBilleteraId}</strong>
+                    <strong className={styles.metaItemValue}>
+                      {billeteras.filter(b => b.id === selectedBilleteraId).map(nombreCuenta)[0]
+                        || selectedBilleteraId}
+                    </strong>
                   </div>
                   {decisiones.billetera_usd_id && (
                     <div>
                       <span className={styles.metaItemLabel}>Billetera en Dólares:</span>{' '}
-                      <strong className={styles.metaItemValue}>{billeteras.find(b => b.id === decisiones.billetera_usd_id)?.nombre || decisiones.billetera_usd_id}</strong>
+                      <strong className={styles.metaItemValue}>
+                        {billeteras.filter(b => b.id === decisiones.billetera_usd_id)
+                          .map(nombreCuenta)[0]
+                          || decisiones.billetera_usd_id}
+                      </strong>
                     </div>
                   )}
                 </div>

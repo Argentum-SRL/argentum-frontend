@@ -13,6 +13,7 @@ import { getErrorMessage } from '@/utils/errorMessages'
 import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
 import { sileo } from 'sileo'
 import styles from './ActualizarSaldoModal.module.css'
+import { nombreCuenta } from '@/lib/utils/cuentas.utils'
 
 interface ActualizarSaldoModalProps {
   billetera: Billetera | null
@@ -66,7 +67,7 @@ export default function ActualizarSaldoModal({
 
   if (!isOpen || !billetera) return null
 
-  const nombreBilletera = billetera.nombre
+  const nombreBilletera = nombreCuenta(billetera)
 
   const isMontoValid = monto !== null && !isNaN(monto) && monto >= 0
 

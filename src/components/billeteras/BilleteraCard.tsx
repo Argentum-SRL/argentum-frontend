@@ -3,8 +3,14 @@
 import { useState, useEffect, useRef, memo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Edit2, Archive, DollarSign, Plus, Trash2, RotateCcw, TrendingUp, Star } from '@/components/ui/icons'
-import type { Billetera } from '@/types'
-import { getBankById, findBankByNombre, getBankLogoUrl, getInitials } from '@/lib/utils/billeteras.utils'
+import type { Billetera, Contenedor } from '@/types'
+import {
+  bancoDeCuenta,
+  getBankById,
+  getBankLogoUrl,
+  getInitials,
+} from '@/lib/utils/billeteras.utils'
+import { esPlazoFijo, nombreCuenta, tipoDeCuenta } from '@/lib/utils/cuentas.utils'
 import { formatMonto, formatMontoCorto } from '@/utils/format'
 import { useViewport } from '@/hooks/useViewport'
 import { MontoFit } from '@/components/ui'
@@ -23,6 +29,19 @@ export interface BilleteraCardProps {
   className?: string
   disableNavigation?: boolean
   hideCurrencyChip?: boolean
+  /** La billetera de la cuenta: si junta varias, la tarjeta muestra sus totales. */
+  contenedor?: Contenedor
+  onAgregarCuenta?: (c: Contenedor) => void
+  onRenombrar?: (c: Contenedor) => void
+  onArchivarTodo?: (c: Contenedor) => void
+}
+
+function tipoVisible(b: Billetera): string {
+  if (esPlazoFijo(b)) return 'Plazo fijo'
+  const tipo = tipoDeCuenta(b)
+  if (tipo === 'apartado') return 'Apartado'
+  if (tipo === 'inversion') return 'Inversión'
+  return b.es_efectivo ? 'Efectivo' : 'Cuenta'
 }
 
 const EFECTIVO_BG: Record<'ARS' | 'USD', string> = {
@@ -42,7 +61,11 @@ const BilleteraCard = memo(({
   onEditar,
   className,
   disableNavigation,
-  hideCurrencyChip = false
+  hideCurrencyChip = false,
+  contenedor,
+  onAgregarCuenta,
+  onRenombrar,
+  onArchivarTodo,
 }: BilleteraCardProps) => {
   const navigate = useNavigate()
   const { esCelular } = useViewport()
@@ -59,11 +82,17 @@ const BilleteraCard = memo(({
     }
   }, [menuOpen])
 
-  const bank = billetera.bank_id
-    ? getBankById(billetera.bank_id)
-    : !billetera.es_efectivo
-      ? findBankByNombre(billetera.nombre)
-      : undefined
+  const activas = contenedor?.cuentas.filter((c) => c.estado === billetera.estado) ?? []
+  const junta = activas.length > 1
+  const bank =
+    junta && contenedor?.entidad_id
+      ? getBankById(contenedor.entidad_id)
+      : bancoDeCuenta(billetera)
+  const nombre = junta ? contenedor!.nombre : nombreCuenta(billetera)
+  const esPrincipal = junta ? activas.some((c) => c.es_principal) : billetera.es_principal
+  const esInversion = junta
+    ? activas.every((c) => tipoDeCuenta(c) === 'inversion')
+    : tipoDeCuenta(billetera) === 'inversion'
 
   const bankLogoUrl = bank ? getBankLogoUrl(bank.logoPath) : ''
 
@@ -79,9 +108,13 @@ const BilleteraCard = memo(({
   }
 
   const isLight = !bank || bank.colorTexto === 'white'
-  const labelNombre = billetera.es_efectivo
-    ? `Efectivo ${billetera.moneda === 'ARS' ? 'Pesos' : 'Dólares'}`
-    : bank?.nombre ?? billetera.nombre
+  const labelNombre = junta ? 'Total' : bank?.nombre ?? nombre
+  const totales = junta
+    ? ([
+        ['ARS', contenedor!.total_ars],
+        ['USD', contenedor!.total_usd],
+      ] as const).filter(([moneda]) => activas.some((c) => c.moneda === moneda))
+    : ([[billetera.moneda, billetera.saldo_actual]] as const)
 
   const bgRef = useRef<HTMLDivElement>(null)
 
@@ -138,10 +171,14 @@ const BilleteraCard = memo(({
                 {billetera.es_efectivo ? (
                   <DollarSign size={16} strokeWidth={2} color="white" />
                 ) : bankLogoUrl && !logoErr ? (
-                  <img src={bankLogoUrl} alt={bank?.nombre || billetera.nombre} onError={() => setLogoErr(true)} />
+                  <img
+                    src={bankLogoUrl}
+                    alt={bank?.nombre || nombre}
+                    onError={() => setLogoErr(true)}
+                  />
                 ) : (
                   <span className={styles.selectLogoFallback}>
-                    {getInitials(bank?.nombre ?? billetera.nombre)}
+                    {getInitials(bank?.nombre ?? nombre)}
                   </span>
                 )}
               </div>
@@ -149,15 +186,11 @@ const BilleteraCard = memo(({
               <div className={styles.selectIdentity}>
                 <span
                   className={`${styles.selectName} ${isLight ? styles.textLight : styles.textDark}`}
-                  title={billetera.es_efectivo
-                    ? `Efectivo ${billetera.moneda === 'ARS' ? 'Pesos' : 'Dólares'}`
-                    : billetera.nombre}
+                  title={nombre}
                 >
-                  {billetera.es_efectivo
-                    ? `Efectivo ${billetera.moneda === 'ARS' ? 'Pesos' : 'Dólares'}`
-                    : billetera.nombre}
+                  {nombre}
                 </span>
-                {billetera.es_principal && (
+                {esPrincipal && (
                   <span
                     className={`${styles.selectBadgeIcon} ${isLight ? styles.starLight : styles.starDark}`}
                     title="Billetera principal"
@@ -166,7 +199,7 @@ const BilleteraCard = memo(({
                     <Star size={13} strokeWidth={2.4} />
                   </span>
                 )}
-                {billetera.es_inversion && (
+                {esInversion && (
                   <span
                     className={`${styles.selectBadgeIcon} ${isLight ? styles.inversionLight : styles.inversionDark}`}
                     title="Cuenta de inversión"
@@ -189,7 +222,7 @@ const BilleteraCard = memo(({
           <div className={styles.selectBottom}>
             <div className={styles.selectMetaRow}>
               <span className={`${styles.selectTipo} ${isLight ? styles.metaLight : styles.metaDark}`}>
-                {billetera.es_inversion ? 'Inversión' : billetera.es_efectivo ? 'Efectivo' : 'Cuenta'}
+                {tipoVisible(billetera)}
               </span>
               <span className={`${styles.selectMonedaBadge} ${isLight ? styles.monedaBadgeLight : styles.monedaBadgeDark}`}>
                 {billetera.moneda}
@@ -246,7 +279,7 @@ const BilleteraCard = memo(({
             }
             navigate(`/app/billeteras/${billetera.id}`)
           }}
-          aria-label={`Ver detalles de ${billetera.nombre}`}
+          aria-label={`Ver detalles de ${nombre}`}
         />
         {/* ── TOP ─────────────────────────────────────────────────────── */}
         <div className={`${styles.wcTop} wcTop`}>
@@ -257,7 +290,7 @@ const BilleteraCard = memo(({
               <img src={bankLogoUrl} alt={bank?.nombre} onError={() => setLogoErr(true)} />
             ) : (
               <span className={`${styles.logoFallback} logoFallback`}>
-                {getInitials(bank?.nombre ?? billetera.nombre)}
+                {getInitials(bank?.nombre ?? nombre)}
               </span>
             )}
           </div>
@@ -265,17 +298,10 @@ const BilleteraCard = memo(({
           {/* Identidad */}
           <div className={`${styles.wcIdentity} wcIdentity`}>
             <div className={`${styles.wcName} wcName ${isLight ? styles.textLight : styles.textDark}`}>
-              <span
-                className={`${styles.wcNameText} wcNameText`}
-                title={billetera.es_efectivo
-                  ? `Efectivo ${billetera.moneda === 'ARS' ? 'Pesos' : 'Dólares'}`
-                  : billetera.nombre}
-              >
-                {billetera.es_efectivo
-                  ? `Efectivo ${billetera.moneda === 'ARS' ? 'Pesos' : 'Dólares'}`
-                  : billetera.nombre}
+              <span className={`${styles.wcNameText} wcNameText`} title={nombre}>
+                {nombre}
               </span>
-              {billetera.es_principal && (
+              {esPrincipal && (
                 <span
                   className={`${styles.starBadge} ${isLight ? styles.starLight : styles.starDark}`}
                   title="Billetera principal"
@@ -284,7 +310,7 @@ const BilleteraCard = memo(({
                   <Star size={15} strokeWidth={2.4} />
                 </span>
               )}
-              {billetera.es_inversion && (
+              {esInversion && (
                 <span
                   className={`${styles.inversionBadge} ${isLight ? styles.inversionLight : styles.inversionDark}`}
                   title="Cuenta de inversión"
@@ -298,7 +324,9 @@ const BilleteraCard = memo(({
               <div className={`${styles.wcChipRow} wcChipRow`}>
                 {!hideCurrencyChip && (
                   <span className={`${styles.chip} chip chipMoneda ${isLight ? styles.chipMonedaLight : styles.chipMonedaDark}`}>
-                    {billetera.moneda === 'USD' ? 'Dólares' : 'Pesos'}
+                    {junta
+                      ? `${activas.length} cuentas`
+                      : billetera.moneda === 'USD' ? 'Dólares' : 'Pesos'}
                   </span>
                 )}
                 {billetera.es_efectivo && (
@@ -310,7 +338,8 @@ const BilleteraCard = memo(({
             )}
           </div>
 
-          {/* Kebab — opciones de gestión */}
+          {/* Kebab — opciones de gestión (la billetera Efectivo se maneja cuenta por cuenta) */}
+          {!(junta && contenedor!.es_efectivo) && (
           <div ref={kebabRef} className={`${styles.wcKebab} wcKebab`}>
             <button
               type="button"
@@ -327,12 +356,49 @@ const BilleteraCard = memo(({
 
             {menuOpen && (
               <div className={styles.dropdown} role="menu">
-                <button type="button" className={styles.dropdownItem} role="menuitem"
-                  onClick={(e) => { e.stopPropagation(); onEditar?.(billetera); setMenuOpen(false) }}>
-                  <Edit2 size={13} strokeWidth={1.75} /> Editar
-                </button>
+                {junta ? (
+                  <button type="button" className={styles.dropdownItem} role="menuitem"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      onRenombrar?.(contenedor!)
+                      setMenuOpen(false)
+                    }}>
+                    <Edit2 size={13} strokeWidth={1.75} /> Cambiar nombre
+                  </button>
+                ) : (
+                  <button type="button" className={styles.dropdownItem} role="menuitem"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      onEditar?.(billetera)
+                      setMenuOpen(false)
+                    }}>
+                    <Edit2 size={13} strokeWidth={1.75} /> Editar
+                  </button>
+                )}
 
-                {billetera.estado === 'activa' ? (
+                {contenedor && !contenedor.es_efectivo && billetera.estado === 'activa' && (
+                  <button type="button" className={styles.dropdownItem} role="menuitem"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      onAgregarCuenta?.(contenedor)
+                      setMenuOpen(false)
+                    }}>
+                    <Plus size={13} strokeWidth={1.75} /> Agregar cuenta
+                  </button>
+                )}
+
+                {junta && billetera.estado === 'activa' ? (
+                  !contenedor!.es_efectivo && (
+                    <button type="button" className={styles.dropdownItem} role="menuitem"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        onArchivarTodo?.(contenedor!)
+                        setMenuOpen(false)
+                      }}>
+                      <Archive size={13} strokeWidth={1.75} /> Archivar
+                    </button>
+                  )
+                ) : billetera.estado === 'activa' ? (
                   <>
                     {/* Reglas de Archivo / Eliminación */}
                     {billetera.es_efectivo ? (
@@ -376,6 +442,7 @@ const BilleteraCard = memo(({
               </div>
             )}
           </div>
+          )}
         </div>
 
         {/* ── BALANCE ──────────────────────────────────────────────────── */}
@@ -383,12 +450,19 @@ const BilleteraCard = memo(({
           <p className={`${styles.wcBalLbl} wcBalLbl ${isLight ? styles.balLblLight : styles.balLblDark}`} title={labelNombre}>
             {labelNombre}
           </p>
-          <p className={`${styles.wcBalAmt} wcBalAmt ${isLight ? styles.balAmtLight : styles.balAmtDark}`}>
-            <MontoFit
-              completo={formatMonto(billetera.saldo_actual, billetera.moneda)}
-              corto={formatMontoCorto(billetera.saldo_actual, billetera.moneda)}
-            />
-          </p>
+          {totales.map(([moneda, monto], i) => (
+            <p
+              key={moneda}
+              className={`${styles.wcBalAmt} wcBalAmt ${i > 0 ? styles.wcBalAmtSegundo : ''} ${
+                isLight ? styles.balAmtLight : styles.balAmtDark
+              }`}
+            >
+              <MontoFit
+                completo={formatMonto(monto, moneda)}
+                corto={formatMontoCorto(monto, moneda)}
+              />
+            </p>
+          ))}
         </div>
       </div>
     </div>

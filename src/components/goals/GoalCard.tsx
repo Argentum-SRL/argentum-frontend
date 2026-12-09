@@ -10,6 +10,7 @@ import type { Goal } from '@/types/goals'
 import { EstadoMeta } from '@/types/goals'
 import { formatMonto, formatFechaCorta } from '@/utils/format'
 import styles from './GoalCard.module.css'
+import { ahorradoDeMeta } from '@/lib/utils/metas.utils'
 
 interface GoalCardProps {
   goal: Goal
@@ -21,7 +22,7 @@ interface GoalCardProps {
 
 export default function GoalCard({ goal, onContribute, onDetails }: GoalCardProps) {
   const objetivo = Number(goal.monto_objetivo || 1)
-  const actual = Number(goal.monto_actual || 0)
+  const actual = ahorradoDeMeta(goal)
   const porcentaje = objetivo > 0 ? (actual / objetivo) * 100 : 0
   const restante = Number(goal.restante ?? 0)
   const isCompleted = porcentaje >= 100 || goal.estado === EstadoMeta.COMPLETADA

@@ -1,4 +1,6 @@
 import type { Transaccion, Billetera } from '@/types'
+import { sortBilleteras } from '@/lib/utils/billeteras.utils'
+import { admiteUso } from '@/lib/utils/cuentas.utils'
 
 export type PasoNumero = 1 | 2 | 3 | 4 | 5
 
@@ -114,38 +116,6 @@ export const initialState: FormState = {
   montoPesosDebito: null,
 }
 
-export function sortBilleterasLocal(
-  billeteras: Billetera[],
-  monedaUsuarioFallback: string = 'ARS'
-): Billetera[] {
-  if (!billeteras || billeteras.length <= 1) return billeteras ? [...billeteras] : []
-  const principal = billeteras.find((b) => b.es_principal)
-  const monedaBase = principal?.moneda ?? monedaUsuarioFallback
-
-  return [...billeteras].sort((a, b) => {
-    if (a.es_principal && !b.es_principal) return -1
-    if (!a.es_principal && b.es_principal) return 1
-
-    const aPrioridad = a.moneda === monedaBase ? 0 : 1
-    const bPrioridad = b.moneda === monedaBase ? 0 : 1
-    if (aPrioridad !== bPrioridad) {
-      return aPrioridad - bPrioridad
-    }
-    if (a.moneda !== b.moneda) {
-      return a.moneda.localeCompare(b.moneda)
-    }
-
-    const saldoA = Number(a.saldo_actual) || 0
-    const saldoB = Number(b.saldo_actual) || 0
-    const diffSaldo = saldoB - saldoA
-    if (diffSaldo !== 0) {
-      return diffSaldo
-    }
-
-    return a.nombre.localeCompare(b.nombre)
-  })
-}
-
 export function formReducer(state: FormState, action: FormAction): FormState {
   switch (action.type) {
     case 'RESET':
@@ -181,18 +151,19 @@ export function formReducer(state: FormState, action: FormAction): FormState {
           montoPesosDebito: pesosInicial,
         }
       } else {
-        const activas = action.billeteras.filter(b => b.estado === 'activa')
-        const sorted = sortBilleterasLocal(activas)
+        const tipoInicialVal = action.tipoInicial || 'egreso'
+        const uso = tipoInicialVal === 'ingreso' ? 'ingreso' : 'gasto'
+        const activas = action.billeteras.filter(b => b.estado === 'activa' && admiteUso(b, uso))
+        const sorted = sortBilleteras(activas)
 
         const chosenWallet = action.billeteraInicialId
-          ? action.billeteras.find(b => b.id === action.billeteraInicialId)
+          ? activas.find(b => b.id === action.billeteraInicialId)
           : undefined
 
         const best = chosenWallet || sorted[0]
         const monedaInicial = best?.moneda || 'ARS'
         const bestForCurrency = chosenWallet || sorted.find(b => b.moneda === monedaInicial) || best
         const hasBancosInMoneda = sorted.some(b => !b.es_efectivo && b.moneda === monedaInicial)
-        const tipoInicialVal = action.tipoInicial || 'egreso'
         const metodoInicial: 'debito' | 'efectivo' | 'credito' | 'transferencia' = 
           tipoInicialVal === 'ingreso'
             ? ((!hasBancosInMoneda || bestForCurrency?.es_efectivo) ? 'efectivo' : 'transferencia')

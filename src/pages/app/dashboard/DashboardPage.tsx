@@ -36,6 +36,7 @@ import { BalanceCard } from '@/components/dashboard/BalanceCard'
 import { formatMonto, formatFechaCorta } from '@/utils/format'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { sortBilleteras } from '@/lib/utils/billeteras.utils'
+import { nombreCuenta } from '@/lib/utils/cuentas.utils'
 import { SubcategoriaIcon } from '@/components/ui/SubcategoriaIcon'
 import { CategoriaIcon } from '@/components/ui/CategoriaIcon'
 import MovimientoAvatar from '@/components/ui/MovimientoAvatar'
@@ -554,6 +555,12 @@ export default function DashboardPage() {
     )
   }, [billeteras, moneda])
 
+  // La tarjeta de saldo muestra `nombre`: le llega con el nombre completo de cada cuenta.
+  const cuentasDelSaldo = useMemo(
+    () => billeterasActivas.map(b => ({ ...b, nombre: nombreCuenta(b) })),
+    [billeterasActivas]
+  )
+
   const fetchData = useCallback(async (signal?: AbortSignal) => {
     setError(false)
     setLoading(true)
@@ -858,7 +865,7 @@ export default function DashboardPage() {
                 moneda={moneda}
                 onToggleMoneda={handleToggleMoneda}
                 tieneBilleterasUsd={tieneBilleterasUsd}
-                billeterasActivas={billeterasActivas}
+                billeterasActivas={cuentasDelSaldo}
                 billeterasSeleccionadas={billeterasSeleccionadas}
                 onToggleBilletera={handleToggleBilletera}
                 saldoTotal={saldoTotal}

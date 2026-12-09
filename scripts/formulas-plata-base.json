@@ -22,7 +22,7 @@
   },
   {
     "archivo": "src/components/layout/AppLayout/SearchModal.tsx",
-    "expresion": "(g.monto_actual / g.monto_objetivo) * 100",
+    "expresion": "(ahorradoDeMeta(g) / g.monto_objetivo) * 100",
     "cantidad": 1,
     "categoria": "dibujo",
     "motivo": "Porcentaje de progreso para barra visual de meta en buscador"

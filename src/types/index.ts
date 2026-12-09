@@ -1,4 +1,7 @@
 import type { RestoCategoriasItem } from './resumenes'
+import type { CamposDeBilleteraCuenta } from './cuentas'
+
+export type { Contenedor, ModalidadPlazoFijo, PropositoApartado, TipoCuenta } from './cuentas'
 
 export interface Usuario {
   id: string
@@ -204,7 +207,7 @@ export interface MetodosLogin {
   puede_agregar_telefono: boolean
 }
 
-export interface Billetera {
+export interface Billetera extends CamposDeBilleteraCuenta {
   id: string
   nombre: string
   moneda: 'ARS' | 'USD'

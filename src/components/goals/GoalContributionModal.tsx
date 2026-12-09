@@ -28,6 +28,9 @@ import { getErrorMessage } from '@/utils/errorMessages'
 import { nuevaClaveOperacion } from '@/services/api'
 import { useBorrador } from '@/hooks/useBorrador'
 import modalStyles from '@/components/ui/Modal/Modal.module.css'
+import { cuentasPara, nombreCuenta } from '@/lib/utils/cuentas.utils'
+import { ahorradoDeMeta, tieneCuentas, topeDeRetiro } from '@/lib/utils/metas.utils'
+import PaseMetaModal from './PaseMetaModal'
 
 interface GoalContributionModalProps {
   open: boolean
@@ -72,7 +75,9 @@ const initialState: FormState = {
 
 function getSortedWalletsForCurrency(billeteras: Billetera[], moneda: string, currentId?: string): Billetera[] {
   return sortBilleteras(
-    billeteras.filter(b => b.moneda === moneda && (b.estado === 'activa' || b.id === currentId)),
+    cuentasPara(billeteras, 'aporte', currentId).filter(
+      b => b.moneda === moneda && (b.estado === 'activa' || b.id === currentId)
+    ),
     moneda
   )
 }
@@ -82,8 +87,12 @@ function formReducer(state: FormState, action: FormAction): FormState {
     case 'RESET': {
       const defaultMoneda = (action.goal.moneda as 'ARS' | 'USD') || 'ARS'
       const sortedForGoal = getSortedWalletsForCurrency(action.billeteras, defaultMoneda)
-      const bestWallet = sortedForGoal[0] || action.billeteras.find(b => b.es_principal) || action.billeteras[0]
-      const defaultTipo = action.goal.estado === 'completada' ? 'retiro' : 'aporte'
+      const elegibles = cuentasPara(action.billeteras, 'aporte')
+      const bestWallet = sortedForGoal[0] || elegibles.find(b => b.es_principal) || elegibles[0]
+      // Con cuentas, por este flujo solo se saca lo aportado por fuera
+      const soloRetiro = tieneCuentas(action.goal)
+      const defaultTipo =
+        soloRetiro || action.goal.estado === 'completada' ? 'retiro' : 'aporte'
       return {
         ...initialState,
         tipo: defaultTipo,
@@ -101,7 +110,16 @@ function formReducer(state: FormState, action: FormAction): FormState {
   }
 }
 
-export default function GoalContributionModal({
+/** Con cuentas, la plata se pasa entre cuentas; sin cuentas, aporte y retiro de siempre. */
+export default function GoalContributionModal(props: GoalContributionModalProps) {
+  const [porFuera, setPorFuera] = useState(false)
+  if (tieneCuentas(props.goal) && !porFuera) {
+    return <PaseMetaModal {...props} onRetirarPorFuera={() => setPorFuera(true)} />
+  }
+  return <AporteORetiroModal {...props} />
+}
+
+function AporteORetiroModal({
   open, onClose, goal, billeteras, onSuccess
 }: GoalContributionModalProps) {
   const [state, dispatch] = useReducer(formReducer, initialState)
@@ -123,6 +141,8 @@ export default function GoalContributionModal({
     [billeteras, billetera_id]
   )
   const needsExchangeRate = moneda !== goal.moneda
+  const soloRetiro = tieneCuentas(goal)
+  const tope = topeDeRetiro(goal)
   const [simulacion, setSimulacion] = useState<SimularMovimientoMeta | null>(null)
   const cotizacionManualRef = useRef(false)
 
@@ -182,7 +202,7 @@ export default function GoalContributionModal({
 
   const simActiva = puedeSimular ? simulacion : null
   const resultInGoalCurrency = simActiva?.monto_en_moneda_meta ?? 0
-  const nuevoMontoActual = simActiva?.monto_actual_despues ?? (goal.monto_actual || 0)
+  const nuevoMontoActual = simActiva?.monto_actual_despues ?? ahorradoDeMeta(goal)
   const porcentajeProyectado = simActiva?.porcentaje_despues ?? 0
 
   useEffect(() => {
@@ -202,7 +222,7 @@ export default function GoalContributionModal({
     `meta-aporte:${goal.id}`,
     { tipo, monto, moneda, billetera_id, fecha, cotizacion_usada },
     (b) => {
-      if (b.tipo === 'aporte' || b.tipo === 'retiro') setField('tipo', b.tipo)
+      if (!soloRetiro && (b.tipo === 'aporte' || b.tipo === 'retiro')) setField('tipo', b.tipo)
       if (typeof b.monto === 'number') setField('monto', b.monto)
       if (b.moneda === 'ARS' || b.moneda === 'USD') setField('moneda', b.moneda)
       if (typeof b.billetera_id === 'string') setField('billetera_id', b.billetera_id)
@@ -268,16 +288,22 @@ export default function GoalContributionModal({
       dispatch({ 
         type: 'SET_FIELD', 
         field: 'localError', 
-        value: `Saldo insuficiente en ${selectedBilletera.nombre}. Tenés disponible ${formatMonto(selectedBilletera.saldo_actual, selectedBilletera.moneda as 'ARS' | 'USD')}` 
+        value:
+          `Saldo insuficiente en ${nombreCuenta(selectedBilletera)}. ` +
+          `Tenés disponible ${formatMonto(
+            selectedBilletera.saldo_actual,
+            selectedBilletera.moneda as 'ARS' | 'USD'
+          )}`
       })
       return
     }
-    if (tipo === 'retiro' && resultInGoalCurrency > goal.monto_actual) {
-      dispatch({ 
-        type: 'SET_FIELD', 
-        field: 'localError', 
-        value: `El retiro (${formatMonto(resultInGoalCurrency, goal.moneda as 'ARS' | 'USD')}) supera el saldo acumulado en la meta (${formatMonto(goal.monto_actual, goal.moneda as 'ARS' | 'USD')})` 
-      })
+    if (tipo === 'retiro' && resultInGoalCurrency > tope) {
+      const pedido = formatMonto(resultInGoalCurrency, goal.moneda as 'ARS' | 'USD')
+      const hay = formatMonto(tope, goal.moneda as 'ARS' | 'USD')
+      const value = soloRetiro
+        ? `Para sacar más de ${hay}, pasá la plata desde una cuenta de la meta.`
+        : `El retiro (${pedido}) supera el saldo acumulado en la meta (${hay})`
+      dispatch({ type: 'SET_FIELD', field: 'localError', value })
       return
     }
 
@@ -394,6 +420,7 @@ export default function GoalContributionModal({
 
                 <div data-modal-block>
                 {/* Operation Bar (SegmentedControl) */}
+                {!soloRetiro && (
                 <SegmentedControl<TipoMovimientoMeta>
                   options={[
                     {
@@ -413,6 +440,7 @@ export default function GoalContributionModal({
                   size="lg"
                   ariaLabel="Tipo de movimiento"
                 />
+                )}
 
                 {/* Monto Hero */}
                 <div className={styles.formField} data-modal-field>
@@ -459,8 +487,8 @@ export default function GoalContributionModal({
                           context="modal"
                           onClick={() => setField('billetera_id', b.id)}
                           ref={el => { if (el) cardRefs.current.set(b.id, el as HTMLDivElement) }}
-                          title={`Seleccionar billetera ${b.nombre}`}
-                          aria-label={`Seleccionar billetera ${b.nombre}`}
+                          title={`Seleccionar billetera ${nombreCuenta(b)}`}
+                          aria-label={`Seleccionar billetera ${nombreCuenta(b)}`}
                         >
                           <BilleteraCard 
                             billetera={b} 

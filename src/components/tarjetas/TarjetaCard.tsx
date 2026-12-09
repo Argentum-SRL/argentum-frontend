@@ -4,6 +4,7 @@ import type { TarjetaCredito, Billetera } from '@/types'
 import { RED_LABEL } from '@/lib/utils/tarjeta.utils'
 import RealCardPreview from './RealCardPreview'
 import styles from './TarjetaCard.module.css'
+import { nombreCuenta } from '@/lib/utils/cuentas.utils'
 
 interface TarjetaCardProps {
   tarjeta: TarjetaCredito
@@ -22,7 +23,8 @@ const TarjetaCard: React.FC<TarjetaCardProps> = ({ tarjeta, billetera, onEdit, o
   // Extraer últimos 4 dígitos del nombre de la tarjeta
   const ultimos4 = tarjeta.nombre.replace('•••• ', '').slice(-4)
   const titular = tarjeta.nombre
-  const billeteraNombre = billetera?.nombre || RED_LABEL[tarjeta.red] || tarjeta.red
+  const billeteraNombre =
+    (billetera && nombreCuenta(billetera)) || RED_LABEL[tarjeta.red] || tarjeta.red
 
   // Background style & adaptative colors for the back of the card
   const color = tarjeta.color || '#0D2045'

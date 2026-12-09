@@ -4,7 +4,7 @@ import type { AhorrosDetalle, CanAffordResult } from '@/types/tools';
 export type ClaseResultado = 'bien' | 'justo' | 'ahorros' | 'noAlcanza';
 
 export interface FilaAhorro {
-  tipo: 'inversiones' | 'dolares' | 'metas';
+  tipo: 'inversiones' | 'dolares' | 'apartados' | 'metas';
   nombre: string;
   monto: number;
   detalle?: string;
@@ -67,7 +67,16 @@ export function filasAhorros(ahorros: AhorrosDetalle | null | undefined): FilaAh
     });
   }
 
-  // 3. Metas
+  // 3. Apartados para ahorrar
+  if ((ahorros.apartados ?? 0) > 0) {
+    filas.push({
+      tipo: 'apartados',
+      nombre: 'Apartados',
+      monto: ahorros.apartados ?? 0,
+    });
+  }
+
+  // 4. Metas
   if (ahorros.metas > 0) {
     filas.push({
       tipo: 'metas',

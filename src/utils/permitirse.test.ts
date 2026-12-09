@@ -53,6 +53,21 @@ describe('permitirse utils', () => {
     expect(filas[0].detalle).toBe(formatMonto(600, 'USD'));
   });
 
+  it('filasAhorros suma los apartados para ahorrar antes de las metas', () => {
+    const filas = filasAhorros({
+      inversiones: 0,
+      dolares_usd: 0,
+      dolares_en_pesos: 0,
+      apartados: 120000,
+      metas: 50000,
+      total: 170000,
+    });
+    expect(filas.map((f) => [f.nombre, f.monto])).toEqual([
+      ['Apartados', 120000],
+      ['Metas', 50000],
+    ]);
+  });
+
   it('etiquetaMonto devuelve los textos correspondientes a cada modo', () => {
     expect(etiquetaMonto('contado')).toBe('¿Cuánto sale?');
     expect(etiquetaMonto('cuotas')).toBe('¿Cuánto sale en total?');

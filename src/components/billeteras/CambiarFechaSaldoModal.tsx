@@ -10,6 +10,7 @@ import { getErrorMessage } from '@/utils/errorMessages'
 import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
 import { sileo } from 'sileo'
 import styles from './CambiarFechaSaldoModal.module.css'
+import { nombreCuenta } from '@/lib/utils/cuentas.utils'
 
 interface CambiarFechaSaldoModalProps {
   billetera: Billetera | null
@@ -187,7 +188,7 @@ export default function CambiarFechaSaldoModal({
             <div className={styles.headerSubtitleRow}>
               <span className={styles.billeteraBadge}>
                 <Wallet size={12} />
-                <span>{billetera.nombre}</span>
+                <span>{nombreCuenta(billetera)}</span>
               </span>
             </div>
           </div>

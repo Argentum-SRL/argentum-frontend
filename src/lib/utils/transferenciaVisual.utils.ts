@@ -1,5 +1,11 @@
 import type { Billetera } from '@/types'
-import { getBankById, findBankByNombre, getBankLogoUrl, getInitials } from '@/lib/utils/billeteras.utils'
+import {
+  bancoDeCuenta,
+  findBankByNombre,
+  getBankLogoUrl,
+  getInitials,
+} from '@/lib/utils/billeteras.utils'
+import { nombreCuenta } from '@/lib/utils/cuentas.utils'
 
 export interface WalletVisualInfo {
   nombre: string
@@ -27,12 +33,12 @@ export function getBankVisuals(billetera?: Billetera, fallbackName = 'Cuenta'): 
     }
   }
 
-  const bank = billetera.bank_id
-    ? getBankById(billetera.bank_id)
-    : findBankByNombre(billetera.nombre)
+  const bank = bancoDeCuenta(billetera)
+  // Con varias cuentas hace falta el nombre completo: "Galicia" solo no dice cuál.
+  const completo = nombreCuenta(billetera)
 
   return {
-    nombre: bank?.nombre || billetera.nombre,
+    nombre: completo.includes(' · ') ? completo : bank?.nombre || billetera.nombre,
     bg: bank?.colorPrimario || '#0D2045',
     logoUrl: bank ? getBankLogoUrl(bank.logoPath) : '',
     initials: getInitials(bank?.nombre || billetera.nombre),
@@ -52,7 +58,9 @@ function buscarBilleteraPorNombre(
   const norm = normalizarNombre(nombre)
   if (!norm) return undefined
 
-  const exacta = billeteras.find((b) => normalizarNombre(b.nombre) === norm)
+  const exacta =
+    billeteras.find((b) => normalizarNombre(nombreCuenta(b)) === norm) ||
+    billeteras.find((b) => normalizarNombre(b.nombre) === norm)
   if (exacta) return exacta
 
   if (norm.startsWith('efectivo')) {
@@ -153,7 +161,7 @@ export function resolverBilleterasTransferencia(
   // 1. Modo billetera entrante ("De Galicia" en billetera destino)
   if (sentido === 'entra' && /^de\s+/i.test(desc)) {
     origName = desc.replace(/^de\s+/i, '').trim()
-    destName = billeteraDestino?.nombre || billetera_nombre || null
+    destName = (billeteraDestino && nombreCuenta(billeteraDestino)) || billetera_nombre || null
   }
   // 2. Ambos nombres explícitos (modo general o modo billetera saliente)
   else if (billetera_nombre && billetera_destino_nombre) {
@@ -170,7 +178,7 @@ export function resolverBilleterasTransferencia(
   }
   // 4. Modo billetera saliente fallback ("A Balanz")
   else if (sentido === 'sale' && /^a\s+/i.test(desc)) {
-    origName = billeteraOrigen?.nombre || billetera_nombre || null
+    origName = (billeteraOrigen && nombreCuenta(billeteraOrigen)) || billetera_nombre || null
     destName = desc.replace(/^a\s+/i, '').trim()
   }
 
@@ -181,7 +189,11 @@ export function resolverBilleterasTransferencia(
   const resolvedOrigen =
     billeteraOrigen && sentido !== 'entra'
       ? getBankVisuals(billeteraOrigen, 'Origen')
-      : sentido !== 'entra' && billById && (!origName || normalizarNombre(billById.nombre) === normalizarNombre(origName))
+      : sentido !== 'entra' && billById &&
+          (!origName ||
+            [billById.nombre, nombreCuenta(billById)]
+              .map(normalizarNombre)
+              .includes(normalizarNombre(origName)))
         ? getBankVisuals(billById, 'Origen')
         : getWalletVisualsByName(origName, billeteras, moneda, 'Origen')
 

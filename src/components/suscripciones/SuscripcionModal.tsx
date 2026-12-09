@@ -32,6 +32,7 @@ import type {
   SuscripcionUpdate,
 } from '@/types'
 import styles from './SuscripcionModal.module.css'
+import { cuentasPara, nombreCuenta } from '@/lib/utils/cuentas.utils'
 
 export interface SuscripcionModalProps {
   open: boolean
@@ -351,7 +352,9 @@ export default function SuscripcionModal({
         ])) as [Billetera[], TarjetaCredito[], Categoria[]]
         if (!isMounted) return
 
-        const validBilleteras = sortBilleteras(b.filter((x) => !x.es_efectivo && x.estado === 'activa'))
+        const bancarias = b.filter((x) => !x.es_efectivo && x.estado === 'activa')
+        const guardada = suscripcion?.billetera_id
+        const validBilleteras = sortBilleteras(cuentasPara(bancarias, 'gasto', guardada))
         const validTarjetas = t.filter((x) => x.estado === 'activa')
         setBilleteras(validBilleteras)
         setTarjetas(validTarjetas)
@@ -1008,7 +1011,8 @@ export default function SuscripcionModal({
                                     proximoVencimiento={t.proximo_vencimiento}
                                     color={t.color || '#0D2045'}
                                     billeteraNombre={
-                                      billeteras.find((b) => b.id === t.billetera_id)?.nombre ||
+                                      billeteras.filter((b) => b.id === t.billetera_id)
+                                        .map(nombreCuenta)[0] ||
                                       RED_LABEL[t.red]
                                     }
                                   />
@@ -1036,8 +1040,8 @@ export default function SuscripcionModal({
                                   if (el) cardRefs.current.set(b.id, el as HTMLDivElement)
                                   else cardRefs.current.delete(b.id)
                                 }}
-                                title={`Seleccionar billetera ${b.nombre}`}
-                                aria-label={`Seleccionar billetera ${b.nombre}`}
+                                title={`Seleccionar billetera ${nombreCuenta(b)}`}
+                                aria-label={`Seleccionar billetera ${nombreCuenta(b)}`}
                               >
                                 <BilleteraCard billetera={b} variant="select" />
                               </SelectableSurface>

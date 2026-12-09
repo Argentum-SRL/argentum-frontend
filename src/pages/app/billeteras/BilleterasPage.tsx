@@ -13,9 +13,15 @@ import BilleteraCard, { NuevaBilleteraCard } from '@/components/billeteras/Bille
 import type { CreatePayload } from '@/components/billeteras/BankPickerModal'
 import type { EditPayload } from '@/components/billeteras/EditBilleteraModal'
 import billeteraService from '@/services/billetera.service'
+import contenedoresService, { guardarCuenta } from '@/services/contenedores.service'
+import AgregarCuentaModal from '@/components/billeteras/AgregarCuentaModal'
+import RenombrarBilleteraModal from '@/components/billeteras/RenombrarBilleteraModal'
+import AvisoUnion from '@/components/billeteras/AvisoUnion'
+import { nombreCuenta, tarjetasPorBilletera } from '@/lib/utils/cuentas.utils'
 import { dashboardService } from '@/services/dashboard.service'
 import type {
   Billetera,
+  Contenedor,
   CotizacionDolar,
   TotalesBilleterasResponse,
 } from '@/types'
@@ -55,6 +61,9 @@ export default function BilleterasPage() {
   const [billeteras, setBilleteras] = useState<Billetera[]>([])
   const [frontCardId, setFrontCardId] = useState<string | null>(null)
   const [prevBilleteras, setPrevBilleteras] = useState<Billetera[]>([])
+  const [contenedores, setContenedores] = useState<Contenedor[]>([])
+  const [agregandoEn, setAgregandoEn] = useState<Contenedor | null>(null)
+  const [renombrando, setRenombrando] = useState<Contenedor | null>(null)
   const [cotizacion, setCotizacion] = useState<CotizacionDolar | null>(null)
   const [totalesServidor, setTotalesServidor] =
     useState<TotalesBilleterasResponse | null>(null)
@@ -68,10 +77,11 @@ export default function BilleterasPage() {
   const fetchPageData = useCallback(async (signal?: AbortSignal) => {
     setIsLoading(true)
     try {
-      const [bRes, cRes, tRes] = await Promise.all([
+      const [bRes, cRes, tRes, contRes] = await Promise.all([
         billeteraService.list(signal),
         dashboardService.getCotizacion(signal).catch(() => null),
         billeteraService.getTotales(signal).catch(() => null),
+        contenedoresService.list(signal).catch(() => []),
       ])
 
       if (signal?.aborted) return
@@ -85,6 +95,7 @@ export default function BilleterasPage() {
       }
       setCotizacion(cRes)
       setTotalesServidor(tRes)
+      setContenedores(contRes)
     } catch (err) {
       if (err instanceof Error && (err.name === 'AbortError' || err.name === 'CanceledError')) {
         return
@@ -202,6 +213,14 @@ export default function BilleterasPage() {
     }
   }, [billeteras, monedaUsuario])
 
+  const tarjetas = useMemo(
+    () => tarjetasPorBilletera(billeterasActivas, contenedores),
+    [billeterasActivas, contenedores]
+  )
+  const avisosDeUnion = contenedores.filter(
+    (c) => c.aviso_union_pendiente && c.puede_separar
+  )
+
   const totalARS = Number(totalesServidor?.total_ars ?? 0)
   const totalUSD = Number(totalesServidor?.total_usd ?? 0)
 
@@ -227,7 +246,7 @@ export default function BilleterasPage() {
         try {
           await billeteraService.archivar(id)
           await fetchPageData()
-          sileo.success({ title: `Billetera ${b.nombre} archivada.` })
+          sileo.success({ title: `Cuenta ${nombreCuenta(b)} archivada.` })
         } catch (error: unknown) {
           sileo.error({
             title: getErrorMessage(error, 'No se pudo archivar la billetera. Probá de nuevo.'),
@@ -237,12 +256,33 @@ export default function BilleterasPage() {
     })
   }, [billeteras, confirm, fetchPageData])
 
+  const handleArchivarBilletera = useCallback((c: Contenedor) => {
+    confirm({
+      title: `¿Archivás ${c.nombre}?`,
+      description:
+        'Se archivan todas sus cuentas. Podés desarchivarlas cuando quieras.',
+      variant: 'danger',
+      confirmLabel: 'Archivar',
+      onConfirm: async () => {
+        try {
+          await contenedoresService.archivar(c.id)
+          await fetchPageData()
+          sileo.success({ title: `Billetera ${c.nombre} archivada.` })
+        } catch (error: unknown) {
+          sileo.error({
+            title: getErrorMessage(error, 'No se pudo archivar la billetera. Probá de nuevo.'),
+          })
+        }
+      },
+    })
+  }, [confirm, fetchPageData])
+
   const handleDesarchivar = useCallback(async (id: string) => {
     const b = billeteras.find((b) => b.id === id)
     try {
       await billeteraService.desarchivar(id)
       await fetchPageData()
-      if (b) sileo.success({ title: `Billetera ${b.nombre} reactivada.` })
+      if (b) sileo.success({ title: `Cuenta ${nombreCuenta(b)} reactivada.` })
     } catch (err: unknown) {
       sileo.error({
         title: getErrorMessage(err, 'No se pudo reactivar la billetera. Probá de nuevo.'),
@@ -263,7 +303,7 @@ export default function BilleterasPage() {
         try {
           await billeteraService.delete(id)
           await fetchPageData()
-          sileo.success({ title: `Billetera ${b.nombre} eliminada.` })
+          sileo.success({ title: `Cuenta ${nombreCuenta(b)} eliminada.` })
         } catch (error: unknown) {
           sileo.error({
             title: getErrorMessage(error, 'No se pudo eliminar la billetera. Probá de nuevo.'),
@@ -275,7 +315,7 @@ export default function BilleterasPage() {
 
   const handleGuardarEdicion = useCallback(async (id: string, payload: EditPayload) => {
     try {
-      await billeteraService.update(id, payload)
+      await guardarCuenta(id, payload)
       await fetchPageData()
       sileo.success({ title: 'Billetera actualizada.' })
     } catch (err: unknown) {
@@ -297,7 +337,7 @@ export default function BilleterasPage() {
 
   const handleCrear = useCallback(async (payload: CreatePayload) => {
     try {
-      await billeteraService.create({
+      const creada = await billeteraService.create({
         nombre: payload.nombre,
         moneda: payload.moneda,
         saldo_inicial: payload.saldo_inicial,
@@ -307,14 +347,23 @@ export default function BilleterasPage() {
         bank_id: payload.bank_id,
         fecha_saldo: payload.fecha_saldo,
       })
+      const contenedorExistente = contenedores.find(
+        (c) => c.id === creada.contenedor_id && c.cuentas.length > 0
+      )
       await fetchPageData()
-      sileo.success({ title: `Billetera ${payload.nombre} creada.` })
+      if (contenedorExistente) {
+        sileo.success({
+          title: `Cuenta agregada a tu billetera ${contenedorExistente.nombre}.`,
+        })
+      } else {
+        sileo.success({ title: `Billetera ${payload.nombre} creada.` })
+      }
     } catch (err: unknown) {
       sileo.error({
         title: getErrorMessage(err, 'No se pudo crear la billetera. Probá de nuevo.'),
       })
     }
-  }, [fetchPageData])
+  }, [contenedores, fetchPageData])
 
   const monedaPrincipal = (usuario?.moneda_principal as 'ARS' | 'USD') ?? 'ARS'
 
@@ -438,11 +487,16 @@ export default function BilleterasPage() {
                 },
                 {
                   label: "Billeteras activas",
-                  value: String(billeterasActivas.length),
+                  value: String(tarjetas.length),
                 },
               ]}
             />
           )}
+
+          {!isLoading &&
+            avisosDeUnion.map((c) => (
+              <AvisoUnion key={c.id} contenedor={c} onResuelto={() => void fetchPageData()} />
+            ))}
 
           {/* ── Grid / Skeleton / Estado vacío ────────────────────────────────── */}
           {isLoading ? (
@@ -451,16 +505,20 @@ export default function BilleterasPage() {
             <EstadoVacio onCrear={openCrearModal} />
           ) : (
             <div className={styles.grid}>
-              {billeterasActivas.map((b) => (
+              {tarjetas.map(({ cuenta: b, contenedor }) => (
                 <BilleteraCard
-                  key={b.id}
+                  key={contenedor?.id ?? b.id}
                   billetera={b}
+                  contenedor={contenedor}
                   isFront={frontCardId === b.id}
                   onSetFront={() => setFrontCardId(b.id)}
                   onArchivar={handleArchivar}
                   onDesarchivar={handleDesarchivar}
                   onEliminar={handleEliminar}
                   onEditar={handleEditar}
+                  onAgregarCuenta={setAgregandoEn}
+                  onRenombrar={setRenombrando}
+                  onArchivarTodo={handleArchivarBilletera}
                 />
               ))}
               <NuevaBilleteraCard onClick={openCrearModal} />
@@ -472,7 +530,7 @@ export default function BilleterasPage() {
             <div className={styles.archivedSection}>
               <div className={styles.archivedHeader}>
                 <h2 className={styles.archivedTitle}>
-                  Billeteras archivadas ({billeterasArchivadas.length})
+                  Cuentas archivadas ({billeterasArchivadas.length})
                 </h2>
                 <button 
                   className={styles.showArchivedBtn}
@@ -512,6 +570,21 @@ export default function BilleterasPage() {
         />
       )}
 
+
+      {agregandoEn && (
+        <AgregarCuentaModal
+          contenedor={agregandoEn}
+          onClose={() => setAgregandoEn(null)}
+          onSuccess={() => void fetchPageData()}
+        />
+      )}
+      {renombrando && (
+        <RenombrarBilleteraModal
+          contenedor={renombrando}
+          onClose={() => setRenombrando(null)}
+          onSuccess={() => void fetchPageData()}
+        />
+      )}
 
       {/* Modal de Transferencia */}
       {isTransferModalOpen && (

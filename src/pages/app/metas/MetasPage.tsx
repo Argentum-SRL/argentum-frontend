@@ -18,6 +18,7 @@ import GoalsBarChart from './GoalsBarChart'
 import { EmptyState, PageSummaryBar, GoalsSkeleton } from '@/components/ui'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import { useTituloPagina } from '@/hooks/useTituloPagina'
+import { textoMetaConPlata } from '@/lib/utils/metas.utils'
 
 export default function MetasPage() {
   useTituloPagina('Metas')
@@ -161,10 +162,11 @@ export default function MetasPage() {
   }, [fetchAll])
 
   const handleDelete = useCallback((g: Goal) => {
-    if (g.monto_actual > 0) {
+    const conPlata = textoMetaConPlata(g)
+    if (conPlata) {
       confirm({
         title: 'Meta con fondos acumulados',
-        description: `Esta meta todavía tiene ${formatMonto(g.monto_actual, g.moneda as 'ARS' | 'USD')} ahorrados. Tenés que retirar el saldo antes de poder eliminarla.`,
+        description: conPlata,
         variant: 'warning',
         confirmLabel: 'Retirar fondos',
         cancelLabel: 'Cerrar',

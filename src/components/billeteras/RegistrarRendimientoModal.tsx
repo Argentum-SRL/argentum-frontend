@@ -11,6 +11,7 @@ import { getErrorMessage } from '@/utils/errorMessages'
 import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
 import { sileo } from 'sileo'
 import styles from './BankPickerModal.module.css'
+import { nombreCuenta } from '@/lib/utils/cuentas.utils'
 
 interface RegistrarRendimientoModalProps {
   isOpen: boolean
@@ -127,7 +128,7 @@ export default function RegistrarRendimientoModal({
               </div>
               <div className={styles.bankPreviewInfo}>
                 <p className={styles.bankPreviewNombre}>Registrar Rendimiento</p>
-                <p className={styles.bankPreviewTipo}>{billetera.nombre}</p>
+                <p className={styles.bankPreviewTipo}>{nombreCuenta(billetera)}</p>
               </div>
             </div>
 

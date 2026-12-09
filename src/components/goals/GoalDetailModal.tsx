@@ -26,6 +26,10 @@ import { sileo } from 'sileo'
 import { useModal } from '@/hooks/useModal'
 import { getErrorMessage } from '@/utils/errorMessages'
 import styles from './GoalDetailModal.module.css'
+import { nombreCuenta } from '@/lib/utils/cuentas.utils'
+import { ahorradoDeMeta, cuentasDeMeta, textoMetaConPlata } from '@/lib/utils/metas.utils'
+import MetaCuentasBloque from './MetaCuentasBloque'
+import MovimientosDeCuentas from './MovimientosDeCuentas'
 
 interface GoalDetailModalProps {
   open: boolean
@@ -84,7 +88,7 @@ export default function GoalDetailModal({
   const goal = freshGoal || initialGoal
 
   const objetivo = Number(goal?.monto_objetivo || 1)
-  const actual = Number(goal?.monto_actual || 0)
+  const actual = goal ? ahorradoDeMeta(goal) : 0
   const porcentaje = objetivo > 0 ? (actual / objetivo) * 100 : 0
   const restante = Number(goal?.restante ?? 0)
   const excedente = Number(goal?.excedente ?? 0)
@@ -179,10 +183,11 @@ export default function GoalDetailModal({
   const handleDeleteGoal = () => {
     if (!goal) return
     
-    if (goal.monto_actual > 0) {
+    const conPlata = textoMetaConPlata(goal)
+    if (conPlata) {
       confirm({
         title: 'Meta con fondos acumulados',
-        description: `Esta meta todavía tiene ${formatMonto(goal.monto_actual, goal.moneda as 'ARS' | 'USD')} ahorrados. Tenés que retirar el saldo antes de poder eliminarla.`,
+        description: conPlata,
         variant: 'warning',
         confirmLabel: 'Retirar fondos',
         cancelLabel: 'Cerrar',
@@ -215,6 +220,11 @@ export default function GoalDetailModal({
   }
 
   if (!goal) return null
+
+  const cuentas = cuentasDeMeta(goal)
+  const conCuentas = cuentas.length > 0
+  // Con cuentas, la lista de aportes y retiros solo aparece si hubo alguno
+  const verAportes = !conCuentas || sortedMovements.length > 0
 
   return (
     <Modal
@@ -370,11 +380,24 @@ export default function GoalDetailModal({
             )}
           </div>
 
+          <MetaCuentasBloque
+            goal={goal}
+            onCambiar={actualizada => {
+              setFreshGoal(actualizada)
+              onSuccess?.()
+            }}
+          />
+
+          {conCuentas && <MovimientosDeCuentas cuentas={cuentas} />}
+
           {/* Historial de Movimientos */}
+          {verAportes && (
           <div className={styles.movementsSection}>
             <div className={styles.sectionHeader}>
               <div className={styles.titleWithBadge}>
-                <h3 className={styles.sectionTitle}>Movimientos</h3>
+                <h3 className={styles.sectionTitle}>
+                  {conCuentas ? 'Aportes y retiros' : 'Movimientos'}
+                </h3>
                 <span className={styles.countBadge}>{sortedMovements.length}</span>
               </div>
             </div>
@@ -399,9 +422,11 @@ export default function GoalDetailModal({
                           </span>
                           <span
                             className={styles.movMeta}
-                            title={`${m.billetera?.nombre ? `${m.billetera.nombre} · ` : ''}${formatFecha(m.fecha || m.fecha_creacion)}`}
+                            title={`${m.billetera ? `${nombreCuenta(m.billetera)} · ` : ''}${
+                              formatFecha(m.fecha || m.fecha_creacion)
+                            }`}
                           >
-                            {m.billetera?.nombre ? `${m.billetera.nombre} · ` : ''}
+                            {m.billetera ? `${nombreCuenta(m.billetera)} · ` : ''}
                             {formatFechaCorta(m.fecha || m.fecha_creacion)}
                           </span>
                         </div>
@@ -459,6 +484,7 @@ export default function GoalDetailModal({
               </div>
             )}
           </div>
+          )}
 
           <div className={styles.bodyActionsBlock} data-modal-options>
             {!isCompleted && (

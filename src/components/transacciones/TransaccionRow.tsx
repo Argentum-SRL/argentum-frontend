@@ -12,6 +12,7 @@ import MovimientoIconos from './MovimientoIconos'
 import { formatFechaCorta, formatMonto } from '@/utils/format'
 import { getBankById, findBankByNombre, getBankLogoUrl } from '@/lib/utils/billeteras.utils'
 import styles from './TransaccionRow.module.css'
+import { nombreCuenta } from '@/lib/utils/cuentas.utils'
 
 function formatDDMM(fechaIso?: string | null): string {
   return formatFechaCorta(fechaIso)
@@ -63,11 +64,11 @@ const TransaccionRow = memo(({
     }
     const bank = billetera.bank_id
       ? getBankById(billetera.bank_id)
-      : findBankByNombre(billetera.nombre)
+      : findBankByNombre(nombreCuenta(billetera))
     
     return {
       isCash: false,
-      name: billetera.nombre,
+      name: nombreCuenta(billetera),
       logoUrl: bank ? getBankLogoUrl(bank.logoPath) : ''
     }
   }, [billetera])
@@ -75,7 +76,7 @@ const TransaccionRow = memo(({
   const title = titulo || transaccion.descripcion || transaccion.subcategoria?.nombre || categoria?.nombre || 'Sin descripción'
   const categoriaNombre = isMeta ? 'Ahorro' : (categoria?.nombre || 'General')
   const subcategoriaNombre = isMeta ? 'Metas' : (transaccion.subcategoria?.nombre || 'General')
-  const walletDisplayName = bankInfo?.name || billetera?.nombre || 'Billetera'
+  const walletDisplayName = bankInfo?.name || (billetera ? nombreCuenta(billetera) : 'Billetera')
 
   // Limpieza inteligente de categorías para evitar duplicaciones
   const categoryDisplayText = useMemo(() => {

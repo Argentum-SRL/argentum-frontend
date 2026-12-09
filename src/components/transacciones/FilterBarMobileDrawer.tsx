@@ -5,11 +5,12 @@ import { CategoriaIcon } from '@/components/ui/CategoriaIcon'
 import type { TransaccionFilters } from '@/services/transaccion.service'
 import type { Billetera, Categoria } from '@/types'
 import { usePeriodoActual } from '@/hooks/usePeriodoActual'
-import { getBankById, findBankByNombre, getBankLogoUrl, sortBilleteras } from '@/lib/utils/billeteras.utils'
+import { getBankLogoUrl, sortBilleteras, bancoDeCuenta } from '@/lib/utils/billeteras.utils'
 import styles from './FilterBar.module.css'
 import { DateInput } from '@/components/ui'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import { toISODateString, formatMonto } from '@/utils/format'
+import { nombreCuenta } from '@/lib/utils/cuentas.utils'
 
 /**
  * Función pura que calcula el rango de fechas {desde, hasta} para cada preset.
@@ -234,7 +235,7 @@ export default function FilterBarMobileDrawer({
     ? `Todas las billeteras (${safeBilleteras.length})`
     : selectedWallet.es_efectivo
       ? `Efectivo ${selectedWallet.moneda === 'ARS' ? 'Pesos' : 'Dólares'}`
-      : selectedWallet.nombre
+      : nombreCuenta(selectedWallet)
 
   const categoryTriggerLabel = isAllCategoriesSelected
     ? `Todas las categorías (${visibleCategorias.length})`
@@ -342,7 +343,7 @@ export default function FilterBarMobileDrawer({
                   {safeBilleteras.map((bill) => {
                     if (!bill) return null
                     const isSelected = localFilters.billetera_id === bill.id
-                    const bank = bill.bank_id ? getBankById(bill.bank_id) : findBankByNombre(bill.nombre)
+                    const bank = bancoDeCuenta(bill)
                     const logoUrl = bank ? getBankLogoUrl(bank.logoPath) : ''
 
                     return (
@@ -353,7 +354,7 @@ export default function FilterBarMobileDrawer({
                         aria-selected={isSelected}
                         className={`${styles.accountRow} ${isSelected ? styles.rowSelected : ''}`}
                         onClick={() => handleBilleteraSelect(isSelected ? undefined : bill.id)}
-                        title={`Alternar ${bill.nombre}`}
+                        title={`Alternar ${nombreCuenta(bill)}`}
                       >
                         <div className={styles.rowLeft}>
                           <div className={`${styles.checkbox} ${isSelected ? styles.checkboxChecked : ''}`}>
@@ -372,7 +373,7 @@ export default function FilterBarMobileDrawer({
                             <Wallet size={15} className={styles.bankIconMini} />
                           )}
                           <span className={styles.accountName}>
-                            {bill.es_efectivo ? `Efectivo ${bill.moneda === 'ARS' ? 'Pesos' : 'Dólares'}` : bill.nombre}
+                            {nombreCuenta(bill)}
                           </span>
                           {bill.es_principal && (
                             <Star size={12} strokeWidth={2.2} className={styles.starIcon} title="Billetera principal" />

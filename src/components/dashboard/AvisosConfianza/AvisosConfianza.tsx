@@ -14,6 +14,7 @@ import categoriaService from '@/services/categoria.service'
 import tarjetaService from '@/services/tarjeta.service'
 import { AlertCircle, Wallet, X } from '@/components/ui/icons'
 import styles from './AvisosConfianza.module.css'
+import { nombreCuenta } from '@/lib/utils/cuentas.utils'
 
 interface AvisosConfianzaProps {
   frescura: Frescura | null
@@ -141,7 +142,7 @@ export default function AvisosConfianza({ frescura, onActualizado }: AvisosConfi
             </div>
             <div className={styles.textGroup}>
               <h4 className={styles.title}>
-                {textoPreguntaSaldo(billeteraPregunta.nombre)}
+                {textoPreguntaSaldo(nombreCuenta(billeteraPregunta))}
               </h4>
               <p className={styles.subtitle}>
                 Así tus números quedan al día.

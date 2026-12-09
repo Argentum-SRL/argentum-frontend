@@ -1,0 +1,574 @@
+/* Popover de cuentas en cerámica esmerilada (light) / obsidiana mate (dark)
+   con radios concéntricos (16px exterior / 6px inset / 10px filas) y elevación
+   nativa var(--elevation-floating-nav) — misma familia que la barra superior. */
+
+.headingWrap {
+  margin: 0;
+  min-width: 0;
+  max-width: 100%;
+  display: inline-flex;
+  align-items: center;
+}
+
+.textoClaro {
+  color: #FFFFFF;
+}
+
+.textoOscuro {
+  color: rgba(0, 0, 0, 0.85);
+}
+
+/* ── Trigger limpio sobre el título ─────────────────────────────────────── */
+
+.trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 4px 6px 4px 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: opacity var(--motion-fast) var(--ease-out);
+}
+
+.trigger::before {
+  content: '';
+  position: absolute;
+  inset: -8px -4px;
+}
+
+.sobreOscuro {
+  color: #FFFFFF;
+}
+
+.sobreClaro {
+  color: rgba(0, 0, 0, 0.85);
+}
+
+.trigger:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.tituloTexto {
+  display: block;
+  min-width: 0;
+  color: inherit;
+}
+
+.chevron {
+  flex-shrink: 0;
+  opacity: 0.84;
+  transition:
+    transform var(--motion-base) var(--ease-out),
+    opacity var(--motion-fast) var(--ease-out);
+}
+
+.chevronAbierto {
+  transform: rotate(180deg);
+  opacity: 1;
+}
+
+/* ── Panel flotante Desktop (Cerámica / Obsidiana esmerilada) ───────────── */
+
+@keyframes panelEntrada {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.panel {
+  position: fixed;
+  z-index: var(--z-modal);
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  border-radius: 16px;
+  background:
+    radial-gradient(
+      ellipse 80% 56px at 50% 0%,
+      color-mix(in srgb, var(--cuentas-accent, var(--primary)) 10%, transparent),
+      transparent 75%
+    ),
+    rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(13, 32, 69, 0.08);
+  box-shadow: var(--elevation-floating-nav);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+  overflow: hidden;
+  box-sizing: border-box;
+  animation: panelEntrada var(--motion-fast) var(--ease-out);
+}
+
+.panel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 16%;
+  right: 16%;
+  height: 2px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--cuentas-accent, var(--primary)) 70%, transparent) 50%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+:global([data-theme="dark"]) .panel,
+:global(.dark) .panel {
+  background:
+    radial-gradient(
+      ellipse 80% 60px at 50% 0%,
+      color-mix(in srgb, var(--cuentas-accent, var(--primary)) 15%, transparent),
+      transparent 75%
+    ),
+    rgba(16, 20, 28, 0.92);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.panelHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 10px 8px;
+  border-bottom: 1px solid rgba(13, 32, 69, 0.06);
+  margin-bottom: 4px;
+  flex-shrink: 0;
+}
+
+:global([data-theme="dark"]) .panelHeader,
+:global(.dark) .panelHeader {
+  border-bottom-color: rgba(255, 255, 255, 0.06);
+}
+
+.panelContador {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-3);
+}
+
+.acentoPunto {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: color-mix(in srgb, var(--cuentas-accent, var(--primary)) 90%, var(--text));
+}
+
+:global([data-theme="dark"]) .acentoPunto,
+:global(.dark) .acentoPunto {
+  background: color-mix(in srgb, var(--cuentas-accent, var(--primary)) 86%, #FFFFFF);
+}
+
+.panelTotales {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 2px 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.panelTotalLabel {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-3);
+}
+
+.panelTotalItem {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.panelScroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* ── Lista de cuentas (sin bordes ni ruido decorativo) ──────────────────── */
+
+.gruposWrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.grupoLista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+}
+
+.grupoEtiqueta {
+  padding: 6px 10px 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-3);
+}
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.opcion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  color: var(--text);
+  cursor: pointer;
+  box-sizing: border-box;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    background-color var(--motion-fast) var(--ease-out),
+    transform var(--motion-fast) var(--ease-out);
+}
+
+.opcion:active {
+  transform: scale(0.99);
+}
+
+.opcion:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.opcionActual {
+  background: color-mix(in srgb, var(--cuentas-accent, var(--primary)) 9%, rgba(13, 32, 69, 0.03));
+}
+
+:global([data-theme="dark"]) .opcionActual,
+:global(.dark) .opcionActual {
+  background: color-mix(in srgb, var(--cuentas-accent, var(--primary)) 12%, rgba(255, 255, 255, 0.05));
+}
+
+.opcionTextos {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.opcionNombre {
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.opcionActual .opcionNombre {
+  font-weight: 600;
+}
+
+.opcionMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--text-3);
+}
+
+.metaIcono {
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.opcionMetaTexto {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.opcionDer {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.opcionSaldo {
+  text-align: right;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.opcionActual .opcionSaldo {
+  font-weight: 700;
+}
+
+.checkSlot {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: color-mix(in srgb, var(--cuentas-accent, var(--primary)) 82%, var(--text));
+}
+
+:global([data-theme="dark"]) .checkSlot,
+:global(.dark) .checkSlot {
+  color: color-mix(in srgb, var(--cuentas-accent, var(--primary)) 82%, #FFFFFF);
+}
+
+/* ── Barra de acciones inferior (una fila, costura sutil) ───────────────── */
+
+.barraAcciones {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(13, 32, 69, 0.06);
+  flex-shrink: 0;
+}
+
+:global([data-theme="dark"]) .barraAcciones,
+:global(.dark) .barraAcciones {
+  border-top-color: rgba(255, 255, 255, 0.06);
+}
+
+.btnAgregar,
+.btnSecundario {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    background-color var(--motion-fast) var(--ease-out),
+    color var(--motion-fast) var(--ease-out),
+    transform var(--motion-fast) var(--ease-out);
+}
+
+.btnAgregar::before,
+.btnSecundario::before {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+
+.btnAgregar {
+  color: var(--text);
+}
+
+.agregarIcono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: color-mix(in srgb, var(--cuentas-accent, var(--primary)) 82%, var(--text));
+}
+
+:global([data-theme="dark"]) .agregarIcono,
+:global(.dark) .agregarIcono {
+  color: color-mix(in srgb, var(--cuentas-accent, var(--primary)) 82%, #FFFFFF);
+}
+
+.btnSecundario {
+  margin-left: auto;
+  font-weight: 500;
+  color: var(--text-3);
+}
+
+.btnPeligro {
+  color: var(--text-3);
+}
+
+.btnAgregar:active,
+.btnSecundario:active {
+  transform: scale(0.97);
+}
+
+.btnAgregar:focus-visible,
+.btnSecundario:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* ── Sheet Móvil (usa Modal variant="sheet") ────────────────────────────── */
+
+.sheetWrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--modal-field-gap);
+}
+
+.sheetSubtitulo {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Hover solo en puntero fino ─────────────────────────────────────────── */
+
+@media (hover: hover) and (pointer: fine) {
+  .trigger:hover {
+    opacity: 0.88;
+  }
+
+  .trigger:hover .chevron {
+    opacity: 1;
+  }
+
+  .opcion:hover {
+    background: rgba(13, 32, 69, 0.04);
+  }
+
+  :global([data-theme="dark"]) .opcion:hover,
+  :global(.dark) .opcion:hover {
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .opcionActual:hover {
+    background: color-mix(in srgb, var(--cuentas-accent, var(--primary)) 13%, rgba(13, 32, 69, 0.04));
+  }
+
+  :global([data-theme="dark"]) .opcionActual:hover,
+  :global(.dark) .opcionActual:hover {
+    background: color-mix(in srgb, var(--cuentas-accent, var(--primary)) 16%, rgba(255, 255, 255, 0.06));
+  }
+
+  .btnAgregar:hover {
+    background: rgba(13, 32, 69, 0.05);
+  }
+
+  :global([data-theme="dark"]) .btnAgregar:hover,
+  :global(.dark) .btnAgregar:hover {
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .btnSecundario:hover {
+    background: rgba(13, 32, 69, 0.05);
+    color: var(--text);
+  }
+
+  :global([data-theme="dark"]) .btnSecundario:hover,
+  :global(.dark) .btnSecundario:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text);
+  }
+
+  .btnPeligro:hover {
+    background: var(--error-bg);
+    color: var(--error);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .opcion {
+    min-height: 52px;
+    padding: 10px 12px;
+  }
+
+  .barraAcciones {
+    padding-top: 8px;
+  }
+
+  .btnAgregar,
+  .btnSecundario {
+    min-height: 44px;
+    padding: 0 12px;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .panel {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--surface);
+  }
+
+  :global([data-theme="dark"]) .panel,
+  :global(.dark) .panel {
+    background: #10141C;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trigger,
+  .chevron,
+  .panel,
+  .opcion,
+  .btnAgregar,
+  .btnSecundario {
+    transition: none;
+    animation: none;
+  }
+
+  .opcion:active,
+  .btnAgregar:active,
+  .btnSecundario:active {
+    transform: none;
+  }
+}

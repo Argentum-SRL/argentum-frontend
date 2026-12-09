@@ -17,7 +17,7 @@ import { useAuth } from '@/hooks/useAuth'
 import tarjetaService from '@/services/tarjeta.service'
 import { RED_LABEL } from '@/lib/utils/tarjeta.utils'
 import { nombreTarjetaAGuardar, ultimos4DesdeNombre } from '@/utils/tarjetas'
-import { getBankById, findBankByNombre, sortBilleteras } from '@/lib/utils/billeteras.utils'
+import { sortBilleteras, bancoDeCuenta } from '@/lib/utils/billeteras.utils'
 import type { Billetera, TarjetaCredito, TarjetaCreditoCreate } from '@/types'
 import BilleteraCard from '@/components/billeteras/BilleteraCard'
 import SelectableSurface from '@/components/ui/SelectableSurface'
@@ -35,6 +35,7 @@ import mastercardLogo from '@/assets/redes/mastercard.png'
 import amexLogo from '@/assets/redes/amex.png'
 import cabalLogo from '@/assets/redes/cabal.png'
 import naranjaLogo from '@/assets/redes/naranjax.png'
+import { cuentasPara, nombreCuenta } from '@/lib/utils/cuentas.utils'
 
 const RED_LOGOS: Record<string, string> = {
   visa: visaLogo,
@@ -86,14 +87,14 @@ function getBilleteraColor(billetera: Billetera | undefined): string {
   if (!billetera) return 'linear-gradient(140deg, #FF6F00 0%, #D43800 55%, #8C1C00 100%)'
   if (billetera.es_efectivo) return EFECTIVO_BG[billetera.moneda]
 
-  const bank = billetera.bank_id ? getBankById(billetera.bank_id) : findBankByNombre(billetera.nombre)
-  if (bank?.id === 'galicia' || billetera.nombre.toLowerCase().includes('galicia')) {
+  const bank = bancoDeCuenta(billetera)
+  if (bank?.id === 'galicia' || nombreCuenta(billetera).toLowerCase().includes('galicia')) {
     return 'linear-gradient(140deg, #FF6F00 0%, #D43800 55%, #8C1C00 100%)'
   }
-  if (bank?.id === 'santander' || billetera.nombre.toLowerCase().includes('santander')) {
+  if (bank?.id === 'santander' || nombreCuenta(billetera).toLowerCase().includes('santander')) {
     return 'linear-gradient(140deg, #881337 0%, #4C0519 65%, #23010A 100%)'
   }
-  if (bank?.id === 'bbva' || billetera.nombre.toLowerCase().includes('bbva')) {
+  if (bank?.id === 'bbva' || nombreCuenta(billetera).toLowerCase().includes('bbva')) {
     return 'linear-gradient(140deg, #1E3A8A 0%, #0F172A 60%, #020617 100%)'
   }
   if (bank?.gradiente) return bank.gradiente
@@ -263,7 +264,9 @@ function getInitialTarjetaState(data?: { tarjeta: TarjetaCredito | null; billete
     }
   }
 
-  const bancarias = sortBilleteras((data.billeteras || []).filter(b => !b.es_efectivo))
+  const bancarias = sortBilleteras(
+    cuentasPara((data.billeteras || []).filter(b => !b.es_efectivo), 'tarjeta')
+  )
   const defaultId = data.billeteraId || data.defaultBilleteraId || bancarias[0]?.id || ''
   const defaultColor = getBilleteraColor((data.billeteras || []).find(b => b.id === defaultId))
 
@@ -321,8 +324,9 @@ export const TarjetaModal: React.FC = () => {
   }
 
   const bancarias = useMemo(() => {
-    return sortBilleteras((data?.billeteras || []).filter((b: Billetera) => !b.es_efectivo))
-  }, [data?.billeteras])
+    const propias = (data?.billeteras || []).filter((b: Billetera) => !b.es_efectivo)
+    return sortBilleteras(cuentasPara(propias, 'tarjeta', data?.tarjeta?.billetera_id))
+  }, [data?.billeteras, data?.tarjeta])
 
   const selectedBilletera = useMemo(() => {
     return (data?.billeteras || []).find((b: Billetera) => b.id === state.billeteraId)
@@ -827,7 +831,7 @@ export const TarjetaModal: React.FC = () => {
                               if (el) cardRefs.current.set(b.id, el)
                               else cardRefs.current.delete(b.id)
                             }}
-                            aria-label={`Seleccionar ${b.nombre}`}
+                            aria-label={`Seleccionar ${nombreCuenta(b)}`}
                           >
                             <BilleteraCard
                               billetera={b}
@@ -1096,7 +1100,7 @@ export const TarjetaModal: React.FC = () => {
                       proximoCierre={state.proximoCierre}
                       proximoVencimiento={state.proximoVencimiento}
                       color={state.color || colorOptions[0].value}
-                      billeteraNombre={selectedBilletera?.nombre || ''}
+                      billeteraNombre={selectedBilletera ? nombreCuenta(selectedBilletera) : ''}
                     />
 
                     <button
@@ -1149,7 +1153,9 @@ export const TarjetaModal: React.FC = () => {
 
                   <div className={styles.summaryRow}>
                     <span className={styles.summaryLbl}>Banco emisor</span>
-                    <span className={styles.summaryVal}>{selectedBilletera?.nombre || 'Cuenta Bancaria'}</span>
+                    <span className={styles.summaryVal}>
+                      {selectedBilletera ? nombreCuenta(selectedBilletera) : 'Cuenta Bancaria'}
+                    </span>
                   </div>
 
                   <div className={styles.summaryRow}>

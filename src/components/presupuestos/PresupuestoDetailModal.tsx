@@ -33,6 +33,7 @@ import SegmentedControl from '@/components/ui/SegmentedControl'
 import MovimientoAvatar from '@/components/ui/MovimientoAvatar'
 import { textoAvisos } from './alertasPresupuesto'
 import styles from './PresupuestoDetailModal.module.css'
+import { nombreCuenta } from '@/lib/utils/cuentas.utils'
 
 interface PresupuestoDetailModalProps {
   open: boolean
@@ -728,7 +729,9 @@ export default function PresupuestoDetailModal({
                     <div className={styles.txList}>
                       {transacciones.map(t => {
                         const catName = categorias.find(c => c.id === t.categoria_id)?.nombre || t.subcategoria?.nombre || 'Gasto'
-                        const billeteraName = billeteras.find(b => b.id === t.billetera_id)?.nombre
+                        const billeteraName = billeteras
+                          .filter(b => b.id === t.billetera_id)
+                          .map(nombreCuenta)[0]
                         return (
                           <div key={t.id} className={styles.txItem}>
                             <div className={styles.txLeft}>

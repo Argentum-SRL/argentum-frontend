@@ -1,5 +1,5 @@
 import React from 'react';
-import { TrendingUp, Banknote, Target, RotateCcw } from '@/components/ui/icons';
+import { TrendingUp, Banknote, Wallet, Target, RotateCcw } from '@/components/ui/icons';
 import { Button } from '@/components/ui';
 import type { CanAffordResult as ICanAffordResult } from '@/types/tools';
 import {
@@ -20,6 +20,7 @@ interface CanAffordResultProps {
 const ICONO_AHORRO: Record<string, React.ReactNode> = {
   inversiones: <TrendingUp size={16} />,
   dolares: <Banknote size={16} />,
+  apartados: <Wallet size={16} />,
   metas: <Target size={16} />,
 };
 

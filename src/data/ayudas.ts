@@ -36,7 +36,10 @@ export type ClaveAyuda =
   | 'suscripciones'
   | 'ciclo'
   | 'gastoEnDolares'
-  | 'rendimientoPorAno';
+  | 'rendimientoPorAno'
+  | 'tiposDeCuenta'
+  | 'cuentaSiSoloNombras'
+  | 'metaConCuentas';
 
 export const AYUDAS: Record<ClaveAyuda, AyudaContenido> = {
   montosAnalisis: {
@@ -283,5 +286,52 @@ export const AYUDAS: Record<ClaveAyuda, AyudaContenido> = {
       'verdad lo anotás vos.',
     ejemplo:
       '**$1.000.000** al **30%** por año rinde unos **$25.000** por mes.',
+  },
+  tiposDeCuenta: {
+    titulo: 'Tipos de cuenta',
+    opciones: [
+      {
+        titulo: 'Día a día',
+        texto: 'La plata que usás para pagar y cobrar.',
+      },
+      {
+        titulo: 'Apartado',
+        texto:
+          'Plata que separaste dentro de la billetera. Si es **para ahorrar** ' +
+          'no cuenta como plata libre; si es **para pagar gastos del mes**, sí.',
+      },
+      {
+        titulo: 'Inversión',
+        texto:
+          'Plata a largo plazo o que no podés usar al instante, como un plazo ' +
+          'fijo. No suma a tu saldo y no sirve para pagar.',
+      },
+    ],
+    ejemplo:
+      'En Mercado Pago tenés **$120.000** disponibles y una reserva de ' +
+      '**$200.000** para vacaciones: la reserva es un apartado para ahorrar.',
+  },
+  cuentaSiSoloNombras: {
+    titulo: 'Si nombrás solo la billetera',
+    intro:
+      'Cuando una billetera tiene varias cuentas en la misma moneda, esta es ' +
+      'la que se usa si anotás un movimiento sin decir cuál. Siempre es una ' +
+      'cuenta del día a día.',
+    ejemplo:
+      'Escribís **"gasté 5000 con Galicia"**: sale de la cuenta que elegiste ' +
+      'acá.',
+  },
+  metaConCuentas: {
+    titulo: 'Meta con cuentas',
+    intro:
+      'Podés unir a la meta un apartado para ahorrar o una inversión. Lo que ' +
+      'haya en esas cuentas cuenta como avance, y cada cuenta sirve para una ' +
+      'sola meta.',
+    ejemplo:
+      'Unís tu reserva **Vacaciones** con **$200.000** a la meta Bariloche: ' +
+      'la meta muestra esos **$200.000** como juntados.',
+    nota:
+      'Lo que juntaste fuera de esas cuentas, como efectivo en tu casa, se ' +
+      'sigue sumando aparte.',
   },
 };

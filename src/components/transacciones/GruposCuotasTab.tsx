@@ -42,6 +42,7 @@ import SegmentedControl from '@/components/ui/SegmentedControl'
 import GrupoCuotasAvatar from './GrupoCuotasAvatar'
 import GrupoCuotasDetalleModal from './GrupoCuotasDetalleModal'
 import GrupoCuotasEditarModal from './GrupoCuotasEditarModal'
+import { cuentasPara } from '@/lib/utils/cuentas.utils'
 
 interface GruposCuotasTabProps {
   refreshTrigger?: number
@@ -128,7 +129,7 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
   const detailMatchingWallets = useMemo(() => {
     if (!selectedGrupo) return []
     return sortBilleteras(
-      billeteras.filter(b => b.moneda === selectedGrupo.moneda),
+      cuentasPara(billeteras, 'pago_tarjeta').filter(b => b.moneda === selectedGrupo.moneda),
       selectedGrupo.moneda
     )
   }, [selectedGrupo, billeteras])
@@ -350,7 +351,7 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
     setDetailSlide('detail')
     setDetailSlideDirection('forward')
     const matchingWallets = sortBilleteras(
-      billeteras.filter(b => b.moneda === grupo.moneda),
+      cuentasPara(billeteras, 'pago_tarjeta').filter(b => b.moneda === grupo.moneda),
       grupo.moneda
     )
     const principal = matchingWallets.find(b => b.es_principal)

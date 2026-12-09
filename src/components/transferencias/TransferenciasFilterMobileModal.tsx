@@ -2,11 +2,12 @@ import React, { useState } from 'react'
 import { Check, Wallet, Banknote, ChevronDown, Star, TrendingUp } from '@/components/ui/icons'
 import Modal from '@/components/ui/Modal/Modal'
 import type { Billetera } from '@/types'
-import { getBankById, findBankByNombre, getBankLogoUrl, sortBilleteras } from '@/lib/utils/billeteras.utils'
+import { getBankLogoUrl, sortBilleteras, bancoDeCuenta } from '@/lib/utils/billeteras.utils'
 import { formatMonto } from '@/utils/format'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import type { TipoOperacionFilter, PeriodoPresetFilter } from './TransferenciasFilterBar'
 import styles from './TransferenciasFilterBar.module.css'
+import { nombreCuenta } from '@/lib/utils/cuentas.utils'
 
 interface TransferenciasFilterMobileModalProps {
   isOpen: boolean
@@ -133,7 +134,8 @@ export const TransferenciasFilterMobileModal: React.FC<TransferenciasFilterMobil
                   <span className={styles.triggerText}>
                     {!localBilleteraId
                       ? `Todas las cuentas (${activeWallets.length})`
-                      : activeWallets.find((b) => b.id === localBilleteraId)?.nombre ?? '1 cuenta'}
+                      : activeWallets.filter((b) => b.id === localBilleteraId).map(nombreCuenta)[0]
+                          ?? '1 cuenta'}
                   </span>
                 </div>
                 <ChevronDown
@@ -160,7 +162,7 @@ export const TransferenciasFilterMobileModal: React.FC<TransferenciasFilterMobil
                 <div className={styles.accountsList} role="listbox">
                   {activeWallets.map((b) => {
                     const isSelected = localBilleteraId === b.id
-                    const bank = b.bank_id ? getBankById(b.bank_id) : findBankByNombre(b.nombre)
+                    const bank = bancoDeCuenta(b)
                     const logoUrl = bank ? getBankLogoUrl(bank.logoPath) : ''
 
                     return (
@@ -171,7 +173,7 @@ export const TransferenciasFilterMobileModal: React.FC<TransferenciasFilterMobil
                         aria-selected={isSelected}
                         className={`${styles.accountRow} ${isSelected ? styles.rowSelected : ''}`}
                         onClick={() => setLocalBilleteraId(isSelected ? undefined : b.id)}
-                        title={`Alternar ${b.nombre}`}
+                        title={`Alternar ${nombreCuenta(b)}`}
                       >
                         <div className={styles.rowLeft}>
                           <div className={`${styles.checkbox} ${isSelected ? styles.checkboxChecked : ''}`}>
@@ -189,7 +191,7 @@ export const TransferenciasFilterMobileModal: React.FC<TransferenciasFilterMobil
                           ) : (
                             <Wallet size={15} className={styles.bankIconMini} />
                           )}
-                          <span className={styles.accountName}>{b.es_efectivo ? `Efectivo ${b.moneda === 'ARS' ? 'Pesos' : 'Dólares'}` : b.nombre}</span>
+                          <span className={styles.accountName}>{nombreCuenta(b)}</span>
                           {b.es_principal && (
                             <Star size={12} strokeWidth={2.2} className={styles.starIcon} title="Billetera principal" />
                           )}

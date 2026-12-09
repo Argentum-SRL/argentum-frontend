@@ -7,6 +7,7 @@ import { SubcategoriaIcon } from '@/components/ui/SubcategoriaIcon'
 import { getSubcategoriaVisual, getCategoriaVisual } from '@/lib/utils/categoria.utils'
 import { sugerirCategoriaNombre } from '@/lib/utils/sugerirCategoriaSuscripcion'
 import styles from './SuscripcionCard.module.css'
+import { nombreCuenta } from '@/lib/utils/cuentas.utils'
 
 interface SuscripcionCardProps {
   suscripcion: Suscripcion
@@ -236,7 +237,7 @@ const SuscripcionCard: React.FC<SuscripcionCardProps> = ({
             {tarjeta ? (
               <><CreditCard size={14} /> <span>{tarjeta.nombre}</span></>
             ) : billetera ? (
-              <><Wallet size={14} /> <span>{billetera.nombre}</span></>
+              <><Wallet size={14} /> <span>{nombreCuenta(billetera)}</span></>
             ) : (
               <><Bell size={14} /> <span>Recordatorio</span></>
             )}

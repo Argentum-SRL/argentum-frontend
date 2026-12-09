@@ -1,7 +1,9 @@
 import api, { encabezadoClave } from './api'
 import type {
+  CuentasParaUnir,
   Goal,
   GoalMovement,
+  PaseMeta,
   SimularMovimientoMeta,
   TotalesMetas,
 } from '@/types/goals'
@@ -69,6 +71,35 @@ const goalsService = {
     invalidateBilleteras()
     invalidateResumen()
     invalidatePresupuestos()
+  },
+
+  getCuentasParaUnir: async (id: string): Promise<CuentasParaUnir> => {
+    const response = await api.get<CuentasParaUnir>(`/goals/${id}/cuentas-para-unir`)
+    return response.data
+  },
+
+  unirCuenta: async (
+    id: string,
+    billeteraId: string,
+    plataYaEnCuenta: boolean | null
+  ): Promise<Goal> => {
+    const response = await api.post<Goal>(`/goals/${id}/cuentas`, {
+      billetera_id: billeteraId,
+      plata_ya_en_cuenta: plataYaEnCuenta,
+    })
+    return response.data
+  },
+
+  separarCuenta: async (id: string, billeteraId: string): Promise<Goal> => {
+    const response = await api.delete<Goal>(`/goals/${id}/cuentas/${billeteraId}`)
+    return response.data
+  },
+
+  pase: async (id: string, data: PaseMeta, clave?: string): Promise<Goal> => {
+    const response = await api.post<Goal>(`/goals/${id}/pase`, data, encabezadoClave(clave))
+    invalidateBilleteras()
+    invalidateResumen()
+    return response.data
   }
 }
 

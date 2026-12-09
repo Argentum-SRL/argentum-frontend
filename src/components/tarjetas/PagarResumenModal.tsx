@@ -17,6 +17,7 @@ import SelectableSurface from '@/components/ui/SelectableSurface'
 import { TextoConAyuda } from '@/components/ui'
 import { AYUDAS } from '@/data/ayudas'
 import styles from './PagarResumenModal.module.css'
+import { cuentasPara, nombreCuenta } from '@/lib/utils/cuentas.utils'
 
 export interface PagarResumenModalProps {
   isOpen: boolean
@@ -89,14 +90,18 @@ export const PagarResumenModal: React.FC<PagarResumenModalProps> = ({
 
   const billeterasUSD: Billetera[] = useMemo(() => {
     return sortBilleteras(
-      (billeteras || []).filter((b: Billetera) => b.moneda === 'USD' && b.estado === 'activa'),
+      cuentasPara(billeteras || [], 'pago_tarjeta').filter(
+        (b: Billetera) => b.moneda === 'USD' && b.estado === 'activa'
+      ),
       'USD'
     )
   }, [billeteras])
 
   const billeterasARS: Billetera[] = useMemo(() => {
     return sortBilleteras(
-      (billeteras || []).filter((b: Billetera) => b.moneda === 'ARS' && b.estado === 'activa'),
+      cuentasPara(billeteras || [], 'pago_tarjeta').filter(
+        (b: Billetera) => b.moneda === 'ARS' && b.estado === 'activa'
+      ),
       'ARS'
     )
   }, [billeteras])
@@ -407,8 +412,8 @@ export const PagarResumenModal: React.FC<PagarResumenModalProps> = ({
                               if (el) cardRefs.current.set(b.id, el as HTMLDivElement)
                               else cardRefs.current.delete(b.id)
                             }}
-                            title={`Seleccionar ${b.nombre}`}
-                            aria-label={`Seleccionar ${b.nombre}`}
+                            title={`Seleccionar ${nombreCuenta(b)}`}
+                            aria-label={`Seleccionar ${nombreCuenta(b)}`}
                           >
                             <BilleteraCard
                               billetera={b}
@@ -435,8 +440,8 @@ export const PagarResumenModal: React.FC<PagarResumenModalProps> = ({
                               if (el) cardRefs.current.set(b.id, el as HTMLDivElement)
                               else cardRefs.current.delete(b.id)
                             }}
-                            title={`Seleccionar ${b.nombre}`}
-                            aria-label={`Seleccionar ${b.nombre}`}
+                            title={`Seleccionar ${nombreCuenta(b)}`}
+                            aria-label={`Seleccionar ${nombreCuenta(b)}`}
                           >
                             <BilleteraCard
                               billetera={b}

@@ -1,7 +1,13 @@
 import type { RestoCategoriasItem } from './resumenes'
 import type { CamposDeBilleteraCuenta } from './cuentas'
 
-export type { Contenedor, ModalidadPlazoFijo, PropositoApartado, TipoCuenta } from './cuentas'
+export type {
+  Contenedor,
+  ModalidadPlazoFijo,
+  PropositoApartado,
+  TasaPlazoFijo,
+  TipoCuenta,
+} from './cuentas'
 
 export interface Usuario {
   id: string
@@ -276,6 +282,9 @@ export interface RendimientoEstimadoResponse {
   clave_tasa?: string | null
   etiqueta_tasa?: string | null
   tna_automatica?: number | null
+  /** Tasa manual (VE): día en que se cargó o confirmó y si ya pasaron 30 días. */
+  fecha_tasa_manual?: string | null
+  revisar_tasa?: boolean
 }
 
 

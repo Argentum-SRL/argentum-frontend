@@ -11,6 +11,7 @@ import type {
   TotalesBilleterasResponse,
   ModalidadPlazoFijo,
   TipoCuenta,
+  TasaPlazoFijo,
 } from '@/types'
 import { createUserCache } from '@/utils/sessionCleanup'
 
@@ -79,6 +80,15 @@ const billeteraService = {
 
   getEntidades: async (signal?: AbortSignal): Promise<EntidadTasa[]> => {
     const { data } = await api.get<EntidadTasa[]>('/billeteras/entidades', { signal })
+    return data
+  },
+
+  /** Tasa de plazo fijo en pesos de hoy de un banco (VE); sin dato, tna null. */
+  getTasaPlazoFijo: async (entidadId: string, signal?: AbortSignal): Promise<TasaPlazoFijo> => {
+    const { data } = await api.get<TasaPlazoFijo>('/billeteras/tasa-plazo-fijo', {
+      params: { entidad_id: entidadId },
+      signal,
+    })
     return data
   },
 

@@ -25,6 +25,11 @@ import {
 import { getErrorMessage } from '@/utils/errorMessages'
 import { esPunteroFino } from '@/utils/foco'
 import { formatMonto, formatPorcentaje } from '@/utils/format'
+import {
+  sinTasaAutomaticaDePlazoFijo,
+  textoDeTasa,
+  textoTasaPlazoFijo,
+} from '@/lib/utils/tasas.utils'
 import CamposDeCuenta from './CamposDeCuenta'
 import styles from './AgregarCuentaModal.module.css'
 
@@ -50,6 +55,7 @@ export default function AgregarCuentaModal({
   const [editandoTasa, setEditandoTasa] = useState(false)
   const [isEditingName, setIsEditingName] = useState(false)
   const [logoErr, setLogoErr] = useState(false)
+  const [tasaPf, setTasaPf] = useState<number | null>(null)
   const enVuelo = useRef(false)
   const formRef = useRef<HTMLFormElement>(null)
   const nameInputRef = useRef<HTMLInputElement>(null)
@@ -80,9 +86,35 @@ export default function AgregarCuentaModal({
     }
   }, [entidad, moneda, campos.tipo, campos.plazoFijo, saldo])
 
+  // VE: un plazo fijo tradicional en pesos arranca con la tasa de hoy del banco
+  const pfTradicionalPesos =
+    campos.plazoFijo && moneda === 'ARS' && campos.pfModalidad === 'tradicional'
+  const tasaPfTexto = tasaPf != null ? textoDeTasa(tasaPf) : null
+  useEffect(() => {
+    if (!entidad || !pfTradicionalPesos) return
+    const control = new AbortController()
+    billeteraService
+      .getTasaPlazoFijo(entidad, control.signal)
+      .then((r) => {
+        setTasaPf(r.tna)
+        if (r.tna == null) return
+        const texto = textoDeTasa(r.tna)
+        setCampos((previo) => (previo.tasa.trim() === '' ? { ...previo, tasa: texto } : previo))
+      })
+      .catch(() => setTasaPf(null))
+    return () => control.abort()
+  }, [entidad, pfTradicionalPesos])
+
   const cambiar = (cambio: Partial<CamposCuenta>) => {
-    setCampos((previo) => ({ ...previo, ...cambio }))
+    setCampos((previo) =>
+      sinTasaAutomaticaDePlazoFijo({ ...previo, ...cambio }, moneda, tasaPfTexto)
+    )
     setErrores({})
+  }
+
+  const cambiarMoneda = (m: 'ARS' | 'USD') => {
+    setMoneda(m)
+    setCampos((previo) => sinTasaAutomaticaDePlazoFijo(previo, m, tasaPfTexto))
   }
 
   const guardar = async (e: React.FormEvent) => {
@@ -238,7 +270,7 @@ export default function AgregarCuentaModal({
                 value={saldo}
                 onChange={setSaldo}
                 moneda={moneda}
-                onMonedaChange={setMoneda}
+                onMonedaChange={cambiarMoneda}
                 allowDecimals
                 placeholder="0"
                 autoFocus={esPunteroFino()}
@@ -257,10 +289,15 @@ export default function AgregarCuentaModal({
           campos={campos}
           onCambiar={cambiar}
           moneda={moneda}
-          onMonedaChange={setMoneda}
+          onMonedaChange={cambiarMoneda}
           errores={errores}
           hoy={hoy}
           permitePlazoFijo
+          notaTasa={
+            pfTradicionalPesos && tasaPf != null && bank
+              ? textoTasaPlazoFijo(bank.nombre, tasaPf)
+              : undefined
+          }
         />
 
         {/* Bloque 3: Tarjeta de rendimiento automático + override opcional (estilo BankPickerModal) */}

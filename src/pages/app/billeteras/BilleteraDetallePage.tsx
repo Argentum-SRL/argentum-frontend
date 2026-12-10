@@ -47,6 +47,14 @@ import AgregarCuentaModal from '@/components/billeteras/AgregarCuentaModal'
 import { formatFechaCorta, formatMonto, formatMontoCorto } from '@/utils/format'
 import { posicionLineaSaldo, textoLineaSaldo } from '@/utils/lineaSaldo'
 import { getErrorMessage } from '@/utils/errorMessages'
+import {
+  porcentajeTasa,
+  preguntaRevisarTasa,
+  tasaVisible,
+  textoTasaAutomatica,
+  textoTasaManual,
+} from '@/lib/utils/tasas.utils'
+import { todayLocal } from '@/components/transacciones/pasosTransaccion'
 import { descripcionBorradoControl } from './borrarControl'
 import styles from './BilleteraDetallePage.module.css'
 
@@ -171,7 +179,7 @@ const DetalleDeCuenta: React.FC = () => {
         if (!controller.signal.aborted) {
           setBilletera(data)
           setAjustesData(ajustesRes)
-          if (!data.es_efectivo && data.tna != null) {
+          if (!data.es_efectivo) {
             billeteraService.getRendimientoEstimado(data.id, controller.signal)
               .then(res => {
                 if (!controller.signal.aborted) setRendimientoEstimado(res)
@@ -310,7 +318,7 @@ const DetalleDeCuenta: React.FC = () => {
       setTarjetas(cards)
       setAjustesData(ajustesRes)
       checkUrlParams(cards)
-      if (!bill.es_efectivo && bill.tna != null) {
+      if (!bill.es_efectivo) {
         try {
           const est = await billeteraService.getRendimientoEstimado(bill.id)
           setRendimientoEstimado(est)
@@ -348,6 +356,18 @@ const DetalleDeCuenta: React.FC = () => {
     }
     return entidadNombre
   }, [entidades, rendimientoEstimado, billetera, entidadNombre])
+
+  const handleConfirmarTasa = useCallback(async () => {
+    if (!billetera || billetera.tna == null) return
+    try {
+      // Volver a mandar la misma tasa la confirma desde hoy (VE)
+      await billeteraService.update(billetera.id, { tna: billetera.tna })
+      sileo.success({ title: 'Tasa confirmada.' })
+      await refreshData()
+    } catch (err: unknown) {
+      sileo.error({ title: getErrorMessage(err, 'No se pudo confirmar la tasa. Probá de nuevo.') })
+    }
+  }, [billetera, refreshData])
 
   const handleUsarTasaAutomatica = useCallback(async () => {
     if (!billetera) return
@@ -610,6 +630,7 @@ const DetalleDeCuenta: React.FC = () => {
 
   const contenedor = contenedores.find((c) => c.id === billetera.contenedor_id)
   const plazoFijo = esPlazoFijo(billetera)
+  const tasaMostrada = tasaVisible(billetera, rendimientoEstimado)
   const conTarjetas =
     !billetera.es_efectivo && (admiteUso(billetera, 'tarjeta') || tarjetas.length > 0)
 
@@ -740,8 +761,8 @@ const DetalleDeCuenta: React.FC = () => {
         </div>
       </div>
 
-      {/* Bloque Rendimiento Estimado — solo si no es efectivo y billetera.tna existe */}
-      {!billetera.es_efectivo && billetera.tna != null && (
+      {/* Bloque Rendimiento Estimado: tasa manual o automática vigente (VE) */}
+      {tasaMostrada != null && (
         <section className={styles.rendimientoSection} aria-label="Rendimiento de la billetera">
           <div className={styles.rendimientoCard}>
             <div className={styles.rendimientoLeft}>
@@ -757,7 +778,7 @@ const DetalleDeCuenta: React.FC = () => {
                     className={styles.rendimientoTnaTag}
                     title={plazoFijo ? 'Tasa del plazo fijo' : `Tasa según ${tasaFuenteNombre}`}
                   >
-                    {billetera.tna}% por año
+                    {porcentajeTasa(tasaMostrada)} por año
                   </span>
                 </div>
                 {/* Un plazo fijo sin nada ganado todavía no muestra "+$ 0" */}
@@ -790,18 +811,39 @@ const DetalleDeCuenta: React.FC = () => {
                   <div className={styles.rendimientoDisclaimer}>
                     <span>Tasa desactualizada ({formatDiaMesAnio(rendimientoEstimado.fecha_dato_tasa)})</span>
                   </div>
-                ) : (rendimientoEstimado?.origen_tasa === 'manual' && rendimientoEstimado?.tna_automatica != null) ? (
+                ) : rendimientoEstimado?.origen_tasa === 'manual' ? (
                   <div className={styles.rendimientoDisclaimer}>
-                    <div className={styles.rendimientoManualRow}>
-                      <span>Hoy en {entidadNombre}: {rendimientoEstimado.tna_automatica}%.</span>
-                      <button
-                        type="button"
-                        className={styles.usarAutomaticaBtn}
-                        onClick={handleUsarTasaAutomatica}
-                      >
-                        Usar automática
-                      </button>
-                    </div>
+                    <span>{textoTasaManual(rendimientoEstimado.fecha_tasa_manual)}</span>
+                    {rendimientoEstimado.revisar_tasa && (
+                      <div className={styles.rendimientoManualRow}>
+                        <span>{preguntaRevisarTasa(tasaMostrada)}</span>
+                        <button
+                          type="button"
+                          className={styles.usarAutomaticaBtn}
+                          onClick={handleConfirmarTasa}
+                        >
+                          Sí, sigue igual
+                        </button>
+                      </div>
+                    )}
+                    {rendimientoEstimado.tna_automatica != null && (
+                      <div className={styles.rendimientoManualRow}>
+                        <span>Hoy en {entidadNombre}: {rendimientoEstimado.tna_automatica}%.</span>
+                        <button
+                          type="button"
+                          className={styles.usarAutomaticaBtn}
+                          onClick={handleUsarTasaAutomatica}
+                        >
+                          Usar automática
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ) : rendimientoEstimado?.origen_tasa === 'automatica' ? (
+                  <div className={styles.rendimientoDisclaimer}>
+                    <span>
+                      {textoTasaAutomatica(rendimientoEstimado.fecha_dato_tasa, todayLocal())}
+                    </span>
                   </div>
                 ) : null}
               </div>

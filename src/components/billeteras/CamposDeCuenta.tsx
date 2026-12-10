@@ -20,6 +20,8 @@ interface CamposDeCuentaProps {
   permitePlazoFijo: boolean
   /** El monto de un plazo fijo ya cargado no se cambia. */
   montoFijo?: boolean
+  /** Debajo de la tasa del plazo fijo: la de hoy del banco (VE). */
+  notaTasa?: string
 }
 
 function diaSiguiente(iso: string): string | undefined {
@@ -39,6 +41,7 @@ export default function CamposDeCuenta({
   hoy,
   permitePlazoFijo,
   montoFijo = false,
+  notaTasa,
 }: CamposDeCuentaProps) {
   const cambiarTipo = (tipo: TipoCuenta) => {
     onCambiar({ tipo, plazoFijo: tipo === 'inversion' && campos.plazoFijo })
@@ -102,6 +105,7 @@ export default function CamposDeCuenta({
             value={campos.tasa}
             onChange={(tasa) => onCambiar({ tasa })}
             error={errores.tasa}
+            hint={notaTasa}
             rightSlot={<span className={styles.porciento}>%</span>}
             placeholder="0"
           />

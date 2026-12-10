@@ -17,6 +17,16 @@ export interface CamposDeBilleteraCuenta {
   pf_fecha_constitucion?: string | null
   pf_fecha_vencimiento?: string | null
   pf_modalidad?: ModalidadPlazoFijo | null
+  /** Día en que se cargó o confirmó la tasa manual (VE). */
+  fecha_tna?: string | null
+}
+
+/** Tasa de plazo fijo en pesos de hoy de un banco, para proponerla al crearlo (VE). */
+export interface TasaPlazoFijo {
+  entidad_id: string | null
+  tna: number | null
+  fecha_dato: string | null
+  fuente: 'argentinadatos_pf' | 'bcra_pf' | null
 }
 
 /** La billetera que ve la persona: agrupa cuentas y suma por moneda, sin convertir. */

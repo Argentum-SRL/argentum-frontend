@@ -27,9 +27,10 @@ describe('formulario de cuenta', () => {
     expect(tasaIngresada('abc')).toBeNull()
   })
 
-  it('un apartado exige elegir para qué es', () => {
-    expect(erroresDeCuenta({ ...nuevos(), tipo: 'apartado' }, hoy)).toEqual({
-      proposito: 'Elegí para qué es.',
+  it('un apartado no pide para qué es: lo deduce la app (D-AP)', () => {
+    expect(erroresDeCuenta({ ...nuevos(), tipo: 'apartado' }, hoy)).toEqual({})
+    expect(datosDeCuenta({ ...nuevos(), tipo: 'apartado' }, 'ARS')).toEqual({
+      tipo_cuenta: 'apartado',
     })
   })
 
@@ -46,12 +47,9 @@ describe('formulario de cuenta', () => {
     })
   })
 
-  it('el propósito solo viaja en apartados', () => {
-    const c = { ...nuevos(), tipo: 'inversion' as const, proposito: 'ahorro' as const }
-    expect(datosDeCuenta(c, 'ARS')).toEqual({
-      tipo_cuenta: 'inversion',
-      proposito_apartado: null,
-    })
+  it('solo viaja el tipo de cuenta', () => {
+    const c = { ...nuevos(), tipo: 'inversion' as const }
+    expect(datosDeCuenta(c, 'ARS')).toEqual({ tipo_cuenta: 'inversion' })
   })
 
   it('en dólares el plazo fijo nunca es UVA', () => {
@@ -64,7 +62,6 @@ describe('formulario de cuenta', () => {
     const original = { moneda: 'ARS', pf_monto: 500000 } as Billetera
     expect(datosEditados(original, nuevos())).toEqual({
       tipo_cuenta: 'dia_a_dia',
-      proposito_apartado: null,
       pf_monto: null,
       pf_fecha_constitucion: null,
       pf_fecha_vencimiento: null,

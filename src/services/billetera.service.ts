@@ -10,14 +10,12 @@ import type {
   EstimacionRendimiento,
   TotalesBilleterasResponse,
   ModalidadPlazoFijo,
-  PropositoApartado,
   TipoCuenta,
 } from '@/types'
 import { createUserCache } from '@/utils/sessionCleanup'
 
 export interface DatosDeCuenta {
   tipo_cuenta?: TipoCuenta
-  proposito_apartado?: PropositoApartado | null
   tope_tasa?: number | null
   pf_monto?: number | null
   pf_fecha_constitucion?: string | null

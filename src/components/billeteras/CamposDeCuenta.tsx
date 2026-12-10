@@ -1,10 +1,11 @@
-// Tipo de cuenta, para qué es y datos del plazo fijo: los usan "agregar" y "editar".
+// Tipo de cuenta y datos del plazo fijo: los usan "agregar" y "editar".
+// Para qué es un apartado no se pregunta: lo deduce la app (D-AP).
 
 import { TextoConAyuda, DateInput, Field } from '@/components/ui'
 import MontoInput from '@/components/ui/MontoInput/MontoInput'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import { AYUDAS } from '@/data/ayudas'
-import type { ModalidadPlazoFijo, PropositoApartado, TipoCuenta } from '@/types'
+import type { ModalidadPlazoFijo, TipoCuenta } from '@/types'
 import type { CamposCuenta, ErroresCuenta } from '@/lib/utils/formCuenta.utils'
 import styles from './CamposDeCuenta.module.css'
 
@@ -63,25 +64,6 @@ export default function CamposDeCuenta({
           layout="wrap"
         />
       </div>
-
-      {campos.tipo === 'apartado' && (
-        <div data-modal-field>
-          <span className={styles.etiqueta}>¿Para qué es?</span>
-          <SegmentedControl<PropositoApartado | ''>
-            options={[
-              { value: 'ahorro', label: 'Para ahorrar' },
-              { value: 'gastos_mes', label: 'Para pagar gastos del mes' },
-            ]}
-            value={campos.proposito ?? ''}
-            onChange={(v) => v && onCambiar({ proposito: v })}
-            ariaLabel="¿Para qué es?"
-            fullWidth
-            size="lg"
-            layout="wrap"
-          />
-          {errores.proposito && <p className={styles.error}>{errores.proposito}</p>}
-        </div>
-      )}
 
       {campos.tipo === 'inversion' && permitePlazoFijo && (
         <SegmentedControl<'si' | 'no'>

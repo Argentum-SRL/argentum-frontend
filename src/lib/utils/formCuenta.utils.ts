@@ -1,13 +1,12 @@
 // Formulario de una cuenta: valores iniciales, validaciones y lo que se manda al servidor.
 // Las mismas reglas las vuelve a controlar el servidor.
 
-import type { Billetera, ModalidadPlazoFijo, PropositoApartado, TipoCuenta } from '@/types'
+import type { Billetera, ModalidadPlazoFijo, TipoCuenta } from '@/types'
 import type { DatosDeCuenta } from '@/services/billetera.service'
 import { esPlazoFijo, tipoDeCuenta } from './cuentas.utils'
 
 export interface CamposCuenta {
   tipo: TipoCuenta
-  proposito: PropositoApartado | null
   plazoFijo: boolean
   pfMonto: number | null
   pfInicio: string
@@ -17,13 +16,12 @@ export interface CamposCuenta {
 }
 
 export type ErroresCuenta = Partial<
-  Record<'proposito' | 'pfMonto' | 'tasa' | 'pfInicio' | 'pfVence', string>
+  Record<'pfMonto' | 'tasa' | 'pfInicio' | 'pfVence', string>
 >
 
 export function camposNuevos(hoy: string): CamposCuenta {
   return {
     tipo: 'dia_a_dia',
-    proposito: null,
     plazoFijo: false,
     pfMonto: null,
     pfInicio: hoy,
@@ -36,7 +34,6 @@ export function camposNuevos(hoy: string): CamposCuenta {
 export function camposDe(b: Billetera): CamposCuenta {
   return {
     tipo: tipoDeCuenta(b),
-    proposito: b.proposito_apartado ?? null,
     plazoFijo: esPlazoFijo(b),
     pfMonto: b.pf_monto ?? null,
     pfInicio: b.pf_fecha_constitucion ?? '',
@@ -56,8 +53,6 @@ export function tasaIngresada(texto: string): number | null {
 
 export function erroresDeCuenta(c: CamposCuenta, hoy: string): ErroresCuenta {
   const errores: ErroresCuenta = {}
-  if (c.tipo === 'apartado' && !c.proposito) errores.proposito = 'Elegí para qué es.'
-
   const tasa = tasaIngresada(c.tasa)
   if (c.tasa.trim() !== '' && (tasa === null || tasa < 0 || tasa > 1000)) {
     errores.tasa = 'Ingresá un número entre 0 y 1000.'
@@ -75,12 +70,9 @@ export function erroresDeCuenta(c: CamposCuenta, hoy: string): ErroresCuenta {
   return errores
 }
 
-/** Tipo, para qué es y datos del plazo fijo, listos para mandar. */
+/** Tipo y datos del plazo fijo, listos para mandar (para qué es un apartado lo deduce la app). */
 export function datosDeCuenta(c: CamposCuenta, moneda: 'ARS' | 'USD'): DatosDeCuenta {
-  const datos: DatosDeCuenta = {
-    tipo_cuenta: c.tipo,
-    proposito_apartado: c.tipo === 'apartado' ? c.proposito : null,
-  }
+  const datos: DatosDeCuenta = { tipo_cuenta: c.tipo }
   if (!c.plazoFijo) return datos
   return {
     ...datos,

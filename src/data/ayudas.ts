@@ -297,8 +297,9 @@ export const AYUDAS: Record<ClaveAyuda, AyudaContenido> = {
       {
         titulo: 'Apartado',
         texto:
-          'Plata que separaste dentro de la billetera. Si es **para ahorrar** ' +
-          'no cuenta como plata libre; si es **para pagar gastos del mes**, sí.',
+          'Plata que separaste dentro de la billetera. No cuenta como plata libre, ' +
+          'salvo que en los **últimos 2 meses** hayas pagado gastos desde ahí. ' +
+          'Si está unido a una meta, siempre es para ahorrar.',
       },
       {
         titulo: 'Inversión',

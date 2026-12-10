@@ -39,7 +39,9 @@ import SugerenciaCategoriaTexto from './SugerenciaCategoriaTexto'
 import { useResumenDeCompra } from '@/hooks/useResumenDeCompra'
 import { obtenerVencimientosCompra } from './compraAnterior'
 import DebitoEnDolares from './DebitoEnDolares'
-import CalculoCuotasResumen from './CalculoCuotasResumen'
+import PasoPlanCuotas from './PasoPlanCuotas'
+import CuotasSinTarjetaSwitch from './CuotasSinTarjetaSwitch'
+import { armarPayloadTransaccion, errorPlanCuotas, primerVencimientoEfectivo } from './payloadTransaccion'
 import AvisoSaldoAnterior from './AvisoSaldoAnterior'
 import { ReintegroSwitchCard } from './ReintegroBloque'
 import ReintegroPaso from './ReintegroPaso'
@@ -125,11 +127,14 @@ export default function TransaccionModal({
   const {
     step, slideDirection, tipo, monto, moneda, descripcion, categoriaId, subcategoriaId,
     billeteraId, tarjetaId, fecha, metodoPago, cantidadCuotas, cuotaInicial, proximoResumen, tasaInteres, isSubmitting,
-    montoPesosDebito,
+    montoPesosDebito, sinTarjeta, primerVencimiento,
   } = state
 
   const billeteraSeleccionada = billeteras.find(b => b.id === billeteraId)
   const esDebitoUsdEnPesos = moneda === 'USD' && tipo === 'egreso' && (metodoPago === 'debito' || metodoPago === 'transferencia') && billeteraSeleccionada?.moneda === 'ARS'
+  // VG2: compra en cuotas sin tarjeta (cada cuota sale sola de la cuenta elegida)
+  const admiteSinTarjeta = !isEdit && tipo === 'egreso' && (metodoPago === 'debito' || metodoPago === 'transferencia')
+  const esSinTarjeta = sinTarjeta && admiteSinTarjeta
 
   const { resumen: resumenCompra, loading: loadingResumenCompra, error: errorResumenCompra } = useResumenDeCompra(
     metodoPago === 'credito' ? tarjetaId : null,
@@ -191,8 +196,9 @@ export default function TransaccionModal({
       isCuotaHija,
       tieneReintegro: reintegroHook.tieneReintegro,
       esDebitoUsdEnPesos,
+      sinTarjeta: esSinTarjeta,
     })
-  }, [metodoPago, tipo, isCuotaHija, reintegroHook.tieneReintegro, esDebitoUsdEnPesos])
+  }, [metodoPago, tipo, isCuotaHija, reintegroHook.tieneReintegro, esDebitoUsdEnPesos, esSinTarjeta])
 
   const currentStepIndex = activeSteps.findIndex(s => s.step === step)
   const isStep3Last = !activeSteps.some(s => s.step > 3)
@@ -334,14 +340,15 @@ export default function TransaccionModal({
       filtered = filtered.filter(b => b.es_efectivo)
     } else if (metodoPago === 'debito' || metodoPago === 'transferencia') {
       filtered = filtered.filter(b => !b.es_efectivo)
-      if (tipo === 'egreso' && moneda === 'USD') {
+      if (tipo === 'egreso' && moneda === 'USD' && !esSinTarjeta) {
         const enPesos = utiles.filter(b => b.moneda === 'ARS' && !b.es_efectivo)
         filtered = [...filtered, ...enPesos]
       }
     }
 
     return sortBilleteras(filtered, moneda)
-  }, [billeterasMoneda, metodoPago, moneda, tipo, utiles])
+  }, [billeterasMoneda, metodoPago, moneda, tipo, utiles, esSinTarjeta])
+  const puedeSinTarjeta = admiteSinTarjeta && billeterasMoneda.some(b => !b.es_efectivo)
 
   const handleSelectTipo = (nuevoTipo: 'egreso' | 'ingreso') => {
     if (isCuotaHija) return
@@ -362,6 +369,7 @@ export default function TransaccionModal({
   const handleSelectMetodo = (key: 'debito' | 'transferencia' | 'credito' | 'efectivo') => {
     if (isCuotaHija) return
     dispatch({ type: 'SET_FIELD', field: 'metodoPago', value: key })
+    if (key === 'credito' || key === 'efectivo') dispatch({ type: 'SET_FIELD', field: 'sinTarjeta', value: false })
 
     if (key === 'credito') {
       if (tarjetasCarousel.length > 0) {
@@ -452,7 +460,7 @@ export default function TransaccionModal({
 
   const { recuperado, descartar, limpiar } = useBorrador(
     transaccion ? `transaccion:${transaccion.id}` : 'transaccion:nueva',
-    { tipo, monto, moneda, descripcion, categoriaId, subcategoriaId, fecha, metodoPago },
+    { tipo, monto, moneda, descripcion, categoriaId, subcategoriaId, fecha, metodoPago, sinTarjeta, primerVencimiento },
     (b) => {
       for (const [k, v] of Object.entries(b)) {
         if (v !== undefined) dispatch({ type: 'SET_FIELD', field: k as never, value: v as never })
@@ -578,68 +586,30 @@ export default function TransaccionModal({
       }
       const tarjetaSel = tarjetas.find(t => t.id === tarjetaId)
       if (tarjetaSel?.billetera_id) resolvedBilleteraId = tarjetaSel.billetera_id
-      if (!isEdit) {
-        if (!Number.isInteger(cantidadCuotas) || cantidadCuotas < 1 || cantidadCuotas > 120) {
-          fallarCampo('cantidad_cuotas', 'Las cuotas tienen que ser entre 1 y 120.')
-          return
-        }
-        if (!Number.isInteger(cuotaInicial) || cuotaInicial < 1 || cuotaInicial > cantidadCuotas) {
-          fallarCampo(
-            'cuota_inicial',
-            'La cuota inicial tiene que ser entre 1 y el total de cuotas.'
-          )
-          return
-        }
-        if (!Number.isFinite(tasaInteres) || tasaInteres < 0 || tasaInteres > 3000) {
-          fallarCampo('tasa_interes', 'La tasa tiene que ser entre 0% y 3.000% por año.')
-          return
-        }
-      }
     } else if (!resolvedBilleteraId) {
       fallarCampo('billetera_id', 'Elegí una billetera.')
+      return
+    }
+    const errorPlan = !isEdit && (metodoPago === 'credito' || esSinTarjeta)
+      ? errorPlanCuotas(cantidadCuotas, cuotaInicial, tasaInteres)
+      : null
+    if (errorPlan) {
+      fallarCampo(errorPlan.campo, errorPlan.mensaje)
       return
     }
 
     submittingRef.current = true
     dispatch({ type: 'SET_FIELD', field: 'isSubmitting', value: true })
     try {
-      // Sanitización de cuotas para el envío
-      const cant = Math.max(1, Math.min(120, cantidadCuotas || 1))
-      const inicial = Math.max(1, Math.min(cant, cuotaInicial || 1))
-
-      const payload = isCuotaHija
-        ? {
-            descripcion: descripcion.trim(),
-            categoria_id: categoriaId,
-            subcategoria_id: subcategoriaId || null,
-          }
-        : {
-            tipo,
-            monto: esDebitoUsdEnPesos ? Number(montoPesosDebito) : Number(monto),
-            moneda: esDebitoUsdEnPesos ? ('ARS' as const) : moneda,
-            moneda_original: esDebitoUsdEnPesos ? ('USD' as const) : undefined,
-            monto_original: esDebitoUsdEnPesos ? Number(monto) : undefined,
-            descripcion: descripcion.trim(),
-            categoria_id: categoriaId,
-            subcategoria_id: subcategoriaId || null,
-            billetera_id: resolvedBilleteraId,
-            fecha,
-            metodo_pago: metodoPago,
-            tarjeta_id: (metodoPago === 'credito' && tarjetaId) ? tarjetaId : null,
-            origen: isEdit ? undefined : ('manual' as const),
-            es_padre_cuotas: !isEdit && metodoPago === 'credito' ? true : undefined,
-            info_cuotas: !isEdit && metodoPago === 'credito'
-              ? {
-                cantidad_cuotas: cant,
-                cuota_inicial: inicial,
-                tiene_interes: tasaInteres > 0,
-                tasa_interes: tasaInteres,
-                monto_total: Number(monto),
-                precio_contado: precioContado && precioContado > 0 ? precioContado : null,
-                proximo_resumen: proximoResumen
-              }
-              : undefined,
-          }
+      const payload = armarPayloadTransaccion({
+        estado: state,
+        isEdit,
+        isCuotaHija,
+        esSinTarjeta,
+        esDebitoUsdEnPesos,
+        billeteraId: resolvedBilleteraId,
+        precioContado,
+      })
       const guardarExtrasPostTx = async (txId: string) => {
         if (tipo === 'egreso' && !isCuotaHija && reintegroHook.debeGuardarReintegro) {
           try {
@@ -675,7 +645,7 @@ export default function TransaccionModal({
         claveOperacionRef.current = nuevaClaveOperacion()
         if (savedTx) await guardarExtrasPostTx(savedTx.id)
         sileo.success({
-          title: metodoPago === 'credito' ? 'Compra en cuotas guardada.' : 'Transacción creada.',
+          title: metodoPago === 'credito' || esSinTarjeta ? 'Compra en cuotas guardada.' : 'Transacción creada.',
         })
         limpiar()
         onSuccess(savedTx)
@@ -921,13 +891,25 @@ export default function TransaccionModal({
                     </div>
                   )}
 
+                  {/* VG2: compra en cuotas sin tarjeta (Mercado Crédito y parecidos) */}
+                  {puedeSinTarjeta && (
+                    <div data-modal-block>
+                      <CuotasSinTarjetaSwitch
+                        activo={esSinTarjeta}
+                        onToggle={() => dispatch({ type: 'SET_FIELD', field: 'sinTarjeta', value: !esSinTarjeta })}
+                      />
+                    </div>
+                  )}
+
                   {/* Bloque 3: Origen Dinámico */}
                   <div data-modal-block>
                     <div data-modal-field>
                       <label className={styles.fieldLabel}>
                         {metodoPago === 'credito'
                           ? 'Seleccioná tu tarjeta'
-                          : (tipo === 'ingreso' ? '¿A qué billetera?' : '¿De qué billetera?')}
+                          : esSinTarjeta
+                            ? '¿De qué cuenta salen las cuotas?'
+                            : (tipo === 'ingreso' ? '¿A qué billetera?' : '¿De qué billetera?')}
                       </label>
 
                       {metodoPago === 'credito' ? (
@@ -1033,52 +1015,40 @@ export default function TransaccionModal({
             </form>
           </div>
 
-          {/* ════════════════════ PASO 2: Configuración de Cuotas (Solo Crédito) ════════════════════ */}
-          {metodoPago === 'credito' && (
-            <div className={getSlideCls(2)} data-modal-frame>
-              <form 
-                className={styles.formContainer}
-                onSubmit={(e) => {
-                  e.preventDefault()
-                  goNext()
-                }}
-              >
-                <div
-                  className={`${styles.formBody} ${styles.formBodyWithHeader}`}
-                  data-modal-block
-                >
-                  {renderStepHeader('Plan de cuotas')}
-
-                  <CalculoCuotasResumen
-                    cantidadCuotas={cantidadCuotas}
-                    cuotaInicial={cuotaInicial}
-                    tasaInteres={tasaInteres}
-                    proximoResumen={proximoResumen}
-                    monto={monto}
-                    moneda={moneda}
-                    precioContado={precioContado}
-                    onPrecioContadoChange={setPrecioContado}
-                    resumenCompra={resumenCompra}
-                    loadingResumenCompra={loadingResumenCompra}
-                    errorResumenCompra={errorResumenCompra}
-                    vencimientoDDMM={vencimientoDDMM}
-                    vencimientoResumenActualDDMM={vencimientoResumenActualDDMM}
-                    onFieldChange={(field, value) => {
-                      if (field === 'proximoResumen') {
-                        dispatch({ type: 'SET_FIELD', field, value: Boolean(value) })
-                      } else {
-                        dispatch({ type: 'SET_FIELD', field, value: Number(value) })
-                      }
-                    }}
-                  />
-                </div>
-
-                <div className={styles.formFooter}>
-                  <button type="button" className={styles.cancelBtn} onClick={goBack}>Atrás</button>
-                  <button type="submit" className={styles.submitBtn}>Continuar</button>
-                </div>
-              </form>
-            </div>
+          {/* ════════════════════ PASO 2: Plan de cuotas (crédito o sin tarjeta) ════════════════════ */}
+          {(metodoPago === 'credito' || esSinTarjeta) && (
+            <PasoPlanCuotas
+              slideClassName={getSlideCls(2)}
+              header={renderStepHeader('Plan de cuotas')}
+              onContinuar={goNext}
+              onAtras={goBack}
+              calculo={{
+                cantidadCuotas,
+                cuotaInicial,
+                tasaInteres,
+                proximoResumen,
+                monto,
+                moneda,
+                precioContado,
+                onPrecioContadoChange: setPrecioContado,
+                resumenCompra,
+                loadingResumenCompra,
+                errorResumenCompra,
+                vencimientoDDMM,
+                vencimientoResumenActualDDMM,
+                onFieldChange: (field: string, value: number | boolean) => {
+                  if (field === 'proximoResumen') {
+                    dispatch({ type: 'SET_FIELD', field, value: Boolean(value) })
+                  } else if (field === 'cantidadCuotas' || field === 'cuotaInicial' || field === 'tasaInteres') {
+                    dispatch({ type: 'SET_FIELD', field, value: Number(value) })
+                  }
+                },
+                sinTarjeta: esSinTarjeta,
+                cuentaNombre: billeteraSeleccionada ? nombreCuenta(billeteraSeleccionada) : '',
+                primerVencimiento: primerVencimientoEfectivo(primerVencimiento, fecha),
+                onPrimerVencimientoChange: (iso) => dispatch({ type: 'SET_FIELD', field: 'primerVencimiento', value: iso }),
+              }}
+            />
           )}
 
           {/* ════════════════════ PASO 3: Detalles y Categoría ════════════════════ */}

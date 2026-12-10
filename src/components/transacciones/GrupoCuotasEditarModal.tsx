@@ -25,6 +25,7 @@ import SelectableSurface from '@/components/ui/SelectableSurface'
 import { RED_LABEL } from '@/lib/utils/tarjeta.utils'
 import Modal from '@/components/ui/Modal/Modal'
 import { nombreCuenta } from '@/lib/utils/cuentas.utils'
+import BilleteraCard from '@/components/billeteras/BilleteraCard'
 
 export interface GrupoCuotasEditarModalProps {
   editingGrupo: GrupoCuotasResumen | null
@@ -54,6 +55,11 @@ export interface GrupoCuotasEditarModalProps {
   handleSave: (e: React.FormEvent) => Promise<void> | void
   tarjetasCarouselRef: RefObject<HTMLDivElement | null>
   serverFieldErrors?: Record<string, string>
+  /** VG2: compra sin tarjeta; se elige la cuenta de la que salen las cuotas */
+  cuentasSinTarjeta?: Billetera[]
+  editCuentaId?: string
+  setEditCuentaId?: (id: string) => void
+  setEditCuentaTouched?: (touched: boolean) => void
 }
 
 export default function GrupoCuotasEditarModal({
@@ -84,7 +90,12 @@ export default function GrupoCuotasEditarModal({
   handleSave,
   tarjetasCarouselRef,
   serverFieldErrors,
+  cuentasSinTarjeta = [],
+  editCuentaId = '',
+  setEditCuentaId,
+  setEditCuentaTouched,
 }: GrupoCuotasEditarModalProps) {
+  const sinTarjeta = Boolean(editingGrupo?.sin_tarjeta)
   const [precioContadoOverride, setPrecioContadoOverride] = useState<{
     grupoId: string
     valor: number | null
@@ -108,7 +119,9 @@ export default function GrupoCuotasEditarModal({
     if (editMonto === null || editMonto <= 0) {
       nuevos.monto_total_nuevo = 'Ingresá un monto total mayor a 0.'
     }
-    if (!editTarjetaId && tarjetasCarousel.length > 0) {
+    if (sinTarjeta && !editCuentaId) {
+      nuevos.billetera_id = 'Elegí una cuenta.'
+    } else if (!sinTarjeta && !editTarjetaId && tarjetasCarousel.length > 0) {
       nuevos.tarjeta_id = 'Elegí una tarjeta de crédito.'
     }
     if (Object.keys(nuevos).length > 0) {
@@ -249,7 +262,36 @@ export default function GrupoCuotasEditarModal({
                         />
                       </div>
 
+                      {/* 2. Sin tarjeta: cuenta de la que salen las cuotas (VG2) */}
+                      {sinTarjeta && (
+                        <div className={styles.formField} data-modal-field>
+                          <label className={styles.fieldLabel}>Cuenta de la que salen las cuotas</label>
+                          <div data-modal-carousel>
+                            <div data-modal-carousel-track ref={tarjetasCarouselRef}>
+                              {cuentasSinTarjeta.map(b => (
+                                <SelectableSurface
+                                  key={b.id}
+                                  data-id={b.id}
+                                  selected={editCuentaId === b.id}
+                                  onClick={() => {
+                                    setEditCuentaId?.(b.id)
+                                    setEditCuentaTouched?.(true)
+                                  }}
+                                  aria-label={`Seleccionar cuenta ${nombreCuenta(b)}`}
+                                >
+                                  <BilleteraCard billetera={b} variant="select" />
+                                </SelectableSurface>
+                              ))}
+                            </div>
+                          </div>
+                          {fieldErrors.billetera_id && (
+                            <p className={fieldStyles.error}>{fieldErrors.billetera_id}</p>
+                          )}
+                        </div>
+                      )}
+
                       {/* 2. Tarjeta Carousel */}
+                      {!sinTarjeta && (
                       <div className={styles.formField} data-modal-field>
                         <label className={styles.fieldLabel}>Tarjeta de crédito</label>
                         {tarjetasCarousel.length === 0 ? (
@@ -294,6 +336,7 @@ export default function GrupoCuotasEditarModal({
                           </div>
                         )}
                       </div>
+                      )}
                       </div>
                     </div>
                   </div>
@@ -375,6 +418,7 @@ export default function GrupoCuotasEditarModal({
                             placeholder="Ej: Smart TV 55"
                           />
                         </div>
+                        {!sinTarjeta && (
                         <div className={`${styles.formField} ${styles.fechaCol}`} data-modal-field>
                           <label className={styles.fieldLabel} htmlFor="edit-cuota-fecha">Fecha compra</label>
                           <DateInput
@@ -387,6 +431,7 @@ export default function GrupoCuotasEditarModal({
                             className={styles.fieldInput}
                           />
                         </div>
+                        )}
                       </div>
 
                       {/* Categoría y Subcategoría (reusado CategoriaSelector) */}
@@ -433,12 +478,12 @@ export default function GrupoCuotasEditarModal({
                         <span>
                           {editingGrupo.cantidad_pendientes === 1 ? (
                             <>
-                              Al modificar el monto total o la tarjeta, se recalculará automáticamente la{' '}
+                              Al modificar el monto total{sinTarjeta ? '' : ' o la tarjeta'}, se recalculará automáticamente la{' '}
                               <strong>cuota pendiente</strong>.
                             </>
                           ) : (
                             <>
-                              Al modificar el monto total o la tarjeta, se recalcularán automáticamente las{' '}
+                              Al modificar el monto total{sinTarjeta ? '' : ' o la tarjeta'}, se recalcularán automáticamente las{' '}
                               <strong>{editingGrupo.cantidad_pendientes} cuotas pendientes</strong>.
                             </>
                           )}

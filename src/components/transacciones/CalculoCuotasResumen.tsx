@@ -1,23 +1,26 @@
 import { memo, useState, useMemo } from 'react'
 import { SlidersHorizontal, Plus, Minus, History } from '@/components/ui/icons'
 import { formatMonto, formatMontoCorto } from '@/utils/format'
-import { MontoFit } from '@/components/ui'
+import MontoFit from '@/components/ui/MontoFit/MontoFit'
+import { DateInput } from '@/components/ui/DateInput/DateInput'
 import type { ResumenDeCompraResponse, PlanCuotas } from '@/types'
 import { useSimularCuotas } from '@/hooks/useSimularCuotas'
 import ResumenDeCompraInfo from './ResumenDeCompraInfo'
 import PrecioContadoCampo from './PrecioContadoCampo'
 import {
   SUBTITULO_COMPRA_ANTERIOR_APAGADO,
+  SUBTITULO_YA_VENIAS_PAGANDO_APAGADO,
   ajustarCuotaPorCantidad,
   calcularCuotaAlAlternarCompraAnterior,
   calcularCuotaAlMover,
+  formatearFechaDDMM,
   normalizarCuotaAlSalir,
   parsearBorradorCuotaActual,
   textoCuotasPagadas,
 } from './compraAnterior'
 import styles from './TransaccionModal.module.css'
 
-interface CalculoCuotasResumenProps {
+export interface CalculoCuotasResumenProps {
   cantidadCuotas: number
   cuotaInicial: number
   tasaInteres: number
@@ -35,6 +38,12 @@ interface CalculoCuotasResumenProps {
     (field: 'proximoResumen', value: boolean): void
     (field: 'cantidadCuotas' | 'cuotaInicial' | 'tasaInteres', value: number): void
   }
+  /** VG2: compra en cuotas sin tarjeta; cada cuota sale sola de cuentaNombre */
+  sinTarjeta?: boolean
+  cuentaNombre?: string
+  /** VG2: fecha AAAA-MM-DD de la primera cuota (o de la próxima, si ya venía pagando) */
+  primerVencimiento?: string
+  onPrimerVencimientoChange?: (iso: string) => void
 }
 
 export const CalculoCuotasResumen = memo(function CalculoCuotasResumen({
@@ -52,6 +61,10 @@ export const CalculoCuotasResumen = memo(function CalculoCuotasResumen({
   vencimientoDDMM,
   vencimientoResumenActualDDMM,
   onFieldChange,
+  sinTarjeta = false,
+  cuentaNombre = '',
+  primerVencimiento = '',
+  onPrimerVencimientoChange,
 }: CalculoCuotasResumenProps) {
   const [showAdvanced, setShowAdvanced] = useState(false)
   const [isCustomOverride, setIsCustomOverride] = useState(false)
@@ -60,6 +73,8 @@ export const CalculoCuotasResumen = memo(function CalculoCuotasResumen({
   const isCustomCuotas = isCustomOverride || ![1, 3, 6, 12].includes(cantidadCuotas)
   const esCompraAnterior = cantidadCuotas > 1 && cuotaInicial > 1
   const vencimientoEfectivoAnterior = vencimientoResumenActualDDMM || vencimientoDDMM
+  const restantes = cantidadCuotas - cuotaInicial + 1
+  const primeraDDMM = formatearFechaDDMM(primerVencimiento)
 
   const cantidades = useMemo(() => {
     const base = [3, 6, 12]
@@ -235,8 +250,12 @@ export const CalculoCuotasResumen = memo(function CalculoCuotasResumen({
               <span className={styles.compraAnteriorTitle}>¿Es una compra anterior?</span>
               <span className={styles.compraAnteriorSub}>
                 {esCompraAnterior
-                  ? `En el resumen actual entra la cuota ${cuotaInicial} de ${cantidadCuotas}`
-                  : SUBTITULO_COMPRA_ANTERIOR_APAGADO}
+                  ? sinTarjeta
+                    ? `La próxima es la cuota ${cuotaInicial} de ${cantidadCuotas}`
+                    : `En el resumen actual entra la cuota ${cuotaInicial} de ${cantidadCuotas}`
+                  : sinTarjeta
+                    ? SUBTITULO_YA_VENIAS_PAGANDO_APAGADO
+                    : SUBTITULO_COMPRA_ANTERIOR_APAGADO}
               </span>
             </div>
             <span
@@ -252,7 +271,7 @@ export const CalculoCuotasResumen = memo(function CalculoCuotasResumen({
           {esCompraAnterior && (
             <div className={styles.compraAnteriorDrawer}>
               <label htmlFor="cuota-actual-num" className={styles.compraAnteriorDrawerLabel}>
-                ¿Qué cuota entra en el resumen actual?
+                {sinTarjeta ? '¿Cuál es la próxima cuota?' : '¿Qué cuota entra en el resumen actual?'}
               </label>
 
               <div className={styles.cuotaActualStepperRow}>
@@ -294,7 +313,11 @@ export const CalculoCuotasResumen = memo(function CalculoCuotasResumen({
 
               <p className={styles.compraAnteriorHint}>
                 {textoCuotasPagadas(cuotaInicial)}{' '}
-                {vencimientoEfectivoAnterior ? (
+                {sinTarjeta ? (
+                  <>
+                    La próxima es la cuota <strong>{cuotaInicial}/{cantidadCuotas}</strong>.
+                  </>
+                ) : vencimientoEfectivoAnterior ? (
                   <>
                     En el resumen actual (vence el <strong>{vencimientoEfectivoAnterior}</strong>) entra la cuota <strong>{cuotaInicial}/{cantidadCuotas}</strong>.
                   </>
@@ -309,8 +332,28 @@ export const CalculoCuotasResumen = memo(function CalculoCuotasResumen({
         </div>
       )}
 
+      {/* 3. Sin tarjeta: cuándo sale la primera cuota (o la próxima, si ya venía pagando) */}
+      {sinTarjeta && (
+        <div className={styles.formField} data-modal-field>
+          <label htmlFor="cuota-primer-vencimiento" className={styles.fieldLabel}>
+            {esCompraAnterior
+              ? `¿Cuándo sale la cuota ${cuotaInicial}?`
+              : cantidadCuotas === 1
+                ? '¿Cuándo sale el pago?'
+                : '¿Cuándo sale la primera cuota?'}
+          </label>
+          <DateInput
+            id="cuota-primer-vencimiento"
+            name="primer_vencimiento_manual"
+            value={primerVencimiento}
+            onChange={(val) => onPrimerVencimientoChange?.(val)}
+            className={styles.fieldInput}
+          />
+        </div>
+      )}
+
       {/* 3. Resumen de compra (para compras nuevas; para compras anteriores ya se muestra el resumen actual arriba) */}
-      {!esCompraAnterior && (
+      {!sinTarjeta && !esCompraAnterior && (
         <ResumenDeCompraInfo
           resumen={resumenCompra}
           loading={loadingResumenCompra}
@@ -343,13 +386,29 @@ export const CalculoCuotasResumen = memo(function CalculoCuotasResumen({
         </div>
 
         <p className={styles.heroFinancingNarrative}>
-          {cantidadCuotas === 1 ? (
+          {sinTarjeta ? (
+            cantidadCuotas === 1 ? (
+              <>
+                Sale solo de <strong>{cuentaNombre}</strong> el <strong>{primeraDDMM}</strong>.
+              </>
+            ) : esCompraAnterior ? (
+              <>
+                Te quedan por pagar <strong>{restantes} de {cantidadCuotas} cuotas</strong> (de la {cuotaInicial} a la {cantidadCuotas}). Salen solas de <strong>{cuentaNombre}</strong>; la próxima, el <strong>{primeraDDMM}</strong>.
+              </>
+            ) : (
+              <>
+                Pagarás <strong>{cantidadCuotas} cuotas</strong>{' '}
+                {tasaInteres > 0 ? `(con ${tasaInteres}% por año)` : '(sin interés)'}.
+                Salen solas de <strong>{cuentaNombre}</strong>; la primera, el <strong>{primeraDDMM}</strong>.
+              </>
+            )
+          ) : cantidadCuotas === 1 ? (
             <>
               Se carga en {vencimientoDDMM ? <>el resumen que vence el <strong>{vencimientoDDMM}</strong></> : <strong>el próximo resumen</strong>}.
             </>
           ) : esCompraAnterior ? (
             <>
-              Te quedan por pagar <strong>{cantidadCuotas - cuotaInicial + 1} de {cantidadCuotas} cuotas</strong> (de la {cuotaInicial} a la {cantidadCuotas}) a partir del {vencimientoEfectivoAnterior ? <>resumen actual que vence el <strong>{vencimientoEfectivoAnterior}</strong></> : <strong>resumen actual</strong>}.
+              Te quedan por pagar <strong>{restantes} de {cantidadCuotas} cuotas</strong> (de la {cuotaInicial} a la {cantidadCuotas}) a partir del {vencimientoEfectivoAnterior ? <>resumen actual que vence el <strong>{vencimientoEfectivoAnterior}</strong></> : <strong>resumen actual</strong>}.
             </>
           ) : (
             <>

@@ -1059,6 +1059,10 @@ export interface GrupoCuotasResumen {
   total_pendiente: number
   moneda: 'ARS' | 'USD'
   tarjeta_nombre: string | null
+  /** VG2: compra en cuotas sin tarjeta y la cuenta de la que salen las cuotas */
+  sin_tarjeta?: boolean
+  billetera_nombre?: string | null
+  billetera_id?: string | null
   fecha_compra: string
   transaccion_padre_id: string
   tiene_interes: boolean

@@ -10,6 +10,8 @@ export interface ParametrosPasos {
   isCuotaHija?: boolean
   tieneReintegro?: boolean
   esDebitoUsdEnPesos?: boolean
+  /** VG2: compra en cuotas sin tarjeta (Mercado Crédito y parecidos) */
+  sinTarjeta?: boolean
 }
 
 export interface PasoItem {
@@ -35,9 +37,10 @@ export function calcularPasos({
   isCuotaHija = false,
   tieneReintegro = false,
   esDebitoUsdEnPesos = false,
+  sinTarjeta = false,
 }: ParametrosPasos): number[] {
   const pasos: number[] = [1]
-  if (metodoPago === 'credito') {
+  if (metodoPago === 'credito' || sinTarjeta) {
     pasos.push(2)
   }
   pasos.push(3)
@@ -77,6 +80,10 @@ export interface FormState {
   tasaInteres: number
   isSubmitting: boolean
   montoPesosDebito: number | null
+  /** VG2: compra en cuotas sin tarjeta; las cuotas salen solas de la cuenta elegida */
+  sinTarjeta: boolean
+  /** VG2: fecha de la primera cuota sin tarjeta elegida a mano ('' = un mes después de la compra) */
+  primerVencimiento: string
 }
 
 export type FormAction =
@@ -114,6 +121,8 @@ export const initialState: FormState = {
   tasaInteres: 0,
   isSubmitting: false,
   montoPesosDebito: null,
+  sinTarjeta: false,
+  primerVencimiento: '',
 }
 
 export function formReducer(state: FormState, action: FormAction): FormState {

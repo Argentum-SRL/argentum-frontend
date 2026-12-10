@@ -802,7 +802,16 @@ export default function DashboardPage() {
                           <AppleCalendarIcon dateStr={p.fecha_cobro} />
                           <div className={styles.itemMeta}>
                             <p className={styles.itemName} title={p.nombre || 'Pago próximo'}>{p.nombre || 'Pago próximo'}</p>
-                            <p className={styles.itemSub}>{fechaTxt}</p>
+                            {p.tipo === 'cuota' && p.billetera_nombre ? (
+                              <p className={`${styles.itemSub} ${styles.itemSubMovimiento}`}>
+                                <span className={styles.itemSubFecha}>{fechaTxt}</span>
+                                <span className={styles.itemSubCuenta} title={p.billetera_nombre}>
+                                  {`• ${p.billetera_nombre}`}
+                                </span>
+                              </p>
+                            ) : (
+                              <p className={styles.itemSub}>{fechaTxt}</p>
+                            )}
                           </div>
                           <div className={styles.pagoRight}>
                             <div className={styles.itemAmount}>{formatMonto(p.monto, p.moneda)}</div>

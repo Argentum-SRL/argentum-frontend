@@ -175,7 +175,8 @@ export const AYUDAS: Record<ClaveAyuda, AyudaContenido> = {
     titulo: 'Compras en cuotas',
     intro:
       'Cada cuota cuenta como gasto en el mes en que vence, no todo junto ' +
-      'el día de la compra.',
+      'el día de la compra. Sin tarjeta (Mercado Crédito y parecidos), cada ' +
+      'cuota sale sola de la cuenta que elegiste el día que vence.',
     ejemplo:
       'Compraste una tele de **$600.000** en 6 cuotas de **$100.000**: cada ' +
       'mes suma **$100.000** a tus gastos.',

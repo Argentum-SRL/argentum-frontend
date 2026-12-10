@@ -54,7 +54,10 @@ const transaccionService = {
     return response.data
   },
 
-  createTransaccion: async (data: Partial<Transaccion> & { info_cuotas?: { cantidad_cuotas?: number } }, clave?: string) => {
+  createTransaccion: async (
+    data: Partial<Transaccion> & { info_cuotas?: { cantidad_cuotas?: number }; primer_vencimiento_manual?: string },
+    clave?: string,
+  ) => {
     const response = await api.post<Transaccion>('/transacciones', data, encabezadoClave(clave))
     invalidateBilleteras()
     invalidateResumen()

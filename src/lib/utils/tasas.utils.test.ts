@@ -5,6 +5,7 @@ import {
   porcentajeTasa,
   preguntaRevisarTasa,
   textoDeTasa,
+  textoDiasRendimiento,
   tasaVisible,
   textoTasaAutomatica,
   textoTasaManual,
@@ -57,5 +58,12 @@ describe('tasas.utils (VE)', () => {
     const propia = { ...pf, plazoFijo: false, tasa: '30' }
     expect(sinTasaAutomaticaDePlazoFijo(propia, 'ARS', '18,25').tasa).toBe('30')
     expect(sinTasaAutomaticaDePlazoFijo(sinPf, 'ARS', null).tasa).toBe('18,25')
+  })
+
+  it('TU.6 lo ganado se muestra como estimado (VF)', () => {
+    expect(textoDiasRendimiento(12)).toBe('estimado en 12 días')
+    expect(textoDiasRendimiento(1)).toBe('estimado en 1 día')
+    expect(textoDiasRendimiento(0)).toBe('estimado en 0 días')
+    expect(textoDiasRendimiento(undefined)).toBe('calculando...')
   })
 })

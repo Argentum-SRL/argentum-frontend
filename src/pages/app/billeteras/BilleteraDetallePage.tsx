@@ -51,6 +51,7 @@ import {
   porcentajeTasa,
   preguntaRevisarTasa,
   tasaVisible,
+  textoDiasRendimiento,
   textoTasaAutomatica,
   textoTasaManual,
 } from '@/lib/utils/tasas.utils'
@@ -791,9 +792,7 @@ const DetalleDeCuenta: React.FC = () => {
                     />
                   </span>
                   <span className={styles.rendimientoDias}>
-                    {rendimientoEstimado?.dias_transcurridos !== undefined
-                      ? `en ${rendimientoEstimado.dias_transcurridos} día${rendimientoEstimado.dias_transcurridos === 1 ? '' : 's'}`
-                      : 'calculando...'}
+                    {textoDiasRendimiento(rendimientoEstimado?.dias_transcurridos)}
                   </span>
                 </div>
                 )}

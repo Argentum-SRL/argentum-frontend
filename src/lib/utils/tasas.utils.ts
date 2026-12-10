@@ -24,6 +24,12 @@ export function textoTasaAutomatica(fechaDato: string | null | undefined, hoy: s
   return `Tasa automática · actualizada el ${formatFechaCorta(fechaDato)}`
 }
 
+/** "estimado en 12 días": lo ganado es un estimado hasta que se confirma (VF, D-REN). */
+export function textoDiasRendimiento(dias: number | null | undefined): string {
+  if (dias == null) return 'calculando...'
+  return `estimado en ${dias} día${dias === 1 ? '' : 's'}`
+}
+
 /** "Tasa que cargaste el 05/12." o, sin fecha, "Tasa que cargaste vos." */
 export function textoTasaManual(fecha: string | null | undefined): string {
   if (!fecha) return 'Tasa que cargaste vos.'

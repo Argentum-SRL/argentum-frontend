@@ -105,7 +105,6 @@ export default function AgregarCuentaModal({
         nombre: nombre.trim() || nombrePorDefecto(campos, moneda),
         moneda,
         saldo_inicial: monto ?? 0,
-        fecha_saldo: monto ? hoy : null,
         tna: tasaIngresada(campos.tasa),
         bank_id: entidad,
         contenedor_id: contenedor.id,

@@ -8,7 +8,6 @@ import type {
   BorradoControlPreview,
   EntidadTasa,
   EstimacionRendimiento,
-  PrevisualizarFechaSaldoResponse,
   TotalesBilleterasResponse,
   ModalidadPlazoFijo,
   PropositoApartado,
@@ -112,7 +111,6 @@ const billeteraService = {
     es_inversion?: boolean
     tna?: number | null
     bank_id?: string | null
-    fecha_saldo?: string | null
     contenedor_id?: string | null
   } & DatosDeCuenta) => {
     const { data } = await api.post<Billetera>('/billeteras', payload)
@@ -199,31 +197,6 @@ const billeteraService = {
 
   desarchivar: async (id: string) => {
     const { data } = await api.post<Billetera>(`/billeteras/${id}/desarchivar`)
-    invalidateBilleteras()
-    return data
-  },
-
-  previsualizarFechaSaldo: async (
-    id: string,
-    fecha_saldo: string,
-    signal?: AbortSignal
-  ): Promise<PrevisualizarFechaSaldoResponse> => {
-    const { data } = await api.post<PrevisualizarFechaSaldoResponse>(
-      `/billeteras/${id}/fecha-saldo/previsualizar`,
-      { fecha_saldo },
-      { signal }
-    )
-    return data
-  },
-
-  cambiarFechaSaldo: async (
-    id: string,
-    fecha_saldo: string
-  ): Promise<Billetera> => {
-    const { data } = await api.patch<Billetera>(
-      `/billeteras/${id}/fecha-saldo`,
-      { fecha_saldo }
-    )
     invalidateBilleteras()
     return data
   },

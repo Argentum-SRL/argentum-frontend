@@ -108,9 +108,9 @@ export const AYUDAS: Record<ClaveAyuda, AyudaContenido> = {
   fechaSaldo: {
     titulo: 'Desde qué día cuenta tu saldo',
     intro:
-      'Cuando cargás cuánta plata tenés en una cuenta, ese día queda como ' +
-      'punto de partida. Los movimientos de antes de esa fecha no cambian ' +
-      'el saldo, porque ya estaban descontados en lo que pusiste.',
+      'El saldo que ponés al crear una cuenta cuenta desde ese día. Los ' +
+      'movimientos de antes no lo cambian, porque ya estaban descontados en ' +
+      'lo que pusiste. Si no coincide con tu banco, usá Actualizar saldo.',
     ejemplo:
       'El 12/11 pusiste que en Galicia tenés **$200.000**. Si después ' +
       'cargás un gasto del 5/11, tu saldo sigue en **$200.000**.',

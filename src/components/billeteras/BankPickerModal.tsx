@@ -8,12 +8,10 @@ import { getBankLogoUrl, getInitials } from '@/lib/utils/billeteras.utils'
 import styles from './BankPickerModal.module.css'
 import MontoInput from '@/components/ui/MontoInput/MontoInput'
 import Modal from '@/components/ui/Modal/Modal'
-import { TextoConAyuda, DateInput } from '@/components/ui'
+import { TextoConAyuda } from '@/components/ui'
 import { AYUDAS } from '@/data/ayudas'
 import billeteraService from '@/services/billetera.service'
 import { formatFechaCorta, formatMonto } from '@/utils/format'
-import SegmentedControl from '@/components/ui/SegmentedControl'
-import { usePeriodoActual } from '@/hooks/usePeriodoActual'
 import { nombreCuenta } from '@/lib/utils/cuentas.utils'
 
 export interface CreatePayload {
@@ -24,16 +22,6 @@ export interface CreatePayload {
   es_inversion?: boolean
   bank_id: string | null
   tna?: number | null
-  fecha_saldo?: string | null
-}
-
-function todayLocal(): string {
-  const d = new Date()
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
-
-function formatFechaDDMMAAAA(fechaIso: string): string {
-  return formatFechaCorta(fechaIso)
 }
 
 function formatDiaMes(fechaStr?: string | null): string {
@@ -226,12 +214,6 @@ export default function BankPickerModal({
 
   const [entidades, setEntidades] = useState<EntidadTasa[]>([])
   const [estimacion, setEstimacion] = useState<EstimacionRendimiento | null>(null)
-  const { periodo, loading: loadingPeriodo } = usePeriodoActual()
-  const [tipoPuntoPartida, setTipoPuntoPartida] = useState<'hoy' | 'ciclo'>('hoy')
-  const [fechaSaldoManual, setFechaSaldoManual] = useState<string | null>(null)
-
-  const mostrarOpcionCiclo = !loadingPeriodo && Boolean(periodo?.fecha_inicio)
-  const fechaSaldoCiclo = fechaSaldoManual ?? (periodo?.fecha_inicio || todayLocal())
 
   const {
     step,
@@ -258,8 +240,6 @@ export default function BankPickerModal({
     if (isOpen) {
       dispatch({ type: 'RESET', monedaPrincipal: monedaPrincipalUsuario })
       setEstimacion(null)
-      setTipoPuntoPartida('hoy')
-      setFechaSaldoManual(null)
       setCategoriaFiltro(null)
     }
   }
@@ -361,14 +341,6 @@ export default function BankPickerModal({
       return
     }
     dispatch({ type: 'SET_FIELD', field: 'isSubmitting', value: true })
-    const hoy = todayLocal()
-    let fechaFinal: string | null = null
-    if (saldo && saldo > 0 && tipoPuntoPartida === 'ciclo' && mostrarOpcionCiclo) {
-      const fCiclo = fechaSaldoCiclo || periodo?.fecha_inicio || ''
-      if (fCiclo && fCiclo !== hoy) {
-        fechaFinal = fCiclo
-      }
-    }
     try {
       await onCrear({
         nombre: nombre.trim(),
@@ -377,7 +349,6 @@ export default function BankPickerModal({
         es_principal: esPrincipal,
         es_inversion: esInversion,
         bank_id: bankSeleccionado.id === 'custom' ? null : bankSeleccionado.id,
-        fecha_saldo: fechaFinal,
       })
       onClose()
     } finally {
@@ -674,42 +645,12 @@ export default function BankPickerModal({
                         Sin saldo: todo lo que cargues suma o resta.
                       </p>
                     ) : (
-                      <div className={styles.cicloOptionsBlock}>
-                        {mostrarOpcionCiclo && (
-                          <SegmentedControl<'hoy' | 'ciclo'>
-                            ariaLabel="Punto de partida del saldo"
-                            fullWidth
-                            size="lg"
-                            value={tipoPuntoPartida}
-                            onChange={(val) => setTipoPuntoPartida(val)}
-                            options={[
-                              { value: 'hoy', label: 'Lo que tengo hoy' },
-                              { value: 'ciclo', label: 'Con lo que arranqué el ciclo' },
-                            ]}
-                          />
-                        )}
-                        <p className={styles.montoHint}>
-                          <TextoConAyuda
-                            texto={
-                              tipoPuntoPartida === 'ciclo' && mostrarOpcionCiclo
-                                ? `Saldo al ${formatFechaDDMMAAAA(fechaSaldoCiclo)}. ` +
-                                  'Cambia desde esa fecha.'
-                                : 'Los gastos anteriores no lo cambian.'
-                            }
-                            ayuda={AYUDAS.fechaSaldo}
-                          />
-                        </p>
-                        {tipoPuntoPartida === 'ciclo' && mostrarOpcionCiclo && (
-                          <div className={styles.dateInputWrapper}>
-                            <DateInput
-                              id="billetera-fecha-saldo"
-                              value={fechaSaldoCiclo}
-                              max={todayLocal()}
-                              onChange={(val) => setFechaSaldoManual(val)}
-                            />
-                          </div>
-                        )}
-                      </div>
+                      <p className={styles.montoHint}>
+                        <TextoConAyuda
+                          texto="Los gastos anteriores no lo cambian."
+                          ayuda={AYUDAS.fechaSaldo}
+                        />
+                      </p>
                     )}
                   </div>
                 </div>

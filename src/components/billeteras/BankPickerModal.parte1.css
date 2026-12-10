@@ -713,17 +713,6 @@
   line-height: 1.4;
 }
 
-.cicloOptionsBlock {
-  display: flex;
-  flex-direction: column;
-  gap: var(--modal-label-gap);
-  margin: 0;
-}
-
-.dateInputWrapper {
-  margin: 0;
-}
-
 .formField {
   display: flex;
   flex-direction: column;

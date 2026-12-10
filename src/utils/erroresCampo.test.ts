@@ -7,7 +7,6 @@ const FRONT_ROOT = path.resolve(__dirname, '../..')
 
 const FORMULARIOS_E = [
   'src/components/billeteras/ActualizarSaldoModal.tsx',
-  'src/components/billeteras/CambiarFechaSaldoModal.tsx',
   'src/components/billeteras/RegistrarRendimientoModal.tsx',
   'src/components/facturas/FacturaPanel.tsx',
   'src/components/onboarding/StepCicloFinanciero.tsx',

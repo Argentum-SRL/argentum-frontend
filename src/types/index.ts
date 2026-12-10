@@ -229,14 +229,6 @@ export interface Billetera extends CamposDeBilleteraCuenta {
   tiene_transacciones: boolean
 }
 
-export interface PrevisualizarFechaSaldoResponse {
-  saldo_actual: number
-  saldo_nuevo: number
-  cantidad_movimientos: number
-  fecha_actual: string
-  fecha_nueva: string
-}
-
 export interface OpcionTasa {
   clave: string
   tipo: 'cuenta' | 'fci'

@@ -1,26 +1,5 @@
 [
   {
-    "archivo": "src/components/layout/AppLayout/AppLayout.tsx",
-    "expresion": "total - 1",
-    "cantidad": 1,
-    "categoria": "dibujo",
-    "motivo": "Índice del último ítem del navbar para el indicador (no es plata)"
-  },
-  {
-    "archivo": "src/components/layout/MobileBottomNav/MobileBottomNav.tsx",
-    "expresion": "TOTAL_SLOTS - 1",
-    "cantidad": 1,
-    "categoria": "dibujo",
-    "motivo": "Índice del último lugar de la barra inferior (no es plata)"
-  },
-  {
-    "archivo": "src/pages/onboarding/OnboardingPage.tsx",
-    "expresion": "Math.min(pasoActual, totalPasos) - 1",
-    "cantidad": 1,
-    "categoria": "dibujo",
-    "motivo": "Índice del paso actual del onboarding (no es plata)"
-  },
-  {
     "archivo": "src/components/dashboard/BalanceCard/BalanceCard.tsx",
     "expresion": "Math.round(Number(item.percepcion))",
     "cantidad": 1,
@@ -42,11 +21,25 @@
     "motivo": "Porcentaje visual para barra de progreso en detalle de meta"
   },
   {
+    "archivo": "src/components/layout/AppLayout/AppLayout.tsx",
+    "expresion": "total - 1",
+    "cantidad": 1,
+    "categoria": "dibujo",
+    "motivo": "Índice del último ítem del navbar para el indicador (no es plata)"
+  },
+  {
     "archivo": "src/components/layout/AppLayout/SearchModal.tsx",
     "expresion": "(ahorradoDeMeta(g) / g.monto_objetivo) * 100",
     "cantidad": 1,
     "categoria": "dibujo",
     "motivo": "Porcentaje de progreso para barra visual de meta en buscador"
+  },
+  {
+    "archivo": "src/components/layout/MobileBottomNav/MobileBottomNav.tsx",
+    "expresion": "TOTAL_SLOTS - 1",
+    "cantidad": 1,
+    "categoria": "dibujo",
+    "motivo": "Índice del último lugar de la barra inferior (no es plata)"
   },
   {
     "archivo": "src/components/mock/DashboardMockup/DashboardMockup.tsx",
@@ -63,6 +56,13 @@
     "motivo": "Cálculo de índice de pasos para indicador de progreso"
   },
   {
+    "archivo": "src/components/presupuestos/PresupuestoDetailModal.tsx",
+    "expresion": "(gastado / limite) * 100",
+    "cantidad": 1,
+    "categoria": "dibujo",
+    "motivo": "Porcentaje para barra visual de consumo de presupuesto"
+  },
+  {
     "archivo": "src/components/presupuestos/alertasPresupuesto.ts",
     "expresion": "libres.length - 1",
     "cantidad": 1,
@@ -75,13 +75,6 @@
     "cantidad": 1,
     "categoria": "dibujo",
     "motivo": "Índice del último elemento en umbrales menores a 100 (no es plata)"
-  },
-  {
-    "archivo": "src/components/presupuestos/PresupuestoDetailModal.tsx",
-    "expresion": "(gastado / limite) * 100",
-    "cantidad": 1,
-    "categoria": "dibujo",
-    "motivo": "Porcentaje para barra visual de consumo de presupuesto"
   },
   {
     "archivo": "src/components/tarjetas/PresionFuturaCard.tsx",
@@ -141,6 +134,13 @@
   },
   {
     "archivo": "src/components/transacciones/CalculoCuotasResumen.tsx",
+    "expresion": "cantidadCuotas + 1",
+    "cantidad": 1,
+    "categoria": "ayuda_escritura",
+    "motivo": "Ayuda de escritura para navegación de stepper de cuotas personalizadas"
+  },
+  {
+    "archivo": "src/components/transacciones/CalculoCuotasResumen.tsx",
     "expresion": "cantidadCuotas - 1",
     "cantidad": 1,
     "categoria": "ayuda_escritura",
@@ -152,13 +152,6 @@
     "cantidad": 1,
     "categoria": "dibujo",
     "motivo": "Texto narrativo descriptivo de cantidad de cuotas restantes"
-  },
-  {
-    "archivo": "src/components/transacciones/CalculoCuotasResumen.tsx",
-    "expresion": "cantidadCuotas + 1",
-    "cantidad": 1,
-    "categoria": "ayuda_escritura",
-    "motivo": "Ayuda de escritura para navegación de stepper de cuotas personalizadas"
   },
   {
     "archivo": "src/components/transacciones/GruposCuotasTab.tsx",
@@ -210,18 +203,18 @@
     "motivo": "Comparación para ordenamiento visual de grupos de cuotas"
   },
   {
-    "archivo": "src/components/transacciones/pasosTransaccion.ts",
-    "expresion": "saldoB - saldoA",
-    "cantidad": 1,
-    "categoria": "dibujo",
-    "motivo": "Comparación para ordenamiento visual de billeteras por saldo"
-  },
-  {
     "archivo": "src/components/transacciones/TransaccionModal.tsx",
     "expresion": "saldoB - saldoA",
     "cantidad": 1,
     "categoria": "dibujo",
     "motivo": "Comparación para ordenamiento visual de billeteras por saldo en modal"
+  },
+  {
+    "archivo": "src/components/transacciones/pasosTransaccion.ts",
+    "expresion": "saldoB - saldoA",
+    "cantidad": 1,
+    "categoria": "dibujo",
+    "motivo": "Comparación para ordenamiento visual de billeteras por saldo"
   },
   {
     "archivo": "src/components/ui/AtmosphericBackground/ConstellationCanvas.tsx",
@@ -252,25 +245,25 @@
     "motivo": "Comparación para ordenamiento numérico de lista de billeteras"
   },
   {
-    "archivo": "src/pages/app/dashboard/DashboardPage.tsx",
-    "expresion": "b.monto - a.monto",
-    "cantidad": 1,
-    "categoria": "dibujo",
-    "motivo": "Comparación para ordenamiento visual por monto en dashboard"
-  },
-  {
-    "archivo": "src/pages/app/dashboard/DashboardPage.tsx",
+    "archivo": "src/pages/app/dashboard/DashboardCharts.tsx",
     "expresion": "Math.round((sum / total) * 100)",
     "cantidad": 1,
     "categoria": "dibujo",
     "motivo": "Porcentaje para gráfico de distribución de gastos en dashboard"
   },
   {
-    "archivo": "src/pages/app/dashboard/DashboardPage.tsx",
+    "archivo": "src/pages/app/dashboard/DashboardCharts.tsx",
     "expresion": "Math.round((val / total) * 100)",
     "cantidad": 2,
     "categoria": "dibujo",
     "motivo": "Porcentaje para gráfico circular de categorías en dashboard"
+  },
+  {
+    "archivo": "src/pages/app/dashboard/DashboardCharts.tsx",
+    "expresion": "b.monto - a.monto",
+    "cantidad": 1,
+    "categoria": "dibujo",
+    "motivo": "Comparación para ordenamiento visual por monto en dashboard"
   },
   {
     "archivo": "src/pages/app/lo-que-se-repite/LoQueSeRepitePage.tsx",
@@ -327,6 +320,13 @@
     "cantidad": 1,
     "categoria": "dibujo",
     "motivo": "Redondeo de monto para presentación visual en transacciones"
+  },
+  {
+    "archivo": "src/pages/onboarding/OnboardingPage.tsx",
+    "expresion": "Math.min(pasoActual, totalPasos) - 1",
+    "cantidad": 1,
+    "categoria": "dibujo",
+    "motivo": "Índice del paso actual del onboarding (no es plata)"
   },
   {
     "archivo": "src/services/exportPdf.service.ts",

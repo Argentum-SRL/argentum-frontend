@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
-import { ChevronLeft, ChevronRight, CreditCard, Plus, DollarSign, TrendingUp, Edit2, RefreshCw, Trash2, Calendar, Star } from '@/components/ui/icons'
+import { ChevronLeft, ChevronRight, CreditCard, Plus, DollarSign, TrendingUp, Edit2, RefreshCw, Trash2, Star } from '@/components/ui/icons'
 import type {
   Billetera,
   TarjetaCredito,
@@ -28,7 +28,6 @@ import TarjetaSummary from '@/components/tarjetas/TarjetaSummary'
 import { PresionFuturaCard } from '@/components/tarjetas/PresionFuturaCard'
 import RegistrarRendimientoModal from '@/components/billeteras/RegistrarRendimientoModal'
 import ActualizarSaldoModal from '@/components/billeteras/ActualizarSaldoModal'
-import CambiarFechaSaldoModal from '@/components/billeteras/CambiarFechaSaldoModal'
 import {
   bancoDeCuenta,
   getBankById,
@@ -75,7 +74,6 @@ const DetalleDeCuenta: React.FC = () => {
   const [rendimientoEstimado, setRendimientoEstimado] = useState<RendimientoEstimadoResponse | null>(null)
   const [isRegistrarModalOpen, setIsRegistrarModalOpen] = useState(false)
   const [isActualizarModalOpen, setIsActualizarModalOpen] = useState(false)
-  const [isFechaSaldoModalOpen, setIsFechaSaldoModalOpen] = useState(false)
   const [ajustesData, setAjustesData] = useState<AjustesBilleteraResponse | null>(null)
   const [billeteras, setBilleteras] = useState<Billetera[]>([])
   const [tarjetas, setTarjetas] = useState<TarjetaCredito[]>([])
@@ -724,18 +722,6 @@ const DetalleDeCuenta: React.FC = () => {
                 </button>
               )}
 
-              {billetera.estado !== 'archivada' && !plazoFijo && billetera.tiene_punto_partida && (
-                <button
-                  type="button"
-                  className={styles.headerActualizarBtn}
-                  onClick={() => setIsFechaSaldoModalOpen(true)}
-                  title="Fecha del saldo"
-                  aria-label="Fecha del saldo"
-                >
-                  <Calendar size={13} />
-                  <span>Fecha del saldo</span>
-                </button>
-              )}
             </div>
           </div>
 
@@ -1091,13 +1077,6 @@ const DetalleDeCuenta: React.FC = () => {
         onClose={() => setIsActualizarModalOpen(false)}
         onActualizado={refreshData}
         onCargarMovimiento={handleCargarMovimiento}
-      />
-
-      <CambiarFechaSaldoModal
-        billetera={billetera}
-        isOpen={isFechaSaldoModalOpen}
-        onClose={() => setIsFechaSaldoModalOpen(false)}
-        onActualizado={refreshData}
       />
 
       {agregando && contenedor && (

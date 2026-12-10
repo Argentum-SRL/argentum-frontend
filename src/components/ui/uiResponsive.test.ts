@@ -14,7 +14,6 @@ interface CerrarSpec {
 const CERRAR: CerrarSpec[] = [
   { css: 'components/billeteras/ActualizarSaldoModal.module.css', selector: '.closeBtn' },
   { css: 'components/billeteras/BankPickerModal.parte1.css', selector: '.closeBtn' },
-  { css: 'components/billeteras/CambiarFechaSaldoModal.module.css', selector: '.closeBtn' },
   { css: 'components/billeteras/EditBilleteraModal.module.css', selector: '.closeBtn' },
   {
     css: 'components/dashboard/AvisosConfianza/AvisosConfianza.module.css',

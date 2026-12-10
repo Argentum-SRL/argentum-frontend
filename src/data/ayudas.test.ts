@@ -15,10 +15,7 @@ const USO_ESPERADO: Record<Exclude<ClaveAyuda, 'montosAnalisis'>, string[]> = {
     'components/billeteras/EditBilleteraModal.tsx',
   ],
   actualizarSaldo: ['components/billeteras/ActualizarSaldoModal.tsx'],
-  fechaSaldo: [
-    'components/billeteras/BankPickerModal.tsx',
-    'components/billeteras/CambiarFechaSaldoModal.tsx',
-  ],
+  fechaSaldo: ['components/billeteras/BankPickerModal.tsx'],
   pagarResumen: ['components/tarjetas/PagarResumenModal.tsx'],
   // pedido de Sebastián 01/12: cierreVencimiento también en TarjetaSummary y FechasResumenModal
   cierreVencimiento: [

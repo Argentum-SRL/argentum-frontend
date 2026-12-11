@@ -4,6 +4,7 @@
  * Funciones puras: no hacen cuentas de plata (la cuota y el total los calcula el servidor).
  */
 import type { FormState } from './pasosTransaccion'
+import { sumarAnios } from '@/lib/utils/formCuenta.utils'
 
 /** Suma un mes a una fecha AAAA-MM-DD; si ese día no existe, usa el último del mes (31/01 → 28/02). */
 export function sumarUnMes(iso: string): string {
@@ -18,6 +19,78 @@ export function sumarUnMes(iso: string): string {
 /** Fecha de la primera cuota sin tarjeta: la elegida o, si no se eligió, un mes después de la compra. */
 export function primerVencimientoEfectivo(primerVencimiento: string, fecha: string): string {
   return primerVencimiento || sumarUnMes(fecha)
+}
+
+/** VD: mismos textos y reglas que el servidor para la fecha de una cuota sin tarjeta. */
+export const TEXTO_CUOTA_ANTES_DE_LA_COMPRA = 'La cuota no puede salir antes de la compra.'
+export const TEXTO_CUOTA_MUY_LEJOS = 'Elegí una fecha dentro del próximo año.'
+export const TEXTO_PROXIMA_PASADA = 'La próxima cuota no puede ser de una fecha pasada.'
+
+/** Fecha más lejana para una cuota sin tarjeta: un año después de hoy. */
+export function fechaMaximaCuota(hoy: string): string {
+  return sumarAnios(hoy, 1)
+}
+
+/**
+ * Cuota elegida al cargar una compra sin tarjeta (la primera, o la próxima si ya venía
+ * pagando): no sale antes de la compra ni más de un año después de hoy.
+ */
+export function errorPrimeraCuota(fechaCuota: string, fechaCompra: string, hoy: string): string | null {
+  if (!fechaCuota) return null
+  if (fechaCompra && fechaCuota < fechaCompra) return TEXTO_CUOTA_ANTES_DE_LA_COMPRA
+  if (fechaCuota > fechaMaximaCuota(hoy)) return TEXTO_CUOTA_MUY_LEJOS
+  return null
+}
+
+/** El error de la fecha de la cuota sin tarjeta, con el campo, listo para el modal (null si está bien). */
+export function errorFechaSinTarjeta(
+  esSinTarjeta: boolean,
+  primerVencimiento: string,
+  fecha: string,
+  hoy: string,
+): { campo: string; mensaje: string } | null {
+  if (!esSinTarjeta) return null
+  const mensaje = errorPrimeraCuota(primerVencimientoEfectivo(primerVencimiento, fecha), fecha, hoy)
+  return mensaje ? { campo: 'primer_vencimiento_manual', mensaje } : null
+}
+
+/**
+ * Próxima cuota de una compra sin tarjeta al editarla: no puede ser pasada, ni antes de la
+ * compra, ni más de un año después de hoy (que sea después de la última que ya salió lo
+ * controla el servidor).
+ */
+export function errorProximaCuota(fecha: string, fechaCompra: string, hoy: string): string | null {
+  if (!fecha) return null
+  if (fecha < hoy) return TEXTO_PROXIMA_PASADA
+  return errorPrimeraCuota(fecha, fechaCompra, hoy)
+}
+
+/** Fecha AAAA-MM-DD como d/mm (el día sin cero), como en todos los textos de la web. */
+function diaMes(iso: string): string {
+  const [, mes, dia] = iso.split('T')[0].split('-')
+  return `${Number(dia)}/${mes}`
+}
+
+/** Texto de la confirmación al editar una compra sin tarjeta: cambia la cuenta, la fecha o las dos. */
+export function textoConfirmarSinTarjeta(
+  pendientes: number,
+  cambiaCuenta: boolean,
+  proximaCuota: string | null,
+): string {
+  const una = pendientes === 1
+  if (proximaCuota && cambiaCuenta) {
+    return una
+      ? `La cuota que falta va a salir de la cuenta elegida el ${diaMes(proximaCuota)}. La ya pagada no cambia.`
+      : `Las cuotas que faltan van a salir de la cuenta elegida: la próxima, el ${diaMes(proximaCuota)}, y las demás, una por mes. Las ya pagadas no cambian.`
+  }
+  if (proximaCuota) {
+    return una
+      ? `La cuota que falta va a salir el ${diaMes(proximaCuota)}. La ya pagada no cambia.`
+      : `La próxima cuota va a salir el ${diaMes(proximaCuota)} y las demás, una por mes. Las ya pagadas no cambian.`
+  }
+  return una
+    ? 'La cuota que falta va a salir de la cuenta elegida, en la misma fecha. La ya pagada no cambia.'
+    : 'Las cuotas que faltan van a salir de la cuenta elegida, en las mismas fechas. Las ya pagadas no cambian.'
 }
 
 /** Primer problema del plan de cuotas, con el campo y el texto a mostrar (null si está bien). */

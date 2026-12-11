@@ -78,6 +78,32 @@ export function hermanasDe(cuenta: Billetera, todas: Billetera[]): Billetera[] {
   )
 }
 
+/** VD: aviso inmediato cuando el nombre ya lo usa otra cuenta de la misma billetera. */
+export const TEXTO_NOMBRE_REPETIDO = 'Ya tenés otra cuenta con ese nombre en esta billetera.'
+
+/**
+ * Misma comparación de nombres que el servidor (normalizar_texto): sin tildes, sin mayúsculas,
+ * sin espacios de más, "/" sin espacios alrededor y " y " como un espacio.
+ */
+export function normalizarNombreCuenta(nombre: string): string {
+  return nombre
+    .normalize('NFD')
+    .replace(/\p{Mn}/gu, '')
+    .toLowerCase()
+    .trim()
+    .replace(/\s*\/\s*/g, '/')
+    .replace(/\s+y\s+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+/** True si otra cuenta de la lista (sin contar la que se edita) ya usa ese nombre. */
+export function nombreRepetido(nombre: string, cuentas: Billetera[], excluirId?: string): boolean {
+  const buscado = normalizarNombreCuenta(nombre)
+  if (!buscado) return false
+  return cuentas.some((b) => b.id !== excluirId && normalizarNombreCuenta(b.nombre) === buscado)
+}
+
 /** Orden por tipo: primero el día a día, que es lo único que se elige solo. */
 export function rangoDeTipo(b: Billetera): number {
   const tipo = tipoDeCuenta(b)

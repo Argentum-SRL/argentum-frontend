@@ -1087,6 +1087,8 @@ export interface GrupoCuotasUpdate {
   tarjeta_id?: string | null
   billetera_id?: string | null
   fecha_referencia?: string | null
+  /** VD: compra sin tarjeta; día en que sale la próxima cuota (las siguientes, una por mes) */
+  proxima_cuota?: string | null
   precio_contado?: number | null
 }
 

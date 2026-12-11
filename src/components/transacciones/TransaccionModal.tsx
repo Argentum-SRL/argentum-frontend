@@ -41,11 +41,13 @@ import { obtenerVencimientosCompra } from './compraAnterior'
 import DebitoEnDolares from './DebitoEnDolares'
 import PasoPlanCuotas from './PasoPlanCuotas'
 import CuotasSinTarjetaSwitch from './CuotasSinTarjetaSwitch'
-import { armarPayloadTransaccion, errorPlanCuotas, primerVencimientoEfectivo } from './payloadTransaccion'
+import {
+  armarPayloadTransaccion, errorFechaSinTarjeta, errorPlanCuotas, fechaMaximaCuota, primerVencimientoEfectivo,
+} from './payloadTransaccion'
 import AvisoSaldoAnterior from './AvisoSaldoAnterior'
 import { ReintegroSwitchCard } from './ReintegroBloque'
 import ReintegroPaso from './ReintegroPaso'
-import { initialState, formReducer, calcularPasosConClaves } from './pasosTransaccion'
+import { initialState, formReducer, calcularPasosConClaves, todayLocal } from './pasosTransaccion'
 import { useReintegro } from './useReintegro'
 import QueEsEstaPlataBloque from './QueEsEstaPlataBloque'
 import { useQueEsEstaPlata } from './useQueEsEstaPlata'
@@ -509,6 +511,11 @@ export default function TransaccionModal({
         fallarCampo('cantidad_cuotas', 'Las cuotas tienen que ser entre 1 y 120.')
         return
       }
+      const errorFecha = errorFechaSinTarjeta(esSinTarjeta, primerVencimiento, fecha, todayLocal())
+      if (errorFecha) {
+        fallarCampo(errorFecha.campo, errorFecha.mensaje, 'cuota-primer-vencimiento')
+        return
+      }
     } else if (step === 3) {
       if (!categoriaId) {
         fallarCampo('categoria_id', 'Elegí una categoría.')
@@ -595,6 +602,11 @@ export default function TransaccionModal({
       : null
     if (errorPlan) {
       fallarCampo(errorPlan.campo, errorPlan.mensaje)
+      return
+    }
+    const errorFecha = !isEdit ? errorFechaSinTarjeta(esSinTarjeta, primerVencimiento, fecha, todayLocal()) : null
+    if (errorFecha) {
+      fallarCampo(errorFecha.campo, errorFecha.mensaje, 'cuota-primer-vencimiento')
       return
     }
 
@@ -1046,7 +1058,13 @@ export default function TransaccionModal({
                 sinTarjeta: esSinTarjeta,
                 cuentaNombre: billeteraSeleccionada ? nombreCuenta(billeteraSeleccionada) : '',
                 primerVencimiento: primerVencimientoEfectivo(primerVencimiento, fecha),
-                onPrimerVencimientoChange: (iso) => dispatch({ type: 'SET_FIELD', field: 'primerVencimiento', value: iso }),
+                onPrimerVencimientoChange: (iso) => {
+                  dispatch({ type: 'SET_FIELD', field: 'primerVencimiento', value: iso })
+                  if (fieldErrors.primer_vencimiento_manual) setFieldErrors({})
+                },
+                fechaCompra: fecha,
+                fechaMaxima: fechaMaximaCuota(todayLocal()),
+                errorPrimerVencimiento: fieldErrors.primer_vencimiento_manual || null,
               }}
             />
           )}

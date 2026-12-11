@@ -147,6 +147,14 @@
   text-overflow: ellipsis;
 }
 
+/* VD: nombre repetido en la billetera, en el lugar del subtítulo (puede ocupar dos renglones) */
+.headerError {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--error);
+}
+
 /* ── Hint bajo el MontoInput hero ───────────────────────────────────────── */
 
 .montoHint {

@@ -17,7 +17,13 @@ import { TextoConAyuda, Field, SelectInput, type SelectOption } from '@/componen
 import { AYUDAS } from '@/data/ayudas'
 import billeteraService, { type DatosDeCuenta } from '@/services/billetera.service'
 import { todayLocal } from '@/components/transacciones/pasosTransaccion'
-import { esPlazoFijo, hermanasDe, nombreCuenta } from '@/lib/utils/cuentas.utils'
+import {
+  esPlazoFijo,
+  hermanasDe,
+  nombreCuenta,
+  nombreRepetido,
+  TEXTO_NOMBRE_REPETIDO,
+} from '@/lib/utils/cuentas.utils'
 import {
   camposDe,
   camposNuevos,
@@ -156,6 +162,8 @@ export default function EditBilleteraModal({
   const [entidades, setEntidades] = useState<EntidadTasa[]>([])
   const [errores, setErrores] = useState<ErroresCuenta>({})
   const [cuentasHermanas, setCuentasHermanas] = useState<Billetera[]>([])
+  // VD: todas las cuentas de la misma billetera, para avisar al toque si el nombre ya está usado
+  const [cuentasDeLaBilletera, setCuentasDeLaBilletera] = useState<Billetera[]>([])
   const [hoy] = useState(todayLocal)
 
   const {
@@ -192,8 +200,18 @@ export default function EditBilleteraModal({
     if (!isOpen || !billetera) return
     billeteraService
       .list()
-      .then((todas) => setCuentasHermanas(hermanasDe(billetera, todas)))
-      .catch(() => setCuentasHermanas([]))
+      .then((todas) => {
+        setCuentasHermanas(hermanasDe(billetera, todas))
+        setCuentasDeLaBilletera(
+          billetera.contenedor_id
+            ? todas.filter((b) => b.contenedor_id === billetera.contenedor_id)
+            : []
+        )
+      })
+      .catch(() => {
+        setCuentasHermanas([])
+        setCuentasDeLaBilletera([])
+      })
   }, [isOpen, billetera])
 
   useEffect(() => {
@@ -258,6 +276,9 @@ export default function EditBilleteraModal({
 
   const esDiaADia = cuenta.tipo === 'dia_a_dia'
   const muestraPorDefecto = esDiaADia && cuentasHermanas.length > 0
+  const nombreTomado =
+    billetera != null &&
+    nombreRepetido(nombre.trim() || billetera.nombre, cuentasDeLaBilletera, billetera.id)
   const muestraAdvertencia = esPrincipal && !billetera?.es_principal && billeteraPrincipalActual
 
   if (!isOpen || !billetera) return null
@@ -265,9 +286,13 @@ export default function EditBilleteraModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     const trimmedNombre = nombre.trim() || billetera.nombre
-    if (!trimmedNombre || isSubmitting) return
-    // El monto de un plazo fijo ya cargado no se toca; la tasa sí.
-    const faltan = erroresDeCuenta(cuenta, hoy)
+    if (!trimmedNombre || isSubmitting || nombreTomado) return
+    // El monto de un plazo fijo ya cargado no se toca; la tasa sí. Si sus fechas no cambian,
+    // el plazo de 30 días a 10 años no se controla (VD).
+    const faltan = erroresDeCuenta(cuenta, hoy, {
+      pfInicio: billetera.pf_fecha_constitucion ?? '',
+      pfVence: billetera.pf_fecha_vencimiento ?? '',
+    })
     setErrores(faltan)
     if (Object.keys(faltan).length > 0) return
     dispatch({ type: 'SET_FIELD', field: 'isSubmitting', value: true })
@@ -386,6 +411,11 @@ export default function EditBilleteraModal({
                     </button>
                   )}
                 </div>
+                {nombreTomado && (
+                  <span className={styles.nombreError} role="alert">
+                    {TEXTO_NOMBRE_REPETIDO}
+                  </span>
+                )}
               </div>
             </div>
 
@@ -646,7 +676,7 @@ export default function EditBilleteraModal({
           <button
             type="submit"
             className={styles.crearBtn}
-            disabled={!nombre.trim() || isSubmitting}
+            disabled={!nombre.trim() || isSubmitting || nombreTomado}
           >
             {isSubmitting ? 'Guardando...' : 'Guardar cambios'}
           </button>

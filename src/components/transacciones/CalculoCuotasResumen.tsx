@@ -44,6 +44,10 @@ export interface CalculoCuotasResumenProps {
   /** VG2: fecha AAAA-MM-DD de la primera cuota (o de la próxima, si ya venía pagando) */
   primerVencimiento?: string
   onPrimerVencimientoChange?: (iso: string) => void
+  /** VD: la cuota no sale antes de la compra (fechaCompra) ni después de fechaMaxima */
+  fechaCompra?: string
+  fechaMaxima?: string
+  errorPrimerVencimiento?: string | null
 }
 
 export const CalculoCuotasResumen = memo(function CalculoCuotasResumen({
@@ -65,6 +69,9 @@ export const CalculoCuotasResumen = memo(function CalculoCuotasResumen({
   cuentaNombre = '',
   primerVencimiento = '',
   onPrimerVencimientoChange,
+  fechaCompra,
+  fechaMaxima,
+  errorPrimerVencimiento = null,
 }: CalculoCuotasResumenProps) {
   const [showAdvanced, setShowAdvanced] = useState(false)
   const [isCustomOverride, setIsCustomOverride] = useState(false)
@@ -347,6 +354,9 @@ export const CalculoCuotasResumen = memo(function CalculoCuotasResumen({
             name="primer_vencimiento_manual"
             value={primerVencimiento}
             onChange={(val) => onPrimerVencimientoChange?.(val)}
+            min={fechaCompra || undefined}
+            max={fechaMaxima || undefined}
+            error={errorPrimerVencimiento}
             className={styles.fieldInput}
           />
         </div>

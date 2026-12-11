@@ -51,11 +51,41 @@ export function tasaIngresada(texto: string): number | null {
   return Number.isFinite(n) ? n : null
 }
 
-export function erroresDeCuenta(c: CamposCuenta, hoy: string): ErroresCuenta {
+/** Mismos textos y topes que el servidor (VD). */
+export const TEXTO_TASA_FUERA_DE_RANGO = 'La tasa tiene que ser entre 0% y 1.000% por año.'
+export const TEXTO_PLAZO_MINIMO = 'El plazo fijo tiene que ser de 30 días o más.'
+export const TEXTO_PLAZO_MAXIMO = 'El vencimiento no puede ser más de 10 años después del inicio.'
+const PLAZO_MINIMO_DIAS = 30
+const PLAZO_MAXIMO_ANIOS = 10
+
+/** Días entre dos fechas AAAA-MM-DD (sin horario, para que no influya el cambio de hora). */
+export function diasEntre(desde: string, hasta: string): number {
+  const [a1, m1, d1] = desde.split('-').map(Number)
+  const [a2, m2, d2] = hasta.split('-').map(Number)
+  return Math.round((Date.UTC(a2, m2 - 1, d2) - Date.UTC(a1, m1 - 1, d1)) / 86_400_000)
+}
+
+/** La misma fecha N años después (29/02 pasa a 28/02 si ese año no es bisiesto). */
+export function sumarAnios(iso: string, anios: number): string {
+  const [a, m, d] = iso.split('-').map(Number)
+  const ultimo = new Date(Date.UTC(a + anios, m, 0)).getUTCDate()
+  const dd = String(Math.min(d, ultimo)).padStart(2, '0')
+  return `${a + anios}-${String(m).padStart(2, '0')}-${dd}`
+}
+
+/**
+ * Errores de los campos de una cuenta. Al editar un plazo fijo, `original` trae sus fechas:
+ * si no cambian, el plazo de 30 días a 10 años no se controla (no se traban los ya cargados).
+ */
+export function erroresDeCuenta(
+  c: CamposCuenta,
+  hoy: string,
+  original?: Pick<CamposCuenta, 'pfInicio' | 'pfVence'>
+): ErroresCuenta {
   const errores: ErroresCuenta = {}
   const tasa = tasaIngresada(c.tasa)
   if (c.tasa.trim() !== '' && (tasa === null || tasa < 0 || tasa > 1000)) {
-    errores.tasa = 'Ingresá un número entre 0 y 1000.'
+    errores.tasa = TEXTO_TASA_FUERA_DE_RANGO
   }
   if (!c.plazoFijo) return errores
 
@@ -66,6 +96,14 @@ export function erroresDeCuenta(c: CamposCuenta, hoy: string): ErroresCuenta {
   if (!c.pfVence) errores.pfVence = 'Elegí cuándo vence.'
   else if (c.pfInicio && c.pfVence <= c.pfInicio) {
     errores.pfVence = 'Tiene que vencer después de la fecha de inicio.'
+  } else if (c.pfInicio) {
+    const sinCambios =
+      original !== undefined && original.pfInicio === c.pfInicio && original.pfVence === c.pfVence
+    if (!sinCambios && diasEntre(c.pfInicio, c.pfVence) < PLAZO_MINIMO_DIAS) {
+      errores.pfVence = TEXTO_PLAZO_MINIMO
+    } else if (!sinCambios && c.pfVence > sumarAnios(c.pfInicio, PLAZO_MAXIMO_ANIOS)) {
+      errores.pfVence = TEXTO_PLAZO_MAXIMO
+    }
   }
   return errores
 }

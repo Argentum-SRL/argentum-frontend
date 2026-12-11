@@ -43,6 +43,7 @@ import GrupoCuotasAvatar from './GrupoCuotasAvatar'
 import GrupoCuotasDetalleModal from './GrupoCuotasDetalleModal'
 import GrupoCuotasEditarModal from './GrupoCuotasEditarModal'
 import { cuentasPara } from '@/lib/utils/cuentas.utils'
+import { textoConfirmarSinTarjeta } from './payloadTransaccion'
 
 interface GruposCuotasTabProps {
   refreshTrigger?: number
@@ -313,7 +314,8 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
     setEditCuentaTouched(false)
 
     const fechaComp = grupo.fecha_compra ? grupo.fecha_compra.split('T')[0] : ''
-    setEditFechaReferencia(fechaComp)
+    // VD: sin tarjeta se edita la fecha de la próxima cuota, no la de la compra
+    setEditFechaReferencia(grupo.sin_tarjeta ? (grupo.proximo_vencimiento || '').split('T')[0] : fechaComp)
     setEditFechaTouched(false)
   }
 
@@ -515,6 +517,14 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
       return
     }
 
+    const cambiaProximaCuota = Boolean(
+      editingGrupo.sin_tarjeta && editFechaTouched && editFechaReferencia
+      && editFechaReferencia !== (editingGrupo.proximo_vencimiento || '').split('T')[0]
+    )
+    const cambiaCuentaSinTarjeta = Boolean(
+      editingGrupo.sin_tarjeta && editCuentaTouched && editCuentaId !== editingGrupo.billetera_id
+    )
+
     const ejecutarGuardado = async () => {
       setSaving(true)
       try {
@@ -542,6 +552,9 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
         if (!editingGrupo.sin_tarjeta && editFechaTouched && editFechaReferencia) {
           payload.fecha_referencia = editFechaReferencia
         }
+        if (cambiaProximaCuota) {
+          payload.proxima_cuota = editFechaReferencia
+        }
 
         setEditFieldErrors({})
         await grupoCuotasService.updateGrupoCuotas(editingGrupo.id, payload)
@@ -567,12 +580,14 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
       }
     }
 
-    if (editingGrupo.sin_tarjeta && editCuentaTouched && editCuentaId !== editingGrupo.billetera_id) {
+    if (cambiaCuentaSinTarjeta || cambiaProximaCuota) {
       confirm({
         title: '¿Confirmar cambios?',
-        description: editingGrupo.cantidad_pendientes === 1
-          ? 'La cuota que falta va a salir de la cuenta elegida, en la misma fecha. La ya pagada no cambia.'
-          : 'Las cuotas que faltan van a salir de la cuenta elegida, en las mismas fechas. Las ya pagadas no cambian.',
+        description: textoConfirmarSinTarjeta(
+          editingGrupo.cantidad_pendientes,
+          cambiaCuentaSinTarjeta,
+          cambiaProximaCuota ? editFechaReferencia : null,
+        ),
         variant: 'default',
         confirmLabel: 'Confirmar',
         cancelLabel: 'Cancelar',

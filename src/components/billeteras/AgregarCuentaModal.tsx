@@ -22,6 +22,7 @@ import {
   type CamposCuenta,
   type ErroresCuenta,
 } from '@/lib/utils/formCuenta.utils'
+import { nombreRepetido, TEXTO_NOMBRE_REPETIDO } from '@/lib/utils/cuentas.utils'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { esPunteroFino } from '@/utils/foco'
 import { formatMonto, formatPorcentaje } from '@/utils/format'
@@ -119,7 +120,7 @@ export default function AgregarCuentaModal({
 
   const guardar = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (enVuelo.current) return
+    if (enVuelo.current || repetido) return
     const faltan = erroresDeCuenta(campos, hoy)
     setErrores(faltan)
     if (Object.keys(faltan).length > 0) {
@@ -165,6 +166,8 @@ export default function AgregarCuentaModal({
   const mostrarCampoTasa = editandoTasa || Boolean(errores.tasa)
 
   const nombreMostrado = nombre.trim() || nombrePorDefecto(campos, moneda)
+  // VD: aviso inmediato si otra cuenta de esta billetera ya usa el nombre (el servidor lo frena igual)
+  const repetido = nombreRepetido(nombreMostrado, contenedor.cuentas ?? [])
 
   const headerTitle = (
     <div className={styles.headerIdentity}>
@@ -221,9 +224,15 @@ export default function AgregarCuentaModal({
             </span>
           </button>
         )}
-        <span className={styles.headerSub} title={`Nueva cuenta en ${contenedor.nombre}`}>
-          Nueva cuenta en {contenedor.nombre}
-        </span>
+        {repetido ? (
+          <span id="cuenta-nombre-error" className={styles.headerError} role="alert">
+            {TEXTO_NOMBRE_REPETIDO}
+          </span>
+        ) : (
+          <span className={styles.headerSub} title={`Nueva cuenta en ${contenedor.nombre}`}>
+            Nueva cuenta en {contenedor.nombre}
+          </span>
+        )}
       </div>
     </div>
   )
@@ -241,6 +250,7 @@ export default function AgregarCuentaModal({
           variant="primary"
           fullWidth
           loading={enviando}
+          disabled={repetido}
           onClick={() => formRef.current?.requestSubmit()}
         >
           Agregar cuenta

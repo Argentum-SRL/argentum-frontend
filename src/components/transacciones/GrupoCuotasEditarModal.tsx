@@ -18,6 +18,8 @@ import {
 import styles from './GruposCuotasTab.module.css'
 import type { GrupoCuotasResumen, Billetera, Categoria, TarjetaCredito } from '@/types'
 import { DateInput } from '@/components/ui'
+import { todayLocal } from './pasosTransaccion'
+import { errorProximaCuota, fechaMaximaCuota } from './payloadTransaccion'
 import MontoInput from '@/components/ui/MontoInput/MontoInput'
 import CategoriaSelector from '@/components/ui/CategoriaSelector/CategoriaSelector'
 import RealCardPreview from '@/components/tarjetas/RealCardPreview'
@@ -140,6 +142,15 @@ export default function GrupoCuotasEditarModal({
   const handleSubmitPaso2 = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!editingGrupo) return
+    // VD: la próxima cuota sin tarjeta no es pasada, ni antes de la compra, ni a más de un año
+    const errorFecha = sinTarjeta
+      ? errorProximaCuota(editFechaReferencia, editingGrupo.fecha_compra.split('T')[0], todayLocal())
+      : null
+    if (errorFecha) {
+      setFieldErrors({ proxima_cuota: errorFecha })
+      enfocarPrimerError(step2FormRef.current, ['edit-cuota-proxima', 'proxima_cuota'])
+      return
+    }
     if (editPrecioContado !== null && editPrecioContado <= 0) {
       setFieldErrors({
         precio_contado: 'El precio de contado tiene que ser mayor a 0.',
@@ -418,6 +429,25 @@ export default function GrupoCuotasEditarModal({
                             placeholder="Ej: Smart TV 55"
                           />
                         </div>
+                        {sinTarjeta && (
+                        <div className={`${styles.formField} ${styles.fechaCol}`} data-modal-field>
+                          <label className={styles.fieldLabel} htmlFor="edit-cuota-proxima">Próxima cuota</label>
+                          <DateInput
+                            id="edit-cuota-proxima"
+                            name="proxima_cuota"
+                            value={editFechaReferencia}
+                            onChange={(val) => {
+                              setEditFechaReferencia(val)
+                              setEditFechaTouched(true)
+                              if (fieldErrors.proxima_cuota) setFieldErrors({})
+                            }}
+                            min={todayLocal()}
+                            max={fechaMaximaCuota(todayLocal())}
+                            error={fieldErrors.proxima_cuota || null}
+                            className={styles.fieldInput}
+                          />
+                        </div>
+                        )}
                         {!sinTarjeta && (
                         <div className={`${styles.formField} ${styles.fechaCol}`} data-modal-field>
                           <label className={styles.fieldLabel} htmlFor="edit-cuota-fecha">Fecha compra</label>

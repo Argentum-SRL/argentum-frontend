@@ -17,55 +17,114 @@
 
 .chatFrame {
   width: 100%;
-  border-radius: 20px;
+  border-radius: 26px;
   box-shadow: var(--elevation-xl);
 }
 
+/* Paleta oficial WhatsApp: Light #EFEAE2 / Dark #0B141A */
 .chatCard {
+  position: relative;
   width: 100%;
-  height: clamp(320px, 54dvh, 384px);
-  border-radius: 20px;
+  height: clamp(336px, 55dvh, 398px);
+  border-radius: 26px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  border: 1px solid rgba(11, 20, 26, 0.10);
-  background: #EFEAE2;
+  border: 1px solid rgba(17, 27, 33, 0.12);
+  background-color: #EFEAE2;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220' fill='none'%3E%3Cg stroke='%238A7F72' stroke-opacity='0.20' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(10 12) rotate(-10)'%3E%3Crect x='2' y='6' width='18' height='13' rx='3'/%3E%3Cpath d='M2 9.5h18M14.5 13H20v3h-5.5a1.5 1.5 0 0 1 0-3zM5 6V4.5A1.5 1.5 0 0 1 6.5 3H16'/%3E%3C/g%3E%3Cg transform='translate(68 16) rotate(12)'%3E%3Cpath d='M11 3a9 9 0 1 0 9 9h-9V3z'/%3E%3Cpath d='M14 2.5A7.5 7.5 0 0 1 21.5 10H14V2.5z'/%3E%3C/g%3E%3Cg transform='translate(124 8) rotate(-14)'%3E%3Cpath d='M17.5 14.5A7.5 7.5 0 0 1 9.5 6.5a7.5 7.5 0 0 1 .7-3.2A8 8 0 1 0 20.7 13.8a7.5 7.5 0 0 1-3.2.7z'/%3E%3Cpath d='M17.5 4v3M16 5.5h3'/%3E%3C/g%3E%3Cg transform='translate(174 16) rotate(9)'%3E%3Crect x='2' y='5' width='20' height='14' rx='2.8'/%3E%3Cpath d='M2 9.5h20M6 14.5h4M14 14.5h3'/%3E%3C/g%3E%3Cg transform='translate(18 68) rotate(8)'%3E%3Cpath d='M3 18h18M4 14l5-5 4 3.5L20 5.5M15.5 5.5H20V10'/%3E%3C/g%3E%3Cg transform='translate(76 62) rotate(-8)'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Ccircle cx='12' cy='12' r='4.8'/%3E%3Ccircle cx='12' cy='12' r='1.4'/%3E%3C/g%3E%3Cg transform='translate(130 68) rotate(10)'%3E%3Cpath d='M5 3h14v17l-2.3-1.6L14.4 20 12 18.4 9.6 20l-2.3-1.6L5 20V3z'/%3E%3Cpath d='M8.5 8h7M8.5 11.5h7M8.5 15h4.2'/%3E%3C/g%3E%3Cg transform='translate(180 64) rotate(-12)'%3E%3Cpath d='M19 9a7.5 7.5 0 0 0-13.2-2.5L4 8.5M4 4.5v4h4'/%3E%3Cpath d='M5 15a7.5 7.5 0 0 0 13.2 2.5L20 15.5M20 19.5v-4h-4'/%3E%3C/g%3E%3Cg transform='translate(12 122) rotate(-7)'%3E%3Cellipse cx='9' cy='8' rx='5.5' ry='2.6'/%3E%3Cpath d='M3.5 8v4c0 1.4 2.5 2.6 5.5 2.6s5.5-1.2 5.5-2.6V8M3.5 12v4c0 1.4 2.5 2.6 5.5 2.6 1.2 0 2.3-.2 3.2-.6'/%3E%3Ccircle cx='16.5' cy='15' r='4.5'/%3E%3C/g%3E%3Cg transform='translate(70 126) rotate(9)'%3E%3Crect x='8' y='3' width='6' height='10' rx='3'/%3E%3Cpath d='M5 10.5a6 6 0 0 0 12 0M11 16.5V20M8.5 20h5M19 8.5v5M21.5 10v2'/%3E%3C/g%3E%3Cg transform='translate(124 118) rotate(-10)'%3E%3Cpath d='M4 8.5h15M15 4.5l4 4-4 4M20 15.5H5M9 11.5l-4 4 4 4'/%3E%3C/g%3E%3Cg transform='translate(178 124) rotate(12)'%3E%3Cpath d='M6 15.5h12l-1.4-2.3V10a4.6 4.6 0 0 0-9.2 0v3.2L6 15.5zM10 18a2 2 0 0 0 4 0'/%3E%3C/g%3E%3Cg transform='translate(18 174) rotate(8)'%3E%3Cpath d='M12 3l7.5 3v5.5c0 4.6-3.2 7.8-7.5 9.5-4.3-1.7-7.5-4.9-7.5-9.5V6L12 3zM9 12l2 2 4-4.2'/%3E%3C/g%3E%3Cg transform='translate(76 178) rotate(-8)'%3E%3Crect x='3.5' y='5.5' width='17' height='15' rx='2.5'/%3E%3Cpath d='M3.5 10h17M8 3.5v4M16 3.5v4'/%3E%3Ccircle cx='8.5' cy='14.5' r='1'/%3E%3Ccircle cx='12' cy='14.5' r='1'/%3E%3Ccircle cx='15.5' cy='14.5' r='1'/%3E%3C/g%3E%3Cg transform='translate(132 172) rotate(7)'%3E%3Crect x='3.5' y='3.5' width='7' height='8.5' rx='1.8'/%3E%3Crect x='13.5' y='3.5' width='7' height='5.5' rx='1.8'/%3E%3Crect x='13.5' y='11.5' width='7' height='9' rx='1.8'/%3E%3Crect x='3.5' y='14.5' width='7' height='6' rx='1.8'/%3E%3C/g%3E%3Cg transform='translate(182 178) rotate(-11)'%3E%3Crect x='2' y='6' width='20' height='12' rx='2.5'/%3E%3Ccircle cx='12' cy='12' r='2.8'/%3E%3Cpath d='M5.5 9.5v5M18.5 9.5v5'/%3E%3C/g%3E%3Cpath d='M52 46v10M54.5 48.2c-.6-.7-1.6-1-2.6-.9-1.3.1-2.2.9-2.1 1.9.1 1 1 1.4 2.3 1.7 1.3.3 2.3.7 2.4 1.8.1 1.1-.9 2-2.4 2.1-1.1.1-2.2-.3-2.8-1'/%3E%3Ccircle cx='159' cy='49' r='1.3'/%3E%3Ccircle cx='165' cy='55' r='1.3'/%3E%3Cpath d='M165.5 48.5l-7 7M50 105v5M47.5 107.5h5M162 158v5M159.5 160.5h5M108 156v4M106 158h4'/%3E%3Ccircle cx='110' cy='49' r='2.4'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 220px 220px;
   transition: border-color 0.2s ease;
 }
 
 :global([data-theme="dark"]) .chatCard,
 :global(.dark) .chatCard {
-  border-color: rgba(255, 255, 255, 0.09);
-  background: #0B141A;
+  border-color: rgba(233, 237, 239, 0.10);
+  background-color: #0B141A;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220' fill='none'%3E%3Cg stroke='%238696A0' stroke-opacity='0.13' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(10 12) rotate(-10)'%3E%3Crect x='2' y='6' width='18' height='13' rx='3'/%3E%3Cpath d='M2 9.5h18M14.5 13H20v3h-5.5a1.5 1.5 0 0 1 0-3zM5 6V4.5A1.5 1.5 0 0 1 6.5 3H16'/%3E%3C/g%3E%3Cg transform='translate(68 16) rotate(12)'%3E%3Cpath d='M11 3a9 9 0 1 0 9 9h-9V3z'/%3E%3Cpath d='M14 2.5A7.5 7.5 0 0 1 21.5 10H14V2.5z'/%3E%3C/g%3E%3Cg transform='translate(124 8) rotate(-14)'%3E%3Cpath d='M17.5 14.5A7.5 7.5 0 0 1 9.5 6.5a7.5 7.5 0 0 1 .7-3.2A8 8 0 1 0 20.7 13.8a7.5 7.5 0 0 1-3.2.7z'/%3E%3Cpath d='M17.5 4v3M16 5.5h3'/%3E%3C/g%3E%3Cg transform='translate(174 16) rotate(9)'%3E%3Crect x='2' y='5' width='20' height='14' rx='2.8'/%3E%3Cpath d='M2 9.5h20M6 14.5h4M14 14.5h3'/%3E%3C/g%3E%3Cg transform='translate(18 68) rotate(8)'%3E%3Cpath d='M3 18h18M4 14l5-5 4 3.5L20 5.5M15.5 5.5H20V10'/%3E%3C/g%3E%3Cg transform='translate(76 62) rotate(-8)'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Ccircle cx='12' cy='12' r='4.8'/%3E%3Ccircle cx='12' cy='12' r='1.4'/%3E%3C/g%3E%3Cg transform='translate(130 68) rotate(10)'%3E%3Cpath d='M5 3h14v17l-2.3-1.6L14.4 20 12 18.4 9.6 20l-2.3-1.6L5 20V3z'/%3E%3Cpath d='M8.5 8h7M8.5 11.5h7M8.5 15h4.2'/%3E%3C/g%3E%3Cg transform='translate(180 64) rotate(-12)'%3E%3Cpath d='M19 9a7.5 7.5 0 0 0-13.2-2.5L4 8.5M4 4.5v4h4'/%3E%3Cpath d='M5 15a7.5 7.5 0 0 0 13.2 2.5L20 15.5M20 19.5v-4h-4'/%3E%3C/g%3E%3Cg transform='translate(12 122) rotate(-7)'%3E%3Cellipse cx='9' cy='8' rx='5.5' ry='2.6'/%3E%3Cpath d='M3.5 8v4c0 1.4 2.5 2.6 5.5 2.6s5.5-1.2 5.5-2.6V8M3.5 12v4c0 1.4 2.5 2.6 5.5 2.6 1.2 0 2.3-.2 3.2-.6'/%3E%3Ccircle cx='16.5' cy='15' r='4.5'/%3E%3C/g%3E%3Cg transform='translate(70 126) rotate(9)'%3E%3Crect x='8' y='3' width='6' height='10' rx='3'/%3E%3Cpath d='M5 10.5a6 6 0 0 0 12 0M11 16.5V20M8.5 20h5M19 8.5v5M21.5 10v2'/%3E%3C/g%3E%3Cg transform='translate(124 118) rotate(-10)'%3E%3Cpath d='M4 8.5h15M15 4.5l4 4-4 4M20 15.5H5M9 11.5l-4 4 4 4'/%3E%3C/g%3E%3Cg transform='translate(178 124) rotate(12)'%3E%3Cpath d='M6 15.5h12l-1.4-2.3V10a4.6 4.6 0 0 0-9.2 0v3.2L6 15.5zM10 18a2 2 0 0 0 4 0'/%3E%3C/g%3E%3Cg transform='translate(18 174) rotate(8)'%3E%3Cpath d='M12 3l7.5 3v5.5c0 4.6-3.2 7.8-7.5 9.5-4.3-1.7-7.5-4.9-7.5-9.5V6L12 3zM9 12l2 2 4-4.2'/%3E%3C/g%3E%3Cg transform='translate(76 178) rotate(-8)'%3E%3Crect x='3.5' y='5.5' width='17' height='15' rx='2.5'/%3E%3Cpath d='M3.5 10h17M8 3.5v4M16 3.5v4'/%3E%3Ccircle cx='8.5' cy='14.5' r='1'/%3E%3Ccircle cx='12' cy='14.5' r='1'/%3E%3Ccircle cx='15.5' cy='14.5' r='1'/%3E%3C/g%3E%3Cg transform='translate(132 172) rotate(7)'%3E%3Crect x='3.5' y='3.5' width='7' height='8.5' rx='1.8'/%3E%3Crect x='13.5' y='3.5' width='7' height='5.5' rx='1.8'/%3E%3Crect x='13.5' y='11.5' width='7' height='9' rx='1.8'/%3E%3Crect x='3.5' y='14.5' width='7' height='6' rx='1.8'/%3E%3C/g%3E%3Cg transform='translate(182 178) rotate(-11)'%3E%3Crect x='2' y='6' width='20' height='12' rx='2.5'/%3E%3Ccircle cx='12' cy='12' r='2.8'/%3E%3Cpath d='M5.5 9.5v5M18.5 9.5v5'/%3E%3C/g%3E%3Cpath d='M52 46v10M54.5 48.2c-.6-.7-1.6-1-2.6-.9-1.3.1-2.2.9-2.1 1.9.1 1 1 1.4 2.3 1.7 1.3.3 2.3.7 2.4 1.8.1 1.1-.9 2-2.4 2.1-1.1.1-2.2-.3-2.8-1'/%3E%3Ccircle cx='159' cy='49' r='1.3'/%3E%3Ccircle cx='165' cy='55' r='1.3'/%3E%3Cpath d='M165.5 48.5l-7 7M50 105v5M47.5 107.5h5M162 158v5M159.5 160.5h5M108 156v4M106 158h4'/%3E%3Ccircle cx='110' cy='49' r='2.4'/%3E%3C/g%3E%3C/svg%3E");
 }
 
-/* ── Cabecera WhatsApp real (claro y oscuro) ─── */
+/* ── Cabecera flotante estilo WhatsApp actual (Liquid Glass) ─── */
 .waHeader {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 4;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
-  flex-shrink: 0;
-  background: #FFFFFF;
-  border-bottom: 1px solid rgba(11, 20, 26, 0.07);
+  gap: 8px;
+  padding: 10px 10px 14px;
+  background: linear-gradient(
+    180deg,
+    rgba(239, 234, 226, 0.96) 0%,
+    rgba(239, 234, 226, 0.78) 68%,
+    rgba(239, 234, 226, 0) 100%
+  );
+  pointer-events: none;
 }
 
 :global([data-theme="dark"]) .waHeader,
 :global(.dark) .waHeader {
-  background: #1F2C34;
-  border-bottom-color: rgba(255, 255, 255, 0.06);
+  background: linear-gradient(
+    180deg,
+    rgba(11, 20, 26, 0.96) 0%,
+    rgba(11, 20, 26, 0.78) 68%,
+    rgba(11, 20, 26, 0) 100%
+  );
+}
+
+.waBackBtn {
+  /* toque-ok: botón decorativo sin interacción dentro de maqueta visual de chat */
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #111B21;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(255, 255, 255, 0.74) 100%);
+  border: 1px solid rgba(17, 27, 33, 0.08);
+  border-top-color: rgba(255, 255, 255, 0.95);
+  box-shadow: var(--elevation-sm);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
+}
+
+:global([data-theme="dark"]) .waBackBtn,
+:global(.dark) .waBackBtn {
+  color: #E9EDEF;
+  background: linear-gradient(180deg, rgba(42, 57, 66, 0.78) 0%, rgba(32, 44, 51, 0.72) 100%);
+  border-color: rgba(233, 237, 239, 0.12);
+  border-top-color: rgba(233, 237, 239, 0.22);
+  box-shadow: var(--elevation-sm);
+}
+
+.waContact {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .waAvatarWrap {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   overflow: hidden;
   flex-shrink: 0;
   background: #0D2045;
+  border: 1px solid rgba(17, 27, 33, 0.08);
+}
+
+:global([data-theme="dark"]) .waAvatarWrap,
+:global(.dark) .waAvatarWrap {
+  border-color: rgba(233, 237, 239, 0.14);
 }
 
 .waAvatarImg {
@@ -85,15 +144,19 @@
 .waNameRow {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
 }
 
 .waName {
   font-size: 0.875rem;
   font-weight: 600;
+  letter-spacing: -0.01em;
   color: #111B21;
   line-height: 1.15;
   margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 :global([data-theme="dark"]) .waName,
@@ -102,46 +165,65 @@
 }
 
 .verifiedBadge {
-  color: #00A884;
+  color: #1D9BF0;
   flex-shrink: 0;
 }
 
 .waStatus {
   font-size: 11px;
   font-weight: 500;
-  color: #00A884;
+  color: #667781;
   line-height: 1.15;
   margin: 0;
 }
 
 :global([data-theme="dark"]) .waStatus,
 :global(.dark) .waStatus {
-  color: #25D366;
+  color: #8696A0;
 }
 
-/* ── Lienzo de chat con patrón sutil tipo WhatsApp ── */
+.waCallPill {
+  /* toque-ok: píldora decorativa sin interacción dentro de maqueta visual de chat */
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  color: #111B21;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(255, 255, 255, 0.74) 100%);
+  border: 1px solid rgba(17, 27, 33, 0.08);
+  border-top-color: rgba(255, 255, 255, 0.95);
+  box-shadow: var(--elevation-sm);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
+}
+
+:global([data-theme="dark"]) .waCallPill,
+:global(.dark) .waCallPill {
+  color: #E9EDEF;
+  background: linear-gradient(180deg, rgba(42, 57, 66, 0.78) 0%, rgba(32, 44, 51, 0.72) 100%);
+  border-color: rgba(233, 237, 239, 0.12);
+  border-top-color: rgba(233, 237, 239, 0.22);
+  box-shadow: var(--elevation-sm);
+}
+
+/* ── Lienzo de chat a sangre bajo la cabecera y barra flotantes ── */
 .chatBody {
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  background-color: #EFEAE2;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96' fill='none'%3E%3Cg stroke='%238A7F72' stroke-opacity='0.14' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='18' cy='18' r='5'/%3E%3Cpath d='M52 14l5 5-5 5'/%3E%3Crect x='72' y='12' width='10' height='8' rx='2'/%3E%3Cpath d='M14 54c4-4 10-4 14 0'/%3E%3Ccircle cx='54' cy='52' r='3.5'/%3E%3Cpath d='M74 48h10M74 53h7'/%3E%3Cpath d='M20 80l4-6 4 6h-8z'/%3E%3Ccircle cx='56' cy='82' r='5'/%3E%3Cpath d='M78 76v8M74 80h8'/%3E%3C/g%3E%3C/svg%3E");
-  background-size: 96px 96px;
-}
-
-:global([data-theme="dark"]) .chatBody,
-:global(.dark) .chatBody {
-  background-color: #0B141A;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96' fill='none'%3E%3Cg stroke='%238696A0' stroke-opacity='0.09' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='18' cy='18' r='5'/%3E%3Cpath d='M52 14l5 5-5 5'/%3E%3Crect x='72' y='12' width='10' height='8' rx='2'/%3E%3Cpath d='M14 54c4-4 10-4 14 0'/%3E%3Ccircle cx='54' cy='52' r='3.5'/%3E%3Cpath d='M74 48h10M74 53h7'/%3E%3Cpath d='M20 80l4-6 4 6h-8z'/%3E%3Ccircle cx='56' cy='82' r='5'/%3E%3Cpath d='M78 76v8M74 80h8'/%3E%3C/g%3E%3C/svg%3E");
+  background: transparent;
 }
 
 .messages {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 10px 12px 12px;
+  gap: 6px;
+  padding: 54px 12px 54px;
   background: transparent;
   overflow-y: auto;
   opacity: var(--chat-opacity);
@@ -155,20 +237,25 @@
 }
 
 .datePill {
-  padding: 3px 10px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.88);
+  padding: 3px 12px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(17, 27, 33, 0.06);
   color: #54656F;
   font-size: 0.75rem;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.3;
   box-shadow: var(--elevation-xs);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
 }
 
 :global([data-theme="dark"]) .datePill,
 :global(.dark) .datePill {
-  background: #182229;
-  color: #8696A0;
+  background: rgba(24, 34, 41, 0.92);
+  border-color: rgba(233, 237, 239, 0.06);
+  color: #D1D7DB;
+  box-shadow: var(--elevation-xs);
 }
 
 /* ── Indicador escribiendo ───────────────────── */
@@ -178,9 +265,11 @@
 }
 
 .typing {
+  position: relative;
   background: #FFFFFF;
-  border-radius: 2px 10px 10px 10px;
-  padding: 10px 12px;
+  color: #FFFFFF;
+  border-radius: 17px 17px 17px 5px;
+  padding: 10px 13px;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -190,6 +279,8 @@
 :global([data-theme="dark"]) .typing,
 :global(.dark) .typing {
   background: #202C33;
+  color: #202C33;
+  box-shadow: var(--elevation-xs);
 }
 
 .typingDot {
@@ -212,7 +303,7 @@
   }
 }
 
-/* ── Burbujas reales de WhatsApp ─────────────── */
+/* ── Burbujas oficiales de WhatsApp con colita curva inferior ── */
 .bubbleWrap {
   display: flex;
   opacity: var(--opacity);
@@ -228,11 +319,29 @@
   justify-content: flex-start;
 }
 
+.tailUser,
+.tailBot {
+  position: absolute;
+  bottom: 0;
+  pointer-events: none;
+}
+
+.tailUser {
+  right: -6px;
+}
+
+.tailBot {
+  left: -6px;
+  transform: scaleX(-1);
+}
+
 .bubbleAudio {
+  position: relative;
   width: 214px;
   background: #D9FDD3;
-  border-radius: 10px 2px 10px 10px;
-  padding: 8px 10px 6px;
+  color: #D9FDD3;
+  border-radius: 17px 17px 5px 17px;
+  padding: 8px 11px 6px;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -242,6 +351,8 @@
 :global([data-theme="dark"]) .bubbleAudio,
 :global(.dark) .bubbleAudio {
   background: #005C4B;
+  color: #005C4B;
+  box-shadow: var(--elevation-xs);
 }
 
 .audioMainRow {
@@ -321,36 +432,44 @@
 }
 
 .bubbleText {
-  max-width: 82%;
-  border-radius: 2px 10px 10px 10px;
+  position: relative;
+  max-width: 84%;
+  border-radius: 17px 17px 17px 5px;
   background: #FFFFFF;
-  padding: 7px 10px 6px;
+  color: #FFFFFF;
+  padding: 7px 11px 7px;
   box-shadow: var(--elevation-xs);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+}
+
+.bubbleText::after {
+  content: '';
+  display: table;
+  clear: both;
 }
 
 :global([data-theme="dark"]) .bubbleText,
 :global(.dark) .bubbleText {
   background: #202C33;
+  color: #202C33;
+  box-shadow: var(--elevation-xs);
 }
 
 .bubbleTextUser {
   background: #D9FDD3;
-  border-radius: 10px 2px 10px 10px;
+  color: #D9FDD3;
+  border-radius: 17px 17px 5px 17px;
 }
 
 :global([data-theme="dark"]) .bubbleTextUser,
 :global(.dark) .bubbleTextUser {
   background: #005C4B;
+  color: #005C4B;
 }
 
 .textMain {
   font-size: 0.8125rem;
   color: #111B21;
-  line-height: 1.38;
-  margin: 0;
+  line-height: 1.36;
 }
 
 :global([data-theme="dark"]) .textMain,
@@ -369,12 +488,19 @@
 
 :global([data-theme="dark"]) .metaStamp,
 :global(.dark) .metaStamp {
-  color: rgba(233, 237, 239, 0.60);
+  color: #8696A0;
+}
+
+:global([data-theme="dark"]) .bubbleTextUser .metaStamp,
+:global(.dark) .bubbleTextUser .metaStamp,
+:global([data-theme="dark"]) .bubbleAudio .metaStamp,
+:global(.dark) .bubbleAudio .metaStamp {
+  color: rgba(233, 237, 239, 0.66);
 }
 
 .textStamp {
-  align-self: flex-end;
-  margin-top: 2px;
+  float: right;
+  margin: 5px 0 0 8px;
 }
 
 .readTicks {
@@ -382,55 +508,166 @@
   flex-shrink: 0;
 }
 
-/* ── Barra inferior de WhatsApp ──────────────── */
+/* ── Barra inferior flotante estilo WhatsApp actual (Liquid Glass) ── */
 .waComposer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 4;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 10px;
-  background: #F0F2F5;
-  flex-shrink: 0;
+  gap: 6px;
+  padding: 12px 10px 10px;
+  background: linear-gradient(
+    0deg,
+    rgba(239, 234, 226, 0.96) 0%,
+    rgba(239, 234, 226, 0.74) 66%,
+    rgba(239, 234, 226, 0) 100%
+  );
+  pointer-events: none;
 }
 
 :global([data-theme="dark"]) .waComposer,
 :global(.dark) .waComposer {
-  background: #1F2C34;
+  background: linear-gradient(
+    0deg,
+    rgba(11, 20, 26, 0.96) 0%,
+    rgba(11, 20, 26, 0.74) 66%,
+    rgba(11, 20, 26, 0) 100%
+  );
+}
+
+.waGlassCircle {
+  /* toque-ok: ícono decorativo sin interacción dentro de maqueta visual de chat */
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #111B21;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(255, 255, 255, 0.74) 100%);
+  border: 1px solid rgba(17, 27, 33, 0.08);
+  border-top-color: rgba(255, 255, 255, 0.95);
+  box-shadow: var(--elevation-sm);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
+}
+
+:global([data-theme="dark"]) .waGlassCircle,
+:global(.dark) .waGlassCircle {
+  color: #E9EDEF;
+  background: linear-gradient(180deg, rgba(42, 57, 66, 0.78) 0%, rgba(32, 44, 51, 0.72) 100%);
+  border-color: rgba(233, 237, 239, 0.12);
+  border-top-color: rgba(233, 237, 239, 0.22);
+  box-shadow: var(--elevation-sm);
 }
 
 .waComposerInput {
   flex: 1;
-  height: 34px;
+  min-width: 0;
+  height: 32px;
   border-radius: 9999px;
-  background: #FFFFFF;
-  padding: 0 14px;
+  padding: 0 9px 0 13px;
   display: flex;
   align-items: center;
-  font-size: 0.8125rem;
-  color: #8696A0;
+  justify-content: space-between;
+  gap: 6px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.78) 100%);
+  border: 1px solid rgba(17, 27, 33, 0.08);
+  border-top-color: rgba(255, 255, 255, 0.96);
+  box-shadow: var(--elevation-sm);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
 }
 
 :global([data-theme="dark"]) .waComposerInput,
 :global(.dark) .waComposerInput {
-  background: #2A3942;
+  background: linear-gradient(180deg, rgba(42, 57, 66, 0.78) 0%, rgba(32, 44, 51, 0.72) 100%);
+  border-color: rgba(233, 237, 239, 0.12);
+  border-top-color: rgba(233, 237, 239, 0.22);
+  box-shadow: var(--elevation-sm);
+}
+
+.waComposerPlaceholder {
+  font-size: 0.75rem;
+  color: #667781;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+:global([data-theme="dark"]) .waComposerPlaceholder,
+:global(.dark) .waComposerPlaceholder {
   color: #8696A0;
+}
+
+.waStickerIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #54656F;
+  flex-shrink: 0;
+}
+
+:global([data-theme="dark"]) .waStickerIcon,
+:global(.dark) .waStickerIcon {
+  color: #AEBAC1;
 }
 
 .waMicBtn {
   /* toque-ok: ícono decorativo sin interacción dentro de maqueta visual de chat */
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
-  background: #00A884;
+  background: #1DAB61;
+  border: 1px solid rgba(255, 255, 255, 0.22);
   color: #FFFFFF;
+  box-shadow: var(--elevation-sm);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
 }
 
+:global([data-theme="dark"]) .waMicBtn,
+:global(.dark) .waMicBtn {
+  background: #25D366;
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #0B141A;
+  box-shadow: var(--elevation-sm);
+}
+
 @media (min-width: 1024px) {
   .chatArea {
     width: 348px;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .waBackBtn,
+  .waCallPill,
+  .waGlassCircle,
+  .waComposerInput,
+  .datePill {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: #FFFFFF;
+  }
+
+  :global([data-theme="dark"]) .waBackBtn,
+  :global(.dark) .waBackBtn,
+  :global([data-theme="dark"]) .waCallPill,
+  :global(.dark) .waCallPill,
+  :global([data-theme="dark"]) .waGlassCircle,
+  :global(.dark) .waGlassCircle,
+  :global([data-theme="dark"]) .waComposerInput,
+  :global(.dark) .waComposerInput,
+  :global([data-theme="dark"]) .datePill,
+  :global(.dark) .datePill {
+    background: #202C33;
   }
 }
 

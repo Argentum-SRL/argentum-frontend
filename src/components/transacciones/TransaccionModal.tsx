@@ -8,7 +8,6 @@ import {
   Layers,
   Banknote,
   ChevronLeft,
-  X,
   Trash2,
   Wallet,
 } from '@/components/ui/icons'
@@ -27,7 +26,7 @@ import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
 import { useBorrador } from '@/hooks/useBorrador'
 import modalStyles from '@/components/ui/Modal/Modal.module.css'
 import fieldStyles from '@/components/ui/Field/Field.module.css'
-import { DateInput, SelectableSurface } from '@/components/ui'
+import { DateInput, SelectableSurface, Button, IconButton, ModalFooter } from '@/components/ui'
 import BilleteraCard from '@/components/billeteras/BilleteraCard'
 import RealCardPreview from '@/components/tarjetas/RealCardPreview'
 import { RED_LABEL } from '@/lib/utils/tarjeta.utils'
@@ -735,26 +734,33 @@ export default function TransaccionModal({
   const renderStepHeader = (titulo: string) => (
     <div className={styles.formHeader}>
       <div className={styles.headerLeft}>
-        <button
-          type="button"
-          className={styles.backBtn}
+        <IconButton
+          variant="subtle"
+          size="md"
           onClick={goBack}
           aria-label="Atrás"
         >
-          <ChevronLeft size={18} strokeWidth={2} />
-        </button>
+          <ChevronLeft size={18} strokeWidth={2} aria-hidden="true" />
+        </IconButton>
         <h2 className={styles.headerTitle}>{titulo}</h2>
       </div>
       <div className={styles.headerRightActions}>
-        <button
-          type="button"
-          className={styles.closeBtn}
+        <IconButton
+          variant="close"
+          size="md"
           onClick={handleClose}
           aria-label="Cerrar"
-        >
-          <X size={18} strokeWidth={1.75} />
-        </button>
+        />
       </div>
+    </div>
+  )
+
+  const renderStepFooter = (secLabel: string, onSec: () => void, priLabel: string, busy = false) => (
+    <div className={modalStyles.footer}>
+      <ModalFooter
+        secondary={<Button type="button" variant="secondary" fullWidth onClick={onSec} disabled={busy}>{secLabel}</Button>}
+        primary={<Button type="submit" variant="primary" fullWidth loading={busy}>{priLabel}</Button>}
+      />
     </div>
   )
 
@@ -830,9 +836,7 @@ export default function TransaccionModal({
                     </div>
                   </div>
                   <div className={styles.headerRightActions}>
-                    <button type="button" className={styles.closeBtn} onClick={onClose} title="Cerrar" aria-label="Cerrar">
-                      <X size={18} strokeWidth={1.75} />
-                    </button>
+                    <IconButton variant="close" size="md" onClick={onClose} title="Cerrar" aria-label="Cerrar" />
                   </div>
                 </div>
 
@@ -1026,12 +1030,7 @@ export default function TransaccionModal({
                 </div>
               </div>
 
-              <div className={styles.formFooter}>
-                <button type="button" className={styles.cancelBtn} onClick={handleClose}>
-                  Cancelar
-                </button>
-                <button type="submit" className={styles.submitBtn}>Continuar</button>
-              </div>
+              {renderStepFooter('Cancelar', handleClose, 'Continuar')}
             </form>
           </div>
 
@@ -1075,10 +1074,7 @@ export default function TransaccionModal({
                   />
                 </div>
 
-                <div className={styles.formFooter}>
-                  <button type="button" className={styles.cancelBtn} onClick={goBack}>Atrás</button>
-                  <button type="submit" className={styles.submitBtn}>Continuar</button>
-                </div>
+                {renderStepFooter('Atrás', goBack, 'Continuar')}
               </form>
             </div>
           )}
@@ -1201,12 +1197,7 @@ export default function TransaccionModal({
                 </div>
               </div>
 
-              <div className={styles.formFooter}>
-                <button type="button" className={styles.cancelBtn} onClick={goBack}>Atrás</button>
-                <button type="submit" className={styles.submitBtn} disabled={isSubmitting}>
-                  {!isStep3Last ? 'Continuar' : submitLabel}
-                </button>
-              </div>
+              {renderStepFooter('Atrás', goBack, !isStep3Last ? 'Continuar' : submitLabel, isStep3Last && isSubmitting)}
             </form>
           </div>
 
@@ -1261,12 +1252,7 @@ export default function TransaccionModal({
                     </div>
                   </div>
 
-                  <div className={styles.formFooter}>
-                    <button type="button" className={styles.cancelBtn} onClick={goBack}>Atrás</button>
-                    <button type="submit" className={styles.submitBtn} disabled={isSubmitting}>
-                      {submitLabel}
-                    </button>
-                  </div>
+                  {renderStepFooter('Atrás', goBack, submitLabel, isSubmitting)}
                 </form>
               )}
             </div>

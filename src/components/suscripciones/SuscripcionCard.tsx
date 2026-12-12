@@ -6,6 +6,7 @@ import { formatMonto, formatFechaCorta } from '@/utils/format'
 import { SubcategoriaIcon } from '@/components/ui/SubcategoriaIcon'
 import { getSubcategoriaVisual, getCategoriaVisual } from '@/lib/utils/categoria.utils'
 import { sugerirCategoriaNombre } from '@/lib/utils/sugerirCategoriaSuscripcion'
+import { IconButton } from '@/components/ui'
 import styles from './SuscripcionCard.module.css'
 
 interface SuscripcionCardProps {
@@ -244,27 +245,47 @@ const SuscripcionCard: React.FC<SuscripcionCardProps> = ({
         </div>
 
         <div className={styles.actions}>
-          <button className={styles.actionBtn} onClick={() => onEdit(suscripcion)} title="Editar">
-            <Edit2 size={14} />
-          </button>
-          <button className={styles.actionBtn} onClick={() => onUpdatePrecio(suscripcion)} title="Actualizar precio">
-            <TrendingUp size={14} />
-          </button>
-          <button 
-            className={styles.actionBtn} 
-            onClick={() => onToggleEstado(suscripcion)} 
+          <IconButton
+            variant="ghost"
+            size="md"
+            className={styles.cardActionSurface}
+            onClick={() => onEdit(suscripcion)}
+            title="Editar"
+            aria-label={`Editar ${suscripcion.nombre}`}
+          >
+            <Edit2 size={14} aria-hidden="true" />
+          </IconButton>
+          <IconButton
+            variant="ghost"
+            size="md"
+            className={styles.cardActionSurface}
+            onClick={() => onUpdatePrecio(suscripcion)}
+            title="Actualizar precio"
+            aria-label={`Actualizar precio de ${suscripcion.nombre}`}
+          >
+            <TrendingUp size={14} aria-hidden="true" />
+          </IconButton>
+          <IconButton
+            variant="ghost"
+            size="md"
+            className={styles.cardActionSurface}
+            onClick={() => onToggleEstado(suscripcion)}
             title={suscripcion.estado === 'activa' ? 'Pausar' : 'Reactivar'}
+            aria-label={suscripcion.estado === 'activa' ? `Pausar ${suscripcion.nombre}` : `Reactivar ${suscripcion.nombre}`}
             disabled={suscripcion.estado === 'cancelada'}
           >
-            {suscripcion.estado === 'activa' ? <Pause size={14} /> : <Play size={14} />}
-          </button>
-          <button 
-            className={`${styles.actionBtn} ${styles.actionBtnDelete}`} 
-            onClick={() => onDelete(suscripcion)} 
+            {suscripcion.estado === 'activa' ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
+          </IconButton>
+          <IconButton
+            variant="danger-ghost"
+            size="md"
+            className={`${styles.cardActionSurface} ${styles.cardActionDanger}`}
+            onClick={() => onDelete(suscripcion)}
             title="Eliminar"
+            aria-label={`Eliminar ${suscripcion.nombre}`}
           >
-            <Trash2 size={14} />
-          </button>
+            <Trash2 size={14} aria-hidden="true" />
+          </IconButton>
         </div>
       </div>
     </div>

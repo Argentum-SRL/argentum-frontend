@@ -160,10 +160,9 @@ describe('FS1D: margen inferior del pie de modales en mobile', () => {
 describe('FS1E: exclusión de noPadding en mobile y botones Confirmar sin monto', () => {
   const srcRoot = path.resolve(__dirname, '../../..');
   const modalCss = fs.readFileSync(path.join(__dirname, 'Modal.module.css'), 'utf-8');
+  const buttonCss = fs.readFileSync(path.join(srcRoot, 'components/ui/Button/Button.module.css'), 'utf-8');
   const pagarTsx = fs.readFileSync(path.join(srcRoot, 'components/tarjetas/PagarResumenModal.tsx'), 'utf-8');
-  const pagarCss = fs.readFileSync(path.join(srcRoot, 'components/tarjetas/PagarResumenModal.module.css'), 'utf-8');
   const cuotasTsx = fs.readFileSync(path.join(srcRoot, 'components/transacciones/GrupoCuotasDetalleModal.tsx'), 'utf-8');
-  const cuotasCss = fs.readFileSync(path.join(srcRoot, 'components/transacciones/GruposCuotasTab.parte3.css'), 'utf-8');
 
   function extractMobileMediaBlocks(css: string): Array<{ selector: string; body: string }> {
     const clean = css.replace(/\/\*[\s\S]*?\*\//g, '');
@@ -214,31 +213,25 @@ describe('FS1E: exclusión de noPadding en mobile y botones Confirmar sin monto'
     }
   });
 
-  it('T2: PagarResumenModal.module.css define padding-inline en .submitBtn y .cancelBtn y el TSX no incluye formatMonto en la etiqueta Confirmar', () => {
-    const cancelBody = findRuleBody(pagarCss, /(?:^|,)\s*\.cancelBtn\s*(?:,|$)/);
-    const submitBody = findRuleBody(pagarCss, /(?:^|,)\s*\.submitBtn\s*(?:,|$)/);
-    expect(cancelBody).toMatch(/padding-inline\s*:/);
-    expect(submitBody).toMatch(/padding-inline\s*:/);
-    expect(cancelBody).toMatch(/white-space\s*:\s*nowrap/);
-    expect(submitBody).toMatch(/white-space\s*:\s*nowrap/);
+  it('T2: PagarResumenModal usa ModalFooter + Button (con padding horizontal y nowrap) y no incluye formatMonto en la etiqueta Confirmar', () => {
+    const btnBody = findRuleBody(buttonCss, /(?:^|,)\s*\.btn\s*(?:,|$)/);
+    expect(btnBody).toMatch(/padding\s*:\s*0\s+\d+px|padding-inline\s*:/);
+    expect(btnBody).toMatch(/white-space\s*:\s*nowrap/);
+    expect(pagarTsx).toContain('<ModalFooter');
+    expect(pagarTsx).toContain('<Button');
 
-    const confirmBtnMatch = pagarTsx.match(/onClick=\{handleConfirm\}[\s\S]*?<\/button>/);
+    const confirmBtnMatch = pagarTsx.match(/onClick=\{handleConfirm\}[\s\S]*?<\/Button>/);
     expect(confirmBtnMatch).not.toBeNull();
     expect(confirmBtnMatch![0]).not.toContain('formatMonto');
     expect(confirmBtnMatch![0]).toContain("'Confirmar'");
     expect(confirmBtnMatch![0]).toContain("'Confirmar pago'");
   });
 
-  it('T3: GruposCuotasTab.parte3.css define padding-inline en .submitBtn y .cancelBtn y GrupoCuotasDetalleModal.tsx no incluye formatMonto en Confirmar pago', () => {
-    const sharedBody = findRuleBody(cuotasCss, /\.cancelBtn\s*,\s*\.submitBtn/);
-    const cancelBody = findRuleBody(cuotasCss, /(?:^|,)\s*\.cancelBtn\s*(?:,|$)/) + '\n' + sharedBody;
-    const submitBody = findRuleBody(cuotasCss, /(?:^|,)\s*\.submitBtn\s*(?:,|$)/) + '\n' + sharedBody;
-    expect(cancelBody).toMatch(/padding-inline\s*:/);
-    expect(submitBody).toMatch(/padding-inline\s*:/);
-    expect(cancelBody).toMatch(/white-space\s*:\s*nowrap/);
-    expect(submitBody).toMatch(/white-space\s*:\s*nowrap/);
+  it('T3: GrupoCuotasDetalleModal usa ModalFooter + Button y no incluye formatMonto en Confirmar pago', () => {
+    expect(cuotasTsx).toContain('<ModalFooter');
+    expect(cuotasTsx).toContain('<Button');
 
-    const confirmBtnMatch = cuotasTsx.match(/Confirmar pago[\s\S]{0,120}<\/button>/);
+    const confirmBtnMatch = cuotasTsx.match(/Confirmar pago[\s\S]{0,120}<\/Button>/);
     expect(confirmBtnMatch).not.toBeNull();
     expect(confirmBtnMatch![0]).not.toContain('formatMonto');
   });

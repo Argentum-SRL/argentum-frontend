@@ -5,12 +5,11 @@ import {
   ArrowUpRight,
   ArrowDownLeft,
   ChevronLeft,
-  X,
   AlertCircle,
 } from '@/components/ui/icons'
 import Modal from '@/components/ui/Modal/Modal'
 import MontoInput from '@/components/ui/MontoInput/MontoInput'
-import { DateInput } from '@/components/ui'
+import { DateInput, Button, IconButton, ModalFooter } from '@/components/ui'
 import SelectableSurface from '@/components/ui/SelectableSurface'
 import BilleteraCard from '@/components/billeteras/BilleteraCard'
 import type { Billetera, CotizacionDolar, CotizacionesDolarResponse } from '@/types'
@@ -482,9 +481,7 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
             >
               <div className={styles.formHeader}>
                 <h2 className={styles.headerTitle}>Transferir y Cambiar</h2>
-                <button type="button" className={styles.closeBtn} onClick={onClose} title="Cerrar">
-                  <X size={16} />
-                </button>
+                <IconButton variant="close" size="md" onClick={onClose} title="Cerrar" aria-label="Cerrar" />
               </div>
 
               <div className={`${styles.formBody} ${styles.formBodyStep1}`} data-modal-stack>
@@ -606,13 +603,19 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
                 </div>
               </div>
 
-              <div className={styles.formFooter}>
-                <button type="button" className={styles.cancelBtn} onClick={onClose}>
-                  Cancelar
-                </button>
-                <button type="submit" className={styles.submitBtn}>
-                  Continuar
-                </button>
+              <div className={modalStyles.footer}>
+                <ModalFooter
+                  secondary={
+                    <Button type="button" variant="secondary" fullWidth onClick={onClose}>
+                      Cancelar
+                    </Button>
+                  }
+                  primary={
+                    <Button type="submit" variant="primary" fullWidth>
+                      Continuar
+                    </Button>
+                  }
+                />
               </div>
             </form>
           </div>
@@ -629,13 +632,11 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
               }}
             >
               <div className={styles.formHeader}>
-                <button type="button" className={styles.backBtn} onClick={goBack} title="Atrás">
-                  <ChevronLeft size={20} />
-                </button>
+                <IconButton variant="subtle" size="md" onClick={goBack} title="Atrás" aria-label="Atrás">
+                  <ChevronLeft size={20} aria-hidden="true" />
+                </IconButton>
                 <h2 className={styles.headerTitle}>Cuenta de destino</h2>
-                <button type="button" className={styles.closeBtn} onClick={onClose} title="Cerrar">
-                  <X size={16} />
-                </button>
+                <IconButton variant="close" size="md" onClick={onClose} title="Cerrar" aria-label="Cerrar" />
               </div>
 
               <div className={styles.formBody} data-modal-stack>
@@ -688,13 +689,19 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
                 </div>
               </div>
 
-              <div className={styles.formFooter}>
-                <button type="button" className={styles.cancelBtn} onClick={goBack}>
-                  Atrás
-                </button>
-                <button type="submit" className={styles.submitBtn} disabled={isSubmitting}>
-                  Continuar
-                </button>
+              <div className={modalStyles.footer}>
+                <ModalFooter
+                  secondary={
+                    <Button type="button" variant="secondary" fullWidth onClick={goBack} disabled={isSubmitting}>
+                      Atrás
+                    </Button>
+                  }
+                  primary={
+                    <Button type="submit" variant="primary" fullWidth disabled={isSubmitting}>
+                      Continuar
+                    </Button>
+                  }
+                />
               </div>
             </form>
           </div>
@@ -711,13 +718,11 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
               }}
             >
               <div className={styles.formHeader}>
-                <button type="button" className={styles.backBtn} onClick={goBack} title="Atrás">
-                  <ChevronLeft size={20} />
-                </button>
+                <IconButton variant="subtle" size="md" onClick={goBack} title="Atrás" aria-label="Atrás">
+                  <ChevronLeft size={20} aria-hidden="true" />
+                </IconButton>
                 <h2 className={styles.headerTitle}>Tipo de cambio y Cotización</h2>
-                <button type="button" className={styles.closeBtn} onClick={onClose} title="Cerrar">
-                  <X size={16} />
-                </button>
+                <IconButton variant="close" size="md" onClick={onClose} title="Cerrar" aria-label="Cerrar" />
               </div>
 
               <div className={styles.formBody} data-modal-stack>
@@ -790,13 +795,19 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
                 </div>
               </div>
 
-              <div className={styles.formFooter}>
-                <button type="button" className={styles.cancelBtn} onClick={goBack}>
-                  Atrás
-                </button>
-                <button type="submit" className={styles.submitBtn} disabled={isSubmitting}>
-                  Continuar
-                </button>
+              <div className={modalStyles.footer}>
+                <ModalFooter
+                  secondary={
+                    <Button type="button" variant="secondary" fullWidth onClick={goBack} disabled={isSubmitting}>
+                      Atrás
+                    </Button>
+                  }
+                  primary={
+                    <Button type="submit" variant="primary" fullWidth disabled={isSubmitting}>
+                      Continuar
+                    </Button>
+                  }
+                />
               </div>
             </form>
           </div>
@@ -813,13 +824,11 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
               }}
             >
               <div className={styles.formHeader}>
-                <button type="button" className={styles.backBtn} onClick={goBack} title="Atrás">
-                  <ChevronLeft size={20} />
-                </button>
+                <IconButton variant="subtle" size="md" onClick={goBack} title="Atrás" aria-label="Atrás">
+                  <ChevronLeft size={20} aria-hidden="true" />
+                </IconButton>
                 <h2 className={styles.headerTitle}>Detalles y Confirmación</h2>
-                <button type="button" className={styles.closeBtn} onClick={onClose} title="Cerrar">
-                  <X size={16} />
-                </button>
+                <IconButton variant="close" size="md" onClick={onClose} title="Cerrar" aria-label="Cerrar" />
               </div>
 
               <div className={styles.formBody} data-modal-stack>
@@ -944,17 +953,25 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
                 </div>
               </div>
 
-              <div className={styles.formFooter}>
-                <button type="button" className={styles.cancelBtn} onClick={goBack}>
-                  Atrás
-                </button>
-                <button
-                  type="submit"
-                  className={styles.submitBtn}
-                  disabled={isSubmitting || (tipoOperacion === 'fx' && !simularTransferenciaData)}
-                >
-                  {isSubmitting ? 'Procesando...' : submitTitle}
-                </button>
+              <div className={modalStyles.footer}>
+                <ModalFooter
+                  secondary={
+                    <Button type="button" variant="secondary" fullWidth onClick={goBack} disabled={isSubmitting}>
+                      Atrás
+                    </Button>
+                  }
+                  primary={
+                    <Button
+                      type="submit"
+                      variant="primary"
+                      fullWidth
+                      loading={isSubmitting}
+                      disabled={tipoOperacion === 'fx' && !simularTransferenciaData}
+                    >
+                      {submitTitle}
+                    </Button>
+                  }
+                />
               </div>
             </form>
           </div>

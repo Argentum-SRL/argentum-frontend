@@ -209,43 +209,10 @@
   outline-offset: 0;
 }
 
-.inlineSearchClear {
+/* Posicionamiento absoluto del IconButton para limpiar búsqueda */
+.inlineSearchWrap .inlineSearchClearPos {
   position: absolute;
-  right: 5px;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  border: none;
-  background: var(--surface-alt);
-  color: var(--text-2);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  padding: 0;
-  touch-action: manipulation;
-  user-select: none;
-  -webkit-user-select: none;
-  transition: background-color var(--motion-fast) var(--ease-out),
-              color var(--motion-fast) var(--ease-out);
-}
-
-.inlineSearchClear::before {
-  content: '';
-  position: absolute;
-  inset: -11px;
-}
-
-.inlineSearchClear:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .inlineSearchClear:hover {
-    background: var(--border);
-    color: var(--text);
-  }
+  right: 2px;
 }
 
 .searchEmpty {
@@ -352,8 +319,7 @@
   .trigger,
   .chevron,
   .option,
-  .inlineSearchInput,
-  .inlineSearchClear {
+  .inlineSearchInput {
     transition: none;
   }
 }

@@ -70,46 +70,6 @@
   letter-spacing: -0.2px;
 }
 
-.backBtn, .closeBtn {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: none;
-  background: var(--surface-alt);
-  color: var(--text-2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: background 120ms ease;
-}
-
-.backBtn {
-  position: relative;
-}
-
-.backBtn::before {
-  content: '';
-  position: absolute;
-  inset: -6px;
-}
-
-.closeBtn {
-  position: relative;
-}
-
-.closeBtn::before {
-  content: '';
-  position: absolute;
-  inset: -6px;
-}
-
-.backBtn:hover, .closeBtn:hover {
-  background: var(--border);
-  color: var(--text);
-}
-
 .formBody {
   padding: var(--modal-header-gap) var(--modal-pad-x) var(--modal-footer-gap); /* Separación oficial v3 */
   flex: 1;
@@ -260,57 +220,6 @@
   gap: 6px;
 }
 
-/* ── Footer (Idéntico a TransaccionModal) ────────────────────────────────── */
-.formFooter {
-  padding: var(--modal-footer-pad-top) var(--modal-pad-x) var(--modal-footer-pad-bottom); /* Espaciado oficial del pie */
-  background: var(--surface);
-  display: flex;
-  gap: var(--modal-footer-btn-gap); /* Separación oficial entre botones del pie */
-  flex-shrink: 0;
-}
-
-.cancelBtn {
-  flex: 1;
-  height: 44px;
-  border-radius: 12px;
-  border: 1.5px solid var(--surface-alt);
-  background: transparent;
-  color: var(--text-2);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 120ms ease, color 120ms ease;
-  font-family: inherit;
-}
-
-.cancelBtn:hover {
-  background: var(--surface-alt);
-  color: var(--text);
-}
-
-.submitBtn {
-  flex: 2;
-  height: 44px;
-  border-radius: 12px;
-  border: none;
-  background: var(--primary);
-  color: white;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: opacity 120ms ease;
-  font-family: inherit;
-}
-
-.submitBtn:hover:not(:disabled) {
-  opacity: 0.88;
-}
-
-.submitBtn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
 /* ── Mobile Responsive Bottom Sheet Refinements (<768px) ─────────────────── */
 @media (max-width: 767.98px) {
   .modalTransferencia {
@@ -346,23 +255,6 @@
     gap: var(--modal-field-gap); /* Separación estándar entre campos */
   }
 
-  .formFooter {
-    padding: var(--modal-footer-pad-top) var(--modal-pad-x) var(--modal-footer-pad-bottom); /* Espaciado oficial del pie */
-    gap: var(--modal-footer-btn-gap); /* Separación oficial entre botones del pie */
-  }
-
-  .cancelBtn {
-    height: 46px;
-    border-radius: 12px;
-    font-size: 14px;
-  }
-
-  .submitBtn {
-    height: 46px;
-    border-radius: 12px;
-    font-size: 14.5px;
-  }
-
   .summaryBox {
     padding: 12px 14px;
     gap: 8px;
@@ -374,10 +266,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cancelBtn,
-  .submitBtn,
-  .backBtn,
-  .closeBtn,
   .fieldInput {
     transition: none;
     transform: none;

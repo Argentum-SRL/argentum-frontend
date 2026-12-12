@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { Search, X, Filter, Calendar, ChevronDown } from '@/components/ui/icons'
+import { IconButton } from '@/components/ui'
 import type { Billetera } from '@/types'
 import { TransferenciasFilterMobileModal } from './TransferenciasFilterMobileModal'
 import SegmentedControl from '@/components/ui/SegmentedControl'
@@ -121,14 +122,14 @@ export const TransferenciasFilterBar: React.FC<TransferenciasFilterBarProps> = (
                 )}
               </div>
 
-              <button
-                type="button"
-                className={styles.mobileSearchTriggerBtn}
+              <IconButton
+                variant="subtle"
+                size="md"
                 onClick={handleOpenMobileSearch}
                 aria-label="Buscar"
               >
-                <Search size={16} />
-              </button>
+                <Search size={16} aria-hidden="true" />
+              </IconButton>
             </div>
 
             {/* Mobile Expanded Search Bar */}
@@ -144,14 +145,13 @@ export const TransferenciasFilterBar: React.FC<TransferenciasFilterBarProps> = (
                 value={busqueda}
                 onChange={(e) => onBusquedaChange(e.target.value)}
               />
-              <button
-                type="button"
-                className={styles.mobileExpandedSearchClose}
+              <IconButton
+                variant="close"
+                size="sm"
+                className={styles.mobileExpandedSearchDismissPos}
                 onClick={handleCloseMobileSearch}
                 aria-label="Cerrar búsqueda"
-              >
-                <X size={16} />
-              </button>
+              />
             </div>
           </>
         ) : (
@@ -196,17 +196,18 @@ export const TransferenciasFilterBar: React.FC<TransferenciasFilterBarProps> = (
               </div>
 
               {periodoPreset !== 'ciclo' && (
-                <button
-                  type="button"
-                  className={styles.pillRemove}
+                <IconButton
+                  variant="ghost"
+                  size="sm"
+                  className={styles.pillRemoveTone}
                   onClick={(e) => {
                     e.stopPropagation()
                     onPeriodoPresetChange('ciclo')
                   }}
                   aria-label="Restablecer período al ciclo actual"
                 >
-                  <X size={13} />
-                </button>
+                  <X size={13} aria-hidden="true" />
+                </IconButton>
               )}
 
               {datePopoverOpen && (
@@ -273,14 +274,15 @@ export const TransferenciasFilterBar: React.FC<TransferenciasFilterBarProps> = (
                 onChange={(e) => onBusquedaChange(e.target.value)}
               />
               {busqueda && (
-                <button
-                  type="button"
-                  className={styles.clearSearchBtn}
+                <IconButton
+                  variant="close"
+                  size="sm"
+                  className={styles.clearSearchPos}
                   onClick={() => onBusquedaChange('')}
                   aria-label="Limpiar búsqueda"
                 >
-                  <X size={12} />
-                </button>
+                  <X size={12} aria-hidden="true" />
+                </IconButton>
               )}
             </div>
           </>

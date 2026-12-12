@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo, type ReactNode } from 'react'
 import { Plus, Sparkles, ChevronLeft } from '@/components/ui/icons'
-import { Button } from '@/components/ui'
+import { Button, IconButton } from '@/components/ui'
 import ViewerKpisBlock from './ViewerKpisBlock'
 import analisisService, { type AnalisisResumenResponse, type InformePersonalizadoItem } from '@/services/analisis.service'
 import { PLANTILLAS_RAPIDAS, type PlantillaRapidaItem } from './plantillasInforme'
@@ -250,15 +250,15 @@ export default function MisInformesTab({
         {!onInformeActivoChange && (
           <header className={styles.viewerHeader}>
             <div className={styles.viewerTitleGroup}>
-              <button
-                type="button"
-                className={styles.viewerBackBtn}
+              <IconButton
+                variant="subtle"
+                size="md"
                 onClick={handleVolverGaleria}
                 aria-label="Atrás"
                 title="Atrás"
               >
-                <ChevronLeft size={18} />
-              </button>
+                <ChevronLeft size={18} aria-hidden="true" />
+              </IconButton>
               <div className={styles.viewerTitleText}>
                 <h2 className={styles.viewerTitle} title={activeInforme.nombre}>{activeInforme.nombre}</h2>
                 {activeInforme.descripcion && (
@@ -337,9 +337,8 @@ export default function MisInformesTab({
       {/* Acción Nuevo Informe cuando hay informes guardados */}
       {informes.length > 0 && (
         <div className={styles.sectionTopBar}>
-          <Button onClick={handleIniciarNuevo}>
-            <Plus size={16} />
-            <span>Nuevo Informe</span>
+          <Button onClick={handleIniciarNuevo} leftIcon={<Plus size={16} />}>
+            Nuevo Informe
           </Button>
         </div>
       )}
@@ -360,14 +359,9 @@ export default function MisInformesTab({
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            className={styles.heroCalloutBtn}
-            onClick={handleIniciarNuevo}
-          >
-            <Plus size={15} />
-            <span>Crear desde cero</span>
-          </button>
+          <Button variant="primary" size="sm" shape="pill" leftIcon={<Plus size={15} />} onClick={handleIniciarNuevo}>
+            Crear desde cero
+          </Button>
         </div>
       ) : (
         <>
@@ -386,9 +380,11 @@ export default function MisInformesTab({
             ))}
           </div>
           {informes.length > 8 && (
-            <button type="button" className={styles.verMasBtn} onClick={() => setMostrarTodosInformes(!mostrarTodosInformes)}>
-              {mostrarTodosInformes ? 'Ver menos' : `Ver todas (${informes.length})`}
-            </button>
+            <div className={styles.verMasWrap}>
+              <Button variant="ghost" size="sm" shape="pill" onClick={() => setMostrarTodosInformes(!mostrarTodosInformes)}>
+                {mostrarTodosInformes ? 'Ver menos' : `Ver todas (${informes.length})`}
+              </Button>
+            </div>
           )}
         </>
       )}

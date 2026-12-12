@@ -36,36 +36,6 @@
   margin: 0;
 }
 
-/* Botón "Nueva" — visible en mobile Y desktop */
-.nuevaBtn {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 14px;
-  height: 38px;
-  border-radius: 12px;
-  background: var(--primary);
-  color: white;
-  font-size: 13px;
-  font-weight: 700;
-  border: none;
-  cursor: pointer;
-  white-space: nowrap; /* nowrap-ok: botón Nueva transacción en cabecera */
-  flex-shrink: 0;
-  transition: opacity 120ms ease, transform 120ms ease;
-}
-
-.nuevaBtn::before {
-  content: '';
-  position: absolute;
-  inset: -3px 0;
-}
-
-.nuevaBtn:hover {
-  opacity: 0.88;
-}
-
 /* " transacción" — oculto en mobile, visible en desktop */
 .btnSuffix {
   display: none;
@@ -75,37 +45,10 @@
   display: flex;
   align-items: center;
   gap: 12px;
+  flex-shrink: 0;
 }
 
-.btnGhost {
-  position: relative;
-  background: transparent;
-  color: var(--text-2);
-  border: none;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  padding: 8px 12px;
-  border-radius: 8px;
-  transition: background 0.2s, color 0.2s;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.btnGhost::before {
-  content: '';
-  position: absolute;
-  inset: -6px 0;
-}
-
-.btnGhost:hover {
-  background: var(--surface-alt);
-  color: var(--text);
-}
-
-.btnGhost.btnTabActive {
-  background: var(--surface-alt);
+.btnTabActive {
   color: var(--primary);
 }
 
@@ -209,20 +152,9 @@
   font-weight: 500;
 }
 
-.btnIcon {
-  margin-right: 6px;
-  display: inline-block;
-  vertical-align: -3px;
-}
-
 @media (min-width: 768px) {
   .page {
     gap: var(--module-gap-desktop);
-  }
-
-  .nuevaBtn {
-    padding: 0 18px;
-    height: 40px;
   }
 
   .btnSuffix {
@@ -231,18 +163,12 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .nuevaBtn:hover {
-    transform: translateY(-1px);
-  }
-
   .pendientesLink:hover {
     transform: translateX(2px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nuevaBtn,
-  .btnGhost,
   .pendientesBanner,
   .pendientesLink {
     transition: none;

@@ -214,21 +214,44 @@ export function FiltroTipo() {
 
 ---
 
-## 6. Botones de Acción (`ui/Button`)
+## 6. Sistema Unificado de Botones y Controles (`ui/Button`, `ui/ButtonLink`, `ui/IconButton`)
 
-El componente canónico `ui/Button` estandariza las interacciones principales en modales y páginas:
+Todos los disparadores de acción, enlaces con apariencia de botón y botones solo de ícono del producto se construyen sobre la tríada canónica exportada desde `@/components/ui`, **sin bordes ni recuadros** (`border: none`) por defecto:
 
-- **Variantes soportadas:**
-  - `primary`: Botón principal de confirmación / guardado.
-  - `secondary`: Acción secundaria neutral.
-  - `outline`: Acción bordeada de soporte.
-  - `ghost`: Botón sin fondo para acciones contextuales discretas.
-  - `danger`: Acción destructiva explícita (e.g. eliminar).
-- **Regla del Footer de Modales:**
-  El footer de todo modal debe contener exactamente **dos botones**, sin línea divisoria superior:
-  - Botón "Cancelar" o secundario: `flex: 1`
-  - Botón "Confirmar" / principal: `flex: 2`
-  - Gap entre botones: `--modal-footer-btn-gap` (`12px`).
+### 6.1 `<Button>` (`src/components/ui/Button/Button.tsx`)
+- **Variantes semánticas WCAG 2.2 AA (Light y Dark Mode):**
+  - `primary`: Acción principal (`var(--primary)`, texto `#FFFFFF`, sin borde).
+  - `secondary`: Acción secundaria neutral con relleno suave (`var(--surface-alt)`, texto `var(--text)`, sin borde).
+  - `ghost`: Acción discreta o contextual (fondo transparente, sin borde, hover en `var(--surface-alt)`).
+  - `danger`: Acción destructiva sólida (`var(--error-solid)`, texto `#FFFFFF`, contraste ≥ 4.5:1 en Light y Dark).
+  - `danger-ghost`: Acción destructiva sutil / terciaria (fondo transparente, texto `var(--error)`, sin borde).
+  - `outline`: Variante heredada acotada únicamente a `Button.module.css` (no usar como default; preferir `secondary` o `ghost`).
+- **Escala de tamaños (`size`) con área táctil ≥ 44px:**
+  - `sm`: `36px` (`--control-h-sm`, área táctil extendida a `44px` vía `::before`, ícono `14px`).
+  - `md` (default): `44px` (`--control-h`, ícono `16px`).
+  - `lg`: `48px` (ícono `18px`).
+- **Formas (`shape`):**
+  - `rounded` (default): `var(--control-radius)` (`12px`) — pies de modal, formularios y botones de ancho completo en cards.
+  - `pill`: `9999px` — cabeceras de página, acciones inline compactas, banners y CTAs de autenticación.
+- **Props y accesibilidad:** extiende `ButtonHTMLAttributes<HTMLButtonElement>` con `forwardRef`, `type="button"` por defecto, `leftIcon` / `rightIcon` con compensación óptica horizontal (`-2px`), `fullWidth`, y `loading` accesible (`aria-busy="true"` + `aria-disabled="true"` con ancho estable sin expulsar el foco del teclado).
+
+### 6.2 `<ButtonLink>` (`src/components/ui/Button/ButtonLink.tsx`)
+- Comparte exactamente `Button.module.css` (`variant`, `size`, `shape`, `fullWidth`, `leftIcon`, `rightIcon`) sobre `<Link to={...}>` de React Router o `<a href={...}>` externo/descarga, eliminando clases duplicadas de enlaces-botón (`.primaryButton`, `.submitBtn`, `.whatsappBannerBtn`, `.seeAll`, `.actionBtn`).
+
+### 6.3 `<IconButton>` (`src/components/ui/IconButton/IconButton.tsx`)
+- **100% circular (`border-radius: 50%`), sin bordes (`border: none`)** y con área táctil garantizada ≥ 44×44px mediante `::before`.
+- **Etiqueta accesible obligatoria:** `aria-label` es requerido por contrato TypeScript (custodiado además por `AC.10`).
+- **Variantes:** `ghost` (default), `subtle` (fondo `var(--surface-alt)`), `danger-ghost` (`var(--error)`) y `close` (botón canónico de cierre con `X` automática, cumple R37/U7).
+- **Tamaños:** `sm` (`28px`), `md` (`32px`, default) y `lg` (`40px`).
+
+### 6.4 `<ModalFooter>` y `SegmentedControl`
+- **Pie de modal (`<ModalFooter>`):** exactamente 1 o 2 botones con `shape="rounded"` (`12px`) y sin línea divisoria superior (`R07 = 0`). Con dos botones: secundario (`flex: 1`) + principal (`flex: 2`), `gap: var(--modal-footer-btn-gap)` (`12px`, `R33 = 0`) y `padding-bottom: var(--modal-footer-pad-bottom)`.
+- **Selector segmentado (`SegmentedControl`):** riel sin borde (`border: none`), indicador deslizable con arrastre elástico tipo iOS y área táctil extendida de `44px`.
+
+### 6.5 Candados Automáticos Anti-Regresión (`R39`, `R40`, `AC.10`)
+- **`R39` (`scripts/audit-design-rules.mjs`):** prohíbe `border-radius` distinto de `50%`/`9999px` en `IconButton` o botones icon-only, y prohíbe `border` distinto de `none`/`0` en clases de botones estándar fuera de `Button.module.css` (`.outline`), `SegmentedControl`, `SelectInput` y controles de input/selección especializados (`R39 = 0`).
+- **`R40` (`scripts/audit-design-rules.mjs`):** prohíbe `<button>` nativos sin atributo `type` explícito (`"button"`, `"submit"` o `"reset"`) en todo `src/**/*.tsx` (`R40 = 0`).
+- **`AC.10` (`src/styles/accesibilidad.test.ts`):** exige que todo `<button>` nativo o `<IconButton>` sin texto visible directo (icon-only / solo SVG) declare `aria-label` o `aria-labelledby`.
 
 ---
 
@@ -460,6 +483,8 @@ El componente `Modal` soporta la prop `variant?: 'dialog' | 'sheet'` (por defect
 17. ❌ Márgenes perimetrales redundantes en raíces de páginas/módulos (`pages/app/**`) (R35 = 0): prohibido declarar `padding-inline` propio, `max-width` artificial centrado con `margin: 0 auto`, o `padding-bottom` que duplique el despeje de la barra de navegación móvil gestionado por `AppLayout`.
 18. ❌ Textos o etiquetas visibles al usuario con siglas "ARS" o "USD" (R36 = 0). La interfaz debe presentar exclusivamente "Pesos" (en vez de "ARS") y "Dólares" (en vez de "USD"), formateando billeteras con `formatMoneda(moneda)` y montos con `formatMonto(monto, moneda)`.
 19. ❌ Agregar `!important` fuera de casos indispensables de navegador/accesibilidad (anti-zoom iOS 16px, `prefers-reduced-motion`, overrides de terceros; regla `R10`). Todo conflicto propio de estilos se resuelve con orden de cascada o especificidad.
+20. ❌ Botones icon-only con `border-radius` distinto de `50%`/`9999px` o botones de acción estándar con `border` distinto de `none`/`0` fuera de `Button.module.css` (`.outline`) y controles especializados (`R39 = 0`).
+21. ❌ Elementos `<button>` nativos sin atributo `type` explícito (`"button"`, `"submit"` o `"reset"`) en `src/**/*.tsx` (`R40 = 0`), o botones icon-only / `<IconButton>` sin `aria-label`/`aria-labelledby` (`AC.10`).
 
 ---
 

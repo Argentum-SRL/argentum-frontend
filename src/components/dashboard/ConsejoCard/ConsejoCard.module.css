@@ -54,40 +54,7 @@
 .feedbackActions {
   display: flex;
   align-items: center;
-  gap: 4px;
-}
-
-.feedbackBtn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: none;
-  background: transparent;
-  color: var(--text-3, rgba(255, 255, 255, 0.4));
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: color 0.15s ease, background-color 0.15s ease;
-}
-
-.feedbackBtn::before {
-  content: '';
-  position: absolute;
-  /* toque-ok: gap 4px entre botones vecinos en .feedbackActions */
-  inset: -8px -2px;
-}
-
-.feedbackBtn:hover {
-  color: var(--text, #fff);
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.feedbackBtn:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
+  gap: 8px;
 }
 
 .content {
@@ -106,21 +73,8 @@
   min-width: 0;
 }
 
-.content .actionBtn {
-  position: relative;
+.content > button {
   flex-shrink: 0;
-  height: var(--control-h-sm, 36px);
-  min-width: unset;
-  padding: 0 var(--space-md, 16px);
-  font-size: 13px;
-  font-weight: 600;
-  border-radius: var(--control-radius, 12px);
-}
-
-.content .actionBtn::before {
-  content: '';
-  position: absolute;
-  inset: -4px 0;
 }
 
 @media (max-width: 767.98px) {
@@ -134,20 +88,14 @@
     gap: var(--space-sm);
   }
 
-  .content .actionBtn {
+  .content > button {
     width: 100%;
-    height: auto;
-    min-height: var(--control-h, 44px);
-    padding-block: 8px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .card {
     animation: none;
-    transition: none;
-  }
-  .feedbackBtn {
     transition: none;
   }
 }

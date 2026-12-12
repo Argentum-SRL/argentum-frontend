@@ -333,36 +333,14 @@
   margin-left: 2px;
 }
 
-.deleteBtn {
-  position: relative;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  border: none;
-  background: transparent;
-  color: var(--text-3);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
+/* Aparición suave en hover/foco del IconButton eliminar dentro de la fila */
+.actionsArea .rowDeleteAction {
   opacity: 0;
-  transform: scale(0.9);
-  transition: opacity 0.15s ease, transform 0.15s ease, background-color 0.15s ease, color 0.15s ease;
 }
 
-.deleteBtn::before {
-  content: '';
-  position: absolute;
-  inset: -6px;
-}
-
-.row:hover .deleteBtn {
+.row:hover .rowDeleteAction,
+.actionsArea .rowDeleteAction:focus-visible {
   opacity: 1;
-}
-
-.deleteBtn:hover {
-  background: var(--error-bg);
-  color: var(--error);
 }
 
 .chevronAffordance {
@@ -449,10 +427,6 @@
     transform: scale(1.04);
   }
 
-  .row:hover .deleteBtn {
-    transform: scale(1);
-  }
-
   .rowClickable:hover .chevronAffordance {
     transform: translateX(2px);
   }
@@ -461,7 +435,6 @@
 @media (prefers-reduced-motion: reduce) {
   .rowClickable,
   .avatarContainer,
-  .deleteBtn,
   .chevronAffordance {
     transition: none;
     animation: none;

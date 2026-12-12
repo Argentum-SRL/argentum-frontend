@@ -3,6 +3,7 @@ import { CategoriaIcon } from '@/components/ui/CategoriaIcon'
 import { SubcategoriaIcon } from '@/components/ui/SubcategoriaIcon'
 import { Search, X } from '@/components/ui/icons'
 import categoriaService from '@/services/categoria.service'
+import { IconButton } from '../IconButton/IconButton'
 import { Skeleton } from '../Skeleton'
 import {
   combinarResultados,
@@ -164,26 +165,27 @@ export const CategoriaBuscador: React.FC<CategoriaBuscadorProps> = ({
               placeholder="Buscar categoría"
               aria-label="Buscar categoría"
             />
-            <button
-              type="button"
-              className={styles.inlineSearchClear}
+            <IconButton
+              variant="close"
+              size="sm"
+              className={styles.inlineSearchClearPos}
               onClick={handleCerrar}
               aria-label="Cerrar búsqueda de categoría"
               title="Cerrar búsqueda"
             >
-              <X size={13} strokeWidth={2.2} />
-            </button>
+              <X size={13} strokeWidth={2.2} aria-hidden="true" />
+            </IconButton>
           </div>
         ) : (
-          <button
-            type="button"
-            className={styles.searchTriggerBtn}
+          <IconButton
+            variant="subtle"
+            size="sm"
             onClick={handleAbrir}
             aria-label="Buscar categoría"
             title="Buscar categoría"
           >
-            <Search size={14} strokeWidth={2} />
-          </button>
+            <Search size={14} strokeWidth={2} aria-hidden="true" />
+          </IconButton>
         )}
       </div>
 

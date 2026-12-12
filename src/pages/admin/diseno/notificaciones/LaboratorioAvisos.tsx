@@ -15,6 +15,7 @@ import {
   Search,
   ShieldCheck,
 } from '@/components/ui/icons'
+import { Button, ButtonLink } from '@/components/ui'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import { useTheme } from '@/hooks/useTheme'
 import api from '@/services/api'
@@ -508,21 +509,18 @@ export default function LaboratorioAvisos() {
           </div>
 
           <div className={styles.headerActions}>
-            <Link to="/admin" className={styles.actionBtn}>
-              <ArrowLeft size={15} />
-              <span>Volver a Administración</span>
-            </Link>
-            <button
-              type="button"
-              className={`${styles.actionBtn} ${styles.primaryBtn}`}
+            <ButtonLink to="/admin" variant="secondary" size="sm" leftIcon={<ArrowLeft size={15} />}>
+              Volver a Administración
+            </ButtonLink>
+            <Button
+              variant="primary"
+              size="sm"
               onClick={revisarTodos}
             >
-              <span>
-                {revisando
-                  ? `Revisando ${progresoActual} de ${cantidadCatalogo}`
-                  : 'Revisar todos'}
-              </span>
-            </button>
+              {revisando
+                ? `Revisando ${progresoActual} de ${cantidadCatalogo}`
+                : 'Revisar todos'}
+            </Button>
           </div>
         </div>
       </header>
@@ -556,14 +554,14 @@ export default function LaboratorioAvisos() {
             ariaLabel="Tipo de aviso de prueba"
             size="sm"
           />
-          <button
-            type="button"
-            className={`${styles.actionBtn} ${styles.primaryBtn}`}
+          <Button
+            variant="primary"
+            size="sm"
             onClick={probarTextoLibre}
             disabled={!textoLibre.trim()}
           >
-            <span>Mostrar texto</span>
-          </button>
+            Mostrar texto
+          </Button>
         </div>
       </section>
 
@@ -669,14 +667,14 @@ export default function LaboratorioAvisos() {
                 />
               </div>
 
-              <button
-                type="button"
-                className={`${styles.actionBtn} ${styles.primaryBtn}`}
+              <Button
+                variant="primary"
+                size="sm"
                 onClick={() => dispararVistas(tipoActivo, textoActivo)}
                 disabled={!textoActivo}
               >
-                <span>Mostrar</span>
-              </button>
+                Mostrar
+              </Button>
             </div>
 
             {elegido && (
@@ -797,16 +795,14 @@ export default function LaboratorioAvisos() {
                   {cortadosEnCelular} de {resultados.length} avisos se cortan en
                   celular
                 </p>
-                <button
-                  type="button"
-                  className={styles.sortBtn}
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  leftIcon={<ArrowUpDown size={14} />}
                   onClick={() => setOrdenDesc((prev) => !prev)}
                 >
-                  <ArrowUpDown size={14} />
-                  <span>
-                    Ordenar por largo ({ordenDesc ? 'mayor a menor' : 'menor a mayor'})
-                  </span>
-                </button>
+                  Ordenar por largo ({ordenDesc ? 'mayor a menor' : 'menor a mayor'})
+                </Button>
               </div>
 
               <div className={styles.tableWrap}>

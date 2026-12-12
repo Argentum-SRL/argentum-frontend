@@ -57,89 +57,6 @@
   flex-shrink: 0;
 }
 
-.actionRow {
-  display: flex;
-  gap: var(--modal-footer-btn-gap);
-  width: 100%;
-}
-
-.cancelBtn {
-  flex: 1;
-  height: 44px;
-  border-radius: 12px;
-  border: 1.5px solid var(--surface-alt);
-  background: transparent;
-  color: var(--text-2);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 120ms ease, color 120ms ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.cancelBtn:hover {
-  background: var(--surface-alt);
-  color: var(--text);
-}
-
-.submitBtn {
-  flex: 2;
-  height: 44px;
-  border-radius: 12px;
-  border: none;
-  background: var(--primary);
-  color: white;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: opacity 120ms ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.submitBtn:hover:not(:disabled) {
-  opacity: 0.88;
-}
-
-.submitBtn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-/* Cancelar importación completa */
-.cancelImportBtn {
-  position: relative;
-  width: 100%;
-  height: 38px;
-  border-radius: 10px;
-  border: 1px dashed rgba(220, 38, 38, 0.3);
-  background: transparent;
-  color: #DC2626;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 120ms ease, border-style 120ms ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  margin-top: 4px;
-}
-
-.cancelImportBtn::before {
-  content: '';
-  position: absolute;
-  inset: -4px 0;
-}
-
-.cancelImportBtn:hover {
-  background: rgba(220, 38, 38, 0.05);
-  border-style: solid;
-}
-
 /* ── Checkbox Group (Titulares) ──────────────────────────────────────────── */
 .checkboxGroup {
   display: flex;
@@ -310,9 +227,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cancelBtn,
-  .submitBtn,
-  .cancelImportBtn,
   .checkboxItem,
   .selectField {
     transition: none;

@@ -10,7 +10,7 @@ import {
   HelpCircle,
   Edit3,
 } from '@/components/ui/icons';
-import { MontoInput, TextoConAyuda } from '@/components/ui';
+import { Button, MontoInput, TextoConAyuda } from '@/components/ui';
 import SegmentedControl from '@/components/ui/SegmentedControl';
 import type { InflacionEsperadaData, ConvenienciaResult as IConvenienciaResult } from '@/types/tools';
 import { MAX_MONTO_INTEGRIDAD } from '@/lib/constants/limits';
@@ -660,15 +660,15 @@ export const ConvenienciaForm: React.FC<ConvenienciaFormProps> = ({
                           </div>
 
                           {!isIpcOfficialUsed && ipcData?.valor_mensual != null && (
-                            <button
-                              type="button"
-                              className={cStyles.syncIpcBtn}
+                            <Button
+                              variant="secondary"
+                              size="sm"
+                              leftIcon={<RefreshCcw size={12} className={isRotating ? cStyles.spinIcon : ''} />}
                               onClick={syncIpc}
                               title="Volver a la inflación que se espera"
                             >
-                              <RefreshCcw size={12} className={isRotating ? cStyles.spinIcon : ''} />
-                              <span>{formatPorcentaje(ipcData.valor_mensual)}</span>
-                            </button>
+                              {formatPorcentaje(ipcData.valor_mensual)}
+                            </Button>
                           )}
                         </div>
                       ) : (
@@ -880,101 +880,93 @@ export const ConvenienciaForm: React.FC<ConvenienciaFormProps> = ({
       <div className={cStyles.footerBar}>
         <div>
           {currentStep === 2 && (
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="sm"
+              leftIcon={<ArrowLeft size={14} />}
               onClick={() => setCurrentStep(1)}
-              className={cStyles.backStepBtn}
             >
-              <ArrowLeft size={14} />
-              <span>Volver a contado</span>
-            </button>
+              Volver a contado
+            </Button>
           )}
 
           {currentStep === 3 && !resultado && (
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="sm"
+              leftIcon={<ArrowLeft size={14} />}
               onClick={() => setCurrentStep(2)}
-              className={cStyles.backStepBtn}
             >
-              <ArrowLeft size={14} />
-              <span>Volver a financiación</span>
-            </button>
+              Volver a financiación
+            </Button>
           )}
 
           {currentStep === 3 && resultado && (
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="sm"
+              leftIcon={<ArrowLeft size={14} />}
               onClick={() => {
                 setStep3View('resultado');
                 setCurrentStep(2);
               }}
-              className={cStyles.backStepBtn}
             >
-              <ArrowLeft size={14} />
-              <span>Modificar condiciones</span>
-            </button>
+              Modificar condiciones
+            </Button>
           )}
         </div>
 
         <div>
           {currentStep === 1 && (
-            <button
-              type="button"
+            <Button
+              variant="primary"
+              size="md"
               disabled={!canGoToStep2}
+              rightIcon={<ArrowRight size={14} />}
               onClick={() => canGoToStep2 && setCurrentStep(2)}
-              className={cStyles.primaryActionBtn}
             >
-              <span>Continuar con la financiación</span>
-              <ArrowRight size={14} />
-            </button>
+              Continuar con la financiación
+            </Button>
           )}
 
           {currentStep === 2 && (
-            <button
-              type="button"
+            <Button
+              variant="primary"
+              size="md"
               disabled={!canGoToStep3}
+              rightIcon={<ArrowRight size={14} />}
               onClick={() => canGoToStep3 && setCurrentStep(3)}
-              className={cStyles.primaryActionBtn}
             >
-              <span>Continuar al análisis</span>
-              <ArrowRight size={14} />
-            </button>
+              Continuar al análisis
+            </Button>
           )}
 
           {currentStep === 3 && !resultado && (
-            <button
-              type="button"
+            <Button
+              variant="primary"
+              size="md"
               disabled={!canCalculate || calculando}
+              loading={calculando}
+              rightIcon={<ArrowRight size={14} />}
               onClick={onCalcular}
-              className={cStyles.primaryActionBtn}
             >
-              {calculando ? (
-                <>
-                  <span className={cStyles.btnSpinner} />
-                  <span>Calculando…</span>
-                </>
-              ) : (
-                <>
-                  <span>Analizar alternativas</span>
-                  <ArrowRight size={14} />
-                </>
-              )}
-            </button>
+              Analizar alternativas
+            </Button>
           )}
 
           {currentStep === 3 && resultado && (
-            <button
-              type="button"
+            <Button
+              variant="secondary"
+              size="md"
+              leftIcon={<RotateCcw size={13} />}
               onClick={() => {
                 setStep3View('resultado');
                 onReset();
                 setCurrentStep(1);
               }}
-              className={cStyles.secondaryActionBtn}
             >
-              <RotateCcw size={13} />
-              <span>Nueva simulación</span>
-            </button>
+              Nueva simulación
+            </Button>
           )}
         </div>
       </div>

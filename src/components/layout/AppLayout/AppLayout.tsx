@@ -16,6 +16,7 @@ import {
   Bell, Search, Sun, Moon, LogOut, ChevronDown, User,
   Calculator, Shield
 } from '@/components/ui/icons'
+import { IconButton } from '@/components/ui'
 import { useAuth } from '@/hooks/useAuth'
 import { useTheme } from '@/hooks/useTheme'
 import { useNotificaciones } from '@/hooks/useNotificaciones'
@@ -424,29 +425,38 @@ export default function AppLayout({ children }: AppLayoutProps) {
         <div className={styles.headerRight}>
           {/* Pill 1: Controls */}
           <div className={styles.actionPill}>
-            <button
-              className={styles.topBarBtn}
+            <IconButton
+              variant="ghost"
+              size="md"
+              className={styles.topBarIcon}
               onClick={() => setIsSearchOpen(true)}
               title="Buscar"
+              aria-label="Buscar"
               onMouseEnter={() => setHoveredBtn('search')}
               onMouseLeave={() => setHoveredBtn(null)}
             >
               <Search size={18} strokeWidth={1.75} isHovered={hoveredBtn === 'search'} />
-            </button>
-            <button
-              className={styles.topBarBtn}
+            </IconButton>
+            <IconButton
+              variant="ghost"
+              size="md"
+              className={styles.topBarIcon}
               onClick={() => setIsDrawerOpen(true)}
               title="Notificaciones"
+              aria-label={unreadCount > 0 ? `Notificaciones (${unreadCount} sin leer)` : 'Notificaciones'}
               onMouseEnter={() => setHoveredBtn('bell')}
               onMouseLeave={() => setHoveredBtn(null)}
             >
               <Bell size={18} strokeWidth={1.75} isHovered={hoveredBtn === 'bell'} />
               {unreadCount > 0 && <span className={styles.notifDot} />}
-            </button>
-            <button
-              className={styles.topBarBtn}
+            </IconButton>
+            <IconButton
+              variant="ghost"
+              size="md"
+              className={styles.topBarIcon}
               onClick={toggleTheme}
               title={theme === 'dark' ? 'Modo claro' : 'Modo oscuro'}
+              aria-label={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
               onMouseEnter={() => setHoveredBtn('theme')}
               onMouseLeave={() => setHoveredBtn(null)}
             >
@@ -455,12 +465,13 @@ export default function AppLayout({ children }: AppLayoutProps) {
               ) : (
                 <Moon size={18} strokeWidth={1.75} isHovered={hoveredBtn === 'theme'} />
               )}
-            </button>
+            </IconButton>
           </div>
 
           {/* Pill 2: User Profile */}
           <div className={styles.profileWrapper} ref={profileRef}>
             <button
+              type="button"
               className={styles.profilePill}
               onClick={() => setIsProfileOpen(!isProfileOpen)}
               title={usuario?.nombre ? `${usuario.nombre} (${usuario.email || ''})` : 'Perfil'}
@@ -493,7 +504,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
                   <User size={16} />
                   <span>Mi perfil</span>
                 </Link>
-                <button className={styles.dropdownItem} onClick={() => { setIsProfileOpen(false); void logout(); }}>
+                <button type="button" className={styles.dropdownItem} onClick={() => { setIsProfileOpen(false); void logout(); }}>
                   <LogOut size={16} />
                   <span>Cerrar sesión</span>
                 </button>

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, type FormEvent } from 'react'
-import { X, Wallet } from '@/components/ui/icons'
-import { TextoConAyuda, LunarLoader, DateInput } from '@/components/ui'
+import { Wallet } from '@/components/ui/icons'
+import { TextoConAyuda, LunarLoader, DateInput, Button, IconButton, ModalFooter } from '@/components/ui'
 import { AYUDAS } from '@/data/ayudas'
 import type { Billetera, PrevisualizarFechaSaldoResponse } from '@/types'
 import Modal from '@/components/ui/Modal/Modal'
@@ -157,7 +157,7 @@ export default function CambiarFechaSaldoModal({
     }
   }
 
-  const isCambiarDisabled = !activePreview || isLoadingPreview || isSubmitting || Boolean(error)
+  const isCambiarDisabled = !activePreview || isLoadingPreview || Boolean(error)
 
   return (
     <Modal
@@ -168,8 +168,36 @@ export default function CambiarFechaSaldoModal({
       showHeader={false}
       autoHeight
       ariaLabel="Fecha del saldo"
+      footer={
+        <ModalFooter
+          secondary={
+            <Button
+              type="button"
+              variant="secondary"
+              fullWidth
+              onClick={onClose}
+              disabled={isSubmitting}
+            >
+              Cancelar
+            </Button>
+          }
+          primary={
+            <Button
+              type="submit"
+              form="cambiar-fecha-saldo-form"
+              variant="primary"
+              fullWidth
+              loading={isSubmitting}
+              disabled={isCambiarDisabled}
+            >
+              Cambiar
+            </Button>
+          }
+        />
+      }
     >
       <form
+        id="cambiar-fecha-saldo-form"
         ref={formRef}
         onSubmit={handleCambiar}
         className={styles.modalContainer}
@@ -191,15 +219,13 @@ export default function CambiarFechaSaldoModal({
               </span>
             </div>
           </div>
-          <button
-            type="button"
-            className={styles.closeBtn}
+          <IconButton
+            variant="close"
+            size="md"
             onClick={onClose}
             title="Cerrar"
             aria-label="Cerrar modal"
-          >
-            <X size={18} />
-          </button>
+          />
         </div>
 
         {/* Body */}
@@ -238,32 +264,6 @@ export default function CambiarFechaSaldoModal({
               </p>
             ) : null}
           </div>
-        </div>
-
-        {/* Footer */}
-        <div className={styles.modalFooter}>
-          <button
-            type="button"
-            className={styles.cancelBtn}
-            onClick={onClose}
-            disabled={isSubmitting}
-          >
-            Cancelar
-          </button>
-          <button
-            type="submit"
-            className={styles.submitBtn}
-            disabled={isCambiarDisabled}
-          >
-            {isSubmitting ? (
-              <>
-                <LunarLoader size={16} />
-                <span>Cambiando...</span>
-              </>
-            ) : (
-              'Cambiar'
-            )}
-          </button>
         </div>
       </form>
     </Modal>

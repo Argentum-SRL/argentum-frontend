@@ -268,55 +268,6 @@
   background: #f59e0b;
 }
 
-.saveButton {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-sm);
-  height: 38px;
-  padding: 0 var(--space-lg);
-  border-radius: var(--radius-selector-pill);
-  border: 1px solid var(--primary);
-  background: var(--primary);
-  color: #ffffff;
-  font-size: 0.875rem;
-  font-weight: 600;
-  cursor: pointer;
-  outline: none;
-  white-space: nowrap; /* nowrap-ok: boton guardar configuracion */
-  flex-shrink: 0;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-.saveButton::before {
-  content: '';
-  position: absolute;
-  inset: -5px 0;
-}
-
-.saveButton:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
-.saveButton:active:not(:disabled) {
-  transform: scale(0.97);
-}
-
-.saveButton:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.saveButtonClean {
-  background: var(--surface);
-  color: var(--text-2);
-  border-color: var(--border);
-}
-
 /* ── 4. Sección de Comercios Recordados (Secundaria y Colapsable) ── */
 .comerciosSection {
   margin-top: var(--space-lg);
@@ -562,18 +513,6 @@
     border-color: rgba(var(--primary-rgb), 0.3);
   }
 
-  .saveButton:hover:not(:disabled) {
-    background: var(--primary-light);
-    transform: translateY(-1px);
-    box-shadow: var(--elevation-sm);
-  }
-
-  .saveButtonClean:hover:not(:disabled) {
-    background: var(--surface-alt);
-    color: var(--text);
-    box-shadow: none;
-  }
-
   .cicloSummaryRow:hover {
     background: var(--surface-alt);
     border-color: var(--primary);
@@ -605,15 +544,6 @@
   .dirtyStatusText {
     font-size: 0.75rem;
     gap: var(--space-xs);
-  }
-
-  .saveButton {
-    height: 36px;
-    padding: 0 var(--space-md);
-    gap: var(--space-icon);
-    font-size: 0.8125rem;
-    white-space: normal;
-    text-wrap: balance;
   }
 
   .cicloSummaryRow {
@@ -674,7 +604,6 @@
 
 /* ── 7. Reduced Motion ── */
 @media (prefers-reduced-motion: reduce) {
-  .saveButton,
   .dolarCard,
   .slider,
   .slider::before,

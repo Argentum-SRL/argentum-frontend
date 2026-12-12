@@ -33,7 +33,7 @@ import { getPasswordRequirements, validatePassword, validatePasswordConfirmation
 import { EliminarCuentaModal } from './EliminarCuentaModal'
 import perfilStyles from '../PerfilPage.module.css'
 import localStyles from './TabSeguridad.module.css'
-import { LunarLoader, PerfilSeguridadSkeleton } from '@/components/ui'
+import { Button, IconButton, PerfilSeguridadSkeleton } from '@/components/ui'
 
 interface TabSeguridadProps {
   usuario: Usuario | null
@@ -304,24 +304,24 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
 
                 <div className={localStyles.rowActions}>
                   {!usuario?.email_verificado && usuario?.email && (
-                    <button
-                      type="button"
-                      className={localStyles.btnPrimary}
+                    <Button
+                      variant="primary"
+                      size="sm"
                       onClick={onVerificarEmail}
                     >
                       Reenviar código
-                    </button>
+                    </Button>
                   )}
                   {usuario?.auth_provider !== 'google' && (
-                    <button
-                      type="button"
-                      className={localStyles.btnSecondary}
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      leftIcon={<Edit3 size={14} />}
                       onClick={onEditEmail}
                       title="Cambiar correo electrónico"
                     >
-                      <Edit3 size={13} />
-                      <span>Cambiar</span>
-                    </button>
+                      Cambiar
+                    </Button>
                   )}
                 </div>
               </div>
@@ -351,14 +351,14 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
 
                   {!isEditingPassword && (
                     <div className={localStyles.rowActions}>
-                      <button
-                        type="button"
-                        className={localStyles.btnSecondary}
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        leftIcon={<Key size={14} />}
                         onClick={() => setIsEditingPassword(true)}
                       >
-                        <Key size={13} />
-                        <span>{usuario?.password_configurada ? 'Cambiar contraseña' : 'Crear contraseña'}</span>
-                      </button>
+                        {usuario?.password_configurada ? 'Cambiar contraseña' : 'Crear contraseña'}
+                      </Button>
                     </div>
                   )}
                 </div>
@@ -406,15 +406,16 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
                             placeholder="Ingresá tu contraseña actual"
                             required
                           />
-                          <button
-                            type="button"
-                            className={localStyles.eyeToggleBtn}
+                          <IconButton
+                            variant="ghost"
+                            size="sm"
+                            className={localStyles.eyeTogglePos}
                             onClick={() => setShowPwActual(!showPwActual)}
                             tabIndex={-1}
                             aria-label={showPwActual ? 'Ocultar contraseña actual' : 'Mostrar contraseña actual'}
                           >
-                            {showPwActual ? <EyeOff size={15} /> : <Eye size={15} />}
-                          </button>
+                            {showPwActual ? <EyeOff size={15} aria-hidden="true" /> : <Eye size={15} aria-hidden="true" />}
+                          </IconButton>
                         </div>
                         {fieldErrors.password_actual && (
                           <p id="pw-actual-input-error" className={fieldStyles.error}>
@@ -451,15 +452,16 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
                           placeholder="Ingresá tu nueva contraseña"
                           required
                         />
-                        <button
-                          type="button"
-                          className={localStyles.eyeToggleBtn}
+                        <IconButton
+                          variant="ghost"
+                          size="sm"
+                          className={localStyles.eyeTogglePos}
                           onClick={() => setShowPwNueva(!showPwNueva)}
                           tabIndex={-1}
                           aria-label={showPwNueva ? 'Ocultar nueva contraseña' : 'Mostrar nueva contraseña'}
                         >
-                          {showPwNueva ? <EyeOff size={15} /> : <Eye size={15} />}
-                        </button>
+                          {showPwNueva ? <EyeOff size={15} aria-hidden="true" /> : <Eye size={15} aria-hidden="true" />}
+                        </IconButton>
                       </div>
                       {fieldErrors.password_nueva && (
                         <p id="pw-nueva-input-error" className={fieldStyles.error}>
@@ -538,28 +540,26 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
                     )}
 
                     <div className={localStyles.formActions}>
-                      <button
-                        type="button"
-                        className={localStyles.btnSecondary}
+                      <Button
+                        variant="secondary"
+                        size="sm"
                         onClick={handleCancelPassword}
                         disabled={isSavingPw}
                       >
                         Cancelar
-                      </button>
-                      <button
+                      </Button>
+                      <Button
                         type="submit"
-                        disabled={isSavingPw || !isPwValid}
-                        className={localStyles.btnPrimary}
+                        variant="primary"
+                        size="sm"
+                        disabled={!isPwValid}
+                        loading={isSavingPw}
+                        leftIcon={<Save size={14} />}
                       >
-                        <Save size={13} />
-                        <span>
-                          {isSavingPw
-                            ? 'Guardando...'
-                            : usuario?.password_configurada
-                            ? 'Actualizar contraseña'
-                            : 'Crear contraseña'}
-                        </span>
-                      </button>
+                        {usuario?.password_configurada
+                          ? 'Actualizar contraseña'
+                          : 'Crear contraseña'}
+                      </Button>
                     </div>
                   </form>
                 )}
@@ -628,34 +628,34 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
 
                 <div className={localStyles.rowActions}>
                   {!usuario?.telefono_verificado ? (
-                    <button
-                      type="button"
-                      className={localStyles.btnPrimary}
+                    <Button
+                      variant="primary"
+                      size="sm"
                       onClick={() => navigate('/auth/verificar-telefono', { state: { from: '/app/perfil?tab=seguridad' } })}
                     >
                       Vincular WhatsApp
-                    </button>
+                    </Button>
                   ) : (
                     <>
-                      <button
-                        type="button"
-                        className={localStyles.btnSecondary}
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        leftIcon={<Edit3 size={14} />}
                         onClick={() => navigate('/auth/verificar-telefono', { state: { from: '/app/perfil?tab=seguridad' } })}
                         title="Cambiar número de teléfono"
                       >
-                        <Edit3 size={13} />
-                        <span>Cambiar</span>
-                      </button>
-                      <button
-                        type="button"
-                        className={localStyles.btnDanger}
+                        Cambiar
+                      </Button>
+                      <Button
+                        variant="danger-ghost"
+                        size="sm"
+                        leftIcon={<Unlink size={14} />}
                         onClick={handleDesvincular}
-                        disabled={isDesvinculando}
+                        loading={isDesvinculando}
                         title="Desvincular WhatsApp"
                       >
-                        <Unlink size={13} />
-                        <span>{isDesvinculando ? 'Desvinculando...' : 'Desvincular'}</span>
-                      </button>
+                        Desvincular
+                      </Button>
                     </>
                   )}
                 </div>
@@ -712,14 +712,14 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
               </div>
 
               <div className={localStyles.rowActions}>
-                <button
-                  type="button"
+                <Button
+                  variant="danger-ghost"
+                  size="sm"
+                  leftIcon={<LogOut size={14} />}
                   onClick={handleCerrarSesiones}
-                  className={localStyles.btnDanger}
                 >
-                  <LogOut size={13} />
-                  <span>Cerrar sesiones</span>
-                </button>
+                  Cerrar sesiones
+                </Button>
               </div>
             </div>
 
@@ -735,15 +735,15 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
               </div>
 
               <div className={localStyles.rowActions}>
-                <button
-                  type="button"
-                  disabled={isDownloading}
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  leftIcon={<Download size={14} />}
+                  loading={isDownloading}
                   onClick={handleDescargarMisDatos}
-                  className={localStyles.btnSecondary}
                 >
-                  <Download size={13} />
-                  <span>{isDownloading ? 'Generando archivo...' : 'Descargar datos'}</span>
-                </button>
+                  Descargar datos
+                </Button>
               </div>
             </div>
 
@@ -759,14 +759,14 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
               </div>
 
               <div className={localStyles.rowActions}>
-                <button
-                  type="button"
+                <Button
+                  variant="danger-ghost"
+                  size="sm"
+                  leftIcon={<Trash2 size={14} />}
                   onClick={() => setIsEliminarModalOpen(true)}
-                  className={localStyles.btnDanger}
                 >
-                  <Trash2 size={13} />
-                  <span>Eliminar mi cuenta</span>
-                </button>
+                  Eliminar mi cuenta
+                </Button>
               </div>
             </div>
           </div>
@@ -790,24 +790,17 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
             )}
           </div>
 
-          <button
-            type="button"
+          <Button
+            variant={isDirty ? 'primary' : 'secondary'}
+            size="sm"
+            shape="pill"
             onClick={() => handleSaveAll()}
-            disabled={isSavingSecurity || !isDirty}
-            className={`${localStyles.saveButton} ${!isDirty ? localStyles.saveButtonClean : ''}`}
+            disabled={!isDirty}
+            loading={isSavingSecurity}
+            leftIcon={<Save size={15} />}
           >
-            {isSavingSecurity ? (
-              <>
-                <LunarLoader size={16} />
-                <span>Guardando...</span>
-              </>
-            ) : (
-              <>
-                <Save size={16} />
-                <span>Guardar cambios</span>
-              </>
-            )}
-          </button>
+            Guardar cambios
+          </Button>
         </div>
       </div>
     </div>

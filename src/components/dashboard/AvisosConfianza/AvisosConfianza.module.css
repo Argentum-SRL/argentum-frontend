@@ -88,37 +88,15 @@
   line-height: 1.35;
 }
 
-.closeBtn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: none;
+/* Ajuste tonal de IconButton dentro del banner (sin duplicar geometría ni bordes) */
+.container .bannerDismiss {
   background: transparent;
-  color: var(--text-3, rgba(255, 255, 255, 0.4));
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: color 0.15s ease, background-color 0.15s ease;
+  color: var(--text-3);
 }
 
-.closeBtn::before {
-  content: '';
-  position: absolute;
-  /* toque-ok: gap 12px con .mainAction */
-  inset: -8px -6px;
-}
-
-.closeBtn:hover {
-  color: var(--text, #fff);
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.closeBtn:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
+.container .bannerDismiss:hover {
+  color: var(--text);
+  background: var(--surface-alt);
 }
 
 /* ── Variante Hero Móvil (Tirita compacta sobre fondo marino del Hero) ── */
@@ -165,23 +143,13 @@
   flex-shrink: 0;
 }
 
-.containerHero .closeBtn {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
+.containerHero .heroDismiss {
   background: transparent;
   color: rgba(255, 255, 255, 0.45);
 }
 
-.containerHero .closeBtn::before {
-  content: '';
-  position: absolute;
-  /* toque-ok: gap 8px con .mainAction en aviso compacto del hero */
-  inset: -9px -4px;
-}
-
-.containerHero .closeBtn:hover,
-.containerHero .closeBtn:active {
+.containerHero .heroDismiss:hover,
+.containerHero .heroDismiss:active {
   color: #F8FAFC;
   background: rgba(255, 255, 255, 0.08);
 }
@@ -223,32 +191,11 @@
   .subtitle {
     display: none;
   }
-
-  .closeBtn {
-    width: 26px;
-    height: 26px;
-  }
-
-  .closeBtn::before {
-    /* toque-ok: gap 8px con .mainAction en celular */
-    inset: -9px -4px;
-  }
-
-  .containerHero .closeBtn {
-    width: 26px;
-    height: 26px;
-  }
-
-  .containerHero .closeBtn::before {
-    /* toque-ok: gap 8px con .mainAction en celular */
-    inset: -9px -4px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .container,
-  .containerHero,
-  .closeBtn {
+  .containerHero {
     transition: none;
     animation: none;
   }

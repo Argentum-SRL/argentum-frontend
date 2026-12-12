@@ -1,6 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import {
-  X,
   Calendar,
   Trash2,
   PieChart,
@@ -17,8 +16,9 @@ import {
   TrendingUp,
   Bell,
 } from '@/components/ui/icons'
-import { Button } from '@/components/ui'
+import { Button, IconButton, ModalFooter } from '@/components/ui'
 import Modal from '@/components/ui/Modal/Modal'
+import modalStyles from '@/components/ui/Modal/Modal.module.css'
 import presupuestoService from '@/services/presupuesto.service'
 import transaccionService from '@/services/transaccion.service'
 import type { Presupuesto, PeriodoPresupuesto, Categoria, Billetera, Transaccion } from '@/types'
@@ -384,24 +384,22 @@ export default function PresupuestoDetailModal({
                 <h2 className={styles.headerTitle}>Detalle de presupuesto</h2>
               </div>
               <div className={styles.headerRightActions}>
-                <button 
-                  type="button" 
-                  className={styles.nextSlideBtn} 
+                <IconButton
+                  variant="subtle"
+                  size="md"
                   onClick={() => handleGoStep(2)}
                   aria-label="Ver gastos e historial"
                   title="Ver gastos e historial"
                 >
-                  <ChevronRight size={18} strokeWidth={2} />
-                </button>
-                <button 
-                  type="button" 
-                  className={styles.closeBtn} 
+                  <ChevronRight size={18} strokeWidth={2} aria-hidden="true" />
+                </IconButton>
+                <IconButton
+                  variant="close"
+                  size="md"
                   onClick={onClose}
                   aria-label="Cerrar"
                   title="Cerrar"
-                >
-                  <X size={18} strokeWidth={1.75} />
-                </button>
+                />
               </div>
             </div>
 
@@ -620,15 +618,20 @@ export default function PresupuestoDetailModal({
             </div>
 
             {/* Modal Footer Step 1 */}
-            <div className={styles.footer}>
-              <button
-                type="button"
-                className={styles.primaryBtn}
-                onClick={handleEdit}
-              >
-                <Pencil size={14} />
-                <span>Editar presupuesto</span>
-              </button>
+            <div className={modalStyles.footer}>
+              <ModalFooter
+                primary={
+                  <Button
+                    type="button"
+                    variant="primary"
+                    fullWidth
+                    leftIcon={<Pencil size={14} />}
+                    onClick={handleEdit}
+                  >
+                    Editar presupuesto
+                  </Button>
+                }
+              />
             </div>
           </div>
         )}
@@ -639,27 +642,25 @@ export default function PresupuestoDetailModal({
             {/* Header integrado con botón volver y cerrar */}
             <div className={styles.formHeader}>
               <div className={styles.headerLeft}>
-                <button 
-                  type="button" 
-                  className={styles.backBtn} 
+                <IconButton
+                  variant="subtle"
+                  size="md"
                   onClick={() => handleGoStep(1)}
                   aria-label="Volver al resumen"
                   title="Volver"
                 >
-                  <ChevronLeft size={18} strokeWidth={2.2} />
-                </button>
+                  <ChevronLeft size={18} strokeWidth={2.2} aria-hidden="true" />
+                </IconButton>
                 <h2 className={styles.headerTitle}>Gastos e historial</h2>
               </div>
               <div className={styles.headerRightActions}>
-                <button 
-                  type="button" 
-                  className={styles.closeBtn} 
+                <IconButton
+                  variant="close"
+                  size="md"
                   onClick={onClose}
                   aria-label="Cerrar"
                   title="Cerrar"
-                >
-                  <X size={18} strokeWidth={1.75} />
-                </button>
+                />
               </div>
             </div>
 
@@ -846,15 +847,20 @@ export default function PresupuestoDetailModal({
             </div>
 
             {/* Modal Footer Step 2 */}
-            <div className={styles.footer}>
-              <button
-                type="button"
-                className={styles.volverBtn}
-                onClick={() => handleGoStep(1)}
-              >
-                <ChevronLeft size={15} strokeWidth={2.2} />
-                <span>Volver al resumen</span>
-              </button>
+            <div className={modalStyles.footer}>
+              <ModalFooter
+                primary={
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    fullWidth
+                    leftIcon={<ChevronLeft size={15} strokeWidth={2.2} />}
+                    onClick={() => handleGoStep(1)}
+                  >
+                    Volver al resumen
+                  </Button>
+                }
+              />
             </div>
           </div>
         )}

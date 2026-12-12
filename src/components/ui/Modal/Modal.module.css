@@ -332,14 +332,28 @@
 
 .footerSecondary {
   flex: 1;
+  min-width: 0;
+  display: flex;
 }
 
 .footerPrimary {
   flex: 2;
+  min-width: 0;
+  display: flex;
 }
 
 .footerPrimaryOnly {
   flex: 1;
+  min-width: 0;
+  display: flex;
+}
+
+/* Fuerza ancho completo y radio canónico (12px) en todos los botones del pie */
+.footerSecondary > *,
+.footerPrimary > *,
+.footerPrimaryOnly > * {
+  width: 100%;
+  border-radius: var(--control-radius);
 }
 
 @keyframes fadeIn {

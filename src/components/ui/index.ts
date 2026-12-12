@@ -1,4 +1,15 @@
-import Button from './Button/Button.tsx'
+import Button, {
+  type ButtonProps,
+  type ButtonVariant,
+  type ButtonSize,
+  type ButtonShape,
+} from './Button/Button.tsx'
+import ButtonLink, { type ButtonLinkProps } from './Button/ButtonLink.tsx'
+import IconButton, {
+  type IconButtonProps,
+  type IconButtonVariant,
+  type IconButtonSize,
+} from './IconButton/IconButton.tsx'
 import Field from './Field/Field.tsx'
 import MontoInput, { BanderaArgentina, BanderaUSA } from './MontoInput/MontoInput.tsx'
 import Modal, { type ModalStepDots } from './Modal/Modal.tsx'
@@ -33,7 +44,17 @@ import MontoFit, { type MontoFitProps } from './MontoFit/MontoFit.tsx'
 import TransferenciaDualAvatar, { type TransferenciaDualAvatarProps } from './TransferenciaDualAvatar'
 
 export { 
-  Button, 
+  Button,
+  type ButtonProps,
+  type ButtonVariant,
+  type ButtonSize,
+  type ButtonShape,
+  ButtonLink,
+  type ButtonLinkProps,
+  IconButton,
+  type IconButtonProps,
+  type IconButtonVariant,
+  type IconButtonSize,
   Field, 
   MontoInput, 
   BanderaArgentina,

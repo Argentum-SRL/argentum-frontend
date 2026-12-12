@@ -89,76 +89,12 @@
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-}
-
-.whatsappBtn {
-  position: relative;
-  width: 100%;
-  height: 40px;
-  border-radius: 8px;
-  font-weight: 600;
-  font-size: 0.875rem;
-  color: #fff;
-  background: #25d366;
-  border: none;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   gap: 8px;
-  text-decoration: none;
-  transition: opacity 0.15s, transform 0.15s;
 }
 
-.whatsappBtn::before {
-  content: '';
-  position: absolute;
-  inset: -2px 0;
-}
-
-.whatsappBtn:hover {
-  opacity: 0.92;
-}
-
-@media (hover: hover) and (pointer: fine) {
-
-  .whatsappBtn:hover {
-  transform: translateY(-1px);
-  }
-}
-
-.whatsappBtn:active {
-  transform: translateY(0);
-}
-
-.copyBtn {
-  position: relative;
-  width: 100%;
-  height: 36px;
-  border-radius: 8px;
-  font-weight: 500;
-  font-size: 0.8125rem;
-  color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  transition: background 0.15s, border-color 0.15s;
-}
-
-.copyBtn::before {
-  content: '';
-  position: absolute;
-  inset: -5px 0;
-}
-
-.copyBtn:hover {
-  background: var(--surface-hover, rgba(0, 0, 0, 0.04));
-  border-color: var(--border-hover, var(--border));
+.whatsappBrand {
+  background: #25d366;
+  color: #ffffff;
 }
 
 /* ── Code Display Box ────────────────────────────── */
@@ -264,58 +200,11 @@
   text-align: center;
 }
 
-.renewBtn {
-  width: 100%;
-  height: 44px;
-  border-radius: 10px;
-  font-weight: 600;
-  font-size: 0.875rem;
-  color: #fff;
-  background: var(--primary);
-  border: none;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  transition: opacity 0.15s;
-}
-
-.renewBtn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
 /* ── Skip / Later action ─────────────────────────── */
 .skipWrap {
   margin-top: 8px;
   text-align: center;
   width: 100%;
-}
-
-.skipBtn {
-  position: relative;
-  background: none;
-  border: 1px solid transparent;
-  color: var(--text-3);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  cursor: pointer;
-  padding: 6px 14px;
-  border-radius: 8px;
-  transition: color 0.15s, background 0.15s, border-color 0.15s;
-}
-
-.skipBtn::before {
-  content: '';
-  position: absolute;
-  inset: -8px 0;
-}
-
-.skipBtn:hover {
-  color: var(--text);
-  background: var(--surface-hover, rgba(0, 0, 0, 0.04));
-  border-color: var(--border);
 }
 
 /* ── Reference Phone Notice ─────────────────────── */
@@ -350,15 +239,4 @@
   color: var(--text-2);
   margin-top: 2px;
   line-height: 1.3;
-}
-
-@media (prefers-reduced-motion: reduce) {
-
-  .whatsappBtn,
-.copyBtn,
-.renewBtn,
-.skipBtn {
-    transition: none;
-    animation: none;
-  }
 }

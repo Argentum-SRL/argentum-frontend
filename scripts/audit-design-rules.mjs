@@ -66,6 +66,8 @@ export const RULE_DEFS = {
   R36: 'Texto visible al usuario con códigos de moneda "ARS" o "USD" en lugar de "Pesos" o "Dólares" en la UI de la app (pages/app/** y components/**)',
   R37: 'Botón de cerrar o descartar con forma no circular (debe tener border-radius: 50% o 9999px)',
   R38: 'Botón o disparador de colapso ad-hoc (requiere componente unificado CollapseToggle)',
+  R39: 'Botón icon-only con border-radius distinto de 50% o botón estándar con borde (border != none/0) fuera de Button.module.css (.outline), SegmentedControl, SelectInput y controles especializados',
+  R40: 'Elemento <button> nativo sin atributo type explícito ("button", "submit" o "reset") en TSX',
 };
 
 // Eliminar comentarios de CSS para análisis limpio
@@ -108,7 +110,7 @@ function auditCssFile(filePath, relPath, content) {
     R15: 0, R16: 0, R17: 0, R18: 0, R19: 0,
     R20: 0, R21: 0, R22: 0, R23: 0, R24: 0, R25: 0,
     R26: 0, R27: 0, R28: 0, R29: 0, R30: 0, R31: 0,
-    R32: 0, R33: 0, R34: 0, R35: 0, R36: 0, R37: 0, R38: 0,
+    R32: 0, R33: 0, R34: 0, R35: 0, R36: 0, R37: 0, R38: 0, R39: 0, R40: 0,
   };
 
   const isSegmentedControl = relPath.endsWith('SegmentedControl.module.css');
@@ -595,6 +597,69 @@ function auditCssFile(filePath, relPath, content) {
     }
   }
 
+  // R39: Botones icon-only 100% circulares (border-radius: 50%/9999px) y botones estándar sin recuadros (border: none/0)
+  const normRel = relPath.replace(/\\/g, '/');
+  const isR39IconButtonFile = normRel.endsWith('components/ui/IconButton/IconButton.module.css');
+  const isR39BorderExemptFile =
+    normRel.endsWith('components/ui/Button/Button.module.css') ||
+    normRel.endsWith('components/ui/SegmentedControl.module.css') ||
+    normRel.endsWith('components/ui/SelectInput/SelectInput.module.css') ||
+    normRel.endsWith('components/ui/DateInput/DateInput.module.css') ||
+    normRel.endsWith('components/ui/TimeInput/TimeInput.module.css') ||
+    normRel.endsWith('components/ui/ColorPicker/ColorPicker.module.css') ||
+    normRel.endsWith('components/ui/PhoneCountrySelect/PhoneCountrySelect.module.css') ||
+    normRel.endsWith('components/ui/CategoriaSelector/CategoriaSelector.module.css') ||
+    normRel.endsWith('components/ui/MontoInput/MontoInput.module.css') ||
+    normRel.endsWith('components/ui/AyudaBoton/AyudaBoton.module.css') ||
+    normRel.endsWith('components/ui/ThemeToggle/ThemeToggle.module.css') ||
+    normRel.endsWith('components/dashboard/BalanceCard/BalanceCard.module.css') ||
+    normRel.endsWith('components/mock/WppChatMockup/WppChatMockup.module.css') ||
+    normRel.endsWith('pages/admin/AnimacionPreviewPage.module.css');
+
+  // Clases especializadas de selección/tarjeta/superficie que NO son botones de acción estándar
+  const R39_SPECIAL_CONTROL_RE =
+    /\.(?:otraBtn|viewTileBtn|planCustomBtn|toggleBtn|backActionBtn|mobileBackBtn|catBtn|presetBtn|pickerCard|settingCard)\b/;
+
+  const r39Blocks = parseCssBlocks(cleanContent);
+  for (const b of r39Blocks) {
+    const sel = b.selector;
+    if (sel.startsWith('@') || sel.includes(':hover') || sel.includes(':active') || sel.includes(':focus') || sel.includes(':disabled') || sel.includes('::')) {
+      continue;
+    }
+
+    // Parte A: IconButton y botones estrictamente icon-only deben tener border-radius circular (50% / 9999px)
+    const isIconOnlySelector =
+      isR39IconButtonFile
+        ? /\.(?:iconBtn|ghost|subtle|dangerGhost|close)\b/.test(sel)
+        : /\.(?:iconBtn|closeBtn|closeButton|backIconBtn|deleteIconBtn|editIconBtn|clearIconBtn|dismissBtn|removeBtn|eyeBtn|kebabBtn)\b/i.test(sel);
+
+    if (isIconOnlySelector && !isR39BorderExemptFile) {
+      const isTextButton = /padding\s*:\s*[^;]*\d+(?:\.\d+)?(?:rem|px)\s+\d+(?:\.\d+)?(?:rem|px)/i.test(b.body);
+      if (!isTextButton) {
+        const brMatch = b.body.match(/(?:^|[;\s])border-radius\s*:\s*([^;!}]+)/i);
+        if (brMatch) {
+          const val = brMatch[1].trim();
+          const isCircular = /^(?:50%|9999px|999px|var\(--radius-full\))$/i.test(val);
+          if (!isCircular) {
+            violations.R39++;
+          }
+        }
+      }
+    }
+
+    // Parte B: Clases de botones estándar (*Btn / *Button) sin recuadro (border distinto de none/0)
+    if (!isR39BorderExemptFile && /\.[a-zA-Z0-9_-]*(?:Btn|Button)\b/.test(sel) && !R39_SPECIAL_CONTROL_RE.test(sel)) {
+      const borderMatch = b.body.match(/(?:^|[;\s])border\s*:\s*([^;!}]+)/i);
+      if (borderMatch) {
+        const val = borderMatch[1].replace(/!important/gi, '').trim();
+        const isBorderless = /^(?:none|0|0px|0\s+none)$/i.test(val);
+        if (!isBorderless) {
+          violations.R39++;
+        }
+      }
+    }
+  }
+
   return violations;
 }
 
@@ -801,7 +866,7 @@ function auditTsxFile(filePath, relPath, content) {
     R15: 0, R16: 0, R17: 0, R18: 0, R19: 0,
     R20: 0, R21: 0, R22: 0, R23: 0, R24: 0, R25: 0,
     R26: 0, R27: 0, R28: 0, R29: 0, R30: 0, R31: 0,
-    R32: 0, R33: 0, R34: 0, R35: 0, R36: 0, R37: 0, R38: 0,
+    R32: 0, R33: 0, R34: 0, R35: 0, R36: 0, R37: 0, R38: 0, R39: 0, R40: 0,
   };
 
   const fileName = path.basename(filePath);
@@ -1113,6 +1178,34 @@ function auditTsxFile(filePath, relPath, content) {
         violations.R38++;
       }
     }
+  }
+
+  // R40: Prohibir <button> nativos sin atributo type explícito ("button", "submit" o "reset")
+  if (!relPath.includes('.test.') && /<button\b/.test(content)) {
+    const sf = ts.createSourceFile(filePath, content, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+    const checkR40 = (node) => {
+      if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+        if (node.tagName.getText(sf) === 'button') {
+          let hasValidType = false;
+          for (const attr of node.attributes.properties) {
+            if (ts.isJsxAttribute(attr) && attr.name && attr.name.getText(sf) === 'type' && attr.initializer) {
+              if (ts.isStringLiteral(attr.initializer)) {
+                if (['button', 'submit', 'reset'].includes(attr.initializer.text)) {
+                  hasValidType = true;
+                }
+              } else if (ts.isJsxExpression(attr.initializer) && attr.initializer.expression) {
+                hasValidType = true;
+              }
+            }
+          }
+          if (!hasValidType) {
+            violations.R40++;
+          }
+        }
+      }
+      ts.forEachChild(node, checkR40);
+    };
+    checkR40(sf);
   }
 
   return violations;

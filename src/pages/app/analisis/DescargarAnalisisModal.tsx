@@ -96,7 +96,7 @@ export default function DescargarAnalisisModal({
         <ModalFooter
           secondary={
             <Button
-              variant="outline"
+              variant="secondary"
               fullWidth
               onClick={handleClose}
               disabled={descargando}
@@ -109,9 +109,10 @@ export default function DescargarAnalisisModal({
               variant="primary"
               fullWidth
               onClick={() => void handleDescargar()}
-              disabled={descargando || !pedido}
+              disabled={!pedido}
+              loading={descargando}
             >
-              {descargando ? 'Descargando…' : 'Descargar'}
+              Descargar
             </Button>
           }
         />

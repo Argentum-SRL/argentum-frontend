@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { AlertCircle } from '@/components/ui/icons'
 import Modal from '@/components/ui/Modal/Modal'
+import { Button, ModalFooter } from '@/components/ui'
 import type { Billetera } from '@/types'
 import { sortBilleteras } from '@/lib/utils/billeteras.utils'
 import styles from './ModalesImportacion.module.css'
@@ -168,26 +169,33 @@ export const ModalBilleteraUSD: React.FC<ModalBilleteraUSDProps> = ({
         </div>
 
         <div className={styles.formFooter}>
-          <div className={styles.actionRow}>
-            <button type="button" className={styles.cancelBtn} onClick={onBack}>
-              Atrás
-            </button>
-            <button
-              type="button"
-              className={styles.submitBtn}
-              onClick={onConfirm}
-              disabled={option === 'import' && !localBilleteraId}
-            >
-              Continuar
-            </button>
-          </div>
-          <button
+          <ModalFooter
+            secondary={
+              <Button type="button" variant="secondary" fullWidth onClick={onBack}>
+                Atrás
+              </Button>
+            }
+            primary={
+              <Button
+                type="button"
+                variant="primary"
+                fullWidth
+                onClick={onConfirm}
+                disabled={option === 'import' && !localBilleteraId}
+              >
+                Continuar
+              </Button>
+            }
+          />
+          <Button
             type="button"
-            className={styles.cancelImportBtn}
+            variant="danger-ghost"
+            size="sm"
+            fullWidth
             onClick={onCancelImport}
           >
             Cancelar importación completa
-          </button>
+          </Button>
         </div>
       </div>
     </Modal>

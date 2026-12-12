@@ -1,5 +1,6 @@
 import React from 'react'
 import Modal from '@/components/ui/Modal/Modal'
+import { Button, ModalFooter } from '@/components/ui'
 import styles from './ModalesImportacion.module.css'
 
 interface ModalCargosBancariosProps {
@@ -98,26 +99,33 @@ export const ModalCargosBancarios: React.FC<ModalCargosBancariosProps> = ({
         </div>
 
         <div className={styles.formFooter}>
-          <div className={styles.actionRow}>
-            <button type="button" className={styles.cancelBtn} onClick={onBack}>
-              Atrás
-            </button>
-            <button
-              type="button"
-              className={styles.submitBtn}
-              onClick={onConfirm}
-              disabled={decision === null}
-            >
-              Continuar
-            </button>
-          </div>
-          <button
+          <ModalFooter
+            secondary={
+              <Button type="button" variant="secondary" fullWidth onClick={onBack}>
+                Atrás
+              </Button>
+            }
+            primary={
+              <Button
+                type="button"
+                variant="primary"
+                fullWidth
+                onClick={onConfirm}
+                disabled={decision === null}
+              >
+                Continuar
+              </Button>
+            }
+          />
+          <Button
             type="button"
-            className={styles.cancelImportBtn}
+            variant="danger-ghost"
+            size="sm"
+            fullWidth
             onClick={onCancelImport}
           >
             Cancelar importación completa
-          </button>
+          </Button>
         </div>
       </div>
     </Modal>

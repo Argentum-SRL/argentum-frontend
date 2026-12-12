@@ -1,9 +1,9 @@
 import { type FormEvent, useState, useEffect, useRef } from 'react'
 import { esPunteroFino } from '@/utils/foco'
-import { useNavigate, useLocation, Link } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { ArrowLeft } from '@/components/ui/icons'
 import AuthLayout from '@/components/auth/AuthLayout/AuthLayout'
-import { Field, Button } from '@/components/ui'
+import { Field, Button, ButtonLink } from '@/components/ui'
 import { verificarCodigoEmail, enviarCodigoEmail } from '@/services/auth.service'
 import { manejarRespuestaAuth } from '@/utils/authRedirect'
 import { useAuth } from '@/hooks/useAuth'
@@ -142,9 +142,9 @@ export default function VerificarEmail() {
           <p className={styles.subtitle}>
             ¡Tu email quedó verificado! Ya podés entrar a Argentum.
           </p>
-          <Link to="/login" className={styles.submitBtn} style={{ textDecoration: 'none', textAlign: 'center', display: 'flex' }}>
+          <ButtonLink to="/login" variant="primary" shape="pill" fullWidth>
             Ir a ingresar
-          </Link>
+          </ButtonLink>
         </div>
       </AuthLayout>
     )
@@ -193,10 +193,11 @@ export default function VerificarEmail() {
 
           <Button
             type="submit"
+            size="md"
+            shape="pill"
             disabled={!email.trim()}
             loading={reenvioLoading}
             fullWidth
-            className={styles.submitBtn}
           >
             Pedir código
           </Button>
@@ -260,10 +261,11 @@ export default function VerificarEmail() {
 
         <Button
           type="submit"
+          size="md"
+          shape="pill"
           disabled={codigo.length !== 6}
           loading={loading}
           fullWidth
-          className={styles.submitBtn}
         >
           Verificar
         </Button>

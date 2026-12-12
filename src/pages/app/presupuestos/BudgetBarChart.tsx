@@ -5,11 +5,10 @@ import {
   PauseCircle, 
   PlayCircle, 
   Trash2,
-  X,
   ChevronRight,
   TrendingUp
 } from '@/components/ui/icons'
-import { MontoFit } from '@/components/ui'
+import { Button, IconButton, MontoFit } from '@/components/ui'
 import Modal from '@/components/ui/Modal/Modal'
 import type { Presupuesto } from '@/types'
 import { formatMonto, formatMontoCorto, formatFechaCorta } from '@/utils/format'
@@ -230,13 +229,13 @@ export default function BudgetBarChart({
                   <span className={styles.sheetBadge}>{activePresupuesto.periodo}</span>
                 </div>
               </div>
-              <button 
-                className={styles.sheetCloseBtn} 
+              <IconButton
+                variant="close"
+                size="md"
                 onClick={() => setActivePresupuesto(null)}
                 title="Cerrar"
-              >
-                <X size={18} />
-              </button>
+                aria-label="Cerrar opciones"
+              />
             </div>
 
             <div className={styles.sheetBody} data-modal-stack>
@@ -280,9 +279,10 @@ export default function BudgetBarChart({
                     <p className={styles.sugerenciaTexto}>
                       {activePresupuesto.sugerencia_limite.texto}
                     </p>
-                    <button
-                      type="button"
-                      className={styles.sugerenciaBtn}
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      shape="pill"
                       onClick={() => {
                         const p = activePresupuesto
                         setActivePresupuesto(null)
@@ -290,7 +290,7 @@ export default function BudgetBarChart({
                       }}
                     >
                       {activePresupuesto.sugerencia_limite.boton}
-                    </button>
+                    </Button>
                   </div>
                 )}
               </div>
@@ -298,7 +298,8 @@ export default function BudgetBarChart({
 
             {/* Action Items List */}
             <div className={styles.sheetActionsList} data-modal-options>
-              <button 
+              <button
+                type="button"
                 className={styles.sheetActionItem}
                 onClick={() => {
                   const p = activePresupuesto
@@ -316,7 +317,8 @@ export default function BudgetBarChart({
                 <ChevronRight size={16} className={styles.sheetChevron} />
               </button>
 
-              <button 
+              <button
+                type="button"
                 className={styles.sheetActionItem}
                 onClick={() => {
                   const p = activePresupuesto
@@ -335,7 +337,8 @@ export default function BudgetBarChart({
               </button>
 
               {activePresupuesto.estado === 'activo' ? (
-                <button 
+                <button
+                  type="button"
                   className={styles.sheetActionItem}
                   onClick={() => {
                     const p = activePresupuesto
@@ -353,7 +356,8 @@ export default function BudgetBarChart({
                   <ChevronRight size={16} className={styles.sheetChevron} />
                 </button>
               ) : activePresupuesto.estado === 'pausado' ? (
-                <button 
+                <button
+                  type="button"
                   className={styles.sheetActionItem}
                   onClick={() => {
                     const id = activePresupuesto.id
@@ -372,7 +376,8 @@ export default function BudgetBarChart({
                 </button>
               ) : null}
 
-              <button 
+              <button
+                type="button"
                 className={`${styles.sheetActionItem} ${styles.sheetActionDanger}`}
                 onClick={() => {
                   const p = activePresupuesto

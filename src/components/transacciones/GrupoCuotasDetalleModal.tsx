@@ -4,7 +4,6 @@
 import { useMemo, useState, type RefObject } from 'react'
 import {
   Trash2,
-  X,
   XCircle,
   Edit2,
   Sparkles,
@@ -19,7 +18,8 @@ import {
 import styles from './GruposCuotasTab.module.css'
 import type { GrupoCuotasResumen, Billetera, Categoria, Subcategoria, Suscripcion } from '@/types'
 import { formatMoneda, formatMonto, formatMontoCorto } from '@/utils/format'
-import { MontoFit } from '@/components/ui'
+import { MontoFit, Button, IconButton, ModalFooter } from '@/components/ui'
+import modalStyles from '@/components/ui/Modal/Modal.module.css'
 import BilleteraCard from '@/components/billeteras/BilleteraCard'
 import SelectableSurface from '@/components/ui/SelectableSurface'
 import Modal from '@/components/ui/Modal/Modal'
@@ -145,34 +145,32 @@ export default function GrupoCuotasDetalleModal({
                         <h2 className={styles.headerTitle}>{modalTitle}</h2>
                       </div>
                       <div className={styles.headerRightActions}>
-                        <button
-                          type="button"
-                          className={styles.editHeaderBtn}
+                        <IconButton
+                          variant="subtle"
+                          size="md"
                           onClick={() => handleEditClick(selectedGrupo)}
                           title="Editar compra"
                           aria-label="Editar compra"
                         >
-                          <Edit2 size={15} />
-                        </button>
-                        <button
-                          type="button"
-                          className={styles.deleteHeaderBtn}
+                          <Edit2 size={15} aria-hidden="true" />
+                        </IconButton>
+                        <IconButton
+                          variant="danger-ghost"
+                          size="md"
                           onClick={() => handleDeleteClick(selectedGrupo.id)}
                           title="Eliminar compra"
                           aria-label="Eliminar compra"
                           data-modal-delete
                         >
-                          <Trash2 size={16} />
-                        </button>
-                        <button
-                          type="button"
-                          className={styles.closeBtn}
+                          <Trash2 size={16} aria-hidden="true" />
+                        </IconButton>
+                        <IconButton
+                          variant="close"
+                          size="md"
                           onClick={handleCloseDetail}
                           title="Cerrar"
                           aria-label="Cerrar"
-                        >
-                          <X size={18} strokeWidth={1.75} />
-                        </button>
+                        />
                       </div>
                     </div>
 
@@ -368,38 +366,46 @@ export default function GrupoCuotasDetalleModal({
 
                     {/* Footer Actions */}
                     {tienePendientes && (
-                      <div className={styles.detailFormFooter}>
-                        <button
-                          type="button"
-                          className={styles.detailCancelCuotasBtn}
-                          onClick={() => handleCancelar(selectedGrupo)}
-                          title={selectedGrupo.cantidad_pendientes === 1 ? 'Cancelar cuota restante' : 'Cancelar cuotas restantes'}
-                        >
-                          <XCircle size={15} />
-                          <span>{selectedGrupo.cantidad_pendientes === 1 ? 'Cancelar cuota' : 'Cancelar cuotas'}</span>
-                        </button>
-
-                        {tieneTarjeta ? (
-                          <button
-                            type="button"
-                            className={styles.detailAdelantarActionBtn}
-                            onClick={() => handleAdelantar?.(selectedGrupo)}
-                            title={selectedGrupo.cantidad_pendientes === 1 ? 'Adelantar cuota al próximo resumen' : 'Adelantar cuotas al próximo resumen'}
-                          >
-                            <Sparkles size={14} />
-                            <span>{selectedGrupo.cantidad_pendientes === 1 ? 'Adelantar cuota' : 'Adelantar cuotas'}</span>
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            className={styles.detailPrepayActionBtn}
-                            onClick={handleGoPrepay}
-                            title={selectedGrupo.cantidad_pendientes === 1 ? 'Prepagar cuota pendiente' : 'Prepagar cuotas pendientes'}
-                          >
-                            <Sparkles size={14} />
-                            <span>Prepagar</span>
-                          </button>
-                        )}
+                      <div className={modalStyles.footer}>
+                        <ModalFooter
+                          secondary={
+                            <Button
+                              type="button"
+                              variant="secondary"
+                              fullWidth
+                              leftIcon={<XCircle size={15} />}
+                              onClick={() => handleCancelar(selectedGrupo)}
+                              title={selectedGrupo.cantidad_pendientes === 1 ? 'Cancelar cuota restante' : 'Cancelar cuotas restantes'}
+                            >
+                              {selectedGrupo.cantidad_pendientes === 1 ? 'Cancelar cuota' : 'Cancelar cuotas'}
+                            </Button>
+                          }
+                          primary={
+                            tieneTarjeta ? (
+                              <Button
+                                type="button"
+                                variant="primary"
+                                fullWidth
+                                leftIcon={<Sparkles size={14} />}
+                                onClick={() => handleAdelantar?.(selectedGrupo)}
+                                title={selectedGrupo.cantidad_pendientes === 1 ? 'Adelantar cuota al próximo resumen' : 'Adelantar cuotas al próximo resumen'}
+                              >
+                                {selectedGrupo.cantidad_pendientes === 1 ? 'Adelantar cuota' : 'Adelantar cuotas'}
+                              </Button>
+                            ) : (
+                              <Button
+                                type="button"
+                                variant="primary"
+                                fullWidth
+                                leftIcon={<Sparkles size={14} />}
+                                onClick={handleGoPrepay}
+                                title={selectedGrupo.cantidad_pendientes === 1 ? 'Prepagar cuota pendiente' : 'Prepagar cuotas pendientes'}
+                              >
+                                Prepagar
+                              </Button>
+                            )
+                          }
+                        />
                       </div>
                     )}
                   </div>
@@ -426,29 +432,27 @@ export default function GrupoCuotasDetalleModal({
                   >
                     <div className={styles.formHeader}>
                       <div className={styles.headerLeft}>
-                        <button
-                          type="button"
-                          className={styles.backBtn}
+                        <IconButton
+                          variant="subtle"
+                          size="md"
                           onClick={handleBackToDetail}
                           title="Volver al detalle"
                           aria-label="Volver al detalle"
                         >
-                          <ChevronLeft size={18} strokeWidth={2} />
-                        </button>
+                          <ChevronLeft size={18} strokeWidth={2} aria-hidden="true" />
+                        </IconButton>
                         <div>
                           <h2 className={styles.headerTitle}>Prepagar cuotas</h2>
                         </div>
                       </div>
                       <div className={styles.headerRightActions}>
-                        <button
-                          type="button"
-                          className={styles.closeBtn}
+                        <IconButton
+                          variant="close"
+                          size="md"
                           onClick={handleCloseDetail}
                           title="Cerrar"
                           aria-label="Cerrar"
-                        >
-                          <X size={18} strokeWidth={1.75} />
-                        </button>
+                        />
                       </div>
                     </div>
 
@@ -529,24 +533,31 @@ export default function GrupoCuotasDetalleModal({
                       </div>
                     </div>
 
-                    <div className={styles.formFooter}>
-                      <button
-                        type="button"
-                        className={styles.cancelBtn}
-                        onClick={handleBackToDetail}
-                        disabled={saving}
-                      >
-                        Atrás
-                      </button>
-                      <button
-                        type="submit"
-                        className={styles.submitBtn}
-                        disabled={!billeteraSeleccionada || detailMatchingWallets.length === 0 || saving}
-                      >
-                        {saving
-                          ? 'Procesando pago...'
-                          : 'Confirmar pago'}
-                      </button>
+                    <div className={modalStyles.footer}>
+                      <ModalFooter
+                        secondary={
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            fullWidth
+                            onClick={handleBackToDetail}
+                            disabled={saving}
+                          >
+                            Atrás
+                          </Button>
+                        }
+                        primary={
+                          <Button
+                            type="submit"
+                            variant="primary"
+                            fullWidth
+                            loading={saving}
+                            disabled={!billeteraSeleccionada || detailMatchingWallets.length === 0}
+                          >
+                            Confirmar pago
+                          </Button>
+                        }
+                      />
                     </div>
                   </form>
                 </div>
@@ -587,29 +598,27 @@ export default function GrupoCuotasDetalleModal({
                   >
                     <div className={styles.formHeader}>
                       <div className={styles.headerLeft}>
-                        <button
-                          type="button"
-                          className={styles.backBtn}
+                        <IconButton
+                          variant="subtle"
+                          size="md"
                           onClick={handleBackToDetail}
                           title="Volver al detalle"
                           aria-label="Volver al detalle"
                         >
-                          <ChevronLeft size={18} strokeWidth={2} />
-                        </button>
+                          <ChevronLeft size={18} strokeWidth={2} aria-hidden="true" />
+                        </IconButton>
                         <div>
                           <h2 className={styles.headerTitle}>Devolución o reintegro</h2>
                         </div>
                       </div>
                       <div className={styles.headerRightActions}>
-                        <button
-                          type="button"
-                          className={styles.closeBtn}
+                        <IconButton
+                          variant="close"
+                          size="md"
                           onClick={handleCloseDetail}
                           title="Cerrar"
                           aria-label="Cerrar"
-                        >
-                          <X size={18} strokeWidth={1.75} />
-                        </button>
+                        />
                       </div>
                     </div>
 
@@ -622,22 +631,30 @@ export default function GrupoCuotasDetalleModal({
                       </div>
                     </div>
 
-                    <div className={styles.formFooter}>
-                      <button
-                        type="button"
-                        className={styles.cancelBtn}
-                        onClick={handleBackToDetail}
-                        disabled={savingReintegro}
-                      >
-                        Atrás
-                      </button>
-                      <button
-                        type="submit"
-                        className={styles.submitBtn}
-                        disabled={savingReintegro}
-                      >
-                        {savingReintegro ? 'Guardando...' : 'Guardar'}
-                      </button>
+                    <div className={modalStyles.footer}>
+                      <ModalFooter
+                        secondary={
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            fullWidth
+                            onClick={handleBackToDetail}
+                            disabled={savingReintegro}
+                          >
+                            Atrás
+                          </Button>
+                        }
+                        primary={
+                          <Button
+                            type="submit"
+                            variant="primary"
+                            fullWidth
+                            loading={savingReintegro}
+                          >
+                            Guardar
+                          </Button>
+                        }
+                      />
                     </div>
                   </form>
                 </div>

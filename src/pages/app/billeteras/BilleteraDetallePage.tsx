@@ -6,7 +6,7 @@ import billeteraService from '@/services/billetera.service'
 import tarjetaService from '@/services/tarjeta.service'
 import movimientoService from '@/services/movimiento.service'
 import categoriaService from '@/services/categoria.service'
-import { EmptyState, MontoFit, BilleteraDetalleSkeleton, TransactionsListSkeleton, CardsGridSkeleton } from '@/components/ui'
+import { Button, EmptyState, IconButton, MontoFit, BilleteraDetalleSkeleton, TransactionsListSkeleton, CardsGridSkeleton } from '@/components/ui'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import { sileo } from 'sileo'
 import { useModal } from '@/hooks/useModal'
@@ -525,13 +525,16 @@ const BilleteraDetallePage: React.FC = () => {
         <div className={styles.headerInner}>
           <div className={styles.headerLeftCol}>
             {/* Back button */}
-            <button 
-              className={styles.backBtn} 
+            <IconButton
+              variant="ghost"
+              size="md"
+              className={styles.headerBackSurface}
               onClick={() => navigate('/app/billeteras')}
               title="Volver a Billeteras"
+              aria-label="Volver a Billeteras"
             >
-              <ChevronLeft size={18} />
-            </button>
+              <ChevronLeft size={18} aria-hidden="true" />
+            </IconButton>
 
             {/* Logo */}
             <div className={styles.headerLogo}>
@@ -575,15 +578,16 @@ const BilleteraDetallePage: React.FC = () => {
 
             {/* Acciones */}
             <div className={styles.headerActions}>
-              <button
-                type="button"
-                className={styles.headerEditBtn}
+              <IconButton
+                variant="ghost"
+                size="sm"
+                className={styles.headerEditSurface}
                 onClick={handleEditarBilletera}
                 title="Editar billetera"
                 aria-label="Editar billetera"
               >
-                <Edit2 size={14} />
-              </button>
+                <Edit2 size={14} aria-hidden="true" />
+              </IconButton>
 
               {billetera.estado !== 'archivada' && (
                 <button
@@ -678,15 +682,16 @@ const BilleteraDetallePage: React.FC = () => {
             </div>
 
             <div className={styles.rendimientoAction}>
-              <button
-                type="button"
-                className={styles.registrarRendimientoBtn}
+              <Button
+                variant="secondary"
+                size="sm"
+                shape="pill"
+                leftIcon={<Plus size={14} strokeWidth={2.5} />}
                 onClick={() => setIsRegistrarModalOpen(true)}
               >
-                <Plus size={14} strokeWidth={2.5} />
                 <span className={styles.btnTextShort}>Registrar</span>
                 <span className={styles.btnTextLong}>Registrar rendimiento</span>
-              </button>
+              </Button>
             </div>
           </div>
         </section>
@@ -759,14 +764,15 @@ const BilleteraDetallePage: React.FC = () => {
                   )}
                   {hasMoreMovimientos && (
                     <div className={styles.verMasContainer}>
-                      <button
-                        type="button"
-                        className={styles.verMasBtn}
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        shape="pill"
                         onClick={handleLoadMoreMovimientos}
-                        disabled={loadingMoreMovimientos}
+                        loading={loadingMoreMovimientos}
                       >
-                        {loadingMoreMovimientos ? 'Cargando...' : 'Ver más'}
-                      </button>
+                        Ver más
+                      </Button>
                     </div>
                   )}
                 </div>
@@ -795,15 +801,15 @@ const BilleteraDetallePage: React.FC = () => {
                         <span className={styles.controlMonto}>{montoLabel}</span>
                       </div>
                       {ajuste.se_puede_borrar && (
-                        <button
-                          type="button"
-                          className={styles.deleteControlBtn}
+                        <IconButton
+                          variant="danger-ghost"
+                          size="sm"
                           onClick={() => handleEliminarAjuste(ajuste)}
                           title="Borrar control"
                           aria-label="Borrar control"
                         >
-                          <Trash2 size={15} />
-                        </button>
+                          <Trash2 size={15} aria-hidden="true" />
+                        </IconButton>
                       )}
                     </div>
                   )
@@ -837,13 +843,15 @@ const BilleteraDetallePage: React.FC = () => {
               <>
                 {/* Carousel de tarjetas */}
                 <div className={`${styles.carouselContainer} ${isResumenExpanded ? styles.carouselContainerShrunk : ''}`}>
-                  <button
-                    className={styles.carouselBtn}
+                  <IconButton
+                    variant="subtle"
+                    size="md"
+                    className={styles.carouselSurface}
                     onClick={() => setSelectedTarjetaIndex((i) => (i - 1 + (tarjetas.length + 1)) % (tarjetas.length + 1))}
                     aria-label="Tarjeta anterior"
                   >
-                    <ChevronLeft size={20} />
-                  </button>
+                    <ChevronLeft size={20} aria-hidden="true" />
+                  </IconButton>
 
                   <div className={styles.carouselPreview}>
                     {selectedTarjetaIndex < tarjetas.length ? (
@@ -876,19 +884,22 @@ const BilleteraDetallePage: React.FC = () => {
                     )}
                   </div>
 
-                  <button
-                    className={styles.carouselBtn}
+                  <IconButton
+                    variant="subtle"
+                    size="md"
+                    className={styles.carouselSurface}
                     onClick={() => setSelectedTarjetaIndex((i) => (i + 1) % (tarjetas.length + 1))}
                     aria-label="Próxima tarjeta"
                   >
-                    <ChevronRight size={20} />
-                  </button>
+                    <ChevronRight size={20} aria-hidden="true" />
+                  </IconButton>
                 </div>
 
                 {/* Indicador de posición del carrusel */}
                 <div className={styles.carouselIndicator}>
                   {[...Array(tarjetas.length + 1)].map((_, index) => (
                     <button
+                      type="button"
                       key={index}
                       className={`${styles.indicator} ${index === selectedTarjetaIndex ? styles.indicatorActive : ''}`}
                       onClick={() => setSelectedTarjetaIndex(index)}

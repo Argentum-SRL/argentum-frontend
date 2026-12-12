@@ -1,5 +1,6 @@
-import { ChevronLeft, X, Trash2 } from '@/components/ui/icons'
-import { TextoConAyuda } from '@/components/ui'
+import { ChevronLeft, Trash2 } from '@/components/ui/icons'
+import { TextoConAyuda, Button, IconButton, ModalFooter } from '@/components/ui'
+import modalStyles from '@/components/ui/Modal/Modal.module.css'
 import { AYUDAS } from '@/data/ayudas'
 import styles from './TransaccionModal.module.css'
 import ReintegroBloque from './ReintegroBloque'
@@ -65,9 +66,9 @@ export default function ReintegroPaso({
         >
           <div className={styles.formHeader}>
             <div className={styles.headerLeft}>
-              <button type="button" className={styles.backBtn} onClick={onGoBack} title="Atrás" aria-label="Atrás">
-                <ChevronLeft size={18} strokeWidth={2} />
-              </button>
+              <IconButton variant="subtle" size="md" onClick={onGoBack} title="Atrás" aria-label="Atrás">
+                <ChevronLeft size={18} strokeWidth={2} aria-hidden="true" />
+              </IconButton>
               <h2 className={styles.headerTitle}>
                 <TextoConAyuda
                   texto="Reintegro o devolución"
@@ -77,20 +78,18 @@ export default function ReintegroPaso({
             </div>
             <div className={styles.headerRightActions}>
               {isEdit && (
-                <button
-                  type="button"
-                  className={styles.deleteHeaderBtn}
+                <IconButton
+                  variant="danger-ghost"
+                  size="md"
                   onClick={onDelete}
                   title={isCuotaHija ? 'Eliminar esta cuota' : 'Eliminar transacción'}
                   aria-label={isCuotaHija ? 'Eliminar esta cuota' : 'Eliminar transacción'}
                   data-modal-delete
                 >
-                  <Trash2 size={16} />
-                </button>
+                  <Trash2 size={16} aria-hidden="true" />
+                </IconButton>
               )}
-              <button type="button" className={styles.closeBtn} onClick={onClose} title="Cerrar" aria-label="Cerrar">
-                <X size={18} strokeWidth={1.75} />
-              </button>
+              <IconButton variant="close" size="md" onClick={onClose} title="Cerrar" aria-label="Cerrar" />
             </div>
           </div>
 
@@ -103,19 +102,37 @@ export default function ReintegroPaso({
           </div>
         </div>
 
-        <div className={styles.formFooter}>
-          <button type="button" className={styles.cancelBtn} onClick={onGoBack}>Atrás</button>
-          <button type="submit" className={styles.submitBtn} disabled={isSubmitting}>
-            {esDebitoUsdEnPesos
-              ? 'Continuar'
-              : isSubmitting
-              ? 'Guardando...'
-              : isPendienteIA
-              ? 'Confirmar transacción'
-              : isEdit
-              ? 'Guardar cambios'
-              : 'Guardar transacción'}
-          </button>
+        <div className={modalStyles.footer}>
+          <ModalFooter
+            secondary={
+              <Button
+                type="button"
+                variant="secondary"
+                fullWidth
+                onClick={onGoBack}
+                disabled={isSubmitting}
+              >
+                Atrás
+              </Button>
+            }
+            primary={
+              <Button
+                type="submit"
+                variant="primary"
+                fullWidth
+                loading={!esDebitoUsdEnPesos && isSubmitting}
+                disabled={isSubmitting}
+              >
+                {esDebitoUsdEnPesos
+                  ? 'Continuar'
+                  : isPendienteIA
+                  ? 'Confirmar transacción'
+                  : isEdit
+                  ? 'Guardar cambios'
+                  : 'Guardar transacción'}
+              </Button>
+            }
+          />
         </div>
       </form>
     </div>

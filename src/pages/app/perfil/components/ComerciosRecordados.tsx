@@ -5,7 +5,7 @@ import memoriaComercioService from '@/services/memoriaComercio.service'
 import { useModal } from '@/hooks/useModal'
 import { sileo } from 'sileo'
 import { getErrorMessage } from '@/utils/errorMessages'
-import { ComerciosRecordadosSkeleton } from '@/components/ui'
+import { ComerciosRecordadosSkeleton, IconButton } from '@/components/ui'
 import styles from './ComerciosRecordados.module.css'
 
 export const ComerciosRecordados: React.FC = () => {
@@ -124,15 +124,15 @@ export const ComerciosRecordados: React.FC = () => {
                   </div>
                 </div>
 
-                <button
-                  type="button"
+                <IconButton
+                  variant="danger-ghost"
+                  size="md"
                   onClick={() => handleBorrar(comercio.id, comercio.clave)}
-                  className={styles.deleteBtn}
                   aria-label={`Borrar regla para ${comercio.clave}`}
                   title="Borrar regla"
                 >
-                  <Trash2 size={16} />
-                </button>
+                  <Trash2 size={16} aria-hidden="true" />
+                </IconButton>
               </div>
             )
           })}

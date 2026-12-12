@@ -1,7 +1,6 @@
 import { useEffect, useReducer, useState, useCallback } from 'react'
 import { esPunteroFino } from '@/utils/foco'
 import {
-  X,
   ChevronLeft,
   AlertCircle
 } from '@/components/ui/icons'
@@ -13,7 +12,7 @@ import goalsService from '@/services/goals.service'
 import styles from './GoalModal.module.css'
 import MontoInput from '@/components/ui/MontoInput/MontoInput'
 import { sileo } from 'sileo'
-import { DateInput, ColorPicker } from '@/components/ui'
+import { DateInput, ColorPicker, Button, IconButton, ModalFooter } from '@/components/ui'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { useAuth } from '@/hooks/useAuth'
 import { useBorrador } from '@/hooks/useBorrador'
@@ -262,9 +261,7 @@ export default function GoalModal({
                   <h2 className={styles.headerTitle}>{isEdit ? 'Editar meta' : 'Nueva meta'}</h2>
                 </div>
                 <div className={styles.headerRightActions}>
-                  <button type="button" className={styles.closeBtn} onClick={onClose} title="Cerrar" aria-label="Cerrar">
-                    <X size={18} strokeWidth={1.75} />
-                  </button>
+                  <IconButton variant="close" size="md" onClick={onClose} title="Cerrar" aria-label="Cerrar" />
                 </div>
               </div>
 
@@ -327,13 +324,19 @@ export default function GoalModal({
                 </div>
               </div>
 
-              <div className={styles.formFooter}>
-                <button type="button" className={styles.cancelBtn} onClick={onClose}>
-                  Cancelar
-                </button>
-                <button type="submit" className={styles.submitBtn}>
-                  Continuar
-                </button>
+              <div className={modalStyles.footer}>
+                <ModalFooter
+                  secondary={
+                    <Button type="button" variant="secondary" fullWidth onClick={onClose}>
+                      Cancelar
+                    </Button>
+                  }
+                  primary={
+                    <Button type="submit" variant="primary" fullWidth>
+                      Continuar
+                    </Button>
+                  }
+                />
               </div>
             </form>
           </div>
@@ -351,15 +354,13 @@ export default function GoalModal({
             >
               <div className={styles.formHeader}>
                 <div className={styles.headerLeft}>
-                  <button type="button" className={styles.backBtn} onClick={goBack} title="Atrás" aria-label="Atrás">
-                    <ChevronLeft size={18} strokeWidth={2} />
-                  </button>
+                  <IconButton variant="subtle" size="md" onClick={goBack} title="Atrás" aria-label="Atrás">
+                    <ChevronLeft size={18} strokeWidth={2} aria-hidden="true" />
+                  </IconButton>
                   <h2 className={styles.headerTitle}>Detalles finales</h2>
                 </div>
                 <div className={styles.headerRightActions}>
-                  <button type="button" className={styles.closeBtn} onClick={onClose} title="Cerrar" aria-label="Cerrar">
-                    <X size={18} strokeWidth={1.75} />
-                  </button>
+                  <IconButton variant="close" size="md" onClick={onClose} title="Cerrar" aria-label="Cerrar" />
                 </div>
               </div>
 
@@ -429,13 +430,30 @@ export default function GoalModal({
                 </div>
               </div>
 
-              <div className={styles.formFooter}>
-                <button type="button" className={styles.cancelBtn} onClick={goBack} disabled={isSubmitting}>
-                  Atrás
-                </button>
-                <button type="submit" className={styles.submitBtn} disabled={isSubmitting}>
-                  {isSubmitting ? 'Guardando...' : isEdit ? 'Guardar cambios' : 'Crear meta'}
-                </button>
+              <div className={modalStyles.footer}>
+                <ModalFooter
+                  secondary={
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      fullWidth
+                      onClick={goBack}
+                      disabled={isSubmitting}
+                    >
+                      Atrás
+                    </Button>
+                  }
+                  primary={
+                    <Button
+                      type="submit"
+                      variant="primary"
+                      fullWidth
+                      loading={isSubmitting}
+                    >
+                      {isEdit ? 'Guardar cambios' : 'Crear meta'}
+                    </Button>
+                  }
+                />
               </div>
             </form>
           </div>

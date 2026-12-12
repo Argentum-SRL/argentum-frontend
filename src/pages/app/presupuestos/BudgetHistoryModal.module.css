@@ -46,32 +46,6 @@
   line-height: 1.2;
 }
 
-.closeBtn {
-  position: relative;
-  background: var(--surface-alt);
-  border: none;
-  border-radius: 50%;
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  color: var(--text-3);
-  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, color 0.2s;
-}
-
-.closeBtn::before {
-  content: '';
-  position: absolute;
-  inset: -6px;
-}
-
-.closeBtn:hover {
-  background: var(--border);
-  color: var(--text);
-}
-
 .suggestionBanner {
   display: flex;
   gap: var(--space-lg);
@@ -216,10 +190,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-
-  .closeBtn,
-.historyItem,
-.progressBar {
+  .historyItem,
+  .progressBar {
     transition: none;
     animation: none;
   }

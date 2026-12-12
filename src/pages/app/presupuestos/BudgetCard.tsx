@@ -7,6 +7,7 @@ import {
   Target,
   ArrowRight
 } from '@/components/ui/icons'
+import { Button } from '@/components/ui'
 import type { Presupuesto } from '@/types'
 import { formatMonto, formatFechaCorta } from '@/utils/format'
 import { SubcategoriaIcon } from '@/components/ui/SubcategoriaIcon'
@@ -246,17 +247,18 @@ export default function BudgetCard({
                 {presupuesto.sugerencia_limite.texto}
               </span>
             </div>
-            <button
-              type="button"
-              className={styles.sugerenciaBtn}
+            <Button
+              variant="secondary"
+              size="sm"
+              shape="pill"
+              rightIcon={<ArrowRight size={14} />}
               onClick={(e) => {
                 e.stopPropagation()
                 onSubirLimite?.()
               }}
             >
-              <span>{presupuesto.sugerencia_limite.boton}</span>
-              <ArrowRight size={10} />
-            </button>
+              {presupuesto.sugerencia_limite.boton}
+            </Button>
           </div>
         )}
       </div>

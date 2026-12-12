@@ -15,7 +15,7 @@ import { useModal } from '@/hooks/useModal'
 import { getErrorMessage } from '@/utils/errorMessages'
 import GoalCard from '@/components/goals/GoalCard'
 import GoalsBarChart from './GoalsBarChart'
-import { EmptyState, PageSummaryBar, GoalsSkeleton } from '@/components/ui'
+import { EmptyState, PageSummaryBar, GoalsSkeleton, Button } from '@/components/ui'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import { useTituloPagina } from '@/hooks/useTituloPagina'
 import { useViewport } from '@/hooks/useViewport'
@@ -207,10 +207,15 @@ export default function MetasPage() {
           <p className={styles.subtitle}>Planificá tu futuro y ahorrá con propósito</p>
         </div>
         <div className={styles.actions}>
-          <button className={styles.nuevaBtn} onClick={handleCreate}>
-            <Plus size={16} strokeWidth={2.5} />
-            Nueva<span className={styles.btnSuffix}> meta</span>
-          </button>
+          <Button
+            variant="primary"
+            size="sm"
+            shape="pill"
+            leftIcon={<Plus size={15} strokeWidth={2.5} />}
+            onClick={handleCreate}
+          >
+            <span>Nueva<span className={styles.btnSuffix}> meta</span></span>
+          </Button>
         </div>
       </div>
 

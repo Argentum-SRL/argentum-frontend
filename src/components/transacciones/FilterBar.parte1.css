@@ -36,15 +36,15 @@
   gap: 6px;
   height: 36px;
   padding: 0 14px;
-  border-radius: 12px;
+  border-radius: 9999px;
   color: var(--primary);
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  border: none;
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
   box-shadow: var(--elevation-xs);
-  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
   user-select: none;
 }
 
@@ -83,36 +83,6 @@
 
 .clearBtnMobileInline:hover {
   color: var(--text);
-}
-
-.mobileSearchTriggerBtn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 12px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  color: var(--text-2);
-  cursor: pointer;
-  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
-}
-
-.mobileSearchTriggerBtn::before {
-  content: '';
-  position: absolute;
-  inset: -5px;
-}
-
-.mobileSearchTriggerBtn:hover {
-  background: var(--surface-alt);
-  color: var(--text);
-}
-
-.mobileSearchTriggerBtn:active {
-  transform: scale(0.95);
 }
 
 /* ── Mobile Expanded Search Bar ── */
@@ -180,35 +150,10 @@
   color: var(--text-3);
 }
 
-.mobileExpandedSearchClose {
+/* Posicionamiento absoluto del IconButton para cerrar búsqueda móvil */
+.mobileExpandedSearch .mobileExpandedSearchDismissPos {
   position: absolute;
-  right: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--surface-alt);
-  color: var(--text-2);
-  border: none;
-  cursor: pointer;
-  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
-}
-
-.mobileExpandedSearchClose::before {
-  content: '';
-  position: absolute;
-  inset: -9px;
-}
-
-.mobileExpandedSearchClose:hover {
-  background: var(--border);
-  color: var(--text);
-}
-
-.mobileExpandedSearchClose:active {
-  transform: scale(0.92);
+  right: 5px;
 }
 
 /* ── Desktop Controls Group (Hidden on Mobile) ── */
@@ -312,43 +257,24 @@
   opacity: 1;
 }
 
-.pillRemove {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+/* Ajuste compacto y contraste blanco del IconButton dentro del chip activo */
+.pill .pillRemoveTone {
+  width: 20px;
+  height: 20px;
   margin-left: 3px;
   /* r03-ok: alineacion optica del boton quitar dentro del chip de filtro */
   margin-right: -4px;
-  padding: 2px;
-  border-radius: 50%;
-  border: none;
   background: rgba(255, 255, 255, 0.2);
   color: #ffffff;
-  cursor: pointer;
-  transition: background 0.15s ease, transform 0.15s ease;
-  flex-shrink: 0;
 }
 
-.pillRemove::before {
-  content: '';
-  position: absolute;
-  inset: -14px -2px;
+.pill .pillRemoveTone::before {
+  inset: -12px;
 }
 
-.pillRemove:hover {
+.pill .pillRemoveTone:hover {
   background: rgba(255, 255, 255, 0.35);
-}
-
-@media (hover: hover) and (pointer: fine) {
-
-  .pillRemove:hover {
-  transform: scale(1.1);
-  }
-}
-
-.pillRemove:active {
-  transform: scale(0.9);
+  color: #ffffff;
 }
 
 /* ── Clear Filters Button ─────────────────────────────── */
@@ -431,38 +357,16 @@
   font-size: 12.5px;
 }
 
-.clearSearchBtn {
+/* Posicionamiento absoluto del IconButton para limpiar búsqueda desktop */
+.searchContainerDesktop .clearSearchPos {
   position: absolute;
-  right: 7px;
-  top: 50%;
-  transform: translateY(-50%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  border: none;
-  background: var(--surface-alt);
-  color: var(--text-3);
-  cursor: pointer;
-  padding: 0;
-  transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+  right: 5px;
+  width: 22px;
+  height: 22px;
 }
 
-.clearSearchBtn::before {
-  content: '';
-  position: absolute;
-  inset: -13px;
-}
-
-.clearSearchBtn:hover {
-  background: var(--border);
-  color: var(--text);
-}
-
-.clearSearchBtn:active {
-  transform: translateY(-50%) scale(0.92);
+.searchContainerDesktop .clearSearchPos::before {
+  inset: -11px;
 }
 
 /* ── Popovers (Dropdowns) ─────────────────────────────── */
@@ -594,28 +498,6 @@
   color: var(--text-3);
 }
 
-.popoverSearchClear {
-  position: relative;
-  background: transparent;
-  border: none;
-  color: var(--text-3);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2px;
-}
-
-.popoverSearchClear::before {
-  content: '';
-  position: absolute;
-  inset: -13px;
-}
-
-.popoverSearchClear:hover {
-  color: var(--text);
-}
-
 .popoverList {
   display: flex;
   flex-direction: column;
@@ -721,21 +603,16 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   .mobileControlsBar,
-.mobileFilterBtn,
-.clearBtnMobileInline,
-.mobileSearchTriggerBtn,
-.mobileExpandedSearch,
-.mobileExpandedSearchClose,
-.pill,
-.pillChevron,
-.pillRemove,
-.clearBtn,
-.searchContainerDesktop,
-.searchInput,
-.clearSearchBtn,
-.popover {
+  .mobileFilterBtn,
+  .clearBtnMobileInline,
+  .mobileExpandedSearch,
+  .pill,
+  .pillChevron,
+  .clearBtn,
+  .searchContainerDesktop,
+  .searchInput,
+  .popover {
     transition: none;
     animation: none;
   }

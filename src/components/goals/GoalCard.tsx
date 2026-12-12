@@ -6,6 +6,7 @@ import {
   Target,
   CheckCircle2
 } from '@/components/ui/icons'
+import { Button } from '@/components/ui'
 import type { Goal } from '@/types/goals'
 import { EstadoMeta } from '@/types/goals'
 import { formatMonto, formatFechaCorta } from '@/utils/format'
@@ -150,23 +151,15 @@ export default function GoalCard({ goal, onContribute, onDetails }: GoalCardProp
 
       {/* ── Card Footer / CTA ──────────────────────────────────── */}
       <div className={styles.cardFooter}>
-        <button 
-          type="button"
-          className={`${styles.primaryBtn} ${isCompleted ? styles.completedBtn : ''}`}
+        <Button
+          variant={isCompleted ? 'secondary' : 'primary'}
+          size="sm"
+          fullWidth
+          leftIcon={isCompleted ? <Trophy size={14} /> : <Plus size={14} strokeWidth={2.5} />}
           onClick={(e) => { e.stopPropagation(); onContribute(); }}
         >
-          {isCompleted ? (
-            <>
-              <Trophy size={14} />
-              <span>Poner o sacar plata</span>
-            </>
-          ) : (
-            <>
-              <Plus size={14} strokeWidth={2.5} />
-              <span>Aportar dinero</span>
-            </>
-          )}
-        </button>
+          {isCompleted ? 'Poner o sacar plata' : 'Aportar dinero'}
+        </Button>
       </div>
     </div>
   )

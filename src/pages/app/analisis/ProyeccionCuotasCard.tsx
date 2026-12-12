@@ -11,7 +11,7 @@ import {
 } from 'recharts'
 import { Calendar, CreditCard, Sparkles } from '@/components/ui/icons'
 import SegmentedControl from '@/components/ui/SegmentedControl'
-import { CollapseToggle } from '@/components/ui'
+import { Button, CollapseToggle } from '@/components/ui'
 import analisisService, {
   type MonedaModoAnalisis,
   type ProyeccionCompromisosResponse,
@@ -458,13 +458,16 @@ export default function ProyeccionCuotasCard({
                     </div>
                   ))}
                   {data.planes_activos.length > 8 && (
-                    <button
-                      type="button"
-                      className={styles.verMasBtn}
-                      onClick={() => setMostrarTodosPlanes(!mostrarTodosPlanes)}
-                    >
-                      {mostrarTodosPlanes ? 'Ver menos' : `Ver todas (${data.planes_activos.length})`}
-                    </button>
+                    <div className={styles.verMasWrap}>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        shape="pill"
+                        onClick={() => setMostrarTodosPlanes(!mostrarTodosPlanes)}
+                      >
+                        {mostrarTodosPlanes ? 'Ver menos' : `Ver todas (${data.planes_activos.length})`}
+                      </Button>
+                    </div>
                   )}
                 </div>
               )}

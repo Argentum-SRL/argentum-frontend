@@ -3,13 +3,13 @@ import { useNavigate } from 'react-router-dom'
 import { 
   Search, Moon, Sun, User, LogOut, Wallet, Target, 
   PieChart, RefreshCw, LayoutDashboard, ArrowUpDown, 
-  Plus, X, Calculator, Shield, Activity, Repeat
+  Plus, Calculator, Shield, Activity, Repeat
 } from '@/components/ui/icons'
 import { useAuth } from '@/hooks/useAuth'
 import { useTheme } from '@/hooks/useTheme'
 import { useModal } from '@/hooks/useModal'
 import Modal from '@/components/ui/Modal/Modal'
-import { EmptyState, Skeleton } from '@/components/ui'
+import { EmptyState, IconButton, Skeleton } from '@/components/ui'
 import transaccionService from '@/services/transaccion.service'
 import billeteraService from '@/services/billetera.service'
 import goalsService from '@/services/goals.service'
@@ -399,15 +399,13 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
             />
           </div>
           <div className={styles.headerActions}>
-            <button
-              type="button"
-              className={styles.closeBtn}
+            <IconButton
+              variant="close"
+              size="md"
               onClick={onClose}
               title="Cerrar"
               aria-label="Cerrar buscador"
-            >
-              <X size={16} />
-            </button>
+            />
           </div>
         </div>
 

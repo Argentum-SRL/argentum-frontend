@@ -6,7 +6,7 @@ import {
   ChevronRight,
 } from '@/components/ui/icons'
 import SegmentedControl from '@/components/ui/SegmentedControl'
-import { CollapseToggle, MontoFit } from '@/components/ui'
+import { Button, CollapseToggle, IconButton, MontoFit } from '@/components/ui'
 import { CategoriaIcon } from '@/components/ui/CategoriaIcon'
 import { SubcategoriaIcon } from '@/components/ui/SubcategoriaIcon'
 import { MovimientoAvatar } from '@/components/ui/MovimientoAvatar'
@@ -168,15 +168,15 @@ export default function DesgloseCategoriasCard({
           <div className={styles.titleRow}>
             <div className={styles.titleLine}>
               {selectedCat ? (
-                <button
-                  type="button"
-                  className={styles.backBtn}
+                <IconButton
+                  variant="subtle"
+                  size="md"
                   onClick={handleBack}
                   title="Atrás"
                   aria-label="Atrás"
                 >
-                  <ChevronLeft size={18} />
-                </button>
+                  <ChevronLeft size={18} aria-hidden="true" />
+                </IconButton>
               ) : (
                 <PieChartIcon size={18} className={styles.titleIcon} aria-hidden="true" />
               )}
@@ -516,13 +516,16 @@ export default function DesgloseCategoriasCard({
               </button>
             ))}
             {categorias.length > 8 && (
-              <button
-                type="button"
-                className={styles.verMasBtn}
-                onClick={() => setMostrarTodas(!mostrarTodas)}
-              >
-                {mostrarTodas ? 'Ver menos' : `Ver todas (${categorias.length})`}
-              </button>
+              <div className={styles.verMasWrap}>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  shape="pill"
+                  onClick={() => setMostrarTodas(!mostrarTodas)}
+                >
+                  {mostrarTodas ? 'Ver menos' : `Ver todas (${categorias.length})`}
+                </Button>
+              </div>
             )}
           </div>
         </div>
@@ -599,13 +602,16 @@ export default function DesgloseCategoriasCard({
             )
           })}
           {categorias.length > 8 && (
-            <button
-              type="button"
-              className={styles.verMasBtn}
-              onClick={() => setMostrarTodas(!mostrarTodas)}
-            >
-              {mostrarTodas ? 'Ver menos' : `Ver todas (${categorias.length})`}
-            </button>
+            <div className={styles.verMasWrap}>
+              <Button
+                variant="ghost"
+                size="sm"
+                shape="pill"
+                onClick={() => setMostrarTodas(!mostrarTodas)}
+              >
+                {mostrarTodas ? 'Ver menos' : `Ver todas (${categorias.length})`}
+              </Button>
+            </div>
           )}
         </div>
           )}

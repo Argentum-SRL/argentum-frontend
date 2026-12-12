@@ -1,11 +1,12 @@
 import React, { useState } from 'react'
-import { X, AlertCircle, Eye, EyeOff } from '@/components/ui/icons'
+import { AlertCircle, Eye, EyeOff } from '@/components/ui/icons'
 import type { Usuario } from '@/types'
 import usuarioService from '@/services/usuario.service'
 import { sileo } from 'sileo'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { validarFechaNacimiento } from '@/utils/fechaNacimiento'
-import { Modal, DateInput, SelectInput, type SelectOption } from '@/components/ui'
+import { Modal, DateInput, SelectInput, Button, IconButton, ModalFooter, type SelectOption } from '@/components/ui'
+import modalStyles from '@/components/ui/Modal/Modal.module.css'
 import styles from '../PerfilPage.module.css'
 
 const OPCIONES_SEXO: SelectOption[] = [
@@ -112,15 +113,13 @@ const DatosPersonalesForm: React.FC<{
             <h2 className={styles.headerTitle}>Editar datos personales</h2>
           </div>
           <div className={styles.headerRightActions}>
-            <button
-              type="button"
-              className={styles.closeBtn}
+            <IconButton
+              variant="close"
+              size="md"
               onClick={onClose}
               title="Cerrar"
               aria-label="Cerrar"
-            >
-              <X size={18} strokeWidth={1.75} />
-            </button>
+            />
           </div>
         </div>
 
@@ -197,18 +196,25 @@ const DatosPersonalesForm: React.FC<{
         </div>
       </div>
 
-      <div className={styles.formFooter}>
-        <button
-          type="button"
-          className={styles.cancelBtn}
-          onClick={onClose}
-          disabled={isSaving}
-        >
-          Cancelar
-        </button>
-        <button type="submit" disabled={isSaving} className={styles.submitBtn}>
-          {isSaving ? 'Guardando...' : 'Guardar cambios'}
-        </button>
+      <div className={modalStyles.footer}>
+        <ModalFooter
+          secondary={
+            <Button
+              type="button"
+              variant="secondary"
+              fullWidth
+              onClick={onClose}
+              disabled={isSaving}
+            >
+              Cancelar
+            </Button>
+          }
+          primary={
+            <Button type="submit" variant="primary" fullWidth loading={isSaving}>
+              Guardar cambios
+            </Button>
+          }
+        />
       </div>
     </form>
   )
@@ -283,15 +289,13 @@ const EmailForm: React.FC<{
             <h2 className={styles.headerTitle}>Actualizar correo electrónico</h2>
           </div>
           <div className={styles.headerRightActions}>
-            <button
-              type="button"
-              className={styles.closeBtn}
+            <IconButton
+              variant="close"
+              size="md"
               onClick={onClose}
               title="Cerrar"
               aria-label="Cerrar"
-            >
-              <X size={18} strokeWidth={1.75} />
-            </button>
+            />
           </div>
         </div>
 
@@ -341,15 +345,16 @@ const EmailForm: React.FC<{
                     placeholder="Ingresá tu contraseña"
                     required
                   />
-                  <button
-                    type="button"
-                    className={styles.modalPwEyeBtn}
+                  <IconButton
+                    variant="ghost"
+                    size="sm"
+                    className={styles.modalPwEyePos}
                     onClick={() => setShowPassword(!showPassword)}
                     tabIndex={-1}
-                    aria-label={showPassword ? "Ocultar contraseña" : "Ver contraseña"}
+                    aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                   >
-                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                  </button>
+                    {showPassword ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
+                  </IconButton>
                 </div>
               </div>
             )}
@@ -357,18 +362,25 @@ const EmailForm: React.FC<{
         </div>
       </div>
 
-      <div className={styles.formFooter}>
-        <button
-          type="button"
-          className={styles.cancelBtn}
-          onClick={onClose}
-          disabled={isSaving}
-        >
-          Cancelar
-        </button>
-        <button type="submit" disabled={isSaving} className={styles.submitBtn}>
-          {isSaving ? 'Actualizando...' : 'Actualizar y verificar'}
-        </button>
+      <div className={modalStyles.footer}>
+        <ModalFooter
+          secondary={
+            <Button
+              type="button"
+              variant="secondary"
+              fullWidth
+              onClick={onClose}
+              disabled={isSaving}
+            >
+              Cancelar
+            </Button>
+          }
+          primary={
+            <Button type="submit" variant="primary" fullWidth loading={isSaving}>
+              Actualizar y verificar
+            </Button>
+          }
+        />
       </div>
     </form>
   )

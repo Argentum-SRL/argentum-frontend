@@ -24,48 +24,6 @@
   padding-bottom: var(--modal-footer-pad-bottom);
 }
 
-.editHeaderBtn,
-.deleteHeaderBtn {
-  position: relative;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: background 120ms ease, color 120ms ease, transform 120ms ease;
-}
-
-.editHeaderBtn {
-  background: var(--surface-alt);
-  color: var(--text-2);
-}
-
-.deleteHeaderBtn {
-  background: rgba(239, 68, 68, 0.08);
-  color: #EF4444;
-}
-
-.editHeaderBtn::before,
-.deleteHeaderBtn::before {
-  content: '';
-  position: absolute;
-  inset: -6px;
-}
-
-.editHeaderBtn:hover {
-  background: var(--border);
-  color: var(--text);
-}
-
-.deleteHeaderBtn:hover {
-  background: rgba(239, 68, 68, 0.16);
-  color: #DC2626;
-}
-
 /* ── 1. Tarjeta de Identidad (mismo patrón que Metas y Presupuestos) ──── */
 .identityCard {
   display: flex;
@@ -317,80 +275,6 @@
   font-weight: 700;
 }
 
-/* ── 4. Detail Actions Footer (alineado a DISENO_UNIFICADO.md §7) ─────── */
-.detailFormFooter {
-  display: flex;
-  align-items: center;
-  gap: var(--modal-footer-btn-gap);
-  padding: var(--modal-footer-pad-top) var(--modal-pad-x) var(--modal-footer-pad-bottom);
-  border-top: none;
-  background: var(--surface);
-  flex-shrink: 0;
-}
-
-.detailCancelCuotasBtn {
-  flex: 1;
-  height: var(--control-h);
-  padding: 0 14px;
-  border-radius: var(--control-radius);
-  font-size: 13.5px;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  cursor: pointer;
-  transition: background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out);
-  background: transparent;
-  color: var(--text-2);
-  border: 1px solid var(--border);
-  font-family: 'Figtree', sans-serif;
-  user-select: none;
-}
-
-.detailCancelCuotasBtn:hover {
-  background: rgba(239, 68, 68, 0.08);
-  color: #EF4444;
-  border-color: rgba(239, 68, 68, 0.25);
-}
-
-.detailCancelCuotasBtn:active {
-  transform: scale(0.98);
-}
-
-.detailPrepayActionBtn,
-.detailAdelantarActionBtn {
-  flex: 2;
-  height: var(--control-h);
-  padding: 0 18px;
-  border-radius: var(--control-radius);
-  font-size: 13.5px;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  cursor: pointer;
-  transition: transform 140ms ease, opacity 140ms ease, background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, color 140ms ease;
-  background: var(--primary);
-  color: #ffffff;
-  border: none;
-  font-family: 'Figtree', sans-serif;
-  box-shadow: var(--elevation-xs);
-  user-select: none;
-}
-
-.detailPrepayActionBtn:hover,
-.detailAdelantarActionBtn:hover {
-  opacity: 0.92;
-  box-shadow: var(--elevation-sm);
-}
-
-.detailPrepayActionBtn:active,
-.detailAdelantarActionBtn:active {
-  transform: scale(0.98);
-}
-
 /* ── 5. Solapa Prepagar Cuotas (Slide 2) ───────────────────────────────── */
 .prepayHeroBanner {
   display: flex;
@@ -512,19 +396,6 @@
 }
 
 @media (max-width: 767.98px) {
-  .detailCancelCuotasBtn {
-    flex: 1;
-    padding: 0 12px;
-    font-size: 13px;
-  }
-
-  .detailPrepayActionBtn,
-  .detailAdelantarActionBtn {
-    flex: 1.25;
-    padding: 0 12px;
-    font-size: 13px;
-  }
-
   .mainAmount {
     font-size: 20px;
   }
@@ -535,28 +406,11 @@
   }
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .editHeaderBtn:hover,
-  .deleteHeaderBtn:hover {
-    transform: scale(1.05);
-  }
-
-  .detailPrepayActionBtn:hover,
-  .detailAdelantarActionBtn:hover {
-    transform: translateY(-1px);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .detailCancelCuotasBtn,
-  .detailPrepayActionBtn,
-  .detailAdelantarActionBtn,
   .dot {
     transition: none;
     transform: none;
   }
-  .editHeaderBtn,
-  .deleteHeaderBtn,
   .progressBarFill {
     transition: none;
     animation: none;

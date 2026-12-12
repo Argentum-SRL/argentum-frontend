@@ -5,7 +5,7 @@ import {
 } from 'recharts'
 import { TrendingUp, Activity, Sparkles } from '@/components/ui/icons'
 import SegmentedControl from '@/components/ui/SegmentedControl'
-import { CollapseToggle, MontoFit } from '@/components/ui'
+import { Button, CollapseToggle, MontoFit } from '@/components/ui'
 import type {
   AnalisisCicloPunto,
   AnalisisPesosDeHoy,
@@ -291,16 +291,15 @@ export default function EvolucionCiclosCard({
                   )}
 
                   {onOpenEditorSeries && (
-                    <button type="button" className={styles.editSeriesQuickBtn} onClick={onOpenEditorSeries}>
-                      <Sparkles size={14} />
-                      <span>{esModoPersonalizado ? 'Editar series' : 'Elegir categorías'}</span>
-                    </button>
+                    <Button variant="secondary" size="sm" shape="pill" leftIcon={<Sparkles size={14} />} onClick={onOpenEditorSeries}>
+                      {esModoPersonalizado ? 'Editar series' : 'Elegir categorías'}
+                    </Button>
                   )}
 
                   {esModoPersonalizado && onResetSeries && (
-                    <button type="button" className={styles.resetSeriesQuickBtn} onClick={() => { setHiddenKeys([]); onResetSeries() }}>
+                    <Button variant="ghost" size="sm" shape="pill" onClick={() => { setHiddenKeys([]); onResetSeries() }}>
                       Ver general
-                    </button>
+                    </Button>
                   )}
                 </>
               )}

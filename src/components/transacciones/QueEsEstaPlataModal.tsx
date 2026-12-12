@@ -123,7 +123,7 @@ export function QueEsEstaPlataModal({
       footer={
         <ModalFooter
           secondary={
-            <Button variant="outline" fullWidth onClick={onClose} disabled={saving}>
+            <Button variant="secondary" fullWidth onClick={onClose} disabled={saving}>
               Cancelar
             </Button>
           }

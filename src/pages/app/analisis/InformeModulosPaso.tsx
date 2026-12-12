@@ -1,4 +1,6 @@
-import { Check, ChevronLeft, X } from '@/components/ui/icons'
+import { Check, ChevronLeft } from '@/components/ui/icons'
+import { Button, IconButton, ModalFooter } from '@/components/ui'
+import modalStyles from '@/components/ui/Modal/Modal.module.css'
 import type { TipoBloqueInforme } from '@/services/analisis.service'
 import fieldStyles from '@/components/ui/Field/Field.module.css'
 import { CATALOGO_BLOQUES } from './informeEditorOpciones'
@@ -38,28 +40,26 @@ export default function InformeModulosPaso({
       >
         <div className={styles.formHeader}>
           <div className={styles.headerLeft}>
-            <button
-              type="button"
-              className={styles.backBtn}
+            <IconButton
+              variant="subtle"
+              size="md"
               onClick={onBack}
               title="Atrás"
               aria-label="Atrás"
               disabled={saving}
             >
-              <ChevronLeft size={18} strokeWidth={2} />
-            </button>
+              <ChevronLeft size={18} strokeWidth={2} aria-hidden="true" />
+            </IconButton>
             <h2 className={styles.headerTitle}>Módulos incluidos</h2>
           </div>
           <div className={styles.headerRightActions}>
-            <button
-              type="button"
-              className={styles.closeBtn}
+            <IconButton
+              variant="close"
+              size="md"
               onClick={onClose}
               title="Cerrar"
               aria-label="Cerrar"
-            >
-              <X size={18} strokeWidth={1.75} />
-            </button>
+            />
           </div>
         </div>
 
@@ -112,18 +112,25 @@ export default function InformeModulosPaso({
           </div>
         </div>
 
-        <div className={styles.formFooter}>
-          <button
-            type="button"
-            className={styles.cancelBtn}
-            onClick={onBack}
-            disabled={saving}
-          >
-            Atrás
-          </button>
-          <button type="submit" className={styles.submitBtn} disabled={saving}>
-            {submitLabel}
-          </button>
+        <div className={modalStyles.footer}>
+          <ModalFooter
+            secondary={
+              <Button
+                type="button"
+                variant="secondary"
+                fullWidth
+                onClick={onBack}
+                disabled={saving}
+              >
+                Atrás
+              </Button>
+            }
+            primary={
+              <Button type="submit" variant="primary" fullWidth loading={saving}>
+                {submitLabel}
+              </Button>
+            }
+          />
         </div>
       </form>
     </div>

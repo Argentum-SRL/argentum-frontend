@@ -8,7 +8,7 @@ import {
   AlertCircle,
   RefreshCw,
 } from '@/components/ui/icons'
-import { LunarLoader, Skeleton } from '@/components/ui'
+import { Button, ButtonLink, LunarLoader, Skeleton } from '@/components/ui'
 import {
   solicitarCodigoVinculacion,
   type CodigoVinculacionResponse,
@@ -250,23 +250,20 @@ export default function VinculacionWhatsAppCard({
       ) : apiError && !codigoData ? (
         <div className={styles.errorBox}>
           <p>{apiError}</p>
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            size="sm"
+            leftIcon={<RefreshCw size={15} />}
             onClick={cargarCodigo}
-            className={styles.renewBtn}
             style={{ marginTop: 12 }}
           >
-            <RefreshCw size={16} /> Reintentar
-          </button>
+            Reintentar
+          </Button>
           {showSkipButton && onSkip && (
             <div className={styles.skipWrap}>
-              <button
-                type="button"
-                onClick={onSkip}
-                className={styles.skipBtn}
-              >
+              <Button variant="ghost" size="sm" onClick={onSkip}>
                 {skipLabel}
-              </button>
+              </Button>
             </div>
           )}
         </div>
@@ -326,35 +323,40 @@ export default function VinculacionWhatsAppCard({
             <div className={styles.actionsWrap}>
               {countdown > 0 ? (
                 <>
-                  <a
+                  <ButtonLink
                     href={codigoData.link_whatsapp}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={styles.whatsappBtn}
+                    variant="primary"
+                    size="md"
+                    fullWidth
+                    leftIcon={<MessageCircle size={18} />}
+                    className={styles.whatsappBrand}
                   >
-                    <MessageCircle size={20} />
-                    <span>Abrir en WhatsApp</span>
-                  </a>
+                    Abrir en WhatsApp
+                  </ButtonLink>
 
-                  <button
-                    type="button"
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    fullWidth
+                    leftIcon={copied ? <Check size={16} color="#10b981" /> : <Copy size={16} />}
                     onClick={handleCopiarEnlace}
-                    className={styles.copyBtn}
                   >
-                    {copied ? <Check size={16} color="#10b981" /> : <Copy size={16} />}
-                    <span>{copied ? '¡Enlace copiado!' : 'Copiar enlace directo'}</span>
-                  </button>
+                    {copied ? '¡Enlace copiado!' : 'Copiar enlace directo'}
+                  </Button>
                 </>
               ) : (
-                <button
-                  type="button"
+                <Button
+                  variant="primary"
+                  size="md"
+                  fullWidth
+                  loading={loading}
+                  leftIcon={<RefreshCw size={16} />}
                   onClick={cargarCodigo}
-                  disabled={loading}
-                  className={styles.renewBtn}
                 >
-                  {loading ? <LunarLoader size={18} /> : <RefreshCw size={18} />}
-                  <span>Generar nuevo código</span>
-                </button>
+                  Generar nuevo código
+                </Button>
               )}
             </div>
 
@@ -367,13 +369,9 @@ export default function VinculacionWhatsAppCard({
 
             {showSkipButton && onSkip && (
               <div className={styles.skipWrap}>
-                <button
-                  type="button"
-                  onClick={onSkip}
-                  className={styles.skipBtn}
-                >
+                <Button variant="ghost" size="sm" onClick={onSkip}>
                   {skipLabel}
-                </button>
+                </Button>
               </div>
             )}
           </div>

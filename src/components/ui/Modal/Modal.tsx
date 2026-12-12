@@ -198,6 +198,7 @@ const Modal: React.FC<ModalProps> = ({
           <div className={styles.header}>
             <div className={styles.title}>{title}</div>
             <button 
+              type="button"
               className={styles.closeButton} 
               onClick={onClose}
               aria-label="Cerrar modal"

@@ -237,36 +237,16 @@
   border: 2px solid var(--nav-surface-solid);
 }
 
-.topBarBtn {
+.actionPill .topBarIcon {
   width: 36px;
   height: 36px;
-  border-radius: 9999px;
-  border: none;
-  background: transparent;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
   color: var(--nav-icon-muted);
-  transition: background 150ms ease, color 150ms ease, transform 120ms cubic-bezier(0.16, 1, 0.3, 1);
-  position: relative;
   z-index: 2;
 }
 
 /* Área táctil extendida; gap lateral 4px en .actionPill limita N horizontal a 2px sin superposición */
-.topBarBtn::before {
-  content: '';
-  position: absolute;
+.actionPill .topBarIcon::before {
   inset: -4px -2px; /* toque-ok: expansión horizontal limitada por gap de 4px en .actionPill */
-}
-
-.topBarBtn:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.topBarBtn:active {
-  transform: scale(0.92);
 }
 
 .topBarUserInfo {
@@ -462,7 +442,7 @@
     transform: translateY(-1px);
   }
 
-  .topBarBtn:hover {
+  .actionPill .topBarIcon:hover {
     background: var(--sb-hover-bg);
     color: var(--nav-icon-hover);
   }
@@ -562,13 +542,13 @@
     gap: 2px;
   }
 
-  .topBarBtn {
+  .actionPill .topBarIcon {
     width: 34px;
     height: 34px;
   }
 
   /* Gap 2px en .actionPill limita N horizontal a 1px sin superposición */
-  .topBarBtn::before {
+  .actionPill .topBarIcon::before {
     inset: -5px -1px; /* toque-ok: expansión horizontal limitada por gap de 2px en .actionPill tablet */
   }
 
@@ -651,14 +631,12 @@
   .desktopIndicator,
   .desktopIndicatorDragging,
   .profilePill,
-  .topBarBtn,
   .dropdownItem,
   .navItem {
     transition: none;
     animation: none;
   }
 
-  .topBarBtn:active,
   .navItem:active {
     transform: none;
   }

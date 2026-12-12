@@ -174,131 +174,7 @@
   line-height: 1;
 }
 
-/* ── 4. Botones de Acción Canónicos ───────────────────────────────────────── */
-.btnSecondary {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 12px;
-  border-radius: var(--radius-selector-pill);
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
-  font-size: 0.75rem;
-  font-weight: 600;
-  cursor: pointer;
-  outline: none;
-  white-space: nowrap; /* nowrap-ok: boton secundario corto */
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-}
-
-.btnSecondary::before {
-  content: '';
-  position: absolute;
-  inset: -7px 0;
-}
-
-.btnSecondary:hover {
-  background: var(--surface-alt);
-  border-color: var(--primary);
-  color: var(--primary);
-}
-
-.btnSecondary:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 1px;
-}
-
-.btnSecondary:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.btnPrimary {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 14px;
-  border-radius: var(--radius-selector-pill);
-  border: 1px solid var(--primary);
-  background: var(--primary);
-  color: #ffffff;
-  font-size: 0.75rem;
-  font-weight: 600;
-  cursor: pointer;
-  outline: none;
-  white-space: nowrap; /* nowrap-ok: boton primario corto */
-  transition: opacity 0.15s ease, background-color 0.15s ease;
-}
-
-.btnPrimary::before {
-  content: '';
-  position: absolute;
-  inset: -7px 0;
-}
-
-.btnPrimary:hover:not(:disabled) {
-  opacity: 0.9;
-}
-
-.btnPrimary:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 1px;
-}
-
-.btnPrimary:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.btnDanger {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 12px;
-  border-radius: var(--radius-selector-pill);
-  border: 1px solid rgba(239, 68, 68, 0.25);
-  background: transparent;
-  color: #ef4444;
-  font-size: 0.75rem;
-  font-weight: 600;
-  cursor: pointer;
-  outline: none;
-  white-space: nowrap; /* nowrap-ok: boton peligro corto */
-  transition: background-color 0.15s ease, border-color 0.15s ease;
-}
-
-.btnDanger::before {
-  content: '';
-  position: absolute;
-  inset: -7px 0;
-}
-
-.btnDanger:hover:not(:disabled) {
-  background: rgba(239, 68, 68, 0.08);
-  border-color: #ef4444;
-}
-
-.btnDanger:focus-visible {
-  outline: 2px solid #ef4444;
-  outline-offset: 1px;
-}
-
-.btnDanger:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-/* ── 5. Formulario Expandible de Contraseña ──────────────────────────────── */
+/* ── 4. Formulario Expandible de Contraseña ──────────────────────────────── */
 .passwordExpandPanel {
   display: flex;
   flex-direction: column;
@@ -375,35 +251,10 @@
   box-shadow: var(--focus-ring);
 }
 
-.eyeToggleBtn {
+/* Posicionamiento absoluto del IconButton dentro del input de contraseña */
+.inputWrap .eyeTogglePos {
   position: absolute;
   right: 6px;
-  width: 30px;
-  height: 30px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
-  background: transparent;
-  color: var(--text-3);
-  cursor: pointer;
-  border-radius: 6px;
-  padding: 0;
-  transition: color 0.12s ease;
-}
-
-.eyeToggleBtn::before {
-  content: '';
-  position: absolute;
-  inset: -7px;
-}
-
-.eyeToggleBtn:hover {
-  color: var(--text);
-}
-
-.eyeToggleBtn:focus-visible {
-  outline: 2px solid var(--primary);
 }
 
 /* Checklist de requerimientos */
@@ -582,63 +433,6 @@
   background: #f59e0b;
 }
 
-.saveButton {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-sm);
-  height: 38px;
-  padding: 0 var(--space-lg);
-  border-radius: var(--radius-selector-pill);
-  border: 1px solid var(--primary);
-  background: var(--primary);
-  color: #ffffff;
-  font-size: 0.875rem;
-  font-weight: 600;
-  cursor: pointer;
-  outline: none;
-  white-space: nowrap; /* nowrap-ok: boton guardar configuracion */
-  flex-shrink: 0;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-.saveButton::before {
-  content: '';
-  position: absolute;
-  inset: -5px 0;
-}
-
-.saveButton:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .saveButton:hover:not(:disabled) {
-    background: var(--primary-light);
-    transform: translateY(-1px);
-    box-shadow: var(--elevation-sm);
-  }
-}
-
-.saveButton:active:not(:disabled) {
-  transform: scale(0.97);
-}
-
-.saveButton:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.saveButtonClean {
-  background: var(--surface);
-  color: var(--text-2);
-  border-color: var(--border);
-}
-
 @media (max-width: 767.98px) {
   .securityRow:not(.securityRowToggle) {
     flex-direction: column;
@@ -687,7 +481,6 @@
     width: 100%;
     flex: 1;
     justify-content: center;
-    height: 38px;
   }
 
   .securityRowToggle {
@@ -703,22 +496,6 @@
   .securityRowToggle .rowActions {
     flex-shrink: 0;
     width: auto;
-  }
-
-  .btnSecondary,
-  .btnPrimary,
-  .btnDanger {
-    height: 38px;
-    padding: 0 14px;
-    font-size: 0.8125rem;
-    white-space: normal;
-    text-wrap: balance;
-  }
-
-  .btnSecondary::before,
-  .btnPrimary::before,
-  .btnDanger::before {
-    inset: -4px 0;
   }
 
   .fieldInput {
@@ -749,27 +526,11 @@
     font-size: 0.75rem;
     gap: var(--space-xs);
   }
-
-  .saveButton {
-    height: 36px;
-    padding: 0 var(--space-md);
-    gap: var(--space-icon);
-    font-size: 0.8125rem;
-    white-space: normal;
-    text-wrap: balance;
-  }
 }
 
 /* ── 10. Prefers Reduced Motion ──────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-  .saveButton {
-    transition: none;
-  }
-  .btnSecondary,
-  .btnPrimary,
-  .btnDanger,
   .fieldInput,
-  .eyeToggleBtn,
   .slider,
   .slider::before,
   .passwordExpandPanel {

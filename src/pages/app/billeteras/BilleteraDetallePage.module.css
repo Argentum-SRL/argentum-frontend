@@ -58,30 +58,13 @@
 
 /* ── Header Top — back button + logo ───────────────────────────────────── */
 
-/* ── Back Button ─────────────────────────────────────────────────────────── */
-.backBtn {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+/* ── Back Button (superficie translúcida sobre color del banco) ──────────── */
+.headerLeftCol .headerBackSurface {
   background: rgba(255, 255, 255, 0.14);
-  border: none;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
   color: rgba(255, 255, 255, 0.9);
-  cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
-  flex-shrink: 0;
 }
 
-.backBtn::before {
-  content: '';
-  position: absolute;
-  inset: -5px;
-}
-
-.backBtn:hover {
+.headerLeftCol .headerBackSurface:hover {
   background: rgba(255, 255, 255, 0.24);
   color: white;
 }
@@ -264,41 +247,21 @@
   margin-bottom: -5px;
 }
 
-.carouselBtn {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
+/* Superficie elevada del IconButton de carrusel */
+.carouselContainer .carouselSurface {
   background: var(--surface);
-  border: 1px solid var(--surface-alt);
-  color: var(--text-3);
-  cursor: pointer;
-  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
-  flex-shrink: 0;
   box-shadow: var(--elevation-xs);
+  color: var(--text-3);
 }
 
-.carouselBtn::before {
-  content: '';
-  position: absolute;
-  inset: -6px;
-}
-
-.carouselContainerShrunk .carouselBtn::before {
+.carouselContainerShrunk .carouselSurface::before {
   /* toque-ok: compensa scale(0.65) de .carouselContainerShrunk para alcanzar 44px reales */
   inset: -17px;
 }
 
-.carouselBtn:hover {
+.carouselContainer .carouselSurface:hover {
   background: var(--surface-alt);
   color: var(--primary);
-}
-
-.carouselBtn:active {
-  transform: scale(0.92);
 }
 
 /* ── Carousel Preview ────────────────────────────────────────────────────── */
@@ -474,37 +437,15 @@
   background: var(--text-3);
 }
 
-/* ── Botón Editar en Header ─────────────────────────────────────────────── */
-.headerEditBtn {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+/* ── Botón Editar en Header (superficie translúcida sobre color del banco) ─ */
+.headerActions .headerEditSurface {
   background: rgba(255, 255, 255, 0.12);
-  border: none;
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
   color: rgba(255, 255, 255, 0.85);
-  cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
-  flex-shrink: 0;
 }
 
-.headerEditBtn::before {
-  content: '';
-  position: absolute;
-  /* toque-ok: limitado horizontalmente por gap 6px en .headerActions */
-  inset: -8px -3px;
-}
-
-.headerEditBtn:hover {
+.headerActions .headerEditSurface:hover {
   background: rgba(255, 255, 255, 0.24);
   color: white;
-}
-
-.headerEditBtn:active {
-  transform: scale(0.95);
 }
 
 /* ── Rendimiento Estimado Banner / Card ─────────────────────────────────── */
@@ -646,48 +587,12 @@
   flex-shrink: 0;
 }
 
-.registrarRendimientoBtn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 10px;
-  border-radius: 8px;
-  background: var(--surface-alt);
-  color: var(--text);
-  border: 1px solid var(--border);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
-  white-space: nowrap; /* nowrap-ok: etiqueta corta de botón en tarjeta */
-}
-
-.registrarRendimientoBtn::before {
-  content: '';
-  position: absolute;
-  inset: -7px 0;
-}
-
 .btnTextLong {
   display: none;
 }
 
 .btnTextShort {
   display: inline;
-}
-
-.registrarRendimientoBtn:hover {
-  background: var(--primary);
-  color: white;
-  border-color: var(--primary);
-  box-shadow: var(--elevation-sm);
-}
-
-.registrarRendimientoBtn:active {
-  transform: translateY(0);
 }
 
 /* ── Botón Actualizar Saldo en Header ─────────────────────────────────────── */
@@ -783,89 +688,15 @@
   color: var(--text-2);
 }
 
-.deleteControlBtn {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  border: none;
-  background: transparent;
-  color: var(--text-3);
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.deleteControlBtn::before {
-  content: '';
-  position: absolute;
-  inset: -7px;
-}
-
-.deleteControlBtn:hover {
-  background: rgba(239, 68, 68, 0.1);
-  color: #EF4444;
-}
-
 .verMasContainer {
   display: flex;
   justify-content: center;
   padding: 16px 0 8px;
 }
 
-.verMasBtn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 8px 20px;
-  border-radius: 10px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--primary);
-  background: var(--surface-alt);
-  border: 1px solid var(--border);
-  cursor: pointer;
-  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
-}
-
-.verMasBtn::before {
-  content: '';
-  position: absolute;
-  inset: -6px 0;
-}
-
-.verMasBtn:hover {
-  background: var(--surface);
-  border-color: var(--primary);
-}
-
-.verMasBtn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
 @media (hover: hover) and (pointer: fine) {
-  .backBtn:hover {
-    transform: scale(1.04);
-  }
-
-  .carouselBtn:hover {
-    transform: scale(1.08);
-  }
-
   .nuevaTarjetaGhost:hover {
     transform: translateY(-4px);
-  }
-
-  .headerEditBtn:hover {
-    transform: scale(1.05);
-  }
-
-  .registrarRendimientoBtn:hover {
-    transform: translateY(-1px);
   }
 
   .headerActualizarBtn:hover {
@@ -968,13 +799,6 @@
     font-size: 19px;
   }
 
-  .registrarRendimientoBtn {
-    height: 36px;
-    padding: 0 14px;
-    font-size: 13px;
-    gap: 6px;
-  }
-
   .btnTextLong {
     display: inline;
   }
@@ -1019,20 +843,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-
-  .backBtn,
-.headerEditBtn,
-.carouselContainer,
-.carouselBtn,
-.nuevaTarjetaGhost,
-.indicator,
-.rendimientoCard,
-.usarAutomaticaBtn,
-.registrarRendimientoBtn,
-.headerActualizarBtn,
-.controlRow,
-.deleteControlBtn,
-.verMasBtn {
+  .carouselContainer,
+  .nuevaTarjetaGhost,
+  .indicator,
+  .rendimientoCard,
+  .usarAutomaticaBtn,
+  .headerActualizarBtn,
+  .controlRow {
     transition: none;
     animation: none;
   }

@@ -4,7 +4,7 @@ import { useNavigate, Link, useSearchParams } from 'react-router-dom'
 import { Eye, EyeOff, CheckCircle2, ArrowLeft } from '@/components/ui/icons'
 import AuthLayout from '@/components/auth/AuthLayout/AuthLayout'
 import WppChatMockup from '@/components/mock/WppChatMockup/WppChatMockup'
-import { Field, Button } from '@/components/ui'
+import { Field, Button, IconButton } from '@/components/ui'
 import { recuperarPassword, verificarRecuperacion } from '@/services/auth.service'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { validatePassword, validatePasswordConfirmation } from '@/utils/password.utils'
@@ -152,15 +152,15 @@ export default function RecuperarPassword() {
                 error={passwordError}
                 placeholder="Mínimo 8 caracteres"
                 rightSlot={
-                  <button
-                    type="button"
+                  <IconButton
+                    variant="ghost"
+                    size="sm"
                     onClick={() => setShowPassword((v) => !v)}
                     aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                     aria-pressed={showPassword}
-                    className={styles.togglePassword}
                   >
-                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                  </button>
+                    {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+                  </IconButton>
                 }
               />
             </div>
@@ -175,15 +175,15 @@ export default function RecuperarPassword() {
                 error={confirmarPasswordError}
                 placeholder="Repetí tu contraseña"
                 rightSlot={
-                  <button
-                    type="button"
+                  <IconButton
+                    variant="ghost"
+                    size="sm"
                     onClick={() => setShowConfirmPassword((v) => !v)}
                     aria-label={showConfirmPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                     aria-pressed={showConfirmPassword}
-                    className={styles.togglePassword}
                   >
-                    {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                  </button>
+                    {showConfirmPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+                  </IconButton>
                 }
               />
             </div>
@@ -191,9 +191,15 @@ export default function RecuperarPassword() {
 
           {apiError && <p className={styles.error} role="alert">{apiError}</p>}
 
-          <button type="submit" disabled={loading} className={styles.submitBtn}>
-            {loading ? 'Restableciendo...' : 'Restablecer contraseña'}
-          </button>
+          <Button
+            type="submit"
+            size="md"
+            shape="pill"
+            loading={loading}
+            fullWidth
+          >
+            Restablecer contraseña
+          </Button>
 
           <div className={styles.backToLogin}>
             <Link to="/login" className={styles.backLink}>
@@ -264,15 +270,15 @@ export default function RecuperarPassword() {
                 error={passwordError}
                 placeholder="Mínimo 8 caracteres"
                 rightSlot={
-                  <button
-                    type="button"
+                  <IconButton
+                    variant="ghost"
+                    size="sm"
                     onClick={() => setShowPassword((v) => !v)}
                     aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                     aria-pressed={showPassword}
-                    className={styles.togglePassword}
                   >
-                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                  </button>
+                    {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+                  </IconButton>
                 }
               />
             </div>
@@ -287,15 +293,15 @@ export default function RecuperarPassword() {
                 error={confirmarPasswordError}
                 placeholder="Repetí tu contraseña"
                 rightSlot={
-                  <button
-                    type="button"
+                  <IconButton
+                    variant="ghost"
+                    size="sm"
                     onClick={() => setShowConfirmPassword((v) => !v)}
                     aria-label={showConfirmPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                     aria-pressed={showConfirmPassword}
-                    className={styles.togglePassword}
                   >
-                    {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                  </button>
+                    {showConfirmPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+                  </IconButton>
                 }
               />
             </div>
@@ -305,9 +311,10 @@ export default function RecuperarPassword() {
 
           <Button
             type="submit"
+            size="md"
+            shape="pill"
             loading={loading}
             fullWidth
-            className={styles.submitBtn}
           >
             Restablecer contraseña
           </Button>
@@ -361,9 +368,10 @@ export default function RecuperarPassword() {
           <p className={styles.instructions}>
             Revisá tu casilla de correo (y la carpeta de spam o correo no deseado). Podés hacer clic en el botón del correo o ingresar el código recibido a continuación.
           </p>
-          <button
-            type="button"
-            className={styles.submitBtn}
+          <Button
+            size="md"
+            shape="pill"
+            fullWidth
             onClick={() => {
               setModoManual(true)
               setHasSubmitted(false)
@@ -371,10 +379,13 @@ export default function RecuperarPassword() {
             }}
           >
             Ingresar código recibido
-          </button>
-          <button
-            type="button"
-            className={styles.secondaryBtn}
+          </Button>
+          <Button
+            variant="secondary"
+            size="md"
+            shape="pill"
+            fullWidth
+            style={{ marginTop: 10 }}
             onClick={() => {
               setEnviado(false)
               setHasSubmitted(false)
@@ -382,7 +393,7 @@ export default function RecuperarPassword() {
             }}
           >
             Reenviar o cambiar email
-          </button>
+          </Button>
           <div className={styles.backToLogin}>
             <Link to="/login" className={styles.backLink}>
               <ArrowLeft size={16} />
@@ -427,9 +438,10 @@ export default function RecuperarPassword() {
 
         <Button
           type="submit"
+          size="md"
+          shape="pill"
           loading={loading}
           fullWidth
-          className={styles.submitBtn}
         >
           Enviar enlace de recuperación
         </Button>

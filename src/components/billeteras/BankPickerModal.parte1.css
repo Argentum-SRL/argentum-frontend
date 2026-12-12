@@ -101,34 +101,6 @@
   visibility: hidden;
 }
 
-/* ── Botón cerrar ─────────────────────────────────────────────────────────── */
-.closeBtn {
-  position: relative;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: none;
-  background: var(--surface-alt);
-  color: var(--text-2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: background 120ms ease;
-}
-
-.closeBtn::before {
-  content: '';
-  position: absolute;
-  inset: -6px;
-}
-
-.closeBtn:hover {
-  background: var(--border);
-  color: var(--text);
-}
-
 /* ─────────────────────────────────────────────────────────────────────────── */
 /* PASO 1 — PICKER                                                              */
 /* ─────────────────────────────────────────────────────────────────────────── */
@@ -190,22 +162,10 @@
   outline-offset: 0;
 }
 
-.searchClear {
+/* Posicionamiento absoluto del IconButton para limpiar búsqueda */
+.searchWrap .searchClearPos {
   position: absolute;
-  right: 10px;
-  background: none;
-  border: none;
-  color: var(--text-3);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  padding: 2px;
-}
-
-.searchClear::before {
-  content: '';
-  position: absolute;
-  inset: -14px;
+  right: 6px;
 }
 
 /* ── Filtro rápido de categorías (Chips horizontales) ─────────────────────── */
@@ -488,33 +448,6 @@
   flex-shrink: 0;
 }
 
-.backBtn {
-  position: relative;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: none;
-  background: var(--surface-alt);
-  color: var(--text-2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: background 120ms ease;
-}
-
-.backBtn::before {
-  content: '';
-  position: absolute;
-  inset: -6px;
-}
-
-.backBtn:hover {
-  background: var(--border);
-  color: var(--text);
-}
-
 .bankPreview {
   display: flex;
   align-items: center;
@@ -736,13 +669,11 @@
 @media (prefers-reduced-motion: reduce) {
   .dot,
   .slide,
-  .closeBtn,
   .searchInput,
   .categoryChip,
   .pickerCard,
   .otraBtn,
   .customBtn,
-  .backBtn,
   .pencilIconWrapper,
   .inlineNameInput {
     transition: none;

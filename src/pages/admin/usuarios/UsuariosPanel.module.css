@@ -350,25 +350,8 @@
   min-width: 0;
 }
 
-.backMobileBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+.backMobileWrap {
   align-self: flex-start;
-  min-height: 44px;
-  padding: 0 12px;
-  border-radius: var(--radius-control);
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.backMobileBtn:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
 }
 
 .detailHeader {
@@ -409,34 +392,9 @@
   overflow-wrap: anywhere;
 }
 
-/* Boton de cierre circular (DISENO_UNIFICADO §20) */
-.closeBtn {
-  position: relative;
+/* Visibilidad solo en escritorio del IconButton de cierre del panel */
+.detailHeader .desktopPanelDismiss {
   display: none;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: var(--surface-alt);
-  border: none;
-  color: var(--text-2);
-  cursor: pointer;
-  flex-shrink: 0;
-  transition:
-    background-color var(--motion-fast) var(--ease-out),
-    color var(--motion-fast) var(--ease-out);
-}
-
-.closeBtn::before {
-  content: '';
-  position: absolute;
-  inset: -6px;
-}
-
-.closeBtn:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
 }
 
 .detailMetaLine {
@@ -563,57 +521,6 @@
   flex-shrink: 0;
 }
 
-.btnSecondary,
-.btnDanger {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 12px;
-  border-radius: var(--radius-selector-pill);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap; /* nowrap-ok: etiqueta corta de botón de acción en fila de seguridad */
-  transition:
-    background-color var(--motion-fast) var(--ease-out),
-    border-color var(--motion-fast) var(--ease-out),
-    color var(--motion-fast) var(--ease-out);
-}
-
-.btnSecondary::before,
-.btnDanger::before {
-  content: '';
-  position: absolute;
-  inset: -7px 0;
-}
-
-.btnSecondary {
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
-}
-
-.btnDanger {
-  border: 1px solid rgba(239, 68, 68, 0.28);
-  background: transparent;
-  color: var(--error);
-}
-
-.btnSecondary:focus-visible,
-.btnDanger:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
-.btnSecondary:disabled,
-.btnDanger:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
 .deleteSeparator {
   border-top: 1px solid var(--border);
   padding-top: 16px;
@@ -637,12 +544,8 @@
     width: 100%;
   }
 
-  .btnSecondary,
-  .btnDanger {
+  .rowActions button {
     width: 100%;
-    height: auto;
-    min-height: 44px;
-    font-size: 13px;
   }
 }
 
@@ -662,11 +565,11 @@
     display: block;
   }
 
-  .backMobileBtn {
+  .backMobileWrap {
     display: none;
   }
 
-  .closeBtn {
+  .detailHeader .desktopPanelDismiss {
     display: inline-flex;
   }
 }
@@ -675,30 +578,11 @@
   .tableRow:hover {
     background: var(--surface-2);
   }
-
-  .closeBtn:hover {
-    background: var(--border);
-    color: var(--text);
-  }
-
-  .btnSecondary:hover:not(:disabled) {
-    background: var(--surface-alt);
-    border-color: var(--primary);
-    color: var(--primary);
-  }
-
-  .btnDanger:hover:not(:disabled) {
-    background: rgba(239, 68, 68, 0.08);
-    border-color: var(--error);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .tableRow,
-  .mobileRow,
-  .closeBtn,
-  .btnSecondary,
-  .btnDanger {
+  .mobileRow {
     transition: none;
   }
 }

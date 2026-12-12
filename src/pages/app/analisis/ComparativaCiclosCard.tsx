@@ -279,7 +279,7 @@ export default function ComparativaCiclosCard({
           {mostrarAtajoAnioPasado(data, cicloBKey || data.ciclo_b.clave) && (
             <Button
               variant="secondary"
-              className={styles.anioPasadoBtn}
+              size="sm"
               onClick={() => {
                 const claveAnt = data.ciclo_anio_pasado
                 if (!claveAnt) {
@@ -592,13 +592,16 @@ export default function ComparativaCiclosCard({
             </div>
           ))}
           {data.categorias.length > 8 && (
-            <button
-              type="button"
-              className={styles.verMasBtn}
-              onClick={() => setMostrarTodas(!mostrarTodas)}
-            >
-              {mostrarTodas ? 'Ver menos' : `Ver todas (${data.categorias.length})`}
-            </button>
+            <div className={styles.verMasWrap}>
+              <Button
+                variant="ghost"
+                size="sm"
+                shape="pill"
+                onClick={() => setMostrarTodas(!mostrarTodas)}
+              >
+                {mostrarTodas ? 'Ver menos' : `Ver todas (${data.categorias.length})`}
+              </Button>
+            </div>
           )}
         </div>
           )}

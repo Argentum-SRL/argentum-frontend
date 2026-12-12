@@ -77,51 +77,6 @@
   gap: 8px;
 }
 
-.nextSlideBtn,
-.backBtn,
-.closeBtn {
-  position: relative;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--surface-alt);
-  border: none;
-  color: var(--text-2);
-  cursor: pointer;
-  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
-  flex-shrink: 0;
-}
-
-.backBtn::before {
-  content: '';
-  position: absolute;
-  inset: -6px;
-}
-
-.nextSlideBtn::before,
-.closeBtn::before {
-  content: '';
-  position: absolute;
-  /* toque-ok: limitado horizontalmente a 40px por gap 8px en .headerRightActions */
-  inset: -6px -4px;
-}
-
-.nextSlideBtn:hover,
-.backBtn:hover,
-.closeBtn:hover {
-  background: var(--border);
-  color: var(--text);
-}
-
-.nextSlideBtn:active,
-.backBtn:active,
-.closeBtn:active {
-  transform: scale(0.95);
-}
-
 /* ── Body Content ──────────────────────────────────────────────────────────── */
 .body {
   display: flex;
@@ -691,18 +646,6 @@
   padding: 24px 16px;
 }
 
-/* ── Modal Footer ──────────────────────────────────────────────────────────── */
-.footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--modal-footer-btn-gap); /* Separación oficial entre botones del pie */
-  padding: var(--modal-footer-pad-top) var(--modal-pad-x) var(--modal-footer-pad-bottom); /* Espaciado oficial del pie */
-  background: var(--surface);
-  border-top: none;
-  flex-shrink: 0;
-}
-
 .bodyActionsBlock {
   display: flex;
   flex-direction: column;
@@ -739,53 +682,6 @@
 
 .bodyDeleteBtn:hover {
   background: var(--error-bg);
-}
-
-.primaryBtn {
-  flex: 1;
-  height: var(--control-h);
-  border-radius: var(--control-radius);
-  background: var(--primary);
-  color: #ffffff;
-  border: none;
-  font-size: 13.5px;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  cursor: pointer;
-  transition: opacity var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out);
-}
-
-.primaryBtn:active {
-  transform: scale(0.98);
-}
-
-.volverBtn {
-  width: 100%;
-  height: var(--control-h);
-  border-radius: var(--control-radius);
-  background: var(--surface-alt);
-  color: var(--text);
-  border: 1px solid var(--border);
-  font-size: 13.5px;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  cursor: pointer;
-  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
-}
-
-.volverBtn:hover {
-  background: var(--border);
-  color: var(--text);
-}
-
-.volverBtn:active {
-  transform: scale(0.98);
 }
 
 /* ── Banner de Sin Ciclo Activo ────────────────────────── */
@@ -898,11 +794,6 @@
     transform: translateX(2px);
   }
 
-  .primaryBtn:hover {
-    opacity: 0.9;
-    transform: translateY(-1px);
-  }
-
   .renewActionBtn:hover:not(:disabled) {
     transform: translateY(-1px);
   }
@@ -924,8 +815,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .bodyActionBtn,
-  .primaryBtn,
-  .volverBtn,
   .renewActionBtn {
     transition: none;
     transform: none;
@@ -934,15 +823,12 @@
     animation-duration: 3s;
   }
   .slideForward,
-.slideBack,
-.nextSlideBtn,
-.backBtn,
-.closeBtn,
-.progressFill,
-.movimientosNavCard,
-.movimientosNavArrow,
-.txItem,
-.historyBar {
+  .slideBack,
+  .progressFill,
+  .movimientosNavCard,
+  .movimientosNavArrow,
+  .txItem,
+  .historyBar {
     transition: none;
     animation: none;
   }

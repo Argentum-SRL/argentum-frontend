@@ -8,7 +8,7 @@ import { CategoriaIcon } from '@/components/ui/CategoriaIcon'
 import { useModal } from '@/hooks/useModal'
 import { usePeriodoActual } from '@/hooks/usePeriodoActual'
 import { getBankById, findBankByNombre, getBankLogoUrl, sortBilleteras } from '@/lib/utils/billeteras.utils'
-import { DateInput } from '@/components/ui'
+import { DateInput, IconButton } from '@/components/ui'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import { toISODateString } from '@/utils/format'
 import { useViewport } from '@/hooks/useViewport'
@@ -385,14 +385,14 @@ export default function FilterBar({
             autoFocus={esPunteroFino()}
           />
           {catSearch && (
-            <button
-              type="button"
-              className={styles.popoverSearchClear}
+            <IconButton
+              variant="ghost"
+              size="sm"
               onClick={() => setCatSearch('')}
               aria-label="Limpiar búsqueda de categoría"
             >
-              <X size={12} />
-            </button>
+              <X size={12} aria-hidden="true" />
+            </IconButton>
           )}
         </div>
 
@@ -540,6 +540,7 @@ export default function FilterBar({
             <div className={`${styles.mobileControlsBar} ${mobileSearchOpen ? styles.mobileControlsHidden : ''}`}>
               <div className={styles.mobileLeftActions}>
                 <button
+                  type="button"
                   className={styles.mobileFilterBtn}
                   onClick={() => open('transaccionFilters', {
                     data: {
@@ -559,19 +560,20 @@ export default function FilterBar({
                 </button>
 
                 {hasActiveFilters && (
-                  <button className={styles.clearBtnMobileInline} onClick={onClear}>
+                  <button type="button" className={styles.clearBtnMobileInline} onClick={onClear}>
                     Limpiar
                   </button>
                 )}
               </div>
 
-              <button
-                className={styles.mobileSearchTriggerBtn}
+              <IconButton
+                variant="subtle"
+                size="md"
                 onClick={handleOpenMobileSearch}
                 aria-label="Buscar"
               >
-                <Search size={16} />
-              </button>
+                <Search size={16} aria-hidden="true" />
+              </IconButton>
             </div>
 
             {/* Mobile Expanded Search Bar */}
@@ -586,14 +588,13 @@ export default function FilterBar({
                 value={localSearch}
                 onChange={handleSearchChange}
               />
-              <button 
-                type="button" 
-                className={styles.mobileExpandedSearchClose} 
+              <IconButton
+                variant="close"
+                size="sm"
+                className={styles.mobileExpandedSearchDismissPos}
                 onClick={handleCloseMobileSearch}
                 aria-label="Cerrar búsqueda"
-              >
-                <X size={16} />
-              </button>
+              />
             </div>
           </>
         ) : (
@@ -633,14 +634,15 @@ export default function FilterBar({
               <ChevronDown size={14} className={styles.pillChevron} />
             </button>
             {activeBilletera && (
-              <button 
-                type="button"
-                className={styles.pillRemove} 
-                onClick={(e) => { e.stopPropagation(); handleBilleteraRemove(); }} 
+              <IconButton
+                variant="ghost"
+                size="sm"
+                className={styles.pillRemoveTone}
+                onClick={(e) => { e.stopPropagation(); handleBilleteraRemove(); }}
                 aria-label="Remover filtro de billetera"
               >
-                <X size={13} />
-              </button>
+                <X size={13} aria-hidden="true" />
+              </IconButton>
             )}
             {walletPopoverOpen && (
               <div className={`${styles.popover} ${styles.popoverDesktopOnly}`}>
@@ -683,17 +685,18 @@ export default function FilterBar({
               <ChevronDown size={14} className={styles.pillChevron} />
             </button>
             {((filters.categoria_ids && filters.categoria_ids.length > 0) || activeCategoria) && (
-              <button 
-                type="button"
-                className={styles.pillRemove} 
-                onClick={(e) => { 
+              <IconButton
+                variant="ghost"
+                size="sm"
+                className={styles.pillRemoveTone}
+                onClick={(e) => {
                   e.stopPropagation()
-                  handleCategoriaSelect(undefined) 
-                }} 
+                  handleCategoriaSelect(undefined)
+                }}
                 aria-label="Remover filtro de categoría"
               >
-                <X size={13} />
-              </button>
+                <X size={13} aria-hidden="true" />
+              </IconButton>
             )}
             {catPopoverOpen && (
               <div className={`${styles.popover} ${styles.popoverDesktopOnly} ${styles.catPopover}`}>
@@ -730,17 +733,18 @@ export default function FilterBar({
               <ChevronDown size={14} className={styles.pillChevron} />
             </button>
             {isCustomDate && (
-              <button 
-                type="button"
-                className={styles.pillRemove} 
-                onClick={(e) => { 
+              <IconButton
+                variant="ghost"
+                size="sm"
+                className={styles.pillRemoveTone}
+                onClick={(e) => {
                   e.stopPropagation()
-                  handleResetDate() 
-                }} 
+                  handleResetDate()
+                }}
                 aria-label="Restablecer período al ciclo actual"
               >
-                <X size={13} />
-              </button>
+                <X size={13} aria-hidden="true" />
+              </IconButton>
             )}
             {datePopoverOpen && (
               <div className={`${styles.popover} ${styles.popoverDesktopOnly} ${styles.popoverRight}`}>
@@ -767,18 +771,19 @@ export default function FilterBar({
                 <ChevronDown size={14} className={styles.pillChevron} />
               </button>
               {filters.moneda && (
-                <button 
-                  type="button"
-                  className={styles.pillRemove} 
-                  onClick={(e) => { 
+                <IconButton
+                  variant="ghost"
+                  size="sm"
+                  className={styles.pillRemoveTone}
+                  onClick={(e) => {
                     e.stopPropagation()
                     onFilterChange({ ...filters, moneda: undefined })
                     setMonedaPopoverOpen(false)
-                  }} 
+                  }}
                   aria-label="Remover filtro de moneda"
                 >
-                  <X size={13} />
-                </button>
+                  <X size={13} aria-hidden="true" />
+                </IconButton>
               )}
               {monedaPopoverOpen && (
                 <div className={`${styles.popover} ${styles.popoverDesktopOnly} ${styles.popoverRight}`}>
@@ -814,14 +819,20 @@ export default function FilterBar({
           {filters.estado_verificacion === 'pendiente' && (
             <div className={`${styles.pill} ${styles.pillActive}`}>
               <span className={styles.pillText}>Pendientes IA</span>
-              <button className={styles.pillRemove} onClick={() => onFilterChange({ ...filters, estado_verificacion: undefined })} aria-label="Remover filtro">
-                <X size={14} />
-              </button>
+              <IconButton
+                variant="ghost"
+                size="sm"
+                className={styles.pillRemoveTone}
+                onClick={() => onFilterChange({ ...filters, estado_verificacion: undefined })}
+                aria-label="Remover filtro"
+              >
+                <X size={14} aria-hidden="true" />
+              </IconButton>
             </div>
           )}
 
           {hasActiveFilters && (
-            <button className={`${styles.clearBtn} ${styles.desktopOnlyBtn}`} onClick={onClear}>
+            <button type="button" className={`${styles.clearBtn} ${styles.desktopOnlyBtn}`} onClick={onClear}>
               Limpiar filtros
             </button>
           )}
@@ -840,17 +851,18 @@ export default function FilterBar({
                 onChange={handleSearchChange}
               />
               {localSearch && (
-                <button
-                  type="button"
-                  className={styles.clearSearchBtn}
+                <IconButton
+                  variant="close"
+                  size="sm"
+                  className={styles.clearSearchPos}
                   onClick={() => {
                     setLocalSearch('')
                     onFilterChange({ ...filters, busqueda: undefined })
                   }}
                   aria-label="Limpiar búsqueda"
                 >
-                  <X size={12} />
-                </button>
+                  <X size={12} aria-hidden="true" />
+                </IconButton>
               )}
             </div>
           </>

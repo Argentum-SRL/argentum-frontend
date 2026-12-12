@@ -178,47 +178,14 @@
   opacity: 1;
 }
 
-.deletePhotoBtn {
+/* Posicionamiento absoluto del IconButton para eliminar foto sobre el avatar */
+.avatarSection .deletePhotoPos {
   position: absolute;
-  top: -3px;
-  right: -3px;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
+  top: -4px;
+  right: -4px;
   background: var(--surface);
-  border: 1px solid var(--border);
-  color: var(--error, #e53e3e);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
   box-shadow: var(--elevation-xs);
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
   z-index: 2;
-  outline: none;
-}
-
-.deletePhotoBtn::before {
-  content: '';
-  position: absolute;
-  inset: -12px;
-}
-
-.deletePhotoBtn:hover {
-  background: var(--surface-alt);
-  color: var(--error, #e53e3e);
-  border-color: var(--error, #e53e3e);
-}
-
-.deletePhotoBtn:focus-visible {
-  outline: 2px solid var(--error);
-  outline-offset: 2px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .deletePhotoBtn:hover {
-    transform: scale(1.08);
-  }
 }
 
 .heroDetails {
@@ -343,46 +310,6 @@
   display: flex;
   align-items: center;
   flex-shrink: 0;
-}
-
-.editProfileHeroBtn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 14px;
-  border-radius: var(--radius-selector-pill);
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  outline: none;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-  white-space: nowrap; /* nowrap-ok: botón corto "Editar perfil" en >=768px (solo ícono en celular) */
-}
-
-.editProfileHeroBtn::before {
-  content: '';
-  position: absolute;
-  inset: -7px;
-}
-
-.editProfileHeroBtn:hover {
-  background: var(--surface-alt);
-  border-color: var(--primary);
-  color: var(--primary);
-}
-
-.editProfileHeroBtn:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 1px;
-}
-
-.editProfileHeroBtnText {
-  display: inline;
 }
 
 /* ── Responsive Adaptations: Tablet (768px - 1023.98px) ────────── */
@@ -559,19 +486,6 @@
     width: 100%;
   }
 
-  .editProfileHeroBtn {
-    width: 32px;
-    height: 32px;
-    padding: 0;
-    justify-content: center;
-    border-radius: var(--radius-selector-pill);
-    flex-shrink: 0;
-  }
-
-  .editProfileHeroBtnText {
-    display: none;
-  }
-
   .heroIdentityZone {
     display: flex;
     align-items: center;
@@ -592,17 +506,6 @@
 
   .avatarOverlayBtn {
     display: none;
-  }
-
-  .deletePhotoBtn {
-    width: 20px;
-    height: 20px;
-    top: -3px;
-    right: -3px;
-  }
-
-  .deletePhotoBtn::before {
-    inset: -13px;
   }
 
   .heroDetails {
@@ -680,9 +583,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .heroCard,
-  .avatarOverlayBtn,
-  .deletePhotoBtn,
-  .editProfileHeroBtn {
+  .avatarOverlayBtn {
     transition: none;
     animation: none;
   }

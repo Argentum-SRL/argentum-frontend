@@ -1,4 +1,5 @@
 import { Edit3, FileSpreadsheet, Trash2, Eye, Copy, Sparkles, TrendingUp, Calendar, ArrowRight } from '@/components/ui/icons'
+import { Button, IconButton } from '@/components/ui'
 import type { InformePersonalizadoItem } from '@/services/analisis.service'
 import type { PlantillaRapidaItem } from './plantillasInforme'
 import styles from './MisInformesTab.module.css'
@@ -82,9 +83,9 @@ export default function InformeTarjeta({
         </div>
 
         <div className={styles.reportCardActions} onClick={(e) => e.stopPropagation()}>
-          <button
-            type="button"
-            className={styles.iconActionBtn}
+          <IconButton
+            variant="subtle"
+            size="sm"
             onClick={(e) => {
               e.stopPropagation()
               onEditar(informe)
@@ -92,11 +93,11 @@ export default function InformeTarjeta({
             aria-label="Editar informe"
             title="Editar informe"
           >
-            <Edit3 size={14} />
-          </button>
-          <button
-            type="button"
-            className={styles.iconActionBtnDanger}
+            <Edit3 size={14} aria-hidden="true" />
+          </IconButton>
+          <IconButton
+            variant="danger-ghost"
+            size="sm"
             onClick={(e) => {
               e.stopPropagation()
               onEliminar(informe.id)
@@ -104,8 +105,8 @@ export default function InformeTarjeta({
             aria-label="Eliminar informe"
             title="Eliminar informe"
           >
-            <Trash2 size={14} />
-          </button>
+            <Trash2 size={14} aria-hidden="true" />
+          </IconButton>
         </div>
       </div>
 
@@ -138,17 +139,18 @@ export default function InformeTarjeta({
       </div>
 
       <div className={styles.reportCardFooter}>
-        <button
-          type="button"
-          className={styles.openReportBtn}
+        <Button
+          variant="primary"
+          size="sm"
+          fullWidth
+          rightIcon={<ArrowRight size={14} />}
           onClick={(e) => {
             e.stopPropagation()
             onAbrir(informe)
           }}
         >
-          <span>Abrir informe</span>
-          <ArrowRight size={14} />
-        </button>
+          Abrir informe
+        </Button>
       </div>
     </article>
   )
@@ -207,28 +209,29 @@ export function PlantillaTarjeta({
       </div>
 
       <div className={styles.templateBtns} onClick={(e) => e.stopPropagation()}>
-        <button
-          type="button"
-          className={styles.templateBtnSecondary}
+        <Button
+          variant="secondary"
+          size="sm"
+          leftIcon={<Eye size={14} />}
           onClick={(e) => {
             e.stopPropagation()
             onVerAhora(plantilla)
           }}
         >
-          <Eye size={14} />
-          <span>Ver</span>
-        </button>
-        <button
-          type="button"
-          className={styles.templateBtnPrimary}
+          Ver
+        </Button>
+        <Button
+          variant="primary"
+          size="sm"
+          fullWidth
+          leftIcon={<Copy size={14} />}
           onClick={(e) => {
             e.stopPropagation()
             onGuardarCopia(plantilla)
           }}
         >
-          <Copy size={14} />
-          <span>Guardar plantilla</span>
-        </button>
+          Guardar plantilla
+        </Button>
       </div>
     </article>
   )

@@ -11,7 +11,7 @@ import {
 import { useNotificaciones } from '@/hooks/useNotificaciones'
 import { useSonidoAvisos } from '@/hooks/useSonidoAvisos'
 import type { ConfiguracionNotificacion } from '@/types'
-import { TimeInput, LunarLoader, PerfilNotificacionesSkeleton } from '@/components/ui'
+import { TimeInput, Button, IconButton, PerfilNotificacionesSkeleton } from '@/components/ui'
 import { sileo } from 'sileo'
 import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
 import fieldStyles from '@/components/ui/Field/Field.module.css'
@@ -137,25 +137,25 @@ const Stepper: React.FC<StepperProps> = ({
 }) => {
   return (
     <div className={localStyles.stepper} role="group" aria-label={ariaLabel}>
-      <button
-        type="button"
-        className={localStyles.stepperBtn}
+      <IconButton
+        variant="ghost"
+        size="sm"
         onClick={() => onChange(Math.max(min, value - step))}
         disabled={value <= min}
         aria-label={`Disminuir ${ariaLabel}`}
       >
-        <Minus size={14} />
-      </button>
+        <Minus size={14} aria-hidden="true" />
+      </IconButton>
       <span className={localStyles.stepperValue}>{formatLabel(value)}</span>
-      <button
-        type="button"
-        className={localStyles.stepperBtn}
+      <IconButton
+        variant="ghost"
+        size="sm"
         onClick={() => onChange(Math.min(max, value + step))}
         disabled={value >= max}
         aria-label={`Aumentar ${ariaLabel}`}
       >
-        <Plus size={14} />
-      </button>
+        <Plus size={14} aria-hidden="true" />
+      </IconButton>
     </div>
   )
 }
@@ -758,23 +758,17 @@ const NotificacionesForm: React.FC<NotificacionesFormProps> = ({ initialConfig, 
             )}
           </div>
 
-          <button
+          <Button
             type="submit"
-            disabled={isSaving || !isDirty}
-            className={`${localStyles.saveButton} ${!isDirty ? localStyles.saveButtonClean : ''}`}
+            variant={isDirty ? 'primary' : 'secondary'}
+            size="sm"
+            shape="pill"
+            disabled={!isDirty}
+            loading={isSaving}
+            leftIcon={<Save size={15} />}
           >
-            {isSaving ? (
-              <>
-                <LunarLoader size={16} />
-                <span>Guardando...</span>
-              </>
-            ) : (
-              <>
-                <Save size={16} />
-                <span>Guardar cambios</span>
-              </>
-            )}
-          </button>
+            Guardar cambios
+          </Button>
         </div>
       </div>
     </form>

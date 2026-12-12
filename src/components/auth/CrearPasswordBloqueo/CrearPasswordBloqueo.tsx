@@ -12,7 +12,7 @@ import {
   validatePasswordConfirmation,
 } from '@/utils/password.utils'
 import AuthLayout from '@/components/auth/AuthLayout/AuthLayout'
-import { Field, Button } from '@/components/ui'
+import { Field, Button, IconButton } from '@/components/ui'
 import styles from './CrearPasswordBloqueo.module.css'
 
 interface Props {
@@ -83,16 +83,16 @@ export default function CrearPasswordBloqueo({ usuario }: Props) {
           error={passwordError}
           disabled={isSubmitting}
           rightSlot={
-            <button
-              type="button"
-              className={styles.togglePassword}
+            <IconButton
+              variant="ghost"
+              size="sm"
               onClick={() => setShowPassword((v) => !v)}
               aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
               aria-pressed={showPassword}
               disabled={isSubmitting}
             >
-              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-            </button>
+              {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+            </IconButton>
           }
         />
 
@@ -113,16 +113,16 @@ export default function CrearPasswordBloqueo({ usuario }: Props) {
           error={confirmError}
           disabled={isSubmitting}
           rightSlot={
-            <button
-              type="button"
-              className={styles.togglePassword}
+            <IconButton
+              variant="ghost"
+              size="sm"
               onClick={() => setShowPasswordConfirm((v) => !v)}
               aria-label={showPasswordConfirm ? 'Ocultar contraseña' : 'Mostrar contraseña'}
               aria-pressed={showPasswordConfirm}
               disabled={isSubmitting}
             >
-              {showPasswordConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
-            </button>
+              {showPasswordConfirm ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+            </IconButton>
           }
         />
 
@@ -134,24 +134,27 @@ export default function CrearPasswordBloqueo({ usuario }: Props) {
 
         <Button
           type="submit"
+          size="md"
+          shape="pill"
           loading={isSubmitting}
           fullWidth
-          className={styles.submitBtn}
+          style={{ marginTop: 'var(--space-sm)' }}
         >
-          {isSubmitting ? 'Guardando...' : 'Guardar contraseña'}
+          Guardar contraseña
         </Button>
       </form>
 
       <div className={styles.logoutWrap}>
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="sm"
+          shape="pill"
+          leftIcon={<LogOut size={14} />}
           onClick={() => logout()}
-          className={styles.logoutBtn}
           disabled={isSubmitting}
         >
-          <LogOut size={14} />
-          <span>Cerrar sesión</span>
-        </button>
+          Cerrar sesión
+        </Button>
       </div>
     </>
   )

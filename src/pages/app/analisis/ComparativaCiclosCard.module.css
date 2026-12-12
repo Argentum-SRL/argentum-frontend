@@ -126,21 +126,8 @@
   flex-shrink: 0;
 }
 
-.anioPasadoBtn {
-  position: relative;
-  height: var(--control-h-sm);
-  min-width: unset;
-  padding: 0 14px;
-  font-size: 13px;
-  background: var(--surface);
-  border: 1px solid var(--border);
+.selectorBar > button {
   flex-shrink: 0;
-}
-
-.anioPasadoBtn::before {
-  content: '';
-  position: absolute;
-  inset: -4px 0;
 }
 
 .inflacionBlock {
@@ -483,35 +470,10 @@
   margin: 0;
 }
 
-.verMasBtn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
+.verMasWrap {
+  display: flex;
   justify-content: center;
-  padding: 0 14px;
-  min-height: 36px;
-  border-radius: 10px;
-  border: none;
-  background: transparent;
-  color: var(--text-2);
-  font-family: inherit;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  cursor: pointer;
-  align-self: center;
   margin-top: 8px;
-  transition: color 140ms ease, background-color 140ms ease;
-}
-
-.verMasBtn::before {
-  content: '';
-  position: absolute;
-  inset: -4px 0;
-}
-
-.verMasBtn:hover {
-  color: var(--text);
-  background: var(--surface-alt);
 }
 
 @media (max-width: 767.98px) {
@@ -607,11 +569,9 @@
     border: none;
   }
 
-  .anioPasadoBtn {
+  .selectorBar > button {
     grid-column: 1 / -1;
     width: 100%;
-    height: auto;
-    min-height: 44px;
   }
 
   .inflacionBlock {
@@ -723,11 +683,6 @@
   .badgeNeutral {
     margin-left: auto;
   }
-
-  .verMasBtn {
-    min-height: 44px;
-    height: 44px;
-  }
 }
 
 @media (min-width: 768px) {
@@ -741,11 +696,5 @@
 
   .chartWrap {
     height: clamp(260px, 34dvh, 400px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .verMasBtn {
-    transition: none;
   }
 }

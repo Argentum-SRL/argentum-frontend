@@ -372,55 +372,6 @@
   color: #F3CA40;
 }
 
-/* Footer fijo del form */
-.formFooter {
-  padding: var(--modal-footer-pad-top) var(--modal-pad-x) var(--modal-footer-pad-bottom); /* Espaciado oficial del pie */
-  background: var(--surface);
-  display: flex;
-  gap: var(--modal-footer-btn-gap); /* Separación oficial entre botones del pie */
-  flex-shrink: 0;
-}
-
-.cancelBtn {
-  flex: 1;
-  height: 44px;
-  border-radius: 12px;
-  border: 1.5px solid var(--surface-alt);
-  background: transparent;
-  color: var(--text-2);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 120ms ease, color 120ms ease;
-}
-
-.cancelBtn:hover {
-  background: var(--surface-alt);
-  color: var(--text);
-}
-
-.crearBtn {
-  flex: 2;
-  height: 44px;
-  border-radius: 12px;
-  border: none;
-  background: var(--primary);
-  color: white;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: opacity 120ms ease;
-}
-
-.crearBtn:hover:not(:disabled) {
-  opacity: 0.88;
-}
-
-.crearBtn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
 /* ── Mobile ─────────────────────────────────────────────────────────────────── */
 /* Reglas responsive oficiales unificadas en @media (max-width: 767.98px) al pie */
 
@@ -569,7 +520,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .modal, .overlay, .slide, .dot, .closeBtn, .searchInput, .colorSwatch, .pickerCard, .categoryChip, .bankLogoImg, .otraBtn, .customBtn, .backBtn, .pencilIconWrapper, .inlineNameInput, .bankPreviewNombreInput, .saldoWrap, .checkbox, .settingCard, .settingIconBox, .settingSub, .customSwitch, .customSwitchThumb, .cancelBtn, .crearBtn {
+  .modal, .overlay, .slide, .dot, .searchInput, .colorSwatch, .pickerCard, .categoryChip, .bankLogoImg, .otraBtn, .customBtn, .pencilIconWrapper, .inlineNameInput, .bankPreviewNombreInput, .saldoWrap, .checkbox, .settingCard, .settingIconBox, .settingSub, .customSwitch, .customSwitchThumb {
     transition: none;
     transform: none;
     animation: none;

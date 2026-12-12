@@ -25,7 +25,7 @@ export default function SugerenciaRubroCard({
       </div>
       <Button
         variant="secondary"
-        className={styles.actionBtn}
+        size="sm"
         onClick={onArmar}
       >
         Armar uno

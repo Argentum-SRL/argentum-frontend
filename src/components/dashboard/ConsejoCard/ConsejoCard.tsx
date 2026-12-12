@@ -4,7 +4,7 @@ import { useModal } from '@/hooks/useModal'
 import { sileo } from 'sileo'
 import { Lightbulb } from '@/components/ui/icons'
 import { ThumbsUp, ThumbsDown, BellOff } from 'lucide-react'
-import { Button } from '@/components/ui'
+import { Button, IconButton } from '@/components/ui'
 import type { Consejo, RespuestaConsejo } from '@/types'
 import consejosService from '@/services/consejos.service'
 import billeteraService from '@/services/billetera.service'
@@ -141,33 +141,33 @@ export const ConsejoCard: React.FC = () => {
           <h2 className={styles.title}>Un dato para vos</h2>
         </div>
         <div className={styles.feedbackActions}>
-          <button
-            type="button"
-            className={styles.feedbackBtn}
+          <IconButton
+            variant="ghost"
+            size="sm"
             onClick={() => void handleResponder('sirvio')}
             title="Me sirvió"
             aria-label="Me sirvió"
           >
-            <ThumbsUp size={15} />
-          </button>
-          <button
-            type="button"
-            className={styles.feedbackBtn}
+            <ThumbsUp size={15} aria-hidden="true" />
+          </IconButton>
+          <IconButton
+            variant="ghost"
+            size="sm"
             onClick={() => void handleResponder('no_sirve')}
             title="No me sirve"
             aria-label="No me sirve"
           >
-            <ThumbsDown size={15} />
-          </button>
-          <button
-            type="button"
-            className={styles.feedbackBtn}
+            <ThumbsDown size={15} aria-hidden="true" />
+          </IconButton>
+          <IconButton
+            variant="ghost"
+            size="sm"
             onClick={() => void handleResponder('no_avisar')}
             title="No me avises más de esto"
             aria-label="No me avises más de esto"
           >
-            <BellOff size={15} />
-          </button>
+            <BellOff size={15} aria-hidden="true" />
+          </IconButton>
         </div>
       </header>
 
@@ -176,7 +176,7 @@ export const ConsejoCard: React.FC = () => {
         {consejo.accion && accionTexto && (
           <Button
             variant="secondary"
-            className={styles.actionBtn}
+            size="sm"
             onClick={() => void handleAccion()}
           >
             {accionTexto}

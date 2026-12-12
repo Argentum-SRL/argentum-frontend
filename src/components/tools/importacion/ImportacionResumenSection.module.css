@@ -68,32 +68,8 @@
   min-width: 0;
 }
 
-.backBtn {
-  position: relative;
-  flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: none;
-  background: var(--surface-alt);
-  color: var(--text-2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
+.headerBackGap {
   margin-right: 12px;
-  transition: background 120ms ease, color 120ms ease;
-}
-
-.backBtn::before {
-  content: '';
-  position: absolute;
-  inset: -6px;
-}
-
-.backBtn:hover {
-  background: var(--border);
-  color: var(--text);
 }
 
 .formBody {
@@ -112,62 +88,6 @@
   padding: 16px 24px;
   background: var(--page);
   border-top: none;
-}
-
-/* ── Buttons ── */
-.cancelBtn {
-  position: relative;
-  padding: 10px 18px;
-  border-radius: 12px;
-  border: none;
-  background: transparent;
-  color: var(--text-2);
-  font-size: 13.5px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 120ms ease, color 120ms ease;
-}
-
-.cancelBtn::before {
-  content: '';
-  position: absolute;
-  inset: -2px 0;
-}
-
-.cancelBtn:hover {
-  background: var(--surface-alt);
-  color: var(--text);
-}
-
-.submitBtn {
-  position: relative;
-  padding: 10px 20px;
-  border-radius: 12px;
-  border: none;
-  background: var(--primary);
-  color: white;
-  font-size: 13.5px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: opacity 120ms ease;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.submitBtn::before {
-  content: '';
-  position: absolute;
-  inset: -2px 0;
-}
-
-.submitBtn:hover:not(:disabled) {
-  opacity: 0.9;
-}
-
-.submitBtn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }
 
 /* ── Drag & Drop Area ── */
@@ -274,33 +194,6 @@
 .fileSize {
   font-size: 12px;
   color: var(--text-3);
-}
-
-.removeFileBtn {
-  position: relative;
-  flex-shrink: 0;
-  background: transparent;
-  border: none;
-  color: var(--text-3);
-  cursor: pointer;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 120ms ease, color 120ms ease;
-}
-
-.removeFileBtn::before {
-  content: '';
-  position: absolute;
-  inset: -8px;
-}
-
-.removeFileBtn:hover {
-  background: var(--border);
-  color: var(--error);
 }
 
 /* ── Blocking Warning (e.g. no cards) ── */
@@ -476,11 +369,6 @@
   width: 100%;
 }
 
-.fullWidthSubmitBtn {
-  width: 100%;
-  justify-content: center;
-}
-
 .containerStep3 {
   width: 100%;
 }
@@ -590,10 +478,6 @@
   margin-top: 16px;
 }
 
-.resultBtn {
-  gap: 8px;
-}
-
 @media (max-width: 767.98px) {
   .formContainer,
   .blockingCard {
@@ -614,14 +498,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-
-  .backBtn,
-.cancelBtn,
-.submitBtn,
-.dropzone,
-.uploadIcon,
-.removeFileBtn,
-.loadingDesc {
+  .dropzone,
+  .uploadIcon,
+  .loadingDesc {
     transition: none;
     animation: none;
   }

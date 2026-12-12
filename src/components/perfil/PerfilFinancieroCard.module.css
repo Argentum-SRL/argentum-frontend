@@ -146,33 +146,13 @@
   display: flex;
 }
 
-.pfCard .actionBtn {
-  position: relative;
-  flex-shrink: 0;
-  height: var(--control-h-sm, 36px);
-  min-width: unset;
-  padding: 0 var(--space-md);
-  font-size: 13px;
-  font-weight: 600;
-  border-radius: var(--control-radius, 12px);
-}
-
-.pfCard .actionBtn::before {
-  content: '';
-  position: absolute;
-  inset: -4px 0;
-}
-
 @media (max-width: 767.98px) {
   .pfCard {
     padding: 14px var(--space-lg);
   }
 
-  .pfCard .actionBtn {
+  .pfRowAction > button {
     width: 100%;
-    height: auto;
-    min-height: var(--control-h, 44px);
-    padding-block: 8px;
   }
 }
 

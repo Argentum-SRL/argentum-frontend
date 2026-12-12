@@ -35,38 +35,6 @@
   min-width: 0;
 }
 
-.backBtn {
-  position: relative;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: none;
-  background: var(--surface-alt);
-  color: var(--text-2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: background 120ms ease, color 120ms ease;
-}
-
-.backBtn::before {
-  content: '';
-  position: absolute;
-  inset: -6px;
-}
-
-.backBtn:hover:not(:disabled) {
-  background: var(--border);
-  color: var(--text);
-}
-
-.backBtn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
 .headerLeft {
   display: flex;
   flex-direction: column;
@@ -116,33 +84,6 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-}
-
-.closeBtn {
-  position: relative;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: none;
-  background: var(--surface-alt);
-  color: var(--text-2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: background 120ms ease, color 120ms ease;
-}
-
-.closeBtn::before {
-  content: '';
-  position: absolute;
-  inset: -6px;
-}
-
-.closeBtn:hover {
-  background: var(--border);
-  color: var(--text);
 }
 
 /* ── Body ────────────────────────────────────────────────────────────────── */
@@ -575,77 +516,6 @@
   margin-top: 1px;
 }
 
-/* ── Footer ──────────────────────────────────────────────────────────────── */
-.modalFooter {
-  padding: var(--modal-footer-pad-top) var(--modal-pad-x) var(--modal-footer-pad-bottom); /* Espaciado oficial del pie */
-  border-top: none;
-  background: var(--surface);
-  display: flex;
-  gap: var(--modal-footer-btn-gap); /* Separación oficial entre botones del pie */
-  flex-shrink: 0;
-}
-
-.cancelBtn {
-  flex: 1;
-  height: 46px;
-  padding-inline: 16px;
-  white-space: nowrap; /* nowrap-ok: botón corto de pie de modal (Cancelar/Volver); requerido por Modal.test.ts */
-  border-radius: 12px;
-  border: 1.5px solid var(--border);
-  background: transparent;
-  color: var(--text-2);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: transform 120ms ease, opacity 120ms ease, background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease, color 120ms ease;
-}
-
-.cancelBtn:hover:not(:disabled) {
-  background: var(--surface-alt);
-  color: var(--text);
-}
-
-.cancelBtn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.submitBtn {
-  flex: 2;
-  height: 46px;
-  padding-inline: 16px;
-  white-space: nowrap; /* nowrap-ok: botón principal de pie de modal (Confirmar/Continuar); requerido por Modal.test.ts */
-  border-radius: 12px;
-  border: none;
-  background: var(--primary, #0D2045);
-  color: white;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  transition: opacity 120ms ease, transform 120ms ease, box-shadow 120ms ease;
-  box-shadow: var(--elevation-xs);
-}
-
-.submitBtn:hover:not(:disabled) {
-  opacity: 0.92;
-  box-shadow: var(--elevation-sm);
-}
-
-.submitBtn:active:not(:disabled) {
-  transform: translateY(0);
-  box-shadow: var(--elevation-none);
-}
-
-.submitBtn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-  box-shadow: var(--elevation-none);
-}
-
 /* ── Responsive Mobile ───────────────────────────────────────────────────── */
 @media (max-width: 767.98px) {
   .inlineInput {
@@ -666,10 +536,6 @@
   
   .montoHeroAmountDisplay {
     font-size: 26px;
-  }
-  
-  .modalFooter {
-    padding: 12px var(--modal-pad-x) var(--modal-footer-pad-bottom); /* Separación oficial del pie */
   }
 }
 
@@ -772,24 +638,16 @@
     box-shadow: var(--elevation-xs);
     transform: translateY(-1px);
   }
-
-  .submitBtn:hover:not(:disabled) {
-    transform: translateY(-1px);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .quickChip,
-  .cancelBtn,
-  .submitBtn,
-  .closeBtn,
   .pesificarSwitchBtn {
     transition: none;
     transform: none;
   }
-  .backBtn,
-.montoHeroCard,
-.excedenteOpcion {
+  .montoHeroCard,
+  .excedenteOpcion {
     transition: none;
     animation: none;
   }

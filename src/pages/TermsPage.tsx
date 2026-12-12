@@ -1,6 +1,7 @@
 import { useLayoutEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowLeft } from '@/components/ui/icons'
+import { Button } from '@/components/ui'
 import { useAuth } from '@/hooks/useAuth'
 import { registerSystemBarSurface } from '@/utils/systemTheme'
 import styles from './TermsPage.module.css'
@@ -27,10 +28,15 @@ export default function TermsPage() {
     <div className={styles.container}>
       <header className={styles.header}>
         <div className={styles.headerContent}>
-          <button onClick={handleBack} className={styles.backBtn} aria-label="Volver">
-            <ArrowLeft size={20} />
-            <span>Volver</span>
-          </button>
+          <Button
+            variant="secondary"
+            size="sm"
+            shape="pill"
+            leftIcon={<ArrowLeft size={16} />}
+            onClick={handleBack}
+          >
+            Volver
+          </Button>
           <h1 className={styles.headerTitle}>Legales Argentum</h1>
         </div>
       </header>

@@ -111,17 +111,6 @@
   box-sizing: border-box;
 }
 
-.actions {
-  width: 100%;
-}
-
-.cancelBtn::before,
-.confirmBtn::before {
-  content: '';
-  position: absolute;
-  inset: -4px 0;
-}
-
 @media (max-width: 767.98px) {
   .modal .iconWrap {
     width: 52px;
@@ -168,21 +157,6 @@
     padding: 8px 12px;
     font-size: 0.8125rem;
     margin-bottom: 14px;
-  }
-  .actions .cancelBtn {
-    padding: 0 14px;
-    font-size: 13px;
-  }
-  .cancelBtn::before,
-  .confirmBtn::before {
-    inset: -4px 0;
-  }
-  .actions .confirmBtn {
-    font-size: 12.5px;
-    padding: 0 16px;
-    white-space: normal;
-    text-wrap: balance;
-    line-height: 1.2;
   }
 }
 

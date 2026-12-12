@@ -40,36 +40,6 @@
   line-height: 1.3;
 }
 
-/* Botón "Nueva" — visible en mobile Y desktop */
-.nuevaBtn {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 14px;
-  height: 38px;
-  border-radius: 12px;
-  background: var(--primary);
-  color: white;
-  font-size: 13px;
-  font-weight: 700;
-  border: none;
-  cursor: pointer;
-  white-space: nowrap; /* nowrap-ok: botón primario corto en cabecera ("Nueva") */
-  flex-shrink: 0;
-  transition: opacity 120ms ease, transform 120ms ease;
-}
-
-.nuevaBtn::before {
-  content: '';
-  position: absolute;
-  inset: -3px 0;
-}
-
-.nuevaBtn:hover {
-  opacity: 0.88;
-}
-
 /* " billetera" — oculto en mobile, visible en desktop */
 .btnSuffix { display: none; }
 
@@ -121,36 +91,6 @@
   font-weight: 700;
   color: var(--text-2);
   margin: 0;
-}
-
-.showArchivedBtn {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: none;
-  border: none;
-  color: var(--primary);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  padding: 6px 12px;
-  border-radius: 8px;
-  transition: background 0.2s ease;
-}
-
-.showArchivedBtn::before {
-  content: '';
-  position: absolute;
-  inset: -8px 0;
-}
-
-.showArchivedBtn:hover {
-  background: rgba(13, 32, 69, 0.05);
-}
-
-[data-theme="dark"] .showArchivedBtn:hover {
-  background: rgba(72, 120, 184, 0.1);
 }
 
 /* ── Mobile Summary Card (Unified Metric Surface) ── */
@@ -213,42 +153,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-}
-
-.btnGhost {
-  position: relative;
-  background: transparent;
-  color: var(--text-2);
-  border: none;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  padding: 8px 12px;
-  border-radius: 8px;
-  transition: background 0.2s;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.btnGhost::before {
-  content: '';
-  position: absolute;
-  inset: -6px 0;
-}
-
-.btnGhost:hover {
-  background: var(--surface-alt);
-}
-
-.btnGhost.btnTabActive {
-  background: var(--surface-alt);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .nuevaBtn:hover {
-    transform: translateY(-1px);
-  }
+  flex-shrink: 0;
 }
 
 @media (max-width: 767.98px) {
@@ -271,11 +176,6 @@
 
   .subtitle {
     display: block;
-  }
-
-  .nuevaBtn {
-    padding: 0 18px;
-    height: 40px;
   }
 
   .btnSuffix {
@@ -311,10 +211,8 @@
 
 /* ── Reduced motion ────────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-  .nuevaBtn, .showArchivedBtn { transition: none; }
   .grid > *:not(button),
-.card,
-.btnGhost {
+  .card {
     transition: none;
     animation: none;
   }

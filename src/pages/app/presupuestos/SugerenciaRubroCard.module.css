@@ -53,22 +53,8 @@
   line-height: 1.4;
 }
 
-.card button.actionBtn {
-  position: relative;
+.card > button {
   flex-shrink: 0;
-  height: var(--control-h-sm, 36px);
-  min-width: unset;
-  padding: 0 16px;
-  font-size: 13px;
-  font-weight: 600;
-  border-radius: var(--control-radius, 12px);
-  white-space: nowrap; /* nowrap-ok: etiqueta corta de botón en escritorio ("Armar uno") */
-}
-
-.actionBtn::before {
-  content: '';
-  position: absolute;
-  inset: -4px 0;
 }
 
 @media (max-width: 767.98px) {
@@ -78,9 +64,8 @@
     gap: var(--space-sm, 12px);
   }
 
-  .card button.actionBtn {
+  .card > button {
     width: 100%;
-    white-space: normal;
   }
 }
 

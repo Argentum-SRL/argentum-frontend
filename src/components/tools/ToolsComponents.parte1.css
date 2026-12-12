@@ -259,51 +259,12 @@
   font-weight: 700;
 }
 
-.summaryEditBtn {
-  position: relative;
+.summaryEditArea {
   grid-area: action;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 6px 8px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: var(--surface-alt);
-  color: var(--primary);
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: transform 0.18s ease, opacity 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
-  white-space: normal;
-  text-wrap: balance;
-  flex-shrink: 0;
-}
-
-.summaryEditBtn::before {
-  content: '';
-  position: absolute;
-  inset: -8px -6px;
-}
-
-.summaryEditBtn:hover {
-  background: var(--primary);
-  color: #fff;
-  border-color: var(--primary);
 }
 
 .summaryEditBtnText {
   display: none;
-}
-
-[data-theme="dark"] .summaryEditBtn {
-  color: #60a5fa;
-}
-
-[data-theme="dark"] .summaryEditBtn:hover {
-  background: #2563eb;
-  color: #fff;
-  border-color: #2563eb;
 }
 
 .cardHeader {
@@ -425,13 +386,6 @@
     font-size: 11px;
   }
 
-  .summaryEditBtn {
-    padding: 8px 14px;
-    border-radius: 10px;
-    font-size: 12.5px;
-    white-space: nowrap; /* nowrap-ok: botón corto de edición en cabecera desktop */
-  }
-
   .summaryEditBtnText {
     display: inline;
   }
@@ -441,17 +395,12 @@
   }
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .summaryEditBtn:hover {
-    transform: translateY(-1px);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .animateFadeIn,
-.stepBadge,
-.summaryBarCard,
-.summaryEditBtn { transition: none; animation: none;
+  .stepBadge,
+  .summaryBarCard {
+    transition: none;
+    animation: none;
   }
 }
 

@@ -21,7 +21,7 @@ import type {
   TotalesBilleterasResponse,
 } from '@/types'
 import styles from './BilleterasPage.module.css'
-import { EmptyState, MontoFit, PageSummaryBar, CardsGridSkeleton } from '@/components/ui'
+import { EmptyState, MontoFit, PageSummaryBar, CardsGridSkeleton, Button } from '@/components/ui'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import { TransferenciaModal, TransferenciasTab } from '@/components/transferencias'
 import transferenciaService from '@/services/transferencia.service'
@@ -350,40 +350,43 @@ export default function BilleterasPage() {
         </div>
         <div className={styles.headerActions}>
           {!esCelular && (
-            <button
-              className={`${styles.btnGhost} ${activeTab === 'transferencias' ? styles.btnTabActive : ''}`}
+            <Button
+              variant={activeTab === 'transferencias' ? 'secondary' : 'ghost'}
+              size="sm"
+              leftIcon={
+                activeTab === 'transferencias' ? (
+                  <ArrowLeft size={15} />
+                ) : (
+                  <ArrowRightLeft size={15} />
+                )
+              }
               onClick={() => setActiveTab(prev => prev === 'billeteras' ? 'transferencias' : 'billeteras')}
             >
-              {activeTab === 'transferencias' ? (
-                <>
-                  <ArrowLeft size={16} />
-                  Volver a mis billeteras
-                </>
-              ) : (
-                <>
-                  <ArrowRightLeft size={16} />
-                  Transferir entre cuentas
-                </>
-              )}
-            </button>
+              {activeTab === 'transferencias'
+                ? 'Volver a mis billeteras'
+                : 'Transferir entre cuentas'}
+            </Button>
           )}
-          <button
-            className={styles.nuevaBtn}
+          <Button
+            variant="primary"
+            size="sm"
+            shape="pill"
+            leftIcon={
+              activeTab === 'billeteras' ? (
+                <Plus size={15} strokeWidth={2.5} />
+              ) : (
+                <ArrowRightLeft size={15} strokeWidth={2.5} />
+              )
+            }
             onClick={activeTab === 'billeteras' ? openCrearModal : () => setIsTransferModalOpen(true)}
             aria-label={activeTab === 'billeteras' ? 'Agregar nueva billetera' : 'Transferir'}
           >
             {activeTab === 'billeteras' ? (
-              <>
-                <Plus size={16} strokeWidth={2.5} />
-                Nueva<span className={styles.btnSuffix}> billetera</span>
-              </>
+              <span>Nueva<span className={styles.btnSuffix}> billetera</span></span>
             ) : (
-              <>
-                <ArrowRightLeft size={16} strokeWidth={2.5} />
-                Transferir
-              </>
+              'Transferir'
             )}
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -479,16 +482,14 @@ export default function BilleterasPage() {
                 <h2 className={styles.archivedTitle}>
                   Billeteras archivadas ({billeterasArchivadas.length})
                 </h2>
-                <button 
-                  className={styles.showArchivedBtn}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  leftIcon={showArchived ? <EyeOff size={15} /> : <Eye size={15} />}
                   onClick={toggleShowArchived}
                 >
-                  {showArchived ? (
-                    <><EyeOff size={16} /> Ocultar</>
-                  ) : (
-                    <><Eye size={16} /> Ver todas</>
-                  )}
-                </button>
+                  {showArchived ? 'Ocultar' : 'Ver todas'}
+                </Button>
               </div>
 
               {showArchived && (

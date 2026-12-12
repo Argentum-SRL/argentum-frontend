@@ -86,42 +86,19 @@
   cursor: not-allowed;
 }
 
-.calendarBtn {
+/* Posicionamiento absoluto del IconButton de calendario dentro del input */
+.inputWrap .calendarTriggerPos {
   position: absolute;
   right: 2px;
-  width: 40px;
-  height: 40px;
-  min-width: 40px;
-  min-height: 40px;
-  border-radius: 8px;
-  border: none;
-  background: transparent;
   color: var(--text-3);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
-  padding: 0;
 }
 
-.calendarBtn::before {
-  content: '';
-  position: absolute;
-  inset: -2px;
-}
-
-.calendarBtn:hover:not(:disabled) {
+.inputWrap .calendarTriggerActive {
   background: var(--surface-alt);
   color: var(--primary);
 }
 
-.calendarBtnActive {
-  background: var(--surface-alt);
-  color: var(--primary);
-}
-
-.calendarBtnError {
+.inputWrap .calendarTriggerError {
   color: var(--error);
 }
 
@@ -409,15 +386,15 @@
 .clearBtn {
   position: relative;
   background: none;
-  border: 1px solid rgba(239, 68, 68, 0.25);
+  border: none;
   cursor: pointer;
   font-family: inherit;
   font-size: 12px;
   font-weight: 600;
   color: var(--error);
   padding: 5px 12px;
-  border-radius: 8px;
-  transition: background-color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out);
+  border-radius: 9999px;
+  transition: background-color var(--motion-fast) var(--ease-out);
 }
 
 .clearBtn::before {
@@ -434,20 +411,19 @@
 
 .clearBtn:hover {
   background: var(--error-bg);
-  border-color: var(--error);
 }
 
 .todayBtn {
   position: relative;
   background: var(--surface-alt);
-  border: 1px solid var(--border);
+  border: none;
   cursor: pointer;
   font-family: inherit;
   font-size: 12px;
   font-weight: 600;
   color: var(--text-2, var(--primary));
   padding: 5px 12px;
-  border-radius: 8px;
+  border-radius: 9999px;
   transition: background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-out);
 }
 
@@ -471,14 +447,14 @@
 .confirmBtn {
   position: relative;
   background: var(--primary);
-  border: 1px solid transparent;
+  border: none;
   cursor: pointer;
   font-family: inherit;
   font-size: 12px;
   font-weight: 600;
   color: #fff;
   padding: 5px 14px;
-  border-radius: 8px;
+  border-radius: 9999px;
   transition: filter var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-out);
 }
 
@@ -551,7 +527,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .input,
-  .calendarBtn,
   .clearBtn,
   .todayBtn,
   .confirmBtn,

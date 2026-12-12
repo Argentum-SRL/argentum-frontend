@@ -5,7 +5,7 @@ import { Eye, EyeOff, Check } from '@/components/ui/icons'
 import GoogleLoginButton from '@/components/ui/GoogleLoginButton/GoogleLoginButton'
 import AuthLayout from '@/components/auth/AuthLayout/AuthLayout'
 import DashboardMockup from '@/components/mock/DashboardMockup/DashboardMockup'
-import { Field, Button } from '@/components/ui'
+import { Field, Button, IconButton } from '@/components/ui'
 import { registerWithEmail, loginWithGoogle } from '@/services/auth.service'
 import { manejarRespuestaAuth } from '@/utils/authRedirect'
 import { emailParaVerificar } from '@/utils/registro'
@@ -406,15 +406,15 @@ export default function RegisterPage() {
               error={passwordError}
               placeholder="Mín. 8 caracteres"
               rightSlot={
-                <button
-                  type="button"
+                <IconButton
+                  variant="ghost"
+                  size="sm"
                   onClick={() => setShowPassword((v) => !v)}
                   aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                   aria-pressed={showPassword}
-                  className={styles.togglePassword}
                 >
-                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                </button>
+                  {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+                </IconButton>
               }
             />
           </div>
@@ -431,15 +431,15 @@ export default function RegisterPage() {
               error={confirmPasswordError}
               placeholder="Repetí tu clave"
               rightSlot={
-                <button
-                  type="button"
+                <IconButton
+                  variant="ghost"
+                  size="sm"
                   onClick={() => setShowConfirmPassword((v) => !v)}
                   aria-label={showConfirmPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                   aria-pressed={showConfirmPassword}
-                  className={styles.togglePassword}
                 >
-                  {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                </button>
+                  {showConfirmPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+                </IconButton>
               }
             />
           </div>
@@ -474,10 +474,11 @@ export default function RegisterPage() {
 
         <Button
           type="submit"
+          size="md"
+          shape="pill"
           disabled={!aceptaTerminos || !turnstileToken}
           loading={loading}
           fullWidth
-          className={styles.submitBtn}
         >
           Crear cuenta
         </Button>

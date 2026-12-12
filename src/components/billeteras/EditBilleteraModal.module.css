@@ -154,37 +154,6 @@
   margin: 0;
 }
 
-.closeBtn {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: var(--surface-alt);
-  border: none;
-  color: var(--text-3);
-  cursor: pointer;
-  transition: transform 120ms ease, opacity 120ms ease, background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease, color 120ms ease;
-  flex-shrink: 0;
-}
-
-.closeBtn::before {
-  content: '';
-  position: absolute;
-  inset: -6px;
-}
-
-.closeBtn:hover {
-  background: var(--border, #e2e8f0);
-  color: var(--text);
-}
-
-[data-theme="dark"] .closeBtn:hover {
-  background: rgba(255, 255, 255, 0.1);
-}
-
 /* ── Form Fields ───────────────────────────────────────────────────────────── */
 .formFields {
   padding: 8px var(--modal-pad-x) var(--modal-footer-gap); /* Separación lateral y pie oficial */
@@ -581,65 +550,6 @@
   color: #F3CA40;
 }
 
-/* ── Footer ───────────────────────────────────────────────────────────────── */
-.formFooter {
-  padding: var(--modal-footer-pad-top) var(--modal-pad-x) var(--modal-footer-pad-bottom); /* Espaciado oficial del pie */
-  background: var(--surface);
-  display: flex;
-  gap: var(--modal-footer-btn-gap); /* Separación oficial entre botones del pie */
-  align-items: center;
-  border-top: none;
-  box-sizing: border-box;
-}
-
-.cancelBtn {
-  flex: 1;
-  height: var(--control-h, 44px);
-  border: 1.5px solid var(--border);
-  background: var(--surface-alt);
-  color: var(--text);
-  border-radius: 12px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 120ms ease, border-color 120ms ease;
-  font-family: inherit;
-}
-
-.cancelBtn:hover {
-  background: var(--border, #e2e8f0);
-}
-
-.crearBtn {
-  flex: 2;
-  height: var(--control-h, 44px);
-  border: none;
-  background: var(--primary);
-  color: white;
-  border-radius: 12px;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: opacity 120ms ease, transform 120ms ease;
-  font-family: inherit;
-}
-
-.crearBtn:hover:not(:disabled) {
-  opacity: 0.92;
-}
-
-@media (hover: hover) and (pointer: fine) {
-
-  .crearBtn:hover:not(:disabled) {
-  transform: translateY(-1px);
-  }
-}
-
-.crearBtn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
 /* ── Colores de marca ─────────────────────────────────────────────────────── */
 [data-bank="mercadopago"] { --bank-color: #009EE3; }
 [data-bank="uala"] { --bank-color: #EC0000; }
@@ -677,16 +587,13 @@
 @media (prefers-reduced-motion: reduce) {
 
   .pencilIconWrapper,
-.closeBtn,
 .settingCard,
 .settingIconBox,
 .customSwitch,
 .customSwitchThumb,
 .chevronWrapper,
 .opcionesAvanzadasContent,
-.usarAutomaticaBtn,
-.cancelBtn,
-.crearBtn {
+.usarAutomaticaBtn {
     transition: none;
     animation: none;
   }

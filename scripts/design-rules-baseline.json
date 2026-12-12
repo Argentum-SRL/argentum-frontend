@@ -37,7 +37,9 @@
     "R35": 0,
     "R36": 0,
     "R37": 0,
-    "R38": 0
+    "R38": 0,
+    "R39": 0,
+    "R40": 0
   },
   "files": {
     "components/transacciones/TransaccionModal.parte2.css": {
@@ -78,7 +80,9 @@
       "R35": 0,
       "R36": 0,
       "R37": 0,
-      "R38": 0
+      "R38": 0,
+      "R39": 0,
+      "R40": 0
     },
     "components/ui/AtmosphericBackground/AtmosphericBackground.module.css": {
       "R01": 0,
@@ -118,7 +122,9 @@
       "R35": 0,
       "R36": 0,
       "R37": 0,
-      "R38": 0
+      "R38": 0,
+      "R39": 0,
+      "R40": 0
     },
     "components/ui/AtmosphericBackground/LunarLoading.module.css": {
       "R01": 0,
@@ -158,7 +164,9 @@
       "R35": 0,
       "R36": 0,
       "R37": 0,
-      "R38": 0
+      "R38": 0,
+      "R39": 0,
+      "R40": 0
     },
     "components/ui/CategoriaSelector/CategoriaSelector.module.css": {
       "R01": 0,
@@ -198,7 +206,9 @@
       "R35": 0,
       "R36": 0,
       "R37": 0,
-      "R38": 0
+      "R38": 0,
+      "R39": 0,
+      "R40": 0
     },
     "components/ui/GoogleLoginButton/GoogleLoginButton.module.css": {
       "R01": 0,
@@ -238,7 +248,9 @@
       "R35": 0,
       "R36": 0,
       "R37": 0,
-      "R38": 0
+      "R38": 0,
+      "R39": 0,
+      "R40": 0
     },
     "index.css": {
       "R01": 0,
@@ -278,7 +290,9 @@
       "R35": 0,
       "R36": 0,
       "R37": 0,
-      "R38": 0
+      "R38": 0,
+      "R39": 0,
+      "R40": 0
     },
     "pages/admin/AnimacionPreviewPage.module.css": {
       "R01": 0,
@@ -318,7 +332,9 @@
       "R35": 0,
       "R36": 0,
       "R37": 0,
-      "R38": 0
+      "R38": 0,
+      "R39": 0,
+      "R40": 0
     },
     "pages/app/perfil/components/TabFinanzas.module.css": {
       "R01": 0,
@@ -358,7 +374,9 @@
       "R35": 0,
       "R36": 0,
       "R37": 0,
-      "R38": 0
+      "R38": 0,
+      "R39": 0,
+      "R40": 0
     },
     "pages/app/perfil/components/TabSeguridad.module.css": {
       "R01": 0,
@@ -398,7 +416,9 @@
       "R35": 0,
       "R36": 0,
       "R37": 0,
-      "R38": 0
+      "R38": 0,
+      "R39": 0,
+      "R40": 0
     },
     "styles/sileo.css": {
       "R01": 0,
@@ -438,7 +458,9 @@
       "R35": 0,
       "R36": 0,
       "R37": 0,
-      "R38": 0
+      "R38": 0,
+      "R39": 0,
+      "R40": 0
     }
   }
 }

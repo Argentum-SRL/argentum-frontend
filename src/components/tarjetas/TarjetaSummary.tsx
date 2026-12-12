@@ -10,6 +10,7 @@ import { formatFechaCorta, formatMonto, formatMontoCorto } from '@/utils/format'
 import {
   Button,
   EmptyState,
+  IconButton,
   TarjetaSummarySkeleton,
   TextoConAyuda,
 } from '@/components/ui'
@@ -377,7 +378,7 @@ const TarjetaSummary: React.FC<TarjetaSummaryProps> = ({
       <div className={styles.errorContainer}>
         <AlertCircle size={32} color="var(--error)" />
         <p className={styles.errorText}>{error}</p>
-        <button className={styles.retryBtn} onClick={fetchResumen}>Reintentar</button>
+        <Button variant="secondary" size="sm" onClick={fetchResumen}>Reintentar</Button>
       </div>
     )
   }
@@ -398,42 +399,46 @@ const TarjetaSummary: React.FC<TarjetaSummaryProps> = ({
             </span>
           </div>
           <div className={styles.resumenImpagoActions}>
-            <button
-              type="button"
-              className={styles.impagoBtnPrimary}
+            <Button
+              variant="primary"
+              size="sm"
+              shape="pill"
               onClick={handlePagarResumenImpagoEntero}
             >
               Sí, entero
-            </button>
-            <button
-              type="button"
-              className={styles.impagoBtnSecondary}
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              shape="pill"
               onClick={handlePagarResumenImpagoParcial}
             >
               Pagué una parte
-            </button>
-            <button
-              type="button"
-              className={styles.impagoBtnGhost}
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              shape="pill"
               onClick={handleArchivarResumenImpago}
             >
               Todavía no
-            </button>
+            </Button>
           </div>
         </div>
       )}
 
       {/* Selector de Mes / Ciclo */}
       <div className={styles.ticketNav}>
-        <button 
-          className={styles.navBtn} 
-          onClick={handlePrev} 
+        <IconButton
+          variant="subtle"
+          size="md"
+          onClick={handlePrev}
           disabled={activeIndex === 0}
           aria-label="Resumen anterior"
           title="Resumen anterior"
         >
-          <ChevronLeft size={16} />
-        </button>
+          <ChevronLeft size={16} aria-hidden="true" />
+        </IconButton>
         <div className={styles.navCenter}>
           <h4 className={styles.monthTitle}>{currentTicket.title}</h4>
           <div className={styles.fechasBlock}>
@@ -460,6 +465,8 @@ const TarjetaSummary: React.FC<TarjetaSummaryProps> = ({
             {puedeCambiarFechasResumen(currentTicket) && (
               <Button
                 variant="ghost"
+                size="sm"
+                shape="pill"
                 className={styles.cambiarFechasBtn}
                 onClick={() => setIsFechasModalOpen(true)}
               >
@@ -468,15 +475,16 @@ const TarjetaSummary: React.FC<TarjetaSummaryProps> = ({
             )}
           </div>
         </div>
-        <button 
-          className={styles.navBtn} 
-          onClick={handleNext} 
+        <IconButton
+          variant="subtle"
+          size="md"
+          onClick={handleNext}
           disabled={activeIndex === tickets.length - 1}
           aria-label="Siguiente resumen"
           title="Siguiente resumen"
         >
-          <ChevronRight size={16} />
-        </button>
+          <ChevronRight size={16} aria-hidden="true" />
+        </IconButton>
       </div>
 
       {/* Tarjeta de Resumen */}
@@ -813,24 +821,27 @@ const TarjetaSummary: React.FC<TarjetaSummaryProps> = ({
                       return (
                         <div className={styles.buttonsRow}>
                           {(currentTicket.totalAPagarARS || 0) > 0 && (
-                            <button
-                              type="button"
-                              className={styles.payBtn}
+                            <Button
+                              variant="primary"
+                              size="md"
+                              fullWidth
+                              loading={isPaying}
                               onClick={() => handleOpenPagarModal(currentTicket, 'ARS')}
-                              disabled={isPaying}
                             >
-                              {isPaying ? 'Procesando...' : 'Pagar Pesos'}
-                            </button>
+                              Pagar Pesos
+                            </Button>
                           )}
                           {(currentTicket.totalAPagarUSD || 0) > 0 && (
-                            <button
-                              type="button"
-                              className={styles.payBtnSecondary}
+                            <Button
+                              variant="primary"
+                              size="md"
+                              fullWidth
+                              loading={isPaying}
+                              className={styles.payUsdTone}
                               onClick={() => handleOpenPagarModal(currentTicket, 'USD')}
-                              disabled={isPaying}
                             >
-                              {isPaying ? 'Procesando...' : 'Pagar Dólares'}
-                            </button>
+                              Pagar Dólares
+                            </Button>
                           )}
                         </div>
                       )
@@ -838,14 +849,15 @@ const TarjetaSummary: React.FC<TarjetaSummaryProps> = ({
 
                     const targetMoneda = (hasUSD && !hasARS) ? 'USD' : 'ARS'
                     return (
-                      <button 
-                        type="button" 
-                        className={styles.payBtn} 
+                      <Button
+                        variant="primary"
+                        size="md"
+                        fullWidth
+                        loading={isPaying}
                         onClick={() => handleOpenPagarModal(currentTicket, targetMoneda)}
-                        disabled={isPaying}
                       >
-                        {isPaying ? 'Procesando...' : (targetMoneda === 'USD' ? 'Pagar Dólares' : 'Pagar Tarjeta')}
-                      </button>
+                        {targetMoneda === 'USD' ? 'Pagar Dólares' : 'Pagar Tarjeta'}
+                      </Button>
                     )
                   })()
                 )}

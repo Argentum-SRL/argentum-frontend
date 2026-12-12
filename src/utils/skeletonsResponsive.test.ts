@@ -149,9 +149,12 @@ describe('Skeletons responsive y mirroring (fase_g3_skeletons_responsive)', () =
   })
 
   it('Banners y botones de remocion/cierre en toda la app definen contencion y redondez 50%', () => {
-    // Importacion de resumen removeFileBtn es redondo (border-radius: 50%)
-    const importCss = fs.readFileSync(path.resolve(rootDir, 'src/components/tools/importacion/ImportacionResumenSection.module.css'), 'utf-8')
-    expect(importCss).toMatch(/\.removeFileBtn\s*\{[^}]*border-radius:\s*50%/)
+    // Importacion de resumen usa IconButton circular (border-radius: 50%) para quitar archivo
+    const uploadTsx = fs.readFileSync(path.resolve(rootDir, 'src/components/tools/importacion/UploadPdfResumen.tsx'), 'utf-8')
+    const iconBtnCss = fs.readFileSync(path.resolve(rootDir, 'src/components/ui/IconButton/IconButton.module.css'), 'utf-8')
+    expect(uploadTsx).toContain('<IconButton')
+    expect(uploadTsx).toContain('aria-label="Quitar archivo"')
+    expect(iconBtnCss).toMatch(/\.iconBtn\s*\{[^}]*border-radius:\s*50%/)
 
     // Banners en transacciones, presupuestos y tarjetas definen box-sizing: border-box
     const txCss = fs.readFileSync(path.resolve(rootDir, 'src/pages/app/transacciones/TransaccionesPage.module.css'), 'utf-8')

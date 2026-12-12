@@ -220,9 +220,9 @@ export default function StepMoneda({ datosIniciales, onNext }: Props) {
 
         <Button
           type="submit"
+          size="lg"
           loading={loading}
           fullWidth
-          className={styles.submitBtn}
         >
           {loading
             ? (guardadoExitoso ? 'Finalizando...' : 'Guardando...')

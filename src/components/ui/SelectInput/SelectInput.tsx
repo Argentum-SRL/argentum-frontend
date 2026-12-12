@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { createPortal } from 'react-dom'
 import { ChevronDown, Check, AlertCircle, Search, X } from '@/components/ui/icons'
+import { IconButton } from '@/components/ui/IconButton/IconButton'
 import Modal from '@/components/ui/Modal/Modal'
 import { useViewport } from '@/hooks/useViewport'
 import styles from './SelectInput.module.css'
@@ -164,9 +165,10 @@ export const SelectInput: React.FC<SelectInputProps> = ({
           aria-label={searchPlaceholder}
         />
         {searchQuery && (
-          <button
-            type="button"
-            className={styles.inlineSearchClear}
+          <IconButton
+            variant="close"
+            size="sm"
+            className={styles.inlineSearchClearPos}
             onClick={() => {
               setSearchQuery('')
               searchInputRef.current?.focus()
@@ -174,8 +176,8 @@ export const SelectInput: React.FC<SelectInputProps> = ({
             aria-label="Limpiar búsqueda"
             title="Limpiar búsqueda"
           >
-            <X size={13} strokeWidth={2.2} />
-          </button>
+            <X size={13} strokeWidth={2.2} aria-hidden="true" />
+          </IconButton>
         )}
       </div>
     </div>

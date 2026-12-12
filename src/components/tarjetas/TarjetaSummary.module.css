@@ -49,69 +49,6 @@
   padding-left: 28px;
 }
 
-.impagoBtnPrimary {
-  position: relative;
-  background: var(--primary);
-  color: #fff;
-  border: none;
-  border-radius: 8px;
-  font-size: 12px;
-  font-weight: 600;
-  padding: 6px 12px;
-  cursor: pointer;
-  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease, filter 0.15s ease;
-}
-
-.impagoBtnPrimary::before,
-.impagoBtnSecondary::before,
-.impagoBtnGhost::before {
-  content: '';
-  position: absolute;
-  inset: -9px -4px;
-}
-
-.impagoBtnPrimary:hover {
-  filter: brightness(1.1);
-}
-
-.impagoBtnSecondary {
-  position: relative;
-  background: var(--surface-alt);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  font-size: 12px;
-  font-weight: 600;
-  padding: 6px 12px;
-  cursor: pointer;
-  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
-}
-
-.impagoBtnSecondary:hover {
-  background: var(--surface);
-  border-color: var(--primary);
-  color: var(--primary);
-}
-
-.impagoBtnGhost {
-  position: relative;
-  background: transparent;
-  color: var(--text-3);
-  border: none;
-  border-radius: 6px;
-  font-size: 12px;
-  font-weight: 500;
-  padding: 6px 10px;
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  transition: color 0.15s ease;
-}
-
-.impagoBtnGhost:hover {
-  color: var(--text);
-}
-
 /* ── Navegación Compacta ── */
 .ticketNav {
   display: flex;
@@ -119,45 +56,6 @@
   align-items: center;
   gap: 16px;
   margin-bottom: 2px;
-}
-
-.navBtn {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: var(--surface);
-  border: 1px solid var(--surface-alt);
-  color: var(--text-2);
-  cursor: pointer;
-  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
-  flex-shrink: 0;
-  box-shadow: var(--elevation-xs);
-}
-
-.navBtn::before {
-  content: '';
-  position: absolute;
-  inset: -7px;
-}
-
-.navBtn:hover:not(:disabled) {
-  background: var(--surface-alt);
-  color: var(--primary);
-  border-color: var(--border);
-}
-
-.navBtn:active:not(:disabled) {
-  transform: scale(0.94);
-}
-
-.navBtn:disabled {
-  opacity: 0.3;
-  cursor: not-allowed;
-  transform: none;
 }
 
 .navCenter {
@@ -205,25 +103,11 @@
 }
 
 .cambiarFechasBtn {
-  position: relative;
-  height: auto;
-  min-height: 28px;
-  padding: 4px 10px;
-  font-size: 12px;
-  font-weight: 500;
   color: var(--primary);
   text-decoration: underline;
   text-underline-offset: 2px;
   white-space: nowrap; /* nowrap-ok: botón corto de una línea (regla 2A) */
-  text-align: center;
-  line-height: 1.3;
   margin-top: 2px;
-}
-
-.cambiarFechasBtn::before {
-  content: '';
-  position: absolute;
-  inset: -8px -4px;
 }
 
 /* ── Tarjeta de Resumen (Clean FinTech Card) ── */
@@ -615,75 +499,9 @@
   width: 100%;
 }
 
-.payBtn {
-  position: relative;
-  background: var(--primary, #0D2045);
-  color: white;
-  border: none;
-  border-radius: 10px;
-  padding: 11px 16px;
-  font-size: 12px;
-  font-weight: 800;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  width: 100%;
-  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  box-shadow: var(--elevation-sm);
-}
-
-.payBtn::before,
-.payBtnSecondary::before {
-  content: '';
-  position: absolute;
-  inset: -3px 0;
-}
-
-.payBtn:hover:not(:disabled) {
-  opacity: 0.92;
-  box-shadow: var(--elevation-md);
-}
-
-.payBtn:active:not(:disabled) {
-  transform: translateY(0);
-}
-
-.payBtn:disabled {
-  background: var(--surface-alt);
-  color: var(--text-3);
-  cursor: not-allowed;
-  transform: none;
-  box-shadow: var(--elevation-none);
-}
-
-.payBtnSecondary {
-  position: relative;
-  flex: 1;
+.payUsdTone {
   background: #059669;
   color: #ffffff;
-  border: none;
-  border-radius: 10px;
-  font-size: 12px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  padding: 11px 14px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
-  box-shadow: var(--elevation-sm);
-}
-
-.payBtnSecondary:hover:not(:disabled) {
-  opacity: 0.92;
-  box-shadow: var(--elevation-md);
 }
 
 .paidBadge {
@@ -781,39 +599,6 @@
   font-weight: 600;
 }
 
-.retryBtn {
-  position: relative;
-  background: var(--surface-alt);
-  color: var(--text);
-  border: 1px solid var(--border);
-  padding: 6px 14px;
-  border-radius: 8px;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.retryBtn::before {
-  content: '';
-  position: absolute;
-  inset: -9px 0;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .impagoBtnPrimary:hover {
-    transform: translateY(-1px);
-  }
-
-  .navBtn:hover:not(:disabled) {
-    transform: scale(1.06);
-  }
-
-  .payBtn:hover:not(:disabled),
-  .payBtnSecondary:hover:not(:disabled) {
-    transform: translateY(-1px);
-  }
-}
-
 @media (max-width: 767.98px) {
   .summaryCard {
     padding: clamp(14px, calc(12.5714px + 0.4464vw), 16px) clamp(14px, calc(11.1429px + 0.8929vw), 18px);
@@ -828,16 +613,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   .resumenImpagoBanner,
-.impagoBtnPrimary,
-.impagoBtnSecondary,
-.impagoBtnGhost,
-.navBtn,
-.summaryCard,
-.itemRow,
-.vencimientoRow,
-.payBtn,
-.payBtnSecondary,
-.expandBtn {
+  .summaryCard,
+  .itemRow,
+  .vencimientoRow,
+  .expandBtn {
     transition: none;
     animation: none;
   }

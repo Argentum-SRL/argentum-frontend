@@ -15,7 +15,7 @@ import { REGLA_MAP } from '@/lib/utils/ciclo'
 import { formatFechaCorta } from '@/utils/format'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import ComerciosRecordados from './ComerciosRecordados'
-import { TextoConAyuda, Skeleton, LunarLoader, CollapseToggle } from '@/components/ui'
+import { TextoConAyuda, Skeleton, Button, CollapseToggle } from '@/components/ui'
 import { AYUDAS } from '@/data/ayudas'
 import perfilStyles from '../PerfilPage.module.css'
 import localStyles from './TabFinanzas.module.css'
@@ -594,23 +594,17 @@ export const TabFinanzas: React.FC<TabFinanzasProps> = ({ usuario, updateUsuario
             )}
           </div>
 
-          <button
+          <Button
             type="submit"
-            disabled={isSaving || !isDirty}
-            className={`${localStyles.saveButton} ${!isDirty ? localStyles.saveButtonClean : ''}`}
+            variant={isDirty ? 'primary' : 'secondary'}
+            size="sm"
+            shape="pill"
+            disabled={!isDirty}
+            loading={isSaving}
+            leftIcon={<Save size={15} />}
           >
-            {isSaving ? (
-              <>
-                <LunarLoader size={16} />
-                <span>Guardando...</span>
-              </>
-            ) : (
-              <>
-                <Save size={16} />
-                <span>Guardar cambios</span>
-              </>
-            )}
-          </button>
+            Guardar cambios
+          </Button>
         </div>
       </form>
 

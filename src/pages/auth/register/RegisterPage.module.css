@@ -46,25 +46,6 @@
   text-align: center;
 }
 
-.submitBtn {
-  width: 100%;
-  height: 44px;
-  border-radius: 9999px;
-  font-weight: 600;
-  font-size: 0.9375rem;
-  color: #fff;
-  background: var(--primary);
-  border: none;
-  box-shadow: var(--elevation-xs);
-  cursor: pointer;
-  transition: opacity 0.15s;
-}
-
-.submitBtn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
 /* ── Divider ─────────────────────────────────── */
 .divider {
   display: flex;
@@ -111,25 +92,6 @@
   content: '';
   position: absolute;
   inset: -13px -6px;
-}
-
-/* ── Toggle password button ──────────────────── */
-.togglePassword {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-3);
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0;
-}
-
-.togglePassword::before {
-  content: '';
-  position: absolute;
-  inset: -13px;
 }
 
 .infoText {
@@ -274,17 +236,6 @@
     margin-bottom: 10px;
   }
 
-  .submitBtn {
-    height: 44px;
-    border-radius: 9999px;
-    font-weight: 600;
-    font-size: 0.9375rem;
-    box-shadow: var(--elevation-xs);
-    touch-action: manipulation;
-    -webkit-user-select: none;
-    user-select: none;
-  }
-
   .divider {
     margin: 10px 0;
   }
@@ -309,7 +260,6 @@
 @media (prefers-reduced-motion: reduce) {
 
   .phoneInputWrap,
-.submitBtn,
 .termsLink,
 .moduloCheck {
     transition: none;

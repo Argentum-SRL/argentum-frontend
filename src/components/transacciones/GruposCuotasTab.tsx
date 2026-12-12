@@ -3,7 +3,6 @@ import {
   CreditCard, 
   Search, 
   ChevronRight,
-  X,
 } from '@/components/ui/icons'
 import styles from './GruposCuotasTab.module.css'
 import grupoCuotasService from '@/services/grupoCuotas.service'
@@ -33,6 +32,7 @@ import { erroresPorCampo } from '@/utils/erroresCampo'
 import {
   TextoConAyuda,
   EmptyState,
+  IconButton,
   GruposCuotasSkeleton,
   MontoFit,
   PageSummaryBar,
@@ -725,14 +725,14 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
           <span>
             <TextoConAyuda texto="" ayuda={AYUDAS.compraEnCuotas} />
           </span>
-          <button 
-            type="button" 
-            className={styles.mobileSearchTriggerBtn} 
+          <IconButton
+            variant="subtle"
+            size="md"
             onClick={handleOpenMobileSearch}
             aria-label="Buscar cuotas"
           >
-            <Search size={16} />
-          </button>
+            <Search size={16} aria-hidden="true" />
+          </IconButton>
         </div>
 
         {/* Mobile Expanded Search Bar */}
@@ -747,14 +747,13 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
-          <button 
-            type="button" 
-            className={styles.mobileExpandedSearchClose} 
+          <IconButton
+            variant="close"
+            size="sm"
+            className={styles.mobileExpandedSearchDismissPos}
             onClick={handleCloseMobileSearch}
             aria-label="Cerrar búsqueda"
-          >
-            <X size={16} />
-          </button>
+          />
         </div>
 
         {/* Desktop Controls */}

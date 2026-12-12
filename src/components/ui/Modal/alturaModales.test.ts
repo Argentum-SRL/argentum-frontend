@@ -87,22 +87,10 @@ const EXCEPCIONES: ExcepcionAltura[] = [
     motivo: 'desplegable de escritorio de FilterBar (250px, fuera del modal)',
   },
   {
-    archivo: 'src/components/goals/GoalDetailModal.module.css',
-    selector: '.footer::before',
-    propiedad: 'height',
-    motivo: 'degradado absoluto sobre el borde del pie, no espaciador en flujo',
-  },
-  {
     archivo: 'src/components/suscripciones/SuscripcionModal.module.css',
     selector: '.equivalenteMonto',
     propiedad: 'flex',
     motivo: 'flex-basis horizontal en fila, no fija altura del modal',
-  },
-  {
-    archivo: 'src/components/ui/ConfirmModal/ConfirmModal.module.css',
-    selector: '.confirmBtn',
-    propiedad: 'flex',
-    motivo: 'flex-basis horizontal de botón del pie en fila, no fija altura',
   },
   {
     archivo: 'src/components/transacciones/GruposCuotasTab.parte3.css',

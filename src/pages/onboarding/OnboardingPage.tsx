@@ -11,7 +11,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { useViewport } from '@/hooks/useViewport'
 import { registerSystemBarSurface } from '@/utils/systemTheme'
 import { Check } from '@/components/ui/icons'
-import { AtmosphericBackground, AtmosphericMoonIcon, ThemeToggle, LunarLoader, OnboardingSkeleton } from '@/components/ui'
+import { AtmosphericBackground, AtmosphericMoonIcon, ThemeToggle, Button, OnboardingSkeleton } from '@/components/ui'
 import { DesktopStarfield, DesktopLiveMoon } from '@/components/auth/AuthLayout/DesktopAuthStage'
 import styles from './OnboardingPage.module.css'
 import { useTituloPagina } from '@/hooks/useTituloPagina'
@@ -185,20 +185,15 @@ export default function OnboardingPage() {
       <p className="text-[var(--error)] mb-4">
         Hubo un problema al cargar tu cuenta. Probá de nuevo.
       </p>
-      <button
+      <Button
+        variant="primary"
+        size="md"
+        fullWidth
+        loading={cargandoReintento || cargando}
         onClick={handleReintentar}
-        disabled={cargandoReintento || cargando}
-        className="w-full h-12 rounded-xl font-semibold text-white bg-[var(--primary)] flex items-center justify-center gap-2 mt-4 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity hover:opacity-90"
       >
-        {cargandoReintento || cargando ? (
-          <>
-            <LunarLoader size={18} />
-            Cargando...
-          </>
-        ) : (
-          'Reintentar'
-        )}
-      </button>
+        Reintentar
+      </Button>
     </div>
   ) : (
     <>

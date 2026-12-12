@@ -181,35 +181,21 @@
   pointer-events: auto;
 }
 
-.kebabBtn {
-  position: relative;
-  width: 28px; height: 28px;
-  border-radius: 8px;
+/* Superficie translúcida del IconButton kebab sobre el color del banco */
+.wcKebab .kebabSurface {
   background: rgba(255, 255, 255, 0.15);
-  border: none;
-  cursor: pointer;
+}
+
+.wcKebab .kebabSurface:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.kebabDots {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
-  padding: 0;
-  transition: background 120ms ease;
-}
-
-.kebabBtn::before {
-  content: '';
-  position: absolute;
-  inset: -8px;
-}
-
-.kebabBtn:hover {
-  background: rgba(255, 255, 255, 0.28);
-}
-
-.kebabBtn:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
 }
 
 .dot {
@@ -735,7 +721,6 @@
   .wcKebab,
   .dropdown,
   .archived,
-  .kebabBtn,
   .dropdownItem,
   .card,
   .addIcon,

@@ -31,7 +31,7 @@ import {
   TextoConAyuda,
   EmptyState,
   PageSummaryBar,
-  PresupuestosSkeleton,
+  PresupuestosSkeleton, Button, IconButton,
 } from '@/components/ui'
 import { AYUDAS } from '@/data/ayudas'
 import SegmentedControl from '@/components/ui/SegmentedControl'
@@ -344,22 +344,37 @@ export default function PresupuestosPage() {
           </p>
         </div>
         <div className={styles.actions}>
-          <button
-            type="button"
-            className={styles.excelBtn}
-            onClick={() => setShowDescargarExcel(true)}
-            aria-label="Descargar en Excel"
-            title="Descargar en Excel"
+          {esCelular ? (
+            <IconButton
+              variant="subtle"
+              size="md"
+              onClick={() => setShowDescargarExcel(true)}
+              aria-label="Descargar en Excel"
+              title="Descargar en Excel"
+            >
+              <Download size={16} />
+            </IconButton>
+          ) : (
+            <Button
+              variant="secondary"
+              size="sm"
+              shape="pill"
+              leftIcon={<Download size={15} />}
+              onClick={() => setShowDescargarExcel(true)}
+              title="Descargar en Excel"
+            >
+              Descargar en Excel
+            </Button>
+          )}
+          <Button
+            variant="primary"
+            size="sm"
+            shape="pill"
+            leftIcon={<Plus size={15} strokeWidth={2.5} />}
+            onClick={handleOpenNew}
           >
-            <Download size={16} />
-            <span className={styles.excelBtnText}>
-              Descargar<span className={styles.btnSuffix}> en Excel</span>
-            </span>
-          </button>
-          <button className={styles.nuevaBtn} onClick={handleOpenNew}>
-            <Plus size={16} strokeWidth={2.5} />
             <span>Nuevo<span className={styles.btnSuffix}> presupuesto</span></span>
-          </button>
+          </Button>
         </div>
       </div>
 

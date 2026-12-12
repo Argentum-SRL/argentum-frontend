@@ -14,6 +14,7 @@ import {
   Trash2,
 } from '@/components/ui/icons'
 import Modal from '@/components/ui/Modal/Modal'
+import { Button, IconButton, ModalFooter } from '@/components/ui'
 import type { Presupuesto, Categoria, Subcategoria, SugerenciaPresupuesto } from '@/types'
 import presupuestoService from '@/services/presupuesto.service'
 import categoriaService from '@/services/categoria.service'
@@ -632,9 +633,7 @@ export default function PresupuestoModal({
                   <h2 className={styles.headerTitle}>{isEdit ? 'Editar presupuesto' : 'Nuevo presupuesto'}</h2>
                 </div>
                 <div className={styles.headerRightActions}>
-                  <button type="button" className={styles.closeBtn} onClick={onClose} title="Cerrar" aria-label="Cerrar">
-                    <X size={18} strokeWidth={1.75} />
-                  </button>
+                  <IconButton variant="close" size="md" onClick={onClose} title="Cerrar" aria-label="Cerrar" />
                 </div>
               </div>
 
@@ -736,13 +735,19 @@ export default function PresupuestoModal({
                 )}
               </div>
 
-              <div className={styles.formFooter}>
-                <button type="button" className={styles.cancelBtn} onClick={onClose}>
-                  Cancelar
-                </button>
-                <button type="submit" className={styles.submitBtn}>
-                  Continuar
-                </button>
+              <div className={modalStyles.footer}>
+                <ModalFooter
+                  secondary={
+                    <Button type="button" variant="secondary" fullWidth onClick={onClose}>
+                      Cancelar
+                    </Button>
+                  }
+                  primary={
+                    <Button type="submit" variant="primary" fullWidth>
+                      Continuar
+                    </Button>
+                  }
+                />
               </div>
             </form>
           </div>
@@ -760,15 +765,13 @@ export default function PresupuestoModal({
             >
               <div className={styles.formHeader}>
                 <div className={styles.headerLeft}>
-                  <button type="button" className={styles.backBtn} onClick={goBack} title="Atrás" aria-label="Atrás">
-                    <ChevronLeft size={18} strokeWidth={2} />
-                  </button>
+                  <IconButton variant="subtle" size="md" onClick={goBack} title="Atrás" aria-label="Atrás">
+                    <ChevronLeft size={18} strokeWidth={2} aria-hidden="true" />
+                  </IconButton>
                   <h2 className={styles.headerTitle}>¿Qué incluye?</h2>
                 </div>
                 <div className={styles.headerRightActions}>
-                  <button type="button" className={styles.closeBtn} onClick={onClose} title="Cerrar" aria-label="Cerrar">
-                    <X size={18} strokeWidth={1.75} />
-                  </button>
+                  <IconButton variant="close" size="md" onClick={onClose} title="Cerrar" aria-label="Cerrar" />
                 </div>
               </div>
 
@@ -793,15 +796,16 @@ export default function PresupuestoModal({
                       onChange={e => setField('searchQuery', e.target.value)}
                     />
                     {searchQuery && (
-                      <button
-                        type="button"
-                        className={styles.clearSearchBtn}
+                      <IconButton
+                        variant="close"
+                        size="sm"
+                        className={styles.clearSearchPos}
                         onClick={() => setField('searchQuery', '')}
                         title="Limpiar búsqueda"
                         aria-label="Limpiar búsqueda"
                       >
-                        <X size={13} />
-                      </button>
+                        <X size={13} aria-hidden="true" />
+                      </IconButton>
                     )}
                   </div>
 
@@ -972,18 +976,22 @@ export default function PresupuestoModal({
                 </div>
               </div>
 
-              <div className={`${styles.formFooter} ${styles.formFooterStep2}`}>
+              <div className={`${modalStyles.footer} ${styles.formFooterStep2}`}>
                 <div className={styles.selectedCount}>
                   <span>{selectedSummary}</span>
                 </div>
-                <div className={styles.footerButtonsGroup}>
-                  <button type="button" className={styles.cancelBtn} onClick={goBack}>
-                    Atrás
-                  </button>
-                  <button type="submit" className={styles.submitBtn}>
-                    Continuar
-                  </button>
-                </div>
+                <ModalFooter
+                  secondary={
+                    <Button type="button" variant="secondary" fullWidth onClick={goBack}>
+                      Atrás
+                    </Button>
+                  }
+                  primary={
+                    <Button type="submit" variant="primary" fullWidth>
+                      Continuar
+                    </Button>
+                  }
+                />
               </div>
             </form>
           </div>
@@ -1001,15 +1009,13 @@ export default function PresupuestoModal({
             >
               <div className={styles.formHeader}>
                 <div className={styles.headerLeft}>
-                  <button type="button" className={styles.backBtn} onClick={goBack} title="Atrás" aria-label="Atrás">
-                    <ChevronLeft size={18} strokeWidth={2} />
-                  </button>
+                  <IconButton variant="subtle" size="md" onClick={goBack} title="Atrás" aria-label="Atrás">
+                    <ChevronLeft size={18} strokeWidth={2} aria-hidden="true" />
+                  </IconButton>
                   <h2 className={styles.headerTitle}>Frecuencia</h2>
                 </div>
                 <div className={styles.headerRightActions}>
-                  <button type="button" className={styles.closeBtn} onClick={onClose} title="Cerrar" aria-label="Cerrar">
-                    <X size={18} strokeWidth={1.75} />
-                  </button>
+                  <IconButton variant="close" size="md" onClick={onClose} title="Cerrar" aria-label="Cerrar" />
                 </div>
               </div>
 
@@ -1109,13 +1115,30 @@ export default function PresupuestoModal({
                 />
               </div>
 
-              <div className={styles.formFooter}>
-                <button type="button" className={styles.cancelBtn} onClick={goBack} disabled={isSubmitting}>
-                  Atrás
-                </button>
-                <button type="submit" className={styles.submitBtn} disabled={isSubmitting}>
-                  {isSubmitting ? 'Guardando...' : isEdit ? 'Guardar cambios' : 'Crear presupuesto'}
-                </button>
+              <div className={modalStyles.footer}>
+                <ModalFooter
+                  secondary={
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      fullWidth
+                      onClick={goBack}
+                      disabled={isSubmitting}
+                    >
+                      Atrás
+                    </Button>
+                  }
+                  primary={
+                    <Button
+                      type="submit"
+                      variant="primary"
+                      fullWidth
+                      loading={isSubmitting}
+                    >
+                      {isEdit ? 'Guardar cambios' : 'Crear presupuesto'}
+                    </Button>
+                  }
+                />
               </div>
             </form>
           </div>

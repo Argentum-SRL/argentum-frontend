@@ -7,11 +7,10 @@ import {
   PauseCircle, 
   PlayCircle, 
   Trash2, 
-  X, 
   ChevronRight,
   Eye
 } from '@/components/ui/icons'
-import { MontoFit } from '@/components/ui'
+import { IconButton, MontoFit } from '@/components/ui'
 import Modal from '@/components/ui/Modal/Modal'
 import type { Goal } from '@/types/goals'
 import { EstadoMeta } from '@/types/goals'
@@ -230,13 +229,12 @@ export default function GoalsBarChart({
                     </span>
                   </div>
                 </div>
-                <button 
-                  className={styles.sheetCloseBtn}
+                <IconButton
+                  variant="close"
+                  size="md"
                   onClick={() => setActiveGoal(null)}
                   aria-label="Cerrar opciones"
-                >
-                  <X size={18} />
-                </button>
+                />
               </div>
 
               {/* Summary Stats Card */}
@@ -275,6 +273,7 @@ export default function GoalsBarChart({
               <div className={styles.sheetActionsList}>
                 {/* 1. Aportar / Retirar Dinero (Primary Action) */}
                 <button
+                  type="button"
                   className={styles.sheetActionItem}
                   onClick={() => {
                     const g = activeGoal
@@ -298,6 +297,7 @@ export default function GoalsBarChart({
 
                 {/* 2. Ver Detalle y Movimientos */}
                 <button
+                  type="button"
                   className={styles.sheetActionItem}
                   onClick={() => {
                     const id = activeGoal.id
@@ -317,6 +317,7 @@ export default function GoalsBarChart({
 
                 {/* 3. Editar */}
                 <button
+                  type="button"
                   className={styles.sheetActionItem}
                   onClick={() => {
                     const g = activeGoal
@@ -337,6 +338,7 @@ export default function GoalsBarChart({
                 {/* 4. Pausar / Reanudar */}
                 {!isCompleted && (
                   <button
+                    type="button"
                     className={styles.sheetActionItem}
                     onClick={() => {
                       const g = activeGoal
@@ -362,6 +364,7 @@ export default function GoalsBarChart({
                 {/* 5. Eliminar (Danger) */}
                 {onDelete && (
                   <button
+                    type="button"
                     className={`${styles.sheetActionItem} ${styles.sheetActionDanger}`}
                     onClick={() => {
                       const g = activeGoal

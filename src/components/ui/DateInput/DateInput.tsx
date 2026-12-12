@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { format, parse, isValid, getDaysInMonth, startOfDay } from 'date-fns'
 import { es } from 'date-fns/locale/es'
 import { Calendar, AlertCircle, Keyboard } from '@/components/ui/icons'
+import { IconButton } from '@/components/ui/IconButton/IconButton'
 import { WheelPicker, WheelPickerWrapper, type WheelPickerOption } from '@ncdai/react-wheel-picker'
 import '@ncdai/react-wheel-picker/style.css'
 import Modal from '@/components/ui/Modal/Modal'
@@ -684,21 +685,22 @@ export const DateInput: React.FC<DateInputProps> = ({
         />
         {name && <input type="hidden" name={name} value={value} required={required} />}
         
-        <button
-          type="button"
+        <IconButton
+          variant="ghost"
+          size="lg"
           tabIndex={-1}
           className={[
-            styles.calendarBtn,
-            open ? styles.calendarBtnActive : '',
-            error ? styles.calendarBtnError : '',
+            styles.calendarTriggerPos,
+            open ? styles.calendarTriggerActive : '',
+            error ? styles.calendarTriggerError : '',
           ].filter(Boolean).join(' ')}
           onClick={handleCalendarToggle}
           title={open ? "Cerrar calendario" : "Abrir calendario"}
           aria-label={open ? "Cerrar calendario" : "Abrir calendario"}
           disabled={disabled}
         >
-          <Calendar size={16} />
-        </button>
+          <Calendar size={16} aria-hidden="true" />
+        </IconButton>
 
         {isFocused && !isMobile && (
           <div className={styles.formatHintBadge} aria-hidden="true">

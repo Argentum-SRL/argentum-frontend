@@ -184,61 +184,31 @@
 .actions {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   flex-shrink: 0;
   margin-left: auto;
 }
 
-.actionBtn {
-  position: relative;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
+/* Superficie translúcida del IconButton sobre el color de marca de la card */
+.actions .cardActionSurface {
   background: rgba(255, 255, 255, 0.15);
-  border: none;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
   color: inherit;
 }
 
-.actionBtn::before {
-  content: '';
-  position: absolute;
-  /* toque-ok: limitado horizontalmente por gap 6px entre botones vecinos en .actions */
-  inset: -6px -3px;
-}
-
-.actionBtn:hover:not(:disabled) {
+.actions .cardActionSurface:hover:not(:disabled) {
   background: rgba(255, 255, 255, 0.25);
+  color: inherit;
 }
 
-.actionBtn:disabled {
-  opacity: 0.3;
-  cursor: not-allowed;
-}
-
-.actionBtn svg {
-  stroke: currentColor;
-  width: 15px;
-  height: 15px;
-}
-
-.actionBtn.actionBtnDelete:hover:not(:disabled) {
-  background: #ef4444;
-  color: white;
+.actions .cardActionDanger:hover:not(:disabled) {
+  background: var(--error-solid);
+  color: #ffffff;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .card:hover {
     transform: translateY(-2px);
     box-shadow: var(--elevation-md);
-  }
-
-  .actionBtn:hover:not(:disabled) {
-    transform: translateY(-1px);
   }
 }
 
@@ -254,9 +224,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-
-  .card,
-.actionBtn {
+  .card {
     transition: none;
     animation: none;
   }

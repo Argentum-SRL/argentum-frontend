@@ -246,59 +246,14 @@
   flex-shrink: 0;
 }
 
-.whatsappBannerBtn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 14px;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: #fff;
-  background: var(--primary, #00bb7d);
-  border: none;
-  border-radius:8px;
-  text-decoration: none;
-  cursor: pointer;
-  transition: opacity 0.15s ease, transform 0.15s ease;
-}
-
-.whatsappBannerBtn::before {
-  content: '';
-  position: absolute;
-  inset: -7px 0;
-}
-
-.whatsappBannerBtn:hover {
-  opacity: 0.9;
-}
-
-.whatsappBannerCloseBtn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius:50%;
+.whatsappBanner .whatsappBannerDismiss {
   background: transparent;
-  border: none;
-  color: var(--text-3, rgba(255, 255, 255, 0.4));
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: color 0.15s ease, background-color 0.15s ease;
+  color: var(--text-3);
 }
 
-.whatsappBannerCloseBtn::before {
-  content: '';
-  position: absolute;
-  /* toque-ok: separación 12px con .whatsappBannerActionsDesktop */
-  inset: -8px -6px;
-}
-
-.whatsappBannerCloseBtn:hover {
-  color: var(--text, #fff);
-  background: rgba(255, 255, 255, 0.08);
+.whatsappBanner .whatsappBannerDismiss:hover {
+  color: var(--text);
+  background: var(--surface-alt);
 }
 
 /* ── Variante Hero Móvil del banner de WhatsApp (tirita compacta sobre fondo marino del Hero) ── */
@@ -346,23 +301,13 @@
   color: #6B9BD8;
 }
 
-.whatsappBannerHero .whatsappBannerCloseBtn {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
+.whatsappBannerHero .whatsappBannerDismissHero {
   background: transparent;
   color: rgba(255, 255, 255, 0.45);
 }
 
-.whatsappBannerHero .whatsappBannerCloseBtn::before {
-  content: '';
-  position: absolute;
-  /* toque-ok: gap 8px con .whatsappBannerMainLink en banner compacto del hero */
-  inset: -9px -4px;
-}
-
-.whatsappBannerHero .whatsappBannerCloseBtn:hover,
-.whatsappBannerHero .whatsappBannerCloseBtn:active {
+.whatsappBannerHero .whatsappBannerDismissHero:hover,
+.whatsappBannerHero .whatsappBannerDismissHero:active {
   color: #F8FAFC;
   background: rgba(255, 255, 255, 0.08);
 }
@@ -446,35 +391,11 @@
   .whatsappBannerHero .whatsappBannerArrow {
     color: #6B9BD8;
   }
-
-  .whatsappBannerCloseBtn {
-    width: 26px;
-    height: 26px;
-  }
-
-  .whatsappBannerCloseBtn::before {
-    /* toque-ok: gap 8px con .whatsappBannerMainLink en celular */
-    inset: -9px -4px;
-  }
-
-  .whatsappBannerHero .whatsappBannerCloseBtn {
-    width: 26px;
-    height: 26px;
-  }
-
-  .whatsappBannerHero .whatsappBannerCloseBtn::before {
-    /* toque-ok: gap 8px con .whatsappBannerMainLink en celular */
-    inset: -9px -4px;
-  }
 }
 
 @media (hover: hover) and (pointer: fine) {
   .backBtn:hover {
     transform: translateX(-2px);
-  }
-
-  .whatsappBannerBtn:hover {
-    transform: translateY(-1px);
   }
 }
 
@@ -483,9 +404,7 @@
   .profileSheetItem,
   .backBtn,
   .whatsappBanner,
-  .whatsappBannerHero,
-  .whatsappBannerBtn,
-  .whatsappBannerCloseBtn {
+  .whatsappBannerHero {
     transition: none;
     animation: none;
   }

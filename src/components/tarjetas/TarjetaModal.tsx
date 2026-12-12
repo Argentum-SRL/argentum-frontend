@@ -1,7 +1,6 @@
 import React, { useState, useReducer, useRef, useEffect, useMemo } from 'react'
 import { esPunteroFino } from '@/utils/foco'
 import {
-  X,
   ChevronLeft,
   ChevronRight,
 } from '@/components/ui/icons'
@@ -25,7 +24,7 @@ import RealCardPreview from './RealCardPreview'
 import { formatMonto, formatMontoCorto } from '@/utils/format'
 import MontoInput from '@/components/ui/MontoInput/MontoInput'
 import { MontoFit } from '@/components/ui/MontoFit/MontoFit'
-import { TextoConAyuda } from '@/components/ui'
+import { TextoConAyuda, Button, IconButton, ModalFooter } from '@/components/ui'
 import { AYUDAS } from '@/data/ayudas'
 import styles from './TarjetaModal.module.css'
 
@@ -700,9 +699,13 @@ export const TarjetaModal: React.FC = () => {
                 <h2 className={styles.headerTitle}>
                   {data.tarjeta ? 'Editar Tarjeta' : 'Nueva Tarjeta'}
                 </h2>
-                <button type="button" className={styles.closeBtn} onClick={() => close('tarjeta')} title="Cerrar">
-                  <X size={16} />
-                </button>
+                <IconButton
+                  variant="close"
+                  size="md"
+                  onClick={() => close('tarjeta')}
+                  title="Cerrar"
+                  aria-label="Cerrar"
+                />
               </div>
 
               <div className={styles.formBody} data-modal-stack>
@@ -842,13 +845,24 @@ export const TarjetaModal: React.FC = () => {
                 </div>
               </div>
 
-              <div className={styles.formFooter}>
-                <button type="button" className={styles.cancelBtn} onClick={() => close('tarjeta')}>
-                  Cancelar
-                </button>
-                <button type="submit" className={styles.submitBtn}>
-                  Continuar
-                </button>
+              <div className={modalStyles.footer}>
+                <ModalFooter
+                  secondary={
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      fullWidth
+                      onClick={() => close('tarjeta')}
+                    >
+                      Cancelar
+                    </Button>
+                  }
+                  primary={
+                    <Button type="submit" variant="primary" fullWidth>
+                      Continuar
+                    </Button>
+                  }
+                />
               </div>
             </form>
           </div>
@@ -866,13 +880,23 @@ export const TarjetaModal: React.FC = () => {
             >
               {/* Header integrado directamente en el Frame */}
               <div className={styles.formHeader}>
-                <button type="button" className={styles.backBtn} onClick={goBack} title="Atrás">
-                  <ChevronLeft size={20} />
-                </button>
+                <IconButton
+                  variant="subtle"
+                  size="md"
+                  onClick={goBack}
+                  title="Atrás"
+                  aria-label="Atrás"
+                >
+                  <ChevronLeft size={20} aria-hidden="true" />
+                </IconButton>
                 <h2 className={styles.headerTitle}>Ciclo y Límites</h2>
-                <button type="button" className={styles.closeBtn} onClick={() => close('tarjeta')} title="Cerrar">
-                  <X size={16} />
-                </button>
+                <IconButton
+                  variant="close"
+                  size="md"
+                  onClick={() => close('tarjeta')}
+                  title="Cerrar"
+                  aria-label="Cerrar"
+                />
               </div>
 
               <div className={styles.formBody} data-modal-stack>
@@ -1038,13 +1062,19 @@ export const TarjetaModal: React.FC = () => {
                 </div>
               </div>
 
-              <div className={styles.formFooter}>
-                <button type="button" className={styles.cancelBtn} onClick={goBack}>
-                  Atrás
-                </button>
-                <button type="submit" className={styles.submitBtn}>
-                  Continuar
-                </button>
+              <div className={modalStyles.footer}>
+                <ModalFooter
+                  secondary={
+                    <Button type="button" variant="secondary" fullWidth onClick={goBack}>
+                      Atrás
+                    </Button>
+                  }
+                  primary={
+                    <Button type="submit" variant="primary" fullWidth>
+                      Continuar
+                    </Button>
+                  }
+                />
               </div>
             </form>
           </div>
@@ -1062,13 +1092,23 @@ export const TarjetaModal: React.FC = () => {
             >
               {/* Header integrado directamente en el Frame */}
               <div className={styles.formHeader}>
-                <button type="button" className={styles.backBtn} onClick={goBack} title="Atrás">
-                  <ChevronLeft size={20} />
-                </button>
+                <IconButton
+                  variant="subtle"
+                  size="md"
+                  onClick={goBack}
+                  title="Atrás"
+                  aria-label="Atrás"
+                >
+                  <ChevronLeft size={20} aria-hidden="true" />
+                </IconButton>
                 <h2 className={styles.headerTitle}>Diseño y Confirmación</h2>
-                <button type="button" className={styles.closeBtn} onClick={() => close('tarjeta')} title="Cerrar">
-                  <X size={16} />
-                </button>
+                <IconButton
+                  variant="close"
+                  size="md"
+                  onClick={() => close('tarjeta')}
+                  title="Cerrar"
+                  aria-label="Cerrar"
+                />
               </div>
 
               <div className={styles.formBody} data-modal-stack>
@@ -1076,18 +1116,19 @@ export const TarjetaModal: React.FC = () => {
                 {/* Preview de Tarjeta Física */}
                 <div className={styles.previewSection}>
                   <div className={styles.previewWithArrows}>
-                    <button
-                      type="button"
-                      className={styles.colorArrowLarge}
+                    <IconButton
+                      variant="subtle"
+                      size="md"
                       title="Color anterior"
+                      aria-label="Color anterior"
                       onClick={() => {
                         const currentIndex = colorOptions.findIndex(c => c.value === state.color)
                         const idx = (currentIndex - 1 + colorOptions.length) % colorOptions.length
                         dispatch({ type: 'SET_FIELD', field: 'color', value: colorOptions[idx].value })
                       }}
                     >
-                      <ChevronLeft size={18} />
-                    </button>
+                      <ChevronLeft size={18} aria-hidden="true" />
+                    </IconButton>
 
                     <RealCardPreview
                       ultimos4={state.ultimos4}
@@ -1099,18 +1140,19 @@ export const TarjetaModal: React.FC = () => {
                       billeteraNombre={selectedBilletera?.nombre || ''}
                     />
 
-                    <button
-                      type="button"
-                      className={styles.colorArrowLarge}
+                    <IconButton
+                      variant="subtle"
+                      size="md"
                       title="Siguiente color"
+                      aria-label="Siguiente color"
                       onClick={() => {
                         const currentIndex = colorOptions.findIndex(c => c.value === state.color)
                         const idx = (currentIndex + 1) % colorOptions.length
                         dispatch({ type: 'SET_FIELD', field: 'color', value: colorOptions[idx].value })
                       }}
                     >
-                      <ChevronRight size={18} />
-                    </button>
+                      <ChevronRight size={18} aria-hidden="true" />
+                    </IconButton>
                   </div>
 
                   {/* Selector de Swatches de Color con elevación 3D Apple/FinTech */}
@@ -1174,21 +1216,30 @@ export const TarjetaModal: React.FC = () => {
                 </div>
               </div>
 
-              <div className={styles.formFooter}>
-                <button type="button" className={styles.cancelBtn} onClick={goBack}>
-                  Atrás
-                </button>
-                <button
-                  type="submit"
-                  className={styles.submitBtn}
-                  disabled={state.loading}
-                >
-                  {state.loading
-                    ? 'Guardando...'
-                    : data.tarjeta
-                      ? 'Actualizar tarjeta'
-                      : 'Guardar tarjeta'}
-                </button>
+              <div className={modalStyles.footer}>
+                <ModalFooter
+                  secondary={
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      fullWidth
+                      onClick={goBack}
+                      disabled={state.loading}
+                    >
+                      Atrás
+                    </Button>
+                  }
+                  primary={
+                    <Button
+                      type="submit"
+                      variant="primary"
+                      fullWidth
+                      loading={state.loading}
+                    >
+                      {data.tarjeta ? 'Actualizar tarjeta' : 'Guardar tarjeta'}
+                    </Button>
+                  }
+                />
               </div>
             </form>
           </div>

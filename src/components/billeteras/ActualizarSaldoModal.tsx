@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, type FormEvent } from 'react'
 import { esPunteroFino } from '@/utils/foco'
-import { X, Wallet, Check, AlertTriangle, CheckCircle2, ArrowLeft, ChevronLeft } from '@/components/ui/icons'
-import { TextoConAyuda, LunarLoader } from '@/components/ui'
+import { Wallet, Check, AlertTriangle, CheckCircle2, ArrowLeft, ChevronLeft } from '@/components/ui/icons'
+import { TextoConAyuda, Button, IconButton, ModalFooter } from '@/components/ui'
 import { AYUDAS } from '@/data/ayudas'
 import type { Billetera, ControlSaldoPreview } from '@/types'
 import Modal from '@/components/ui/Modal/Modal'
@@ -145,6 +145,116 @@ export default function ActualizarSaldoModal({
     onClose()
   }
 
+  const footerContent =
+    step === 1 ? (
+      <ModalFooter
+        secondary={
+          <Button
+            type="button"
+            variant="secondary"
+            fullWidth
+            onClick={onClose}
+            disabled={isLoadingPreview}
+          >
+            Cancelar
+          </Button>
+        }
+        primary={
+          <Button
+            type="submit"
+            form="actualizar-saldo-form"
+            variant="primary"
+            fullWidth
+            leftIcon={<Check size={16} strokeWidth={2.5} />}
+            loading={isLoadingPreview}
+            disabled={!isMontoValid}
+          >
+            Revisar
+          </Button>
+        }
+      />
+    ) : step === 2 && preview ? (
+      preview.diferencia === 0 ? (
+        <ModalFooter
+          secondary={
+            <Button
+              type="button"
+              variant="secondary"
+              fullWidth
+              leftIcon={<ArrowLeft size={16} />}
+              onClick={() => setStep(1)}
+              disabled={isSubmitting}
+            >
+              Volver
+            </Button>
+          }
+          primary={
+            <Button
+              type="button"
+              variant="primary"
+              fullWidth
+              leftIcon={<Check size={16} strokeWidth={2.5} />}
+              onClick={handleAjustarSaldo}
+              loading={isSubmitting}
+            >
+              Listo
+            </Button>
+          }
+        />
+      ) : preview.es_grande ? (
+        <ModalFooter
+          secondary={
+            <Button
+              type="button"
+              variant="secondary"
+              fullWidth
+              onClick={handleAjustarSaldo}
+              loading={isSubmitting}
+            >
+              Ajustar el saldo
+            </Button>
+          }
+          primary={
+            <Button
+              type="button"
+              variant="primary"
+              fullWidth
+              onClick={handleCargarMovimientoClick}
+              disabled={isSubmitting}
+            >
+              {preview.diferencia < 0 ? 'Cargar lo que falta' : 'Cargar un ingreso'}
+            </Button>
+          }
+        />
+      ) : (
+        <ModalFooter
+          secondary={
+            <Button
+              type="button"
+              variant="secondary"
+              fullWidth
+              onClick={handleCargarMovimientoClick}
+              disabled={isSubmitting}
+            >
+              {preview.diferencia < 0 ? 'Cargar lo que falta' : 'Cargar un ingreso'}
+            </Button>
+          }
+          primary={
+            <Button
+              type="button"
+              variant="primary"
+              fullWidth
+              leftIcon={<Check size={16} strokeWidth={2.5} />}
+              onClick={handleAjustarSaldo}
+              loading={isSubmitting}
+            >
+              Ajustar el saldo
+            </Button>
+          }
+        />
+      )
+    ) : undefined
+
   return (
     <Modal
       isOpen={isOpen}
@@ -154,22 +264,23 @@ export default function ActualizarSaldoModal({
       showHeader={false}
       autoHeight
       ariaLabel="Actualizar saldo"
+      footer={footerContent}
     >
       <div className={styles.modalContainer} data-modal-frame>
         {/* Header */}
         <div className={styles.modalHeader}>
           <div className={styles.headerLeftRow}>
             {step === 2 && preview && preview.diferencia !== 0 && (
-              <button
-                type="button"
-                className={styles.backBtn}
+              <IconButton
+                variant="subtle"
+                size="md"
                 onClick={() => setStep(1)}
                 disabled={isSubmitting}
                 title="Volver"
                 aria-label="Volver"
               >
-                <ChevronLeft size={18} strokeWidth={2} />
-              </button>
+                <ChevronLeft size={18} strokeWidth={2} aria-hidden="true" />
+              </IconButton>
             )}
             <div className={styles.headerLeft}>
               <h2 className={styles.headerTitle}>
@@ -186,15 +297,13 @@ export default function ActualizarSaldoModal({
               </div>
             </div>
           </div>
-          <button
-            type="button"
-            className={styles.closeBtn}
+          <IconButton
+            variant="close"
+            size="md"
             onClick={onClose}
             title="Cerrar"
             aria-label="Cerrar modal"
-          >
-            <X size={18} />
-          </button>
+          />
         </div>
 
         {/* Body */}
@@ -354,128 +463,6 @@ export default function ActualizarSaldoModal({
                   <p className={styles.footerHelpText}>
                     El ajuste corrige el saldo, pero no cuenta como gasto ni como ingreso.
                   </p>
-                </>
-              )}
-            </div>
-          )}
-        </div>
-
-        {/* Footer */}
-        <div className={styles.modalFooter}>
-          {step === 1 && (
-            <>
-              <button
-                type="button"
-                className={styles.cancelBtn}
-                onClick={onClose}
-                disabled={isLoadingPreview}
-              >
-                Cancelar
-              </button>
-              <button
-                type="submit"
-                form="actualizar-saldo-form"
-                className={styles.submitBtn}
-                disabled={!isMontoValid || isLoadingPreview}
-              >
-                {isLoadingPreview ? (
-                  <>
-                    <LunarLoader size={16} />
-                    <span>Revisando...</span>
-                  </>
-                ) : (
-                  <>
-                    <Check size={16} strokeWidth={2.5} />
-                    <span>Revisar</span>
-                  </>
-                )}
-              </button>
-            </>
-          )}
-
-          {step === 2 && preview && (
-            <div className={styles.footerStep2Container}>
-              {preview.diferencia === 0 ? (
-                <div className={styles.footerRow}>
-                  <button
-                    type="button"
-                    className={styles.cancelBtn}
-                    onClick={() => setStep(1)}
-                    disabled={isSubmitting}
-                  >
-                    <ArrowLeft size={16} />
-                    <span>Volver</span>
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.submitBtn}
-                    onClick={handleAjustarSaldo}
-                    disabled={isSubmitting}
-                  >
-                    {isSubmitting ? (
-                      <>
-                        <LunarLoader size={16} />
-                        <span>Guardando...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Check size={16} strokeWidth={2.5} />
-                        <span>Listo</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              ) : (
-                <>
-                  <div className={styles.footerRow}>
-                    {preview.es_grande ? (
-                      <>
-                        <button
-                          type="button"
-                          className={styles.cancelBtn}
-                          onClick={handleAjustarSaldo}
-                          disabled={isSubmitting}
-                        >
-                          {isSubmitting ? <LunarLoader size={16} /> : 'Ajustar el saldo'}
-                        </button>
-                        <button
-                          type="button"
-                          className={styles.submitBtn}
-                          onClick={handleCargarMovimientoClick}
-                        >
-                          <span>{preview.diferencia < 0 ? 'Cargar lo que falta' : 'Cargar un ingreso'}</span>
-                        </button>
-                      </>
-                    ) : (
-                      <>
-                        <button
-                          type="button"
-                          className={styles.cancelBtn}
-                          onClick={handleCargarMovimientoClick}
-                        >
-                          <span>{preview.diferencia < 0 ? 'Cargar lo que falta' : 'Cargar un ingreso'}</span>
-                        </button>
-                        <button
-                          type="button"
-                          className={styles.submitBtn}
-                          onClick={handleAjustarSaldo}
-                          disabled={isSubmitting}
-                        >
-                          {isSubmitting ? (
-                            <>
-                              <LunarLoader size={16} />
-                              <span>Ajustando...</span>
-                            </>
-                          ) : (
-                            <>
-                              <Check size={16} strokeWidth={2.5} />
-                              <span>Ajustar el saldo</span>
-                            </>
-                          )}
-                        </button>
-                      </>
-                    )}
-                  </div>
                 </>
               )}
             </div>

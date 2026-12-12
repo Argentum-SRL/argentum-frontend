@@ -1,5 +1,6 @@
 import React, { useState, useRef } from 'react'
 import { Upload, FileText, X, AlertCircle } from '@/components/ui/icons'
+import { IconButton } from '@/components/ui'
 import styles from './ImportacionResumenSection.module.css'
 
 interface UploadPdfResumenProps {
@@ -130,14 +131,15 @@ export const UploadPdfResumen: React.FC<UploadPdfResumenProps> = ({
             <span className={styles.fileName} title={selectedFile.name}>{selectedFile.name}</span>
             <span className={styles.fileSize}>{formatFileSize(selectedFile.size)}</span>
           </div>
-          <button
-            type="button"
-            className={styles.removeFileBtn}
+          <IconButton
+            variant="danger-ghost"
+            size="sm"
             onClick={removeFile}
             title="Quitar archivo"
+            aria-label="Quitar archivo"
           >
-            <X size={16} />
-          </button>
+            <X size={16} aria-hidden="true" />
+          </IconButton>
         </div>
       )}
 

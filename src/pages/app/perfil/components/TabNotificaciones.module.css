@@ -215,43 +215,6 @@
   box-sizing: border-box;
 }
 
-.stepperBtn {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: none;
-  background: transparent;
-  color: var(--text-2);
-  cursor: pointer;
-  outline: none;
-  transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.stepperBtn::before {
-  content: '';
-  position: absolute;
-  inset: -9px;
-}
-
-.stepperBtn:hover:not(:disabled) {
-  background: var(--surface-alt);
-  color: var(--text);
-}
-
-.stepperBtn:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 1px;
-}
-
-.stepperBtn:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-
 .stepperValue {
   padding: 0 8px;
   font-size: 0.8125rem;
@@ -393,63 +356,6 @@
   background: #f59e0b;
 }
 
-.saveButton {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-sm);
-  height: 38px;
-  padding: 0 var(--space-lg);
-  border-radius: var(--radius-selector-pill);
-  border: 1px solid var(--primary);
-  background: var(--primary);
-  color: #ffffff;
-  font-size: 0.875rem;
-  font-weight: 600;
-  cursor: pointer;
-  outline: none;
-  white-space: nowrap; /* nowrap-ok: boton guardar preferencias */
-  flex-shrink: 0;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-.saveButton::before {
-  content: '';
-  position: absolute;
-  inset: -5px 0;
-}
-
-.saveButton:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .saveButton:hover:not(:disabled) {
-    background: var(--primary-light);
-    transform: translateY(-1px);
-    box-shadow: var(--elevation-sm);
-  }
-}
-
-.saveButton:active:not(:disabled) {
-  transform: scale(0.97);
-}
-
-.saveButton:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.saveButtonClean {
-  background: var(--surface);
-  color: var(--text-2);
-  border-color: var(--border);
-}
-
 /* ── 8. Adaptación Móvil Responsiva (<= 767.98px) ────────────────────────── */
 @media (max-width: 767.98px) {
   .unifiedActionBar {
@@ -461,15 +367,6 @@
   .dirtyStatusText {
     font-size: 0.75rem;
     gap: var(--space-xs);
-  }
-
-  .saveButton {
-    height: 36px;
-    padding: 0 var(--space-md);
-    gap: var(--space-icon);
-    font-size: 0.8125rem;
-    white-space: normal;
-    text-wrap: balance;
   }
 
   .noticeCard {
@@ -534,11 +431,6 @@
     padding: 2px 4px;
   }
 
-  .stepperBtn {
-    width: 26px;
-    height: 26px;
-  }
-
   .stepperValue {
     font-size: 0.75rem;
     min-width: 68px;
@@ -566,10 +458,8 @@
 /* ── 9. Accesibilidad y Reducción de Movimiento ──────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   .settingRow,
-  .stepperBtn,
   .slider,
   .slider::before,
-  .saveButton,
   .subPanel {
     transition: none;
     animation: none;

@@ -10,7 +10,6 @@ import {
   PieChart as PieChartIcon,
   ArrowLeft,
   MessageSquare,
-  X,
 } from '@/components/ui/icons'
 import { BadgePercent } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
@@ -42,7 +41,7 @@ import { SubcategoriaIcon } from '@/components/ui/SubcategoriaIcon'
 import { CategoriaIcon } from '@/components/ui/CategoriaIcon'
 import MovimientoAvatar from '@/components/ui/MovimientoAvatar'
 import MovimientoIconos from '@/components/transacciones/MovimientoIconos'
-import { EmptyState, WidgetErrorBoundary, BalanceCardSkeleton, DashboardListSkeleton } from '@/components/ui'
+import { EmptyState, WidgetErrorBoundary, BalanceCardSkeleton, DashboardListSkeleton, Button, ButtonLink, IconButton } from '@/components/ui'
 import AvisosConfianza from '@/components/dashboard/AvisosConfianza/AvisosConfianza'
 
 function formatDDMM(fechaIso?: string | null): string {
@@ -824,7 +823,7 @@ export default function DashboardPage() {
         <div className={styles.errorState}>
           <AlertCircle size={48} color="var(--error)" />
           <p>No se pudo cargar tu resumen. Probá de nuevo.</p>
-          <button className={styles.retryBtn} onClick={handleRetry}>Reintentar</button>
+          <Button variant="secondary" size="sm" onClick={handleRetry}>Reintentar</Button>
         </div>
       </div>
     )
@@ -893,19 +892,18 @@ export default function DashboardPage() {
             </div>
           </Link>
           <div className={styles.whatsappBannerActionsDesktop}>
-            <Link to="/auth/verificar-telefono" className={styles.whatsappBannerBtn}>
+            <ButtonLink to="/auth/verificar-telefono" variant="primary" size="sm" shape="pill">
               Vincular ahora
-            </Link>
+            </ButtonLink>
           </div>
-          <button
-            type="button"
-            className={styles.whatsappBannerCloseBtn}
+          <IconButton
+            variant="close"
+            size="sm"
+            className={esCelular ? styles.whatsappBannerDismissHero : styles.whatsappBannerDismiss}
             onClick={handleDismissBanner}
             aria-label="Cerrar aviso"
             title="Cerrar aviso"
-          >
-            <X size={15} />
-          </button>
+          />
         </div>
       )}
 
@@ -968,13 +966,15 @@ export default function DashboardPage() {
         {!esCelular && balanceSection}
 
         {/* Col 2: Gastos por Categoría */}
-        <WidgetErrorBoundary title="Gastos por categoría">
-          <div className={styles.card}>
+        <div className={styles.neighborCardSlot}>
+          <WidgetErrorBoundary title="Gastos por categoría">
+            <div className={styles.card}>
             <div className={`${styles.cardHeader} ${styles.cardHeaderWithToggle}`}>
               <div className={styles.cardTitleContainer}>
                 {selectedCategoria ? (
-                  <button 
-                    className={styles.backBtn} 
+                  <button
+                    type="button"
+                    className={styles.backBtn}
                     onClick={() => {
                       setSelectedCategoria(null)
                       setSubcategoriasData([])
@@ -1045,12 +1045,14 @@ export default function DashboardPage() {
                 )
               )}
             </div>
-          </div>
-        </WidgetErrorBoundary>
+            </div>
+          </WidgetErrorBoundary>
+        </div>
 
         {/* Col 3: Próximos Pagos */}
-        <WidgetErrorBoundary title="Próximos pagos">
-          <div className={styles.card}>
+        <div className={styles.neighborCardSlot}>
+          <WidgetErrorBoundary title="Próximos pagos">
+            <div className={styles.card}>
             <div className={styles.cardHeader}>
               <div>
                 <h3 className={styles.cardTitle}>Próximos pagos</h3>
@@ -1144,8 +1146,9 @@ export default function DashboardPage() {
                 )
               })()}
             </div>
-          </div>
-        </WidgetErrorBoundary>
+            </div>
+          </WidgetErrorBoundary>
+        </div>
       </div>
 
       {!customRange && (
@@ -1177,9 +1180,9 @@ export default function DashboardPage() {
           <div className={`${styles.card} ${styles.cardFullWidth}`}>
             <div className={styles.cardHeader}>
               <h3 className={styles.cardTitleUnaLinea}>Últimos movimientos</h3>
-              <Link to="/app/transacciones" className={styles.seeAll}>
-                Ver todos <ChevronRight size={16} />
-              </Link>
+              <ButtonLink to="/app/transacciones" variant="ghost" size="sm" shape="pill" rightIcon={<ChevronRight size={16} />}>
+                Ver todos
+              </ButtonLink>
             </div>
             <div className={styles.cardContent}>
               {loading ? (

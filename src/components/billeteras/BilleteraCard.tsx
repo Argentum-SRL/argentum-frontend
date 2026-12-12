@@ -7,7 +7,7 @@ import type { Billetera } from '@/types'
 import { getBankById, findBankByNombre, getBankLogoUrl, getInitials } from '@/lib/utils/billeteras.utils'
 import { formatMonto, formatMontoCorto } from '@/utils/format'
 import { useViewport } from '@/hooks/useViewport'
-import { MontoFit } from '@/components/ui'
+import { IconButton, MontoFit } from '@/components/ui'
 import styles from './BilleteraCard.module.css'
 
 export interface BilleteraCardProps {
@@ -312,18 +312,21 @@ const BilleteraCard = memo(({
 
           {/* Kebab — opciones de gestión */}
           <div ref={kebabRef} className={`${styles.wcKebab} wcKebab`}>
-            <button
-              type="button"
+            <IconButton
               ref={kebabBtnRef}
-              className={styles.kebabBtn}
+              variant="ghost"
+              size="sm"
+              className={styles.kebabSurface}
               onClick={(e) => { e.stopPropagation(); setMenuOpen(p => !p) }}
               aria-label="Opciones"
               aria-haspopup="menu"
             >
-              <div className={styles.dot} />
-              <div className={styles.dot} />
-              <div className={styles.dot} />
-            </button>
+              <span className={styles.kebabDots} aria-hidden="true">
+                <span className={styles.dot} />
+                <span className={styles.dot} />
+                <span className={styles.dot} />
+              </span>
+            </IconButton>
 
             {menuOpen && (
               <div className={styles.dropdown} role="menu">
@@ -403,7 +406,7 @@ export default BilleteraCard
 
 export const NuevaBilleteraCard = memo(({ onClick }: { onClick: () => void }) => {
   return (
-    <button className={styles.wcAdd} onClick={onClick} aria-label="Agregar nueva billetera">
+    <button type="button" className={styles.wcAdd} onClick={onClick} aria-label="Agregar nueva billetera">
       <div className={styles.addIcon}>
         <Plus size={16} strokeWidth={3} className={styles.plusIcon} />
       </div>

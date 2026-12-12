@@ -291,26 +291,6 @@
   margin-top: 4px;
 }
 
-.sheetCloseBtn {
-  position: relative;
-  width: 32px;
-  height: 32px;
-  border-radius:50%;
-  border: none;
-  background: var(--surface-alt);
-  color: var(--text-2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-
-.sheetCloseBtn::before {
-  content: '';
-  position: absolute;
-  inset: -6px;
-}
-
 /* Quick Summary Card Inside Sheet */
 .sheetSummaryCard {
   background: var(--surface-alt);

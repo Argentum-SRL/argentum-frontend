@@ -9,7 +9,7 @@ import { sileo } from 'sileo'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { useBorrador } from '@/hooks/useBorrador'
 import modalStyles from '@/components/ui/Modal/Modal.module.css'
-import { DateInput, MontoFit } from '@/components/ui'
+import { DateInput, MontoFit, Button, IconButton, ModalFooter } from '@/components/ui'
 import { useSimularSuscripcion } from './useSimularSuscripcion'
 import MontoInput from '@/components/ui/MontoInput/MontoInput'
 import SegmentedControl from '@/components/ui/SegmentedControl'
@@ -671,14 +671,12 @@ export default function SuscripcionModal({
               <div className={styles.pickerHeader}>
                 <div className={styles.headerTopRow}>
                   <h2 className={styles.pickerTitle}>¿Qué suscripción querés agregar?</h2>
-                  <button
-                    type="button"
-                    className={styles.closeBtn}
+                  <IconButton
+                    variant="close"
+                    size="md"
                     onClick={onClose}
                     aria-label="Cerrar"
-                  >
-                    <X size={18} strokeWidth={1.75} />
-                  </button>
+                  />
                 </div>
 
                 {/* Búsqueda */}
@@ -694,14 +692,15 @@ export default function SuscripcionModal({
                     autoFocus={esPunteroFino()}
                   />
                   {searchQuery && (
-                    <button
-                      type="button"
-                      className={styles.searchClear}
+                    <IconButton
+                      variant="ghost"
+                      size="sm"
+                      className={styles.searchClearPos}
                       onClick={() => dispatch({ type: 'SET_SEARCH', query: '' })}
                       aria-label="Limpiar búsqueda"
                     >
-                      <X size={13} />
-                    </button>
+                      <X size={13} aria-hidden="true" />
+                    </IconButton>
                   )}
                 </div>
 
@@ -805,14 +804,14 @@ export default function SuscripcionModal({
                 {/* Header del formulario */}
                 <div className={styles.formHeader}>
                   {!isEdit ? (
-                    <button
-                      type="button"
-                      className={styles.backBtn}
+                    <IconButton
+                      variant="subtle"
+                      size="md"
                       onClick={handleBackToStep1}
                       aria-label="Volver al catálogo"
                     >
-                      <ChevronLeft size={20} strokeWidth={1.75} />
-                    </button>
+                      <ChevronLeft size={20} strokeWidth={1.75} aria-hidden="true" />
+                    </IconButton>
                   ) : (
                     <div style={{ width: 32 }} />
                   )}
@@ -896,14 +895,12 @@ export default function SuscripcionModal({
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    className={styles.closeBtn}
+                  <IconButton
+                    variant="close"
+                    size="md"
                     onClick={onClose}
                     aria-label="Cerrar"
-                  >
-                    <X size={18} strokeWidth={1.75} />
-                  </button>
+                  />
                 </div>
 
                 {/* Campos del paso 2 */}
@@ -1051,21 +1048,29 @@ export default function SuscripcionModal({
               </div>
 
               {/* Footer fijo del paso 2 */}
-              <div className={styles.formFooter}>
-                <button
-                  type="button"
-                  className={styles.cancelBtn}
-                  onClick={isEdit ? onClose : handleBackToStep1}
-                >
-                  {isEdit ? 'Cancelar' : 'Atrás'}
-                </button>
-                <button
-                  type="submit"
-                  className={styles.submitBtn}
-                  disabled={!monto || !nombre.trim()}
-                >
-                  Continuar
-                </button>
+              <div className={modalStyles.footer}>
+                <ModalFooter
+                  secondary={
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      fullWidth
+                      onClick={isEdit ? onClose : handleBackToStep1}
+                    >
+                      {isEdit ? 'Cancelar' : 'Atrás'}
+                    </Button>
+                  }
+                  primary={
+                    <Button
+                      type="submit"
+                      variant="primary"
+                      fullWidth
+                      disabled={!monto || !nombre.trim()}
+                    >
+                      Continuar
+                    </Button>
+                  }
+                />
               </div>
             </form>
           </div>
@@ -1080,14 +1085,14 @@ export default function SuscripcionModal({
               <div className={`${styles.formBody} ${styles.formBodyWithHeader}`}>
                 {/* Header del paso 3 */}
                 <div className={styles.formHeader}>
-                  <button
-                    type="button"
-                    className={styles.backBtn}
+                  <IconButton
+                    variant="subtle"
+                    size="md"
                     onClick={handleBackToStep2}
                     aria-label="Volver al paso anterior"
                   >
-                    <ChevronLeft size={20} strokeWidth={1.75} />
-                  </button>
+                    <ChevronLeft size={20} strokeWidth={1.75} aria-hidden="true" />
+                  </IconButton>
 
                   <div className={styles.bankPreview}>
                     <ServiceLogo
@@ -1167,14 +1172,12 @@ export default function SuscripcionModal({
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    className={styles.closeBtn}
+                  <IconButton
+                    variant="close"
+                    size="md"
                     onClick={onClose}
                     aria-label="Cerrar"
-                  >
-                    <X size={18} strokeWidth={1.75} />
-                  </button>
+                  />
                 </div>
 
                 {/* Campos del paso 3 */}
@@ -1232,30 +1235,35 @@ export default function SuscripcionModal({
               </div>
 
               {/* Footer fijo del paso 3 */}
-              <div className={styles.formFooter}>
-                <button
-                  type="button"
-                  className={styles.cancelBtn}
-                  onClick={handleBackToStep2}
-                >
-                  Atrás
-                </button>
-                <button
-                  type="submit"
-                  className={styles.submitBtn}
-                  disabled={
-                    !monto ||
-                    !nombre.trim() ||
-                    isSubmitting ||
-                    (!!proximo_cobro && proximo_cobro < getHoyLocal())
+              <div className={modalStyles.footer}>
+                <ModalFooter
+                  secondary={
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      fullWidth
+                      onClick={handleBackToStep2}
+                      disabled={isSubmitting}
+                    >
+                      Atrás
+                    </Button>
                   }
-                >
-                  {isSubmitting
-                    ? 'Guardando...'
-                    : isEdit
-                    ? 'Actualizar'
-                    : 'Guardar suscripción'}
-                </button>
+                  primary={
+                    <Button
+                      type="submit"
+                      variant="primary"
+                      fullWidth
+                      loading={isSubmitting}
+                      disabled={
+                        !monto ||
+                        !nombre.trim() ||
+                        (!!proximo_cobro && proximo_cobro < getHoyLocal())
+                      }
+                    >
+                      {isEdit ? 'Actualizar' : 'Guardar suscripción'}
+                    </Button>
+                  }
+                />
               </div>
             </form>
           </div>

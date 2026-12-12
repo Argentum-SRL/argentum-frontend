@@ -5,7 +5,7 @@ import { Eye, EyeOff, CheckCircle2 } from '@/components/ui/icons'
 import AuthLayout from '@/components/auth/AuthLayout/AuthLayout'
 import WppChatMockup from '@/components/mock/WppChatMockup/WppChatMockup'
 import GoogleLoginButton from '@/components/ui/GoogleLoginButton/GoogleLoginButton'
-import { Field, Button } from '@/components/ui'
+import { Field, Button, IconButton } from '@/components/ui'
 import { loginWithEmail, loginWithGoogle } from '@/services/auth.service'
 import { manejarRespuestaAuth } from '@/utils/authRedirect'
 import { useAuth } from '@/hooks/useAuth'
@@ -149,15 +149,15 @@ export default function LoginPage() {
           error={passwordError}
           placeholder="Tu contraseña"
           rightSlot={
-            <button
-              type="button"
+            <IconButton
+              variant="ghost"
+              size="sm"
               onClick={() => setShowPassword((v) => !v)}
               aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
               aria-pressed={showPassword}
-              className={styles.togglePassword}
             >
-              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-            </button>
+              {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+            </IconButton>
           }
         />
 
@@ -183,9 +183,10 @@ export default function LoginPage() {
 
         <Button
           type="submit"
+          size="md"
+          shape="pill"
           loading={loading}
           fullWidth
-          className={styles.submitBtn}
         >
           Ingresar
         </Button>

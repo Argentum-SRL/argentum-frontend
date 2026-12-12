@@ -15,14 +15,13 @@ import {
   Target,
   Smile,
   Info,
-  X,
   MoreVertical,
   Receipt,
 } from '@/components/ui/icons'
 import { useNotificaciones } from '@/hooks/useNotificaciones'
 import type { Notificacion, TipoNotificacion } from '@/types'
 import Modal from '@/components/ui/Modal/Modal'
-import { EmptyState } from '@/components/ui'
+import { EmptyState, IconButton } from '@/components/ui'
 import { formatHora } from '@/utils/format'
 import { parsearAviso } from '@/utils/avisoNotificacion'
 import { posicionMenuAviso, type PosicionMenuAviso } from './menuAviso'
@@ -245,15 +244,13 @@ const NotificacionesDrawer: React.FC<NotificacionesDrawerProps> = ({ open, onClo
               {unreadCount > 0 && <span className={styles.unreadBadge}>{unreadCount} no leídas</span>}
             </div>
             <div className={styles.headerActions}>
-              <button
-                type="button"
-                className={styles.closeBtn}
+              <IconButton
+                variant="close"
+                size="md"
                 onClick={handleClose}
                 title="Cerrar"
                 aria-label="Cerrar notificaciones"
-              >
-                <X size={16} />
-              </button>
+              />
             </div>
           </div>
 
@@ -352,58 +349,58 @@ const NotificacionesDrawer: React.FC<NotificacionesDrawerProps> = ({ open, onClo
                           {/* Desktop actions (hover inline icons) */}
                           <div className={styles.desktopActions} onClick={(e) => e.stopPropagation()}>
                             {!n.leida ? (
-                              <button
-                                type="button"
-                                className={styles.btnAction}
+                              <IconButton
+                                variant="ghost"
+                                size="sm"
                                 onClick={() => marcarLeida(n.id)}
                                 title="Marcar como leída"
                                 aria-label="Marcar como leída"
                               >
-                                <Check size={14} />
-                              </button>
+                                <Check size={14} aria-hidden="true" />
+                              </IconButton>
                             ) : (
-                              <button
-                                type="button"
-                                className={styles.btnAction}
+                              <IconButton
+                                variant="ghost"
+                                size="sm"
                                 onClick={() => marcarNoLeida(n.id)}
                                 title="Marcar como no leída"
                                 aria-label="Marcar como no leída"
                               >
-                                <Bell size={14} />
-                              </button>
+                                <Bell size={14} aria-hidden="true" />
+                              </IconButton>
                             )}
                             <div className={styles.relativeContainer}>
-                              <button
-                                type="button"
-                                className={styles.btnAction}
+                              <IconButton
+                                variant="ghost"
+                                size="sm"
                                 onClick={(e) => handleSilenceClick(n.id, e)}
                                 title="Silenciar temporalmente"
                                 aria-label="Silenciar notificación"
                               >
-                                <Clock size={14} />
-                              </button>
+                                <Clock size={14} aria-hidden="true" />
+                              </IconButton>
                             </div>
-                            <button
-                              type="button"
-                              className={`${styles.btnAction} ${styles.btnActionDanger}`}
+                            <IconButton
+                              variant="danger-ghost"
+                              size="sm"
                               onClick={() => eliminar(n.id)}
                               title="Eliminar"
                               aria-label="Eliminar notificación"
                             >
-                              <Trash2 size={14} />
-                            </button>
+                              <Trash2 size={14} aria-hidden="true" />
+                            </IconButton>
                           </div>
 
                           {/* Mobile actions (3-dots button & dropdown) */}
                           <div className={styles.mobileActions} onClick={(e) => e.stopPropagation()}>
-                            <button
-                              type="button"
-                              className={styles.mobileMoreBtn}
+                            <IconButton
+                              variant="ghost"
+                              size="sm"
                               onClick={(e) => handleToggleMobileMenu(n.id, e.currentTarget)}
                               aria-label="Opciones de notificación"
                             >
-                              <MoreVertical size={16} />
-                            </button>
+                              <MoreVertical size={16} aria-hidden="true" />
+                            </IconButton>
                           </div>
                         </div>
                         )

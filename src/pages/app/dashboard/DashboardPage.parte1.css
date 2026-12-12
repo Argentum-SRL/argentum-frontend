@@ -144,31 +144,13 @@
   flex-shrink: 0;
 }
 
-.mobileBellBtn {
+/* Superficie elevada del IconButton de notificaciones en saludo móvil estándar */
+.mobileGreetingActions .mobileBellSurface {
   width: 46px;
   height: 46px;
-  border-radius: 50%;
   background: var(--surface);
-  border: 2px solid var(--border);
   box-shadow: var(--elevation-xs);
   color: var(--text-2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  padding: 0;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: transform 0.15s ease;
-}
-
-.mobileBellBtn:active {
-  transform: scale(0.94);
-}
-
-.mobileBellBtn:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
 }
 
 .mobileBellDot {
@@ -346,26 +328,18 @@
   line-height: 1.15;
 }
 
-.mobileGreetingWrapHero .mobileBellBtn {
+.mobileGreetingWrapHero .mobileBellHero {
   width: 44px;
   height: 44px;
-  border-radius: 50%;
   background: rgba(255, 255, 255, 0.10);
-  border: none;
-  box-shadow: none;
   color: #ffffff;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  -webkit-user-select: none;
-  user-select: none;
 }
 
-.mobileGreetingWrapHero .mobileBellBtn:active {
+.mobileGreetingWrapHero .mobileBellHero:active {
   background: rgba(255, 255, 255, 0.18);
-  transform: scale(0.94);
 }
 
-.mobileGreetingWrapHero .mobileBellBtn:focus-visible {
+.mobileGreetingWrapHero .mobileBellHero:focus-visible {
   outline: 2px solid rgba(255, 255, 255, 0.85);
   outline-offset: 2px;
 }
@@ -446,6 +420,13 @@
   align-items: start;
 }
 
+.neighborCardSlot {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+}
+
 .insightsRow {
   display: grid;
   grid-template-columns: 1fr;
@@ -483,6 +464,7 @@
   flex-direction: column;
   width: 100%;
   min-width: 0;
+  box-sizing: border-box;
   overflow: hidden;
 }
 
@@ -591,28 +573,6 @@
   flex-shrink: 0;
 }
 
-.seeAll {
-  position: relative;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--primary);
-  text-decoration: none;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
-}
-
-.seeAll::before {
-  content: '';
-  position: absolute;
-  inset: -14px -8px;
-}
-
-.seeAll:hover {
-  text-decoration: underline;
-}
-
 .cardContent {
   padding: 4px 20px 16px;
   flex: 1;
@@ -682,12 +642,22 @@
 @media (min-width: 768px) and (max-width: 1023.98px) {
   .topRow {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
+    align-items: stretch;
   }
 
   .topRow .balanceCardTopRow,
   .topRow .balanceCardSkeletonWrap {
     grid-column: 1 / -1;
+  }
+
+  .topRow .card {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .topRow .barChartWrap {
+    flex: 1;
+    min-height: 0;
   }
 
   .insightsRow {
@@ -700,7 +670,7 @@
   .topRow {
     grid-template-columns: minmax(320px, 1.15fr) repeat(2, minmax(0, 1fr));
     grid-template-rows: minmax(230px, auto);
-    align-items: start;
+    align-items: stretch;
   }
 
   .topRowCompact,
@@ -724,6 +694,18 @@
     min-height: 100%;
     max-height: none;
     overflow: hidden;
+  }
+
+  /* Las cards vecinas se anclan al alto real que define BalanceCard sin estirar la fila */
+  .neighborCardSlot {
+    position: relative;
+    min-height: 0;
+    align-self: stretch;
+  }
+
+  .neighborCardSlot > * {
+    position: absolute;
+    inset: 0;
   }
 
   .topRowCompact .card,
@@ -762,13 +744,20 @@
     flex: 1;
     min-height: 0;
   }
+
+  .topRow .barChartWrap {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 2px 4px 2px 2px;
+    box-sizing: border-box;
+    scrollbar-width: thin;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .currencyBtn,
   .headerLeft,
   .mobileHero,
   .mobileAvatar,
-  .mobileBellBtn,
   .topRow,
   .topRowCompact .card,
   .topRowExpanded .card,

@@ -1,11 +1,11 @@
 import { useEffect, useReducer, useRef, useState, useMemo } from 'react'
-import { X, Pencil, Star, Landmark, ChevronRight, SlidersHorizontal, AlertTriangle } from '@/components/ui/icons'
+import { Pencil, Star, Landmark, ChevronRight, SlidersHorizontal, AlertTriangle } from '@/components/ui/icons'
 import type { Billetera, EntidadTasa } from '@/types'
 import { getBankById, findBankByNombre, getBankLogoUrl, getInitials } from '@/lib/utils/billeteras.utils'
 import type { BankDefinition } from '@/lib/constants/banks'
 import styles from './EditBilleteraModal.module.css'
 import Modal from '@/components/ui/Modal/Modal'
-import { TextoConAyuda, Field, SelectInput, type SelectOption } from '@/components/ui'
+import { TextoConAyuda, Field, SelectInput, Button, IconButton, ModalFooter, type SelectOption } from '@/components/ui'
 import { AYUDAS } from '@/data/ayudas'
 import billeteraService from '@/services/billetera.service'
 
@@ -274,8 +274,36 @@ export default function EditBilleteraModal({
       noPadding
       autoHeight
       ariaLabel="Editar billetera"
+      footer={
+        <ModalFooter
+          secondary={
+            <Button
+              type="button"
+              variant="secondary"
+              fullWidth
+              onClick={onClose}
+              disabled={isSubmitting}
+            >
+              Cancelar
+            </Button>
+          }
+          primary={
+            <Button
+              type="submit"
+              form="edit-billetera-form"
+              variant="primary"
+              fullWidth
+              loading={isSubmitting}
+              disabled={!nombre.trim()}
+            >
+              Guardar cambios
+            </Button>
+          }
+        />
+      }
     >
       <form
+        id="edit-billetera-form"
         onSubmit={handleSubmit}
         className={styles.formContainer}
       >
@@ -344,14 +372,12 @@ export default function EditBilleteraModal({
               </div>
             </div>
 
-            <button
-              type="button"
-              className={styles.closeBtn}
+            <IconButton
+              variant="close"
+              size="md"
               onClick={onClose}
               aria-label="Cerrar"
-            >
-              <X size={18} strokeWidth={1.75} />
-            </button>
+            />
           </div>
 
           {/* Campos del form agrupados en formFields */}
@@ -566,20 +592,6 @@ export default function EditBilleteraModal({
               </div>
             )}
           </div>
-        </div>
-
-        {/* Footer fijo */}
-        <div className={styles.formFooter}>
-          <button type="button" className={styles.cancelBtn} onClick={onClose}>
-            Cancelar
-          </button>
-          <button
-            type="submit"
-            className={styles.crearBtn}
-            disabled={!nombre.trim() || isSubmitting}
-          >
-            {isSubmitting ? 'Guardando...' : 'Guardar cambios'}
-          </button>
         </div>
       </form>
     </Modal>

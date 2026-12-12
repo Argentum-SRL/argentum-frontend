@@ -12,62 +12,14 @@ interface CerrarSpec {
 }
 
 const CERRAR: CerrarSpec[] = [
-  { css: 'components/billeteras/ActualizarSaldoModal.module.css', selector: '.closeBtn' },
-  { css: 'components/billeteras/BankPickerModal.parte1.css', selector: '.closeBtn' },
-  { css: 'components/billeteras/CambiarFechaSaldoModal.module.css', selector: '.closeBtn' },
-  { css: 'components/billeteras/EditBilleteraModal.module.css', selector: '.closeBtn' },
-  {
-    css: 'components/dashboard/AvisosConfianza/AvisosConfianza.module.css',
-    selector: '.closeBtn',
-    excepcion: '28x28 desktop (gap 12px con .mainAction < 2*8=16 -> inset -8px -6px = 40x44); 26x26 <=767.98px (gap 8px < 2*9=18 -> inset -9px -4px = 34x44)',
-  },
-  { css: 'components/dashboard/ExplicativoFinancieroModal/ExplicativoFinancieroModal.module.css', selector: '.closeButton' },
-  { css: 'components/goals/GoalContributionModal.module.css', selector: '.closeBtn' },
-  { css: 'components/goals/GoalDetailModal.module.css', selector: '.closeBtn' },
-  { css: 'components/goals/GoalModal.module.css', selector: '.closeBtn' },
-  { css: 'components/layout/AppLayout/SearchModal.module.css', selector: '.closeBtn' },
-  { css: 'components/notificaciones/NotificacionesDrawer.module.css', selector: '.closeBtn' },
-  { css: 'components/perfil/FotoCropModal.module.css', selector: '.closeBtn' },
-  {
-    css: 'components/presupuestos/PresupuestoDetailModal.module.css',
-    selector: '.closeBtn',
-    excepcion: 'separación 8px con .nextSlideBtn en .headerRightActions < 2*6=12px; N máximo sin superposición = 4',
-  },
-  { css: 'components/presupuestos/PresupuestoModal.module.css', selector: '.closeBtn' },
-  { css: 'components/suscripciones/SuscripcionModal.module.css', selector: '.closeBtn' },
-  { css: 'components/tarjetas/PagarResumenModal.module.css', selector: '.closeBtn' },
-  { css: 'components/tarjetas/TarjetaModal.module.css', selector: '.closeBtn' },
-  { css: 'components/transacciones/FilterBar.parte1.css', selector: '.mobileExpandedSearchClose' },
-  { css: 'components/transacciones/GruposCuotasTab.parte1.css', selector: '.mobileExpandedSearchClose' },
-  { css: 'components/transacciones/GruposCuotasTab.parte3.css', selector: '.closeBtn' },
-  { css: 'components/transacciones/MemoriaComercioDialog.module.css', selector: '.closeBtn' },
-  {
-    css: 'components/transacciones/TransaccionModal.parte1.css',
-    selector: '.closeBtn',
-    excepcion: 'separación 8px con .deleteHeaderBtn en ReintegroPaso.tsx .headerRightActions < 2*6=12px; N máximo sin superposición = 4',
-  },
-  { css: 'components/transferencias/TransferenciaModal.module.css', selector: '.closeBtn' },
-  { css: 'components/transferencias/TransferenciasFilterBar.module.css', selector: '.mobileExpandedSearchClose' },
   {
     css: 'components/ui/ErrorBoundary/ModalErrorBoundary.module.css',
     selector: '.closeBtn',
     excepcion: 'botón con texto "Cerrar" (~40px de alto); ya cumple >= 44px con ::before { inset: -2px 0 }',
   },
+  { css: 'components/ui/IconButton/IconButton.module.css', selector: '.close' },
   { css: 'components/ui/Modal/Modal.module.css', selector: '.closeButton' },
   { css: 'pages/admin/AnimacionPreviewPage.module.css', selector: '.closeBtn', excepcion: 'separación 8px con .minimizeBtn en .dockActions < 2*10=20px; N máximo sin superposición = 4' },
-  { css: 'pages/admin/usuarios/UsuariosPanel.module.css', selector: '.closeBtn' },
-  { css: 'pages/app/analisis/FiltrosAnalisis.module.css', selector: '.sideMenuCloseBtn' },
-  { css: 'pages/app/analisis/InformeEditor.module.css', selector: '.closeBtn' },
-  {
-    css: 'pages/app/dashboard/DashboardPage.parte3.css',
-    selector: '.whatsappBannerCloseBtn',
-    excepcion: '28x28 desktop (gap 12px con .whatsappBannerActionsDesktop < 2*8=16 -> inset -8px -6px = 40x44); 26x26 <=767.98px (gap 8px < 2*9=18 -> inset -9px -4px = 34x44)',
-  },
-  { css: 'pages/app/metas/GoalsBarChart.module.css', selector: '.sheetCloseBtn' },
-  { css: 'pages/app/perfil/PerfilPage.parte3.css', selector: '.modalCloseBtn' },
-  { css: 'pages/app/perfil/PerfilPage.parte3.css', selector: '.closeBtn' },
-  { css: 'pages/app/presupuestos/BudgetBarChart.module.css', selector: '.sheetCloseBtn' },
-  { css: 'pages/app/presupuestos/BudgetHistoryModal.module.css', selector: '.closeBtn' },
 ]
 
 const CORTES_OFICIALES_ANCHO = new Set([

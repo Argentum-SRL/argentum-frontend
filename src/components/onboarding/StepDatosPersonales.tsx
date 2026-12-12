@@ -143,9 +143,9 @@ export default function StepDatosPersonales({ datosIniciales, onNext }: Props) {
 
         <Button
           type="submit"
+          size="lg"
           loading={loading}
           fullWidth
-          className={styles.submitBtn}
         >
           Continuar
         </Button>

@@ -2,7 +2,7 @@ import React, { useState, useCallback } from 'react'
 import { esPunteroFino } from '@/utils/foco'
 import { AlertTriangle, AlertCircle } from '@/components/ui/icons'
 import Modal from '@/components/ui/Modal/Modal'
-import { LunarLoader } from '@/components/ui/LunarLoader'
+import { Button, ModalFooter } from '@/components/ui'
 import GoogleLoginButton from '@/components/ui/GoogleLoginButton/GoogleLoginButton'
 import { useAuth } from '@/hooks/useAuth'
 import usuarioService from '@/services/usuario.service'
@@ -137,27 +137,47 @@ export const EliminarCuentaModal: React.FC<EliminarCuentaModalProps> = ({
           )}
         </div>
 
-        <div className={[confirmStyles.actions, styles.actions].join(' ')}>
-          <button
-            type="button"
-            className={[confirmStyles.cancelBtn, styles.cancelBtn].join(' ')}
-            onClick={handleClose}
-            disabled={isSubmitting}
-          >
-            Cancelar
-          </button>
-          {tienePassword && (
-            <button
-              type="submit"
-              className={[confirmStyles.confirmBtn, confirmStyles.confirmBtnDanger, styles.confirmBtn].join(' ')}
-              disabled={!password.trim() || isSubmitting}
-              data-modal-delete
-            >
-              {isSubmitting && <LunarLoader size={16} />}
-              Eliminar cuenta definitivamente
-            </button>
-          )}
-        </div>
+        {tienePassword ? (
+          <ModalFooter
+            secondary={
+              <Button
+                type="button"
+                variant="secondary"
+                fullWidth
+                onClick={handleClose}
+                disabled={isSubmitting}
+              >
+                Cancelar
+              </Button>
+            }
+            primary={
+              <Button
+                type="submit"
+                variant="danger"
+                fullWidth
+                loading={isSubmitting}
+                disabled={!password.trim()}
+                data-modal-delete
+              >
+                Eliminar cuenta definitivamente
+              </Button>
+            }
+          />
+        ) : (
+          <ModalFooter
+            primary={
+              <Button
+                type="button"
+                variant="secondary"
+                fullWidth
+                onClick={handleClose}
+                disabled={isSubmitting}
+              >
+                Cancelar
+              </Button>
+            }
+          />
+        )}
       </form>
     </Modal>
   )

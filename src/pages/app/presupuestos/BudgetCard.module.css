@@ -375,50 +375,6 @@
   flex: 1;
 }
 
-.sugerenciaBtn {
-  position: relative;
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 24px;
-  padding: 0 8px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--primary);
-  background: color-mix(in srgb, var(--primary) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--primary) 28%, transparent);
-  border-radius: 6px;
-  cursor: pointer;
-  white-space: nowrap; /* nowrap-ok: botón corto de sugerencia en tarjeta de escritorio */
-  flex-shrink: 0;
-  transition: color var(--motion-fast) var(--ease-out),
-              background-color var(--motion-fast) var(--ease-out),
-              border-color var(--motion-fast) var(--ease-out),
-              transform var(--motion-fast) var(--ease-out);
-}
-
-.sugerenciaBtn::before {
-  content: '';
-  position: absolute;
-  inset: -11px 0;
-}
-
-.sugerenciaBtn:hover {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: #fff;
-}
-
-.sugerenciaBtn:active {
-  transform: translateY(0);
-}
-
-.sugerenciaBtn:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
 @media (hover: hover) and (pointer: fine) {
   .card:hover {
     transform: translateY(-2px);
@@ -428,18 +384,13 @@
   .card:hover .budgetAvatar {
     transform: scale(1.05);
   }
-
-  .sugerenciaBtn:hover {
-    transform: translateY(-0.5px);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
 
   .card,
 .budgetAvatar,
-.progressFill,
-.sugerenciaBtn {
+.progressFill {
     transition: none;
     animation: none;
   }

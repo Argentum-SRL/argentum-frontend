@@ -1,5 +1,6 @@
 import React from 'react';
 import { Pencil, Check, type LucideIcon } from '@/components/ui/icons';
+import { Button } from '@/components/ui';
 import styles from './ToolsComponents.module.css';
 
 export interface SummaryItem {
@@ -86,16 +87,18 @@ export const ParametersSummaryBar: React.FC<ParametersSummaryBarProps> = ({
           ))}
         </div>
 
-        <button
-          type="button"
+        <Button
+          variant="secondary"
+          size="sm"
+          shape="pill"
+          leftIcon={<Pencil size={14} />}
           onClick={onEdit}
-          className={styles.summaryEditBtn}
+          className={styles.summaryEditArea}
           title={editLabel}
           aria-label={editLabel}
         >
-          <Pencil size={14} />
           <span className={styles.summaryEditBtnText}>{editLabel}</span>
-        </button>
+        </Button>
       </div>
     </div>
   );

@@ -71,33 +71,6 @@
   margin: 2px 0 0;
 }
 
-.closeButton {
-  position: relative;
-  width: 32px;
-  height: 32px;
-  border-radius:50%;
-  border: none;
-  background: transparent;
-  color: var(--text-3);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
-  flex-shrink: 0;
-}
-
-.closeButton::before {
-  content: '';
-  position: absolute;
-  inset: -6px;
-}
-
-.closeButton:hover {
-  background: var(--surface-alt);
-  color: var(--text);
-}
-
 /* ── Tabs (FilterBar Segmented Control Pattern) ── */
 .tabsWrapper {
   padding: var(--modal-header-gap) var(--modal-pad-x) 0;
@@ -215,44 +188,4 @@
   border-radius:8px;
   background: var(--surface-alt);
   border: 1px dashed var(--border);
-}
-
-/* ── Footer ── */
-.footer {
-  padding: var(--modal-footer-pad-top) var(--modal-pad-x) var(--modal-footer-pad-bottom); /* Espaciado oficial del pie */
-  border-top: none;
-  background: var(--surface);
-  display: flex;
-  justify-content: flex-end;
-  flex-shrink: 0;
-  gap: var(--modal-footer-btn-gap); /* Separación oficial entre botones del pie */
-}
-
-.actionButton {
-  min-height: 44px;
-  padding: 10px 22px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius:10px;
-  font-size: 13px;
-  font-weight: 600;
-  background: var(--primary);
-  color: #fff;
-  border: none;
-  cursor: pointer;
-  transition: opacity 0.15s ease;
-}
-
-.actionButton:hover {
-  opacity: 0.9;
-}
-
-@media (prefers-reduced-motion: reduce) {
-
-  .closeButton,
-.actionButton {
-    transition: none;
-    animation: none;
-  }
 }

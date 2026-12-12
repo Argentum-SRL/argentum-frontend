@@ -311,11 +311,14 @@ const SuscripcionesPage: React.FC = () => {
               proyectar tu gasto fijo mensual y registrar cada cobro automáticamente a su
               vencimiento.
             </p>
-            <Button 
-              onClick={handleCreate} 
-              className={styles.emptyButton}
+            <Button
+              variant="primary"
+              size="lg"
+              shape="pill"
+              fullWidth={esCelular}
+              leftIcon={<Plus size={18} />}
+              onClick={handleCreate}
             >
-              <Plus size={18} />
               Agregar suscripción o débito
             </Button>
           </div>
@@ -349,11 +352,15 @@ const SuscripcionesPage: React.FC = () => {
               Controlá tus servicios, membresías y débitos automáticos.
             </p>
           </div>
-          <button className={styles.nuevaBtn} disabled style={{ opacity: 0.6, cursor: 'default' }}>
-            <Plus size={16} strokeWidth={2.5} />
-            <span className={styles.btnTextMobile}>Nueva</span>
-            <span className={styles.btnTextDesktop}>Agregar suscripción o débito</span>
-          </button>
+          <Button
+            variant="primary"
+            size="sm"
+            shape="pill"
+            leftIcon={<Plus size={15} strokeWidth={2.5} />}
+            disabled
+          >
+            {esCelular ? 'Nueva' : 'Agregar suscripción o débito'}
+          </Button>
         </header>
         <SuscripcionesSkeleton />
       </div>
@@ -380,11 +387,15 @@ const SuscripcionesPage: React.FC = () => {
             Controlá tus servicios, membresías y débitos automáticos.
           </p>
         </div>
-        <button className={styles.nuevaBtn} onClick={handleCreate}>
-          <Plus size={16} strokeWidth={2.5} />
-          <span className={styles.btnTextMobile}>Nueva</span>
-          <span className={styles.btnTextDesktop}>Agregar suscripción o débito</span>
-        </button>
+        <Button
+          variant="primary"
+          size="sm"
+          shape="pill"
+          leftIcon={<Plus size={15} strokeWidth={2.5} />}
+          onClick={handleCreate}
+        >
+          {esCelular ? 'Nueva' : 'Agregar suscripción o débito'}
+        </Button>
       </header>
 
       {/* ── Resumen por viewport (sin doble montaje mobile/desktop) ───────── */}

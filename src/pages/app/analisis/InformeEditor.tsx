@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Pencil, Trash2, X } from '@/components/ui/icons'
+import { Pencil, Trash2 } from '@/components/ui/icons'
 import Modal from '@/components/ui/Modal/Modal'
+import { Button, IconButton, ModalFooter } from '@/components/ui'
 import { useViewport } from '@/hooks/useViewport'
 import { useModal } from '@/hooks/useModal'
 import { useBorrador } from '@/hooks/useBorrador'
@@ -306,9 +307,7 @@ export default function InformeEditor({
                   )}
                 </div>
                 <div className={styles.headerRightActions}>
-                  <button type="button" className={styles.closeBtn} onClick={handleClose} title="Cerrar" aria-label="Cerrar">
-                    <X size={18} strokeWidth={1.75} />
-                  </button>
+                  <IconButton variant="close" size="md" onClick={handleClose} title="Cerrar" aria-label="Cerrar" />
                 </div>
               </div>
 
@@ -366,9 +365,19 @@ export default function InformeEditor({
                 </div>
               </div>
 
-              <div className={styles.formFooter}>
-                <button type="button" className={styles.cancelBtn} onClick={handleClose}>Cancelar</button>
-                <button type="submit" className={styles.submitBtn}>Continuar</button>
+              <div className={modalStyles.footer}>
+                <ModalFooter
+                  secondary={
+                    <Button type="button" variant="secondary" fullWidth onClick={handleClose}>
+                      Cancelar
+                    </Button>
+                  }
+                  primary={
+                    <Button type="submit" variant="primary" fullWidth>
+                      Continuar
+                    </Button>
+                  }
+                />
               </div>
             </form>
           </div>

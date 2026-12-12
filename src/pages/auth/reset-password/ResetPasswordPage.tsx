@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams, Link } from 'react-router-dom'
 import { Eye, EyeOff, CheckCircle2, ArrowLeft, Lock, AlertTriangle } from '@/components/ui/icons'
 import AuthLayout from '@/components/auth/AuthLayout/AuthLayout'
 import WppChatMockup from '@/components/mock/WppChatMockup/WppChatMockup'
-import { Field, Button, LunarLoader } from '@/components/ui'
+import { Field, Button, IconButton, LunarLoader } from '@/components/ui'
 import { validarResetToken, confirmarResetPassword } from '@/services/auth.service'
 import { sileo } from 'sileo'
 import { getErrorMessage } from '@/utils/errorMessages'
@@ -200,16 +200,16 @@ export default function ResetPasswordPage() {
               error={passwordError}
               placeholder="Mínimo 8 caracteres"
               rightSlot={
-                <button
-                  type="button"
+                <IconButton
+                  variant="ghost"
+                  size="sm"
                   onClick={() => setShowPassword((v) => !v)}
                   aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                   aria-pressed={showPassword}
-                  className={styles.togglePassword}
                   disabled={loading}
                 >
-                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                </button>
+                  {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+                </IconButton>
               }
             />
           </div>
@@ -224,16 +224,16 @@ export default function ResetPasswordPage() {
               error={confirmarPasswordError}
               placeholder="Repetí tu contraseña"
               rightSlot={
-                <button
-                  type="button"
+                <IconButton
+                  variant="ghost"
+                  size="sm"
                   onClick={() => setShowConfirmPassword((v) => !v)}
                   aria-label={showConfirmPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                   aria-pressed={showConfirmPassword}
-                  className={styles.togglePassword}
                   disabled={loading}
                 >
-                  {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                </button>
+                  {showConfirmPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+                </IconButton>
               }
             />
           </div>
@@ -248,9 +248,10 @@ export default function ResetPasswordPage() {
 
         <Button
           type="submit"
+          size="md"
+          shape="pill"
           loading={loading}
           fullWidth
-          className={styles.submitBtn}
         >
           Restablecer contraseña
         </Button>

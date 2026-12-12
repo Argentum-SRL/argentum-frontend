@@ -8,7 +8,8 @@ import { getBankLogoUrl, getInitials } from '@/lib/utils/billeteras.utils'
 import styles from './BankPickerModal.module.css'
 import MontoInput from '@/components/ui/MontoInput/MontoInput'
 import Modal from '@/components/ui/Modal/Modal'
-import { TextoConAyuda, DateInput } from '@/components/ui'
+import modalStyles from '@/components/ui/Modal/Modal.module.css'
+import { TextoConAyuda, DateInput, Button, IconButton, ModalFooter } from '@/components/ui'
 import { AYUDAS } from '@/data/ayudas'
 import billeteraService from '@/services/billetera.service'
 import { formatFechaCorta, formatMonto } from '@/utils/format'
@@ -425,14 +426,12 @@ export default function BankPickerModal({
             <div className={styles.pickerHeader}>
               <div className={styles.headerTopRow}>
                 <h2 className={styles.pickerTitle}>¿Dónde tenés tu plata?</h2>
-                <button
-                  type="button"
-                  className={styles.closeBtn}
+                <IconButton
+                  variant="close"
+                  size="md"
                   onClick={onClose}
                   aria-label="Cerrar"
-                >
-                  <X size={18} strokeWidth={1.75} />
-                </button>
+                />
               </div>
 
               {/* Búsqueda */}
@@ -448,14 +447,15 @@ export default function BankPickerModal({
                   autoFocus={esPunteroFino()}
                 />
                 {searchQuery && (
-                  <button
-                    type="button"
-                    className={styles.searchClear}
+                  <IconButton
+                    variant="ghost"
+                    size="sm"
+                    className={styles.searchClearPos}
                     onClick={() => dispatch({ type: 'SET_SEARCH', query: '' })}
                     aria-label="Limpiar búsqueda"
                   >
-                    <X size={13} />
-                  </button>
+                    <X size={13} aria-hidden="true" />
+                  </IconButton>
                 )}
               </div>
 
@@ -565,14 +565,14 @@ export default function BankPickerModal({
               >
                 {/* Header del form */}
                 <div className={styles.formHeader}>
-                <button
-                  type="button"
-                  className={styles.backBtn}
+                <IconButton
+                  variant="subtle"
+                  size="md"
                   onClick={handleBack}
                   aria-label="Volver al picker"
                 >
-                  <ChevronLeft size={20} strokeWidth={1.75} />
-                </button>
+                  <ChevronLeft size={20} strokeWidth={1.75} aria-hidden="true" />
+                </IconButton>
 
                 {/* Preview del banco */}
                 <div className={styles.bankPreview}>
@@ -643,14 +643,12 @@ export default function BankPickerModal({
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  className={styles.closeBtn}
+                <IconButton
+                  variant="close"
+                  size="md"
                   onClick={onClose}
                   aria-label="Cerrar"
-                >
-                  <X size={18} strokeWidth={1.75} />
-                </button>
+                />
               </div>
 
               {/* Campos del form */}
@@ -899,17 +897,31 @@ export default function BankPickerModal({
             </div>
 
               {/* Footer fijo */}
-              <div className={styles.formFooter}>
-                <button type="button" className={styles.cancelBtn} onClick={onClose}>
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  className={styles.crearBtn}
-                  disabled={(!nombre.trim() && isCustom) || isSubmitting}
-                >
-                  {isSubmitting ? 'Creando...' : 'Crear billetera'}
-                </button>
+              <div className={modalStyles.footer}>
+                <ModalFooter
+                  secondary={
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      fullWidth
+                      onClick={onClose}
+                      disabled={isSubmitting}
+                    >
+                      Cancelar
+                    </Button>
+                  }
+                  primary={
+                    <Button
+                      type="submit"
+                      variant="primary"
+                      fullWidth
+                      loading={isSubmitting}
+                      disabled={!nombre.trim() && isCustom}
+                    >
+                      Crear billetera
+                    </Button>
+                  }
+                />
               </div>
             </form>
           )}

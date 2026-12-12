@@ -1,6 +1,6 @@
 import { forwardRef } from 'react';
 import { motion, type Variants } from 'motion/react';
-import { useParentHover, mergeRefs } from '../core/use-parent-hover';
+import { useParentHover, mergeRefs, buildIconSvgStyle } from '../core/use-parent-hover';
 import type { IconProps } from '../core/types';
 import { EASINGS } from '../motion/easings';
 
@@ -36,6 +36,8 @@ export const Landmark = forwardRef<SVGSVGElement, IconProps>(
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
         {...props}
+        overflow={props.overflow ?? 'visible'}
+        style={buildIconSvgStyle(props.style)}
       >
         <line x1="3" x2="21" y1="22" y2="22" />
         <line x1="6" x2="18" y1="18" y2="18" />
@@ -77,6 +79,8 @@ export const Building2 = forwardRef<SVGSVGElement, IconProps>(
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
         {...props}
+        overflow={props.overflow ?? 'visible'}
+        style={buildIconSvgStyle(props.style)}
       >
         <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" />
         <path d="M18 9h4a2 2 0 0 1 2 2v11" />

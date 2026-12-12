@@ -68,6 +68,7 @@ export const RULE_DEFS = {
   R38: 'Botón o disparador de colapso ad-hoc (requiere componente unificado CollapseToggle)',
   R39: 'Botón icon-only con border-radius distinto de 50% o botón estándar con borde (border != none/0) fuera de Button.module.css (.outline), SegmentedControl, SelectInput y controles especializados',
   R40: 'Elemento <button> nativo sin atributo type explícito ("button", "submit" o "reset") en TSX',
+  R41: 'Reglas anti-recorte y contención (R41.1 flex+ellipsis, R41.2 overflow-y:visible y padding/scroll-padding en scrollers horizontales, R41.3 popovers absolutos en overflow y portales UI con --z-popover-top, R41.4 íconos SVG animados y avatares canónicos con overflow visible y flex-shrink: 0)',
 };
 
 // Eliminar comentarios de CSS para análisis limpio
@@ -110,7 +111,7 @@ function auditCssFile(filePath, relPath, content) {
     R15: 0, R16: 0, R17: 0, R18: 0, R19: 0,
     R20: 0, R21: 0, R22: 0, R23: 0, R24: 0, R25: 0,
     R26: 0, R27: 0, R28: 0, R29: 0, R30: 0, R31: 0,
-    R32: 0, R33: 0, R34: 0, R35: 0, R36: 0, R37: 0, R38: 0, R39: 0, R40: 0,
+    R32: 0, R33: 0, R34: 0, R35: 0, R36: 0, R37: 0, R38: 0, R39: 0, R40: 0, R41: 0,
   };
 
   const isSegmentedControl = relPath.endsWith('SegmentedControl.module.css');
@@ -660,6 +661,9 @@ function auditCssFile(filePath, relPath, content) {
     }
   }
 
+  // R41 (parte CSS): R41.1 flex+ellipsis, R41.2 overflow-x/y y scrollers horizontales, R41.3 z-index en paneles fixed de components/ui
+  violations.R41 += checkR41Css(normRel, content);
+
   return violations;
 }
 
@@ -743,9 +747,17 @@ function getBoxSpacingByAxis(body, propPrefix) {
   return { hasX, hasY };
 }
 
+function hasContainClipping(body) {
+  const m = body.match(/(?:^|[;\s])contain\s*:\s*([^;!}]+)/i);
+  if (!m) return false;
+  const val = m[1].trim().toLowerCase();
+  if (val === 'none') return false;
+  return /\b(?:paint|strict|content)\b/.test(val);
+}
+
 function checkOverflowShadowClipping(blocks) {
   let count = 0;
-  const elevatedShadowRe = /(?:^|[;\s])box-shadow\s*:[^;]*var\(\s*--elevation-(?:sm|md|lg|xl|selection[a-z-]*)\s*\)/i;
+  const elevatedShadowRe = /(?:^|[;\s])box-shadow\s*:[^;]*var\(\s*--elevation-(?:sm|md|lg|xl|pill|selection[a-z-]*)\s*\)/i;
   const overflowAllRe = /(?:^|[;\s])overflow\s*:\s*(?:hidden|auto|scroll|clip)(?=[;\s;!}]|$)/i;
   const overflowXRe = /(?:^|[;\s])overflow-x\s*:\s*(?:hidden|auto|scroll|clip)(?=[;\s;!}]|$)/i;
   const overflowYRe = /(?:^|[;\s])overflow-y\s*:\s*(?:hidden|auto|scroll|clip)(?=[;\s;!}]|$)/i;
@@ -768,7 +780,7 @@ function checkOverflowShadowClipping(blocks) {
   const flaggedPairs = new Set();
 
   for (const b of blocks) {
-    const clipsAll = overflowAllRe.test(b.body);
+    const clipsAll = overflowAllRe.test(b.body) || hasContainClipping(b.body);
     const clipsX = clipsAll || overflowXRe.test(b.body);
     const clipsY = clipsAll || overflowYRe.test(b.body);
     if (!clipsX && !clipsY) continue;
@@ -822,6 +834,576 @@ function checkOverflowShadowClipping(blocks) {
   return count;
 }
 
+// Parser de bloques CSS preservando comentarios crudos (para validar /* scroll-pad-ok: ... */)
+function parseRawCssBlocks(css) {
+  const blocks = [];
+  const n = css.length;
+  let i = 0;
+
+  while (i < n) {
+    // Buscar llave de apertura ignorando comentarios /* ... */
+    let braceOpen = -1;
+    let k = i;
+    while (k < n) {
+      if (css[k] === '/' && css[k + 1] === '*') {
+        const end = css.indexOf('*/', k + 2);
+        k = end === -1 ? n : end + 2;
+        continue;
+      }
+      if (css[k] === '{') {
+        braceOpen = k;
+        break;
+      }
+      k++;
+    }
+    if (braceOpen === -1) break;
+
+    const rawSelector = css.substring(i, braceOpen);
+    const selector = stripCssComments(rawSelector).trim();
+    let depth = 1;
+    let j = braceOpen + 1;
+    while (j < n && depth > 0) {
+      if (css[j] === '/' && css[j + 1] === '*') {
+        const end = css.indexOf('*/', j + 2);
+        j = end === -1 ? n : end + 2;
+        continue;
+      }
+      if (css[j] === '{') depth++;
+      else if (css[j] === '}') depth--;
+      j++;
+    }
+    const rawBody = css.substring(braceOpen + 1, j - 1);
+    const cleanBody = stripCssComments(rawBody);
+    const isLeaf = !cleanBody.includes('{');
+    if (isLeaf && !selector.startsWith('@')) {
+      blocks.push({ selector, rawBody, cleanBody });
+    } else if (!isLeaf) {
+      blocks.push(...parseRawCssBlocks(rawBody));
+    }
+    i = j;
+  }
+
+  return blocks;
+}
+
+// Evalúa un token de longitud CSS en px para R41.2 (retorna null si es variable/función no cero)
+function evalCssLengthPx(tok) {
+  const t = tok.trim();
+  if (isZeroLengthToken(t)) return 0;
+  const pxM = t.match(/^(-?[\d.]+)px$/i);
+  if (pxM) return parseFloat(pxM[1]);
+  const remM = t.match(/^(-?[\d.]+)(?:rem|em)$/i);
+  if (remM) return parseFloat(remM[1]) * 16;
+  // Tokens o expresiones fluidas (var(--modal-pad-x), clamp(...), max(...)) con valor positivo
+  if (/^(?:var|calc|clamp|min|max)\s*\(/i.test(t)) return 16;
+  return null;
+}
+
+function getInlinePaddingAndScrollPadding(cleanBody) {
+  let leftPx = 0;
+  let rightPx = 0;
+  let hasScrollPadInline = false;
+
+  const decls = cleanBody.split(';');
+  for (const rawDecl of decls) {
+    const decl = rawDecl.trim();
+    if (!decl) continue;
+    const colonIdx = decl.indexOf(':');
+    if (colonIdx === -1) continue;
+    const prop = decl.substring(0, colonIdx).trim().toLowerCase();
+    const val = decl.substring(colonIdx + 1).replace(/!important/gi, '').trim();
+    if (!val) continue;
+
+    if (prop === 'padding') {
+      const toks = splitCssTokens(val);
+      if (toks.length === 1) {
+        const v = evalCssLengthPx(toks[0]) ?? 0;
+        leftPx = v;
+        rightPx = v;
+      } else if (toks.length === 2 || toks.length === 3) {
+        const v = evalCssLengthPx(toks[1]) ?? 0;
+        leftPx = v;
+        rightPx = v;
+      } else if (toks.length >= 4) {
+        rightPx = evalCssLengthPx(toks[1]) ?? 0;
+        leftPx = evalCssLengthPx(toks[3]) ?? 0;
+      }
+    } else if (prop === 'padding-inline') {
+      const toks = splitCssTokens(val);
+      if (toks.length === 1) {
+        const v = evalCssLengthPx(toks[0]) ?? 0;
+        leftPx = v;
+        rightPx = v;
+      } else if (toks.length >= 2) {
+        leftPx = evalCssLengthPx(toks[0]) ?? 0;
+        rightPx = evalCssLengthPx(toks[1]) ?? 0;
+      }
+    } else if (prop === 'padding-left' || prop === 'padding-inline-start') {
+      leftPx = evalCssLengthPx(val) ?? 0;
+    } else if (prop === 'padding-right' || prop === 'padding-inline-end') {
+      rightPx = evalCssLengthPx(val) ?? 0;
+    } else if (
+      prop === 'scroll-padding-inline' ||
+      prop === 'scroll-padding-inline-start' ||
+      prop === 'scroll-padding-inline-end' ||
+      prop === 'scroll-padding-left' ||
+      prop === 'scroll-padding-right'
+    ) {
+      const toks = splitCssTokens(val);
+      if (toks.some((t) => !isZeroLengthToken(t))) {
+        hasScrollPadInline = true;
+      }
+    } else if (prop === 'scroll-padding') {
+      const toks = splitCssTokens(val);
+      if (toks.length === 1 && !isZeroLengthToken(toks[0])) {
+        hasScrollPadInline = true;
+      } else if (toks.length >= 2 && !isZeroLengthToken(toks[1])) {
+        hasScrollPadInline = true;
+      }
+    }
+  }
+
+  return { leftPx, rightPx, hasScrollPadInline };
+}
+
+// Helper R41 (parte CSS): R41.1, R41.2 y parte CSS de R41.3
+function checkR41Css(normRel, content) {
+  let count = 0;
+  const blocks = parseRawCssBlocks(content);
+  const isUiComponentCss = normRel.startsWith('components/ui/');
+
+  for (const b of blocks) {
+    const sel = b.selector;
+    const body = b.cleanBody;
+
+    // R41.1: Prohibir display: flex | inline-flex combinado con text-overflow: ellipsis en el mismo bloque
+    const hasFlex = /(?:^|[;\s])display\s*:\s*(?:inline-)?flex(?=[;\s!}]|$)/i.test(body);
+    const hasEllipsis = /(?:^|[;\s])text-overflow\s*:\s*ellipsis(?=[;\s!}]|$)/i.test(body);
+    if (hasFlex && hasEllipsis) {
+      count++;
+    }
+
+    // R41.2a: Prohibir overflow-x: auto|scroll|hidden junto con overflow-y: visible en el mismo bloque
+    const hasOverflowXClip = /(?:^|[;\s])overflow-x\s*:\s*(?:auto|scroll|hidden)(?=[;\s!}]|$)/i.test(body);
+    const hasOverflowYVisible = /(?:^|[;\s])overflow-y\s*:\s*visible(?=[;\s!}]|$)/i.test(body);
+    if (hasOverflowXClip && hasOverflowYVisible) {
+      count++;
+    }
+
+    // R41.2b: Scrollers horizontales (overflow-x: auto|scroll) fuera de tablas y [data-modal-carousel]
+    // deben declarar padding-inline >= 6px y scroll-padding-inline explícito (salvo /* scroll-pad-ok: <motivo> */)
+    const hasHorizontalScroll = /(?:^|[;\s])overflow-x\s*:\s*(?:auto|scroll)(?=[;\s!}]|$)/i.test(body);
+    if (hasHorizontalScroll) {
+      const isTableScroller = /table/i.test(sel);
+      const isModalCarousel = /data-modal-carousel/i.test(sel);
+      const scrollPadOkMatch = /\/\*\s*scroll-pad-ok\s*:\s*([^*/]+?)\s*\*\//.exec(b.rawBody);
+      const hasValidScrollPadOk = Boolean(scrollPadOkMatch && scrollPadOkMatch[1].trim().length >= 15);
+      if (!isTableScroller && !isModalCarousel && !hasValidScrollPadOk) {
+        const info = getInlinePaddingAndScrollPadding(body);
+        if (info.leftPx < 6 || info.rightPx < 6 || !info.hasScrollPadInline) {
+          count++;
+        }
+      }
+    }
+
+    // R41.3 (parte CSS): en src/components/ui/**, todo .panel/.popover con position: fixed exige z-index: var(--z-popover-top)
+    if (isUiComponentCss && /\.(?:panel|popover)\b/.test(sel)) {
+      const isFixed = /(?:^|[;\s])position\s*:\s*fixed(?=[;\s!}]|$)/i.test(body);
+      if (isFixed) {
+        const hasPopoverTopZ = /(?:^|[;\s])z-index\s*:\s*var\(\s*--z-popover-top\s*\)/i.test(body);
+        if (!hasPopoverTopZ) {
+          count++;
+        }
+      }
+    }
+  }
+
+  return count;
+}
+
+// Caché en memoria de contenido CSS leído durante una corrida de auditoría
+const cssFileCache = new Map();
+
+function readCssCached(absPath) {
+  let cached = cssFileCache.get(absPath);
+  if (cached === undefined) {
+    cached = fs.existsSync(absPath) ? fs.readFileSync(absPath, 'utf-8') : null;
+    cssFileCache.set(absPath, cached);
+  }
+  return cached;
+}
+
+// Resuelve todos los archivos CSS importados por un TSX (siguiendo @import './*.css' anidados)
+function resolveImportedCssFiles(tsxFilePath, sf) {
+  const visited = new Set();
+  const queue = [];
+  for (const st of sf.statements) {
+    if (ts.isImportDeclaration(st) && st.moduleSpecifier && ts.isStringLiteral(st.moduleSpecifier)) {
+      const mod = st.moduleSpecifier.text;
+      if (mod.endsWith('.css')) {
+        queue.push(path.resolve(path.dirname(tsxFilePath), mod));
+      }
+    }
+  }
+
+  const contents = [];
+  while (queue.length > 0) {
+    const absPath = queue.shift();
+    if (!absPath || visited.has(absPath)) continue;
+    const cssText = readCssCached(absPath);
+    if (cssText === null) continue;
+    visited.add(absPath);
+    contents.push(cssText);
+
+    // Seguir @import relativos (ej. *.parte1.css, *.parte2.css)
+    const importRe = /@import\s+['"]([^'"]+\.css)['"]\s*;/g;
+    let m;
+    while ((m = importRe.exec(cssText)) !== null) {
+      queue.push(path.resolve(path.dirname(absPath), m[1]));
+    }
+  }
+
+  return contents;
+}
+
+// Extrae nombres de clase de CSS Module (styles.foo / styles['foo']) de un atributo className en TSX
+function extractStyleClassNames(classAttr, sf) {
+  const names = new Set();
+  if (!classAttr || !classAttr.initializer) return names;
+  const text = classAttr.initializer.getText(sf);
+  let m;
+  const dotRe = /\bstyles\.([a-zA-Z0-9_-]+)/g;
+  while ((m = dotRe.exec(text)) !== null) {
+    names.add(m[1]);
+  }
+  const bracketRe = /\bstyles\[\s*['"]([a-zA-Z0-9_-]+)['"]\s*\]/g;
+  while ((m = bracketRe.exec(text)) !== null) {
+    names.add(m[1]);
+  }
+  return names;
+}
+
+// Construye mapa por clase CSS para cruzar AST TSX <-> CSS en R21 y R41.3
+function buildCssClassMetadata(cssContents) {
+  const classInfo = new Map();
+  const overflowAllRe = /(?:^|[;\s])overflow\s*:\s*(?:hidden|auto|scroll|clip)(?=[;\s;!}]|$)/i;
+  const overflowXRe = /(?:^|[;\s])overflow-x\s*:\s*(?:hidden|auto|scroll|clip)(?=[;\s;!}]|$)/i;
+  const overflowYRe = /(?:^|[;\s])overflow-y\s*:\s*(?:hidden|auto|scroll|clip)(?=[;\s;!}]|$)/i;
+  const selectionOrPillShadowRe = /(?:^|[;\s])box-shadow\s*:[^;]*var\(\s*--elevation-(?:selection[a-z-]*|pill)\s*\)/i;
+  const posAbsoluteRe = /(?:^|[;\s])position\s*:\s*absolute(?=[;\s!}]|$)/i;
+  const posFixedRe = /(?:^|[;\s])position\s*:\s*fixed(?=[;\s!}]|$)/i;
+
+  const ensure = (cls) => {
+    let info = classInfo.get(cls);
+    if (!info) {
+      info = {
+        clipsX: false,
+        clipsY: false,
+        hasOverflowOrContain: false,
+        padX: false,
+        padY: false,
+        marginX: false,
+        marginY: false,
+        hasSelectionOrPillShadow: false,
+        isAbsolute: false,
+        isFixed: false,
+      };
+      classInfo.set(cls, info);
+    }
+    return info;
+  };
+
+  for (const css of cssContents) {
+    const clean = stripCssComments(css);
+    const blocks = parseCssBlocks(clean).filter((b) => !b.selector.startsWith('@') && !b.body.includes('{'));
+    for (const b of blocks) {
+      const pad = getBoxSpacingByAxis(b.body, 'padding');
+      const margin = getBoxSpacingByAxis(b.body, 'margin');
+      const clipsAll = overflowAllRe.test(b.body) || hasContainClipping(b.body);
+      const clipsX = clipsAll || overflowXRe.test(b.body);
+      const clipsY = clipsAll || overflowYRe.test(b.body);
+      const hasShadow = selectionOrPillShadowRe.test(b.body);
+      const isAbs = posAbsoluteRe.test(b.body);
+      const isFix = posFixedRe.test(b.body);
+
+      for (const rawSel of b.selector.split(',')) {
+        const sel = rawSel.trim();
+        if (!sel || sel.includes('::')) continue;
+        // Tomar el último segmento simple del selector para asociarlo a la clase objetivo
+        const segments = sel.split(/[\s>+~]+/).filter(Boolean);
+        const lastSeg = segments[segments.length - 1] || '';
+        const classMatches = lastSeg.match(/\.([a-zA-Z0-9_-]+)/g);
+        if (!classMatches) continue;
+        const isRootSimpleSel = segments.length === 1;
+        for (const cm of classMatches) {
+          const cls = cm.slice(1);
+          const info = ensure(cls);
+          if (isRootSimpleSel && !lastSeg.includes(':hover') && !lastSeg.includes(':active')) {
+            if (clipsX) info.clipsX = true;
+            if (clipsY) info.clipsY = true;
+            if (clipsX || clipsY) info.hasOverflowOrContain = true;
+            if (pad.hasX) info.padX = true;
+            if (pad.hasY) info.padY = true;
+            if (margin.hasX) info.marginX = true;
+            if (margin.hasY) info.marginY = true;
+            if (isAbs) info.isAbsolute = true;
+            if (isFix) info.isFixed = true;
+          }
+          if (hasShadow) {
+            info.hasSelectionOrPillShadow = true;
+          }
+        }
+      }
+    }
+  }
+
+  return classInfo;
+}
+
+// Helper R21 (cruce TSX <-> CSS Modules) + R41.3 (popovers absolutos en overflow y portales UI)
+function checkTsxCssContainment(filePath, normRel, content) {
+  let r21Count = 0;
+  let r41Count = 0;
+
+  if (normRel.includes('.test.') || normRel.includes('.spec.')) {
+    return { r21Count, r41Count };
+  }
+
+  // Salida rápida si el TSX no importa ningún CSS
+  if (!content.includes('.css')) {
+    return { r21Count, r41Count };
+  }
+
+  const sf = ts.createSourceFile(filePath, content, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const cssContents = resolveImportedCssFiles(filePath, sf);
+  if (cssContents.length === 0) {
+    return { r21Count, r41Count };
+  }
+
+  const classInfo = buildCssClassMetadata(cssContents);
+
+  // R41.3 (parte TSX): componentes UI con .panel/.popover position: fixed deben usar createPortal
+  if (normRel.startsWith('components/ui/')) {
+    const panelInfo = classInfo.get('panel');
+    const popoverInfo = classInfo.get('popover');
+    if ((panelInfo && panelInfo.isFixed) || (popoverInfo && popoverInfo.isFixed)) {
+      if (!content.includes('createPortal')) {
+        r41Count++;
+      }
+    }
+  }
+
+  const popoverNameRe = /(?:popover|dropdown|menu|tooltip|pickerPanel)/i;
+  const flaggedR21 = new Set();
+  const flaggedR41 = new Set();
+
+  // Recorrer árbol JSX manteniendo pila de ancestros (se reinicia dentro de createPortal)
+  const visit = (node, ancestors) => {
+    if (ts.isCallExpression(node)) {
+      const exprText = node.expression.getText(sf);
+      if (exprText === 'createPortal' || exprText.endsWith('.createPortal')) {
+        // El primer argumento de createPortal se monta fuera del subárbol DOM actual
+        if (node.arguments.length > 0) {
+          visit(node.arguments[0], []);
+        }
+        for (let i = 1; i < node.arguments.length; i++) {
+          visit(node.arguments[i], ancestors);
+        }
+        return;
+      }
+    }
+
+    if (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node)) {
+      const open = ts.isJsxElement(node) ? node.openingElement : node;
+      const tag = open.tagName.getText(sf);
+      let classAttr = null;
+      let isModalCarousel = false;
+      for (const attr of open.attributes.properties) {
+        if (ts.isJsxAttribute(attr) && attr.name) {
+          const attrName = attr.name.getText(sf);
+          if (attrName === 'className') classAttr = attr;
+          if (attrName === 'data-modal-carousel') isModalCarousel = true;
+        }
+      }
+      const clsSet = extractStyleClassNames(classAttr, sf);
+
+      // Evaluar R41.3: elemento absoluto tipo popover/dropdown/menu dentro de ancestro con overflow
+      for (const cls of clsSet) {
+        const info = classInfo.get(cls);
+        if (info && info.isAbsolute && popoverNameRe.test(cls)) {
+          for (const anc of ancestors) {
+            for (const ancCls of anc.classes) {
+              const ancInfo = classInfo.get(ancCls);
+              if (ancInfo && ancInfo.hasOverflowOrContain) {
+                const key = `${ancCls}=>${cls}`;
+                if (!flaggedR41.has(key)) {
+                  flaggedR41.add(key);
+                  r41Count++;
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // Evaluar R21 (cruce clases planas): hijo con --elevation-selection* o --elevation-pill (o <SegmentedControl>)
+      // dentro de ancestro con overflow/contain y padding 0 sin ancestro intermedio con padding en ese eje
+      const childHasSelectionOrPill =
+        tag === 'SegmentedControl' ||
+        Array.from(clsSet).some((cls) => classInfo.get(cls)?.hasSelectionOrPillShadow);
+
+      if (childHasSelectionOrPill) {
+        const childMarginX = Array.from(clsSet).some((cls) => classInfo.get(cls)?.marginX);
+        const childMarginY = Array.from(clsSet).some((cls) => classInfo.get(cls)?.marginY);
+
+        let shieldedX = childMarginX;
+        let shieldedY = childMarginY;
+
+        for (let idx = ancestors.length - 1; idx >= 0; idx--) {
+          const anc = ancestors[idx];
+          if (anc.isModalCarousel) {
+            shieldedX = true;
+            shieldedY = true;
+            break;
+          }
+          let ancPadX = false;
+          let ancPadY = false;
+          for (const ancCls of anc.classes) {
+            const ancInfo = classInfo.get(ancCls);
+            if (!ancInfo) continue;
+            if (ancInfo.padX) ancPadX = true;
+            if (ancInfo.padY) ancPadY = true;
+          }
+          for (const ancCls of anc.classes) {
+            const ancInfo = classInfo.get(ancCls);
+            if (!ancInfo || !ancInfo.hasOverflowOrContain) continue;
+            const clipsXZero = ancInfo.clipsX && !ancPadX && !shieldedX;
+            const clipsYZero = ancInfo.clipsY && !ancPadY && !shieldedY;
+            if (clipsXZero || clipsYZero) {
+              const childLabel = tag === 'SegmentedControl' ? 'SegmentedControl' : Array.from(clsSet).join('.');
+              const key = `${ancCls}=>${childLabel}`;
+              if (!flaggedR21.has(key)) {
+                flaggedR21.add(key);
+                r21Count++;
+              }
+            }
+          }
+          if (ancPadX) shieldedX = true;
+          if (ancPadY) shieldedY = true;
+        }
+      }
+
+      if (ts.isJsxElement(node)) {
+        const nextAncestors = [...ancestors, { classes: clsSet, isModalCarousel }];
+        for (const child of node.children) {
+          visit(child, nextAncestors);
+        }
+      }
+      return;
+    }
+
+    ts.forEachChild(node, (child) => visit(child, ancestors));
+  };
+
+  visit(sf, []);
+
+  return { r21Count, r41Count };
+}
+
+// Helper R41.4: exige overflow visible y flex-shrink: 0 en íconos animados, SubcategoriaIcon y MovimientoAvatar
+function checkR41IconsAndAvatars(filePath, normRel, content) {
+  let count = 0;
+  if (normRel.includes('.test.') || normRel.includes('.spec.')) return count;
+
+  const isAnimatedIcon = normRel.startsWith('components/ui/icons/animated/');
+  const isSubcategoriaIcon = normRel === 'components/ui/SubcategoriaIcon.tsx';
+  const isMovimientoAvatar = normRel === 'components/ui/MovimientoAvatar.tsx';
+  if (!isAnimatedIcon && !isSubcategoriaIcon && !isMovimientoAvatar) return count;
+
+  const sf = ts.createSourceFile(filePath, content, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+
+  const getAttrText = (openElem, name) => {
+    for (const attr of openElem.attributes.properties) {
+      if (ts.isJsxAttribute(attr) && attr.name && attr.name.getText(sf) === name && attr.initializer) {
+        return attr.initializer.getText(sf);
+      }
+    }
+    return '';
+  };
+
+  if (isAnimatedIcon) {
+    let svgCount = 0;
+    const visitIcon = (node) => {
+      if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+        const tag = node.tagName.getText(sf);
+        if (tag === 'motion.svg' || tag === 'svg') {
+          svgCount++;
+          const overflowAttr = getAttrText(node, 'overflow');
+          const styleAttr = getAttrText(node, 'style');
+          const hasOverflowVisible =
+            /['"]visible['"]/.test(overflowAttr) ||
+            /buildIconSvgStyle\s*\(/.test(styleAttr) ||
+            /overflow\s*:\s*['"]visible['"]/.test(styleAttr);
+          const hasFlexShrinkZero =
+            /buildIconSvgStyle\s*\(/.test(styleAttr) ||
+            /flexShrink\s*:\s*0\b/.test(styleAttr);
+          if (!hasOverflowVisible || !hasFlexShrinkZero) {
+            count++;
+          }
+        }
+      }
+      ts.forEachChild(node, visitIcon);
+    };
+    visitIcon(sf);
+
+    // Si es un wrapper sin <motion.svg> directo (ej. loader.tsx -> LunarLoader), verificar overflow visible y flexShrink: 0
+    if (svgCount === 0) {
+      const hasOverflow = /overflow\s*:\s*['"]visible['"]|buildIconSvgStyle\s*\(/.test(content);
+      const hasFlexShrink = /flexShrink\s*:\s*0\b|buildIconSvgStyle\s*\(/.test(content);
+      if (!hasOverflow || !hasFlexShrink) {
+        count++;
+      }
+    }
+  }
+
+  if (isSubcategoriaIcon) {
+    let imgFound = false;
+    const visitSub = (node) => {
+      if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+        if (node.tagName.getText(sf) === 'img') {
+          imgFound = true;
+          const styleAttr = getAttrText(node, 'style');
+          if (!/flexShrink\s*:\s*0\b/.test(styleAttr)) {
+            count++;
+          }
+        }
+      }
+      ts.forEachChild(node, visitSub);
+    };
+    visitSub(sf);
+    if (!imgFound) count++;
+  }
+
+  if (isMovimientoAvatar) {
+    const requiredTags = new Set(['img', 'Target', 'ArrowLeftRight', 'SubcategoriaIcon', 'CreditCard']);
+    const visitAvatar = (node) => {
+      if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+        const tag = node.tagName.getText(sf);
+        if (requiredTags.has(tag)) {
+          const styleAttr = getAttrText(node, 'style');
+          if (!/flexShrink\s*:\s*0\b/.test(styleAttr)) {
+            count++;
+          }
+        }
+      }
+      ts.forEachChild(node, visitAvatar);
+    };
+    visitAvatar(sf);
+  }
+
+  return count;
+}
+
 // Helper para R31: verifica si existen reglas :hover con transform/scale/translate fuera de @media (hover: hover)
 function checkHoverTransformOutsideMedia(css) {
   let violationsCount = 0;
@@ -866,19 +1448,23 @@ function auditTsxFile(filePath, relPath, content) {
     R15: 0, R16: 0, R17: 0, R18: 0, R19: 0,
     R20: 0, R21: 0, R22: 0, R23: 0, R24: 0, R25: 0,
     R26: 0, R27: 0, R28: 0, R29: 0, R30: 0, R31: 0,
-    R32: 0, R33: 0, R34: 0, R35: 0, R36: 0, R37: 0, R38: 0, R39: 0, R40: 0,
+    R32: 0, R33: 0, R34: 0, R35: 0, R36: 0, R37: 0, R38: 0, R39: 0, R40: 0, R41: 0,
   };
 
+  const normRel = relPath.replace(/\\/g, '/');
   const fileName = path.basename(filePath);
   const isModalCandidate = /Modal|Dialog|Drawer|Sheet/.test(fileName);
   const isCanonicalModal = relPath.endsWith('ui/Modal/Modal.tsx') || relPath.endsWith('ui\\Modal\\Modal.tsx');
+  const isDelegatedDesktopPopover =
+    relPath.endsWith('components/transferencias/TransferenciasFilterBar.tsx') ||
+    relPath.endsWith('components\\transferencias\\TransferenciasFilterBar.tsx');
   const usesModal = content.includes('<Modal') || content.includes('ui/Modal') || content.includes('@/components/ui/Modal');
 
   // R11: Modales y hojas propios que no usan Modal canónico (endurecido)
   if (!isCanonicalModal) {
     if (isModalCandidate && !usesModal) {
       violations.R11 = 1;
-    } else if (content.includes('createPortal(') && !usesModal) {
+    } else if (content.includes('createPortal(') && !usesModal && !isDelegatedDesktopPopover) {
       const hasInteractiveContent = /<form|<input|<button|<select|<textarea|role="dialog"/i.test(content);
       if (hasInteractiveContent) {
         violations.R11 = 1;
@@ -1208,6 +1794,14 @@ function auditTsxFile(filePath, relPath, content) {
     checkR40(sf);
   }
 
+  // R21 (cruce clases planas TSX <-> CSS Modules) y R41.3 (popovers en overflow / portales UI)
+  const containment = checkTsxCssContainment(filePath, normRel, content);
+  violations.R21 += containment.r21Count;
+  violations.R41 += containment.r41Count;
+
+  // R41.4: íconos animados, SubcategoriaIcon y MovimientoAvatar con overflow visible y flexShrink: 0
+  violations.R41 += checkR41IconsAndAvatars(filePath, normRel, content);
+
   return violations;
 }
 
@@ -1234,6 +1828,7 @@ function collectFiles(dir) {
 
 // Función principal
 export function runAudit(options = {}) {
+  cssFileCache.clear();
   const rootDir = options.root ? path.resolve(options.root) : path.join(REPO_ROOT, 'src');
   const baselinePath = options.baseline
     ? path.resolve(options.baseline)

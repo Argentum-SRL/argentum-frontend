@@ -218,10 +218,6 @@
   box-shadow: var(--elevation-xs);
 }
 
-.pillRelative {
-  position: relative;
-}
-
 .pillIconFlex {
   position: relative;
   display: flex;
@@ -279,19 +275,17 @@
   color: #ffffff;
 }
 
-/* ── Popovers (Dropdowns matching Transacciones) ─────────── */
+/* ── Popovers (Dropdowns portalizados a document.body) ── */
 .popover {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 0;
+  position: fixed;
   background: var(--surface);
   border-radius: 14px;
   box-shadow: var(--elevation-md);
   border: 1px solid var(--border);
   padding: 12px;
-  z-index: var(--z-raised);
+  z-index: var(--z-popover-top);
   min-width: min(220px, 100%);
-  max-width: 340px;
+  max-width: min(340px, calc(100% - 16px));
   animation: popoverFadeIn 0.15s cubic-bezier(0.16, 1, 0.3, 1);
   box-sizing: border-box;
 }
@@ -305,10 +299,6 @@
     opacity: 1;
     transform: translateY(0);
   }
-}
-
-.popoverDesktopOnly {
-  display: none;
 }
 
 .popoverDate {
@@ -711,20 +701,9 @@
     display: flex;
     align-items: center;
     gap: 8px;
+    flex-wrap: wrap;
+    min-width: 0;
     max-width: 100%;
-    /* Aloja sombras de píldoras activas en scroll horizontal sin recorte */
-    padding: 4px 2px;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-
-  .desktopFilterGroup::-webkit-scrollbar {
-    display: none;
-  }
-
-  .popoverDesktopOnly {
-    display: block;
   }
 
   .searchContainerDesktop {

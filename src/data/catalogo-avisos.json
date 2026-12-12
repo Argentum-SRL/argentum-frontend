@@ -276,5 +276,7 @@
   {"id":"pages/auth/verificar-email/VerificarEmail.tsx:111","archivo":"pages/auth/verificar-email/VerificarEmail.tsx","linea":111,"tipo":"error","titulo":"No se pudo mandar otro código. Probá de nuevo.","largo":46},
   {"id":"pages/auth/verificar-email/VerificarEmail.tsx:123","archivo":"pages/auth/verificar-email/VerificarEmail.tsx","linea":123,"tipo":"success","titulo":"Te va a llegar un código nuevo.","largo":31},
   {"id":"pages/auth/verificar-email/VerificarEmail.tsx:129","archivo":"pages/auth/verificar-email/VerificarEmail.tsx","linea":129,"tipo":"error","titulo":"No se pudo mandar otro código. Probá de nuevo.","largo":46},
+  {"id":"pages/TermsPage.tsx:290","archivo":"pages/TermsPage.tsx","linea":290,"tipo":"success","titulo":"Correo copiado.","largo":15},
+  {"id":"pages/TermsPage.tsx:294","archivo":"pages/TermsPage.tsx","linea":294,"tipo":"error","titulo":"No se pudo copiar el correo.","largo":28},
   {"id":"services/transaccion.service.ts:68","archivo":"services/transaccion.service.ts","linea":68,"tipo":"info","titulo":"Vas a ver cada cuota en Transacciones cuando vence la tarjeta.","largo":62}
 ]

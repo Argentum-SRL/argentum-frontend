@@ -1,6 +1,6 @@
 import { forwardRef } from 'react';
 import { motion, type Variants } from 'motion/react';
-import { useParentHover, mergeRefs } from '../core/use-parent-hover';
+import { useParentHover, mergeRefs, buildIconSvgStyle } from '../core/use-parent-hover';
 import type { IconProps } from '../core/types';
 import { EASINGS } from '../motion/easings';
 
@@ -36,6 +36,8 @@ export const Key = forwardRef<SVGSVGElement, IconProps>(
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
         {...props}
+        overflow={props.overflow ?? 'visible'}
+        style={buildIconSvgStyle(props.style)}
       >
         <motion.path
           d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4M15.5 7.5 11 12m4.5-4.5a5 5 0 1 0-7 7l6.5-6.5"

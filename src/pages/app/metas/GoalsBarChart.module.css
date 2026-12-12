@@ -420,6 +420,7 @@
 
 .sheetChevron {
   color: var(--text-3);
+  flex-shrink: 0;
 }
 
 .sheetActionDanger .sheetActionTitle {
@@ -502,6 +503,9 @@
   }
 
   .chartTitle {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
     white-space: nowrap; /* nowrap-ok: título de gráfico en su propia fila */
   }
 

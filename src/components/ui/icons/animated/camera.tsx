@@ -1,6 +1,6 @@
 import { forwardRef } from 'react';
 import { motion, type Variants } from 'motion/react';
-import { useParentHover, mergeRefs } from '../core/use-parent-hover';
+import { useParentHover, mergeRefs, buildIconSvgStyle } from '../core/use-parent-hover';
 import type { IconProps } from '../core/types';
 import { EASINGS } from '../motion/easings';
 
@@ -36,6 +36,8 @@ export const Camera = forwardRef<SVGSVGElement, IconProps>(
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
         {...props}
+        overflow={props.overflow ?? 'visible'}
+        style={buildIconSvgStyle(props.style)}
       >
         <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
         <motion.circle

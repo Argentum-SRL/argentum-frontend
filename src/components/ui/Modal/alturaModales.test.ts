@@ -81,6 +81,12 @@ const EXCEPCIONES: ExcepcionAltura[] = [
     motivo: 'lista desplegable acotada de SelectInput (320px)',
   },
   {
+    archivo: 'src/components/ui/PhoneCountrySelect/PhoneCountrySelect.module.css',
+    selector: '.panel',
+    propiedad: 'max-height',
+    motivo: 'listado desplegable scrolleable de países en desktop (280px, análogo a SelectInput)',
+  },
+  {
     archivo: 'src/components/transacciones/FilterBar.parte1.css',
     selector: '.popoverList',
     propiedad: 'max-height',

@@ -1,6 +1,6 @@
 import { forwardRef } from 'react';
 import { motion, type Variants } from 'motion/react';
-import { useParentHover, mergeRefs } from '../core/use-parent-hover';
+import { useParentHover, mergeRefs, buildIconSvgStyle } from '../core/use-parent-hover';
 import type { IconProps } from '../core/types';
 import { EASINGS } from '../motion/easings';
 
@@ -47,6 +47,8 @@ export const TrendingDown = forwardRef<SVGSVGElement, IconProps>(
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
         {...props}
+        overflow={props.overflow ?? 'visible'}
+        style={buildIconSvgStyle(props.style)}
       >
         <motion.path
           d="m22 17-8.5-8.5-5 5L2 7"

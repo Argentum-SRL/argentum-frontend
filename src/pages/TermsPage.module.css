@@ -817,7 +817,8 @@
     overflow-x: auto;
     overflow-y: hidden;
     -webkit-overflow-scrolling: touch;
-    padding: 4px 2px 10px;
+    padding: 8px 10px 12px;
+    scroll-padding-inline: 10px;
   }
 
   .summaryStrip {
@@ -871,7 +872,8 @@
     flex-wrap: nowrap;
     -webkit-overflow-scrolling: touch;
     scroll-behavior: smooth;
-    padding: 4px 2px 10px;
+    padding: 8px 10px 12px;
+    scroll-padding-inline: 10px;
     width: 100%;
   }
 

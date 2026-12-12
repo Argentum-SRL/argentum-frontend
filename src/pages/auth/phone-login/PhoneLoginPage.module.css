@@ -17,12 +17,11 @@
 .phoneInputWrap {
   display: flex;
   align-items: center;
-  height: 48px;
+  min-height: 48px;
   border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--surface);
   transition: border-color 0.15s;
-  overflow: hidden;
 }
 
 .phoneInputWrap:focus-within {

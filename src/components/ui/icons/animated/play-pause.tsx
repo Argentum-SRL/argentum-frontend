@@ -1,6 +1,6 @@
 import { forwardRef } from 'react';
 import { motion, type Variants } from 'motion/react';
-import { useParentHover, mergeRefs } from '../core/use-parent-hover';
+import { useParentHover, mergeRefs, buildIconSvgStyle } from '../core/use-parent-hover';
 import type { IconProps } from '../core/types';
 import { EASINGS } from '../motion/easings';
 
@@ -54,6 +54,8 @@ export const Play = forwardRef<SVGSVGElement, IconProps>(
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
         {...props}
+        overflow={props.overflow ?? 'visible'}
+        style={buildIconSvgStyle(props.style)}
       >
         <motion.polygon
           points="6 3 20 12 6 21 6 3"
@@ -91,6 +93,8 @@ export const Pause = forwardRef<SVGSVGElement, IconProps>(
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
         {...props}
+        overflow={props.overflow ?? 'visible'}
+        style={buildIconSvgStyle(props.style)}
       >
         <motion.line x1="10" x2="10" y1="4" y2="20" animate={controls} variants={pauseBar1} />
         <motion.line x1="14" x2="14" y1="4" y2="20" animate={controls} variants={pauseBar2} />
@@ -125,6 +129,8 @@ export const PlayCircle = forwardRef<SVGSVGElement, IconProps>(
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
         {...props}
+        overflow={props.overflow ?? 'visible'}
+        style={buildIconSvgStyle(props.style)}
       >
         <circle cx="12" cy="12" r="10" />
         <motion.polygon
@@ -163,6 +169,8 @@ export const PauseCircle = forwardRef<SVGSVGElement, IconProps>(
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
         {...props}
+        overflow={props.overflow ?? 'visible'}
+        style={buildIconSvgStyle(props.style)}
       >
         <circle cx="12" cy="12" r="10" />
         <motion.line x1="10" x2="10" y1="15" y2="9" animate={controls} variants={pauseBar1} />

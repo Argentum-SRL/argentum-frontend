@@ -151,8 +151,7 @@
 }
 
 .categoryPath {
-  display: inline-flex;
-  align-items: center;
+  display: block;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -181,9 +180,7 @@
   font-weight: 500;
   color: var(--text-2);
   max-width: 140px;
-  white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
   flex-shrink: 0;
 }
 
@@ -192,6 +189,8 @@
   height: 13px;
   object-fit: contain;
   border-radius: 2px;
+  flex-shrink: 0;
+  display: block;
 }
 
 .walletIcon {
@@ -200,6 +199,8 @@
 }
 
 .walletText {
+  display: block;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

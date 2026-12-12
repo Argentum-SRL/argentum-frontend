@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useMemo } from 'react'
+import React, { useState, useRef, useEffect, useLayoutEffect, useMemo } from 'react'
 import { esPunteroFino } from '@/utils/foco'
 import { X, Search, ChevronDown, Filter, Calendar, Wallet, Banknote, DollarSign, Check, Star, TrendingUp } from '@/components/ui/icons'
 import styles from './FilterBar.module.css'
@@ -21,6 +21,43 @@ interface FilterBarProps {
   categorias: Categoria[]
   hasActiveFilters: boolean
   showMonedaFilter?: boolean
+}
+
+const POPOVER_VIEWPORT_MARGIN = 12
+
+// Acota popovers absolutos al ancho visible para evitar desbordes laterales en tablet (768px)
+function usePopoverViewportClamp(
+  isOpen: boolean,
+  popoverRef: React.RefObject<HTMLDivElement | null>,
+) {
+  useLayoutEffect(() => {
+    if (!isOpen) return
+    const el = popoverRef.current
+    if (!el) return
+
+    const clamp = () => {
+      el.style.left = ''
+      el.style.right = ''
+      const rect = el.getBoundingClientRect()
+      const parentLeft = rect.left - el.offsetLeft
+      const maxRight = window.innerWidth - POPOVER_VIEWPORT_MARGIN
+
+      if (rect.right > maxRight || rect.left < POPOVER_VIEWPORT_MARGIN) {
+        const targetViewportLeft = Math.max(
+          POPOVER_VIEWPORT_MARGIN,
+          Math.min(rect.left, maxRight - rect.width),
+        )
+        el.style.left = `${targetViewportLeft - parentLeft}px`
+        el.style.right = 'auto'
+      }
+    }
+
+    clamp()
+    window.addEventListener('resize', clamp)
+    return () => {
+      window.removeEventListener('resize', clamp)
+    }
+  }, [isOpen, popoverRef])
 }
 
 function useClickOutside(
@@ -86,6 +123,15 @@ export default function FilterBar({
   const catRef = useRef<HTMLDivElement>(null)
   const dateRef = useRef<HTMLDivElement>(null)
   const monedaRef = useRef<HTMLDivElement>(null)
+  const walletPopoverRef = useRef<HTMLDivElement>(null)
+  const catPopoverRef = useRef<HTMLDivElement>(null)
+  const datePopoverRef = useRef<HTMLDivElement>(null)
+  const monedaPopoverRef = useRef<HTMLDivElement>(null)
+
+  usePopoverViewportClamp(walletPopoverOpen, walletPopoverRef)
+  usePopoverViewportClamp(catPopoverOpen, catPopoverRef)
+  usePopoverViewportClamp(datePopoverOpen, datePopoverRef)
+  usePopoverViewportClamp(monedaPopoverOpen, monedaPopoverRef)
 
   useClickOutside(walletRef, () => setWalletPopoverOpen(false))
   useClickOutside(catRef, () => {
@@ -645,7 +691,7 @@ export default function FilterBar({
               </IconButton>
             )}
             {walletPopoverOpen && (
-              <div className={`${styles.popover} ${styles.popoverDesktopOnly}`}>
+              <div ref={walletPopoverRef} className={`${styles.popover} ${styles.popoverDesktopOnly}`}>
                 <div className={styles.popoverTitle}>Billetera / Cuenta</div>
                 {renderBilleterasList()}
               </div>
@@ -699,7 +745,7 @@ export default function FilterBar({
               </IconButton>
             )}
             {catPopoverOpen && (
-              <div className={`${styles.popover} ${styles.popoverDesktopOnly} ${styles.catPopover}`}>
+              <div ref={catPopoverRef} className={`${styles.popover} ${styles.popoverDesktopOnly} ${styles.catPopover}`}>
                 <div className={styles.popoverTitleRow}>
                   <div className={styles.popoverTitle}>
                     {filters.tipo === 'egreso' ? 'Categorías de gasto' : filters.tipo === 'ingreso' ? 'Categorías de ingreso' : 'Categorías'}
@@ -747,7 +793,7 @@ export default function FilterBar({
               </IconButton>
             )}
             {datePopoverOpen && (
-              <div className={`${styles.popover} ${styles.popoverDesktopOnly} ${styles.popoverRight}`}>
+              <div ref={datePopoverRef} className={`${styles.popover} ${styles.popoverDesktopOnly} ${styles.popoverRight}`}>
                 <div className={styles.popoverTitle}>Rango de fechas</div>
                 {renderDateForm()}
               </div>
@@ -786,7 +832,7 @@ export default function FilterBar({
                 </IconButton>
               )}
               {monedaPopoverOpen && (
-                <div className={`${styles.popover} ${styles.popoverDesktopOnly} ${styles.popoverRight}`}>
+                <div ref={monedaPopoverRef} className={`${styles.popover} ${styles.popoverDesktopOnly} ${styles.popoverRight}`}>
                   <div className={styles.popoverTitle}>Moneda</div>
                   <div className={styles.popoverList}>
                     <button

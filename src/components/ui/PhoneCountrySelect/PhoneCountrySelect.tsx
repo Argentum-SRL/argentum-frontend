@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react'
+import { createPortal } from 'react-dom'
 import { ChevronDown, Check } from '@/components/ui/icons'
 import Modal from '@/components/ui/Modal/Modal'
 import { useViewport } from '@/hooks/useViewport'
@@ -28,26 +29,43 @@ export const PhoneCountrySelect: React.FC<PhoneCountrySelectProps> = ({
   const wrapperRef = useRef<HTMLDivElement>(null)
   const panelElRef = useRef<HTMLDivElement | null>(null)
 
+  // Calcula y actualiza la posición fija del panel desktop acotada al viewport
+  const updatePosition = useCallback(() => {
+    if (isMobile || !wrapperRef.current || !panelElRef.current) return
+    const rect = wrapperRef.current.getBoundingClientRect()
+    const panelHeight = Math.min(countries.length * 44 + 8, 280)
+    const spaceBelow = window.innerHeight - rect.bottom
+    const spaceAbove = rect.top
+    const rawTop = spaceBelow >= panelHeight || spaceBelow >= spaceAbove
+      ? rect.bottom + 4
+      : rect.top - panelHeight - 4
+    const top = Math.max(8, Math.min(rawTop, window.innerHeight - 8 - panelHeight))
+    let left = rect.left
+    const panelWidth = 200
+    if (left + panelWidth > window.innerWidth - 8) left = window.innerWidth - panelWidth - 8
+    if (left < 8) left = 8
+
+    panelElRef.current.style.top = `${top}px`
+    panelElRef.current.style.left = `${left}px`
+    panelElRef.current.style.width = `${panelWidth}px`
+  }, [isMobile, countries.length])
+
   const panelRef = useCallback((node: HTMLDivElement | null) => {
     panelElRef.current = node
-    if (node && !isMobile && wrapperRef.current) {
-      const rect = wrapperRef.current.getBoundingClientRect()
-      const panelHeight = Math.min(countries.length * 44 + 8, 280)
-      const spaceBelow = window.innerHeight - rect.bottom
-      const spaceAbove = rect.top
-      const top = spaceBelow >= panelHeight || spaceBelow >= spaceAbove
-        ? rect.bottom + 4
-        : rect.top - panelHeight - 4
-      let left = rect.left
-      const panelWidth = 200
-      if (left + panelWidth > window.innerWidth - 8) left = window.innerWidth - panelWidth - 8
-      if (left < 8) left = 8
-
-      node.style.top = `${top}px`
-      node.style.left = `${left}px`
-      node.style.width = `${panelWidth}px`
+    if (node) {
+      updatePosition()
     }
-  }, [isMobile, countries.length])
+  }, [updatePosition])
+
+  useEffect(() => {
+    if (!open || isMobile) return
+    window.addEventListener('resize', updatePosition)
+    window.addEventListener('scroll', updatePosition, true)
+    return () => {
+      window.removeEventListener('resize', updatePosition)
+      window.removeEventListener('scroll', updatePosition, true)
+    }
+  }, [open, isMobile, updatePosition])
 
   useEffect(() => {
     if (!open) return
@@ -93,9 +111,12 @@ export const PhoneCountrySelect: React.FC<PhoneCountrySelectProps> = ({
         {optionsList}
       </Modal>
     ) : (
-      <div ref={panelRef} className={styles.panel}>
-        {optionsList}
-      </div>
+      typeof document !== 'undefined' ? createPortal(
+        <div ref={panelRef} className={styles.panel}>
+          {optionsList}
+        </div>,
+        document.body,
+      ) : null
     )
   ) : null
 

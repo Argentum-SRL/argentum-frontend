@@ -116,18 +116,20 @@ Todos los tokens de elevación están centralizados y controlados en [elevation.
 
 ---
 
-## 5. REGLA FUNDAMENTAL DE CONTENCIÓN ESTRICTA (R21)
+## 5. REGLA FUNDAMENTAL DE CONTENCIÓN ESTRICTA (R21 Y R41)
 
-Ningún contenedor que recorta (`overflow: hidden`, `overflow: auto`, `overflow: scroll`, `overflow: clip` o `contain: paint`) puede cortar la sombra, el levantamiento físico (`transform: translateY(...)`, `scale(...)`) ni el anillo de foco (`focus-visible`) de sus elementos hijos.
+Ningún contenedor que recorta (`overflow: hidden`, `overflow: auto`, `overflow: scroll`, `overflow: clip` o `contain: paint | strict | content`) puede cortar la sombra, el levantamiento físico (`transform: translateY(...)`, `scale(...)`) ni el anillo de foco (`focus-visible`) de sus elementos hijos.
 
 ### Especificaciones de Contención:
-1. **Padding Perimetral:** El contenedor exterior debe tener un padding mayor o igual al alcance (`reach`) máximo de la elevación o levantamiento del hijo.
+1. **Padding Perimetral:** El contenedor exterior debe tener un padding mayor o igual al alcance (`reach`) máximo de la elevación o levantamiento del hijo. `R21` audita tanto selectores descendientes CSS como clases planas de CSS Modules cruzadas mediante el AST TSX (incluyendo `contain: paint | strict | content`, `--elevation-selection*` y `--elevation-pill`).
 2. **Carruseles de Billeteras y Tarjetas con Scroll (`[data-modal-carousel]`):**
-   - Aire vertical obligatorio en `tokens.css`: `--carousel-reach-top: 10px` (cubre levantamiento `translateY(-2px)` y borde superior de sombra) y `--carousel-reach-bottom: 18px` (cubre el alcance inferior de `--elevation-selection-carousel` en Light y Dark Mode).
+   - Aire vertical obligatorio en `tokens.css`: `--carousel-reach-top: 10px` (cubre levantamiento `translateY(-2px)` y borde superior de sombra) y `--carousel-reach-bottom: 20px` (cubre el alcance conservador inferior de `--elevation-selection-carousel` en Light y Dark Mode).
    - Scroller (`[data-modal-carousel]`): `overflow-x: auto; overflow-y: hidden;`, `padding-top: var(--carousel-reach-top); padding-bottom: var(--carousel-reach-bottom);`, compensación vertical con margen negativo patrón (4) (`r03-ok`) y sangrado full-bleed (`padding-inline: var(--modal-pad-x); scroll-padding-inline: var(--modal-pad-x);`).
    - Pista interior (`[data-modal-carousel-track]`): reasigna `--elevation-selection-modal: var(--elevation-selection-carousel);` y mantiene `overflow: visible;`.
-3. **Emisión Automática de Contexto Modal (`Modal.tsx`):** El componente base `Modal` emite `data-elevation-context="modal"` en su contenedor para que todo `SelectableSurface` anidado herede automáticamente `--elevation-selection-modal` sin requerir prop manual.
-4. **Prohibición Absoluta de Márgenes Negativos Arbitrarios:** Se prohíbe el uso de márgenes negativos (`margin: -...`) para compensar recortes de contenedor fuera de los 4 patrones documentados con comentario `/* r03-ok: ... */` (custodiado por R03 = 0).
+3. **Scrollers Horizontales de Chips, Pestañas y Vistas (`R41.2`):**
+   - Todo contenedor con `overflow-x: auto | scroll` fuera de tablas (`*table*`) y `[data-modal-carousel]` debe declarar `padding-inline >= 6px` y `scroll-padding-inline` explícito (salvo comentario `/* scroll-pad-ok: <motivo> */`), y queda prohibido combinar `overflow-x: auto | scroll | hidden` con `overflow-y: visible`.
+4. **Emisión Automática de Contexto Modal (`Modal.tsx`):** El componente base `Modal` emite `data-elevation-context="modal"` en su contenedor para que todo `SelectableSurface` anidado herede automáticamente `--elevation-selection-modal` sin requerir prop manual. En grillas/selectores compactos dentro de modales (`.catGrid`, `.redGrid`, `.colorSwatchesGrid`), usar `--elevation-selection-carousel` sin `scale()` para evitar recortes laterales.
+5. **Prohibición Absoluta de Márgenes Negativos Arbitrarios:** Se prohíbe el uso de márgenes negativos (`margin: -...`) para compensar recortes de contenedor fuera de los 4 patrones documentados con comentario `/* r03-ok: ... */` (custodiado por R03 = 0).
 
 ## 3. JERARQUÍA ESPACIAL Y CONTEXTO
 
@@ -166,7 +168,7 @@ Página / Canvas (Nivel 0)
 | **PILL** | `--elevation-pill` | `2px / 6px` (Dark `8px`) | Píldora activa del selector cápsula oficial (`SegmentedControl`). |
 | **SEL** | `--elevation-selection` | `10px / 24px` | Selección física en páginas: tarjeta de método de pago, opción de moneda o cotización en vista estándar. |
 | **SEL-M** | `--elevation-selection-modal` | `12px / 26px` | Selección física dentro de modales (heredada automáticamente mediante `data-elevation-context="modal"` en `Modal.tsx`). |
-| **SEL-C** | `--elevation-selection-carousel` | `6px / 12px` (alcance `20px`) | Selección física contenida en carruseles de modales (`--carousel-reach-top: 10px`, `--carousel-reach-bottom: 18px`). |
+| **SEL-C** | `--elevation-selection-carousel` | `6px / 12px` (alcance `20px`) | Selección física contenida en carruseles y grillas de modales (`--carousel-reach-top: 10px`, `--carousel-reach-bottom: 20px`). |
 
 ---
 
@@ -371,11 +373,11 @@ Para garantizar que ninguna nueva contribución agregue sombras literales, `text
 # Auditoría estricta de elevación (falla automáticamente con exit code 1 ante > 0 hallazgos)
 npm run audit:elevation
 
-# Auditoría integral de reglas de diseño unificado contra la línea base (incluye R04, R05 y R21)
+# Auditoría integral de reglas de diseño unificado contra la línea base (incluye R04, R05, R21 y R41)
 npm run audit:rules
 
 # Flujo completo de lint (ejecuta eslint + audit:rules + audit:elevation)
 npm run lint
 ```
 
-El candado `npm run audit:elevation` corre de manera obligatoria dentro de `npm run lint` y en el hook `pre-push` (`scripts/install-hooks.mjs`), validando en todos los archivos `.css`, `.scss`, `.tsx`, `.ts`, `.jsx` y `.js` de `src/` que toda declaración utilice exclusivamente `var(--elevation-*)`, `var(--focus-ring)` o `var(--drop-shadow-*)`.
+El candado `npm run audit:elevation` corre de manera obligatoria dentro de `npm run lint` y en el hook `pre-push` (`scripts/install-hooks.mjs`), validando en todos los archivos `.css`, `.scss`, `.tsx`, `.ts`, `.jsx` y `.js` de `src/` que toda declaración utilice exclusivamente `var(--elevation-*)`, `var(--focus-ring)` o `var(--drop-shadow-*)`. La contención anti-recortes se verifica además con `R21 = 0`, `R41 = 0` y la suite unitaria `src/styles/contencionRecortes.test.ts`.

@@ -1,4 +1,4 @@
-import { memo, useState } from 'react'
+import { memo, useState, type CSSProperties } from 'react'
 import { getSubcategoriaVisual, getCategoriaVisual } from '@/lib/utils/categoria.utils'
 
 interface SubcategoriaIconProps {
@@ -6,10 +6,11 @@ interface SubcategoriaIconProps {
   parentCategory?: string | null
   size?: number
   className?: string
+  style?: CSSProperties
   onError?: () => void
 }
 
-export const SubcategoriaIcon = memo(({ nombre, parentCategory, size = 24, className, onError }: SubcategoriaIconProps) => {
+export const SubcategoriaIcon = memo(({ nombre, parentCategory, size = 24, className, style, onError }: SubcategoriaIconProps) => {
   const [imgFailed, setImgFailed] = useState(false)
   const visual = getSubcategoriaVisual(nombre, parentCategory)
   const parentVisual = parentCategory ? getCategoriaVisual(parentCategory) : null
@@ -33,7 +34,7 @@ export const SubcategoriaIcon = memo(({ nombre, parentCategory, size = 24, class
       width={size}
       height={size}
       loading="lazy"
-      style={{ objectFit: 'contain' }}
+      style={{ objectFit: 'contain', flexShrink: 0, display: 'block', ...style }}
       className={className}
       onError={handleError}
     />

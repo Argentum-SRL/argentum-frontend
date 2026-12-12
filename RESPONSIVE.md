@@ -61,7 +61,11 @@ Reglas para escribir el cambio:
 - Montos: nunca cortados con "…". Si no entran, `MontoFit` muestra la forma corta (`formatMontoCorto`: "$ 1,2 M") con el monto completo en `title` y `aria-label`. En `PageSummaryBar`, todo ítem con monto lleva `valorCorto`.
 - `white-space: nowrap` solo con ellipsis + title, con `MontoFit`, o con el comentario `/* nowrap-ok: <motivo> */` en la misma línea.
 - Nada de `100vw` (incluye la barra de scroll y genera desborde horizontal): `100%`.
-- Anchos fijos grandes con `min(Npx, 100%)`.
+- Anchos fijos grandes con `min(Npx, 100%)`. En cajas de input/calendario con `overflow: hidden` sensibles al escalado de `1920px`/`2560px`, usar `min-height` en lugar de `height` rígido.
+- Scrollers horizontales (`overflow-x: auto|scroll`) fuera de tablas y `[data-modal-carousel]`: declarar `padding-inline >= 6px` y `scroll-padding-inline` explícito (salvo `/* scroll-pad-ok: <motivo> */`) para que sombras, focos y zonas táctiles no se recorten en el primer y último ítem.
+- Truncamiento seguro: nunca combinar `display: flex|inline-flex` con `text-overflow: ellipsis` en el mismo bloque; aplicar `ellipsis` sobre un hijo bloque/inline-block con `min-width: 0`.
+- Popovers y desplegables: nunca dejar un popover `position: absolute` dentro de un ancestro con `overflow`; los paneles/popovers `position: fixed` de `components/ui` deben usar `createPortal` + `z-index: var(--z-popover-top)` y clamp X/Y al viewport.
+- Íconos SVG animados y avatares (`ui/icons/animated`, `SubcategoriaIcon`, `MovimientoAvatar`): `overflow="visible"` / `overflow: 'visible'` y `flex-shrink: 0` obligatorios para evitar recortes de trazos y aplastamiento en `320px`/`375px`.
 - Excepciones permanentes: el selector Pesos/Dólares de `BalanceCard`; la cápsula sin pista, card ni fondo detrás; el pie de los modales (`ModalFooter`); controles de terceros (`GoogleLoginButton` en iframe de Google con alto 40px en `toque-ok`, y `sileo` con `--sileo-width: 100%` acotado dentro de `@media (max-width: 767.98px)`).
 
 ## 5. Ajustes finos dentro del celular (chico vs grande) sin cortes nuevos
@@ -82,6 +86,7 @@ Ejemplo: gap de 8px en 320 y 12px desde 768 → `gap: clamp(8px, calc(8px + 4 * 
 - `max-width: 768px`, `max-width: 767px`, `max-width: 1024px` y `max-width: 1023px` (se solapan o dejan huecos en los bordes).
 - `window.innerWidth` o `matchMedia` de ancho fuera de `useViewport`.
 - Achicar la letra o el área de toque para que algo entre.
+- Combinar `display: flex|inline-flex` con `text-overflow: ellipsis` (`R41.1`) o `overflow-x: auto|scroll|hidden` con `overflow-y: visible` (`R41.2`).
 
 ## 7. Controles automáticos (si fallan, el cambio está mal; nunca se aflojan para que pasen)
 
@@ -90,7 +95,8 @@ Ejemplo: gap de 8px en 320 y 12px desde 768 → `gap: clamp(8px, calc(8px + 4 * 
 - `src/styles/responsiveAreas.test.ts`: reglas `R1`–`R8` (incluyendo `R8`: cero bloques `@media` duplicados por archivo `.css`) y cobertura total del 100% de `.css` y `.tsx` (no test) de `src/` mediante `AREAS` + lista cerrada `SIN_PANTALLA` (`COBERTURA`). Cualquier carpeta o pantalla nueva se agrega a `AREAS` (o a `SIN_PANTALLA` con motivo solo si no dibuja estilos ni marcado propio).
 - `src/styles/cascadaMedia.test.ts`: garantiza que ninguna declaración dentro de `@media` quede pisada por una regla base posterior del mismo selector y propiedad, ni por selectores descendientes/modificadores base posteriores a `@media (max-width: 767.98px)`.
 - `src/styles/accesibilidad.test.ts`: `AC.1`–`AC.9`, incluyendo `AC.9` (prohibición de `outline` con `var(--focus-ring)` y `:focus-visible:focus-visible`).
-- `npm run lint` (incluye `audit:rules`, con `R15` sincronizado a la escala oficial y `R35` cubriendo todos los archivos bajo `src/pages/app/**` y espaciadores `::after`).
+- `src/styles/contencionRecortes.test.ts`: verifica `buildIconSvgStyle`, los 70 íconos animados (`overflow="visible"` + `flexShrink: 0`), `SubcategoriaIcon`, todas las ramas de `MovimientoAvatar`, y el cumplimiento de `R41 = 0` y `R21 = 0`.
+- `npm run lint` (incluye `audit:rules`, con `R15` sincronizado a la escala oficial, `R21` endurecido con `contain` + cruce AST TSX <-> CSS Modules, `R35` cubriendo todos los archivos bajo `src/pages/app/**` y espaciadores `::after`, y `R41 = 0` anti-recortes).
 
 ## 8. Checklist antes de dar algo por terminado
 

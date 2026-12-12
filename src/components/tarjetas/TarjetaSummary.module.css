@@ -449,6 +449,7 @@
 
 .vencimientoIcon {
   color: var(--text-3);
+  flex-shrink: 0;
 }
 
 .vencimientoLabel {

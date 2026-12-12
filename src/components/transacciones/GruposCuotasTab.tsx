@@ -916,7 +916,7 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
                   <div className={styles.rowMeta}>
                     {grupo.tarjeta_nombre && (
                       <>
-                        <span className={styles.metaCard}>
+                        <span className={styles.metaCard} title={grupo.tarjeta_nombre}>
                           {grupo.tarjeta_nombre}
                         </span>
                         <span className={styles.metaDot}>•</span>
@@ -936,7 +936,10 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
                     {grupo.cantidad_pendientes > 0 && grupo.proximo_vencimiento && (
                       <>
                         <span className={styles.metaDot}>•</span>
-                        <span className={styles.metaVencimiento}>
+                        <span
+                          className={styles.metaVencimiento}
+                          title={`Vence ${formatFecha(grupo.proximo_vencimiento)}`}
+                        >
                           Vence {formatFecha(grupo.proximo_vencimiento)}
                         </span>
                       </>

@@ -57,7 +57,7 @@
   --modal-max-h: 90dvh; /* Altura máxima permitida para el diálogo modal */
   --carousel-pad: var(--space-2xl); /* Padding de carruseles */
   --carousel-reach-top: 10px; /* Aire superior de la sombra y levantamiento de selección en carrusel sin recorte */
-  --carousel-reach-bottom: 18px; /* Alcance vertical inferior de la sombra de selección en carrusel (light y dark) */
+  --carousel-reach-bottom: 20px; /* Alcance vertical inferior de la sombra de selección en carrusel (light y dark) */
   --select-card-w-min: 208px; /* Ancho mínimo de card de billetera/tarjeta selectora en carrusel */
   --select-card-w-max: 248px; /* Ancho máximo de card de billetera/tarjeta selectora en carrusel */
 

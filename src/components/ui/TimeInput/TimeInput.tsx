@@ -71,8 +71,9 @@ export const TimeInput: React.FC<TimeInputProps> = ({
 
     const triggerRect = wrapperRef.current.getBoundingClientRect()
     const popover = popoverRef.current
-    const popoverWidth = 240
-    const popoverHeight = 270
+    const popoverRect = popover.getBoundingClientRect()
+    const popoverWidth = popoverRect.width || 240
+    const popoverHeight = popoverRect.height || 270
 
     let left = triggerRect.left
     if (left + popoverWidth > window.innerWidth - VIEWPORT_MARGIN) {
@@ -81,12 +82,12 @@ export const TimeInput: React.FC<TimeInputProps> = ({
     if (left < VIEWPORT_MARGIN) left = VIEWPORT_MARGIN
 
     const spaceBelow = window.innerHeight - triggerRect.bottom - VIEWPORT_MARGIN
-    let top: number
-    if (spaceBelow >= popoverHeight || spaceBelow >= 200) {
-      top = triggerRect.bottom + 6
-    } else {
-      top = triggerRect.top - popoverHeight - 6
-    }
+    const spaceAbove = triggerRect.top - VIEWPORT_MARGIN
+    const rawTop = (spaceBelow >= popoverHeight || spaceBelow >= spaceAbove)
+      ? triggerRect.bottom + 6
+      : triggerRect.top - popoverHeight - 6
+    const maxTop = Math.max(VIEWPORT_MARGIN, window.innerHeight - VIEWPORT_MARGIN - popoverHeight)
+    const top = Math.max(VIEWPORT_MARGIN, Math.min(rawTop, maxTop))
 
     popover.style.top = `${top}px`
     popover.style.left = `${left}px`

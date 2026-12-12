@@ -137,7 +137,13 @@
 .trackWrap {
   display: flex;
   flex-wrap: wrap;
-  border-radius: var(--radius-modal);
+  /* Concentricidad exacta con padding 4px: 12px interno + 4px = 16px externo */
+  border-radius: 16px;
+}
+
+.trackWrap .pill,
+.trackWrap .thumb {
+  border-radius: 12px;
 }
 
 .trackWrap .pill {
@@ -185,11 +191,18 @@
   .track:where(:not(.trackWrap):not(:has(.pillStacked))) {
     display: flex;
     flex-wrap: wrap;
+    /* Concentricidad exacta cuando envuelve en varias filas: 12px + 4px = 16px */
+    border-radius: 16px;
   }
 
   :where(.track:not(.trackWrap):not(:has(.pillStacked))) > .pill:where(:not(.pillStacked)) {
     flex: 1 1 auto;
     min-width: min(max-content, 100%);
+    border-radius: 12px;
+  }
+
+  :where(.track:not(.trackWrap):not(:has(.pillStacked))) > .thumb {
+    border-radius: 12px;
   }
 
   .fullWidth:where(:not(.trackWrap):not(:has(.pillStacked))) > .pill {

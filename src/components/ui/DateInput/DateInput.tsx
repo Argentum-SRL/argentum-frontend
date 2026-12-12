@@ -163,9 +163,11 @@ export const DateInput: React.FC<DateInputProps> = ({
     const spaceBelow = window.innerHeight - wrapperRect.bottom - VIEWPORT_MARGIN
     const spaceAbove = wrapperRect.top - VIEWPORT_MARGIN
 
-    const top = (spaceBelow >= popoverHeight || spaceBelow >= spaceAbove)
+    const rawTop = (spaceBelow >= popoverHeight || spaceBelow >= spaceAbove)
       ? wrapperRect.bottom + 6
       : wrapperRect.top - popoverHeight - 6
+    const maxTop = Math.max(VIEWPORT_MARGIN, window.innerHeight - VIEWPORT_MARGIN - popoverHeight)
+    const top = Math.max(VIEWPORT_MARGIN, Math.min(rawTop, maxTop))
 
     let left = wrapperRect.left
     if (left + popoverWidth > window.innerWidth - VIEWPORT_MARGIN) {

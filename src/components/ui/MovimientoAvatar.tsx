@@ -95,7 +95,7 @@ export const MovimientoAvatar = memo(({
       <Target
         size={size}
         className={className}
-        style={style}
+        style={{ flexShrink: 0, ...style }}
       />
     )
   }
@@ -129,7 +129,7 @@ export const MovimientoAvatar = memo(({
       <ArrowLeftRight
         size={size}
         className={className}
-        style={style}
+        style={{ flexShrink: 0, ...style }}
       />
     )
   }
@@ -142,6 +142,7 @@ export const MovimientoAvatar = memo(({
         parentCategory={visual.categoriaNombre}
         size={size}
         className={className}
+        style={{ flexShrink: 0, ...style }}
       />
     )
   }
@@ -163,7 +164,7 @@ export const MovimientoAvatar = memo(({
       <CreditCard
         size={fallbackIconSize ?? size}
         className={fallbackClassName}
-        style={fallbackStyle}
+        style={{ flexShrink: 0, ...fallbackStyle }}
       />
     )
   }

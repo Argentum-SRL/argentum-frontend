@@ -52,8 +52,11 @@
   border: 1px solid var(--surface-alt);
   border-radius: 12px;
   box-shadow: var(--elevation-md);
-  overflow: hidden;
+  max-height: 280px;
+  overflow-y: auto;
+  overflow-x: hidden;
   padding: 4px;
+  box-sizing: border-box;
 }
 
 /* ─── OPCIONES ────────────────────────────────────── */

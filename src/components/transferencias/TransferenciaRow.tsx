@@ -66,7 +66,7 @@ export const TransferenciaRow = memo(({
           <div className={styles.titleRow}>
             {esCrossCurrency ? (
               <span className={styles.accountsTitle} title={etiquetaFx}>
-                {etiquetaFx}
+                <span className={styles.bankName}>{etiquetaFx}</span>
               </span>
             ) : (
               <span className={styles.accountsTitle} title={`${visOrigen.nombre} → ${visDestino.nombre}`}>

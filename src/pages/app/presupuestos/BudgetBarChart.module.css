@@ -252,6 +252,8 @@
   display: flex;
   align-items: center;
   gap: 12px;
+  min-width: 0;
+  flex: 1;
 }
 
 .sheetIcon {
@@ -264,6 +266,7 @@
   justify-content: center;
   border: 1px solid var(--border);
   box-shadow: var(--elevation-none);
+  flex-shrink: 0;
 }
 
 .sheetTitle {
@@ -272,6 +275,7 @@
   color: var(--text);
   margin: 0;
   line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
 .sheetBadge {
@@ -300,6 +304,8 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .sheetSummaryLabel {
@@ -337,6 +343,8 @@
 .sheetSummaryMeta {
   display: flex;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
   font-size: 12px;
   font-weight: 600;
   color: var(--text-2);
@@ -449,6 +457,7 @@
 
 .sheetChevron {
   color: var(--text-3);
+  flex-shrink: 0;
 }
 
 .sheetActionDanger .sheetActionTitle {
@@ -531,6 +540,9 @@
   }
 
   .chartTitle {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
     white-space: nowrap; /* nowrap-ok: título de gráfico en su propia fila */
   }
 

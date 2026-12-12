@@ -287,11 +287,11 @@ export default function TermsPage() {
     try {
       await navigator.clipboard.writeText(CONTACT_EMAIL)
       setCopiedEmail(true)
-      sileo.success({ title: 'Correo copiado' })
+      sileo.success({ title: 'Correo copiado.' })
       if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current)
       copyTimerRef.current = window.setTimeout(() => setCopiedEmail(false), 2000)
     } catch {
-      sileo.error({ title: 'No se pudo copiar el correo' })
+      sileo.error({ title: 'No se pudo copiar el correo.' })
     }
   }, [])
 

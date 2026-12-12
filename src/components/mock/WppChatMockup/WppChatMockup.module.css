@@ -642,7 +642,7 @@
 
 @media (min-width: 1024px) {
   .chatArea {
-    width: 348px;
+    width: min(348px, 100%);
   }
 }
 

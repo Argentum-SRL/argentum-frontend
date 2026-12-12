@@ -560,8 +560,9 @@
     -webkit-overflow-scrolling: touch;
     scroll-behavior: smooth;
     gap: 8px;
-    /* Aloja la sombra --elevation-pill (8px) sin recorte en scroll horizontal */
-    padding: 4px 2px 8px;
+    /* Aloja la sombra --elevation-pill (hasta 10px en Dark Mode), foco y zona táctil sin recorte */
+    padding: 8px 10px 12px;
+    scroll-padding-inline: 10px;
     width: 100%;
     scrollbar-width: none;
     -ms-overflow-style: none;

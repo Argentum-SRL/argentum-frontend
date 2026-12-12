@@ -99,6 +99,7 @@
   font-weight: 700;
   color: var(--text);
   margin: 0;
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -205,6 +206,7 @@
 }
 
 .chipText {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -235,6 +237,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
+  flex-wrap: wrap;
 }
 
 .spentGroup,
@@ -242,6 +245,7 @@
   display: flex;
   flex-direction: column;
   gap: 0px;
+  min-width: 0;
 }
 
 .limitGroup {
@@ -293,6 +297,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
   font-size: 12px;
   margin-top: 1px;
 }

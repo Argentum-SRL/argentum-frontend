@@ -1,6 +1,21 @@
 import { useEffect, useRef, useCallback, useState } from 'react';
-import { useAnimation } from 'motion/react';
+import { useAnimation, type SVGMotionProps } from 'motion/react';
 import type { Controls } from './types';
+
+/**
+ * Combina los estilos base obligatorios de los íconos SVG animados:
+ * - overflow: 'visible' evita recortes de trazos animados fuera del viewBox
+ * - flexShrink: 0 evita aplastamiento horizontal dentro de filas flex estrechas
+ */
+export function buildIconSvgStyle(
+  style?: SVGMotionProps<SVGSVGElement>['style'],
+): SVGMotionProps<SVGSVGElement>['style'] {
+  return {
+    overflow: 'visible',
+    flexShrink: 0,
+    ...style,
+  };
+}
 
 export interface UseParentHoverOptions {
   isHovered?: boolean;

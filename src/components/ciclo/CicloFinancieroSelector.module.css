@@ -116,7 +116,7 @@
 /* ── Panel Popover Desktop para Otro Día Hábil ── */
 .pickerPanel {
   position: fixed;
-  z-index: var(--z-modal);
+  z-index: var(--z-popover-top);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-control);

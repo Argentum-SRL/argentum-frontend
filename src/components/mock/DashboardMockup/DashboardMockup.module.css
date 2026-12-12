@@ -130,7 +130,7 @@
 
 @media (min-width: 1024px) {
   .cardArea {
-    width: 340px;
+    width: min(340px, 100%);
   }
 }
 

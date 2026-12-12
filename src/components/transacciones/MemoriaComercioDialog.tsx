@@ -253,7 +253,7 @@ export const MemoriaComercioDialog: React.FC<MemoriaComercioDialogProps> = ({
                       <span className={styles.anteriorDot}>·</span>
                       <span className={styles.anteriorAmount}>{formatMonto(item.monto, item.moneda)}</span>
                       <span className={styles.anteriorDot}>·</span>
-                      <span className={styles.anteriorCategory}>{item.categoria_nombre}</span>
+                      <span className={styles.anteriorCategory} title={item.categoria_nombre}>{item.categoria_nombre}</span>
                     </div>
                   ))}
                 </div>

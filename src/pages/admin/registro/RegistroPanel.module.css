@@ -93,7 +93,7 @@
   }
 
   .filterWrap {
-    width: 280px;
+    width: min(280px, 100%);
     flex-shrink: 0;
   }
 }

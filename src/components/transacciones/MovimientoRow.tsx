@@ -181,7 +181,7 @@ const MovimientoRow = memo(({
         {/* Mobile metadata */}
         <div className={`${styles.mobileSubtitleRow} ${styles.mobileOnly}`} title={subtitle || undefined}>
           {subtitle && (
-            <span>{subtitle}</span>
+            <span className={styles.mobileSubtitleText} title={subtitle}>{subtitle}</span>
           )}
         </div>
       </div>

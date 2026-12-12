@@ -64,7 +64,9 @@
 .walletAvatarImg {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  padding: 2px;
+  box-sizing: border-box;
   display: block;
 }
 

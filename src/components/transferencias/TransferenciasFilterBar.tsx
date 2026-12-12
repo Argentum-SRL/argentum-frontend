@@ -1,4 +1,5 @@
-import React, { useState, useRef, useEffect } from 'react'
+import React, { useState, useRef, useEffect, useCallback } from 'react'
+import { createPortal } from 'react-dom'
 import { Search, X, Filter, Calendar, ChevronDown } from '@/components/ui/icons'
 import { IconButton } from '@/components/ui'
 import type { Billetera } from '@/types'
@@ -7,19 +8,36 @@ import SegmentedControl from '@/components/ui/SegmentedControl'
 import styles from './TransferenciasFilterBar.module.css'
 import { useViewport } from '@/hooks/useViewport'
 
-function useClickOutside(ref: React.RefObject<HTMLElement | null>, handler: () => void) {
+function useClickOutside(
+  triggerRef: React.RefObject<HTMLElement | null>,
+  popoverRef: React.RefObject<HTMLElement | null>,
+  handler: () => void,
+  active: boolean,
+) {
   useEffect(() => {
+    if (!active) return
     const listener = (e: MouseEvent | TouchEvent) => {
-      if (!ref.current || ref.current.contains(e.target as Node)) return
+      const target = e.target as Node
+      if (
+        (triggerRef.current && triggerRef.current.contains(target)) ||
+        (popoverRef.current && popoverRef.current.contains(target))
+      ) {
+        return
+      }
       handler()
+    }
+    const keyListener = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') handler()
     }
     document.addEventListener('mousedown', listener)
     document.addEventListener('touchstart', listener)
+    document.addEventListener('keydown', keyListener)
     return () => {
       document.removeEventListener('mousedown', listener)
       document.removeEventListener('touchstart', listener)
+      document.removeEventListener('keydown', keyListener)
     }
-  }, [ref, handler])
+  }, [triggerRef, popoverRef, handler, active])
 }
 
 export type TipoOperacionFilter = 'todas' | 'cuentas' | 'fx'
@@ -62,8 +80,50 @@ export const TransferenciasFilterBar: React.FC<TransferenciasFilterBarProps> = (
   const [datePopoverOpen, setDatePopoverOpen] = useState(false)
   const searchInputRef = useRef<HTMLInputElement>(null)
   const dateRef = useRef<HTMLDivElement>(null)
+  const datePopoverRef = useRef<HTMLDivElement | null>(null)
 
-  useClickOutside(dateRef, () => setDatePopoverOpen(false))
+  const closeDatePopover = useCallback(() => setDatePopoverOpen(false), [])
+
+  // Calcula posición fija del popover de período acotada al viewport
+  const updateDatePopoverPosition = useCallback(() => {
+    if (esCelular || !dateRef.current || !datePopoverRef.current) return
+    const triggerRect = dateRef.current.getBoundingClientRect()
+    const popoverRect = datePopoverRef.current.getBoundingClientRect()
+    const margin = 8
+    const gap = 8
+    const popWidth = popoverRect.width || 250
+    const popHeight = popoverRect.height || 130
+
+    const spaceBelow = window.innerHeight - triggerRect.bottom - margin
+    const spaceAbove = triggerRect.top - margin
+    const openUp = spaceBelow < popHeight && spaceAbove > spaceBelow
+    const rawTop = openUp ? triggerRect.top - gap - popHeight : triggerRect.bottom + gap
+    const top = Math.max(margin, Math.min(rawTop, window.innerHeight - margin - popHeight))
+    const left = Math.max(margin, Math.min(triggerRect.left, window.innerWidth - margin - popWidth))
+
+    datePopoverRef.current.style.top = `${top}px`
+    datePopoverRef.current.style.left = `${left}px`
+  }, [esCelular])
+
+  const datePopoverCallbackRef = useCallback((node: HTMLDivElement | null) => {
+    datePopoverRef.current = node
+    if (node) {
+      updateDatePopoverPosition()
+    }
+  }, [updateDatePopoverPosition])
+
+  useClickOutside(dateRef, datePopoverRef, closeDatePopover, datePopoverOpen && !esCelular)
+
+  useEffect(() => {
+    if (!datePopoverOpen || esCelular) return
+    updateDatePopoverPosition()
+    window.addEventListener('resize', updateDatePopoverPosition)
+    window.addEventListener('scroll', updateDatePopoverPosition, true)
+    return () => {
+      window.removeEventListener('resize', updateDatePopoverPosition)
+      window.removeEventListener('scroll', updateDatePopoverPosition, true)
+    }
+  }, [datePopoverOpen, esCelular, updateDatePopoverPosition])
 
   const getPeriodoLabel = (preset: PeriodoPresetFilter) => {
     switch (preset) {
@@ -173,7 +233,7 @@ export const TransferenciasFilterBar: React.FC<TransferenciasFilterBarProps> = (
           {/* Período Dropdown Pill (matching Transacciones) */}
           {onPeriodoPresetChange && (
             <div
-              className={`${styles.pill} ${styles.pillRelative} ${periodoPreset !== 'ciclo' ? styles.pillActive : ''}`}
+              className={`${styles.pill} ${periodoPreset !== 'ciclo' ? styles.pillActive : ''}`}
               ref={dateRef}
             >
               <div
@@ -210,8 +270,11 @@ export const TransferenciasFilterBar: React.FC<TransferenciasFilterBarProps> = (
                 </IconButton>
               )}
 
-              {datePopoverOpen && (
-                <div className={`${styles.popover} ${styles.popoverDesktopOnly} ${styles.popoverDate}`}>
+              {datePopoverOpen && typeof document !== 'undefined' && createPortal(
+                <div
+                  ref={datePopoverCallbackRef}
+                  className={`${styles.popover} ${styles.popoverDate}`}
+                >
                   <div className={styles.popoverTitle}>Período</div>
                   <div className={styles.desktopPresetsRow}>
                     <button
@@ -255,7 +318,8 @@ export const TransferenciasFilterBar: React.FC<TransferenciasFilterBarProps> = (
                       Todos
                     </button>
                   </div>
-                </div>
+                </div>,
+                document.body,
               )}
             </div>
           )}

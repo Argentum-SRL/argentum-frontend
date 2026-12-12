@@ -81,6 +81,7 @@
 
 .unifiedCard:focus-within {
   border-color: rgba(99, 102, 241, 0.45);
+  box-shadow: var(--focus-ring);
 }
 
 .inputArea {
@@ -97,6 +98,11 @@
   border: none;
   border-radius: 0;
   padding: 16px 16px 14px 16px;
+}
+
+/* El foco visual lo marca .unifiedCard:focus-within para evitar recorte en overflow: hidden */
+.inputArea .montoOverride > div:focus-within {
+  box-shadow: none;
 }
 
 /* Divisor sutil entre el input y la explicación */

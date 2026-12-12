@@ -83,7 +83,7 @@
   grid-auto-rows: 1fr;
   gap: clamp(4px, 0.95vw, 6px);
   width: 100%;
-  padding: clamp(1px, 0.27vw, 2px) 0 2px;
+  padding: 6px 0 14px;
   overflow: visible;
 }
 
@@ -117,18 +117,18 @@
 
 .catBtn:focus-visible {
   outline: 2px solid var(--primary);
-  outline-offset: 2px;
+  outline-offset: -2px;
   box-shadow: var(--focus-ring);
 }
 
-/* Active Tile: Subtle elevation, scale & border without heavy glow */
+/* Active Tile: elevación contenida sin distorsión de escala */
 .catBtn[data-active="true"],
 .catBtn.catBtnActive {
-  transform: translateY(-2.5px) scale(1.025);
+  transform: translateY(-2px);
   background: var(--surface);
   border-color: rgba(72, 120, 184, 0.35);
   z-index: 8;
-  box-shadow: var(--elevation-selection-modal);
+  box-shadow: var(--elevation-selection-carousel);
 }
 
 :global([data-theme="dark"]) .catBtn[data-active="true"],
@@ -137,7 +137,7 @@
 :global(.dark) .catBtn.catBtnActive {
   background: #1e293b;
   border-color: rgba(72, 120, 184, 0.45);
-  box-shadow: var(--elevation-selection-modal);
+  box-shadow: var(--elevation-selection-carousel);
 }
 
 /* Tactile Spring Press */

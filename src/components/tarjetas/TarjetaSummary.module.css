@@ -18,7 +18,7 @@
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
-  box-shadow: var(--elevation-xs);
+  box-shadow: var(--elevation-none);
   transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
 }
 

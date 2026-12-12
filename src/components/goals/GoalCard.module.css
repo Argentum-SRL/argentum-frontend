@@ -5,6 +5,7 @@
   border: 1px solid var(--border);
   border-radius: 18px;
   padding: 16px 18px;
+  box-shadow: var(--elevation-sm);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -20,12 +21,11 @@
 
 .card:hover {
   border-color: rgba(var(--primary-rgb), 0.28);
-  box-shadow: var(--elevation-sm);
 }
 
-:global([data-theme="dark"]) .card:hover {
+:global([data-theme="dark"]) .card:hover,
+:global(.dark) .card:hover {
   border-color: rgba(72, 120, 184, 0.38);
-  box-shadow: var(--elevation-sm);
 }
 
 .card:focus-visible {
@@ -322,6 +322,7 @@
 @media (hover: hover) and (pointer: fine) {
   .card:hover {
     transform: translateY(-2px);
+    box-shadow: var(--elevation-md);
   }
 
   .card:hover .goalAvatar {

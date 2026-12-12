@@ -125,7 +125,7 @@
 .stepperCircleActive {
   background: var(--primary);
   color: #ffffff;
-  box-shadow: var(--elevation-xs);
+  box-shadow: var(--elevation-none);
 }
 
 .stepperCircleDone {
@@ -321,7 +321,7 @@
   background: var(--primary);
   color: #ffffff;
   border-color: transparent;
-  box-shadow: var(--elevation-xs);
+  box-shadow: var(--elevation-none);
 }
 
 .cuotaChipActive:hover {
@@ -421,7 +421,7 @@
   background: var(--primary);
   color: #ffffff;
   border-color: transparent;
-  box-shadow: var(--elevation-xs);
+  box-shadow: var(--elevation-none);
 }
 
 .inlineLinkBtn {

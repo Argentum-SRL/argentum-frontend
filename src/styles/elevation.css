@@ -22,24 +22,28 @@
   --elevation-none: none;
 
   /* Level 1: Micro-elevation (resting tabs, subtle hover) */
-  --elevation-xs: 0 1px 3px rgba(var(--shadow-color-rgb), 0.06),
-                  0 1px 2px rgba(var(--shadow-color-rgb), 0.03);
+  --elevation-xs: 0 1px 2px rgba(var(--shadow-color-rgb), 0.04),
+                  0 1px 1px rgba(var(--shadow-color-rgb), 0.02);
 
   /* Level 2: Low elevation (resting cards on page, active segment pill, chips) */
-  --elevation-sm: 0 4px 12px -1px rgba(var(--shadow-color-rgb), 0.16),
-                  0 2px 4px -1px rgba(var(--shadow-color-rgb), 0.08);
+  --elevation-sm: 0 2px 6px -1px rgba(var(--shadow-color-rgb), 0.06),
+                  0 1px 3px rgba(var(--shadow-color-rgb), 0.03);
 
   /* Level 3: Medium elevation (floating dropdowns, popovers, select panels) */
-  --elevation-md: 0 6px 14px -2px rgba(var(--shadow-color-rgb), 0.08),
-                  0 2px 5px -1px rgba(var(--shadow-color-rgb), 0.03);
+  --elevation-md: 0 6px 16px -3px rgba(var(--shadow-color-rgb), 0.09),
+                  0 2px 6px -1px rgba(var(--shadow-color-rgb), 0.04);
 
   /* Level 4: High elevation (modals, dialogs, drawers, bottom sheets) */
-  --elevation-lg: 0 14px 30px -5px rgba(var(--shadow-color-rgb), 0.10),
-                  0 4px 10px -2px rgba(var(--shadow-color-rgb), 0.04);
+  --elevation-lg: 0 14px 32px -6px rgba(var(--shadow-color-rgb), 0.12),
+                  0 4px 12px -2px rgba(var(--shadow-color-rgb), 0.05);
 
   /* Level 5: Highest elevation (toasts, critical notifications, top-layer overlays) */
-  --elevation-xl: 0 20px 40px -6px rgba(var(--shadow-color-rgb), 0.13),
-                  0 6px 14px -2px rgba(var(--shadow-color-rgb), 0.05);
+  --elevation-xl: 0 22px 44px -8px rgba(var(--shadow-color-rgb), 0.15),
+                  0 8px 18px -3px rgba(var(--shadow-color-rgb), 0.06);
+
+  /* Hoja inferior (bottom sheet): sombra proyectada hacia arriba */
+  --elevation-sheet: 0 -10px 28px -6px rgba(var(--shadow-color-rgb), 0.12),
+                     0 -2px 8px -2px rgba(var(--shadow-color-rgb), 0.04);
 
   /* ── Selection Tokens ──
      Calibrated specifically for selected cards/surfaces:
@@ -74,25 +78,33 @@
   /* ── Alcance de Elevación (Reach) ──
      Regla: un contenedor con overflow hidden/auto/clip debe tener padding >= alcance de la sombra mayor de sus hijos en ese eje. Prohibido resolverlo con márgenes negativos.
      Fórmula: alcance = |offset-x| + |offset-y| + blur + max(spread, 0); para varias capas, el mayor. */
-  --elevation-reach-pill: 8px;
-  --elevation-reach-floating-nav: 50px;
-  --elevation-reach-floating-pill: 13px;
-  --elevation-reach-xs: 4px;
-  --elevation-reach-sm: 18px;
-  --elevation-reach-md: 20px;
+  --elevation-reach-pill: 10px;
+  --elevation-reach-floating-nav: 60px;
+  --elevation-reach-floating-pill: 12px;
+  --elevation-reach-floating-pill-dragging: 28px;
+  --elevation-reach-xs: 3px;
+  --elevation-reach-sm: 8px;
+  --elevation-reach-md: 22px;
   --elevation-reach-lg: 46px;
-  --elevation-reach-xl: 60px;
+  --elevation-reach-xl: 66px;
+  --elevation-reach-sheet: 34px;
   --elevation-reach-selection: 38px;
   --elevation-reach-selection-modal: 44px;
   --elevation-reach-selection-carousel: 20px;
 
+  /* ── Filtros canónicos drop-shadow para íconos SVG/PNG (Modo Claro) ── */
+  --drop-shadow-xs: drop-shadow(0 1px 2px rgba(var(--shadow-color-rgb), 0.45));
+  --drop-shadow-sm: drop-shadow(0 2px 6px rgba(var(--shadow-color-rgb), 0.10));
+  --drop-shadow-md: drop-shadow(0 4px 12px rgba(var(--shadow-color-rgb), 0.14));
+  --drop-shadow-lg: drop-shadow(0 8px 18px rgba(var(--shadow-color-rgb), 0.18));
+
   /* ── Tokens Semánticos Específicos ── */
-  --elevation-focus-error: 0 0 0 2px var(--error-bg);
-  --elevation-reach-focus-error: 2px;
+  --elevation-focus-error: 0 0 0 3px color-mix(in srgb, var(--error) 35%, transparent);
+  --elevation-reach-focus-error: 3px;
   --elevation-atmospheric: 0 24px 60px -12px rgba(20, 22, 29, 0.08),
                            0 6px 18px -4px rgba(194, 94, 46, 0.05),
                            inset 0 1px 0 rgba(255, 255, 255, 0.85);
-  --elevation-reach-atmospheric: 84px;
+  --elevation-reach-atmospheric: 100px;
   --elevation-glow-gold: 0 0 14px rgba(201, 162, 39, 0.25);
   --elevation-reach-glow-gold: 14px;
   --elevation-glow-success: 0 0 6px rgba(34, 197, 94, 0.4);
@@ -120,24 +132,27 @@
   --elevation-none: none;
 
   /* Level 1: Micro-elevation (resting tabs, subtle hover) */
-  --elevation-xs: 0 1px 3px rgba(0, 0, 0, 0.28),
-                  0 1px 2px rgba(0, 0, 0, 0.16);
+  --elevation-xs: 0 1px 2px rgba(0, 0, 0, 0.18);
 
   /* Level 2: Low elevation (resting cards on dark page, active segment pill, chips) */
-  --elevation-sm: 0 4px 14px -1px rgba(0, 0, 0, 0.65),
-                  0 2px 5px -1px rgba(0, 0, 0, 0.35);
+  --elevation-sm: 0 2px 6px -1px rgba(0, 0, 0, 0.24),
+                  0 1px 3px rgba(0, 0, 0, 0.14);
 
   /* Level 3: Medium elevation (floating dropdowns, popovers, select panels) */
-  --elevation-md: 0 6px 14px -2px rgba(0, 0, 0, 0.30),
-                  0 2px 5px -1px rgba(0, 0, 0, 0.18);
+  --elevation-md: 0 6px 16px -3px rgba(0, 0, 0, 0.30),
+                  0 2px 6px -1px rgba(0, 0, 0, 0.18);
 
   /* Level 4: High elevation (modals, dialogs, drawers, bottom sheets) */
-  --elevation-lg: 0 14px 32px -5px rgba(0, 0, 0, 0.36),
-                  0 4px 10px -2px rgba(0, 0, 0, 0.20);
+  --elevation-lg: 0 14px 32px -6px rgba(0, 0, 0, 0.36),
+                  0 4px 12px -2px rgba(0, 0, 0, 0.22);
 
   /* Level 5: Highest elevation (toasts, critical notifications, top-layer overlays) */
-  --elevation-xl: 0 20px 40px -6px rgba(0, 0, 0, 0.40),
-                  0 6px 14px -2px rgba(0, 0, 0, 0.22);
+  --elevation-xl: 0 22px 44px -8px rgba(0, 0, 0, 0.42),
+                  0 8px 18px -3px rgba(0, 0, 0, 0.25);
+
+  /* Hoja inferior (bottom sheet) en modo oscuro: sombra proyectada hacia arriba */
+  --elevation-sheet: 0 -10px 28px -6px rgba(0, 0, 0, 0.36),
+                     0 -2px 8px -2px rgba(0, 0, 0, 0.22);
 
   /* ── Selection Tokens (Dark Mode) ──
      Calibrated to provide tangible depth separation on dark surfaces (#161B24).
@@ -167,7 +182,13 @@
   --elevation-floating-pill-dragging: 0 8px 20px -2px rgba(0, 0, 0, 0.58),
                                       0 2px 6px rgba(0, 0, 0, 0.36);
 
-  --elevation-focus-error: 0 0 0 2px var(--error-bg);
+  /* ── Filtros canónicos drop-shadow para íconos SVG/PNG (Modo Oscuro) ── */
+  --drop-shadow-xs: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.65));
+  --drop-shadow-sm: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.32));
+  --drop-shadow-md: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.42));
+  --drop-shadow-lg: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.52));
+
+  --elevation-focus-error: 0 0 0 3px color-mix(in srgb, var(--error) 35%, transparent);
   --elevation-atmospheric: 0 28px 72px -12px rgba(0, 0, 0, 0.70),
                            0 6px 20px -4px rgba(56, 189, 248, 0.04),
                            inset 0 1px 0 rgba(255, 255, 255, 0.12);
@@ -201,6 +222,10 @@
 
 .elevation-xl {
   box-shadow: var(--elevation-xl);
+}
+
+.elevation-sheet {
+  box-shadow: var(--elevation-sheet);
 }
 
 .elevation-selection {

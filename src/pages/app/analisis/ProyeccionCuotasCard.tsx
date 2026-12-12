@@ -296,14 +296,12 @@ export default function ProyeccionCuotasCard({
                             <stop offset="100%" stopColor={isDark ? '#8B5CF6' : '#6D28D9'} />
                           </linearGradient>
 
-                          {/* Filtro de profundidad para barra activa (Drop Shadow & Glow) */}
+                          {/* Sombra neutra limpia para barra activa (sin glows decorativos de color) */}
                           <filter id="barDepthEffect" x="-30%" y="-20%" width="160%" height="150%">
-                            <feDropShadow dx="0" dy="6" stdDeviation="6" floodColor={isDark ? '#000000' : '#0F172A'} floodOpacity={isDark ? '0.65' : '0.25'} />
-                            <feDropShadow dx="0" dy="2" stdDeviation="4" floodColor="#FF6E40" floodOpacity={isDark ? '0.4' : '0.2'} />
+                            <feDropShadow dx="0" dy="4" stdDeviation="4" floodColor={isDark ? '#000000' : '#0D192D'} floodOpacity={isDark ? '0.35' : '0.14'} />
                           </filter>
                           <filter id="subsDepthEffect" x="-30%" y="-20%" width="160%" height="150%">
-                            <feDropShadow dx="0" dy="6" stdDeviation="6" floodColor={isDark ? '#000000' : '#0F172A'} floodOpacity={isDark ? '0.65' : '0.25'} />
-                            <feDropShadow dx="0" dy="2" stdDeviation="4" floodColor="#8B5CF6" floodOpacity={isDark ? '0.4' : '0.2'} />
+                            <feDropShadow dx="0" dy="4" stdDeviation="4" floodColor={isDark ? '#000000' : '#0D192D'} floodOpacity={isDark ? '0.35' : '0.14'} />
                           </filter>
                         </defs>
 

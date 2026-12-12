@@ -6,6 +6,7 @@
   border-radius: 18px;
   isolation: isolate;
   z-index: 1;
+  box-shadow: var(--elevation-sm);
   transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease;
   outline: none;
   -webkit-tap-highlight-color: transparent;
@@ -414,6 +415,14 @@
   box-sizing: border-box;
   container-type: inline-size;
   user-select: none;
+  transition: transform var(--motion-base) var(--ease-out), box-shadow var(--motion-base) var(--ease-out);
+}
+
+/* Elevación contextual de tarjeta seleccionada en variante select sin recorte */
+.wcSelect[data-selected="true"],
+.wcSelect.wcSelected {
+  box-shadow: var(--elevation-selection-carousel);
+  transform: translateY(-2px);
 }
 
 .selectInner {
@@ -587,7 +596,6 @@
 @media (max-width: 767.98px) {
   .wc {
     height: clamp(185px, 46vw, 220px);
-    box-shadow: var(--elevation-sm);
   }
 
   .wc.frontCard {
@@ -626,10 +634,6 @@
     border-radius: 20px;
     aspect-ratio: 1.75 / 1;
     box-sizing: border-box;
-  }
-
-  .wc:hover {
-    box-shadow: var(--elevation-md);
   }
 
   .wcInner {
@@ -716,6 +720,7 @@
 @media (min-width: 768px) and (hover: hover) and (pointer: fine) {
   .wc:hover {
     transform: translateY(-3px);
+    box-shadow: var(--elevation-md);
   }
 
   .wcAdd:hover {
@@ -725,6 +730,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .wc,
+  .wcSelect,
   .wcAdd,
   .wcKebab,
   .dropdown,

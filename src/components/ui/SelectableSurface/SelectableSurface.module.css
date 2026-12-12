@@ -50,21 +50,20 @@
   cursor: pointer;
 }
 
-/* ── Selected State: Depth, Elevation and Leve Escala ──
-   Selected surface floats 3.5px above resting plane with contextual ambient cushion
-   and physical scale (1.025) to feel unmistakably closer in 3D space.
+/* ── Selected State: Depth and Elevation (sin distorsión de escala) ──
+   Selected surface floats 2px above resting plane with contextual ambient cushion.
    Opacity is strictly 1 (never dimmed, nor does it dim its siblings). */
 .surface[data-selected="true"] {
-  transform: translateY(-3.5px) scale(1.025);
+  transform: translateY(-2px);
   box-shadow: var(--surface-elevation-selected, var(--elevation-selection));
   opacity: 1;
   z-index: 10;
 }
 
 /* ── Active / Press State ──
-   Tactile feedback returning momentarily towards resting ground without layout shifts */
+   Tactile feedback returning momentarily to resting ground without scale distortion */
 .surface[data-clickable="true"]:not([data-disabled="true"]):active {
-  transform: translateY(-1px) scale(1.01);
+  transform: translateY(0);
   box-shadow: var(--elevation-xs);
   transition-duration: 80ms;
 }
@@ -99,7 +98,8 @@
   animation: indicatorPop 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-:global([data-theme="dark"]) .indicator {
+:global([data-theme="dark"]) .indicator,
+:global(.dark) .indicator {
   background-color: rgba(30, 37, 48, 0.96);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23E6ECF2' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'%3E%3C/polyline%3E%3C/svg%3E");
   box-shadow: var(--elevation-xs);
@@ -118,14 +118,14 @@
 
 @media (hover: hover) and (pointer: fine) {
   .surface[data-clickable="true"]:not([data-selected="true"]):not([data-disabled="true"]):hover {
-    transform: translateY(-1px) scale(1.008);
+    transform: translateY(-1px);
     box-shadow: var(--elevation-xs);
     opacity: 1;
     z-index: 2;
   }
 
   .surface[data-selected="true"]:not([data-disabled="true"]):hover {
-    transform: translateY(-3.5px) scale(1.025);
+    transform: translateY(-2px);
     box-shadow: var(--surface-elevation-selected, var(--elevation-selection));
     opacity: 1;
     z-index: 10;

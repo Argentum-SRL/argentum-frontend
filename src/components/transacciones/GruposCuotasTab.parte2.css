@@ -400,7 +400,7 @@
   border-radius: 16px;
   background: linear-gradient(135deg, rgba(59, 130, 246, 0.08) 0%, rgba(59, 130, 246, 0.02) 100%);
   border: 1.5px solid rgba(59, 130, 246, 0.22);
-  box-shadow: var(--elevation-xs);
+  box-shadow: var(--elevation-none);
 }
 
 .prepayHeroIconWrap {

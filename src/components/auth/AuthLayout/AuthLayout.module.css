@@ -203,7 +203,7 @@
   background-color: var(--surface);
   color: var(--text);
   border-radius: 32px 0 0 32px;
-  box-shadow: var(--elevation-xl);
+  box-shadow: var(--elevation-lg);
   padding: calc(20px + var(--alto-sin-conexion, 0px)) 32px 16px;
   box-sizing: border-box;
   transition: color 0.2s ease;

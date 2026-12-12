@@ -415,13 +415,12 @@ export default function ComparativaCiclosCard({
                       <stop offset="0%" stopColor={isDark ? '#94A3B8' : '#CBD5E1'} />
                       <stop offset="100%" stopColor={isDark ? '#64748B' : '#94A3B8'} />
                     </linearGradient>
+                    {/* Sombra neutra limpia para barra activa (sin glows decorativos de color) */}
                     <filter id="compBarADepth" x="-30%" y="-20%" width="160%" height="150%">
-                      <feDropShadow dx="0" dy="6" stdDeviation="6" floodColor={isDark ? '#000000' : '#0F172A'} floodOpacity={isDark ? '0.65' : '0.25'} />
-                      <feDropShadow dx="0" dy="2" stdDeviation="4" floodColor="#FF6E40" floodOpacity={isDark ? '0.4' : '0.2'} />
+                      <feDropShadow dx="0" dy="4" stdDeviation="4" floodColor={isDark ? '#000000' : '#0D192D'} floodOpacity={isDark ? '0.35' : '0.14'} />
                     </filter>
                     <filter id="compBarBDepth" x="-30%" y="-20%" width="160%" height="150%">
-                      <feDropShadow dx="0" dy="6" stdDeviation="6" floodColor={isDark ? '#000000' : '#0F172A'} floodOpacity={isDark ? '0.65' : '0.25'} />
-                      <feDropShadow dx="0" dy="2" stdDeviation="4" floodColor="#64748B" floodOpacity={isDark ? '0.4' : '0.2'} />
+                      <feDropShadow dx="0" dy="4" stdDeviation="4" floodColor={isDark ? '#000000' : '#0D192D'} floodOpacity={isDark ? '0.35' : '0.14'} />
                     </filter>
                   </defs>
 

@@ -2,7 +2,7 @@
  * scripts/install-hooks.mjs — Instalador del hook pre-push para el candado de diseño unificado.
  *
  * Se ejecuta automáticamente en "prepare", "predev" y "predev:clean".
- * Verifica reglas de diseño con npm run audit:rules antes de cada git push.
+ * Verifica reglas de diseño, elevación y altura de modales antes de cada git push.
  */
 
 import fs from 'node:fs';
@@ -74,6 +74,8 @@ const hookLines = [
   'echo "Argentum: verificando reglas de diseño antes de subir..."',
   'npm run audit:rules || { echo "Push cancelado: hay cambios que rompen las reglas ' +
     'de DISENO_UNIFICADO.md. Corregilos y volvé a intentar."; exit 1; }',
+  'npm run audit:elevation || { echo "Push cancelado: se detectaron sombras literales o clases Tailwind ' +
+    'de sombra no tokenizadas (ELEVATION_SYSTEM.md). Corregilas y volvé a intentar."; exit 1; }',
   'npm run audit:modales || { echo "Push cancelado: hay un modal o una hoja con un alto fijo. ' +
     'Tiene que medir lo que mide su contenido (DISENO_UNIFICADO.md, Altura de modales). ' +
     'Corregilo y volvé a intentar."; exit 1; }'

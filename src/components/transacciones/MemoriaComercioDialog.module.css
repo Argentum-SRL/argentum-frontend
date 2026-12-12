@@ -112,13 +112,12 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: var(--elevation-xs);
+  box-shadow: var(--elevation-none);
 }
 
 :global([data-theme="dark"]) .catIconWrap,
 :global(.dark) .catIconWrap {
   background: var(--page);
-  box-shadow: var(--elevation-xs);
 }
 
 .catDetails {

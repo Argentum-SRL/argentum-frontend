@@ -127,10 +127,10 @@
   box-sizing: border-box;
 }
 
-:global([data-theme="dark"]) .pickerPanel {
+:global([data-theme="dark"]) .pickerPanel,
+:global(.dark) .pickerPanel {
   background: var(--surface);
   border-color: rgba(255, 255, 255, 0.12);
-  box-shadow: var(--elevation-md);
 }
 
 .pickerOptionsList {

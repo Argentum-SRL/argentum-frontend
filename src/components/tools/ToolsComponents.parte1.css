@@ -171,7 +171,7 @@
   gap: 8px;
   width: 100%;
   box-sizing: border-box;
-  box-shadow: var(--elevation-xs);
+  box-shadow: var(--elevation-none);
   animation: fadeSlideUp 0.3s ease both;
 }
 

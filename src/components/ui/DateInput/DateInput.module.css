@@ -263,10 +263,8 @@
 
 .popover {
   position: fixed;
-  z-index: var(--z-modal);
+  z-index: var(--z-popover-top);
   background: var(--surface);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
   border: 1px solid var(--border);
   border-radius: 20px;
   box-shadow: var(--elevation-md);

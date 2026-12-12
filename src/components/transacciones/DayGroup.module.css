@@ -72,8 +72,8 @@
   transition: box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
-[data-theme="dark"] .cardContainer {
-  box-shadow: var(--elevation-sm);
+:global([data-theme="dark"]) .cardContainer,
+:global(.dark) .cardContainer {
   background: var(--surface);
   border-color: rgba(255, 255, 255, 0.06);
 }

@@ -1,0 +1,8 @@
+/* Elevaciones canónicas del catálogo interactivo de íconos (Admin) */
+.replayBtn {
+  box-shadow: var(--elevation-sm);
+}
+
+.categoryBtnActive {
+  box-shadow: var(--elevation-xs);
+}

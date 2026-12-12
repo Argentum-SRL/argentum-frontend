@@ -90,6 +90,7 @@ import {
 } from '@/components/ui/icons';
 import type { MotionSignature } from '@/components/ui/icons/core/types';
 import { MOTION_SIGNATURES } from '@/components/ui/icons/motion/signatures';
+import styles from './IconPlayground.module.css';
 
 interface IconCatalogItem {
   id: string;
@@ -261,7 +262,7 @@ export function IconPlayground() {
             <button
               type="button"
               onClick={() => setReplayTrigger((prev) => prev + 1)}
-              className="px-4 py-2 text-xs font-semibold rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition shadow-lg shadow-primary/20"
+              className={`px-4 py-2 text-xs font-semibold rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition ${styles.replayBtn}`}
             >
               Replay Global (Disparar Todos)
             </button>
@@ -310,7 +311,7 @@ export function IconPlayground() {
               onClick={() => setSelectedCategory(cat)}
               className={`px-3 py-1.5 text-xs font-medium rounded-lg transition ${
                 selectedCategory === cat
-                  ? 'bg-white text-black font-semibold shadow'
+                  ? `bg-white text-black font-semibold ${styles.categoryBtnActive}`
                   : 'bg-silver-900/60 text-silver-400 hover:bg-silver-850 hover:text-white border border-silver-800'
               }`}
             >

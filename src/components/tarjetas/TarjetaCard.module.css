@@ -232,7 +232,7 @@
   margin-right: clamp(-20px, -5.5cqi, -12px);
   /* r03-ok: alineacion optica superior de banda magnetica en tarjeta */
   margin-top: clamp(-6px, -2cqi, -2px);
-  box-shadow: var(--elevation-xs);
+  box-shadow: var(--elevation-none);
 }
 
 .signatureStripRow {

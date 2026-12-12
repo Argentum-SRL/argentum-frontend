@@ -73,12 +73,6 @@
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-[data-theme="dark"] .heroCard {
-  box-shadow: var(--elevation-sm);
-  background: var(--surface-2);
-  border-color: var(--border);
-}
-
 .heroGlow {
   position: absolute;
   top: -60px;
@@ -123,7 +117,7 @@
   border-radius: 50%;
   overflow: hidden;
   border: 2px solid var(--surface-alt);
-  box-shadow: var(--elevation-xs);
+  box-shadow: var(--elevation-none);
   background: var(--surface-alt);
   display: flex;
   align-items: center;
@@ -663,7 +657,8 @@
     -webkit-overflow-scrolling: touch;
     scroll-behavior: smooth;
     gap: 8px;
-    padding: 2px 0 6px 0;
+    /* Aloja la sombra --elevation-pill (8px) sin recorte en scroll horizontal */
+    padding: 4px 2px 8px;
     width: 100%;
     scrollbar-width: none;
     -ms-overflow-style: none;

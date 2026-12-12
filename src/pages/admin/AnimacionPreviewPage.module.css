@@ -79,7 +79,6 @@
 :global([data-theme="dark"]) .controlDock {
   background: rgba(13, 26, 54, 0.88);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: var(--elevation-xl);
   color: #FFFFFF;
 }
 
@@ -272,7 +271,7 @@
   border-radius:20px;
   background: rgba(255, 255, 255, 0.88);
   border: 1px solid rgba(13, 32, 69, 0.08);
-  box-shadow: var(--elevation-lg);
+  box-shadow: var(--elevation-sm);
   -webkit-backdrop-filter: blur(24px);
   backdrop-filter: blur(24px);
   text-align: center;
@@ -283,7 +282,6 @@
 :global([data-theme="dark"]) .ambientDemoCard {
   background: rgba(13, 26, 54, 0.82);
   border-color: rgba(255, 255, 255, 0.08);
-  box-shadow: var(--elevation-lg);
 }
 
 .ambientDemoTitle {
@@ -350,14 +348,13 @@
   border: 1px solid rgba(13, 32, 69, 0.12);
   border-radius:20px;
   padding: 32px 36px;
-  box-shadow: var(--elevation-xl);
+  box-shadow: var(--elevation-sm);
   box-sizing: border-box;
 }
 
 :global([data-theme="dark"]) .modularCard {
   background: rgba(13, 26, 54, 0.92);
   border-color: rgba(255, 255, 255, 0.12);
-  box-shadow: var(--elevation-xl);
 }
 
 .modularHeader {

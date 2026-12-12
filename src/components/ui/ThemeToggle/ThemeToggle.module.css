@@ -24,7 +24,8 @@
 
 .toggleBtn:focus-visible {
   outline: none;
-  box-shadow: var(--focus-ring);
+  /* Combina la elevación base con el anillo de foco accesible */
+  box-shadow: var(--elevation-sm), var(--focus-ring);
 }
 
 .toggleBtn:hover {

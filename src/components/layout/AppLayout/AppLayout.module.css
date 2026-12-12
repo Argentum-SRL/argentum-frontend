@@ -222,7 +222,8 @@
 
 .profilePill:focus-visible {
   outline: none;
-  box-shadow: var(--focus-ring);
+  /* Combina la elevación flotante con el anillo de foco accesible */
+  box-shadow: var(--elevation-floating-nav), var(--focus-ring);
 }
 
 .notifDot {

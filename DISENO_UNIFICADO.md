@@ -62,15 +62,23 @@ Para sombras compuestas por múltiples capas, rige el valor máximo entre capas.
 
 | Nivel Semántico | Token de Sombra | Alcance Light | Alcance Dark | Token de Alcance Máximo |
 | :--- | :--- | :--- | :--- | :--- |
-| Píldora Activa | `--elevation-pill` | 6px | 8px | `--elevation-reach-pill`: `8px` |
-| Nivel 1 (Micro) | `--elevation-xs` | 4px | 4px | `--elevation-reach-xs`: `4px` |
-| Nivel 2 (Baja) | `--elevation-sm` | 16px | 18px | `--elevation-reach-sm`: `18px` |
-| Nivel 3 (Media) | `--elevation-md` | 20px | 20px | `--elevation-reach-md`: `20px` |
-| Nivel 4 (Alta) | `--elevation-lg` | 44px | 46px | `--elevation-reach-lg`: `46px` |
-| Nivel 5 (Máxima) | `--elevation-xl` | 60px | 60px | `--elevation-reach-xl`: `60px` |
+| Píldora Activa | `--elevation-pill` | 8px | 10px | `--elevation-reach-pill`: `10px` |
+| Nivel 1 (Micro) | `--elevation-xs` | 3px | 3px | `--elevation-reach-xs`: `3px` |
+| Nivel 2 (Baja) | `--elevation-sm` | 8px | 8px | `--elevation-reach-sm`: `8px` |
+| Nivel 3 (Media) | `--elevation-md` | 22px | 22px | `--elevation-reach-md`: `22px` |
+| Nivel 4 (Alta) | `--elevation-lg` | 46px | 46px | `--elevation-reach-lg`: `46px` |
+| Nivel 4 (Sheet móvil) | `--elevation-sheet` | 34px | 34px | `--elevation-reach-sheet`: `34px` |
+| Nivel 5 (Máxima) | `--elevation-xl` | 66px | 66px | `--elevation-reach-xl`: `66px` |
 | Selección Tarjeta | `--elevation-selection` | 34px | 38px | `--elevation-reach-selection`: `38px` |
 | Selección en Modal | `--elevation-selection-modal` | 38px | 44px | `--elevation-reach-selection-modal`: `44px` |
 | Selección en Carrusel | `--elevation-selection-carousel` | 18px | 20px | `--elevation-reach-selection-carousel`: `20px` |
+| Foco de Error | `--elevation-focus-error` | 3px | 3px | `--elevation-reach-focus-error`: `3px` |
+| Navegación Flotante | `--elevation-floating-nav` | 44px | 60px | `--elevation-reach-floating-nav`: `60px` |
+| Píldora Flotante | `--elevation-floating-pill` | 10px | 12px | `--elevation-reach-floating-pill`: `12px` |
+| Píldora Flotante (Arrastre) | `--elevation-floating-pill-dragging` | 22px | 28px | `--elevation-reach-floating-pill-dragging`: `28px` |
+| Panel Atmosférico | `--elevation-atmospheric` | 84px | 100px | `--elevation-reach-atmospheric`: `100px` |
+
+Para filtros SVG/PNG sobre superficies coloreadas, rigen exclusivamente los tokens `--drop-shadow-xs`, `--drop-shadow-sm`, `--drop-shadow-md` y `--drop-shadow-lg` definidos en `src/styles/elevation.css` (prohibidos `filter: drop-shadow(...)` y `text-shadow` literales). El componente `Modal.tsx` emite automáticamente `data-elevation-context="modal"` para resolver `--elevation-selection-modal` en sus hijos `SelectableSurface`.
 
 ### Regla Fundamental de Contención
 Un contenedor con `overflow: hidden`, `overflow: auto` o `overflow: clip` **debe tener un padding mayor o igual al alcance de la sombra mayor de sus hijos en ese eje**.  
@@ -352,7 +360,7 @@ Todos los carruseles horizontales de tarjetas de billeteras o crédito dentro de
 - **Scroller (`[data-modal-carousel]`):**
   - Desplazamiento horizontal con `overflow-x: auto; overflow-y: hidden;`.
   - Sangrado lateral *full-bleed*: `margin-inline: calc(-1 * var(--modal-pad-x))` con comentario `r03-ok`, compensado exactamente con `padding-inline: var(--modal-pad-x)` y `scroll-padding-inline: var(--modal-pad-x)`. La primera card queda perfectamente alineada al contenido (a 20px) y al deslizar se ve continua hasta el borde del modal.
-  - Alojamiento vertical de sombras: `padding-top: var(--carousel-reach-top)` (3px) y `padding-bottom: var(--carousel-reach-bottom)` (15px), correspondientes al alcance real de `--elevation-selection-carousel`.
+  - Alojamiento vertical de sombras: `padding-top: var(--carousel-reach-top)` (10px) y `padding-bottom: var(--carousel-reach-bottom)` (18px), correspondientes al alcance real y levantamiento de `--elevation-selection-carousel` en Light y Dark Mode.
   - Compensación vertical sin agrandar el layout: `margin-top: calc(-1 * var(--carousel-reach-top))` y `margin-bottom: calc(-1 * var(--carousel-reach-bottom))` con el comentario normativo de patrón (4): `/* r03-ok: compensa el padding que aloja la sombra de selección para que el carrusel mida lo mismo que sus cards */`.
   - Resultado: la distancia visible de la etiqueta a la card es exactamente `--modal-label-gap` (8px) y de la card al siguiente bloque es `--modal-block-gap` (fluido 15.61px–20px; 16px en 360px y 20px desde 768px) o `--modal-footer-gap` (24px), sin holguras sobrantes.
 - **Pista (`[data-modal-carousel-track]`):**
@@ -436,7 +444,7 @@ El componente `Modal` soporta la prop `variant?: 'dialog' | 'sheet'` (por defect
 1. ❌ Usar `z-index` con literales $\ge 100$ o negativos fuera de `var(--z-*)` (los valores 0 a 99 son válidos exclusivamente para orden local dentro de un componente).
 2. ❌ Usar `border-radius: 24px` (el radio estándar es `--radius-modal: 20px` o `--radius-control: 12px`).
 3. ❌ Márgenes negativos en cualquier propiedad `margin` sin comentario `/* r03-ok: ... */` que documente su patrón legítimo.
-4. ❌ Sombras hardcodeadas que no usen `var(--elevation-*)`.
+4. ❌ Sombras hardcodeadas fuera de `var(--elevation-*)` / `var(--focus-ring)`, `text-shadow` distinto de `none`, `filter: drop-shadow(...)` literal fuera de `var(--drop-shadow-*)`, o clases Tailwind de sombra no tokenizadas (controlado por R04 y `npm run audit:elevation`).
 5. ❌ Sombras con `!important`.
 6. ❌ Curvas `cubic-bezier` con valores de aceleración $> 1.0$.
 7. ❌ Líneas divisorias (`border-top`) en selectores de clase `footer`.
@@ -460,18 +468,21 @@ El componente `Modal` soporta la prop `variant?: 'dialog' | 'sheet'` (por defect
 Antes de registrar cualquier cambio en el repositorio, deben ejecutarse:
 
 ```bash
-# 1. Chequeo de sintaxis, reglas de diseño y tipos
+# 1. Chequeo de sintaxis, reglas de diseño y elevación (eslint + audit:rules + audit:elevation)
 npm run lint
 
 # 2. Auditoría estricta de reglas de diseño contra la línea base
 npm run audit:rules
 
-# 3. Compilación completa de producción (Vite + TypeScript)
+# 3. Auditoría estricta de sombras y elevación (0 hallazgos; exit code 1 ante cualquier literal)
+npm run audit:elevation
+
+# 4. Compilación completa de producción (Vite + TypeScript)
 npm run build
 ```
 
 ### Candado antes de subir cambios
-Al correr npm install o npm run dev se instala un control que corre npm run audit:rules en cada git push y lo corta si se rompen las reglas.
+Al correr `npm install` o `npm run dev` se instala un control (`scripts/install-hooks.mjs`) que corre `npm run audit:rules`, `npm run audit:elevation` y `npm run audit:modales` en cada `git push` y lo corta si se rompen las reglas.
 El CI de GitHub repite este mismo control en cada integración remota.
 La línea base solo se baja con node scripts/audit-design-rules.mjs --update-baseline, nunca a mano.
 Si el control corta el push, hay que corregir las reglas señaladas antes de reintentar.

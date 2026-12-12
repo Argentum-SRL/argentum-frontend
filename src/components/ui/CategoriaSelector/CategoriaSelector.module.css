@@ -255,7 +255,7 @@
   padding: clamp(8px, 1.5vw, 10px) clamp(12px, 2vw, 14px);
   background: var(--surface);
   border-radius: clamp(12px, 2vw, 14px);
-  box-shadow: var(--elevation-xs);
+  box-shadow: var(--elevation-none);
   border: 1px solid var(--border-subtle);
   transition: background-color var(--motion-fast) var(--ease-out),
               border-color var(--motion-fast) var(--ease-out),

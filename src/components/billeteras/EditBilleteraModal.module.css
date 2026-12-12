@@ -242,12 +242,10 @@
   z-index: 6;
 }
 
-[data-theme="dark"] .settingCard.settingCardActiveGold {
+:global([data-theme="dark"]) .settingCard.settingCardActiveGold,
+:global(.dark) .settingCard.settingCardActiveGold {
   border-color: rgba(229, 184, 42, 0.45);
   background: rgba(229, 184, 42, 0.08);
-  box-shadow: var(--elevation-selection-modal);
-  transform: translateY(-2.5px) scale(1.02);
-  z-index: 6;
 }
 
 .settingCard.settingCardActiveGreen {
@@ -258,12 +256,10 @@
   z-index: 6;
 }
 
-[data-theme="dark"] .settingCard.settingCardActiveGreen {
+:global([data-theme="dark"]) .settingCard.settingCardActiveGreen,
+:global(.dark) .settingCard.settingCardActiveGreen {
   border-color: rgba(46, 204, 113, 0.4);
   background: rgba(46, 204, 113, 0.08);
-  box-shadow: var(--elevation-selection-modal);
-  transform: translateY(-2.5px) scale(1.02);
-  z-index: 6;
 }
 
 .settingIconBox {

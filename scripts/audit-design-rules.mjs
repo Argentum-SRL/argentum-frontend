@@ -31,7 +31,7 @@ export const RULE_DEFS = {
   R01: 'z-index con literal >= 100 fuera de var(--z-*) o negativo (0-99 permitido para orden local)',
   R02: 'border-radius con 24px en cualquier forma',
   R03: 'Margen negativo sin comentario r03-ok válido (solapamiento, sangrado, alineación óptica)',
-  R04: 'box-shadow con valor propio (distinto de var(--elevation-*), none, inherit o unset)',
+  R04: 'box-shadow con valor propio (distinto de var(--elevation-*), var(--focus-ring), none, inherit o unset) o filter: drop-shadow(...) literal fuera de var(--drop-shadow-*)',
   R05: 'box-shadow con !important',
   R06: 'cubic-bezier con rebote (y1 o y2 mayor a 1)',
   R07: 'border-top distinto de none/0 dentro de selector footer',
@@ -251,7 +251,7 @@ function auditCssFile(filePath, relPath, content) {
         }
       }
 
-      // R04 & R05: box-shadow
+      // R04 & R05: box-shadow y filter: drop-shadow(...)
       if (prop === 'box-shadow') {
         // R05: con !important
         if (/!important/i.test(decl)) {
@@ -263,6 +263,13 @@ function auditCssFile(filePath, relPath, content) {
                           cleanVal.includes('var(--focus-ring') ||
                           ['none', 'inherit', 'initial', 'unset'].includes(cleanVal);
         if (!isAllowed) {
+          violations.R04++;
+        }
+      }
+
+      if (prop === 'filter' || prop === '-webkit-filter') {
+        const cleanVal = val.replace(/!important/g, '').trim();
+        if (/drop-shadow\s*\(/i.test(cleanVal)) {
           violations.R04++;
         }
       }
@@ -432,22 +439,11 @@ function auditCssFile(filePath, relPath, content) {
     }
   }
 
-  // R21: Contenedor con overflow que recorta cuyo padding es menor al alcance de sombra/levantamiento
-  const overflowBlocks = parseCssBlocks(cleanContent);
-  for (const b of overflowBlocks) {
-    const hasOverflowClip = /(?:^|[;\s])overflow(?:-[xy])?\s*:\s*(?:hidden|auto|scroll|clip)/i.test(b.body);
-    if (hasOverflowClip) {
-      const hasShadowOrLift = /(?:box-shadow|--elevation-|transform\s*:|scale\()/i.test(b.body);
-      const hasPadding = /(?:^|[;\s])(?:padding|scroll-padding|padding-inline|padding-block)\s*:/i.test(b.body);
-      // Si el mismo contenedor tiene desborde que recorta y tiene sombra/levantamiento interno sin padding/scroll-padding suficiente
-      if (hasShadowOrLift && !hasPadding) {
-        // Excluir resets y utilitarios globales
-        if (!b.selector.includes('html') && !b.selector.includes('body') && !b.selector.includes(':root')) {
-          violations.R21++;
-        }
-      }
-    }
-  }
+  // R21: Contenedor con overflow que recorta y padding 0 en ejes donde hijos/descendientes inmediatos usan sombras elevadas sin margen de respiro
+  const overflowBlocks = parseCssBlocks(cleanContent).filter(
+    (b) => !b.selector.startsWith('@') && !b.body.includes('{'),
+  );
+  violations.R21 += checkOverflowShadowClipping(overflowBlocks);
 
   // R23: Selectores de carrusel / card de billetera fuera de Modal base y BilleteraCard/RealCardPreview
   const isAllowedR23 = relPath.endsWith('Modal.module.css') ||
@@ -600,6 +596,165 @@ function auditCssFile(filePath, relPath, content) {
   }
 
   return violations;
+}
+
+// Helper para R21: evalúa padding/margin por eje y detecta recorte de sombras elevadas en hijos/descendientes inmediatos
+function splitCssTokens(val) {
+  const tokens = [];
+  let cur = '';
+  let depth = 0;
+  for (let i = 0; i < val.length; i++) {
+    const ch = val[i];
+    if (ch === '(') depth++;
+    else if (ch === ')' && depth > 0) depth--;
+    if (/\s/.test(ch) && depth === 0) {
+      if (cur) {
+        tokens.push(cur);
+        cur = '';
+      }
+    } else {
+      cur += ch;
+    }
+  }
+  if (cur) tokens.push(cur);
+  return tokens;
+}
+
+function isZeroLengthToken(tok) {
+  return /^0(?:\.0+)?(?:px|rem|em|%|vw|vh|dvh|cqi)?$/i.test(tok.trim());
+}
+
+function getBoxSpacingByAxis(body, propPrefix) {
+  let hasX = false;
+  let hasY = false;
+  const decls = body.split(';');
+  for (const rawDecl of decls) {
+    const decl = rawDecl.trim();
+    if (!decl) continue;
+    const colonIdx = decl.indexOf(':');
+    if (colonIdx === -1) continue;
+    const prop = decl.substring(0, colonIdx).trim().toLowerCase();
+    const val = decl.substring(colonIdx + 1).replace(/!important/gi, '').trim();
+    if (!val) continue;
+
+    if (prop === propPrefix || (propPrefix === 'padding' && prop === 'scroll-padding')) {
+      const toks = splitCssTokens(val);
+      if (toks.length === 1) {
+        const nz = !isZeroLengthToken(toks[0]);
+        hasX = nz;
+        hasY = nz;
+      } else if (toks.length === 2) {
+        hasY = !isZeroLengthToken(toks[0]);
+        hasX = !isZeroLengthToken(toks[1]);
+      } else if (toks.length === 3) {
+        hasY = !isZeroLengthToken(toks[0]) || !isZeroLengthToken(toks[2]);
+        hasX = !isZeroLengthToken(toks[1]);
+      } else if (toks.length >= 4) {
+        hasY = !isZeroLengthToken(toks[0]) || !isZeroLengthToken(toks[2]);
+        hasX = !isZeroLengthToken(toks[1]) || !isZeroLengthToken(toks[3]);
+      }
+    } else if (
+      prop === `${propPrefix}-inline` ||
+      prop === `${propPrefix}-inline-start` ||
+      prop === `${propPrefix}-inline-end` ||
+      prop === `${propPrefix}-left` ||
+      prop === `${propPrefix}-right` ||
+      (propPrefix === 'padding' && prop === 'scroll-padding-inline')
+    ) {
+      const toks = splitCssTokens(val);
+      if (toks.some((t) => !isZeroLengthToken(t))) hasX = true;
+    } else if (
+      prop === `${propPrefix}-block` ||
+      prop === `${propPrefix}-block-start` ||
+      prop === `${propPrefix}-block-end` ||
+      prop === `${propPrefix}-top` ||
+      prop === `${propPrefix}-bottom` ||
+      (propPrefix === 'padding' && prop === 'scroll-padding-block')
+    ) {
+      const toks = splitCssTokens(val);
+      if (toks.some((t) => !isZeroLengthToken(t))) hasY = true;
+    }
+  }
+  return { hasX, hasY };
+}
+
+function checkOverflowShadowClipping(blocks) {
+  let count = 0;
+  const elevatedShadowRe = /(?:^|[;\s])box-shadow\s*:[^;]*var\(\s*--elevation-(?:sm|md|lg|xl|selection[a-z-]*)\s*\)/i;
+  const overflowAllRe = /(?:^|[;\s])overflow\s*:\s*(?:hidden|auto|scroll|clip)(?=[;\s;!}]|$)/i;
+  const overflowXRe = /(?:^|[;\s])overflow-x\s*:\s*(?:hidden|auto|scroll|clip)(?=[;\s;!}]|$)/i;
+  const overflowYRe = /(?:^|[;\s])overflow-y\s*:\s*(?:hidden|auto|scroll|clip)(?=[;\s;!}]|$)/i;
+
+  // Combinar propiedades por selector normalizado para evaluar padding real de cada contenedor
+  const paddingBySelector = new Map();
+  for (const b of blocks) {
+    const pad = getBoxSpacingByAxis(b.body, 'padding');
+    for (const rawSel of b.selector.split(',')) {
+      const sel = rawSel.trim();
+      if (!sel) continue;
+      const prev = paddingBySelector.get(sel) || { hasX: false, hasY: false };
+      paddingBySelector.set(sel, {
+        hasX: prev.hasX || pad.hasX,
+        hasY: prev.hasY || pad.hasY,
+      });
+    }
+  }
+
+  const flaggedPairs = new Set();
+
+  for (const b of blocks) {
+    const clipsAll = overflowAllRe.test(b.body);
+    const clipsX = clipsAll || overflowXRe.test(b.body);
+    const clipsY = clipsAll || overflowYRe.test(b.body);
+    if (!clipsX && !clipsY) continue;
+
+    for (const rawParentSel of b.selector.split(',')) {
+      const parentSel = rawParentSel.trim();
+      if (
+        !parentSel ||
+        parentSel.includes('html') ||
+        parentSel.includes('body') ||
+        parentSel.includes(':root') ||
+        parentSel.includes('::')
+      ) {
+        continue;
+      }
+
+      const pad = paddingBySelector.get(parentSel) || { hasX: false, hasY: false };
+      const zeroX = clipsX && !pad.hasX;
+      const zeroY = clipsY && !pad.hasY;
+      if (!zeroX && !zeroY) continue;
+
+      // Buscar hijos directos o descendientes inmediatos en el mismo CSS con sombras elevadas sin margen de respiro
+      for (const childBlock of blocks) {
+        if (!elevatedShadowRe.test(childBlock.body)) continue;
+        const childMargin = getBoxSpacingByAxis(childBlock.body, 'margin');
+
+        for (const rawChildSel of childBlock.selector.split(',')) {
+          const childSel = rawChildSel.trim();
+          const isDirectOrImmediateDescendant =
+            childSel.startsWith(`${parentSel} > `) ||
+            childSel.startsWith(`${parentSel}>`) ||
+            (childSel.startsWith(`${parentSel} `) &&
+              !childSel.slice(parentSel.length + 1).trim().includes(' '));
+
+          if (!isDirectOrImmediateDescendant) continue;
+
+          const clipsChildX = zeroX && !childMargin.hasX;
+          const clipsChildY = zeroY && !childMargin.hasY;
+          if (clipsChildX || clipsChildY) {
+            const key = `${parentSel} => ${childSel}`;
+            if (!flaggedPairs.has(key)) {
+              flaggedPairs.add(key);
+              count++;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  return count;
 }
 
 // Helper para R31: verifica si existen reglas :hover con transform/scale/translate fuera de @media (hover: hover)

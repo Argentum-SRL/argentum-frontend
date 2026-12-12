@@ -30,49 +30,84 @@ Todos los tokens de elevación están centralizados y controlados en [elevation.
 
 ```css
 :root {
-  /* Tinte azul noche (#0D2045) para un despegue ambiental armónico y suave */
+  /* Tinte azul noche (#0D192D) para un despegue ambiental armónico y suave */
   --shadow-color-rgb: 13, 25, 45;
 
-  --elevation-none:            none;
-  --elevation-xs:              0 1px 2px rgba(var(--shadow-color-rgb), 0.04), 0 1px 1px rgba(var(--shadow-color-rgb), 0.02);
-  --elevation-sm:              0 2px 5px -1px rgba(var(--shadow-color-rgb), 0.05), 0 1px 2px rgba(var(--shadow-color-rgb), 0.02);
-  --elevation-md:              0 6px 14px -2px rgba(var(--shadow-color-rgb), 0.07), 0 2px 5px -1px rgba(var(--shadow-color-rgb), 0.03);
-  --elevation-lg:              0 14px 30px -5px rgba(var(--shadow-color-rgb), 0.09), 0 4px 10px -2px rgba(var(--shadow-color-rgb), 0.04);
-  --elevation-xl:              0 20px 40px -6px rgba(var(--shadow-color-rgb), 0.12), 0 6px 14px -2px rgba(var(--shadow-color-rgb), 0.05);
+  --elevation-none:                none;
+  --elevation-xs:                  0 1px 2px rgba(var(--shadow-color-rgb), 0.04), 0 1px 1px rgba(var(--shadow-color-rgb), 0.02);
+  --elevation-sm:                  0 2px 6px -1px rgba(var(--shadow-color-rgb), 0.06), 0 1px 3px rgba(var(--shadow-color-rgb), 0.03);
+  --elevation-md:                  0 6px 16px -3px rgba(var(--shadow-color-rgb), 0.09), 0 2px 6px -1px rgba(var(--shadow-color-rgb), 0.04);
+  --elevation-lg:                  0 14px 32px -6px rgba(var(--shadow-color-rgb), 0.12), 0 4px 12px -2px rgba(var(--shadow-color-rgb), 0.05);
+  --elevation-xl:                  0 22px 44px -8px rgba(var(--shadow-color-rgb), 0.15), 0 8px 18px -3px rgba(var(--shadow-color-rgb), 0.06);
+  --elevation-sheet:               0 -10px 28px -6px rgba(var(--shadow-color-rgb), 0.12), 0 -2px 8px -2px rgba(var(--shadow-color-rgb), 0.04);
 
-  /* Selección contextual de tarjetas e ítems */
-  --elevation-selection:       0 3px 8px -1px rgba(var(--shadow-color-rgb), 0.08), 0 1px 3px rgba(var(--shadow-color-rgb), 0.04);
-  --elevation-selection-modal: 0 4px 10px -2px rgba(var(--shadow-color-rgb), 0.10), 0 1px 3px rgba(var(--shadow-color-rgb), 0.04);
-  --elevation-selection-carousel: 0 6px 12px -3px rgba(var(--shadow-color-rgb), 0.22);
-  /* Tokens Especiales y de Estado (Fase fv3m) */
-  --elevation-focus-error:     0 0 0 3px rgba(239, 68, 68, 0.25);
-  --elevation-atmospheric:     0 20px 50px rgba(0, 0, 0, 0.25);
-  --elevation-glow-gold:       0 0 16px rgba(245, 166, 35, 0.35);
-  --elevation-glow-success:    0 0 16px rgba(16, 185, 129, 0.35);
+  /* Selección contextual de tarjetas, carruseles y cápsula */
+  --elevation-selection:           0 10px 24px -3px rgba(var(--shadow-color-rgb), 0.22), 0 4px 8px -1px rgba(var(--shadow-color-rgb), 0.10);
+  --elevation-selection-modal:     0 12px 26px -3px rgba(var(--shadow-color-rgb), 0.24), 0 4px 8px -1px rgba(var(--shadow-color-rgb), 0.12);
+  --elevation-selection-carousel:  0 6px 12px -3px rgba(var(--shadow-color-rgb), 0.22);
+  --elevation-pill:                0 2px 6px -1px rgba(var(--shadow-color-rgb), 0.14), 0 1px 2px rgba(var(--shadow-color-rgb), 0.08);
 
-  --elevation-reach-focus-error: 6px;
-  --elevation-reach-atmospheric: 50px;
-  --elevation-reach-glow-gold:   16px;
-  --elevation-reach-glow-success: 16px;
+  /* Navegación flotante */
+  --elevation-floating-nav:        0 12px 32px -6px rgba(var(--shadow-color-rgb), 0.14), 0 2px 8px -2px rgba(var(--shadow-color-rgb), 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --elevation-floating-pill:       0 2px 8px -1px rgba(var(--shadow-color-rgb), 0.24), 0 1px 2px rgba(var(--shadow-color-rgb), 0.12);
+  --elevation-floating-pill-dragging: 0 6px 16px -2px rgba(var(--shadow-color-rgb), 0.30), 0 2px 4px rgba(var(--shadow-color-rgb), 0.14);
+
+  /* Filtros canónicos drop-shadow para íconos SVG/PNG */
+  --drop-shadow-xs:                drop-shadow(0 1px 2px rgba(var(--shadow-color-rgb), 0.45));
+  --drop-shadow-sm:                drop-shadow(0 2px 6px rgba(var(--shadow-color-rgb), 0.10));
+  --drop-shadow-md:                drop-shadow(0 4px 12px rgba(var(--shadow-color-rgb), 0.14));
+  --drop-shadow-lg:                drop-shadow(0 8px 18px rgba(var(--shadow-color-rgb), 0.18));
+
+  /* Tokens especiales y de estado */
+  --elevation-focus-error:         0 0 0 3px color-mix(in srgb, var(--error) 35%, transparent);
+  --elevation-atmospheric:         0 24px 60px -12px rgba(20, 22, 29, 0.08), 0 6px 18px -4px rgba(194, 94, 46, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+
+  /* Alcances máximos (Light y Dark) */
+  --elevation-reach-xs:            3px;
+  --elevation-reach-sm:            8px;
+  --elevation-reach-md:            22px;
+  --elevation-reach-lg:            46px;
+  --elevation-reach-xl:            66px;
+  --elevation-reach-sheet:         34px;
+  --elevation-reach-pill:          10px;
+  --elevation-reach-selection:     38px;
+  --elevation-reach-selection-modal: 44px;
+  --elevation-reach-selection-carousel: 20px;
+  --elevation-reach-floating-nav:  60px;
+  --elevation-reach-floating-pill: 12px;
+  --elevation-reach-floating-pill-dragging: 28px;
+  --elevation-reach-focus-error:   3px;
+  --elevation-reach-atmospheric:   100px;
 }
 
-:root.dark, [data-theme="dark"] {
+:root.dark, :root[data-theme="dark"], .dark, [data-theme="dark"] {
   /* Escala calibrada específicamente para Dark Mode:
-     Opacidades discretas que integran la sombra con el fondo oscuro,
-     sugiriendo profundidad sin transformarse en una mancha negra sucia. */
+     Opacidades progresivas y monotónicas (sm < md < lg < xl) que integran
+     la sombra con el fondo oscuro sin manchas negras pesadas. */
   --shadow-color-rgb: 0, 0, 0;
 
-  --elevation-none:            none;
-  --elevation-xs:              0 1px 2px rgba(0, 0, 0, 0.16);
-  --elevation-sm:              0 2px 5px -1px rgba(0, 0, 0, 0.22), 0 1px 2px rgba(0, 0, 0, 0.12);
-  --elevation-md:              0 6px 14px -2px rgba(0, 0, 0, 0.26), 0 2px 5px -1px rgba(0, 0, 0, 0.16);
-  --elevation-lg:              0 14px 32px -5px rgba(0, 0, 0, 0.32), 0 4px 10px -2px rgba(0, 0, 0, 0.18);
-  --elevation-xl:              0 20px 40px -6px rgba(0, 0, 0, 0.36), 0 6px 14px -2px rgba(0, 0, 0, 0.20);
+  --elevation-none:                none;
+  --elevation-xs:                  0 1px 2px rgba(0, 0, 0, 0.18);
+  --elevation-sm:                  0 2px 6px -1px rgba(0, 0, 0, 0.24), 0 1px 3px rgba(0, 0, 0, 0.14);
+  --elevation-md:                  0 6px 16px -3px rgba(0, 0, 0, 0.30), 0 2px 6px -1px rgba(0, 0, 0, 0.18);
+  --elevation-lg:                  0 14px 32px -6px rgba(0, 0, 0, 0.36), 0 4px 12px -2px rgba(0, 0, 0, 0.22);
+  --elevation-xl:                  0 22px 44px -8px rgba(0, 0, 0, 0.42), 0 8px 18px -3px rgba(0, 0, 0, 0.25);
+  --elevation-sheet:               0 -10px 28px -6px rgba(0, 0, 0, 0.36), 0 -2px 8px -2px rgba(0, 0, 0, 0.22);
 
-  /* Selección contextual Dark Mode */
-  --elevation-selection:       0 3px 8px -1px rgba(0, 0, 0, 0.22), 0 1px 3px rgba(0, 0, 0, 0.12);
-  --elevation-selection-modal: 0 4px 10px -2px rgba(0, 0, 0, 0.25), 0 1px 3px rgba(0, 0, 0, 0.14);
-  --elevation-selection-carousel: 0 6px 14px -3px rgba(0, 0, 0, 0.60);
+  /* Selección contextual y cápsula Dark Mode */
+  --elevation-selection:           0 12px 26px -3px rgba(0, 0, 0, 0.70), 0 4px 9px -1px rgba(0, 0, 0, 0.40);
+  --elevation-selection-modal:     0 14px 30px -3px rgba(0, 0, 0, 0.75), 0 4px 10px -1px rgba(0, 0, 0, 0.45);
+  --elevation-selection-carousel:  0 6px 14px -3px rgba(0, 0, 0, 0.60);
+  --elevation-pill:                0 2px 8px -1px rgba(0, 0, 0, 0.55), 0 1px 3px rgba(0, 0, 0, 0.35);
+
+  /* Filtros canónicos drop-shadow Dark Mode */
+  --drop-shadow-xs:                drop-shadow(0 1px 2px rgba(0, 0, 0, 0.65));
+  --drop-shadow-sm:                drop-shadow(0 2px 6px rgba(0, 0, 0, 0.32));
+  --drop-shadow-md:                drop-shadow(0 4px 12px rgba(0, 0, 0, 0.42));
+  --drop-shadow-lg:                drop-shadow(0 8px 18px rgba(0, 0, 0, 0.52));
+
+  --elevation-focus-error:         0 0 0 3px color-mix(in srgb, var(--error) 35%, transparent);
+  --elevation-atmospheric:         0 28px 72px -12px rgba(0, 0, 0, 0.70), 0 6px 20px -4px rgba(56, 189, 248, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 ```
 
@@ -87,22 +122,12 @@ Ningún contenedor que recorta (`overflow: hidden`, `overflow: auto`, `overflow:
 
 ### Especificaciones de Contención:
 1. **Padding Perimetral:** El contenedor exterior debe tener un padding mayor o igual al alcance (`reach`) máximo de la elevación o levantamiento del hijo.
-2. **Carruseles de Billeteras y Tarjetas con Scroll:**
-   - Contenedor scroller (`.billeterasCarouselScroller`):
-     ```css
-     overflow-x: auto;
-     overflow-y: hidden;
-     padding: var(--carousel-pad) 0;
-     scroll-padding: 0 var(--carousel-pad);
-     scroll-padding-inline: var(--carousel-pad);
-     ```
-   - Pista interior (`.billeterasCarousel`):
-     ```css
-     --elevation-selection-modal: var(--elevation-selection-carousel);
-     padding: 0 var(--carousel-pad);
-     overflow: visible;
-     ```
-3. **Prohibición Absoluta de Márgenes Negativos:** Se prohíbe el uso de márgenes negativos (`margin: -...`) para compensar recortes de contenedor (custodiado por R03 = 0).
+2. **Carruseles de Billeteras y Tarjetas con Scroll (`[data-modal-carousel]`):**
+   - Aire vertical obligatorio en `tokens.css`: `--carousel-reach-top: 10px` (cubre levantamiento `translateY(-2px)` y borde superior de sombra) y `--carousel-reach-bottom: 18px` (cubre el alcance inferior de `--elevation-selection-carousel` en Light y Dark Mode).
+   - Scroller (`[data-modal-carousel]`): `overflow-x: auto; overflow-y: hidden;`, `padding-top: var(--carousel-reach-top); padding-bottom: var(--carousel-reach-bottom);`, compensación vertical con margen negativo patrón (4) (`r03-ok`) y sangrado full-bleed (`padding-inline: var(--modal-pad-x); scroll-padding-inline: var(--modal-pad-x);`).
+   - Pista interior (`[data-modal-carousel-track]`): reasigna `--elevation-selection-modal: var(--elevation-selection-carousel);` y mantiene `overflow: visible;`.
+3. **Emisión Automática de Contexto Modal (`Modal.tsx`):** El componente base `Modal` emite `data-elevation-context="modal"` en su contenedor para que todo `SelectableSurface` anidado herede automáticamente `--elevation-selection-modal` sin requerir prop manual.
+4. **Prohibición Absoluta de Márgenes Negativos Arbitrarios:** Se prohíbe el uso de márgenes negativos (`margin: -...`) para compensar recortes de contenedor fuera de los 4 patrones documentados con comentario `/* r03-ok: ... */` (custodiado por R03 = 0).
 
 ## 3. JERARQUÍA ESPACIAL Y CONTEXTO
 
@@ -131,15 +156,17 @@ Página / Canvas (Nivel 0)
 
 | Nivel | Token | Desplazamiento & Blur | Componentes & Usos Autorizados |
 | :--- | :--- | :--- | :--- |
-| **0** | `--elevation-none` | `0px` | Superficies planas o contenidas: celdas de tabla, listas de transacciones, inputs en reposo o focus, filas de configuración, badges, elementos anidados. |
-| **1** | `--elevation-xs` | `1px / 2px` | Micro-despegue: pastilla activa en selector segmental (`SegmentedControl`, Tabs compactas), micro-hover de filas interactivas, thumbs de switches/toggles. |
-| **2** | `--elevation-sm` | `2px / 5px` | Baja elevación: Cards principales en reposo (`DashboardCard`, `MetricCard`, `BilleteraCard`), botones primarios en hover, tooltips flotantes. |
-| **3** | `--elevation-md` | `6px / 14px` | Media elevación: menús contextuales, desplegables (`SelectInput`), filtros flotantes (`FilterPopover`), calendarios emergentes (`DatePicker`). |
-| **4** | `--elevation-lg` | `14px / 30px` | Alta elevación: ventanas modales (`ModalShell`, `TransaccionModal`), paneles laterales deslizables (`Drawer`), láminas móviles inferiores (`BottomSheet`). |
-| **5** | `--elevation-xl` | `20px / 40px` | Máxima elevación: alertas flotantes (`Sileo Toast`), botones de acción flotante fijos (`FAB`), mockups de presentación flotantes. |
-| **SEL** | `--elevation-selection` | `3px / 8px` | Selección física en páginas: tarjeta de método de pago, opción de plan o moneda en vista estándar. |
-| **SEL-M** | `--elevation-selection-modal` | `4px / 10px` | Selección física dentro de modales: tarjeta de billetera seleccionada en carrusel de transacción. |
-| **SEL-C** | `--elevation-selection-carousel` | `6px / 12px` (alcance `20px`) | Selección física contenida en carruseles de modales (evita recorte contra las paredes). |
+| **0** | `--elevation-none` | `0px` | Superficies planas o contenidas: celdas de tabla, listas de transacciones, inputs en reposo, filas de configuración, badges, elementos anidados dentro de cards o modales. |
+| **1** | `--elevation-xs` | `1px / 2px` | Micro-despegue: micro-hover de filas interactivas, thumbs de switches/toggles, botones primarios en reposo. |
+| **2** | `--elevation-sm` | `2px / 6px` | Baja elevación: Cards principales en reposo (`DashboardCard`, `GoalCard`, `BudgetCard`, `SuscripcionCard`, `BilleteraCard`), botones primarios en hover. |
+| **3** | `--elevation-md` | `6px / 16px` | Media elevación: menús contextuales, desplegables (`SelectInput`), filtros flotantes (`FilterPopover`), calendarios emergentes (`DateInput`), tooltips de gráficos. |
+| **4** | `--elevation-lg` | `14px / 32px` | Alta elevación: ventanas modales (`Modal`), paneles laterales deslizables (`Drawer`), paneles principales sobre fondo atmosférico (`AuthLayout`, `OnboardingPage`, `CrearPasswordBloqueo`). |
+| **4-S** | `--elevation-sheet` | `-10px / 28px` | Láminas móviles inferiores (`Modal variant="sheet"` y modales en `<= 767.98px`): proyecta sombra hacia arriba contra el telón de fondo. |
+| **5** | `--elevation-xl` | `22px / 44px` | Máxima elevación: alertas flotantes globales (`Sileo Toast`), docks de control flotantes fijos y elementos top-layer. |
+| **PILL** | `--elevation-pill` | `2px / 6px` (Dark `8px`) | Píldora activa del selector cápsula oficial (`SegmentedControl`). |
+| **SEL** | `--elevation-selection` | `10px / 24px` | Selección física en páginas: tarjeta de método de pago, opción de moneda o cotización en vista estándar. |
+| **SEL-M** | `--elevation-selection-modal` | `12px / 26px` | Selección física dentro de modales (heredada automáticamente mediante `data-elevation-context="modal"` en `Modal.tsx`). |
+| **SEL-C** | `--elevation-selection-carousel` | `6px / 12px` (alcance `20px`) | Selección física contenida en carruseles de modales (`--carousel-reach-top: 10px`, `--carousel-reach-bottom: 18px`). |
 
 ---
 
@@ -237,7 +264,7 @@ El sistema está validado en los 5 breakpoints canónicos:
 | Característica | Light Mode | Dark Mode |
 | :--- | :--- | :--- |
 | **Color Base de Sombra** | `rgba(13, 25, 45, ...)` (Tinte azul noche profundo) | `rgba(0, 0, 0, ...)` (Negro puro suave) |
-| **Opacidad Key Shadow** | Discreta (0.04 a 0.12) | Moderada (0.16 a 0.36) |
+| **Opacidad Key Shadow** | Progresiva y discreta (0.04 a 0.15) | Progresiva y controlada (0.18 a 0.42) |
 | **Luz Ambiental** | Amplia dispersión para separar del fondo claro | Sombra compacta que resalta superficies contra fondos oscuros |
 | **Efecto Mancha Negra** | Inexistente (sombra luminosa) | Evitado mediante spread negativo y blur extendido |
 
@@ -250,6 +277,7 @@ El sistema está validado en los 5 breakpoints canónicos:
 3. **Indicadores de estado o Badges:** Para badges de estado ("Pagado", "Pendiente"), usar fondo suave y color tipográfico, jamás `box-shadow: 0 0 8px #10b981`.
 4. **Barras de progreso y medidores:** No aplicar sombras internas (`box-shadow: inset ...`) para simular volumen o relieve.
 5. **Divisores y separadores:** Usar bordes semánticos de 1px.
+6. **Prohibición de `text-shadow` y `drop-shadow(...)` literales:** Queda prohibido declarar `text-shadow` distinto de `none` o `filter: drop-shadow(...)` con valores literales (usar únicamente `var(--drop-shadow-xs|sm|md|lg)` cuando se requiera contraste de íconos/logos sobre color). Tampoco se permiten clases Tailwind de sombra no tokenizadas (`shadow`, `shadow-inner`, `shadow-2xl`, `shadow-[...]`, `drop-shadow-*`, `shadow-primary/*`).
 
 ---
 
@@ -337,14 +365,17 @@ El sistema está validado en los 5 breakpoints canónicos:
 
 ## 12. GUARDRAIL DE CÓDIGO (AUDITORÍA AUTOMÁTICA)
 
-Para garantizar que ninguna nueva contribución agregue sombras hardcodeadas o viole las reglas de diseño:
+Para garantizar que ninguna nueva contribución agregue sombras literales, `text-shadow`, `filter: drop-shadow(...)` sin token, clases Tailwind de sombra fuera de escala o recortes de contención:
 
 ```bash
-# Auditoría de elevación y sombras hardcodeadas
+# Auditoría estricta de elevación (falla automáticamente con exit code 1 ante > 0 hallazgos)
 npm run audit:elevation
 
-# Auditoría integral de reglas de diseño unificado contra la línea base
+# Auditoría integral de reglas de diseño unificado contra la línea base (incluye R04, R05 y R21)
 npm run audit:rules
+
+# Flujo completo de lint (ejecuta eslint + audit:rules + audit:elevation)
+npm run lint
 ```
 
-El script inspecciona todos los archivos `.css`, `.tsx` y `.ts` en `src/`, validando que el 100% de las declaraciones de elevación utilicen los tokens `var(--elevation-*)` y que no existan regresiones sobre la línea base de diseño unificado.
+El candado `npm run audit:elevation` corre de manera obligatoria dentro de `npm run lint` y en el hook `pre-push` (`scripts/install-hooks.mjs`), validando en todos los archivos `.css`, `.scss`, `.tsx`, `.ts`, `.jsx` y `.js` de `src/` que toda declaración utilice exclusivamente `var(--elevation-*)`, `var(--focus-ring)` o `var(--drop-shadow-*)`.

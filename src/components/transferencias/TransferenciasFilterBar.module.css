@@ -863,6 +863,8 @@
     align-items: center;
     gap: 8px;
     max-width: 100%;
+    /* Aloja sombras de píldoras activas en scroll horizontal sin recorte */
+    padding: 4px 2px;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;

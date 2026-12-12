@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useId } from 'react'
 import {
   ResponsiveContainer,
   BarChart,
@@ -50,8 +50,13 @@ export default function ProyeccionCuotasCard({
   const { theme } = useTheme()
   const { esCelular } = useViewport()
   const isDark = theme === 'dark'
-  const cuotasBarColor = '#FF8A65'
-  const subsBarColor = isDark ? '#A78BFA' : '#7C3AED'
+  const svgIdPrefix = useId().replace(/:/g, '')
+  const cuotasGradId = `${svgIdPrefix}-cuotasGrad`
+  const subsGradId = `${svgIdPrefix}-subsGrad`
+  const barDepthId = `${svgIdPrefix}-barDepthEffect`
+  const subsDepthId = `${svgIdPrefix}-subsDepthEffect`
+  const cuotasBarColor = 'var(--chart-accent-a-end)'
+  const subsBarColor = 'var(--chart-subs)'
   const [horizonteInterno, setHorizonteInterno] = useState<'6' | '12'>('6')
   const [vistaInternaState, setVistaInternaState] = useState<'grafico' | 'planes'>('grafico')
   const [mostrarTodosPlanes, setMostrarTodosPlanes] = useState<boolean>(false)
@@ -284,23 +289,23 @@ export default function ProyeccionCuotasCard({
                         onMouseLeave={() => setActiveIndex(null)}
                       >
                         <defs>
-                          {/* Gradiente Cuotas (Coral refinado 2026) */}
-                          <linearGradient id="cuotasGrad" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stopColor="#FFA07A" />
-                            <stop offset="100%" stopColor="#FF6E40" />
+                          {/* Gradiente Cuotas */}
+                          <linearGradient id={cuotasGradId} x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stopColor="var(--chart-accent-a-start)" />
+                            <stop offset="100%" stopColor="var(--chart-accent-a-end)" />
                           </linearGradient>
 
-                          {/* Gradiente Suscripciones (Violeta refinado 2026) */}
-                          <linearGradient id="subsGrad" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stopColor={isDark ? '#C4B5FD' : '#A78BFA'} />
-                            <stop offset="100%" stopColor={isDark ? '#8B5CF6' : '#6D28D9'} />
+                          {/* Gradiente Suscripciones */}
+                          <linearGradient id={subsGradId} x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stopColor="var(--chart-subs)" stopOpacity={0.82} />
+                            <stop offset="100%" stopColor="var(--chart-subs)" stopOpacity={1} />
                           </linearGradient>
 
                           {/* Sombra neutra limpia para barra activa (sin glows decorativos de color) */}
-                          <filter id="barDepthEffect" x="-30%" y="-20%" width="160%" height="150%">
+                          <filter id={barDepthId} x="-30%" y="-20%" width="160%" height="150%">
                             <feDropShadow dx="0" dy="4" stdDeviation="4" floodColor={isDark ? '#000000' : '#0D192D'} floodOpacity={isDark ? '0.35' : '0.14'} />
                           </filter>
-                          <filter id="subsDepthEffect" x="-30%" y="-20%" width="160%" height="150%">
+                          <filter id={subsDepthId} x="-30%" y="-20%" width="160%" height="150%">
                             <feDropShadow dx="0" dy="4" stdDeviation="4" floodColor={isDark ? '#000000' : '#0D192D'} floodOpacity={isDark ? '0.35' : '0.14'} />
                           </filter>
                         </defs>
@@ -308,18 +313,18 @@ export default function ProyeccionCuotasCard({
                         <CartesianGrid
                           strokeDasharray="3 3"
                           vertical={false}
-                          stroke="var(--border)"
+                          stroke="var(--chart-grid)"
                         />
                         <XAxis
                           dataKey="etiqueta"
                           tickLine={false}
                           axisLine={false}
-                          tick={{ fill: 'var(--text-2)', fontSize: 12 }}
+                          tick={{ fill: 'var(--chart-axis)', fontSize: 12 }}
                         />
                         <YAxis
                           tickLine={false}
                           axisLine={false}
-                          tick={{ fill: 'var(--text-2)', fontSize: 11 }}
+                          tick={{ fill: 'var(--chart-axis)', fontSize: 11 }}
                           tickFormatter={(val: number) => formatMontoCorto(val, monedaVisual)}
                           width={66}
                         />
@@ -367,10 +372,10 @@ export default function ProyeccionCuotasCard({
                             return (
                               <Cell
                                 key={`cuota-${idx}`}
-                                fill="url(#cuotasGrad)"
+                                fill={`url(#${cuotasGradId})`}
                                 style={{
                                   opacity: isAnyHovered ? (isHovered ? 1 : 0.38) : 1,
-                                  filter: isHovered ? 'url(#barDepthEffect)' : undefined,
+                                  filter: isHovered ? `url(#${barDepthId})` : undefined,
                                   transform: isHovered ? 'translateY(-2px)' : 'none',
                                   transformOrigin: 'bottom',
                                   transition: prefersReducedMotion ? 'none' : 'opacity 0.2s ease, transform 0.2s ease, filter 0.2s ease',
@@ -392,10 +397,10 @@ export default function ProyeccionCuotasCard({
                             return (
                               <Cell
                                 key={`sub-${idx}`}
-                                fill="url(#subsGrad)"
+                                fill={`url(#${subsGradId})`}
                                 style={{
                                   opacity: isAnyHovered ? (isHovered ? 1 : 0.38) : 1,
-                                  filter: isHovered ? 'url(#subsDepthEffect)' : undefined,
+                                  filter: isHovered ? `url(#${subsDepthId})` : undefined,
                                   transform: isHovered ? 'translateY(-2px)' : 'none',
                                   transformOrigin: 'bottom',
                                   transition: prefersReducedMotion ? 'none' : 'opacity 0.2s ease, transform 0.2s ease, filter 0.2s ease',

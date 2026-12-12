@@ -1,7 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
+import { parsearHex, type RgbColor } from './contraste';
 
 const FRONT_ROOT = path.resolve(__dirname, '../..');
 const SRC_DIR = path.resolve(__dirname, '..');
@@ -447,4 +449,246 @@ describe('Accesibilidad (fase_k2_noche — Parte A)', () => {
 
     expect(fallos).toEqual([]);
   });
+
+  it('AC.11: todos los tokens Light y Dark cumplen WCAG 2.2 AA (>= 4.5:1 texto, >= 3.0:1 controles/foco)', () => {
+    const extraerTokens = (css: string) => {
+      const limpio = css.replace(/\/\*[\s\S]*?\*\//g, '');
+      const light: Record<string, string> = {};
+      const dark: Record<string, string> = {};
+      const bloqueRe = /([^{}@]+)\{([^{}]+)\}/g;
+      let m: RegExpExecArray | null;
+      while ((m = bloqueRe.exec(limpio)) !== null) {
+        const sel = m[1].trim();
+        const cuerpo = m[2];
+        const esDark = /dark/i.test(sel);
+        const esLight = /:root/.test(sel) && !esDark;
+        if (!esLight && !esDark) continue;
+        const destino = esDark ? dark : light;
+        const declRe = /(--[a-zA-Z0-9_-]+)\s*:\s*([^;]+);/g;
+        let dm: RegExpExecArray | null;
+        while ((dm = declRe.exec(cuerpo)) !== null) {
+          destino[dm[1].trim()] = dm[2].trim();
+        }
+      }
+      return { light, dark };
+    };
+
+    const indexCss = fs.readFileSync(path.join(SRC_DIR, 'index.css'), 'utf-8');
+    const tokensCss = fs.readFileSync(path.join(SRC_DIR, 'styles/tokens.css'), 'utf-8');
+    const idxToks = extraerTokens(indexCss);
+    const baseToks = extraerTokens(tokensCss);
+
+    const light: Record<string, string> = { ...baseToks.light, ...idxToks.light };
+    const dark: Record<string, string> = { ...light, ...baseToks.dark, ...idxToks.dark };
+
+    const rgbALum = ({ r, g, b }: RgbColor): number => {
+      const canal = (v: number): number => {
+        const s = v / 255;
+        return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+      };
+      return 0.2126 * canal(r) + 0.7152 * canal(g) + 0.0722 * canal(b);
+    };
+
+    const contrasteRgb = (a: RgbColor, b: RgbColor): number => {
+      const l1 = rgbALum(a);
+      const l2 = rgbALum(b);
+      const hi = Math.max(l1, l2);
+      const lo = Math.min(l1, l2);
+      return Number(((hi + 0.05) / (lo + 0.05)).toFixed(2));
+    };
+
+    const componerSobre = (fg: RgbColor, alpha: number, bg: RgbColor): RgbColor => ({
+      r: Math.round(fg.r * alpha + bg.r * (1 - alpha)),
+      g: Math.round(fg.g * alpha + bg.g * (1 - alpha)),
+      b: Math.round(fg.b * alpha + bg.b * (1 - alpha)),
+    });
+
+    const resolverColor = (
+      expr: string,
+      toks: Record<string, string>,
+      fondoBase: RgbColor,
+      depth = 0,
+    ): RgbColor => {
+      if (depth > 8) throw new Error(`Recursión infinita resolviendo color: ${expr}`);
+      let val = expr.trim();
+
+      // Si es box-shadow (ej. --focus-ring: 0 0 0 3px color-mix(...)), extraer la parte de color
+      const shadowPrefix = val.match(/^(?:0(?:px)?\s+){3}\d+(?:\.\d+)?px\s+(.+)$/i);
+      if (shadowPrefix) {
+        val = shadowPrefix[1].trim();
+      }
+
+      const varMatch = val.match(/^var\(\s*(--[a-zA-Z0-9_-]+)\s*\)$/);
+      if (varMatch) {
+        const target = toks[varMatch[1]];
+        if (!target) throw new Error(`Token indefinido: ${varMatch[1]}`);
+        return resolverColor(target, toks, fondoBase, depth + 1);
+      }
+
+      if (val.startsWith('#')) {
+        return parsearHex(val);
+      }
+
+      const rgbaMatch = val.match(
+        /^rgba\(\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*\)$/i,
+      );
+      if (rgbaMatch) {
+        const fg: RgbColor = {
+          r: Number(rgbaMatch[1]),
+          g: Number(rgbaMatch[2]),
+          b: Number(rgbaMatch[3]),
+        };
+        return componerSobre(fg, Number(rgbaMatch[4]), fondoBase);
+      }
+
+      const mixMatch = val.match(
+        /^color-mix\(\s*in\s+srgb\s*,\s*([^,]+?)\s+(\d+(?:\.\d+)?)%\s*,\s*(.+)\)$/i,
+      );
+      if (mixMatch) {
+        const fg = resolverColor(mixMatch[1].trim(), toks, fondoBase, depth + 1);
+        const pct = Number(mixMatch[2]) / 100;
+        const segundo = mixMatch[3].trim();
+        const bg =
+          segundo === 'transparent'
+            ? fondoBase
+            : resolverColor(segundo, toks, fondoBase, depth + 1);
+        return componerSobre(fg, pct, bg);
+      }
+
+      throw new Error(`Formato de color no soportado en AC.11: "${val}"`);
+    };
+
+    const paresTexto: ReadonlyArray<readonly [string, string, string]> = [
+      ['--text', '--page', 'Texto principal sobre --page'],
+      ['--text-1', '--page', 'Texto-1 sobre --page'],
+      ['--text-2', '--page', 'Texto-2 sobre --page'],
+      ['--text-secondary', '--page', 'Texto-secondary sobre --page'],
+      ['--text-3', '--page', 'Texto-3 sobre --page'],
+      ['--text-muted', '--page', 'Texto-muted sobre --page'],
+      ['--text', '--surface', 'Texto principal sobre --surface'],
+      ['--text-2', '--surface', 'Texto-2 sobre --surface'],
+      ['--text-secondary', '--surface', 'Texto-secondary sobre --surface'],
+      ['--text-3', '--surface', 'Texto-3 sobre --surface'],
+      ['--text-muted', '--surface', 'Texto-muted sobre --surface'],
+      ['--silver', '--surface', 'Silver sobre --surface'],
+      ['--text-3', '--surface-2', 'Texto-3 sobre --surface-2'],
+      ['--text-muted', '--surface-2', 'Texto-muted sobre --surface-2'],
+      ['--text', '--surface-alt', 'Texto sobre --surface-alt'],
+      ['--text-2', '--surface-alt', 'Texto-2 sobre --surface-alt'],
+      ['--text-3', '--surface-alt', 'Texto-3 sobre --surface-alt'],
+      ['--text-muted', '--surface-alt', 'Texto-muted sobre --surface-alt'],
+      ['--text-3', '--surface-3', 'Texto-3 sobre --surface-3'],
+      ['--text-muted', '--surface-3', 'Texto-muted sobre --surface-3'],
+      ['--primary', '--page', 'Primary sobre --page'],
+      ['--primary', '--surface', 'Primary sobre --surface'],
+      ['--primary', '--surface-alt', 'Primary sobre --surface-alt'],
+      ['--primary-light', '--surface', 'Primary-light sobre --surface'],
+      ['--secondary', '--page', 'Secondary sobre --page'],
+      ['--secondary', '--surface', 'Secondary sobre --surface'],
+      ['--secondary', '--surface-alt', 'Secondary sobre --surface-alt'],
+      ['--success', '--surface', 'Success sobre --surface'],
+      ['--success', '--success-bg', 'Success sobre --success-bg'],
+      ['--error', '--surface', 'Error sobre --surface'],
+      ['--error', '--error-bg', 'Error sobre --error-bg (y danger-ghost:hover)'],
+      ['--warning', '--surface', 'Warning sobre --surface'],
+      ['--warning', '--surface-alt', 'Warning sobre --surface-alt'],
+      ['--warning-text', '--surface', 'Warning-text sobre --surface'],
+      ['--warning-text', '--surface-alt', 'Warning-text sobre --surface-alt'],
+      ['--primary-contrast', '--primary-solid', 'Button primary (#FFF sobre --primary-solid)'],
+      ['--primary-contrast', '--primary-solid-hover', 'Button primary:hover (#FFF sobre --primary-solid-hover)'],
+      ['#FFFFFF', '--error-solid', 'Button danger (#FFF sobre --error-solid)'],
+      ['#FFFFFF', '--error-solid-hover', 'Button danger:hover (#FFF sobre --error-solid-hover)'],
+    ];
+
+    const paresControles: ReadonlyArray<readonly [string, string, string]> = [
+      ['--border-control', '--surface', 'Borde de control sobre --surface'],
+      ['--border-control', '--page', 'Borde de control sobre --page'],
+      ['--focus-ring', '--surface', 'Anillo --focus-ring sobre --surface'],
+      ['--focus-ring', '--page', 'Anillo --focus-ring sobre --page'],
+      ['--search-border-focus', '--surface', 'Borde --search-border-focus sobre --surface'],
+      ['--search-focus-outline', '--surface', 'Outline --search-focus-outline sobre --surface'],
+    ];
+
+    const fallos: string[] = [];
+
+    for (const [modo, toks] of [
+      ['LIGHT', light],
+      ['DARK', dark],
+    ] as const) {
+      const surfaceRgb = resolverColor(toks['--surface'], toks, { r: 0, g: 0, b: 0 });
+
+      for (const [fgExpr, bgExpr, desc] of paresTexto) {
+        const bgRgb = bgExpr.startsWith('--')
+          ? resolverColor(toks[bgExpr], toks, surfaceRgb)
+          : resolverColor(bgExpr, toks, surfaceRgb);
+        const fgRgb = fgExpr.startsWith('--')
+          ? resolverColor(toks[fgExpr], toks, bgRgb)
+          : resolverColor(fgExpr, toks, bgRgb);
+        const cr = contrasteRgb(fgRgb, bgRgb);
+        if (cr < 4.5) {
+          fallos.push(`[${modo}] ${desc}: ${cr}:1 (< 4.5:1)`);
+        }
+      }
+
+      for (const [fgExpr, bgExpr, desc] of paresControles) {
+        const bgRgb = resolverColor(toks[bgExpr], toks, surfaceRgb);
+        const fgRgb = resolverColor(toks[fgExpr], toks, bgRgb);
+        const cr = contrasteRgb(fgRgb, bgRgb);
+        if (cr < 3.0) {
+          fallos.push(`[${modo}] ${desc}: ${cr}:1 (< 3.0:1)`);
+        }
+      }
+    }
+
+    expect(fallos).toEqual([]);
+  });
+
+  it('AC.12: escala escalonada Midnight Slate en Dark Mode, limpieza de transición wildcard y View Transitions radiales', () => {
+    const indexCss = fs.readFileSync(path.join(SRC_DIR, 'index.css'), 'utf-8');
+    const themeProviderTsx = fs.readFileSync(
+      path.join(SRC_DIR, 'context/ThemeProvider.tsx'),
+      'utf-8',
+    );
+
+    // 1. Cero transición wildcard global en * { transition: background-color ... }
+    expect(indexCss).not.toMatch(/\*\s*,\s*\*::before\s*,\s*\*::after\s*\{[^}]*transition\s*:/s);
+
+    // 2. Pseudo-elementos de View Transitions configurados sin fundido doble
+    expect(indexCss).toContain('::view-transition-old(root)');
+    expect(indexCss).toContain('::view-transition-new(root)');
+    expect(indexCss).toContain('mix-blend-mode: normal;');
+
+    // 3. Escala Dark Midnight Slate escalonada sin negro puro #000000
+    expect(indexCss).toContain('--page: #0B0F17;');
+    expect(indexCss).toContain('--surface: #131924;');
+    expect(indexCss).toContain('--surface-2: #192130;');
+    expect(indexCss).toContain('--surface-alt: #20293A;');
+    expect(indexCss).toContain('--surface-3: #263145;');
+
+    // 4. ThemeProvider usa startViewTransition, flushSync, respeta prefers-reduced-motion y sincroniza document.body
+    expect(themeProviderTsx).toContain('startViewTransition');
+    expect(themeProviderTsx).toContain('flushSync');
+    expect(themeProviderTsx).toContain('prefers-reduced-motion: reduce');
+    expect(themeProviderTsx).toContain('document.body');
+    expect(themeProviderTsx).toContain('::view-transition-new(root)');
+  });
+
+  it('AC.13: cumple R42 = 0 (selectores dark sincronizados y cero colores/clases UI hardcodeados) con línea base 0', async () => {
+    const auditUrl = pathToFileURL(path.join(FRONT_ROOT, 'scripts', 'audit-design-rules.mjs')).href;
+    const mod = (await import(auditUrl)) as {
+      runAudit: (options?: { root?: string }) => {
+        totalViolations: Record<string, number>;
+        auditResults: Record<string, Record<string, number>>;
+      };
+    };
+
+    const res = mod.runAudit({ root: SRC_DIR });
+    expect(res.totalViolations.R42).toBe(0);
+
+    const baselinePath = path.join(FRONT_ROOT, 'scripts', 'design-rules-baseline.json');
+    const baseline = JSON.parse(fs.readFileSync(baselinePath, 'utf-8')) as {
+      totalViolations: Record<string, number>;
+    };
+    expect(baseline.totalViolations.R42).toBe(0);
+  }, 30_000);
 });

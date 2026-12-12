@@ -63,7 +63,7 @@
 }
 
 .headerIcon {
-  color: var(--primary, #2563EB);
+  color: var(--primary);
   flex-shrink: 0;
 }
 
@@ -174,7 +174,7 @@
 
 .barFill {
   height: 100%;
-  background: linear-gradient(90deg, var(--primary, #2563EB) 0%, #3B82F6 100%);
+  background: linear-gradient(90deg, var(--primary) 0%, var(--info) 100%);
   border-radius: 9999px;
   transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }

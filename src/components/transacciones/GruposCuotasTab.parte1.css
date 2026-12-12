@@ -137,14 +137,14 @@
 :global([data-theme="dark"]) .row,
 :global(.dark) .row {
   background: var(--surface);
-  border-color: rgba(255, 255, 255, 0.07);
+  border-color: var(--border);
   box-shadow: var(--elevation-xs);
 }
 
 :global([data-theme="dark"]) .row:hover,
 :global(.dark) .row:hover {
   background: var(--surface-alt);
-  border-color: rgba(255, 255, 255, 0.14);
+  border-color: var(--border-hover);
   box-shadow: var(--elevation-sm);
 }
 
@@ -178,8 +178,8 @@
 
 :global([data-theme="dark"]) .rowAvatar,
 :global(.dark) .rowAvatar {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 255, 255, 0.1);
+  background: var(--surface-hover);
+  border-color: var(--border);
 }
 
 .rowAvatarIcon {
@@ -232,8 +232,8 @@
   font-weight: 700;
   padding: 1.5px 5px;
   border-radius: 4px;
-  background: rgba(22, 163, 74, 0.1);
-  color: #16A34A;
+  background: var(--success-bg);
+  color: var(--success);
   text-transform: uppercase;
 }
 
@@ -242,8 +242,8 @@
   font-weight: 700;
   padding: 1.5px 5px;
   border-radius: 4px;
-  background: rgba(239, 68, 68, 0.1);
-  color: #EF4444;
+  background: var(--error-bg);
+  color: var(--error);
   text-transform: uppercase;
 }
 
@@ -373,7 +373,7 @@
 .rowMobileStatusCompleted {
   font-size: 12px;
   font-weight: 600;
-  color: var(--success, #16A34A);
+  color: var(--success);
   line-height: 1.25;
   white-space: nowrap; /* nowrap-ok: estado corto de cuota finalizada ("Listo") */
 }
@@ -381,7 +381,7 @@
 .rowMobileStatusCancelled {
   font-size: 12px;
   font-weight: 600;
-  color: var(--error, #EF4444);
+  color: var(--error);
   line-height: 1.25;
   white-space: nowrap; /* nowrap-ok: estado corto de cuota cancelada ("Cancelada") */
 }

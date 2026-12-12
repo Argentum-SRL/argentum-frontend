@@ -24,7 +24,7 @@
   inset: 0;
   border-radius: inherit;
   overflow: hidden;
-  background: var(--bdh-bg, #0D2045);
+  background: var(--bdh-bg, var(--primary));
 }
 
 .decoA {
@@ -60,13 +60,13 @@
 
 /* ── Back Button (superficie translúcida sobre color del banco) ──────────── */
 .headerLeftCol .headerBackSurface {
-  background: rgba(255, 255, 255, 0.14);
-  color: rgba(255, 255, 255, 0.9);
+  background: var(--on-dark-surface);
+  color: var(--on-dark-text);
 }
 
 .headerLeftCol .headerBackSurface:hover {
-  background: rgba(255, 255, 255, 0.24);
-  color: white;
+  background: var(--on-dark-surface-hover);
+  color: var(--on-dark-text);
 }
 
 /* ── Header Logo circular ────────────────────────────────────────────────── */
@@ -76,11 +76,11 @@
   border-radius: 50%;
   overflow: hidden;
   flex-shrink: 0;
-  background: rgba(255, 255, 255, 0.15);
+  background: var(--on-dark-surface);
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  border: 1.5px solid var(--on-dark-border);
 }
 
 .headerLogo img {
@@ -88,6 +88,8 @@
   height: 100%;
   object-fit: contain;
   padding: 2px;
+  border-radius: 50%;
+  background: var(--logo-plate-bg);
   box-sizing: border-box;
   display: block;
 }
@@ -95,7 +97,7 @@
 .logoFallback {
   font-size: 13px;
   font-weight: 800;
-  color: white;
+  color: var(--on-dark-text);
   letter-spacing: -0.3px;
 }
 
@@ -129,11 +131,11 @@
 }
 
 .starLight {
-  color: #FCD34D;
+  color: var(--on-dark-warning);
 }
 
 .starDark {
-  color: #D97706;
+  color: var(--on-light-warning);
 }
 
 .inversionBadge {
@@ -145,18 +147,18 @@
 }
 
 .inversionLight {
-  color: #34D399;
+  color: var(--on-dark-success);
 }
 
 .inversionDark {
-  color: #059669;
+  color: var(--on-light-success);
 }
 
 .principal {
   display: inline-flex;
   align-items: center;
   padding: 3px 7px;
-  background: rgba(255, 255, 255, 0.18);
+  background: var(--on-dark-surface-hover);
   border-radius: 6px;
   font-size: 11px;
   font-weight: 700;
@@ -183,7 +185,7 @@
   justify-content: space-between;
   width: 100%;
   padding-top: 8px;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 1px solid var(--on-dark-border);
   flex-shrink: 0;
   gap: 8px;
 }
@@ -360,11 +362,11 @@
 
 /* ── Text colors ─────────────────────────────────────────────────────────── */
 .textLight {
-  color: white;
+  color: var(--on-dark-text);
 }
 
 .textDark {
-  color: rgba(0, 0, 0, 0.85);
+  color: var(--on-light-text);
 }
 
 .sectionHeader {
@@ -442,13 +444,13 @@
 
 /* ── Botón Editar en Header (superficie translúcida sobre color del banco) ─ */
 .headerActions .headerEditSurface {
-  background: rgba(255, 255, 255, 0.12);
-  color: rgba(255, 255, 255, 0.85);
+  background: var(--on-dark-surface);
+  color: var(--on-dark-text);
 }
 
 .headerActions .headerEditSurface:hover {
-  background: rgba(255, 255, 255, 0.24);
-  color: white;
+  background: var(--on-dark-surface-hover);
+  color: var(--on-dark-text);
 }
 
 /* ── Rendimiento Estimado Banner / Card ─────────────────────────────────── */
@@ -481,8 +483,8 @@
   width: 32px;
   height: 32px;
   border-radius: 9px;
-  background: rgba(16, 185, 129, 0.12);
-  color: #10B981;
+  background: var(--success-bg);
+  color: var(--success);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -518,8 +520,8 @@
   font-weight: 700;
   padding: 1.5px 6px;
   border-radius: 5px;
-  background: rgba(16, 185, 129, 0.12);
-  color: #10B981;
+  background: var(--success-bg);
+  color: var(--success);
   white-space: nowrap; /* nowrap-ok: etiqueta numérica corta ("TNA XX%") */
 }
 
@@ -533,7 +535,7 @@
 .rendimientoMonto {
   font-size: 17px;
   font-weight: 800;
-  color: #10B981;
+  color: var(--success);
   letter-spacing: -0.4px;
   line-height: 1.2;
   min-width: 0;
@@ -609,8 +611,8 @@
   padding: 0;
   border-radius: 8px;
   border: none;
-  background: rgba(255, 255, 255, 0.14);
-  color: rgba(255, 255, 255, 0.95);
+  background: var(--on-dark-surface);
+  color: var(--on-dark-text);
   cursor: pointer;
   transition: background 0.15s ease, transform 0.15s ease, color 0.15s ease;
   flex-shrink: 0;
@@ -628,8 +630,8 @@
 }
 
 .headerActualizarBtn:hover {
-  background: rgba(255, 255, 255, 0.24);
-  color: white;
+  background: var(--on-dark-surface-hover);
+  color: var(--on-dark-text);
 }
 
 /* ── Sección Controles de Saldo ───────────────────────────────────────────── */

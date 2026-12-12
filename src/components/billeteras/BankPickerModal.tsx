@@ -873,7 +873,7 @@ export default function BankPickerModal({
                           aria-label={`Color ${color}`}
                         >
                           {colorCustom === color && (
-                            <Check size={12} strokeWidth={2.5} color="white" />
+                            <Check size={12} strokeWidth={2.5} color="var(--primary-contrast)" />
                           )}
                         </button>
                       ))}

@@ -286,7 +286,7 @@ export default function VinculacionWhatsAppCard({
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    background: 'rgba(255, 255, 255, 0.05)',
+                    background: 'var(--surface-alt)',
                   }}
                 >
                   <LunarLoader size={24} color="var(--primary)" />
@@ -340,7 +340,7 @@ export default function VinculacionWhatsAppCard({
                     variant="secondary"
                     size="sm"
                     fullWidth
-                    leftIcon={copied ? <Check size={16} color="#10b981" /> : <Copy size={16} />}
+                    leftIcon={copied ? <Check size={16} color="var(--success)" /> : <Copy size={16} />}
                     onClick={handleCopiarEnlace}
                   >
                     {copied ? '¡Enlace copiado!' : 'Copiar enlace directo'}

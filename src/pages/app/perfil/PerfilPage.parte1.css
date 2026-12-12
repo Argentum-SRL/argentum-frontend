@@ -157,13 +157,13 @@
 .avatarOverlayBtn {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba(var(--ink-rgb), 0.6);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: var(--space-2xs);
-  color: #ffffff;
+  color: var(--on-dark-text);
   font-size: 12px;
   font-weight: 600;
   opacity: 0;
@@ -237,15 +237,15 @@
 }
 
 .chipWarning {
-  background: rgba(239, 68, 68, 0.08);
-  color: var(--error, #ef4444);
-  border: 1px solid rgba(239, 68, 68, 0.2);
+  background: var(--error-bg);
+  color: var(--error);
+  border: 1px solid rgba(var(--error-rgb), 0.2);
 }
 
 .chipNeutral {
-  background: rgba(245, 158, 11, 0.08);
-  color: #f59e0b;
-  border: 1px solid rgba(245, 158, 11, 0.2);
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  border: 1px solid rgba(var(--warning-rgb), 0.2);
 }
 
 .chipSub {
@@ -298,7 +298,7 @@
 .glancePill {
   font-size: 11px;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--on-dark-text);
   background: var(--primary);
   padding: 1px 5px;
   border-radius: var(--radius-selector-pill);
@@ -409,8 +409,9 @@
   flex-shrink: 0;
 }
 
-[data-theme="dark"] .sectionIconWrap {
-  color: #60a5fa;
+:global([data-theme="dark"]) .sectionIconWrap,
+:global(.dark) .sectionIconWrap {
+  color: var(--primary);
 }
 
 .sectionHeaderText {
@@ -451,11 +452,11 @@
   gap: 4px;
   font-size: 11px;
   font-weight: 700;
-  color: #10b981;
-  background: rgba(16, 185, 129, 0.1);
+  color: var(--success);
+  background: var(--success-bg);
   padding: 2px 8px;
   border-radius: 9999px;
-  border: 1px solid rgba(16, 185, 129, 0.2);
+  border: 1px solid rgba(var(--success-rgb), 0.2);
 }
 
 /* ── Responsive Adaptations: Celular (<= 767.98px) ───────────────── */

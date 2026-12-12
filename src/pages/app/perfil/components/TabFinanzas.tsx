@@ -317,7 +317,7 @@ export const TabFinanzas: React.FC<TabFinanzasProps> = ({ usuario, updateUsuario
           {/* Card 1: Moneda & Mercado Cambiario */}
           <section className={perfilStyles.sectionCard}>
             <div className={perfilStyles.sectionHeader}>
-              <div className={perfilStyles.sectionIconWrap} style={{ color: '#2563eb' }}>
+              <div className={perfilStyles.sectionIconWrap} style={{ color: 'var(--info)' }}>
                 <Coins size={18} />
               </div>
               <div className={perfilStyles.sectionHeaderText}>
@@ -429,7 +429,7 @@ export const TabFinanzas: React.FC<TabFinanzasProps> = ({ usuario, updateUsuario
               aria-label="Alternar visibilidad de ciclo de ingresos y cobro"
             >
               <div className={localStyles.cicloHeaderInner}>
-                <div className={perfilStyles.sectionIconWrap} style={{ color: '#10b981' }}>
+                <div className={perfilStyles.sectionIconWrap} style={{ color: 'var(--success)' }}>
                   <Calendar size={18} />
                 </div>
                 <div className={localStyles.cicloHeaderText}>
@@ -546,7 +546,7 @@ export const TabFinanzas: React.FC<TabFinanzasProps> = ({ usuario, updateUsuario
         {/* ── PRIORIDADES DE CONSEJOS (¿Qué es lo más importante para vos?) ── */}
         <section className={`${perfilStyles.sectionCard} ${localStyles.comerciosSection}`}>
           <div className={perfilStyles.sectionHeader}>
-            <div className={perfilStyles.sectionIconWrap} style={{ color: '#2563eb' }}>
+            <div className={perfilStyles.sectionIconWrap} style={{ color: 'var(--info)' }}>
               <Target size={18} />
             </div>
             <div className={perfilStyles.sectionHeaderText}>
@@ -625,7 +625,7 @@ export const TabFinanzas: React.FC<TabFinanzasProps> = ({ usuario, updateUsuario
           aria-label="Alternar visibilidad de comercios recordados"
         >
           <div className={perfilStyles.sectionHeader}>
-            <div className={perfilStyles.sectionIconWrap} style={{ color: '#8b5cf6' }}>
+            <div className={perfilStyles.sectionIconWrap} style={{ color: 'var(--purple)' }}>
               <Receipt size={18} />
             </div>
             <div className={perfilStyles.sectionHeaderText}>

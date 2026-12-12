@@ -203,7 +203,7 @@
 .addWholeCatBtnActive {
   background: var(--primary);
   border-color: var(--primary);
-  color: #ffffff;
+  color: var(--on-dark-text);
 }
 
 .addWholeCatBtn:focus-visible,

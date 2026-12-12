@@ -6,17 +6,17 @@
   width: 100%;
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(380px, 1.1fr);
-  background-color: var(--auth-hero-bg, #0A1938);
-  background-image: radial-gradient(ellipse 95% 75% at 28% 34%, #18376E 0%, #0D2045 52%, #0A1938 100%);
-  color: #F8FAFC;
+  background-color: var(--auth-hero-bg);
+  background-image: var(--auth-hero-gradient);
+  color: var(--on-dark-text);
   overflow-x: clip;
   transition: color 0.2s ease;
 }
 
 :global([data-theme="dark"]) .root,
 :global(.dark) .root {
-  background-color: var(--auth-hero-bg, #060D1D);
-  background-image: radial-gradient(ellipse 95% 75% at 28% 34%, #112346 0%, #09152B 52%, #060D1D 100%);
+  background-color: var(--auth-hero-bg);
+  background-image: var(--auth-hero-gradient);
 }
 
 /* ── Plano izquierdo: cielo nocturno frameless ── */
@@ -74,7 +74,7 @@
 .skyWordmark {
   font-weight: 600;
   font-size: 1rem;
-  color: #F8FAFC;
+  color: var(--on-dark-text);
   letter-spacing: 0.24em;
   text-transform: uppercase;
   padding-left: 0.24em;
@@ -136,7 +136,7 @@
   font-weight: 700;
   line-height: 1.08;
   letter-spacing: -0.03em;
-  color: #F8FAFC;
+  color: var(--on-dark-text);
   white-space: pre-line;
   margin: 0;
 }
@@ -144,7 +144,7 @@
 .editorialSubline {
   font-size: 0.9375rem;
   line-height: 1.5;
-  color: rgba(203, 213, 225, 0.80);
+  color: var(--on-dark-muted);
   margin: 0;
   max-width: 40ch;
 }
@@ -179,7 +179,7 @@
 .desktopPhrase {
   font-size: 0.875rem;
   font-weight: 400;
-  color: rgba(203, 213, 225, 0.72);
+  color: var(--on-dark-muted);
   letter-spacing: 0.01em;
   line-height: 1.35;
   margin: 0;
@@ -338,7 +338,7 @@
   height: 42px;
   border-radius: 12px;
   background: var(--page);
-  border: 1px solid rgba(13, 32, 69, 0.12);
+  border: 1px solid var(--border);
 }
 
 .surfaceFormContent input[data-field-input]:focus {
@@ -349,7 +349,7 @@
 :global([data-theme="dark"]) .surfaceFormContent input[data-field-input],
 :global(.dark) .surfaceFormContent input[data-field-input] {
   background: var(--surface-2);
-  border: 1px solid rgba(255, 255, 255, 0.10);
+  border: 1px solid var(--border);
 }
 
 :global([data-theme="dark"]) .surfaceFormContent input[data-field-input]:focus,
@@ -403,16 +403,16 @@
   width: 100%;
   display: flex;
   flex-direction: column;
-  background-color: var(--auth-hero-bg, #0A1938);
-  background-image: radial-gradient(ellipse 125% 58% at 50% 18%, #18366B 0%, #0E2248 54%, #0A1938 100%);
+  background-color: var(--auth-hero-bg);
+  background-image: var(--auth-hero-mobile-gradient);
   transition: color 0.2s ease;
   overflow-x: clip;
 }
 
 :global([data-theme="dark"]) .mobile,
 :global(.dark) .mobile {
-  background-color: var(--auth-hero-bg, #060D1D);
-  background-image: radial-gradient(ellipse 125% 58% at 50% 18%, #122346 0%, #09152B 54%, #060D1D 100%);
+  background-color: var(--auth-hero-bg);
+  background-image: var(--auth-hero-mobile-gradient);
 }
 
 /* Hero lunar Argentum: fondo transparente sobre el lienzo continuo de .mobile (cero corte en las curvas) */
@@ -480,11 +480,11 @@
   height: calc(env(safe-area-inset-top, 0px) + var(--mobile-top-clearance, 48px));
   background: linear-gradient(
     to bottom,
-    #0A1938 0%,
-    #0A1938 env(safe-area-inset-top, 0px),
-    rgba(10, 25, 56, 0.90) calc(env(safe-area-inset-top, 0px) + 14px),
-    rgba(10, 25, 56, 0.44) calc(env(safe-area-inset-top, 0px) + 30px),
-    rgba(10, 25, 56, 0) 100%
+    var(--auth-hero-bg) 0%,
+    var(--auth-hero-bg) env(safe-area-inset-top, 0px),
+    rgba(var(--auth-hero-rgb), 0.90) calc(env(safe-area-inset-top, 0px) + 14px),
+    rgba(var(--auth-hero-rgb), 0.44) calc(env(safe-area-inset-top, 0px) + 30px),
+    rgba(var(--auth-hero-rgb), 0) 100%
   );
   pointer-events: none;
   transition: none;
@@ -498,7 +498,7 @@
   left: 0;
   right: 0;
   height: max(2px, env(safe-area-inset-top, 0px));
-  background-color: var(--auth-hero-bg, #0A1938);
+  background-color: var(--auth-hero-bg);
   transition: none;
 }
 
@@ -506,17 +506,17 @@
 :global(.dark) .mobileHeroTopBlend {
   background: linear-gradient(
     to bottom,
-    #060D1D 0%,
-    #060D1D env(safe-area-inset-top, 0px),
-    rgba(6, 13, 29, 0.90) calc(env(safe-area-inset-top, 0px) + 14px),
-    rgba(6, 13, 29, 0.44) calc(env(safe-area-inset-top, 0px) + 30px),
-    rgba(6, 13, 29, 0) 100%
+    var(--auth-hero-bg) 0%,
+    var(--auth-hero-bg) env(safe-area-inset-top, 0px),
+    rgba(var(--auth-hero-rgb), 0.90) calc(env(safe-area-inset-top, 0px) + 14px),
+    rgba(var(--auth-hero-rgb), 0.44) calc(env(safe-area-inset-top, 0px) + 30px),
+    rgba(var(--auth-hero-rgb), 0) 100%
   );
 }
 
 :global([data-theme="dark"]) .mobileHeroTopBlend::before,
 :global(.dark) .mobileHeroTopBlend::before {
-  background-color: var(--auth-hero-bg, #060D1D);
+  background-color: var(--auth-hero-bg);
 }
 
 /* Sello inferior fijo edge-to-edge en --surface: alinea la barra de comandos/gestos
@@ -543,9 +543,9 @@
   height: 18px;
   background: linear-gradient(
     to top,
-    #FFFFFF 0%,
-    rgba(255, 255, 255, 0.72) 45%,
-    rgba(255, 255, 255, 0) 100%
+    var(--surface) 0%,
+    rgba(var(--surface-rgb), 0.72) 45%,
+    rgba(var(--surface-rgb), 0) 100%
   );
   pointer-events: none;
   transition: none;
@@ -555,9 +555,9 @@
 :global(.dark) .mobileSheetBottomBlend::before {
   background: linear-gradient(
     to top,
-    #161B24 0%,
-    rgba(22, 27, 36, 0.72) 45%,
-    rgba(22, 27, 36, 0) 100%
+    var(--surface) 0%,
+    rgba(var(--surface-rgb), 0.72) 45%,
+    rgba(var(--surface-rgb), 0) 100%
   );
 }
 
@@ -645,7 +645,7 @@
 .mobileBrandText {
   font-weight: 600;
   font-size: 1.1875rem;
-  color: #F8FAFC;
+  color: var(--on-dark-text);
   letter-spacing: 0.24em;
   text-transform: uppercase;
   padding-left: 0.24em;
@@ -656,7 +656,7 @@
   font-size: 0.8125rem;
   font-weight: 400;
   letter-spacing: 0.02em;
-  color: rgba(203, 213, 225, 0.78);
+  color: var(--on-dark-muted);
   line-height: 1.35;
   min-height: 1.35em;
   margin: 0;
@@ -673,9 +673,9 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  border: 1px solid rgba(248, 250, 252, 0.16);
-  background: rgba(248, 250, 252, 0.08);
-  color: #F8FAFC;
+  border: 1px solid var(--on-dark-border);
+  background: var(--on-dark-surface);
+  color: var(--on-dark-text);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -698,7 +698,7 @@
 
 .mobileBackBtn:active {
   transform: scale(0.94);
-  background: rgba(248, 250, 252, 0.18);
+  background: var(--on-dark-surface-hover);
 }
 
 .mobileBackBtn:focus-visible {
@@ -707,9 +707,9 @@
 }
 
 .mobileThemeToggle {
-  background: rgba(248, 250, 252, 0.08);
-  border-color: rgba(248, 250, 252, 0.16);
-  color: #F8FAFC;
+  background: var(--on-dark-surface);
+  border-color: var(--on-dark-border);
+  color: var(--on-dark-text);
   box-shadow: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
@@ -719,14 +719,14 @@
 }
 
 .mobileThemeToggle svg {
-  color: #F8FAFC;
+  color: var(--on-dark-text);
 }
 
 :global([data-theme="dark"]) .mobileThemeToggle,
 :global(.dark) .mobileThemeToggle {
-  background: rgba(248, 250, 252, 0.07);
-  border-color: rgba(248, 250, 252, 0.14);
-  color: #F8FAFC;
+  background: var(--on-dark-surface);
+  border-color: var(--on-dark-border);
+  color: var(--on-dark-text);
 }
 
 /* Hoja inferior compacta anclada abajo (NO se estira al techo) */
@@ -795,7 +795,7 @@
   height: 44px;
   border-radius: 12px;
   background: var(--page);
-  border: 1px solid rgba(13, 32, 69, 0.10);
+  border: 1px solid var(--border);
   font-size: var(--control-font-mobile);
 }
 
@@ -807,7 +807,7 @@
 :global([data-theme="dark"]) .mobileSheetBody input[data-field-input],
 :global(.dark) .mobileSheetBody input[data-field-input] {
   background: var(--surface-2);
-  border: 1px solid rgba(255, 255, 255, 0.10);
+  border: 1px solid var(--border);
 }
 
 :global([data-theme="dark"]) .mobileSheetBody input[data-field-input]:focus,
@@ -927,8 +927,8 @@
 
 @media (hover: hover) and (pointer: fine) {
   .mobileBackBtn:hover {
-    background: rgba(248, 250, 252, 0.16);
-    border-color: rgba(248, 250, 252, 0.28);
+    background: var(--on-dark-surface-hover);
+    border-color: var(--on-dark-border);
   }
 
   .surfaceBackLink:hover {

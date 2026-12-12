@@ -16,7 +16,6 @@
   --space-2xl: 24px; /* Separación vertical entre bloques principales de contenido */
   --space-3xl: 32px; /* Espaciado amplio para separación entre módulos */
   --space-4xl: 40px; /* Espaciado extra amplio para márgenes estructurales */
-  --space-5xl: 48px; /* Espaciado máximo para secciones de layout principal */
   --mobile-top-clearance: 48px; /* Holgura superior en móvil debajo de env(safe-area-inset-top) para despejar la transición blur (~36px) de Dynamic Island en iOS 26 */
   --module-gap-mobile: 16px; /* Separación vertical canónica entre bloques y encabezados en módulos (Mobile <= 767px) */
   --module-gap-desktop: 24px; /* Separación vertical canónica entre bloques y encabezados en módulos (Desktop >= 768px) */
@@ -27,16 +26,11 @@
   --radius-selector-pill: 8px; /* Radio concéntrico de la píldora activa del selector cápsula */
 
   /* ── Capas de Apilamiento (Z-Index) ── */
-  --z-base: 0; /* Capa base para flujo normal del documento */
   --z-raised: 1; /* Elementos ligeramente elevados sobre la base */
   --z-dropdown: 100; /* Menús desplegables y autocompletados estándar */
-  --z-sticky: 200; /* Elementos adheridos al scroll (sticky headers y navs) */
-  --z-fixed: 300; /* Barras fijas de navegación y controles permanentes */
-  --z-overlay: 400; /* Telón de fondo (backdrop) oscuro para modales y drawers */
   --z-modal: 500; /* Diálogos modales y hojas deslizantes (drawers) */
   --z-popover-top: 550; /* Desplegable o popover que se abre desde un modal vía portal */
   --z-toast: 600; /* Notificaciones flotantes tipo toast */
-  --z-tooltip: 700; /* Tooltips de ayuda en la capa superior absoluta */
 
   /* ── Medidas y Espaciado del Modal (Sistema v3: Espaciado por Relación) ── */
   --modal-radius: var(--radius-modal); /* Radio de esquina del contenedor del modal */
@@ -50,12 +44,10 @@
   --modal-title-size: 20px; /* Tamaño unificado de título principal en modales y hojas (mobile y desktop) */
   --modal-footer-gap: 24px; /* Último bloque a la fila de botones del footer (24px) */
   --modal-footer-btn-gap: 12px; /* Separación entre botones del footer, horizontal o vertical */
-  --modal-content-pad-top: var(--modal-header-gap); /* Padding superior del contenido del modal (20px) */
   --modal-content-pad-bottom: var(--modal-footer-gap); /* Padding inferior del contenido del modal (24px) */
   --modal-footer-pad-top: 0px; /* Padding superior del pie del modal (sin sumar al gap) */
   --modal-footer-pad-bottom: max(24px, calc(env(safe-area-inset-bottom, 0px) + 16px)); /* Padding inferior del pie del modal en mobile (área segura + 16px, mínimo 24px) */
   --modal-max-h: 90dvh; /* Altura máxima permitida para el diálogo modal */
-  --carousel-pad: var(--space-2xl); /* Padding de carruseles */
   --carousel-reach-top: 10px; /* Aire superior de la sombra y levantamiento de selección en carrusel sin recorte */
   --carousel-reach-bottom: 20px; /* Alcance vertical inferior de la sombra de selección en carrusel (light y dark) */
   --select-card-w-min: 208px; /* Ancho mínimo de card de billetera/tarjeta selectora en carrusel */
@@ -67,7 +59,6 @@
   --text-base: 0.9375rem; /* 15px base: texto estándar de interfaz */
   --text-md: 1rem; /* 16px base: lectura principal y controles móviles */
   --text-lg: 1.125rem; /* 18px base: títulos de tarjetas y subtítulos */
-  --text-xl: 1.375rem; /* 22px base: títulos de sección destacados */
   --page-title-size: clamp(1.375rem, 1.15rem + 0.6vw, 1.75rem); /* Título principal de página fluido y zoom-safe */
 
   /* ── Tokens de Controles Interactivos (Decisión 3) ── */
@@ -77,15 +68,14 @@
   --control-pad-x: 14px; /* Relleno horizontal para controles de texto y selectores */
   --control-font: calc(0.9375rem * var(--screen-scale)); /* Tamaño de letra de controles escalable en escritorios grandes */
   --control-font-mobile: 16px; /* Tamaño de letra de controles en <=768px para evitar zoom en iOS */
-  --text-lectura-min: 12px; /* Piso de letra para todo texto de lectura (decisión 5A) */
   --control-disabled-opacity: 0.5; /* Opacidad estándar para controles en estado deshabilitado */
-  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--primary) 35%, transparent); /* Anillo perimetral de foco por teclado */
-  --search-border: var(--border); /* Borde suave en reposo para todos los buscadores */
-  --search-border-focus: color-mix(in srgb, var(--silver) 65%, var(--border)); /* Borde tenue al enfocar buscadores */
-  --search-focus-outline: color-mix(in srgb, var(--silver) 35%, transparent); /* Aro exterior sutil al enfocar buscadores */
+  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--primary) 55%, transparent); /* Anillo perimetral de foco WCAG 1.4.11 (>= 3:1 en modo claro) */
+  --search-border: var(--border-control); /* Borde de control en reposo para todos los buscadores */
+  --search-border-focus: color-mix(in srgb, var(--primary) 65%, var(--border)); /* Borde visible al enfocar buscadores (>= 3:1) */
+  --search-focus-outline: color-mix(in srgb, var(--primary) 55%, transparent); /* Aro exterior accesible al enfocar buscadores (>= 3:1) */
   --error-solid: #C0392B; /* Fondo sólido destructivo en modo claro (5.44:1 con #FFFFFF) */
-  --error-solid-hover: #A93226; /* Hover de fondo sólido destructivo en modo claro */
-  --border-control: #C7C5BF; /* Borde de control outline conforme WCAG 1.4.11 (>= 3:1 sobre --surface) */
+  --error-solid-hover: #A93226; /* Hover de fondo sólido destructivo en modo claro (6.62:1 con #FFFFFF) */
+  --border-control: #85837B; /* Borde de control interactivo conforme WCAG 1.4.11 (>= 3:1 sobre --surface y --page) */
 
   /* ── Movimiento y Transiciones ── */
   --motion-fast: 150ms; /* Duración para microinteracciones rápidas y retroalimentación inmediata */
@@ -108,8 +98,8 @@
   --selector-touch: 44px; /* Altura mínima de la zona de toque extendida por ::before */
 
   /* ── Colores del Selector Cápsula ── */
-  --selector-pill-bg-active: var(--primary); /* Fondo del botón de selección activo */
-  --selector-pill-text-active: #FFFFFF; /* Color del texto del botón de selección activo */
+  --selector-pill-bg-active: var(--primary-solid); /* Fondo del botón de selección activo (>= 4.5:1 con texto blanco) */
+  --selector-pill-text-active: var(--primary-contrast); /* Color del texto del botón de selección activo */
 
   /* ── Escala de Pantalla y Anchos Adaptativos ── */
   --screen-scale: 1; /* Factor de escala base para pantallas estándar */
@@ -126,9 +116,13 @@
 :root[data-theme="dark"],
 .dark,
 [data-theme="dark"] {
+  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--primary) 70%, transparent); /* Anillo perimetral de foco WCAG 1.4.11 (>= 3:1 en modo oscuro) */
+  --search-border: var(--border-control); /* Borde de control en reposo para buscadores en modo oscuro */
+  --search-border-focus: color-mix(in srgb, var(--primary) 75%, var(--border)); /* Borde visible al enfocar buscadores en modo oscuro (>= 3:1) */
+  --search-focus-outline: color-mix(in srgb, var(--primary) 70%, transparent); /* Aro exterior accesible al enfocar buscadores en modo oscuro (>= 3:1) */
   --error-solid: #DC2626; /* Fondo sólido destructivo en modo oscuro (4.83:1 con #FFFFFF) */
   --error-solid-hover: #B91C1C; /* Hover de fondo sólido destructivo en modo oscuro (6.47:1 con #FFFFFF) */
-  --border-control: #334155; /* Borde de control outline conforme WCAG 1.4.11 en modo oscuro */
+  --border-control: #65758D; /* Borde de control interactivo conforme WCAG 1.4.11 en modo oscuro (>= 3:1 sobre --surface y --page) */
 }
 
 /* Escala adaptativa para monitores grandes */

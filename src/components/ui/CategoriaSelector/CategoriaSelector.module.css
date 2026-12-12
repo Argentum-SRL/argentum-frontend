@@ -126,7 +126,7 @@
 .catBtn.catBtnActive {
   transform: translateY(-2px);
   background: var(--surface);
-  border-color: rgba(72, 120, 184, 0.35);
+  border-color: var(--primary-border);
   z-index: 8;
   box-shadow: var(--elevation-selection-carousel);
 }
@@ -135,8 +135,8 @@
 :global([data-theme="dark"]) .catBtn.catBtnActive,
 :global(.dark) .catBtn[data-active="true"],
 :global(.dark) .catBtn.catBtnActive {
-  background: #1e293b;
-  border-color: rgba(72, 120, 184, 0.45);
+  background: var(--surface-3);
+  border-color: var(--primary-border);
   box-shadow: var(--elevation-selection-carousel);
 }
 
@@ -206,8 +206,8 @@
 
 :global([data-theme="dark"]) .selectedCatBanner,
 :global(.dark) .selectedCatBanner {
-  background: #1e293b;
-  border-color: rgba(255, 255, 255, 0.08);
+  background: var(--surface-3);
+  border-color: var(--border);
 }
 
 .selectedCatInfo {
@@ -276,7 +276,7 @@
 }
 
 .changeCatBtn:hover {
-  background: rgba(var(--primary-rgb), 0.12);
+  background: var(--primary-subtle);
 }
 
 /* ── Subcategories Section ────────────────────────────────────────────────── */
@@ -338,9 +338,9 @@
 
 .subcatChip.subcatChipActive,
 .subcatChip[data-active="true"] {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: #ffffff;
+  background: var(--primary-solid);
+  border-color: var(--primary-solid);
+  color: var(--primary-contrast);
   font-weight: 700;
   box-shadow: var(--elevation-sm);
   transform: translateY(-1.5px) scale(1.03);

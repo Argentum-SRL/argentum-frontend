@@ -59,22 +59,12 @@
 }
 
 .avatarEgreso {
-  background: #F8F9FA;
-}
-
-[data-theme="dark"] .avatarEgreso {
-  background: #1C232E;
-  border-color: #273140;
+  background: var(--surface-2);
 }
 
 .avatarIngreso {
-  background: #E8F5E9;
-  border-color: rgba(26, 122, 74, 0.15);
-}
-
-[data-theme="dark"] .avatarIngreso {
-  background: rgba(46, 204, 113, 0.12);
-  border-color: rgba(46, 204, 113, 0.25);
+  background: var(--success-bg);
+  border-color: var(--success-border);
 }
 
 .avatarIcon {
@@ -84,8 +74,8 @@
 }
 
 .avatarApartado {
-  background: var(--primary-subtle, rgba(37, 99, 235, 0.08));
-  border-color: var(--primary, #2563EB);
+  background: var(--primary-subtle);
+  border-color: var(--primary);
 }
 
 .avatarRetiroMeta {
@@ -94,7 +84,7 @@
 }
 
 .avatarIconMeta {
-  color: var(--primary, #2563EB);
+  color: var(--primary);
 }
 
 /* ── 2. Information Area ─────────────────────────────────────────────── */
@@ -188,7 +178,10 @@
   width: 13px;
   height: 13px;
   object-fit: contain;
-  border-radius: 2px;
+  border-radius: 3px;
+  background: var(--logo-plate-bg);
+  padding: 1px;
+  box-sizing: border-box;
   flex-shrink: 0;
   display: block;
 }
@@ -221,18 +214,12 @@
   font-weight: 700;
   letter-spacing: 0.02em;
   text-transform: uppercase;
-  color: #B45309;
-  background: #FEF3C7;
-  border: 1px solid rgba(217, 119, 6, 0.2);
+  color: var(--warning-text);
+  background: var(--warning-bg);
+  border: 1px solid var(--warning-border);
   padding: 1px 5px;
   border-radius: 4px;
   flex-shrink: 0;
-}
-
-[data-theme="dark"] .mobilePendingBadge {
-  color: #FBBF24;
-  background: rgba(245, 158, 11, 0.15);
-  border-color: rgba(245, 158, 11, 0.3);
 }
 
 .mobileCategoryText {
@@ -281,15 +268,15 @@
 }
 
 .amountIngreso {
-  color: var(--success, #16A34A);
+  color: var(--success);
 }
 
 .amountEgreso {
-  color: var(--error, #C0392B);
+  color: var(--error);
 }
 
 .amountApartado {
-  color: var(--primary, #2563EB);
+  color: var(--primary);
 }
 
 .amountRetiroMeta {

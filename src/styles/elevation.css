@@ -78,45 +78,18 @@
   /* ── Alcance de Elevación (Reach) ──
      Regla: un contenedor con overflow hidden/auto/clip debe tener padding >= alcance de la sombra mayor de sus hijos en ese eje. Prohibido resolverlo con márgenes negativos.
      Fórmula: alcance = |offset-x| + |offset-y| + blur + max(spread, 0); para varias capas, el mayor. */
-  --elevation-reach-pill: 10px;
-  --elevation-reach-floating-nav: 60px;
-  --elevation-reach-floating-pill: 12px;
-  --elevation-reach-floating-pill-dragging: 28px;
-  --elevation-reach-xs: 3px;
-  --elevation-reach-sm: 8px;
-  --elevation-reach-md: 22px;
-  --elevation-reach-lg: 46px;
-  --elevation-reach-xl: 66px;
-  --elevation-reach-sheet: 34px;
-  --elevation-reach-selection: 38px;
-  --elevation-reach-selection-modal: 44px;
   --elevation-reach-selection-carousel: 20px;
 
   /* ── Filtros canónicos drop-shadow para íconos SVG/PNG (Modo Claro) ── */
   --drop-shadow-xs: drop-shadow(0 1px 2px rgba(var(--shadow-color-rgb), 0.45));
   --drop-shadow-sm: drop-shadow(0 2px 6px rgba(var(--shadow-color-rgb), 0.10));
   --drop-shadow-md: drop-shadow(0 4px 12px rgba(var(--shadow-color-rgb), 0.14));
-  --drop-shadow-lg: drop-shadow(0 8px 18px rgba(var(--shadow-color-rgb), 0.18));
 
   /* ── Tokens Semánticos Específicos ── */
   --elevation-focus-error: 0 0 0 3px color-mix(in srgb, var(--error) 35%, transparent);
-  --elevation-reach-focus-error: 3px;
   --elevation-atmospheric: 0 24px 60px -12px rgba(20, 22, 29, 0.08),
                            0 6px 18px -4px rgba(194, 94, 46, 0.05),
                            inset 0 1px 0 rgba(255, 255, 255, 0.85);
-  --elevation-reach-atmospheric: 100px;
-  --elevation-glow-gold: 0 0 14px rgba(201, 162, 39, 0.25);
-  --elevation-reach-glow-gold: 14px;
-  --elevation-glow-success: 0 0 6px rgba(34, 197, 94, 0.4);
-  --elevation-reach-glow-success: 6px;
-
-  /* ── Backward Compatibility Aliases ── */
-  --shadow-none: var(--elevation-none);
-  --shadow-xs: var(--elevation-xs);
-  --shadow-sm: var(--elevation-sm);
-  --shadow-md: var(--elevation-md);
-  --shadow-lg: var(--elevation-lg);
-  --shadow-xl: var(--elevation-xl);
 }
 
 :root.dark,
@@ -186,14 +159,11 @@
   --drop-shadow-xs: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.65));
   --drop-shadow-sm: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.32));
   --drop-shadow-md: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.42));
-  --drop-shadow-lg: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.52));
 
   --elevation-focus-error: 0 0 0 3px color-mix(in srgb, var(--error) 35%, transparent);
   --elevation-atmospheric: 0 28px 72px -12px rgba(0, 0, 0, 0.70),
                            0 6px 20px -4px rgba(56, 189, 248, 0.04),
                            inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  --elevation-glow-gold: 0 0 14px rgba(201, 162, 39, 0.25);
-  --elevation-glow-success: 0 0 6px rgba(34, 197, 94, 0.4);
 }
 
 /* ==========================================================================

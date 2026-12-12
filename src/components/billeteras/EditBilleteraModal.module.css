@@ -51,6 +51,11 @@
   height: 100%;
   object-fit: contain;
   display: block;
+  border-radius: 8px;
+  background: var(--logo-plate-bg);
+  border: 1px solid var(--logo-plate-border);
+  padding: 2px;
+  box-sizing: border-box;
 }
 
 .bankPreviewLogoInitials {
@@ -67,7 +72,8 @@
   letter-spacing: -0.3px;
 }
 
-[data-theme="dark"] .bankPreviewLogoInitials {
+:global([data-theme="dark"]) .bankPreviewLogoInitials,
+:global(.dark) .bankPreviewLogoInitials {
   background: var(--surface-3);
 }
 
@@ -176,7 +182,7 @@
   padding: 10px 14px;
   border-radius: 12px;
   background: var(--surface-alt);
-  border: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
+  border: 1px solid var(--border-subtle);
   width: 100%;
   box-sizing: border-box;
   text-align: left;
@@ -184,9 +190,10 @@
   transition: border-color 150ms ease, background-color 150ms ease;
 }
 
-[data-theme="dark"] .settingCard {
+:global([data-theme="dark"]) .settingCard,
+:global(.dark) .settingCard {
   background: var(--surface-2);
-  border-color: rgba(255, 255, 255, 0.06);
+  border-color: var(--border);
 }
 
 .settingCardClickable {
@@ -194,41 +201,30 @@
 }
 
 .settingCardClickable:hover {
-  background: var(--surface-3, #e8edf4);
-  border-color: rgba(var(--primary-rgb), 0.2);
+  background: var(--surface-3);
+  border-color: var(--primary-border);
 }
 
-[data-theme="dark"] .settingCardClickable:hover {
-  background: rgba(255, 255, 255, 0.04);
-  border-color: rgba(255, 255, 255, 0.12);
+:global([data-theme="dark"]) .settingCardClickable:hover,
+:global(.dark) .settingCardClickable:hover {
+  background: var(--surface-3);
+  border-color: var(--border-control);
 }
 
 .settingCard.settingCardActiveGold {
-  border-color: rgba(201, 162, 39, 0.45);
-  background: rgba(201, 162, 39, 0.06);
+  border-color: var(--warning-border);
+  background: var(--warning-bg);
   box-shadow: var(--elevation-selection-modal);
   transform: translateY(-2.5px) scale(1.02);
   z-index: 6;
-}
-
-:global([data-theme="dark"]) .settingCard.settingCardActiveGold,
-:global(.dark) .settingCard.settingCardActiveGold {
-  border-color: rgba(229, 184, 42, 0.45);
-  background: rgba(229, 184, 42, 0.08);
 }
 
 .settingCard.settingCardActiveGreen {
-  border-color: rgba(46, 204, 113, 0.45);
-  background: rgba(46, 204, 113, 0.06);
+  border-color: var(--success-border);
+  background: var(--success-bg);
   box-shadow: var(--elevation-selection-modal);
   transform: translateY(-2.5px) scale(1.02);
   z-index: 6;
-}
-
-:global([data-theme="dark"]) .settingCard.settingCardActiveGreen,
-:global(.dark) .settingCard.settingCardActiveGreen {
-  border-color: rgba(46, 204, 113, 0.4);
-  background: rgba(46, 204, 113, 0.08);
 }
 
 .settingIconBox {
@@ -245,31 +241,26 @@
 .iconBoxDefault {
   background: var(--surface);
   color: var(--text-3);
-  border: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
+  border: 1px solid var(--border-subtle);
 }
 
-[data-theme="dark"] .iconBoxDefault {
+:global([data-theme="dark"]) .iconBoxDefault,
+:global(.dark) .iconBoxDefault {
   background: var(--surface-3);
   color: var(--text-3);
-  border-color: rgba(255, 255, 255, 0.06);
+  border-color: var(--border);
 }
 
 .iconBoxGold {
-  background: rgba(201, 162, 39, 0.16);
+  background: var(--warning-bg);
   color: var(--warning-text);
-  border: 1px solid rgba(201, 162, 39, 0.35);
-}
-
-[data-theme="dark"] .iconBoxGold {
-  background: rgba(229, 184, 42, 0.18);
-  color: var(--warning-text);
-  border-color: rgba(229, 184, 42, 0.35);
+  border: 1px solid var(--warning-border);
 }
 
 .iconBoxGreen {
-  background: rgba(46, 204, 113, 0.18);
-  color: var(--success, #2ECC71);
-  border: 1px solid rgba(46, 204, 113, 0.35);
+  background: var(--success-bg);
+  color: var(--success);
+  border: 1px solid var(--success-border);
 }
 
 .starFilled {
@@ -302,14 +293,9 @@
   font-weight: 700;
   padding: 1px 7px;
   border-radius: 5px;
-  background: rgba(201, 162, 39, 0.16);
-  color: #A37E10;
+  background: var(--warning-bg);
+  color: var(--warning-text);
   letter-spacing: 0.02em;
-}
-
-[data-theme="dark"] .badgePillGold {
-  background: rgba(229, 184, 42, 0.2);
-  color: #FCD34D;
 }
 
 .badgePillGreen {
@@ -317,8 +303,8 @@
   font-weight: 600;
   padding: 1px 6px;
   border-radius: 5px;
-  background: rgba(46, 204, 113, 0.2);
-  color: var(--success, #2ECC71);
+  background: var(--success-bg);
+  color: var(--success);
   letter-spacing: 0.02em;
 }
 
@@ -344,25 +330,28 @@
   box-sizing: border-box;
 }
 
-[data-theme="dark"] .customSwitch {
-  background: rgba(255, 255, 255, 0.12);
+:global([data-theme="dark"]) .customSwitch,
+:global(.dark) .customSwitch {
+  background: var(--border-control);
 }
 
 .customSwitch.switchActiveGold,
-[data-theme="dark"] .customSwitch.switchActiveGold {
-  background: var(--gold, #C9A227);
+:global([data-theme="dark"]) .customSwitch.switchActiveGold,
+:global(.dark) .customSwitch.switchActiveGold {
+  background: var(--gold);
 }
 
 .customSwitch.switchActiveGreen,
-[data-theme="dark"] .customSwitch.switchActiveGreen {
-  background: var(--success, #2ECC71);
+:global([data-theme="dark"]) .customSwitch.switchActiveGreen,
+:global(.dark) .customSwitch.switchActiveGreen {
+  background: var(--success);
 }
 
 .customSwitchThumb {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: #ffffff;
+  background: var(--primary-contrast);
   box-shadow: var(--elevation-xs);
   transform: translateX(0);
   transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -373,25 +362,14 @@
 }
 
 .settingCard.settingCardActiveBlue {
-  border-color: rgba(13, 32, 69, 0.3);
-  background: rgba(13, 32, 69, 0.04);
-}
-
-[data-theme="dark"] .settingCard.settingCardActiveBlue {
-  border-color: rgba(96, 165, 250, 0.35);
-  background: rgba(96, 165, 250, 0.08);
+  border-color: var(--primary-border);
+  background: var(--primary-subtle);
 }
 
 .iconBoxBlue {
-  background: rgba(13, 32, 69, 0.08);
+  background: var(--primary-subtle);
   color: var(--primary);
-  border: 1px solid rgba(13, 32, 69, 0.2);
-}
-
-[data-theme="dark"] .iconBoxBlue {
-  background: rgba(96, 165, 250, 0.18);
-  color: #60a5fa;
-  border-color: rgba(96, 165, 250, 0.35);
+  border: 1px solid var(--primary-border);
 }
 
 .chevronWrapper {
@@ -410,10 +388,6 @@
   color: var(--primary);
 }
 
-[data-theme="dark"] .chevronOpen {
-  color: #60a5fa;
-}
-
 /* ── Opciones Avanzadas Content ────────────────────────────────────────────── */
 .opcionesAvanzadasContent {
   display: flex;
@@ -422,14 +396,15 @@
   margin-top: 4px;
   padding: 14px;
   background: var(--surface-alt);
-  border: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
+  border: 1px solid var(--border-subtle);
   border-radius: 12px;
   animation: fadeInDown 180ms ease;
 }
 
-[data-theme="dark"] .opcionesAvanzadasContent {
+:global([data-theme="dark"]) .opcionesAvanzadasContent,
+:global(.dark) .opcionesAvanzadasContent {
   background: var(--surface-2);
-  border-color: rgba(255, 255, 255, 0.06);
+  border-color: var(--border);
 }
 
 @keyframes fadeInDown {
@@ -457,7 +432,7 @@
   font-size: 12px;
   color: var(--text-2);
   background: var(--surface);
-  border: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
+  border: 1px solid var(--border-subtle);
   border-left: 3px solid var(--primary);
   border-radius: 8px;
   padding: 8px 10px;
@@ -465,10 +440,11 @@
   margin-top: 4px;
 }
 
-[data-theme="dark"] .condicionesCard {
+:global([data-theme="dark"]) .condicionesCard,
+:global(.dark) .condicionesCard {
   background: var(--surface-3);
-  border-color: rgba(255, 255, 255, 0.06);
-  border-left-color: var(--primary-light, #38bdf8);
+  border-color: var(--border);
+  border-left-color: var(--primary);
 }
 
 .tnaSuffix {
@@ -517,37 +493,24 @@
   gap: 8px;
   padding: 11px 13px;
   border-radius: 12px;
-  background: rgba(201, 162, 39, 0.08);
-  border: 1px solid rgba(201, 162, 39, 0.25);
-}
-
-[data-theme="dark"] .warningBox {
-  background: rgba(229, 184, 42, 0.1);
-  border-color: rgba(229, 184, 42, 0.28);
+  background: var(--warning-bg);
+  border: 1px solid var(--warning-border);
 }
 
 .warningIcon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #C9A227;
+  color: var(--warning-text);
   flex-shrink: 0;
   margin-top: 1px;
 }
 
-[data-theme="dark"] .warningIcon {
-  color: #E5B82A;
-}
-
 .warningText {
   font-size: 12px;
-  color: #8C6D13;
+  color: var(--warning-text);
   margin: 0;
   line-height: 1.45;
-}
-
-[data-theme="dark"] .warningText {
-  color: #F3CA40;
 }
 
 /* ── Colores de marca ─────────────────────────────────────────────────────── */
@@ -573,7 +536,8 @@
 [data-bank="credicoop"] { --bank-color: #005696; }
 [data-bank="cocos"] { --bank-color: #14D883; }
 [data-bank="arq"] { --bank-color: #18181B; }
-[data-theme="dark"] [data-bank="arq"] { --bank-color: #E4E4E7; }
+:global([data-theme="dark"]) [data-bank="arq"],
+:global(.dark) [data-bank="arq"] { --bank-color: #E4E4E7; }
 [data-bank="ieb"] { --bank-color: #002F6C; }
 [data-bank="n1u"] { --bank-color: #6C5CE7; }
 [data-bank="astropay"] { --bank-color: #FF2D55; }

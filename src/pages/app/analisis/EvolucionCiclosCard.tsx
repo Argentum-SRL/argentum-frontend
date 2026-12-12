@@ -12,7 +12,6 @@ import type {
   SerieEvolucionPersonalizada,
 } from '@/services/analisis.service'
 import { conSigno, formatMonto, formatPorcentaje, formatMontoCorto } from '@/utils/format'
-import { useTheme } from '@/hooks/useTheme'
 import { useViewport } from '@/hooks/useViewport'
 import ChartLoadingState from './ChartLoadingState'
 import EvolucionLeyenda from './EvolucionLeyenda'
@@ -75,9 +74,7 @@ export default function EvolucionCiclosCard({
   onPesosDeHoyChange,
   pesosDeHoyInfo,
 }: EvolucionCiclosCardProps) {
-  const { theme } = useTheme()
   const { esCelular } = useViewport()
-  const isDark = theme === 'dark'
   const esModoPersonalizado = seriesPersonalizadas.length > 0
 
   const [hiddenKeys, setHiddenKeys] = useState<string[]>([])
@@ -219,12 +216,12 @@ export default function EvolucionCiclosCard({
     return () => mq.removeEventListener('change', handler)
   }, [])
 
-  const gridStroke = isDark ? 'rgba(255, 255, 255, 0.07)' : 'rgba(13, 32, 69, 0.07)'
-  const axisColor = isDark ? '#94A3B8' : '#64748B'
-  const incomeColor = '#4CAF7D'
-  const expenseColor = '#FF8A65'
-  const balanceLineColor = isDark ? '#60A5FA' : '#0D2045'
-  const avgLineColor = isDark ? '#CBD5E1' : '#475569'
+  const gridStroke = 'var(--chart-grid)'
+  const axisColor = 'var(--chart-axis)'
+  const incomeColor = 'var(--chart-income)'
+  const expenseColor = 'var(--chart-expense)'
+  const balanceLineColor = 'var(--chart-balance)'
+  const avgLineColor = 'var(--chart-avg)'
 
   return (
     <section className={styles.card} aria-label="Evolución por ciclos">
@@ -394,7 +391,7 @@ export default function EvolucionCiclosCard({
               />
               <Tooltip
                 cursor={{
-                  fill: isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(13, 32, 69, 0.04)',
+                  fill: 'var(--chart-cursor)',
                   radius: 8,
                 }}
                 content={({ active, payload }) => {

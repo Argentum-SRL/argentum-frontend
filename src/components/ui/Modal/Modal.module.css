@@ -2,7 +2,7 @@
   position: fixed;
   inset: 0;
   z-index: var(--z-modal);
-  background: rgba(10, 13, 18, 0.5);
+  background: var(--overlay-backdrop);
   /* Very subtle blur of the content behind the overlay */
   -webkit-backdrop-filter: blur(1px);
   backdrop-filter: blur(1px);
@@ -84,7 +84,7 @@
 :global([data-theme="dark"]) .container,
 :global(.dark) .container {
   background: var(--surface);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--border-control);
 }
 
 .sheetHandle {
@@ -114,8 +114,8 @@
 
 :global([data-theme="dark"]) .sheetHandle,
 :global(.dark) .sheetHandle {
-  background: rgba(255, 255, 255, 0.22);
-  opacity: 1;
+  background: var(--text-3);
+  opacity: 0.55;
 }
 
 .sheetSnapBack {

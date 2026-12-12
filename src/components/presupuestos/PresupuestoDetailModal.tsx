@@ -250,16 +250,16 @@ export default function PresupuestoDetailModal({
   const avatarStyle = useMemo(() => {
     if (isSuperado) {
       return {
-        backgroundColor: 'rgba(192, 57, 43, 0.12)',
+        backgroundColor: 'rgba(var(--error-rgb), 0.12)',
         color: 'var(--error)',
-        borderColor: 'rgba(192, 57, 43, 0.25)'
+        borderColor: 'rgba(var(--error-rgb), 0.25)'
       }
     }
     if (isAlerta) {
       return {
-        backgroundColor: 'rgba(201, 162, 39, 0.12)',
+        backgroundColor: 'rgba(var(--warning-rgb), 0.12)',
         color: 'var(--warning)',
-        borderColor: 'rgba(201, 162, 39, 0.25)'
+        borderColor: 'rgba(var(--warning-rgb), 0.25)'
       }
     }
     if (isPaused) {

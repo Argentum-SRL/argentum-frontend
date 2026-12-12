@@ -233,12 +233,12 @@
 }
 
 .highlightBoxGood {
-  background: rgba(16, 185, 129, 0.12);
+  background: var(--success-bg);
   color: var(--success);
 }
 
 .highlightBoxBad {
-  background: rgba(239, 68, 68, 0.12);
+  background: var(--error-bg);
   color: var(--error);
 }
 
@@ -324,13 +324,13 @@
 .barFillA {
   height: 100%;
   border-radius: 999px;
-  background: #FF8A65;
+  background: var(--chart-accent-a-end);
 }
 
 .barFillB {
   height: 100%;
   border-radius: 999px;
-  background: #94a3b8;
+  background: var(--chart-muted-bar);
 }
 
 .deltaRight {
@@ -350,7 +350,7 @@
 .amountPrimary {
   font-size: 13px;
   font-weight: 700;
-  color: #FF8A65;
+  color: var(--text);
   font-variant-numeric: tabular-nums;
   white-space: nowrap; /* nowrap-ok: monto principal de categoría en comparativa */
 }
@@ -375,12 +375,12 @@
 }
 
 .badgeGood {
-  background: rgba(16, 185, 129, 0.12);
+  background: var(--success-bg);
   color: var(--success);
 }
 
 .badgeBad {
-  background: rgba(239, 68, 68, 0.12);
+  background: var(--error-bg);
   color: var(--error);
 }
 
@@ -421,7 +421,7 @@
 }
 
 .tooltipCard {
-  background: var(--surface);
+  background: var(--surface-3);
   border: 1px solid var(--border);
   border-radius: 14px;
   padding: 12px;

@@ -62,12 +62,7 @@
 }
 
 .dangerGhost:not(:disabled):not([aria-disabled="true"]):hover {
-  background: rgba(220, 38, 38, 0.08);
-}
-
-:global([data-theme="dark"]) .dangerGhost:not(:disabled):not([aria-disabled="true"]):hover,
-:global(.dark) .dangerGhost:not(:disabled):not([aria-disabled="true"]):hover {
-  background: rgba(231, 76, 60, 0.14);
+  background: var(--error-bg);
 }
 
 /* Variante canónica de cierre (R37 / U7): circular 50% con área táctil >= 44px */

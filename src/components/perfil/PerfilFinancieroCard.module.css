@@ -60,8 +60,8 @@
   display: flex;
   align-items: flex-start;
   gap: var(--space-sm);
-  background: rgba(201, 162, 39, 0.1);
-  border: 1px solid rgba(201, 162, 39, 0.25);
+  background: var(--warning-bg);
+  border: 1px solid var(--warning-border);
   border-radius: var(--control-radius, 12px);
   padding: var(--space-sm) var(--space-md);
   font-size: 13px;

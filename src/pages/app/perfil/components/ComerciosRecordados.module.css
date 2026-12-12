@@ -94,9 +94,10 @@
   flex-shrink: 0;
 }
 
-:global([data-theme="dark"]) .merchantAvatar {
-  background: rgba(255, 255, 255, 0.08);
-  color: #93c5fd;
+:global([data-theme="dark"]) .merchantAvatar,
+:global(.dark) .merchantAvatar {
+  background: var(--primary-subtle);
+  color: var(--primary);
 }
 
 .merchantInfo {

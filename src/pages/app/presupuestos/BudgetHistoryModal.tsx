@@ -102,7 +102,7 @@ export default function BudgetHistoryModal({
 function HistoryItem({ h, moneda }: { h: PeriodoPresupuesto, moneda: 'ARS' | 'USD' }) {
   const barRef = useRef<HTMLDivElement>(null)
   const isOverLimit = h.porcentaje_usado >= 100
-  const color = isOverLimit ? '#EF4444' : '#22C55E'
+  const color = isOverLimit ? 'var(--error)' : 'var(--success)'
 
   useEffect(() => {
     if (barRef.current) {

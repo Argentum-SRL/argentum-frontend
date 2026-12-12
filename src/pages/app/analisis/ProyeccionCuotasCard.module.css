@@ -113,7 +113,7 @@
   gap: 6px;
   padding: 6px 12px;
   border-radius: 10px;
-  background: rgba(16, 185, 129, 0.12);
+  background: var(--success-bg);
   color: var(--success);
   font-size: 12px;
 }
@@ -150,7 +150,7 @@
 }
 
 .tooltipCard {
-  background: var(--surface);
+  background: var(--surface-3);
   border: 1px solid var(--border);
   border-radius: 14px;
   padding: 12px;

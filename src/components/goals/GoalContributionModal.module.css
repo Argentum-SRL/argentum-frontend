@@ -184,13 +184,13 @@
 }
 
 .badgeAporte {
-  background: rgba(16, 185, 129, 0.12);
-  color: #10B981;
+  background: var(--success-bg);
+  color: var(--success);
 }
 
 .badgeRetiro {
-  background: rgba(239, 68, 68, 0.12);
-  color: #EF4444;
+  background: var(--error-bg);
+  color: var(--error);
 }
 
 .summaryStatsGrid {
@@ -223,11 +223,11 @@
 }
 
 .statGreen {
-  color: #10B981;
+  color: var(--success);
 }
 
 .statRed {
-  color: #EF4444;
+  color: var(--error);
 }
 
 .summaryProgressContainer {
@@ -346,11 +346,11 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  background: rgba(239, 68, 68, 0.1);
-  border: 1px solid rgba(239, 68, 68, 0.25);
+  background: var(--error-bg);
+  border: 1px solid var(--error-border);
   border-radius: 12px;
   padding: 10px 14px;
-  color: #EF4444;
+  color: var(--error);
   font-size: 12.5px;
   font-weight: 700;
   margin-bottom: 2px;

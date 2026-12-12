@@ -72,8 +72,8 @@
 
 :global([data-theme="dark"]) .catBadge,
 :global(.dark) .catBadge {
-  background: rgba(255, 255, 255, 0.04);
-  border-color: rgba(255, 255, 255, 0.08);
+  background: var(--surface-hover);
+  border-color: var(--border);
 }
 
 .catIconWrap {

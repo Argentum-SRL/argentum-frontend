@@ -169,13 +169,13 @@
 
 /* ── Variantes semánticas (sin recuadros salvo outline legacy) ── */
 .primary {
-  background: var(--primary);
-  color: #ffffff;
+  background: var(--primary-solid);
+  color: var(--primary-contrast);
   border: none;
 }
 
 .primary:not(:disabled):not([aria-disabled="true"]):hover {
-  opacity: 0.88;
+  background: var(--primary-solid-hover);
 }
 
 .secondary {
@@ -218,7 +218,7 @@
 
 .danger {
   background: var(--error-solid);
-  color: #ffffff;
+  color: var(--primary-contrast);
   border: none;
 }
 
@@ -233,12 +233,7 @@
 }
 
 .dangerGhost:not(:disabled):not([aria-disabled="true"]):hover {
-  background: rgba(220, 38, 38, 0.08);
-}
-
-:global([data-theme="dark"]) .dangerGhost:not(:disabled):not([aria-disabled="true"]):hover,
-:global(.dark) .dangerGhost:not(:disabled):not([aria-disabled="true"]):hover {
-  background: rgba(231, 76, 60, 0.14);
+  background: var(--error-bg);
 }
 
 /* ── Retroalimentación táctil y de íconos ── */

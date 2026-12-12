@@ -93,8 +93,8 @@
 }
 
 .whatsappBrand {
-  background: #25d366;
-  color: #ffffff;
+  background: var(--success-solid);
+  color: var(--primary-contrast);
 }
 
 /* ── Code Display Box ────────────────────────────── */
@@ -146,8 +146,8 @@
 }
 
 .timerExpired {
-  color: var(--error, #ef4444);
-  border-color: var(--error, #ef4444);
+  color: var(--error);
+  border-color: var(--error);
 }
 
 .waitingIndicator {
@@ -174,7 +174,7 @@
 }
 
 .successIcon {
-  color: #10b981;
+  color: var(--success);
 }
 
 .successTitle {
@@ -193,9 +193,9 @@
   width: 100%;
   padding: 12px 16px;
   border-radius: 8px;
-  background: rgba(239, 68, 68, 0.1);
-  border: 1px solid var(--error, #ef4444);
-  color: var(--error, #ef4444);
+  background: var(--error-bg);
+  border: 1px solid var(--error-border);
+  color: var(--error);
   font-size: 0.875rem;
   text-align: center;
 }

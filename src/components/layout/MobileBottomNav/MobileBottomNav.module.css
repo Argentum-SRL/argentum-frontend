@@ -40,12 +40,12 @@
   margin-inline: auto;
   width: fit-content;
   max-width: calc(100% - 24px);
-  background: var(--nav-surface-bg, rgba(255, 255, 255, 0.90));
+  background: var(--nav-surface-bg, color-mix(in srgb, var(--surface) 90%, transparent));
   background-clip: padding-box;
   border-radius: 9999px;
   padding: 5px;
   box-shadow: var(--elevation-floating-nav);
-  border: 1px solid var(--nav-surface-border, rgba(13, 32, 69, 0.09));
+  border: 1px solid var(--nav-surface-border, var(--border));
   z-index: 40;
   align-items: center;
   touch-action: none;
@@ -58,8 +58,8 @@
 
 :global([data-theme="dark"]) .mobileNav,
 :global(.dark) .mobileNav {
-  background: var(--nav-surface-bg, rgba(16, 20, 28, 0.88));
-  border-color: var(--nav-surface-border, rgba(255, 255, 255, 0.08));
+  background: var(--nav-surface-bg, color-mix(in srgb, var(--surface) 88%, transparent));
+  border-color: var(--nav-surface-border, var(--border));
 }
 
 @media (min-width: 768px) {
@@ -113,7 +113,7 @@
   width: clamp(52px, calc(16vw - 2px), 58px);
   height: 44px;
   border-radius: 9999px;
-  color: var(--nav-icon-muted, rgba(13, 32, 69, 0.52));
+  color: var(--nav-icon-muted, var(--text-2));
   text-decoration: none;
   background: transparent;
   border: none;
@@ -137,7 +137,7 @@
 }
 
 .mobileNavItemActive {
-  color: var(--nav-icon-active, #ffffff);
+  color: var(--nav-icon-active, var(--primary-contrast));
 }
 
 .mobileNavIcon {
@@ -156,11 +156,6 @@
     background: var(--surface);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-  }
-
-  :global([data-theme="dark"]) .mobileNav,
-  :global(.dark) .mobileNav {
-    background: #10141c;
   }
 }
 

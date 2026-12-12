@@ -69,6 +69,7 @@ export const RULE_DEFS = {
   R39: 'Botón icon-only con border-radius distinto de 50% o botón estándar con borde (border != none/0) fuera de Button.module.css (.outline), SegmentedControl, SelectInput y controles especializados',
   R40: 'Elemento <button> nativo sin atributo type explícito ("button", "submit" o "reset") en TSX',
   R41: 'Reglas anti-recorte y contención (R41.1 flex+ellipsis, R41.2 overflow-y:visible y padding/scroll-padding en scrollers horizontales, R41.3 popovers absolutos en overflow y portales UI con --z-popover-top, R41.4 íconos SVG animados y avatares canónicos con overflow visible y flex-shrink: 0)',
+  R42: 'Sincronización de selectores dark (.dark + [data-theme="dark"]) y prohibición de colores literales o clases Tailwind de color hardcodeados fuera de tokens semánticos',
 };
 
 // Eliminar comentarios de CSS para análisis limpio
@@ -111,7 +112,7 @@ function auditCssFile(filePath, relPath, content) {
     R15: 0, R16: 0, R17: 0, R18: 0, R19: 0,
     R20: 0, R21: 0, R22: 0, R23: 0, R24: 0, R25: 0,
     R26: 0, R27: 0, R28: 0, R29: 0, R30: 0, R31: 0,
-    R32: 0, R33: 0, R34: 0, R35: 0, R36: 0, R37: 0, R38: 0, R39: 0, R40: 0, R41: 0,
+    R32: 0, R33: 0, R34: 0, R35: 0, R36: 0, R37: 0, R38: 0, R39: 0, R40: 0, R41: 0, R42: 0,
   };
 
   const isSegmentedControl = relPath.endsWith('SegmentedControl.module.css');
@@ -663,6 +664,9 @@ function auditCssFile(filePath, relPath, content) {
 
   // R41 (parte CSS): R41.1 flex+ellipsis, R41.2 overflow-x/y y scrollers horizontales, R41.3 z-index en paneles fixed de components/ui
   violations.R41 += checkR41Css(normRel, content);
+
+  // R42 (parte CSS): R42.1 paridad .dark + [data-theme="dark"], R42.2 cero colores literales UI
+  violations.R42 += checkR42Css(normRel, content);
 
   return violations;
 }
@@ -1448,7 +1452,7 @@ function auditTsxFile(filePath, relPath, content) {
     R15: 0, R16: 0, R17: 0, R18: 0, R19: 0,
     R20: 0, R21: 0, R22: 0, R23: 0, R24: 0, R25: 0,
     R26: 0, R27: 0, R28: 0, R29: 0, R30: 0, R31: 0,
-    R32: 0, R33: 0, R34: 0, R35: 0, R36: 0, R37: 0, R38: 0, R39: 0, R40: 0, R41: 0,
+    R32: 0, R33: 0, R34: 0, R35: 0, R36: 0, R37: 0, R38: 0, R39: 0, R40: 0, R41: 0, R42: 0,
   };
 
   const normRel = relPath.replace(/\\/g, '/');
@@ -1802,7 +1806,132 @@ function auditTsxFile(filePath, relPath, content) {
   // R41.4: íconos animados, SubcategoriaIcon y MovimientoAvatar con overflow visible y flexShrink: 0
   violations.R41 += checkR41IconsAndAvatars(filePath, normRel, content);
 
+  // R42 (parte TSX): prohibición de clases Tailwind de color hardcodeadas
+  violations.R42 += checkR42Tsx(normRel, content);
+
   return violations;
+}
+
+// Excepciones permanentes documentadas para R42 (sincronización dark y catálogo de tokens/escenas)
+const R42_DARK_SYNC_EXEMPT = [
+  'components/dashboard/BalanceCard/BalanceCard.module.css',
+  'components/mock/WppChatMockup/WppChatMockup.module.css',
+];
+
+const R42_COLOR_LITERAL_EXEMPT = [
+  'index.css',
+  'styles/tokens.css',
+  'styles/elevation.css',
+  'components/dashboard/BalanceCard/BalanceCard.module.css',
+  'components/mock/WppChatMockup/WppChatMockup.module.css',
+  'components/ui/AtmosphericBackground/AtmosphericBackground.module.css',
+  'components/ui/AtmosphericBackground/LunarLoading.module.css',
+  'components/ui/SegmentedControl.module.css',
+];
+
+const R42_COLOR_PROPS = new Set([
+  'color',
+  'background',
+  'background-color',
+  'background-image',
+  'border',
+  'border-color',
+  'border-top',
+  'border-right',
+  'border-bottom',
+  'border-left',
+  'border-top-color',
+  'border-right-color',
+  'border-bottom-color',
+  'border-left-color',
+  'border-inline',
+  'border-inline-color',
+  'border-block',
+  'border-block-color',
+  'outline',
+  'outline-color',
+  'fill',
+  'stroke',
+  'caret-color',
+  'accent-color',
+  'text-decoration-color',
+  'column-rule-color',
+  'stop-color',
+  'flood-color',
+  'lighting-color',
+  'box-shadow',
+  'text-shadow',
+]);
+
+function checkR42Css(normRel, content) {
+  let count = 0;
+  const blocks = parseRawCssBlocks(content);
+  const exemptDarkSync = R42_DARK_SYNC_EXEMPT.some((ex) => normRel === ex || normRel.endsWith(`/${ex}`));
+  const exemptColorLiterals = R42_COLOR_LITERAL_EXEMPT.some((ex) => normRel === ex || normRel.endsWith(`/${ex}`));
+
+  for (const b of blocks) {
+    // R42.1: todo bloque con [data-theme="dark"] debe emparejarse con .dark y viceversa
+    if (!exemptDarkSync) {
+      const hasDataThemeDark = /\[data-theme=["']dark["']\]/.test(b.selector);
+      const hasClassDark =
+        /(?:^|[\s,(>+~])(?:html|:root)?\.dark(?![a-zA-Z0-9_-])/.test(b.selector) ||
+        /:global\((?:html|:root)?\.dark(?![a-zA-Z0-9_-])\)/.test(b.selector);
+      if (hasDataThemeDark !== hasClassDark) {
+        count++;
+      }
+    }
+
+    // R42.2: prohibir colores literales UI en propiedades de color CSS
+    if (!exemptColorLiterals) {
+      if (/\[data-bank=|\[data-color-hex=/.test(b.selector)) continue;
+      const decls = b.cleanBody.split(';');
+      for (const rawDecl of decls) {
+        const decl = rawDecl.trim();
+        if (!decl) continue;
+        const colonIdx = decl.indexOf(':');
+        if (colonIdx === -1) continue;
+        const prop = decl.substring(0, colonIdx).trim().toLowerCase();
+        const val = decl.substring(colonIdx + 1).trim();
+        if (!val) continue;
+        if (!R42_COLOR_PROPS.has(prop) && !prop.startsWith('--')) continue;
+
+        const hasHex = /#[0-9a-fA-F]{3,8}\b/.test(val);
+        const hasNumericRgb = /\brgba?\s*\(\s*\d/.test(val);
+        const hasNumericHsl = /\bhsla?\s*\(\s*\d/.test(val);
+        const hasNamedBlackWhite = /(?<![-\w])(?:white|black)(?![-\w])/i.test(val);
+        if (hasHex || hasNumericRgb || hasNumericHsl || hasNamedBlackWhite) {
+          count++;
+        }
+      }
+    }
+  }
+
+  return count;
+}
+
+const R42_TAILWIND_COLOR_RE =
+  /(?:^|[\s"'`])(?:(?:hover|focus|focus-visible|active|disabled|dark|sm|md|lg|xl|2xl|group-hover(?:\/[a-zA-Z0-9_-]+)?):)*(?:(?:bg|text|border|ring|from|to|via|placeholder|fill|stroke)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-(?:50|100|200|300|400|500|600|700|800|900|950)(?:\/\d{1,3})?|(?:bg|text|border|ring)-(?:white|black)(?:\/\d{1,3})?)(?=[\s"'`}]|$)/g;
+
+function checkR42Tsx(normRel, content) {
+  if (normRel.includes('.test.')) return 0;
+  if (
+    normRel.endsWith('components/dashboard/BalanceCard/BalanceCard.tsx') ||
+    normRel.endsWith('components/mock/WppChatMockup/WppChatMockup.tsx')
+  ) {
+    return 0;
+  }
+
+  let count = 0;
+  const lines = content.split('\n');
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (trimmed.startsWith('//') || trimmed.startsWith('/*') || trimmed.startsWith('*')) continue;
+    const matches = line.match(R42_TAILWIND_COLOR_RE);
+    if (matches) {
+      count += matches.length;
+    }
+  }
+  return count;
 }
 
 // Recorrer directorio recursivamente

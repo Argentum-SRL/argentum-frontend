@@ -114,8 +114,8 @@
   width: 46px;
   height: 46px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--primary) 0%, #1e40af 100%);
-  color: white;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+  color: var(--on-dark-text);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -181,11 +181,11 @@
   height: calc(env(safe-area-inset-top, 0px) + var(--mobile-top-clearance, 48px));
   background: linear-gradient(
     to bottom,
-    #0C1728 0%,
-    #0C1728 env(safe-area-inset-top, 0px),
-    rgba(12, 23, 40, 0.90) calc(env(safe-area-inset-top, 0px) + 14px),
-    rgba(12, 23, 40, 0.42) calc(env(safe-area-inset-top, 0px) + 30px),
-    rgba(12, 23, 40, 0) 100%
+    var(--dashboard-hero-bg) 0%,
+    var(--dashboard-hero-bg) env(safe-area-inset-top, 0px),
+    rgba(var(--dashboard-hero-rgb), 0.9) calc(env(safe-area-inset-top, 0px) + 14px),
+    rgba(var(--dashboard-hero-rgb), 0.42) calc(env(safe-area-inset-top, 0px) + 30px),
+    rgba(var(--dashboard-hero-rgb), 0) 100%
   );
   pointer-events: none;
   transition: none;
@@ -199,7 +199,7 @@
   left: 0;
   right: 0;
   height: max(2px, env(safe-area-inset-top, 0px));
-  background-color: var(--dashboard-hero-bg, #0C1728);
+  background-color: var(--dashboard-hero-bg);
   transition: none;
 }
 
@@ -207,27 +207,27 @@
 :global(.dark) .mobileHeroTopBlend {
   background: linear-gradient(
     to bottom,
-    #08101E 0%,
-    #08101E env(safe-area-inset-top, 0px),
-    rgba(8, 16, 30, 0.90) calc(env(safe-area-inset-top, 0px) + 14px),
-    rgba(8, 16, 30, 0.42) calc(env(safe-area-inset-top, 0px) + 30px),
-    rgba(8, 16, 30, 0) 100%
+    var(--dashboard-hero-bg) 0%,
+    var(--dashboard-hero-bg) env(safe-area-inset-top, 0px),
+    rgba(var(--dashboard-hero-rgb), 0.9) calc(env(safe-area-inset-top, 0px) + 14px),
+    rgba(var(--dashboard-hero-rgb), 0.42) calc(env(safe-area-inset-top, 0px) + 30px),
+    rgba(var(--dashboard-hero-rgb), 0) 100%
   );
 }
 
 :global([data-theme="dark"]) .mobileHeroTopBlend::before,
 :global(.dark) .mobileHeroTopBlend::before {
-  background-color: var(--dashboard-hero-bg, #08101E);
+  background-color: var(--dashboard-hero-bg);
 }
 
 .mobileHeroTopBlendScrolled {
   background: linear-gradient(
     to bottom,
-    #F5F4F0 0%,
-    #F5F4F0 env(safe-area-inset-top, 0px),
-    rgba(245, 244, 240, 0.90) calc(env(safe-area-inset-top, 0px) + 14px),
-    rgba(245, 244, 240, 0.44) calc(env(safe-area-inset-top, 0px) + 30px),
-    rgba(245, 244, 240, 0) 100%
+    var(--page) 0%,
+    var(--page) env(safe-area-inset-top, 0px),
+    rgba(var(--page-rgb), 0.9) calc(env(safe-area-inset-top, 0px) + 14px),
+    rgba(var(--page-rgb), 0.44) calc(env(safe-area-inset-top, 0px) + 30px),
+    rgba(var(--page-rgb), 0) 100%
   );
 }
 
@@ -239,11 +239,11 @@
 :global(.dark) .mobileHeroTopBlendScrolled {
   background: linear-gradient(
     to bottom,
-    #0E1117 0%,
-    #0E1117 env(safe-area-inset-top, 0px),
-    rgba(14, 17, 23, 0.90) calc(env(safe-area-inset-top, 0px) + 14px),
-    rgba(14, 17, 23, 0.44) calc(env(safe-area-inset-top, 0px) + 30px),
-    rgba(14, 17, 23, 0) 100%
+    var(--page) 0%,
+    var(--page) env(safe-area-inset-top, 0px),
+    rgba(var(--page-rgb), 0.9) calc(env(safe-area-inset-top, 0px) + 14px),
+    rgba(var(--page-rgb), 0.44) calc(env(safe-area-inset-top, 0px) + 30px),
+    rgba(var(--page-rgb), 0) 100%
   );
 }
 
@@ -261,9 +261,9 @@
   margin-left: calc(-1 * max(var(--container-px-mobile, 20px), env(safe-area-inset-left, 0px)));
   /* r03-ok: sangrado derecho full-bleed compensando padding lateral de AppLayout */
   margin-right: calc(-1 * max(var(--container-px-mobile, 20px), env(safe-area-inset-right, 0px)));
-  background-color: var(--dashboard-hero-bg, #0C1728);
-  background-image: linear-gradient(165deg, #0C1728 0%, #11223B 58%, #0E1B2E 100%);
-  color: #ffffff;
+  background-color: var(--dashboard-hero-bg);
+  background-image: var(--dashboard-hero-gradient);
+  color: var(--on-dark-text);
   border-radius: 0 0 28px 28px;
   box-shadow: var(--elevation-md);
   box-sizing: border-box;
@@ -278,21 +278,21 @@
   left: 0;
   right: 0;
   bottom: 100%;
-  background-color: var(--dashboard-hero-bg, #0C1728);
+  background-color: var(--dashboard-hero-bg);
   pointer-events: none;
   transition: none;
 }
 
 :global([data-theme="dark"]) .mobileHero,
 :global(.dark) .mobileHero {
-  background-color: var(--dashboard-hero-bg, #08101E);
-  background-image: linear-gradient(165deg, #08101E 0%, #0C1A2E 58%, #091322 100%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background-color: var(--dashboard-hero-bg);
+  background-image: var(--dashboard-hero-gradient);
+  border-bottom: 1px solid var(--on-dark-border);
 }
 
 :global([data-theme="dark"]) .mobileHero::before,
 :global(.dark) .mobileHero::before {
-  background-color: var(--dashboard-hero-bg, #08101E);
+  background-color: var(--dashboard-hero-bg);
 }
 
 .mobileHeroInner {
@@ -316,14 +316,14 @@
 .mobileGreetingWrapHero .mobileGreetingSubtitle {
   font-size: 0.75rem;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.68);
+  color: var(--on-dark-muted);
   letter-spacing: 0.06em;
 }
 
 .mobileGreetingWrapHero .mobileGreetingName {
   font-size: clamp(1.25rem, calc(1.25rem + 4 * (100% - 240px) / 400), 1.5rem);
   font-weight: 750;
-  color: #ffffff;
+  color: var(--on-dark-text);
   letter-spacing: -0.025em;
   line-height: 1.15;
 }
@@ -331,28 +331,28 @@
 .mobileGreetingWrapHero .mobileBellHero {
   width: 44px;
   height: 44px;
-  background: rgba(255, 255, 255, 0.10);
-  color: #ffffff;
+  background: var(--on-dark-surface);
+  color: var(--on-dark-text);
 }
 
 .mobileGreetingWrapHero .mobileBellHero:active {
-  background: rgba(255, 255, 255, 0.18);
+  background: var(--on-dark-surface-hover);
 }
 
 .mobileGreetingWrapHero .mobileBellHero:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.85);
+  outline: 2px solid var(--on-dark-text);
   outline-offset: 2px;
 }
 
 .mobileGreetingWrapHero .mobileBellDot {
   top: 9px;
   right: 9px;
-  border-color: var(--dashboard-hero-bg, #0C1728);
+  border-color: var(--dashboard-hero-bg);
 }
 
 :global([data-theme="dark"]) .mobileGreetingWrapHero .mobileBellDot,
 :global(.dark) .mobileGreetingWrapHero .mobileBellDot {
-  border-color: var(--dashboard-hero-bg, #08101E);
+  border-color: var(--dashboard-hero-bg);
 }
 
 .mobileGreetingWrapHero .mobileAvatar {
@@ -360,7 +360,7 @@
   height: 44px;
   border: none;
   box-shadow: none;
-  background: linear-gradient(135deg, #1E3A6E 0%, #32588A 100%);
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
 }
 
 .mobileHeroBalanceSlot {
@@ -396,9 +396,9 @@
   border-radius: 0;
   box-shadow: none;
   padding: 0;
-  --surface: rgba(255, 255, 255, 0.08);
-  --surface-alt: rgba(255, 255, 255, 0.14);
-  --border: rgba(255, 255, 255, 0.10);
+  --surface: var(--on-dark-surface);
+  --surface-alt: var(--on-dark-surface-hover);
+  --border: var(--on-dark-border);
 }
 
 .mobileHeroBanners {
@@ -538,23 +538,23 @@
 
 :global([data-theme="dark"]) .currencyToggle,
 :global(.dark) .currencyToggle {
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--surface-alt);
 }
 
 :global([data-theme="dark"]) .currencyBtn,
 :global(.dark) .currencyBtn {
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--text-3);
 }
 
 :global([data-theme="dark"]) .currencyBtn:hover:not(.currencyBtnActive),
 :global(.dark) .currencyBtn:hover:not(.currencyBtnActive) {
-  color: #ffffff;
+  color: var(--text);
 }
 
 :global([data-theme="dark"]) .currencyBtnActive,
 :global(.dark) .currencyBtnActive {
-  background: #ffffff;
-  color: #08101E;
+  background: var(--text);
+  color: var(--page);
 }
 
 .cardTitle {

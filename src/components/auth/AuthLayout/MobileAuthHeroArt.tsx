@@ -33,54 +33,58 @@ interface NightStar {
   twinkle?: { dur: string; delay: string }
 }
 
+const STAR_BRIGHT = 'var(--on-dark-text)'
+const STAR_SILVER = 'var(--on-dark-muted)'
+const STAR_BLUE = 'var(--primary-light)'
+
 /**
  * Estrellas dispersas orgánicamente en todo el lienzo del cielo nocturno (viewBox 400×280):
  * distribución natural sin líneas de constelación ni cúmulos alrededor de la luna.
  */
 const NIGHT_SKY_STARS: readonly NightStar[] = [
   // Cuadrante superior izquierdo
-  { x: 26, y: 38, r: 0.9, opacity: 0.56, fill: '#F8FAFC', twinkle: { dur: '5.8s', delay: '-1.2s' } },
-  { x: 58, y: 24, r: 0.65, opacity: 0.34, fill: '#CBD5E1' },
-  { x: 84, y: 54, r: 1.2, opacity: 0.72, fill: '#F8FAFC', halo: true, twinkle: { dur: '6.4s', delay: '-2.8s' } },
-  { x: 42, y: 82, r: 0.7, opacity: 0.42, fill: '#E2E8F0' },
-  { x: 118, y: 36, r: 0.8, opacity: 0.48, fill: '#E2E8F0', twinkle: { dur: '7.1s', delay: '-0.6s' } },
-  { x: 152, y: 26, r: 0.6, opacity: 0.32, fill: '#CBD5E1' },
+  { x: 26, y: 38, r: 0.9, opacity: 0.56, fill: STAR_BRIGHT, twinkle: { dur: '5.8s', delay: '-1.2s' } },
+  { x: 58, y: 24, r: 0.65, opacity: 0.34, fill: STAR_SILVER },
+  { x: 84, y: 54, r: 1.2, opacity: 0.72, fill: STAR_BRIGHT, halo: true, twinkle: { dur: '6.4s', delay: '-2.8s' } },
+  { x: 42, y: 82, r: 0.7, opacity: 0.42, fill: STAR_SILVER },
+  { x: 118, y: 36, r: 0.8, opacity: 0.48, fill: STAR_SILVER, twinkle: { dur: '7.1s', delay: '-0.6s' } },
+  { x: 152, y: 26, r: 0.6, opacity: 0.32, fill: STAR_SILVER },
 
   // Franja media izquierda
-  { x: 22, y: 126, r: 0.75, opacity: 0.44, fill: '#CBD5E1' },
-  { x: 64, y: 114, r: 0.6, opacity: 0.3, fill: '#E2E8F0' },
-  { x: 102, y: 138, r: 0.95, opacity: 0.58, fill: '#BFDBFE', twinkle: { dur: '5.2s', delay: '-3.4s' } },
-  { x: 38, y: 168, r: 1.15, opacity: 0.68, fill: '#F8FAFC', halo: true, twinkle: { dur: '6.9s', delay: '-1.9s' } },
-  { x: 88, y: 184, r: 0.65, opacity: 0.36, fill: '#CBD5E1' },
+  { x: 22, y: 126, r: 0.75, opacity: 0.44, fill: STAR_SILVER },
+  { x: 64, y: 114, r: 0.6, opacity: 0.3, fill: STAR_SILVER },
+  { x: 102, y: 138, r: 0.95, opacity: 0.58, fill: STAR_BLUE, twinkle: { dur: '5.2s', delay: '-3.4s' } },
+  { x: 38, y: 168, r: 1.15, opacity: 0.68, fill: STAR_BRIGHT, halo: true, twinkle: { dur: '6.9s', delay: '-1.9s' } },
+  { x: 88, y: 184, r: 0.65, opacity: 0.36, fill: STAR_SILVER },
 
   // Franja inferior izquierda
-  { x: 28, y: 222, r: 0.8, opacity: 0.46, fill: '#E2E8F0' },
-  { x: 74, y: 244, r: 0.9, opacity: 0.52, fill: '#F8FAFC', twinkle: { dur: '7.6s', delay: '-4.1s' } },
-  { x: 126, y: 232, r: 0.6, opacity: 0.32, fill: '#CBD5E1' },
-  { x: 168, y: 256, r: 0.7, opacity: 0.34, fill: '#E2E8F0' },
+  { x: 28, y: 222, r: 0.8, opacity: 0.46, fill: STAR_SILVER },
+  { x: 74, y: 244, r: 0.9, opacity: 0.52, fill: STAR_BRIGHT, twinkle: { dur: '7.6s', delay: '-4.1s' } },
+  { x: 126, y: 232, r: 0.6, opacity: 0.32, fill: STAR_SILVER },
+  { x: 168, y: 256, r: 0.7, opacity: 0.34, fill: STAR_SILVER },
 
   // Cénit sutil (despejado del centro lunar)
-  { x: 214, y: 28, r: 0.85, opacity: 0.48, fill: '#F8FAFC', twinkle: { dur: '6.2s', delay: '-2.1s' } },
-  { x: 258, y: 42, r: 0.65, opacity: 0.36, fill: '#CBD5E1' },
-  { x: 294, y: 24, r: 0.95, opacity: 0.54, fill: '#E2E8F0' },
+  { x: 214, y: 28, r: 0.85, opacity: 0.48, fill: STAR_BRIGHT, twinkle: { dur: '6.2s', delay: '-2.1s' } },
+  { x: 258, y: 42, r: 0.65, opacity: 0.36, fill: STAR_SILVER },
+  { x: 294, y: 24, r: 0.95, opacity: 0.54, fill: STAR_SILVER },
 
   // Cuadrante superior derecho (respetando el botón de tema)
-  { x: 326, y: 66, r: 0.65, opacity: 0.34, fill: '#CBD5E1' },
-  { x: 374, y: 92, r: 0.9, opacity: 0.54, fill: '#F8FAFC', twinkle: { dur: '5.5s', delay: '-0.9s' } },
-  { x: 292, y: 88, r: 1.25, opacity: 0.74, fill: '#F8FAFC', halo: true, twinkle: { dur: '7.4s', delay: '-3.7s' } },
+  { x: 326, y: 66, r: 0.65, opacity: 0.34, fill: STAR_SILVER },
+  { x: 374, y: 92, r: 0.9, opacity: 0.54, fill: STAR_BRIGHT, twinkle: { dur: '5.5s', delay: '-0.9s' } },
+  { x: 292, y: 88, r: 1.25, opacity: 0.74, fill: STAR_BRIGHT, halo: true, twinkle: { dur: '7.4s', delay: '-3.7s' } },
 
   // Franja media derecha
-  { x: 344, y: 122, r: 0.7, opacity: 0.4, fill: '#E2E8F0' },
-  { x: 312, y: 152, r: 0.85, opacity: 0.5, fill: '#BFDBFE', twinkle: { dur: '6.1s', delay: '-4.5s' } },
-  { x: 378, y: 158, r: 0.6, opacity: 0.32, fill: '#CBD5E1' },
-  { x: 356, y: 194, r: 1.1, opacity: 0.64, fill: '#F8FAFC', halo: true, twinkle: { dur: '6.8s', delay: '-2.3s' } },
-  { x: 296, y: 204, r: 0.65, opacity: 0.36, fill: '#E2E8F0' },
+  { x: 344, y: 122, r: 0.7, opacity: 0.4, fill: STAR_SILVER },
+  { x: 312, y: 152, r: 0.85, opacity: 0.5, fill: STAR_BLUE, twinkle: { dur: '6.1s', delay: '-4.5s' } },
+  { x: 378, y: 158, r: 0.6, opacity: 0.32, fill: STAR_SILVER },
+  { x: 356, y: 194, r: 1.1, opacity: 0.64, fill: STAR_BRIGHT, halo: true, twinkle: { dur: '6.8s', delay: '-2.3s' } },
+  { x: 296, y: 204, r: 0.65, opacity: 0.36, fill: STAR_SILVER },
 
   // Franja inferior derecha
-  { x: 330, y: 238, r: 0.85, opacity: 0.48, fill: '#F8FAFC' },
-  { x: 376, y: 232, r: 0.65, opacity: 0.34, fill: '#CBD5E1' },
-  { x: 254, y: 248, r: 0.75, opacity: 0.38, fill: '#E2E8F0', twinkle: { dur: '8.0s', delay: '-1.5s' } },
-  { x: 212, y: 258, r: 0.55, opacity: 0.28, fill: '#CBD5E1' },
+  { x: 330, y: 238, r: 0.85, opacity: 0.48, fill: STAR_BRIGHT },
+  { x: 376, y: 232, r: 0.65, opacity: 0.34, fill: STAR_SILVER },
+  { x: 254, y: 248, r: 0.75, opacity: 0.38, fill: STAR_SILVER, twinkle: { dur: '8.0s', delay: '-1.5s' } },
+  { x: 212, y: 258, r: 0.55, opacity: 0.28, fill: STAR_SILVER },
 ]
 
 /**
@@ -212,16 +216,16 @@ export function MobileAuthBrandStage() {
 
   const moonColor = isDark
     ? eclipseFactor > 0.25
-      ? '#93C5FD'
-      : '#E2E8F0'
+      ? 'var(--primary-light)'
+      : 'var(--on-dark-text)'
     : eclipseFactor > 0.35
-      ? '#E2E8F0'
-      : '#F8FAFC'
+      ? 'var(--on-dark-muted)'
+      : 'var(--on-dark-text)'
 
-  const backdropColor = isDark ? '#0D1B37' : '#112752'
+  const backdropColor = 'var(--auth-hero-bg)'
   const coronaBg = isDark
-    ? `radial-gradient(circle, rgba(148, 163, 184, ${0.18 + eclipseFactor * 0.18}) 0%, rgba(96, 165, 250, ${0.07 + eclipseFactor * 0.09}) 48%, transparent 72%)`
-    : `radial-gradient(circle, rgba(226, 232, 240, ${0.22 + eclipseFactor * 0.16}) 0%, rgba(201, 162, 39, ${0.06 + eclipseFactor * 0.08}) 48%, transparent 72%)`
+    ? `radial-gradient(circle, rgba(var(--white-rgb), ${0.14 + eclipseFactor * 0.14}) 0%, rgba(var(--primary-rgb), ${0.12 + eclipseFactor * 0.1}) 48%, transparent 72%)`
+    : `radial-gradient(circle, rgba(var(--white-rgb), ${0.2 + eclipseFactor * 0.14}) 0%, rgba(var(--warning-rgb), ${0.08 + eclipseFactor * 0.08}) 48%, transparent 72%)`
 
   return (
     <div className={styles.mobileBrandCenter}>
@@ -240,12 +244,12 @@ export function MobileAuthBrandStage() {
             progress={activeProgress}
             size={52}
             color={moonColor}
-            shadowColor="rgba(6, 11, 20, 0.80)"
+            shadowColor="rgba(var(--auth-hero-rgb), 0.82)"
             shadowOpacity={0.34}
-            rimColor="#CBD5E1"
+            rimColor="var(--on-dark-muted)"
             rimOpacity={0.42}
             eclipseIntensity={eclipseFactor}
-            eclipseColor={isDark ? '#93C5FD' : '#E2E8F0'}
+            eclipseColor={isDark ? 'var(--primary-light)' : 'var(--on-dark-text)'}
             backdropColor={backdropColor}
           />
         </div>

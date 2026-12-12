@@ -81,7 +81,8 @@
   );
 }
 
-:global([data-theme="dark"]) .lightSourceGlow {
+:global([data-theme="dark"]) .lightSourceGlow,
+:global(.dark) .lightSourceGlow {
   /* Modo Oscuro: Halo de plata lunar y dispersión azul starlight */
   background: radial-gradient(
     circle at 50% 50%,
@@ -113,7 +114,8 @@
   );
 }
 
-:global([data-theme="dark"]) .ambientCounterGlow {
+:global([data-theme="dark"]) .ambientCounterGlow,
+:global(.dark) .ambientCounterGlow {
   background: radial-gradient(
     circle at 50% 50%,
     rgba(148, 163, 184, 0.05) 0%,
@@ -254,22 +256,23 @@
     color 0.3s ease;
 
   /* Modo Claro: Cristal de alabastro pulido con bisel superior de luz */
-  background: rgba(255, 255, 255, 0.90);
-  border: 1px solid rgba(217, 130, 43, 0.16);
-  border-top: 1px solid rgba(255, 255, 255, 0.95);
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  border: 1px solid var(--border);
+  border-top: 1px solid var(--surface);
   box-shadow: var(--elevation-atmospheric);
   -webkit-backdrop-filter: blur(28px) saturate(180%);
   backdrop-filter: blur(28px) saturate(180%);
-  color: #14161D;
+  color: var(--text);
 }
 
-:global([data-theme="dark"]) .card {
+:global([data-theme="dark"]) .card,
+:global(.dark) .card {
   /* Modo Oscuro: Cristal de obsidiana con bisel superior de plata */
-  background: rgba(10, 18, 34, 0.84);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-top: 1px solid rgba(255, 255, 255, 0.22);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border: 1px solid var(--border);
+  border-top: 1px solid var(--border-hover);
   box-shadow: var(--elevation-atmospheric);
-  color: #F8FAFC;
+  color: var(--text);
 }
 
 @keyframes cardElevate {
@@ -325,12 +328,13 @@
 
 @media (prefers-reduced-transparency: reduce) {
   .card {
-    background: #FFFFFF;
+    background: var(--surface);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
-  :global([data-theme="dark"]) .card {
-    background: #0E1626;
+  :global([data-theme="dark"]) .card,
+  :global(.dark) .card {
+    background: var(--surface);
   }
   .lightSourceGlow,
   .ambientCounterGlow {

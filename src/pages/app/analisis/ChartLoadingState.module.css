@@ -90,12 +90,12 @@
 }
 
 .bar1 {
-  background: #4CAF7D;
+  background: var(--success);
   animation: chartBarPulse1 800ms ease-in-out infinite;
 }
 
 .bar2 {
-  background: #FF8A65;
+  background: var(--warning);
   animation: chartBarPulse2 800ms ease-in-out infinite;
 }
 
@@ -105,7 +105,7 @@
 }
 
 .bar4 {
-  background: #2563eb;
+  background: var(--info);
   animation: chartBarPulse4 800ms ease-in-out infinite;
 }
 

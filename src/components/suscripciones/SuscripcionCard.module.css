@@ -35,13 +35,15 @@
 }
 
 .badgePausada {
-  background: #f59e0b;
-  color: white;
+  background: var(--surface-3);
+  color: var(--warning-text);
+  border: 1px solid var(--warning-border);
 }
 
 .badgeCancelada {
-  background: #ef4444;
-  color: white;
+  background: var(--surface-3);
+  color: var(--error);
+  border: 1px solid var(--error-border);
 }
 
 /* ── Header ─────────────────────────────────────────────────────────────── */
@@ -66,6 +68,10 @@
   height: 40px;
   object-fit: contain;
   border-radius: 10px;
+  padding: 3px;
+  box-sizing: border-box;
+  background: var(--logo-plate-bg);
+  border: 1px solid var(--logo-plate-border);
   filter: var(--drop-shadow-sm);
 }
 
@@ -111,7 +117,7 @@
   text-transform: uppercase;
   letter-spacing: 0.5px;
   padding: 2px 8px;
-  background: rgba(0, 0, 0, 0.05);
+  background: var(--surface-hover);
   border-radius: 6px;
   flex-shrink: 0;
 }
@@ -133,8 +139,8 @@
   margin-left: 4px;
 }
 
-.chipRojo { background: #fee2e2; color: #ef4444; }
-.chipNaranja { background: #ffedd5; color: #f59e0b; }
+.chipRojo { background: var(--error-bg); color: var(--error); }
+.chipNaranja { background: var(--warning-bg); color: var(--warning-text); }
 
 /* ── Footer ─────────────────────────────────────────────────────────────── */
 .footer {
@@ -191,18 +197,18 @@
 
 /* Superficie translúcida del IconButton sobre el color de marca de la card */
 .actions .cardActionSurface {
-  background: rgba(255, 255, 255, 0.15);
+  background: var(--on-dark-surface);
   color: inherit;
 }
 
 .actions .cardActionSurface:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.25);
+  background: var(--on-dark-surface-hover);
   color: inherit;
 }
 
 .actions .cardActionDanger:hover:not(:disabled) {
   background: var(--error-solid);
-  color: #ffffff;
+  color: var(--primary-contrast);
 }
 
 @media (hover: hover) and (pointer: fine) {

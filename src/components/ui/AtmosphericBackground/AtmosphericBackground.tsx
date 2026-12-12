@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, type ReactNode } from 'react'
+import React, { useId, useLayoutEffect, type ReactNode } from 'react'
 import { useTheme } from '@/hooks/useTheme'
 import { registerSystemBarSurface } from '@/utils/systemTheme'
 import { ArgentumCrescent } from './ArgentumCrescent'
@@ -27,12 +27,16 @@ export interface DecoMoonDef {
 function TidalAtmosphereScene() {
   const { theme } = useTheme()
   const isDark = theme === 'dark'
+  const uid = useId().replace(/[^a-z0-9]/gi, '')
+  const tideGrad1Id = `argTideGrad1-${uid}`
+  const tideGrad2Id = `argTideGrad2-${uid}`
+  const sealGradId = `argSealGrad-${uid}`
 
   // Paleta de gradientes dinámicos según el modo
-  const primaryLightColor = isDark ? '#E2E8F0' : '#C25E2E'
-  const secondaryLightColor = isDark ? '#60A5FA' : '#D9822B'
-  const tertiarySilverColor = isDark ? '#94A3B8' : '#B88258'
-  const dustColor = isDark ? '#CBD5E1' : '#D9822B'
+  const primaryLightColor = isDark ? 'var(--text)' : '#C25E2E'
+  const secondaryLightColor = isDark ? 'var(--primary)' : '#D9822B'
+  const tertiarySilverColor = isDark ? 'var(--text-2)' : '#B88258'
+  const dustColor = isDark ? 'var(--text-2)' : '#D9822B'
 
   return (
     <div className={styles.decorationsLayer} aria-hidden="true">
@@ -51,21 +55,21 @@ function TidalAtmosphereScene() {
       >
         <defs>
           {/* Gradiente principal de las Mareas de Luz */}
-          <linearGradient id="argTideGrad1" x1="0%" y1="0%" x2="100%" y2="80%">
+          <linearGradient id={tideGrad1Id} x1="0%" y1="0%" x2="100%" y2="80%">
             <stop offset="0%" stopColor={secondaryLightColor} stopOpacity={isDark ? '0.22' : '0.28'} />
             <stop offset="45%" stopColor={primaryLightColor} stopOpacity={isDark ? '0.14' : '0.18'} />
             <stop offset="100%" stopColor={tertiarySilverColor} stopOpacity="0" />
           </linearGradient>
 
           {/* Gradiente secundario de Marea profunda */}
-          <linearGradient id="argTideGrad2" x1="100%" y1="20%" x2="0%" y2="100%">
+          <linearGradient id={tideGrad2Id} x1="100%" y1="20%" x2="0%" y2="100%">
             <stop offset="0%" stopColor={primaryLightColor} stopOpacity={isDark ? '0.18' : '0.24'} />
             <stop offset="55%" stopColor={secondaryLightColor} stopOpacity={isDark ? '0.10' : '0.14'} />
             <stop offset="100%" stopColor={secondaryLightColor} stopOpacity="0" />
           </linearGradient>
 
           {/* Gradiente del Sello de Filigrana */}
-          <linearGradient id="argSealGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <linearGradient id={sealGradId} x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor={primaryLightColor} stopOpacity={isDark ? '0.45' : '0.55'} />
             <stop offset="100%" stopColor={secondaryLightColor} stopOpacity={isDark ? '0.20' : '0.25'} />
           </linearGradient>
@@ -76,7 +80,7 @@ function TidalAtmosphereScene() {
           {/* Filamento difuso de penumbra */}
           <path
             d="M -120 280 C 260 160, 680 380, 1560 220"
-            stroke="url(#argTideGrad1)"
+            stroke={`url(#${tideGrad1Id})`}
             strokeWidth="10"
             strokeLinecap="round"
             opacity={isDark ? '0.10' : '0.15'}
@@ -85,18 +89,18 @@ function TidalAtmosphereScene() {
           {/* Filamentos nítidos de marea (haces de líquido y luz) */}
           <path
             d="M -120 280 C 260 160, 680 380, 1560 220"
-            stroke="url(#argTideGrad1)"
+            stroke={`url(#${tideGrad1Id})`}
             strokeWidth="1.2"
           />
           <path
             d="M -120 315 C 270 195, 690 415, 1560 255"
-            stroke="url(#argTideGrad1)"
+            stroke={`url(#${tideGrad1Id})`}
             strokeWidth="0.8"
             opacity="0.75"
           />
           <path
             d="M -120 350 C 280 230, 700 450, 1560 290"
-            stroke="url(#argTideGrad1)"
+            stroke={`url(#${tideGrad1Id})`}
             strokeWidth="0.5"
             opacity="0.50"
           />
@@ -107,7 +111,7 @@ function TidalAtmosphereScene() {
           {/* Filamento difuso de soporte */}
           <path
             d="M -80 620 C 420 740, 940 500, 1540 680"
-            stroke="url(#argTideGrad2)"
+            stroke={`url(#${tideGrad2Id})`}
             strokeWidth="12"
             strokeLinecap="round"
             opacity={isDark ? '0.08' : '0.12'}
@@ -116,18 +120,18 @@ function TidalAtmosphereScene() {
           {/* Filamentos de flujo financiero y temporal */}
           <path
             d="M -80 620 C 420 740, 940 500, 1540 680"
-            stroke="url(#argTideGrad2)"
+            stroke={`url(#${tideGrad2Id})`}
             strokeWidth="1.2"
           />
           <path
             d="M -80 660 C 435 780, 955 540, 1540 720"
-            stroke="url(#argTideGrad2)"
+            stroke={`url(#${tideGrad2Id})`}
             strokeWidth="0.8"
             opacity="0.75"
           />
           <path
             d="M -80 700 C 450 820, 970 580, 1540 760"
-            stroke="url(#argTideGrad2)"
+            stroke={`url(#${tideGrad2Id})`}
             strokeWidth="0.5"
             opacity="0.45"
           />
@@ -136,7 +140,7 @@ function TidalAtmosphereScene() {
         {/* ── C. Tercera Marea: Susurro Transversal de Refracción ────────── */}
         <path
           d="M 220 -80 C 480 360, 1060 520, 1380 1040"
-          stroke="url(#argTideGrad1)"
+          stroke={`url(#${tideGrad1Id})`}
           strokeWidth="0.75"
           strokeDasharray="4 8"
           opacity={isDark ? '0.18' : '0.22'}
@@ -167,7 +171,7 @@ function TidalAtmosphereScene() {
             cx="0"
             cy="0"
             r="44"
-            stroke="url(#argSealGrad)"
+            stroke={`url(#${sealGradId})`}
             strokeWidth="0.75"
             strokeDasharray="2 4"
           />
@@ -176,7 +180,7 @@ function TidalAtmosphereScene() {
             cx="0"
             cy="0"
             r="35"
-            stroke="url(#argSealGrad)"
+            stroke={`url(#${sealGradId})`}
             strokeWidth="0.5"
           />
 

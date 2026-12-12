@@ -64,12 +64,13 @@
 }
 
 .mobileFilterBtnActive {
-  background: rgba(37, 99, 235, 0.08);
+  background: var(--primary-subtle);
   border-color: var(--primary);
 }
 
-:global([data-theme="dark"]) .mobileFilterBtnActive {
-  background: rgba(72, 120, 184, 0.15);
+:global([data-theme="dark"]) .mobileFilterBtnActive,
+:global(.dark) .mobileFilterBtnActive {
+  background: var(--primary-subtle);
 }
 
 .filterBadgeDot {
@@ -160,7 +161,8 @@
   outline-offset: 0;
 }
 
-:global([data-theme="dark"]) .mobileExpandedSearchInput {
+:global([data-theme="dark"]) .mobileExpandedSearchInput,
+:global(.dark) .mobileExpandedSearchInput {
   box-shadow: var(--elevation-none);
 }
 
@@ -212,9 +214,9 @@
 }
 
 .pillActive {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: #ffffff;
+  background: var(--primary-solid);
+  border-color: var(--primary-solid);
+  color: var(--primary-contrast);
   box-shadow: var(--elevation-xs);
 }
 
@@ -262,8 +264,8 @@
   margin-left: 3px;
   /* r03-ok: alineacion optica del boton quitar dentro del chip de filtro */
   margin-right: -4px;
-  background: rgba(255, 255, 255, 0.2);
-  color: #ffffff;
+  background: var(--on-dark-surface);
+  color: var(--primary-contrast);
 }
 
 .pill .pillRemoveTone::before {
@@ -271,14 +273,14 @@
 }
 
 .pill .pillRemoveTone:hover {
-  background: rgba(255, 255, 255, 0.35);
-  color: #ffffff;
+  background: var(--on-dark-surface-hover);
+  color: var(--primary-contrast);
 }
 
 /* ── Popovers (Dropdowns portalizados a document.body) ── */
 .popover {
   position: fixed;
-  background: var(--surface);
+  background: var(--surface-elevated);
   border-radius: 14px;
   box-shadow: var(--elevation-md);
   border: 1px solid var(--border);
@@ -347,8 +349,8 @@
 }
 
 .desktopPresetBtn.desktopPresetBtnActive {
-  background: var(--primary);
-  color: #ffffff;
+  background: var(--primary-solid);
+  color: var(--primary-contrast);
 }
 
 /* ── Search Container (Desktop) ──────── */
@@ -391,7 +393,8 @@
   box-shadow: var(--elevation-none);
 }
 
-:global([data-theme="dark"]) .searchInput:focus {
+:global([data-theme="dark"]) .searchInput:focus,
+:global(.dark) .searchInput:focus {
   box-shadow: var(--elevation-none);
 }
 
@@ -486,7 +489,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #10B981;
+  background: var(--success);
   flex-shrink: 0;
 }
 
@@ -573,8 +576,8 @@
 }
 
 .resetBtnActive {
-  background: var(--primary);
-  color: #ffffff;
+  background: var(--primary-solid);
+  color: var(--primary-contrast);
   font-weight: 700;
 }
 
@@ -608,12 +611,13 @@
 }
 
 .rowSelected {
-  background: rgba(37, 99, 235, 0.08);
+  background: var(--primary-subtle);
   font-weight: 600;
 }
 
-:global([data-theme="dark"]) .rowSelected {
-  background: rgba(72, 120, 184, 0.15);
+:global([data-theme="dark"]) .rowSelected,
+:global(.dark) .rowSelected {
+  background: var(--primary-subtle);
 }
 
 .rowLeft {
@@ -634,14 +638,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #ffffff;
+  color: var(--primary-contrast);
   flex-shrink: 0;
   transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
 }
 
 .checkboxChecked {
-  background: #10B981;
-  border-color: #10B981;
+  background: var(--success-solid);
+  border-color: var(--success-solid);
 }
 
 .bankIconMini {
@@ -663,13 +667,13 @@
 }
 
 .starIcon {
-  color: #F59E0B;
+  color: var(--warning-text);
   flex-shrink: 0;
   margin-left: 2px;
 }
 
 .inversionIcon {
-  color: #10B981;
+  color: var(--success);
   flex-shrink: 0;
   margin-left: 2px;
 }

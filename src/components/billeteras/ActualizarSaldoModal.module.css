@@ -90,8 +90,8 @@
 
 /* ── Paso 2: Coincidencia (Diferencia = 0) ─────────────────────────────────── */
 .matchCard {
-  background: rgba(16, 185, 129, 0.08);
-  border: 1.5px solid rgba(16, 185, 129, 0.25);
+  background: var(--success-bg);
+  border: 1.5px solid var(--success-border);
   border-radius: 16px;
   padding: 16px 18px;
   display: flex;
@@ -106,13 +106,13 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: rgba(16, 185, 129, 0.15);
-  color: #10B981;
+  background: var(--success-bg);
+  color: var(--success);
   flex-shrink: 0;
 }
 
 .matchIcon {
-  color: #10B981;
+  color: var(--success);
 }
 
 .matchTextContent {
@@ -198,11 +198,11 @@
   align-items: center;
   padding: 4px 10px;
   border-radius: 8px;
-  background: rgba(239, 68, 68, 0.1);
-  color: #EF4444;
+  background: var(--error-bg);
+  color: var(--error);
   font-size: 13px;
   font-weight: 800;
-  border: 1px solid rgba(239, 68, 68, 0.2);
+  border: 1px solid var(--error-border);
 }
 
 .diffSurplusBadge {
@@ -210,11 +210,11 @@
   align-items: center;
   padding: 4px 10px;
   border-radius: 8px;
-  background: rgba(16, 185, 129, 0.1);
-  color: #10B981;
+  background: var(--success-bg);
+  color: var(--success);
   font-size: 13px;
   font-weight: 800;
-  border: 1px solid rgba(16, 185, 129, 0.2);
+  border: 1px solid var(--success-border);
 }
 
 /* ── Rendimiento Card ─────────────────────────────────────────────────────── */
@@ -263,8 +263,8 @@
 
 /* ── Ayuda Card (cuando es_grande) ───────────────────────────────────────── */
 .ayudaCard {
-  background: rgba(217, 119, 6, 0.08);
-  border: 1px solid rgba(217, 119, 6, 0.25);
+  background: var(--warning-bg);
+  border: 1px solid var(--warning-border);
   border-radius: 14px;
   padding: 14px 16px;
   display: flex;
@@ -276,7 +276,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #D97706;
+  color: var(--warning-text);
 }
 
 .ayudaIcon {
@@ -289,7 +289,7 @@
   text-transform: uppercase;
   letter-spacing: 0.04em;
   margin: 0;
-  color: #D97706;
+  color: var(--warning-text);
 }
 
 .ayudaContent {

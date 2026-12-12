@@ -207,16 +207,16 @@
 }
 
 .categoryChipActive {
-  background: var(--primary);
-  color: var(--primary-contrast, #ffffff);
-  border-color: var(--primary);
+  background: var(--primary-solid);
+  color: var(--primary-contrast);
+  border-color: var(--primary-solid);
   font-weight: 600;
 }
 
 .categoryChipActive:hover {
-  background: var(--primary);
-  color: var(--primary-contrast, #ffffff);
-  border-color: var(--primary);
+  background: var(--primary-solid);
+  color: var(--primary-contrast);
+  border-color: var(--primary-solid);
 }
 
 /* Cuerpo scrolleable del picker */
@@ -326,8 +326,11 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  background: transparent;
-  border: none;
+  background: var(--logo-plate-bg);
+  border: 1px solid var(--logo-plate-border);
+  border-radius: 10px;
+  padding: 2px;
+  box-sizing: border-box;
 }
 
 .logoSlot40 {
@@ -462,8 +465,8 @@
   min-height: 44px;
   padding: 10px 20px;
   border-radius: 12px;
-  background: var(--primary);
-  color: white;
+  background: var(--primary-solid);
+  color: var(--primary-contrast);
   font-size: 13px;
   font-weight: 600;
   border: none;
@@ -792,31 +795,36 @@
 }
 
 /* ── Dark Mode ──────────────────────────────────────────────────────────────── */
-[data-theme="dark"] .pickerCard {
+:global([data-theme="dark"]) .pickerCard,
+:global(.dark) .pickerCard {
   background: var(--surface-alt);
   border-color: var(--border);
 }
 
-[data-theme="dark"] .pickerCard:hover {
+:global([data-theme="dark"]) .pickerCard:hover,
+:global(.dark) .pickerCard:hover {
   background: var(--surface);
 }
 
-[data-theme="dark"] .categoryChip {
+:global([data-theme="dark"]) .categoryChip,
+:global(.dark) .categoryChip {
   background: var(--surface-alt);
   border-color: var(--border-subtle);
   color: var(--text-2);
 }
 
-[data-theme="dark"] .categoryChip:hover {
+:global([data-theme="dark"]) .categoryChip:hover,
+:global(.dark) .categoryChip:hover {
   background: var(--surface);
   color: var(--text);
   border-color: var(--border);
 }
 
-[data-theme="dark"] .categoryChipActive {
-  background: var(--primary);
-  color: var(--primary-contrast, #ffffff);
-  border-color: var(--primary);
+:global([data-theme="dark"]) .categoryChipActive,
+:global(.dark) .categoryChipActive {
+  background: var(--primary-solid);
+  color: var(--primary-contrast);
+  border-color: var(--primary-solid);
 }
 
 /* ── Reduced motion ─────────────────────────────────────────────────────────── */

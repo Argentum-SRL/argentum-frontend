@@ -41,9 +41,9 @@ export default function GoalCard({ goal, onContribute, onDetails }: GoalCardProp
   const avatarStyle = useMemo(() => {
     if (isCompleted) {
       return {
-        backgroundColor: 'rgba(26, 122, 74, 0.12)',
+        backgroundColor: 'rgba(var(--success-rgb), 0.12)',
         color: 'var(--success)',
-        borderColor: 'rgba(26, 122, 74, 0.25)'
+        borderColor: 'rgba(var(--success-rgb), 0.25)'
       }
     }
     return {

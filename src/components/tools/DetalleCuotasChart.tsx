@@ -83,7 +83,7 @@ export const DetalleCuotasChart: React.FC<DetalleCuotasChartProps> = ({
       ? 'var(--error)'
       : 'var(--text-3)';
 
-  const nominalBarColor = '#94A3B8';
+  const nominalBarColor = 'var(--chart-nominal)';
 
   const chartData = detallePorMes.map((item) => ({
     mes: `Mes ${item.mes}`,
@@ -111,23 +111,23 @@ export const DetalleCuotasChart: React.FC<DetalleCuotasChartProps> = ({
       <div className={styles.chartWrapper}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" />
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--chart-grid)" />
             <XAxis
               dataKey="mes"
               interval={xAxisInterval}
               tickLine={false}
               axisLine={false}
-              tick={{ fontSize: 11, fill: 'var(--text-3)' }}
+              tick={{ fontSize: 11, fill: 'var(--chart-axis)' }}
             />
             <YAxis
               tickLine={false}
               axisLine={false}
               tickFormatter={(v) => `$${v.toLocaleString('es-AR')}`}
-              tick={{ fontSize: 11, fill: 'var(--text-3)' }}
+              tick={{ fontSize: 11, fill: 'var(--chart-axis)' }}
             />
             <Tooltip
               content={<CustomTooltip formatValue={formatValue} resultado={resultado} />}
-              cursor={{ fill: 'var(--surface-alt)', opacity: 0.6 }}
+              cursor={{ fill: 'var(--chart-cursor)' }}
             />
             <Legend iconSize={9} iconType="circle" wrapperStyle={{ fontSize: 11, paddingTop: 10, color: 'var(--text-2)' }} />
             <Bar dataKey="Cuota que pagás" fill={nominalBarColor} radius={[4, 4, 0, 0]} />

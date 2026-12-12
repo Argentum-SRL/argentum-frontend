@@ -16,6 +16,7 @@ import type { Goal } from '@/types/goals'
 import { EstadoMeta } from '@/types/goals'
 import { formatMonto, formatMontoCorto } from '@/utils/format'
 import { useViewport } from '@/hooks/useViewport'
+import { useTheme } from '@/hooks/useTheme'
 import { useColumnasConAsomo } from '@/hooks/useColumnasConAsomo'
 import styles from './GoalsBarChart.module.css'
 
@@ -32,13 +33,13 @@ interface GoalsBarChartProps {
  * Curated soft pastel palette identical to BudgetBarChart.
  */
 const PASTEL_PALETTE = [
-  { bg: '#FED7AA', border: 'rgba(249, 115, 22, 0.45)', text: '#431407', darkBg: '#7C2D12', darkText: '#FFEDD5' }, // Peach / Orange
-  { bg: '#FBCFE8', border: 'rgba(236, 72, 153, 0.45)', text: '#500724', darkBg: '#831843', darkText: '#FCE7F3' }, // Pink
-  { bg: '#FDA4AF', border: 'rgba(244, 63, 94, 0.45)',  text: '#4C0519', darkBg: '#881337', darkText: '#FFE4E6' }, // Coral / Salmon
-  { bg: '#BAE6FD', border: 'rgba(14, 165, 233, 0.45)', text: '#082F49', darkBg: '#0C4A6E', darkText: '#E0F2FE' }, // Sky Blue
-  { bg: '#A7F3D0', border: 'rgba(16, 185, 129, 0.45)', text: '#022C22', darkBg: '#064E3B', darkText: '#D1FAE5' }, // Mint / Green
-  { bg: '#DDD6FE', border: 'rgba(139, 92, 246, 0.45)', text: '#2E1065', darkBg: '#4C1D95', darkText: '#EDE9FE' }, // Lavender / Violet
-  { bg: '#FEF08A', border: 'rgba(234, 179, 8, 0.45)',  text: '#422006', darkBg: '#713F12', darkText: '#FEF9C3' }, // Butter / Yellow
+  { bg: '#FED7AA', border: 'rgba(249, 115, 22, 0.45)', text: '#431407', darkBg: '#7C2D12', darkBorder: 'rgba(251, 146, 60, 0.55)', darkText: '#FFEDD5' }, // Peach / Orange
+  { bg: '#FBCFE8', border: 'rgba(236, 72, 153, 0.45)', text: '#500724', darkBg: '#831843', darkBorder: 'rgba(244, 114, 182, 0.55)', darkText: '#FCE7F3' }, // Pink
+  { bg: '#FDA4AF', border: 'rgba(244, 63, 94, 0.45)',  text: '#4C0519', darkBg: '#881337', darkBorder: 'rgba(251, 113, 133, 0.55)', darkText: '#FFE4E6' }, // Coral / Salmon
+  { bg: '#BAE6FD', border: 'rgba(14, 165, 233, 0.45)', text: '#082F49', darkBg: '#0C4A6E', darkBorder: 'rgba(56, 189, 248, 0.55)', darkText: '#E0F2FE' }, // Sky Blue
+  { bg: '#A7F3D0', border: 'rgba(16, 185, 129, 0.45)', text: '#022C22', darkBg: '#064E3B', darkBorder: 'rgba(52, 211, 153, 0.55)', darkText: '#D1FAE5' }, // Mint / Green
+  { bg: '#DDD6FE', border: 'rgba(139, 92, 246, 0.45)', text: '#2E1065', darkBg: '#4C1D95', darkBorder: 'rgba(167, 139, 250, 0.55)', darkText: '#EDE9FE' }, // Lavender / Violet
+  { bg: '#FEF08A', border: 'rgba(234, 179, 8, 0.45)',  text: '#422006', darkBg: '#713F12', darkBorder: 'rgba(250, 204, 21, 0.55)', darkText: '#FEF9C3' }, // Butter / Yellow
 ]
 
 /**
@@ -56,6 +57,8 @@ export default function GoalsBarChart({
   const containerRef = useRef<HTMLDivElement>(null)
   const [activeGoal, setActiveGoal] = useState<Goal | null>(null)
   const { esCelular } = useViewport()
+  const { theme } = useTheme()
+  const isDark = theme === 'dark'
   const { ancho: columnaAncho } = useColumnasConAsomo(
     containerRef,
     goals.length,
@@ -112,10 +115,19 @@ export default function GoalsBarChart({
           const visualFillHeight = Math.min(rawFillHeight, maxAllowedFillHeight)
           const isCappedOverflow = rawFillHeight > maxAllowedFillHeight
 
-          // Assign user-chosen color or fallback to pastel palette by index
+          // Color personalizado amortiguado por tema o paleta pastel calibrada (>= 4.5:1 en claro y oscuro)
           const palette = PASTEL_PALETTE[idx % PASTEL_PALETTE.length]
-          const barBgColor = g.color || palette.bg
-          const barBorderColor = g.color ? `${g.color}70` : palette.border
+          const barBgColor = g.color
+            ? (isDark
+              ? `color-mix(in srgb, ${g.color} 30%, var(--surface))`
+              : `color-mix(in srgb, ${g.color} 28%, var(--surface))`)
+            : (isDark ? palette.darkBg : palette.bg)
+          const barBorderColor = g.color
+            ? `color-mix(in srgb, ${g.color} 55%, var(--border-control))`
+            : (isDark ? palette.darkBorder : palette.border)
+          const contentColor = g.color
+            ? 'var(--text)'
+            : (isDark ? palette.darkText : palette.text)
 
           return (
             <div 
@@ -165,10 +177,13 @@ export default function GoalsBarChart({
                 </div>
 
                 {/* 3. Stacked Content Inside Bottom of the Column: Amount, % */}
-                <div className={styles.barContent}>
+                <div
+                  className={styles.barContent}
+                  style={{ '--bar-content-color': contentColor } as CSSProperties}
+                >
                   {isCompleted && (
                     <div className={styles.iconWrapper}>
-                      <Trophy size={24} color="#CA8A04" strokeWidth={2.5} />
+                      <Trophy size={24} color="var(--warning-text)" strokeWidth={2.5} />
                     </div>
                   )}
                   <span className={styles.spentAmount}>
@@ -217,7 +232,7 @@ export default function GoalsBarChart({
                 <div className={styles.sheetTitleGroup}>
                   <div className={styles.sheetIcon}>
                     {isCompleted ? (
-                      <Trophy size={22} color="#CA8A04" />
+                      <Trophy size={22} color="var(--warning-text)" />
                     ) : (
                       <TrendingUp size={22} color={sheetGoalColor} />
                     )}

@@ -111,8 +111,8 @@ const MobileGreeting = memo(({
           <button
             type="button"
             className={styles.profileSheetItem}
-            onClick={() => {
-              toggleTheme()
+            onClick={(e) => {
+              toggleTheme(e)
             }}
           >
             {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}

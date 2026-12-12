@@ -52,23 +52,26 @@
   background: var(--surface-alt);
   box-shadow: var(--elevation-selection);
   transform: translateY(-3px) scale(1.025);
-  border-color: rgba(72, 120, 184, 0.4);
+  border-color: var(--primary-border);
   z-index: 8;
 }
 
-:global([data-theme="dark"]) .currencyCard {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 255, 255, 0.12);
+:global([data-theme="dark"]) .currencyCard,
+:global(.dark) .currencyCard {
+  background: var(--surface-hover);
+  border-color: var(--border);
 }
 
-:global([data-theme="dark"]) .currencyCard:hover {
-  border-color: rgba(255, 255, 255, 0.25);
-  background: rgba(255, 255, 255, 0.08);
+:global([data-theme="dark"]) .currencyCard:hover,
+:global(.dark) .currencyCard:hover {
+  border-color: var(--border-hover);
+  background: var(--surface-active);
 }
 
-:global([data-theme="dark"]) .currencyCardActive {
-  background: rgba(72, 120, 184, 0.18);
-  border-color: rgba(72, 120, 184, 0.5);
+:global([data-theme="dark"]) .currencyCardActive,
+:global(.dark) .currencyCardActive {
+  background: var(--primary-subtle);
+  border-color: var(--primary-border);
   transform: translateY(-3px) scale(1.025);
   z-index: 8;
 }
@@ -119,7 +122,7 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--switch-thumb);
   position: absolute;
   top: 2px;
   left: 2px;
@@ -167,25 +170,28 @@
   width: 100%;
 }
 
-:global([data-theme="dark"]) .cotizacionCard {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 255, 255, 0.12);
+:global([data-theme="dark"]) .cotizacionCard,
+:global(.dark) .cotizacionCard {
+  background: var(--surface-hover);
+  border-color: var(--border);
 }
 
-:global([data-theme="dark"]) .cotizacionCard:hover {
-  border-color: rgba(255, 255, 255, 0.25);
-  background: rgba(255, 255, 255, 0.08);
+:global([data-theme="dark"]) .cotizacionCard:hover,
+:global(.dark) .cotizacionCard:hover {
+  border-color: var(--border-hover);
+  background: var(--surface-active);
 }
 
-:global([data-theme="dark"]) .cotizacionCardActive {
-  background: rgba(72, 120, 184, 0.18);
-  border-color: rgba(72, 120, 184, 0.5);
+:global([data-theme="dark"]) .cotizacionCardActive,
+:global(.dark) .cotizacionCardActive {
+  background: var(--primary-subtle);
+  border-color: var(--primary-border);
   transform: translateY(-2.5px) scale(1.025);
   z-index: 8;
 }
 
 .cotizacionCardActive {
-  border-color: rgba(72, 120, 184, 0.4);
+  border-color: var(--primary-border);
   background: var(--surface-alt);
   box-shadow: var(--elevation-selection);
   transform: translateY(-2.5px) scale(1.025);

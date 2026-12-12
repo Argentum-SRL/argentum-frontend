@@ -284,7 +284,7 @@ const NotificacionesForm: React.FC<NotificacionesFormProps> = ({ initialConfig, 
         {/* ── Sonido en este dispositivo (Ancho Completo) ─────────────────── */}
         <section className={perfilStyles.sectionCard}>
           <div className={perfilStyles.sectionHeader}>
-            <div className={perfilStyles.sectionIconWrap} style={{ color: '#2563eb' }}>
+            <div className={perfilStyles.sectionIconWrap} style={{ color: 'var(--info)' }}>
               <Bell size={18} />
             </div>
             <div className={perfilStyles.sectionHeaderText}>
@@ -325,7 +325,7 @@ const NotificacionesForm: React.FC<NotificacionesFormProps> = ({ initialConfig, 
           {/* Columna 1: Pagos y Presupuestos */}
           <section className={perfilStyles.sectionCard}>
             <div className={perfilStyles.sectionHeader}>
-              <div className={perfilStyles.sectionIconWrap} style={{ color: '#2563eb' }}>
+              <div className={perfilStyles.sectionIconWrap} style={{ color: 'var(--info)' }}>
                 <CreditCard size={18} />
               </div>
               <div className={perfilStyles.sectionHeaderText}>
@@ -533,7 +533,7 @@ const NotificacionesForm: React.FC<NotificacionesFormProps> = ({ initialConfig, 
           {/* Columna 2: Hábitos y Monitoreo */}
           <section className={perfilStyles.sectionCard}>
             <div className={perfilStyles.sectionHeader}>
-              <div className={perfilStyles.sectionIconWrap} style={{ color: '#10b981' }}>
+              <div className={perfilStyles.sectionIconWrap} style={{ color: 'var(--success)' }}>
                 <Activity size={18} />
               </div>
               <div className={perfilStyles.sectionHeaderText}>
@@ -689,7 +689,7 @@ const NotificacionesForm: React.FC<NotificacionesFormProps> = ({ initialConfig, 
         {/* ── Card 3: Reporte Mensual y Alertas de WhatsApp (Ancho Completo) ── */}
         <section className={`${perfilStyles.sectionCard} ${localStyles.bottomSection}`}>
           <div className={perfilStyles.sectionHeader}>
-            <div className={perfilStyles.sectionIconWrap} style={{ color: '#16a34a' }}>
+            <div className={perfilStyles.sectionIconWrap} style={{ color: 'var(--success)' }}>
               <MessageSquare size={18} />
             </div>
             <div className={perfilStyles.sectionHeaderText}>

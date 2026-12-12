@@ -121,7 +121,7 @@
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.07em;
-  color: rgba(255, 255, 255, 0.40);
+  color: var(--on-dark-subtle);
   text-transform: uppercase;
   margin: 0 0 4px 0;
 }
@@ -151,16 +151,16 @@
   justify-content: space-between;
   gap: 12px;
   padding: 6px 8px 6px 12px;
-  background: var(--surface-card, rgba(255, 255, 255, 0.04));
-  border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
-  border-left: 3px solid var(--primary, #00bb7d);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--primary);
   border-radius:12px;
   margin-bottom: 0;
   transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .whatsappBanner:hover {
-  border-color: var(--border-hover, rgba(0, 187, 125, 0.3));
+  border-color: var(--border-hover);
 }
 
 .whatsappBannerMainLink {
@@ -188,8 +188,8 @@
   width: 32px;
   height: 32px;
   border-radius:8px;
-  background: rgba(0, 187, 125, 0.12);
-  color: var(--primary, #00bb7d);
+  background: var(--primary-subtle);
+  color: var(--primary);
   flex-shrink: 0;
 }
 
@@ -213,7 +213,7 @@
 .whatsappBannerTitle {
   font-size: 0.875rem;
   font-weight: 600;
-  color: var(--text, #fff);
+  color: var(--text);
   line-height: 1.25;
 }
 
@@ -224,13 +224,13 @@
   letter-spacing: 0.04em;
   padding: 1px 6px;
   border-radius:4px;
-  background: rgba(0, 187, 125, 0.16);
-  color: var(--primary, #00bb7d);
+  background: var(--primary-subtle);
+  color: var(--primary);
 }
 
 .whatsappBannerSubtitle {
   font-size: 0.8125rem;
-  color: var(--text-2, rgba(255, 255, 255, 0.6));
+  color: var(--text-2);
   margin: 0;
   line-height: 1.35;
 }
@@ -260,18 +260,18 @@
 .whatsappBannerHero {
   padding: 6px 8px 6px 10px;
   gap: 8px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-left: 3px solid #5B8FD9;
+  background: var(--on-dark-surface);
+  border: 1px solid var(--on-dark-border);
+  border-left: 3px solid var(--primary-light);
   border-radius: 10px;
   box-shadow: none;
 }
 
 :global([data-theme="dark"]) .whatsappBannerHero,
 :global(.dark) .whatsappBannerHero {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 255, 255, 0.08);
-  border-left-color: #6B9BD8;
+  background: var(--on-dark-surface);
+  border-color: var(--on-dark-border);
+  border-left-color: var(--primary-light);
   box-shadow: none;
 }
 
@@ -279,14 +279,14 @@
   width: 26px;
   height: 26px;
   border-radius: 6px;
-  background: rgba(107, 155, 216, 0.16);
-  color: #6B9BD8;
+  background: rgba(var(--primary-rgb), 0.18);
+  color: var(--primary-light);
 }
 
 .whatsappBannerHero .whatsappBannerTitle {
   font-size: 0.8125rem;
   font-weight: 600;
-  color: #F8FAFC;
+  color: var(--on-dark-text);
 }
 
 .whatsappBannerHero .whatsappBannerSubtitle {
@@ -294,22 +294,22 @@
 }
 
 .whatsappBannerHero .whatsappBannerActionMobile {
-  color: #6B9BD8;
+  color: var(--primary-light);
 }
 
 .whatsappBannerHero .whatsappBannerArrow {
-  color: #6B9BD8;
+  color: var(--primary-light);
 }
 
 .whatsappBannerHero .whatsappBannerDismissHero {
   background: transparent;
-  color: rgba(255, 255, 255, 0.45);
+  color: var(--on-dark-subtle);
 }
 
 .whatsappBannerHero .whatsappBannerDismissHero:hover,
 .whatsappBannerHero .whatsappBannerDismissHero:active {
-  color: #F8FAFC;
-  background: rgba(255, 255, 255, 0.08);
+  color: var(--on-dark-text);
+  background: var(--on-dark-surface-hover);
 }
 
 @media (max-width: 767.98px) {
@@ -375,21 +375,21 @@
     gap: 2px;
     font-size: 0.75rem;
     font-weight: 600;
-    color: var(--primary, #00bb7d);
+    color: var(--primary);
     flex-shrink: 0;
     margin-left: auto;
   }
 
   .whatsappBannerHero .whatsappBannerActionMobile {
-    color: #6B9BD8;
+    color: var(--primary-light);
   }
 
   .whatsappBannerArrow {
-    color: var(--primary, #00bb7d);
+    color: var(--primary);
   }
 
   .whatsappBannerHero .whatsappBannerArrow {
-    color: #6B9BD8;
+    color: var(--primary-light);
   }
 }
 

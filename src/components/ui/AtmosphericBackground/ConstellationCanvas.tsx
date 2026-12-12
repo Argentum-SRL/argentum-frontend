@@ -335,7 +335,7 @@ export function ConstellationCanvas({
                 cx={star.x}
                 cy={star.y}
                 r={radius}
-                fill={isDark ? '#F8FAFC' : '#0D2045'}
+                fill={isDark ? 'var(--text)' : 'var(--primary)'}
                 stroke={palette.lineColor}
                 strokeWidth={isAuthPanel ? '1.1' : '0.5'}
                 opacity={isDark ? 0.95 : 0.85}

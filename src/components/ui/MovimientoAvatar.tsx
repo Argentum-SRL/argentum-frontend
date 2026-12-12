@@ -82,6 +82,11 @@ export const MovimientoAvatar = memo(({
           objectFit: 'contain',
           display: 'block',
           flexShrink: 0,
+          background: 'var(--logo-plate-bg)',
+          border: '1px solid var(--logo-plate-border)',
+          borderRadius: '8px',
+          padding: '2px',
+          boxSizing: 'border-box',
           ...style,
         }}
         onError={() => setImgError(true)}

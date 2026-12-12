@@ -14,7 +14,7 @@
   /* Estados semánticos mapeados a la paleta de Argentum */
   --sileo-state-success: var(--success);
   --sileo-state-error: var(--error);
-  --sileo-state-warning: var(--gold);
+  --sileo-state-warning: var(--warning-text);
   --sileo-state-info: var(--primary);
   --sileo-state-action: var(--primary);
   --sileo-state-loading: var(--silver);
@@ -54,7 +54,7 @@ section[data-sileo-viewport][data-position] [data-sileo-toast] {
   box-sizing: border-box;
   border: 1px solid var(--border);
   border-radius: 22px;
-  background: var(--surface);
+  background: var(--surface-3);
   color: var(--text);
   font-family: inherit;
   text-align: center;
@@ -81,7 +81,7 @@ section[data-sileo-viewport][data-position] [data-sileo-toast]:focus-visible {
 :root[data-theme="dark"] section[data-sileo-viewport][data-position] [data-sileo-toast],
 .dark section[data-sileo-viewport][data-position] [data-sileo-toast],
 [data-theme="dark"] section[data-sileo-viewport][data-position] [data-sileo-toast] {
-  border-color: rgba(255, 255, 255, 0.1);
+  border-color: var(--border);
 }
 
 /* Cabecera en flujo normal (anula posicionamiento absoluto y recorte de sileo) */

@@ -158,8 +158,8 @@ const SuscripcionCard: React.FC<SuscripcionCardProps> = ({
             <div 
               className={styles.logoFallback}
               style={{
-                backgroundColor: isBrand ? 'rgba(255, 255, 255, 0.2)' : 'var(--surface-alt)',
-                color: isBrand ? 'white' : 'var(--text-2)'
+                backgroundColor: isBrand ? 'var(--on-dark-surface-hover)' : 'var(--surface-alt)',
+                color: isBrand ? 'var(--on-dark-text)' : 'var(--text-2)'
               }}
             >
               {hasCategoryIcon && !iconError ? (
@@ -183,7 +183,7 @@ const SuscripcionCard: React.FC<SuscripcionCardProps> = ({
               className={styles.frecuencia} 
               ref={el => {
                 if (el) {
-                  el.style.backgroundColor = isBrand ? 'rgba(0,0,0,0.1)' : 'var(--surface-alt)'
+                  el.style.backgroundColor = isBrand ? 'rgba(var(--ink-rgb), 0.14)' : 'var(--surface-alt)'
                 }
               }}
             >

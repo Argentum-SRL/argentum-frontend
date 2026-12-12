@@ -20,7 +20,7 @@
   height: var(--control-h);
   padding: 0 var(--control-pad-x);
   background: var(--surface-alt);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   border-radius: var(--control-radius);
   font-size: var(--control-font);
   font-weight: 500;
@@ -40,8 +40,8 @@
 
 :global([data-theme="dark"]) .input,
 :global(.dark) .input {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.12);
+  background: var(--surface-2);
+  border-color: var(--border-control);
   color: var(--text);
 }
 

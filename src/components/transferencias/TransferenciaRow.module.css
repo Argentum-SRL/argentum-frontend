@@ -80,8 +80,9 @@
   flex-shrink: 0;
 }
 
-:global([data-theme="dark"]) .arrowIcon {
-  color: #8bb6f2;
+:global([data-theme="dark"]) .arrowIcon,
+:global(.dark) .arrowIcon {
+  color: var(--primary-light);
 }
 
 .meta {
@@ -164,16 +165,17 @@
   font-weight: 800;
   padding: 2px 6px;
   border-radius: 5px;
-  background: rgba(var(--primary-rgb, 13, 32, 69), 0.08);
+  background: var(--primary-subtle);
   color: var(--primary);
   margin-left: 6px;
   flex-shrink: 0;
   letter-spacing: 0.2px;
 }
 
-:global([data-theme="dark"]) .exchangeBadge {
-  background: rgba(72, 120, 184, 0.15);
-  color: #8bb6f2;
+:global([data-theme="dark"]) .exchangeBadge,
+:global(.dark) .exchangeBadge {
+  background: var(--primary-subtle);
+  color: var(--primary-light);
 }
 
 .crossCurrencyAmounts {
@@ -213,8 +215,9 @@
   font-weight: 700;
 }
 
-:global([data-theme="dark"]) .rateBadge {
-  color: #8bb6f2;
+:global([data-theme="dark"]) .rateBadge,
+:global(.dark) .rateBadge {
+  color: var(--primary-light);
 }
 
 .cambioMonedaBadge {

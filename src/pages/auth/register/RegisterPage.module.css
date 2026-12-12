@@ -148,20 +148,20 @@
 
 :global([data-theme="dark"]) .moduloCheck,
 :global(.dark) .moduloCheck {
-  border-color: rgba(255, 255, 255, 0.18);
+  border-color: var(--border-strong);
 }
 
 .moduloCheckActive {
   background: var(--primary);
   border-color: var(--primary);
-  color: #ffffff;
+  color: var(--on-dark-text);
 }
 
 :global([data-theme="dark"]) .moduloCheckActive,
 :global(.dark) .moduloCheckActive {
   background: var(--primary);
   border-color: var(--primary);
-  color: #ffffff;
+  color: var(--on-dark-text);
 }
 
 .checkboxNative:focus-visible + .moduloCheck {

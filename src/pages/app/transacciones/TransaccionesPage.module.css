@@ -64,8 +64,8 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px;
-  background: rgba(245, 158, 11, 0.08);
-  border: 1px solid rgba(245, 158, 11, 0.25);
+  background: var(--warning-bg);
+  border: 1px solid rgba(var(--warning-rgb), 0.28);
   border-radius: 14px;
   padding: 12px 18px;
   margin-bottom: 8px;
@@ -75,9 +75,10 @@
   transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
 }
 
-[data-theme="dark"] .pendientesBanner {
-  background: rgba(245, 158, 11, 0.12);
-  border-color: rgba(245, 158, 11, 0.3);
+:global([data-theme="dark"]) .pendientesBanner,
+:global(.dark) .pendientesBanner {
+  background: rgba(var(--warning-rgb), 0.12);
+  border-color: rgba(var(--warning-rgb), 0.3);
 }
 
 .pendientesInfo {
@@ -88,11 +89,12 @@
   flex: 1;
   font-size: 13.5px;
   font-weight: 600;
-  color: #B45309;
+  color: var(--warning-text);
 }
 
-[data-theme="dark"] .pendientesInfo {
-  color: #FBBF24;
+:global([data-theme="dark"]) .pendientesInfo,
+:global(.dark) .pendientesInfo {
+  color: var(--warning-text);
 }
 
 .pendientesLink {
@@ -103,7 +105,7 @@
   gap: 4px;
   font-size: 13px;
   font-weight: 700;
-  color: #B45309;
+  color: var(--warning-text);
   background: transparent;
   border: none;
   cursor: pointer;
@@ -118,12 +120,13 @@
   inset: -9px 0;
 }
 
-[data-theme="dark"] .pendientesLink {
-  color: #FBBF24;
+:global([data-theme="dark"]) .pendientesLink,
+:global(.dark) .pendientesLink {
+  color: var(--warning-text);
 }
 
 .pendientesLink:hover {
-  background: rgba(245, 158, 11, 0.12);
+  background: rgba(var(--warning-rgb), 0.14);
 }
 
 /* ── Estados de lista ────────────────────────────────────────────────────── */

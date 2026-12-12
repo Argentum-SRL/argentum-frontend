@@ -5,9 +5,9 @@
   width: 60px;
   height: 60px;
   border-radius: 50%;
-  background: rgba(239, 68, 68, 0.12);
-  border: 1px solid rgba(239, 68, 68, 0.22);
-  color: #F87171;
+  background: var(--error-bg);
+  border: 1px solid var(--error-border);
+  color: var(--error);
   margin-bottom: 1.25rem;
 }
 

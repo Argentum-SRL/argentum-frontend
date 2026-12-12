@@ -181,7 +181,7 @@
 }
 
 .tooltipCard {
-  background: var(--surface);
+  background: var(--surface-3);
   border: 1px solid var(--border);
   border-radius: 14px;
   padding: 12px 14px;

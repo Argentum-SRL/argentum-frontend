@@ -785,7 +785,7 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
                   <div className={styles.summaryBox}>
                     <div className={styles.summaryRow}>
                       <span className={styles.summaryLbl}>Recibís en destino:</span>
-                      <span className={styles.summaryVal} style={{ color: '#16a34a', fontSize: 16 }}>
+                      <span className={styles.summaryVal} style={{ color: 'var(--success)', fontSize: 16 }}>
                         {simularTransferenciaData?.monto_destino != null
                           ? formatMonto(simularTransferenciaData.monto_destino, fxDirection === 'compra' ? 'USD' : 'ARS')
                           : 'Calculando…'}
@@ -911,7 +911,7 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
                       </div>
                       <div className={`${styles.summaryCol} ${styles.summaryColRight}`}>
                         <span className={styles.summaryLbl}>Importe a debitar</span>
-                        <span className={styles.summaryVal} style={{ color: '#ef4444' }}>
+                        <span className={styles.summaryVal} style={{ color: 'var(--error)' }}>
                           - {formatMonto(monto || 0, billeteraOrigen?.moneda || effectiveMoneda)}
                         </span>
                       </div>
@@ -926,7 +926,7 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
                       </div>
                       <div className={`${styles.summaryCol} ${styles.summaryColRight}`}>
                         <span className={styles.summaryLbl}>Importe a acreditar</span>
-                        <span className={styles.summaryVal} style={{ color: '#16a34a' }}>
+                        <span className={styles.summaryVal} style={{ color: 'var(--success)' }}>
                           {tipoOperacion === 'fx' ? (
                             cargandoSimulacion ? (
                               'Calculando…'

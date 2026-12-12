@@ -56,7 +56,7 @@
   width: 22px;
   height: 22px;
   border-radius:6px;
-  border: 2px solid #fff;
+  border: 2px solid var(--surface);
   box-shadow: var(--elevation-xs);
   flex-shrink: 0;
 }
@@ -85,8 +85,8 @@
 
 :global([data-theme="dark"]) .panel,
 :global(.dark) .panel {
-  background: var(--surface);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--surface-3);
+  border: 1px solid var(--border-control);
 }
 
 .panelInner {
@@ -114,7 +114,7 @@
   width: 100%;
   aspect-ratio: 1;
   border-radius:8px;
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--border);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -149,7 +149,7 @@
 }
 
 .checkIcon {
-  color: #fff;
+  color: var(--primary-contrast);
   filter: var(--drop-shadow-xs);
 }
 
@@ -171,7 +171,7 @@
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  border: 2px solid #fff;
+  border: 2px solid var(--surface);
   box-shadow: var(--elevation-xs);
   flex-shrink: 0;
 }
@@ -216,8 +216,8 @@
   margin: 4px 0 0;
   border-radius: 12px;
   border: none;
-  background: var(--primary);
-  color: #fff;
+  background: var(--primary-solid);
+  color: var(--primary-contrast);
   font-family: inherit;
   font-size: 14px;
   font-weight: 600;

@@ -8,9 +8,9 @@
   border-radius: var(--radius-selector-pill);
   font-size: 11px;
   font-weight: 500;
-  color: #f59e0b;
-  background: rgba(245, 158, 11, 0.08);
-  border: 1px solid rgba(245, 158, 11, 0.2);
+  color: var(--warning-text);
+  background: var(--warning-bg);
+  border: 1px solid rgba(var(--warning-rgb), 0.2);
   white-space: nowrap; /* nowrap-ok: badge corto de verificacion */
   line-height: 1;
 }

@@ -273,7 +273,7 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
           {/* Card 1: Acceso y Autenticación */}
           <section className={perfilStyles.sectionCard}>
             <div className={perfilStyles.sectionHeader}>
-              <div className={perfilStyles.sectionIconWrap} style={{ color: '#2563eb' }}>
+              <div className={perfilStyles.sectionIconWrap} style={{ color: 'var(--info)' }}>
                 <Shield size={18} />
               </div>
               <div className={perfilStyles.sectionHeaderText}>
@@ -593,7 +593,7 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
           {/* Card 2: Asistente de WhatsApp y Privacidad */}
           <section className={perfilStyles.sectionCard}>
             <div className={perfilStyles.sectionHeader}>
-              <div className={perfilStyles.sectionIconWrap} style={{ color: '#10b981' }}>
+              <div className={perfilStyles.sectionIconWrap} style={{ color: 'var(--success)' }}>
                 <MessageSquare size={18} />
               </div>
               <div className={perfilStyles.sectionHeaderText}>
@@ -691,7 +691,7 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
         {/* ── Card 3: Dispositivos y Cuenta (Ancho Completo Inferior) ───────── */}
         <section className={`${perfilStyles.sectionCard} ${localStyles.bottomSection}`}>
           <div className={perfilStyles.sectionHeader}>
-            <div className={perfilStyles.sectionIconWrap} style={{ color: '#8b5cf6' }}>
+            <div className={perfilStyles.sectionIconWrap} style={{ color: 'var(--purple)' }}>
               <Lock size={18} />
             </div>
             <div className={perfilStyles.sectionHeaderText}>

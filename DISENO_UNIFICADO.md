@@ -492,6 +492,7 @@ El componente `Modal` soporta la prop `variant?: 'dialog' | 'sheet'` (por defect
 20. ❌ Botones icon-only con `border-radius` distinto de `50%`/`9999px` o botones de acción estándar con `border` distinto de `none`/`0` fuera de `Button.module.css` (`.outline`) y controles especializados (`R39 = 0`).
 21. ❌ Elementos `<button>` nativos sin atributo `type` explícito (`"button"`, `"submit"` o `"reset"`) en `src/**/*.tsx` (`R40 = 0`), o botones icon-only / `<IconButton>` sin `aria-label`/`aria-labelledby` (`AC.10`).
 22. ❌ Combinar `display: flex|inline-flex` con `text-overflow: ellipsis` (`R41.1`), combinar `overflow-x: auto|scroll|hidden` con `overflow-y: visible` u omitir `padding-inline >= 6px` + `scroll-padding-inline` en scrollers horizontales no-tabla (`R41.2`), montar popovers `position: absolute` dentro de ancestros con `overflow` o paneles `position: fixed` en `components/ui` sin `createPortal` y `z-index: var(--z-popover-top)` (`R41.3`), u omitir `overflow="visible"` / `flex-shrink: 0` en íconos SVG animados y avatares canónicos (`R41.4`) (`R41 = 0`).
+23. ❌ Declarar bloques CSS con `[data-theme="dark"]` sin emparejar `.dark` (o viceversa) (`R42.1`), o usar colores UI literales (`#hex`, `rgb()`/`rgba()` numéricos, `hsl()`/`hsla()`, `white`/`black`) o clases Tailwind de color hardcodeadas (`bg-white`, `text-white`, `text-gray-*`, `bg-emerald-*`, etc.) fuera de tokens semánticos (`R42.2`) (`R42 = 0`).
 
 ---
 
@@ -742,19 +743,19 @@ Toda superficie de borde en la aplicación corresponde exclusivamente a una de l
 
 | Superficie (`SystemBarSurface`) | Token CSS Vinculado (`src/index.css`) | Light Hex | Dark Hex | Dónde aplica |
 | :--- | :--- | :--- | :--- | :--- |
-| `'app'` (default fallback) | `--page` | `#F5F4F0` | `#0E1117` | Shell principal (`AppLayout.main`), pantallas `/app/*`, columna derecha/móvil de `AuthLayout` |
+| `'app'` (default fallback) | `--page` | `#F5F4F0` | `#0B0F17` | Shell principal (`AppLayout.main`), pantallas `/app/*`, columna derecha/móvil de `AuthLayout` |
 | `'loading'` | `--lunar-bg` | `#FAF7F2` | `#060B14` | `LunarLoading` / `AtmosphericLoading` fullscreen (`fullScreen={true}`), `AnimacionPreviewPage` |
 | `'atmospheric'` | top/bottom de `AtmosphericBackground` + `--lunar-bg-deep` en oscuro | `#FAF4EC` | `#020408` | `AtmosphericBackground` montado en `OnboardingPage`, `CrearPasswordBloqueo`, `NotFoundPage`, `RootErrorBoundary`, `PageErrorBoundary`, preview `ambient` |
-| `'surface'` | `--surface` | `#FFFFFF` | `#161B24` | Pantallas independientes con cabecera `sticky`/`fixed` flush en `top: 0` usando `--surface` (ej. `TermsPage`) |
+| `'surface'` | `--surface` | `#FFFFFF` | `#131924` | Pantallas independientes con cabecera `sticky`/`fixed` flush en `top: 0` usando `--surface` (ej. `TermsPage`) |
 | `'authHero'` | `--auth-hero-bg` | `#0A1938` | `#060D1D` | Borde superior del hero nocturno de `AuthLayout` móvil |
 | `'dashboardHero'` | `--dashboard-hero-bg` | `#0C1728` | `#08101E` | Hero inmersivo full-bleed de saldos en `DashboardPage` móvil (conmuta a `'app'` al scrollear fuera del hero) |
 
 ---
 
 ### 16.3 Reglas Críticas Anti-Desfasaje y Protección de Safe Areas
-1. **Regla anti-lag frente al wildcard `*` de `src/index.css`:**
-   - `src/index.css` define globalmente `*, *::before, *::after { transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease; }`.
-   - Mientras tanto, `updateSystemBars()` cambia `html`, `body` y `<meta name="theme-color">` de forma **instantánea (0ms)** al alternar el tema.
+1. **Regla anti-lag en cambio de tema (sin wildcard global `*`):**
+   - `src/index.css` **no** declara `transition: background-color` en `*` (eliminado en favor de la transición radial GPU vía View Transitions API en `ThemeProvider.tsx`, ver §26).
+   - `updateSystemBars()` cambia `html`, `body` y `<meta name="theme-color">` de forma **instantánea (0ms)** al alternar el tema.
    - **OBLIGATORIO:** Todo contenedor raíz de página, overlay fullscreen, cabecera `sticky`/`fixed` en `top: 0` o bloque full-bleed con margen negativo que toque los bordes superior/inferior DEBE declarar un `transition:` explícito que excluya `background` y `background-color` (ejemplo: `transition: color 0.2s ease;` o `transition: border-color 0.2s ease, color 0.2s ease;`) e incluirse dentro de `@media (prefers-reduced-motion: reduce)` en el mismo archivo CSS (Regla **R30**).
    - **Prohibido** usar `transition: background ...` o `transition: background-color ...` en `.container`, `.main`, `.root`, `.pageRoot`, `.header`, `.footer`, `.topSafeBlend`, `.bottomSafeBlend`, `.topVignette`, `.bottomVignette` ni `.emptyState` fullscreen.
 2. **Prohibido pisar `background-color` en gradientes de raíz:**
@@ -801,7 +802,7 @@ Antes de crear cualquier página o vista nueva, elegir **exactamente uno** de es
   - Si se usa clase wrapper (`className={styles.pageRoot}`), NO asignar `background`/`background-color` propio encima ni agregar `transition: background-color`.
 
 - **Caso C — Página independiente con cabecera sticky/fixed en `top: 0` (tipo `TermsPage`):**
-  1. Si la cabecera en `top: 0` usa `--surface` (`#FFFFFF` / `#161B24`), registrar en TSX:
+  1. Si la cabecera en `top: 0` usa `--surface` (`#FFFFFF` / `#131924`), registrar en TSX:
      ```tsx
      useLayoutEffect(() => {
        return registerSystemBarSurface('surface')
@@ -1084,3 +1085,35 @@ Para todas las tarjetas, secciones o bloques de informe que admitan plegado o de
 - **Control automático:** Custodiado por `AC.7` en `src/styles/accesibilidad.test.ts` (en coexistencia con `AC.4`, que valida `:focus-within` en el archivo CSS).
 - **Badge de moneda en `ActualizarSaldoModal`:** No incluir `.monedaBadge` en el header porque la moneda ya aparece en `MontoInput`.
 - **Pregunta de saldo en Dashboard (`AvisosConfianza`):** Nunca se muestra ni solicita para billeteras de efectivo (`es_efectivo === true`), únicamente para el resto de billeteras operativas.
+
+---
+
+## 26. Sistema de Color, Modo Claro y Modo Oscuro (*Midnight Slate* — 12/12/2026)
+
+### 26.1 Arquitectura de Tokens Semánticos Unificados
+- **Fuente única de verdad:** `src/index.css` define todos los tokens cromáticos Light (`:root`) y Dark (`:root.dark, .dark, [data-theme="dark"]`), y `src/styles/tokens.css` declara los tokens estructurales, de control y spacing. Ningún componente ni página puede declarar colores UI literales (`#hex`, `rgb()`/`rgba()` numéricos, `hsl()`, `white`/`black`) ni clases Tailwind de color hardcodeadas (`bg-white`, `text-white`, `text-gray-*`, `bg-emerald-*`, etc.).
+- **Escala Dark Mode *Midnight Slate* (sin negro puro `#000000`):**
+  - `--page`: `#0B0F17` (base del lienzo)
+  - `--surface`: `#131924` (tarjetas y paneles primarios)
+  - `--surface-2`: `#192130` (sub-superficies y filas agrupadas)
+  - `--surface-elevated`: `#1D2535` (popovers, menús flotantes, dropdowns, tooltips)
+  - `--surface-alt`: `#20293A` (controles secundarios, chips, pills)
+  - `--surface-3`: `#263145` (superficie terciaria / estado activo elevado)
+- **Canales RGB componibles:** `--primary-rgb`, `--success-rgb`, `--warning-rgb`, `--error-rgb`, `--info-rgb`, `--white-rgb`, `--ink-rgb`, `--surface-rgb`, `--page-rgb`, `--auth-hero-rgb`, `--dashboard-hero-rgb` permiten construir fondos y bordes translúcidos adaptativos mediante `rgba(var(--*-rgb), <alpha>)`.
+- **Tokens sobre superficies de color fijo:** `--on-dark-*` (`text`, `muted`, `subtle`, `notice`, `surface`, `surface-hover`, `border`, `success`, `warning`, `error`) y `--on-light-*` para headers bancarios, héroes nocturnos (`AuthLayout`, `DashboardPage`), tarjetas y badges sobre color de entidad.
+- **Placas de contraste para logos externos:** Todo logo de banco, marca de tarjeta o servicio externo con trazos oscuros o fondo transparente renderiza sobre `--logo-plate-bg` y `--logo-plate-border` (`#FFFFFF` en modo claro; placa clara controlada en modo oscuro) para mantener legibilidad garantizada sin inversión destructiva.
+
+### 26.2 Paridad Dual de Selectores Dark (`.dark` + `[data-theme="dark"]`)
+- `ThemeProvider.tsx` sincroniza simultáneamente la clase `.dark` y el atributo `data-theme="dark"` sobre `document.documentElement` y `document.body`.
+- Todo bloque CSS con overrides de modo oscuro debe emparejar ambos selectores en la misma regla (`:global([data-theme="dark"]) .clase, :global(.dark) .clase` en CSS Modules; `[data-theme="dark"], .dark` en CSS global). Excepciones permanentes: `BalanceCard.module.css` y `WppChatMockup.module.css`.
+
+### 26.3 Transición Radial de Tema con View Transitions API
+- El cambio entre Modo Claro y Modo Oscuro utiliza `document.startViewTransition` con `flushSync` en `ThemeProvider.tsx` para revelar el nuevo tema en un barrido circular GPU (`clip-path: circle(...)`) desde el origen del botón presionado, eliminando el repintado asincrónico por wildcard `* { transition: background-color }`.
+- En navegadores sin `startViewTransition` o con `prefers-reduced-motion: reduce`, el cambio aplica en forma instantánea (0 ms) sin animación.
+
+### 26.4 Contraste WCAG 2.2 AA y Candado Automático `R42 = 0`
+- **Validación WCAG 2.2 AA (`AC.11` y `AC.12` en `src/styles/accesibilidad.test.ts`):** Verifica matemáticamente en cada corrida de `npm test` que todos los pares de texto/superficie alcanzan `>= 4.5:1` y todos los bordes/anillos de control alcanzan `>= 3.0:1` tanto en Modo Claro como en Modo Oscuro.
+- **Regla anti-regresión `R42` (`scripts/audit-design-rules.mjs`, línea base `0`, verificada por `AC.13`):**
+  - `R42.1`: bloquea cualquier regla CSS con `[data-theme="dark"]` sin `.dark` o viceversa.
+  - `R42.2`: bloquea colores literales UI en CSS (fuera de `index.css`, `tokens.css`, `elevation.css`, escenas atmosféricas/lunares verificadas por `systemTheme.test.ts`, `SegmentedControl.module.css`, `BalanceCard.module.css`, `WppChatMockup.module.css` y selectores de entidad `[data-bank]`/`[data-color-hex]`) y clases Tailwind de color hardcodeadas en `.tsx`.
+  - **Catálogos de dominio preservados:** `categoriaColores.ts`, `banks.ts`, `tarjetas.utils.ts`, `ColorPicker.tsx`, `cards.ts`, gradientes de tarjetas, paletas de series en gráficos y banderas de `MontoInput.tsx` mantienen sus colores de identidad de dominio intactos.

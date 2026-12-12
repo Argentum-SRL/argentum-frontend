@@ -49,8 +49,8 @@
 .suggestionBanner {
   display: flex;
   gap: var(--space-lg);
-  background: rgba(59, 130, 246, 0.1);
-  border: 1px solid rgba(59, 130, 246, 0.25);
+  background: var(--info-bg);
+  border: 1px solid rgba(var(--info-rgb), 0.25);
   border-radius: 20px;
   padding: var(--space-xl);
   color: var(--text-2);
@@ -64,7 +64,7 @@
 }
 
 .suggestionIcon {
-  color: #3B82F6;
+  color: var(--info);
   flex-shrink: 0;
 }
 
@@ -131,13 +131,13 @@
 }
 
 .statusSuccess {
-  background: rgba(34, 197, 94, 0.15);
-  color: #22C55E;
+  background: var(--success-bg);
+  color: var(--success);
 }
 
 .statusError {
-  background: rgba(239, 68, 68, 0.15);
-  color: #EF4444;
+  background: var(--error-bg);
+  color: var(--error);
 }
 
 /* Progress Section */

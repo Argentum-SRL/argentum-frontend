@@ -5,17 +5,17 @@
   width: 100%;
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(380px, 1.1fr);
-  background-color: var(--auth-hero-bg, #0A1938);
-  background-image: radial-gradient(ellipse 95% 75% at 24% 38%, #18376E 0%, #0D2045 52%, #0A1938 100%);
-  color: #F8FAFC;
+  background-color: var(--auth-hero-bg);
+  background-image: var(--auth-hero-gradient);
+  color: var(--on-dark-text);
   overflow-x: clip;
   transition: color 0.2s ease;
 }
 
 :global([data-theme="dark"]) .desktopRoot,
 :global(.dark) .desktopRoot {
-  background-color: var(--auth-hero-bg, #060D1D);
-  background-image: radial-gradient(ellipse 95% 75% at 24% 38%, #112346 0%, #09152B 52%, #060D1D 100%);
+  background-color: var(--auth-hero-bg);
+  background-image: var(--auth-hero-gradient);
 }
 
 .desktopSky {
@@ -44,7 +44,7 @@
 .desktopWordmark {
   font-weight: 600;
   font-size: 1rem;
-  color: #F8FAFC;
+  color: var(--on-dark-text);
   letter-spacing: 0.24em;
   text-transform: uppercase;
   padding-left: 0.24em;
@@ -66,7 +66,7 @@
   font-weight: 700;
   line-height: 1.08;
   letter-spacing: -0.03em;
-  color: #F8FAFC;
+  color: var(--on-dark-text);
   white-space: pre-line;
   margin: 4px 0 0;
 }
@@ -74,7 +74,7 @@
 .desktopSkySub {
   font-size: 0.9375rem;
   line-height: 1.5;
-  color: rgba(203, 213, 225, 0.80);
+  color: var(--on-dark-muted);
   margin: 0;
 }
 
@@ -93,23 +93,23 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  color: rgba(203, 213, 225, 0.48);
+  color: var(--on-dark-subtle);
   transition: color var(--motion-fast) var(--ease-out);
 }
 
 .desktopStepItemActive {
-  color: #F8FAFC;
+  color: var(--on-dark-text);
 }
 
 .desktopStepItemDone {
-  color: rgba(203, 213, 225, 0.82);
+  color: var(--on-dark-muted);
 }
 
 .desktopStepDot {
   width: 22px;
   height: 22px;
   border-radius: 6px;
-  border: 1.5px solid rgba(203, 213, 225, 0.26);
+  border: 1.5px solid var(--on-dark-border);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -120,14 +120,14 @@
 }
 
 .desktopStepDotActive {
-  border-color: #F8FAFC;
-  color: #F8FAFC;
+  border-color: var(--on-dark-text);
+  color: var(--on-dark-text);
 }
 
 .desktopStepDotDone {
   border-color: var(--primary-light);
   background-color: var(--primary-light);
-  color: #FFFFFF;
+  color: var(--on-dark-text);
 }
 
 .desktopStepLabel {
@@ -238,15 +238,16 @@
   transition: color 0.2s ease;
 }
 
-:global([data-theme="dark"]) .logoText {
-  color: var(--silver, #cbd5e1);
+:global([data-theme="dark"]) .logoText,
+:global(.dark) .logoText {
+  color: var(--silver);
 }
 
 /* ── Card ────────────────────────────────────── */
 .card {
-  background: rgba(255, 255, 255, 0.88);
+  background: var(--glass-surface);
   border-radius: 20px;
-  border: 1px solid rgba(13, 32, 69, 0.08);
+  border: 1px solid var(--border);
   box-shadow: var(--elevation-lg);
   -webkit-backdrop-filter: blur(24px);
   backdrop-filter: blur(24px);
@@ -255,9 +256,10 @@
   transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-:global([data-theme="dark"]) .card {
-  background: rgba(13, 26, 54, 0.82);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+:global([data-theme="dark"]) .card,
+:global(.dark) .card {
+  background: var(--glass-surface);
+  border: 1px solid var(--glass-border);
 }
 
 /* ── Step transition ─────────────────────────── */
@@ -284,8 +286,9 @@
   transition: color 0.2s ease;
 }
 
-:global([data-theme="dark"]) .footer {
-  color: rgba(255, 255, 255, 0.55);
+:global([data-theme="dark"]) .footer,
+:global(.dark) .footer {
+  color: var(--text-3);
 }
 
 /* ── Loading ─────────────────────────────────── */
@@ -297,8 +300,9 @@
   color: var(--primary);
 }
 
-:global([data-theme="dark"]) .loading {
-  color: #ffffff;
+:global([data-theme="dark"]) .loading,
+:global(.dark) .loading {
+  color: var(--text);
 }
 
 @media (max-width: 767.98px) {

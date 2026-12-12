@@ -123,8 +123,8 @@
 }
 
 .stepperCircleActive {
-  background: var(--primary);
-  color: #ffffff;
+  background: var(--primary-solid);
+  color: var(--primary-contrast);
   box-shadow: var(--elevation-none);
 }
 
@@ -318,8 +318,8 @@
 }
 
 .cuotaChipActive {
-  background: var(--primary);
-  color: #ffffff;
+  background: var(--primary-solid);
+  color: var(--primary-contrast);
   border-color: transparent;
   box-shadow: var(--elevation-none);
 }
@@ -418,8 +418,8 @@
 }
 
 .sinInteresBtnActive {
-  background: var(--primary);
-  color: #ffffff;
+  background: var(--primary-solid);
+  color: var(--primary-contrast);
   box-shadow: var(--elevation-none);
 }
 
@@ -669,7 +669,7 @@
   width: 14px;
   height: 14px;
   border-radius: 9999px;
-  background: #ffffff;
+  background: var(--switch-thumb);
   box-shadow: var(--elevation-xs);
   transform: translateX(0);
   transition: transform 150ms ease;

@@ -206,9 +206,9 @@
   inset: 0;
   background: radial-gradient(
     ellipse 44% 38% at 50% 50%,
-    rgba(245, 244, 240, 0.65) 0%,
-    rgba(245, 244, 240, 0.20) 45%,
-    rgba(245, 244, 240, 0) 75%
+    rgba(var(--page-rgb), 0.65) 0%,
+    rgba(var(--page-rgb), 0.2) 45%,
+    rgba(var(--page-rgb), 0) 75%
   );
   z-index: 3;
   pointer-events: none;
@@ -225,11 +225,11 @@
   width: 100%;
   max-width: 480px;
   padding: 56px 40px;
-  background: rgba(255, 255, 255, 0.78);
+  background: var(--glass-surface);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   backdrop-filter: blur(24px) saturate(180%);
   border-radius: 40px;
-  border: 1px solid rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--glass-border);
   box-shadow: var(--elevation-lg);
   margin: 0 auto;
   animation: contentIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
@@ -247,9 +247,9 @@
   background: linear-gradient(
     45deg,
     transparent 0%,
-    rgba(255, 255, 255, 0) 40%,
-    rgba(255, 255, 255, 0.4) 50%,
-    rgba(255, 255, 255, 0) 60%,
+    rgba(var(--white-rgb), 0) 40%,
+    rgba(var(--white-rgb), 0.32) 50%,
+    rgba(var(--white-rgb), 0) 60%,
     transparent 100%
   );
   transform: rotate(25deg);
@@ -267,11 +267,11 @@
   font-family: 'Figtree', sans-serif;
   font-size: 34px;
   font-weight: 800;
-  color: #0D2045;
+  color: var(--primary);
   margin-bottom: 20px;
   line-height: 1.15;
   letter-spacing: -0.03em;
-  background: linear-gradient(135deg, #0D2045 0%, #1a3a6e 100%);
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -283,7 +283,7 @@
   font-family: 'Figtree', sans-serif;
   font-size: 16px;
   font-weight: 450;
-  color: #4a5568;
+  color: var(--text-2);
   line-height: 1.65;
   margin-bottom: 36px;
   max-width: 92%;
@@ -299,41 +299,47 @@
   filter: var(--drop-shadow-sm) brightness(0.9);
 }
 
-:global([data-theme="dark"]) .far {
+:global([data-theme="dark"]) .far,
+:global(.dark) .far {
   opacity: 0.30;
 }
 
-:global([data-theme="dark"]) .mid {
+:global([data-theme="dark"]) .mid,
+:global(.dark) .mid {
   opacity: 0.52;
 }
 
-:global([data-theme="dark"]) .near {
+:global([data-theme="dark"]) .near,
+:global(.dark) .near {
   opacity: 0.80;
 }
 
 :global([data-theme="dark"]) .emptyContent,
 :global(.dark) .emptyContent {
-  background: rgba(22, 27, 36, 0.82);
-  border-color: rgba(255, 255, 255, 0.08);
+  background: var(--glass-surface);
+  border-color: var(--glass-border);
 }
 
-:global([data-theme="dark"]) .emptyTitle {
-  background: linear-gradient(135deg, #ffffff 0%, #a0aec0 100%);
+:global([data-theme="dark"]) .emptyTitle,
+:global(.dark) .emptyTitle {
+  background: linear-gradient(135deg, var(--text) 0%, var(--text-2) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
-:global([data-theme="dark"]) .emptySubtitle {
-  color: #a0aec0;
+:global([data-theme="dark"]) .emptySubtitle,
+:global(.dark) .emptySubtitle {
+  color: var(--text-2);
 }
 
-:global([data-theme="dark"]) .blurOverlay {
+:global([data-theme="dark"]) .blurOverlay,
+:global(.dark) .blurOverlay {
   background: radial-gradient(
     ellipse 44% 38% at 50% 50%,
-    rgba(14, 17, 23, 0.75) 0%,
-    rgba(14, 17, 23, 0.25) 45%,
-    rgba(14, 17, 23, 0) 75%
+    rgba(var(--page-rgb), 0.75) 0%,
+    rgba(var(--page-rgb), 0.25) 45%,
+    rgba(var(--page-rgb), 0) 75%
   );
 }
 

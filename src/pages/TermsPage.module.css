@@ -968,8 +968,8 @@
   }
 
   .container {
-    background: #ffffff;
-    color: #000000;
+    background: transparent;
+    color: var(--on-light-text);
   }
 
   .mainContent {

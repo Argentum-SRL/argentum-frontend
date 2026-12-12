@@ -9,8 +9,8 @@
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: var(--error-bg, rgba(239, 68, 68, 0.1));
-  color: var(--error, #ef4444);
+  background: var(--error-bg);
+  color: var(--error);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -20,13 +20,13 @@
 .title {
   font-size: 1.125rem;
   font-weight: 600;
-  color: var(--text, #0a0d12);
+  color: var(--text);
   margin: 0 0 0.5rem 0;
 }
 
 .message {
   font-size: 0.875rem;
-  color: var(--text-2, #52565f);
+  color: var(--text-2);
   margin: 0 0 1.5rem 0;
   line-height: 1.4;
 }
@@ -38,8 +38,8 @@
   gap: 0.5rem;
   padding: 0.65rem 1.5rem;
   border-radius: var(--control-radius);
-  background: var(--primary, #0d2045);
-  color: #ffffff;
+  background: var(--primary-solid);
+  color: var(--primary-contrast);
   border: none;
   font-size: 0.875rem;
   font-weight: 600;

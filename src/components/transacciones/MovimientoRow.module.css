@@ -53,18 +53,19 @@
 }
 
 .avatarRendimiento {
-  background: #E8F5E9;
-  border-color: rgba(26, 122, 74, 0.15);
+  background: var(--success-bg);
+  border-color: var(--success-border);
 }
 
-[data-theme="dark"] .avatarRendimiento {
-  background: rgba(46, 204, 113, 0.12);
-  border-color: rgba(46, 204, 113, 0.25);
+:global([data-theme="dark"]) .avatarRendimiento,
+:global(.dark) .avatarRendimiento {
+  background: var(--success-bg);
+  border-color: var(--success-border);
 }
 
 .avatarAjuste {
-  background: rgba(245, 158, 11, 0.08);
-  border-color: rgba(245, 158, 11, 0.25);
+  background: var(--warning-bg);
+  border-color: var(--warning-border);
 }
 
 .avatarSaldoInicial {
@@ -77,15 +78,15 @@
 }
 
 .avatarIconRend {
-  color: var(--success, #16A34A);
+  color: var(--success);
 }
 
 .avatarIconAjuste {
-  color: #D97706;
+  color: var(--warning-text);
 }
 
 .avatarIconSaldo {
-  color: var(--primary, #2563EB);
+  color: var(--primary);
 }
 
 .infoArea {
@@ -192,11 +193,11 @@
 }
 
 .amountIngreso {
-  color: var(--success, #16A34A);
+  color: var(--success);
 }
 
 .amountEgreso {
-  color: var(--error, #C0392B);
+  color: var(--error);
 }
 
 .amount.amountNada {

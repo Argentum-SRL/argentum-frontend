@@ -11,8 +11,8 @@
   flex-direction: column;
   gap: 8px;
   background: var(--surface);
-  border: 1px solid rgba(234, 179, 8, 0.45);
-  border-left: 4px solid #eab308;
+  border: 1px solid var(--warning-border);
+  border-left: 4px solid var(--warning);
   border-radius: 12px;
   padding: 12px 14px;
   width: 100%;
@@ -29,7 +29,7 @@
 }
 
 .resumenImpagoIcon {
-  color: #eab308;
+  color: var(--warning-text);
   flex-shrink: 0;
   margin-top: 1px;
 }
@@ -180,8 +180,8 @@
 }
 
 .itemRowFinanciado {
-  background: color-mix(in srgb, var(--warning, #f59e0b) 8%, transparent);
-  border-left: 3px solid var(--warning, #f59e0b);
+  background: var(--warning-bg);
+  border-left: 3px solid var(--warning);
 }
 
 .itemMain {
@@ -226,9 +226,9 @@
   letter-spacing: 0.04em;
   padding: 1.5px 6px;
   border-radius: 4px;
-  background: rgba(245, 158, 11, 0.18);
+  background: var(--warning-bg);
   color: var(--warning-text);
-  border: 1px solid rgba(245, 158, 11, 0.3);
+  border: 1px solid var(--warning-border);
 }
 
 .itemRight {
@@ -332,16 +332,12 @@
 .minimoTag {
   font-size: 11px;
   padding: 1px 4px;
-  background: rgba(0, 0, 0, 0.06);
+  background: var(--surface-active);
   color: var(--text-3);
   border-radius: 4px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.02em;
-}
-
-:global([data-theme="dark"]) .minimoTag {
-  background: rgba(255, 255, 255, 0.1);
 }
 
 .minimoVal {
@@ -469,17 +465,17 @@
 }
 
 .vencimientoUrgent {
-  background: rgba(239, 68, 68, 0.1);
-  color: #dc2626;
-  border: 1px solid rgba(239, 68, 68, 0.2);
+  background: var(--error-bg);
+  color: var(--error);
+  border: 1px solid var(--error-border);
 }
 
 .vencimientoUrgent .vencimientoIcon {
-  color: #dc2626;
+  color: var(--error);
 }
 
 .vencimientoUrgent .vencimientoValue {
-  color: #dc2626;
+  color: var(--error);
 }
 
 .urgentBadge {
@@ -487,8 +483,8 @@
   font-weight: 800;
   padding: 1px 5px;
   border-radius: 4px;
-  background: #dc2626;
-  color: white;
+  background: var(--error-solid);
+  color: var(--primary-contrast);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
@@ -501,8 +497,8 @@
 }
 
 .payUsdTone {
-  background: #059669;
-  color: #ffffff;
+  background: var(--success-solid);
+  color: var(--primary-contrast);
 }
 
 .paidBadge {
@@ -510,22 +506,17 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  background: rgba(16, 185, 129, 0.12);
-  color: #059669;
+  background: var(--success-bg);
+  color: var(--success);
   font-weight: 800;
   font-size: 12px;
   padding: 10px 14px;
   border-radius: 10px;
-  border: 1px solid rgba(16, 185, 129, 0.25);
+  border: 1px solid var(--success-border);
   width: 100%;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   box-sizing: border-box;
-}
-
-:global([data-theme="dark"]) .paidBadge {
-  color: #34d399;
-  border-color: rgba(52, 211, 153, 0.3);
 }
 
 .sinDeudaText {

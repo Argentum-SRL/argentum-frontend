@@ -183,13 +183,16 @@
   transform: translateY(-1px);
 }
 
-:global([data-theme="dark"]) .gridCard {
-  background: rgba(255, 255, 255, 0.03);
+:global([data-theme="dark"]) .gridCard,
+:global(.dark) .gridCard {
+  background: var(--surface-2);
 }
 
-:global([data-theme="dark"]) .gridCard:hover, 
-:global([data-theme="dark"]) .gridCardActive {
-  background: rgba(255, 255, 255, 0.06);
+:global([data-theme="dark"]) .gridCard:hover,
+:global(.dark) .gridCard:hover,
+:global([data-theme="dark"]) .gridCardActive,
+:global(.dark) .gridCardActive {
+  background: var(--surface-3);
 }
 
 /* Iconos de tarjeta */
@@ -210,33 +213,33 @@
 
 /* Temas de color de los iconos */
 .nivel_nav {
-  background: rgba(var(--primary-rgb, 13, 32, 69), 0.1);
+  background: var(--primary-subtle);
   color: var(--primary);
 }
 
 .nivel_action {
-  background: rgba(16, 185, 129, 0.1);
-  color: #10b981;
+  background: var(--success-bg);
+  color: var(--success);
 }
 
 .nivel_billetera {
-  background: rgba(59, 130, 246, 0.1);
-  color: #3b82f6;
+  background: var(--info-bg);
+  color: var(--info);
 }
 
 .nivel_presupuesto {
-  background: rgba(236, 72, 153, 0.1);
-  color: #ec4899;
+  background: color-mix(in srgb, var(--chart-subs) 12%, transparent);
+  color: var(--chart-subs);
 }
 
 .nivel_meta {
-  background: rgba(245, 158, 11, 0.1);
-  color: #f59e0b;
+  background: var(--warning-bg);
+  color: var(--warning-text);
 }
 
 .nivel_transaccion {
-  background: rgba(139, 92, 246, 0.1);
-  color: #8b5cf6;
+  background: color-mix(in srgb, var(--chart-accent-a-start) 12%, transparent);
+  color: var(--chart-accent-a-start);
 }
 
 /* Contenedor de textos */

@@ -1,9 +1,9 @@
 .container {
-  --text-label: rgba(255, 255, 255, 0.65);
-  --text-value: rgba(255, 255, 255, 1);
-  --text-sub: rgba(255, 255, 255, 0.58);
-  --text-notice: rgba(255, 255, 255, 0.72);
-  --border-color: rgba(255, 255, 255, 0.14);
+  --text-label: var(--on-dark-muted);
+  --text-value: var(--on-dark-text);
+  --text-sub: var(--on-dark-subtle);
+  --text-notice: var(--on-dark-notice);
+  --border-color: var(--on-dark-border);
 
   background: var(--primary);
   border-radius: 16px;
@@ -23,11 +23,12 @@
   min-height: 72px;
 }
 
-:global([data-theme="dark"]) .container {
-  --text-label: rgba(255, 255, 255, 0.78);
-  --text-sub: rgba(255, 255, 255, 0.72);
-  --text-notice: rgba(255, 255, 255, 0.85);
-  --border-color: rgba(255, 255, 255, 0.18);
+:global([data-theme="dark"]) .container,
+:global(.dark) .container {
+  --text-label: var(--on-dark-muted);
+  --text-sub: var(--on-dark-subtle);
+  --text-notice: var(--on-dark-notice);
+  --border-color: var(--on-dark-border);
   background: var(--primary-dark);
 }
 
@@ -199,27 +200,30 @@
 }
 
 .colorGreen {
-  color: #4CAF7D;
+  color: var(--on-dark-success);
 }
 
 .colorOrange {
-  color: #F5A623;
+  color: var(--on-dark-warning);
 }
 
 .colorRed {
-  color: #FF8A65;
+  color: var(--on-dark-error);
 }
 
-:global([data-theme="dark"]) .colorGreen {
-  color: #6EE7B7;
+:global([data-theme="dark"]) .colorGreen,
+:global(.dark) .colorGreen {
+  color: var(--on-dark-success);
 }
 
-:global([data-theme="dark"]) .colorOrange {
-  color: #FCD34D;
+:global([data-theme="dark"]) .colorOrange,
+:global(.dark) .colorOrange {
+  color: var(--on-dark-warning);
 }
 
-:global([data-theme="dark"]) .colorRed {
-  color: #FFA896;
+:global([data-theme="dark"]) .colorRed,
+:global(.dark) .colorRed {
+  color: var(--on-dark-error);
 }
 
 /* ── Mobile Split Strip (Unified Metric Surface < 768px) ───────────────────── */
@@ -344,7 +348,7 @@
 }
 
 .stripColorGreen {
-  color: var(--success, #1A7A4A);
+  color: var(--success);
 }
 
 .stripColorOrange {
@@ -352,19 +356,7 @@
 }
 
 .stripColorRed {
-  color: var(--error, #C0392B);
-}
-
-:global([data-theme="dark"]) .stripColorGreen {
-  color: #4CAF7D;
-}
-
-:global([data-theme="dark"]) .stripColorOrange {
-  color: #F5A623;
-}
-
-:global([data-theme="dark"]) .stripColorRed {
-  color: #FF8A65;
+  color: var(--error);
 }
 
 /* Contenedores amplios (>= 768px): Fila horizontal fluida con divisores verticales */

@@ -23,11 +23,12 @@
 }
 
 .tituloAhorros {
-  color: #ea580c;
+  color: var(--warning-text);
 }
 
-[data-theme="dark"] .tituloAhorros {
-  color: #fb923c;
+:global([data-theme="dark"]) .tituloAhorros,
+:global(.dark) .tituloAhorros {
+  color: var(--warning-text);
 }
 
 .tituloNoAlcanza {

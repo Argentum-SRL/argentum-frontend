@@ -106,8 +106,8 @@
   gap: 4px;
   font-size: 11px;
   font-weight: 600;
-  background: rgba(26, 122, 74, 0.12);
-  color: var(--success, #16A34A);
+  background: var(--success-bg);
+  color: var(--success);
   padding: 2px 7px;
   border-radius: 999px;
   line-height: 1.3;
@@ -266,12 +266,12 @@
 }
 
 .statPendingRed {
-  color: var(--error, #E11D48);
+  color: var(--error);
   font-weight: 700;
 }
 
 .statPaidGreen {
-  color: var(--success, #16A34A);
+  color: var(--success);
   font-weight: 700;
 }
 
@@ -282,8 +282,8 @@
   gap: 12px;
   padding: 16px 18px;
   border-radius: 16px;
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.08) 0%, rgba(59, 130, 246, 0.02) 100%);
-  border: 1.5px solid rgba(59, 130, 246, 0.22);
+  background: linear-gradient(135deg, var(--primary-subtle) 0%, transparent 100%);
+  border: 1.5px solid var(--primary-border);
   box-shadow: var(--elevation-none);
 }
 
@@ -292,7 +292,7 @@
   height: 42px;
   min-width: 42px;
   border-radius: 12px;
-  background: rgba(59, 130, 246, 0.12);
+  background: var(--primary-subtle);
   color: var(--primary);
   display: flex;
   align-items: center;
@@ -358,7 +358,7 @@
 .prepayNoticeIcon {
   flex-shrink: 0;
   margin-top: 2px;
-  color: #C9A227;
+  color: var(--warning-text);
 }
 
 /* ── 5. Modal Root & Step Indicator (Estilo TransaccionModal) ──────────────── */

@@ -191,16 +191,11 @@
   gap: 8px;
   padding: 10px 12px;
   border-radius: 12px;
-  background: rgba(245, 158, 11, 0.08);
-  border: 1px solid rgba(245, 158, 11, 0.2);
+  background: var(--warning-bg);
+  border: 1px solid var(--warning-border);
   font-size: 12px;
   line-height: 1.4;
-  color: #B45309;
-}
-
-:global([data-theme="dark"]) .editRecalcNotice,
-:global(.dark) .editRecalcNotice {
-  color: #FBBF24;
+  color: var(--warning-text);
 }
 
 

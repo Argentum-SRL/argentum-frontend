@@ -109,7 +109,7 @@
   margin: 0 auto;
   border-radius: 16px;
   overflow: hidden;
-  background: #000;
+  background: var(--overlay-backdrop);
   cursor: grab;
 }
 

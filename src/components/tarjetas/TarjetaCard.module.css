@@ -224,7 +224,7 @@
 
 /* Elementos realistas del dorso de la tarjeta */
 .magneticStripe {
-  background: #0f172a;
+  background: var(--card-preview-dark-bg);
   height: clamp(22px, 9cqi, 32px);
   /* r03-ok: sangrado a los bordes laterales para banda magnetica completa */
   margin-left: clamp(-20px, -5.5cqi, -12px);
@@ -243,7 +243,7 @@
 }
 
 .signatureStrip {
-  background: #f8fafc;
+  background: var(--card-preview-light-bg);
   height: clamp(20px, 8cqi, 28px);
   flex: 1;
   min-width: 0;
@@ -252,14 +252,14 @@
   padding-left: clamp(8px, 3cqi, 12px);
   padding-right: 6px;
   border-radius: 4px;
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--on-light-border);
   box-shadow: var(--elevation-none);
 }
 
 .signatureText {
   font-family: 'Courier New', Courier, monospace;
   font-size: clamp(12px, 3.6cqi, 13px);
-  color: #1e293b;
+  color: var(--card-preview-light-text);
   font-weight: 700;
   letter-spacing: 0.1em;
   overflow: hidden;
@@ -268,7 +268,7 @@
 }
 
 .cvvBox {
-  background: #ffffff;
+  background: var(--on-dark-text);
   height: clamp(24px, 9cqi, 30px);
   width: clamp(40px, 14cqi, 50px);
   display: flex;
@@ -276,7 +276,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 4px;
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--on-light-border);
   box-shadow: var(--elevation-none);
   flex-shrink: 0;
 }
@@ -284,7 +284,7 @@
 .cvvLabel {
   font-size: 11px;
   font-weight: 800;
-  color: #64748b;
+  color: var(--card-preview-light-muted);
   text-transform: uppercase;
   line-height: 1;
   margin-bottom: 1px;
@@ -295,7 +295,7 @@
   font-family: 'Courier New', Courier, monospace;
   font-size: 11px;
   font-weight: 800;
-  color: #0f172a;
+  color: var(--card-preview-dark-bg);
   letter-spacing: 1.5px;
   line-height: 1;
 }
@@ -318,9 +318,9 @@
   gap: 4px;
   padding: clamp(5px, 2cqi, 8px) clamp(8px, 3.2cqi, 14px);
   border-radius: 8px;
-  border: 1.5px solid var(--btn-border, rgba(255, 255, 255, 0.3));
-  background: var(--btn-bg, rgba(255, 255, 255, 0.18));
-  color: var(--card-text, white);
+  border: 1.5px solid var(--btn-border, var(--on-dark-border));
+  background: var(--btn-bg, var(--on-dark-surface));
+  color: var(--card-text, var(--on-dark-text));
   font-size: clamp(0.75rem, 3.4cqi, 0.875rem);
   font-weight: 700;
   cursor: pointer;
@@ -347,8 +347,8 @@
 }
 
 .backActions .backActionBtn:hover {
-  background: var(--btn-hover-bg, rgba(255, 255, 255, 0.32));
-  border-color: var(--btn-hover-border, rgba(255, 255, 255, 0.5));
+  background: var(--btn-hover-bg, var(--on-dark-surface-hover));
+  border-color: var(--btn-hover-border, var(--on-dark-border));
 }
 
 .backActionBtn:active {
@@ -356,9 +356,9 @@
 }
 
 .backActions .backActionBtnDelete:hover {
-  background: rgba(220, 38, 38, 0.9);
-  border-color: rgba(220, 38, 38, 1);
-  color: white;
+  background: var(--error-solid);
+  border-color: var(--error-solid);
+  color: var(--primary-contrast);
 }
 
 .flipBackHint {

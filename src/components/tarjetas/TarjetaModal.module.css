@@ -169,15 +169,15 @@
   transform: translateY(-2.5px);
   opacity: 1;
   background: var(--surface);
-  border-color: rgba(72, 120, 184, 0.4);
+  border-color: var(--primary-border);
   z-index: 8;
   box-shadow: var(--elevation-selection-carousel);
 }
 
 :global([data-theme="dark"]) .redTile[data-active="true"],
 :global(.dark) .redTile[data-active="true"] {
-  background: #1e293b;
-  border-color: rgba(72, 120, 184, 0.5);
+  background: var(--surface-3);
+  border-color: var(--primary-border);
 }
 
 /* Subtle reflection overlay */
@@ -187,7 +187,7 @@
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.15) 0%, transparent 60%);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--primary-contrast) 15%, transparent) 0%, transparent 60%);
   box-shadow: var(--elevation-none);
 }
 
@@ -479,9 +479,10 @@
   box-shadow: var(--elevation-none);
 }
 
-:global([data-theme="dark"]) .percepcionBadgeInput {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.12);
+:global([data-theme="dark"]) .percepcionBadgeInput,
+:global(.dark) .percepcionBadgeInput {
+  background: var(--surface-2);
+  border-color: var(--border-control);
 }
 
 .percepcionInputNumber {
@@ -719,7 +720,7 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  border: 1px solid var(--border-control);
   box-shadow: var(--elevation-none);
   transition: box-shadow 200ms ease, outline 200ms ease;
 }

@@ -183,8 +183,8 @@
 .statusPillAlerta {
   font-size: 11px;
   font-weight: 600;
-  background: rgba(201, 162, 39, 0.15);
-  color: #B38600;
+  background: var(--warning-bg);
+  color: var(--warning-text);
   padding: 1.5px 7px;
   border-radius: 999px;
   display: inline-flex;
@@ -192,8 +192,9 @@
   gap: 2px;
 }
 
-:global([data-theme="dark"]) .statusPillAlerta {
-  color: #F5A623;
+:global([data-theme="dark"]) .statusPillAlerta,
+:global(.dark) .statusPillAlerta {
+  color: var(--warning-text);
 }
 
 .dateMeta {
@@ -527,8 +528,8 @@
 
 /* ── History Items ─────────────────────────────────────────────────────────── */
 .suggestionBanner {
-  background: rgba(201, 162, 39, 0.1);
-  border: 1px solid rgba(201, 162, 39, 0.25);
+  background: var(--warning-bg);
+  border: 1px solid var(--warning-border);
   border-radius: 12px;
   padding: 12px 14px;
   display: flex;
@@ -540,13 +541,14 @@
 }
 
 .suggestionIcon {
-  color: #B38600;
+  color: var(--warning-text);
   flex-shrink: 0;
   margin-top: 1px;
 }
 
-:global([data-theme="dark"]) .suggestionIcon {
-  color: #F5A623;
+:global([data-theme="dark"]) .suggestionIcon,
+:global(.dark) .suggestionIcon {
+  color: var(--warning-text);
 }
 
 .suggestionContent {
@@ -724,8 +726,8 @@
   height: 34px;
   padding: 0 14px;
   border-radius: 9px;
-  background: var(--primary);
-  color: #ffffff;
+  background: var(--primary-solid);
+  color: var(--primary-contrast);
   border: none;
   font-size: 12px;
   font-weight: 600;

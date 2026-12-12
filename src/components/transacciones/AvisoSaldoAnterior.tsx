@@ -39,7 +39,7 @@ export default function AvisoSaldoAnterior({
         margin: 0,
         fontSize: '12px',
         lineHeight: '1.45',
-        color: 'var(--text-3, #8e8e93)',
+        color: 'var(--text-3)',
         width: '100%',
       }}
     >

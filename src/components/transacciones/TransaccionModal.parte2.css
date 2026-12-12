@@ -18,16 +18,16 @@
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   box-shadow: var(--elevation-none);
-  background: rgba(255, 255, 255, 0.22);
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: var(--on-dark-surface);
+  color: var(--on-dark-text);
+  border: 1px solid var(--on-dark-border);
   line-height: 1.2;
 }
 
 .cuentaEnPesosChipDark {
-  background: rgba(0, 0, 0, 0.14);
-  color: rgba(0, 0, 0, 0.82);
-  border: 1px solid rgba(0, 0, 0, 0.16);
+  background: var(--on-light-surface);
+  color: var(--on-light-text);
+  border: 1px solid var(--on-light-border);
 }
 
 
@@ -111,7 +111,7 @@
 
 .planOptionCard.planOptionCardActive {
   background: var(--surface);
-  border-color: rgba(72, 120, 184, 0.4);
+  border-color: var(--primary-border);
   box-shadow: var(--elevation-selection-modal);
   transform: translateY(-2px) scale(1.03);
   z-index: 6;
@@ -119,8 +119,8 @@
 
 :global([data-theme="dark"]) .planOptionCard.planOptionCardActive,
 :global(.dark) .planOptionCard.planOptionCardActive {
-  background: #1e293b;
-  border-color: rgba(72, 120, 184, 0.5);
+  background: var(--surface-elevated);
+  border-color: var(--primary-border);
   box-shadow: var(--elevation-selection-modal);
 }
 

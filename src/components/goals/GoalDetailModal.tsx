@@ -282,11 +282,11 @@ export default function GoalDetailModal({
               className={styles.goalAvatar}
               style={{
                 backgroundColor: isCompleted 
-                  ? 'rgba(26, 122, 74, 0.12)' 
+                  ? 'rgba(var(--success-rgb), 0.12)' 
                   : (goal.color ? `${goal.color}15` : 'var(--surface-alt)'),
                 color: isCompleted ? 'var(--success)' : (goal.color || 'var(--primary)'),
                 borderColor: isCompleted 
-                  ? 'rgba(26, 122, 74, 0.25)' 
+                  ? 'rgba(var(--success-rgb), 0.25)' 
                   : (goal.color ? `${goal.color}30` : 'var(--border)')
               }}
             >

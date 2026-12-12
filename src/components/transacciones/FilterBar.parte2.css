@@ -146,8 +146,8 @@
   cursor: pointer;
   margin-top: 4px;
   font-weight: 600;
-  background: var(--primary);
-  color: #ffffff;
+  background: var(--primary-solid);
+  color: var(--primary-contrast);
   font-family: inherit;
   transition: opacity 0.15s ease;
 }
@@ -226,20 +226,20 @@
 
 :global([data-theme="dark"]) .accountsTrigger,
 :global(.dark) .accountsTrigger {
-  background: rgba(255, 255, 255, 0.04);
-  border-color: rgba(255, 255, 255, 0.08);
+  background: var(--surface-hover);
+  border-color: var(--border);
 }
 
 :global([data-theme="dark"]) .accountsTrigger:hover,
 :global(.dark) .accountsTrigger:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.15);
+  background: var(--surface-active);
+  border-color: var(--border-hover);
 }
 
 :global([data-theme="dark"]) .accountsTrigger.triggerActive,
 :global(.dark) .accountsTrigger.triggerActive {
-  background: #1e293b;
-  border-color: rgba(255, 255, 255, 0.2);
+  background: var(--surface-elevated);
+  border-color: var(--border-hover);
 }
 
 .triggerContent {
@@ -262,7 +262,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #10B981;
+  background: var(--success);
   flex-shrink: 0;
 }
 
@@ -354,8 +354,8 @@
 }
 
 .resetBtnActive {
-  background: var(--primary);
-  color: #ffffff;
+  background: var(--primary-solid);
+  color: var(--primary-contrast);
   font-weight: 700;
 }
 
@@ -389,13 +389,13 @@
 }
 
 .rowSelected {
-  background: rgba(37, 99, 235, 0.08);
+  background: var(--primary-subtle);
   font-weight: 600;
 }
 
 :global([data-theme="dark"]) .rowSelected,
 :global(.dark) .rowSelected {
-  background: rgba(72, 120, 184, 0.15);
+  background: var(--primary-subtle);
 }
 
 .rowLeft {
@@ -416,14 +416,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #ffffff;
+  color: var(--primary-contrast);
   flex-shrink: 0;
   transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
 }
 
 .checkboxChecked {
-  background: #10B981;
-  border-color: #10B981;
+  background: var(--success-solid);
+  border-color: var(--success-solid);
 }
 
 .bankIconMini {
@@ -445,13 +445,13 @@
 }
 
 .starIcon {
-  color: #F59E0B;
+  color: var(--warning-text);
   flex-shrink: 0;
   margin-left: 2px;
 }
 
 .inversionIcon {
-  color: #10B981;
+  color: var(--success);
   flex-shrink: 0;
   margin-left: 2px;
 }

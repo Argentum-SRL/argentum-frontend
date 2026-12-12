@@ -80,21 +80,21 @@
 
 :global([data-theme="dark"]) .moduloCheck,
 :global(.dark) .moduloCheck {
-  border-color: rgba(255, 255, 255, 0.18);
+  border-color: var(--border-hover);
   background: var(--surface-alt);
 }
 
 .moduloCheckActive {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: #ffffff;
+  background: var(--primary-solid);
+  border-color: var(--primary-solid);
+  color: var(--primary-contrast);
 }
 
 :global([data-theme="dark"]) .moduloCheckActive,
 :global(.dark) .moduloCheckActive {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: #ffffff;
+  background: var(--primary-solid);
+  border-color: var(--primary-solid);
+  color: var(--primary-contrast);
 }
 
 .moduloCheckDisabled {

@@ -71,7 +71,7 @@
 }
 
 .walletAvatar span {
-  color: #ffffff;
+  color: var(--on-dark-text);
   font-size: 12px;
   font-weight: 800;
   line-height: 1;
@@ -141,8 +141,9 @@
   text-align: right;
 }
 
-:global([data-theme="dark"]) .metaValueAccent {
-  color: #8bb6f2;
+:global([data-theme="dark"]) .metaValueAccent,
+:global(.dark) .metaValueAccent {
+  color: var(--primary-light);
 }
 
 .metaNoteValue {

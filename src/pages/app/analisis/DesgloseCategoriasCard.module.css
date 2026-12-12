@@ -317,7 +317,7 @@
 }
 
 .donutTooltip {
-  background: var(--surface);
+  background: var(--surface-3);
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 8px 12px;

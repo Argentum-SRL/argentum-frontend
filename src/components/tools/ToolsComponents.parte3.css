@@ -126,15 +126,16 @@
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
-  background: rgba(168, 144, 90, 0.1);
+  background: var(--warning-bg);
   color: var(--warning-text);
   padding: 4px 8px;
   border-radius:6px;
   letter-spacing: 0.04em;
 }
 
-[data-theme="dark"] .badge {
-  background: rgba(192, 162, 101, 0.1);
+:global([data-theme="dark"]) .badge,
+:global(.dark) .badge {
+  background: var(--warning-bg);
 }
 
 /* ── Pre-calculation Preview Cards ────────────────────────────────────────── */
@@ -215,7 +216,10 @@
   opacity: 0.75;
 }
 
-[data-theme="dark"] .fwEyebrow { color: #60a5fa; }
+:global([data-theme="dark"]) .fwEyebrow,
+:global(.dark) .fwEyebrow {
+  color: var(--primary);
+}
 
 /* ── Stage 2 top row ─────────────────────────────────────────────────── */
 

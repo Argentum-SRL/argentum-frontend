@@ -6,8 +6,8 @@
   text-align: center;
   padding: 1.5rem 1rem;
   border-radius: var(--radius, 12px);
-  background: var(--bg-card, #161a23);
-  border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+  background: var(--surface);
+  border: 1px solid var(--border);
   min-height: 120px;
   gap: 0.5rem;
   box-sizing: border-box;
@@ -20,20 +20,20 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: rgba(239, 68, 68, 0.1);
-  color: var(--error, #ef4444);
+  background: var(--error-bg);
+  color: var(--error);
 }
 
 .title {
   font-size: 0.875rem;
   font-weight: 600;
-  color: var(--text-1, #ffffff);
+  color: var(--text);
   margin: 0;
 }
 
 .message {
   font-size: 0.8125rem;
-  color: var(--text-3, #8e95a5);
+  color: var(--text-3);
   margin: 0;
   max-width: 340px;
 }

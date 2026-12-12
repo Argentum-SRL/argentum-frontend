@@ -20,7 +20,7 @@ import { useNotificaciones } from '@/hooks/useNotificaciones'
 import { useModal } from '@/hooks/useModal'
 import { triggerBienvenidaFinancieraOnce, resetBienvenidaTriggerState } from '@/utils/bienvenidaFinancieraManager'
 import { dashboardService } from '@/services/dashboard.service'
-import categoriaService from '@/services/categoria.service'
+import { getCategoriaColor } from '@/lib/utils/categoriaColores'
 import type {
   DashboardResumen,
   CategoriaGastoItem,
@@ -97,47 +97,6 @@ const Greeting = memo(({ nombre }: { nombre: string | null }) => {
 })
 Greeting.displayName = 'Greeting'
 
-// Cache de colores por ID provistos por la API (Decisión 15.g)
-const API_CATEGORY_COLORS: Record<string, string> = {}
-categoriaService.getCategorias().then(cats => {
-  for (const c of cats) {
-    if (c.id && c.color) {
-      API_CATEGORY_COLORS[c.id] = c.color
-    }
-  }
-}).catch(() => {})
-
-const COLORES_CATEGORIA: Record<string, string> = {
-  'Alimentación':             '#F97316',
-  'Gastronomía':              '#F59E0B',
-  'Transporte':               '#0284C7',
-  'Vivienda':                 '#EAB308',
-  'Hogar':                    '#8B5CF6',
-  'Salud':                    '#10B981',
-  'Cuidado personal':         '#C026D3',
-  'Ocio':                     '#EC4899',
-  'Educación':                '#DC2626',
-  'Indumentaria':             '#7C3AED',
-  'Tecnología':               '#6366F1',
-  'Impuestos':                '#78716C',
-  'Banco':                    '#64748B',
-  'Otros':                    '#6B7280',
-  'Ahorro':                   '#2563EB',
-  'Trabajo':                  '#16A34A',
-  'Jubilación y AUH':         '#65A30D',
-  'Inversiones':              '#2563EB',
-  // Fallbacks de nombres anteriores
-  'Recreativo':               '#EC4899',
-  'Comunicación':             '#6366F1',
-  'Equipamiento del hogar':   '#8B5CF6',
-  'Servicios':                '#EAB308',
-  'Restaurante':              '#F59E0B',
-  'Restaurantes y delivery':  '#F59E0B',
-  'Entretenimiento':          '#EC4899',
-}
-
-const DEFAULT_COLOR = '#8A95A8'
-
 const CategoriasChart = memo(({
   data,
   totalServidor,
@@ -192,10 +151,10 @@ const CategoriasChart = memo(({
 
   const maxVal = Math.max(...activeCategories.map(entry => Number(entry.monto)), 0)
 
-  const dynamicCSS = activeCategories.map((entry) => {
+  const dynamicCSS = activeCategories.map((entry, idx) => {
     const val = Number(entry.monto)
     const fillPct = maxVal > 0 ? Math.max(0, Math.min(100, (val / maxVal) * 100)) : 0
-    const color = (entry.categoria_id && API_CATEGORY_COLORS[entry.categoria_id]) || COLORES_CATEGORIA[entry.categoria_nombre] || DEFAULT_COLOR
+    const color = getCategoriaColor(entry, idx)
     const classPrefix = moneda === 'ARS' ? 'bar-fill-ars' : 'bar-fill-usd'
     const safeCatId = (entry.categoria_id || entry.categoria_nombre).replace(/[^a-zA-Z0-9_-]/g, '')
     return `.${classPrefix}-${safeCatId}{width:${fillPct.toFixed(2)}%;background:${color}}`
@@ -340,7 +299,7 @@ const SubcategoriasChart = memo(({
   }
 
   const maxVal = getVal(activeSubcats[0]) || 0
-  const parentColor = (parentCategoryId && API_CATEGORY_COLORS[parentCategoryId]) || COLORES_CATEGORIA[parentCategoryName] || DEFAULT_COLOR
+  const parentColor = getCategoriaColor({ categoria_id: parentCategoryId ?? undefined, categoria_nombre: parentCategoryName })
   const fillPrefix = moneda === 'ARS' ? 'subbar-fill-ars' : 'subbar-fill-usd'
 
   const dynamicCSS = activeSubcats.map((entry) => {

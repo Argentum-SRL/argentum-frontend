@@ -116,7 +116,7 @@
 }
 
 .barItemMore:hover {
-  background: var(--surface-hover, rgba(0, 0, 0, 0.04));
+  background: var(--surface-hover);
   color: var(--text);
   border-color: var(--border-hover, var(--border));
 }
@@ -185,8 +185,8 @@
 }
 
 .appleCalendarMonth {
-  background: #ff3b30;
-  color: white;
+  background: var(--error);
+  color: var(--on-dark-text);
   font-size: 0.6875rem;
   font-weight: 700;
   line-height: 1.1;
@@ -315,8 +315,8 @@
 .pendingBadge {
   font-size: 0.6875rem;
   font-weight: 700;
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--warning-bg);
+  color: var(--warning-text);
   padding: 2px 6px;
   border-radius:6px;
   margin-top: 4px;
@@ -325,8 +325,8 @@
 
 :global([data-theme="dark"]) .pendingBadge,
 :global(.dark) .pendingBadge {
-  background: rgba(245, 158, 11, 0.18);
-  color: #fbbf24;
+  background: rgba(var(--warning-rgb), 0.18);
+  color: var(--warning-text);
 }
 
 .urgentBadge {
@@ -346,8 +346,8 @@
 .vencidoBadge {
   font-size: 0.6875rem;
   font-weight: 700;
-  background: rgba(239, 68, 68, 0.15);
-  color: #ef4444;
+  background: var(--error-bg);
+  color: var(--error);
   padding: 2px 7px;
   border-radius:6px;
   display: inline-flex;
@@ -400,14 +400,14 @@
 }
 
 .alDiaIconWrap {
-  background: rgba(52, 211, 153, 0.14);
-  color: #059669;
+  background: var(--success-bg);
+  color: var(--success);
 }
 
 :global([data-theme="dark"]) .alDiaIconWrap,
 :global(.dark) .alDiaIconWrap {
-  background: rgba(52, 211, 153, 0.18);
-  color: #34D399;
+  background: rgba(var(--success-rgb), 0.18);
+  color: var(--success);
 }
 
 .dashboardEmptyTitle {

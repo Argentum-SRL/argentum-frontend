@@ -37,8 +37,8 @@
 .unreadBadge {
   font-size: 11px;
   font-weight: 700;
-  color: white;
-  background: var(--error);
+  color: var(--primary-contrast);
+  background: var(--error-solid);
   padding: 2px 8px;
   border-radius: 99px;
   text-transform: uppercase;
@@ -218,7 +218,7 @@
 }
 
 .nivelFINANCIERA_IMPORTANTE {
-  border-left: 4px solid var(--amber, #f59e0b);
+  border-left: 4px solid var(--warning);
 }
 
 .nivelFINANCIERA_INFORMATIVA {
@@ -330,7 +330,7 @@
 /* Dropdown Menu styling for silence settings (Desktop) */
 .silenceMenu {
   position: fixed;
-  background: var(--surface);
+  background: var(--surface-3);
   border: 1px solid var(--border);
   border-radius: 8px;
   box-shadow: var(--elevation-md);
@@ -378,7 +378,7 @@
 
 .mobileMenu {
   position: fixed;
-  background: var(--surface);
+  background: var(--surface-3);
   border: 1px solid var(--border);
   border-radius: 12px;
   box-shadow: var(--elevation-md);
@@ -421,7 +421,7 @@
 
 .mobileMenuOptionDanger:hover,
 .mobileMenuOptionDanger:active {
-  background: rgba(239, 68, 68, 0.1);
+  background: var(--error-bg);
 }
 
 .mobileMenuDivider {
@@ -467,8 +467,8 @@
 }
 
 .mobilePillBtn:active {
-  background: var(--primary);
-  color: white;
+  background: var(--primary-solid);
+  color: var(--primary-contrast);
 }
 
 @keyframes popIn {

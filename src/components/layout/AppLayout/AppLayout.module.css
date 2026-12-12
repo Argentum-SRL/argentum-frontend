@@ -3,45 +3,45 @@
   min-height: 100dvh;
   --sb-bg: var(--surface);
   --sb-shadow: var(--elevation-floating-nav);
-  --sb-border: rgba(13, 32, 69, 0.09);
+  --sb-border: color-mix(in srgb, var(--primary) 9%, transparent);
   --sb-text: var(--primary);
   --sb-text-hover: var(--primary);
-  --sb-hover-bg: rgba(13, 32, 69, 0.06);
+  --sb-hover-bg: color-mix(in srgb, var(--primary) 6%, transparent);
   --sb-active-bg: color-mix(in srgb, var(--primary) 12%, transparent);
   --sb-active-text: var(--primary);
-  --sb-sep: rgba(0, 0, 0, 0.10);
+  --sb-sep: var(--border);
 
   /* ── Tokens compartidos de Navegación Flotante (Light Mode — Cerámica Esmerilada) ── */
-  --nav-surface-bg: rgba(255, 255, 255, 0.90);
-  --nav-surface-solid: #ffffff;
-  --nav-surface-border: rgba(13, 32, 69, 0.09);
-  --nav-surface-border-hover: rgba(13, 32, 69, 0.16);
+  --nav-surface-bg: color-mix(in srgb, var(--surface) 90%, transparent);
+  --nav-surface-solid: var(--surface);
+  --nav-surface-border: color-mix(in srgb, var(--primary) 9%, transparent);
+  --nav-surface-border-hover: color-mix(in srgb, var(--primary) 16%, transparent);
   --nav-pill-bg: var(--primary);
-  --nav-icon-muted: rgba(13, 32, 69, 0.52);
+  --nav-icon-muted: color-mix(in srgb, var(--primary) 52%, transparent);
   --nav-icon-hover: var(--primary);
-  --nav-icon-active: #ffffff;
+  --nav-icon-active: var(--primary-contrast);
 }
 
 :global([data-theme="dark"]) .root,
 :global(.dark) .root {
-  --sb-bg: #10141c;
-  --sb-border: rgba(255, 255, 255, 0.08);
-  --sb-text: #e6ecf2;
-  --sb-text-hover: #ffffff;
-  --sb-hover-bg: rgba(255, 255, 255, 0.07);
-  --sb-active-bg: rgba(255, 255, 255, 0.12);
-  --sb-active-text: #ffffff;
-  --sb-sep: rgba(255, 255, 255, 0.08);
+  --sb-bg: var(--surface);
+  --sb-border: var(--border);
+  --sb-text: var(--text);
+  --sb-text-hover: var(--primary-contrast);
+  --sb-hover-bg: var(--surface-hover);
+  --sb-active-bg: var(--surface-active);
+  --sb-active-text: var(--primary-contrast);
+  --sb-sep: var(--border);
 
   /* ── Tokens compartidos de Navegación Flotante (Dark Mode — Obsidiana Mate + Azul Nocturno) ── */
-  --nav-surface-bg: rgba(16, 20, 28, 0.88);
-  --nav-surface-solid: #10141c;
-  --nav-surface-border: rgba(255, 255, 255, 0.08);
-  --nav-surface-border-hover: rgba(255, 255, 255, 0.15);
-  --nav-pill-bg: var(--primary-dark, #32588a);
-  --nav-icon-muted: rgba(226, 232, 240, 0.56);
-  --nav-icon-hover: #f1f5f9;
-  --nav-icon-active: #ffffff;
+  --nav-surface-bg: color-mix(in srgb, var(--surface) 88%, transparent);
+  --nav-surface-solid: var(--surface);
+  --nav-surface-border: var(--border);
+  --nav-surface-border-hover: var(--border-control);
+  --nav-pill-bg: var(--primary-dark);
+  --nav-icon-muted: var(--text-2);
+  --nav-icon-hover: var(--text);
+  --nav-icon-active: var(--primary-contrast);
 }
 
 
@@ -91,7 +91,7 @@
 
 :global([data-theme="dark"]) .standaloneLogo,
 :global(.dark) .standaloneLogo {
-  color: #fff;
+  color: var(--text);
 }
 
 .logoTitle {
@@ -292,7 +292,7 @@
   flex-shrink: 0;
 }
 .topBarAvatar img { width: 100%; height: 100%; object-fit: cover; }
-.topBarAvatar span { font-size: 13px; font-weight: 700; color: #ffffff; }
+.topBarAvatar span { font-size: 13px; font-weight: 700; color: var(--primary-contrast); }
 
 .profileChevron {
   color: var(--sb-text);
@@ -316,9 +316,10 @@
   z-index: var(--z-dropdown);
   min-width: 180px;
 }
-:global([data-theme="dark"]) .profileDropdown {
-  background: var(--surface-alt);
-  border-color: transparent;
+:global([data-theme="dark"]) .profileDropdown,
+:global(.dark) .profileDropdown {
+  background: var(--surface-3);
+  border-color: var(--border);
 }
 
 .dropdownItem {
@@ -351,10 +352,7 @@
 }
 
 .dropdownItem:hover {
-  background: rgba(0,0,0,0.05);
-}
-:global([data-theme="dark"]) .dropdownItem:hover {
-  background: rgba(255,255,255,0.08);
+  background: var(--surface-hover);
 }
 .dropdownItem span {
   flex: 1;
@@ -607,15 +605,6 @@
     background: var(--surface);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-  }
-
-  :global([data-theme="dark"]) .topNavPill,
-  :global(.dark) .topNavPill,
-  :global([data-theme="dark"]) .actionPill,
-  :global(.dark) .actionPill,
-  :global([data-theme="dark"]) .profilePill,
-  :global(.dark) .profilePill {
-    background: #10141c;
   }
 }
 

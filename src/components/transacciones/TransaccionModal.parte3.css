@@ -133,8 +133,8 @@
 }
 
 .compraAnteriorIconActive {
-  background: var(--primary);
-  color: #ffffff;
+  background: var(--primary-solid);
+  color: var(--primary-contrast);
 }
 
 .compraAnteriorTexts {
@@ -180,7 +180,7 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #ffffff;
+  background: var(--switch-thumb);
   box-shadow: var(--elevation-xs);
   transform: translateX(0);
   transition: transform 150ms ease;
@@ -349,7 +349,7 @@
 :global([data-theme="dark"]) .heroFinancingCard,
 :global(.dark) .heroFinancingCard {
   background: var(--surface-alt);
-  border-color: rgba(255, 255, 255, 0.08);
+  border-color: var(--border);
 }
 
 .heroFinancingTop {
@@ -402,13 +402,13 @@
 
 .summaryLbl {
   font-size: 11px;
-  color: rgba(255, 255, 255, 0.55);
+  color: var(--on-dark-subtle);
 }
 
 .cuotaHijaWarning {
   font-size: 12px;
-  color: #D97706;
-  background: rgba(217, 119, 6, 0.1);
+  color: var(--warning-text);
+  background: var(--warning-bg);
   padding: 8px 12px;
   border-radius: 8px;
   line-height: 1.4;

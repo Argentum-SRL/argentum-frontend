@@ -91,18 +91,19 @@
 }
 
 .stepBadgeActive {
-  background: var(--primary);
-  color: #ffffff;
+  background: var(--primary-solid);
+  color: var(--primary-contrast);
   box-shadow: var(--elevation-xs);
 }
 
-[data-theme="dark"] .stepBadgeActive {
-  background: #2563eb;
-  color: #ffffff;
+:global([data-theme="dark"]) .stepBadgeActive,
+:global(.dark) .stepBadgeActive {
+  background: var(--primary-solid);
+  color: var(--primary-contrast);
 }
 
 .stepBadgeDone {
-  background: rgba(26, 122, 74, 0.12);
+  background: var(--success-bg);
   color: var(--success);
   cursor: pointer;
 }
@@ -114,7 +115,7 @@
 }
 
 .stepBadgeDone:hover {
-  background: rgba(26, 122, 74, 0.2);
+  background: rgba(var(--success-rgb), 0.2);
 }
 
 .stepSeparator {
@@ -138,8 +139,9 @@
   margin: 0;
 }
 
-[data-theme="dark"] .liveSummaryTitle {
-  color: #60a5fa;
+:global([data-theme="dark"]) .liveSummaryTitle,
+:global(.dark) .liveSummaryTitle {
+  color: var(--primary);
 }
 
 .liveSummaryLabel {
@@ -204,7 +206,7 @@
   width: 28px;
   height: 28px;
   border-radius: 8px;
-  background: rgba(13, 32, 69, 0.08);
+  background: var(--primary-subtle);
   color: var(--primary);
   display: flex;
   align-items: center;
@@ -212,9 +214,10 @@
   flex-shrink: 0;
 }
 
-[data-theme="dark"] .summaryBarIconBox {
-  background: rgba(96, 165, 250, 0.15);
-  color: #60a5fa;
+:global([data-theme="dark"]) .summaryBarIconBox,
+:global(.dark) .summaryBarIconBox {
+  background: var(--primary-subtle);
+  color: var(--primary);
 }
 
 .summaryBarTitle {

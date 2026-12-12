@@ -446,6 +446,8 @@ export default function DesgloseCategoriasCard({
                   innerRadius={62}
                   outerRadius={96}
                   paddingAngle={2}
+                  stroke="var(--surface)"
+                  strokeWidth={2}
                   isAnimationActive={!prefersReducedMotion}
                   animationDuration={480}
                   animationEasing="ease-out"

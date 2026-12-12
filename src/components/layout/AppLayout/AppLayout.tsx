@@ -40,7 +40,7 @@ function rubberbandDesktop(overshoot: number, dimension: number, constant = 0.35
   return (overshoot * dimension * constant) / (dimension + constant * Math.abs(overshoot))
 }
 
-function MoonIcon({ size = 28, color = 'rgba(255,255,255,0.85)' }: { size?: number, color?: string } = {}) {
+function MoonIcon({ size = 28, color = 'currentColor' }: { size?: number, color?: string } = {}) {
   const maskId = `moon-${useId().replace(/[^a-z0-9]/gi, '')}`
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true">
@@ -454,7 +454,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
               variant="ghost"
               size="md"
               className={styles.topBarIcon}
-              onClick={toggleTheme}
+              onClick={(e) => toggleTheme(e)}
               title={theme === 'dark' ? 'Modo claro' : 'Modo oscuro'}
               aria-label={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
               onMouseEnter={() => setHoveredBtn('theme')}

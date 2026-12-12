@@ -151,7 +151,7 @@ export default function RegistrarRendimientoModal({
         >
           <div className={styles.formHeader}>
             <div className={`${styles.bankPreview} ${styles.bankPreviewNoMargin}`}>
-              <div className={`${styles.pickerLogoCircle} ${styles.size36}`} style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#10B981' }}>
+              <div className={`${styles.pickerLogoCircle} ${styles.size36}`} style={{ background: 'var(--success-bg)', color: 'var(--success)' }}>
                 <TrendingUp size={20} strokeWidth={2.5} />
               </div>
               <div className={styles.bankPreviewInfo}>
@@ -197,8 +197,8 @@ export default function RegistrarRendimientoModal({
               </div>
             </div>
 
-            <div className={styles.warningBox} style={{ background: 'rgba(16, 185, 129, 0.08)', borderColor: 'rgba(16, 185, 129, 0.25)' }}>
-              <span className={styles.warningIcon} style={{ color: '#10B981' }} aria-hidden="true">
+            <div className={styles.warningBox} style={{ background: 'var(--success-bg)', borderColor: 'var(--success-border)' }}>
+              <span className={styles.warningIcon} style={{ color: 'var(--success)' }} aria-hidden="true">
                 <Lightbulb size={15} strokeWidth={2} />
               </span>
               <p className={styles.warningText} style={{ color: 'var(--text-2)' }}>

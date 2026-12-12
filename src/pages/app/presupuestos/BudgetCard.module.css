@@ -25,7 +25,7 @@
 
 :global([data-theme="dark"]) .card:hover,
 :global(.dark) .card:hover {
-  border-color: rgba(72, 120, 184, 0.38);
+  border-color: rgba(var(--primary-rgb), 0.38);
 }
 
 .card:focus-visible {
@@ -44,11 +44,12 @@
 }
 
 .cardSuperado {
-  border-color: rgba(192, 57, 43, 0.25);
+  border-color: rgba(var(--error-rgb), 0.25);
 }
 
-:global([data-theme="dark"]) .cardSuperado {
-  border-color: rgba(239, 68, 68, 0.25);
+:global([data-theme="dark"]) .cardSuperado,
+:global(.dark) .cardSuperado {
+  border-color: rgba(var(--error-rgb), 0.3);
 }
 
 /* ── Card Header ───────────────────────────────────────────────────────────── */
@@ -173,12 +174,13 @@
   font-weight: 600;
   padding: 2px 8px;
   border-radius: 999px;
-  background: rgba(201, 162, 39, 0.15);
-  color: #B38600;
+  background: var(--warning-bg);
+  color: var(--warning-text);
 }
 
-:global([data-theme="dark"]) .statusPillAlerta {
-  color: #F5A623;
+:global([data-theme="dark"]) .statusPillAlerta,
+:global(.dark) .statusPillAlerta {
+  color: var(--warning-text);
 }
 
 /* ── Chips de Categorías (Micro-chips) ─────────────────────────────────────── */
@@ -355,7 +357,7 @@
   flex-wrap: wrap;
   padding: 6px 9px;
   margin-top: 2px;
-  background: var(--surface-card, rgba(255, 255, 255, 0.03));
+  background: var(--surface-alt);
   border: 1px solid var(--border-subtle);
   border-radius: 8px;
 }

@@ -98,7 +98,7 @@
 .previewError {
   font-size: 13.5px;
   line-height: 1.4;
-  color: var(--danger, #ef4444);
+  color: var(--error);
   margin: 0;
   font-weight: 500;
 }

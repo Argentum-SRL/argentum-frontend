@@ -398,7 +398,7 @@
 .moduloCheckActive {
   background: var(--primary);
   border-color: var(--primary);
-  color: #ffffff;
+  color: var(--on-dark-text);
 }
 
 /* ── Acción destructiva al final del contenido en edición (Regla F2) ─────── */

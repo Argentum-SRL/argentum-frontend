@@ -147,28 +147,10 @@ const EXCEPCIONES: ExcepcionAltura[] = [
     motivo: 'estado vacío de pestaña GruposCuotasTab, fuera de modal',
   },
   {
-    archivo: 'src/pages/app/dashboard/DashboardPage.parte1.css',
-    selector: '.chartCardContent',
-    propiedad: 'min-height',
-    motivo: 'tarjeta de gráfico de pantalla Dashboard, no es un modal',
-  },
-  {
-    archivo: 'src/pages/app/dashboard/DashboardPage.parte2.css',
-    selector: '.emptyState',
-    propiedad: 'padding',
-    motivo: 'estado vacío de pantalla Dashboard, no es un modal',
-  },
-  {
     archivo: 'src/pages/app/dashboard/DashboardPage.parte2.css',
     selector: '.errorState',
     propiedad: 'padding',
     motivo: 'estado de error de pantalla Dashboard, no es un modal',
-  },
-  {
-    archivo: 'src/pages/app/dashboard/DashboardPage.parte3.css',
-    selector: '.root::after',
-    propiedad: 'height',
-    motivo: 'espaciador de pantalla Dashboard, no es un modal',
   },
   {
     archivo: 'src/pages/app/perfil/PerfilPage.parte1.css',

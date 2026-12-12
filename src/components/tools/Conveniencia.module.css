@@ -1,0 +1,1444 @@
+/* ==========================================================================
+   Conveniencia.module.css
+   Estilos del simulador Cuotas vs Contado con tokens oficiales y cortes
+   canónicos (768px tablet, 1024px desktop). Sin colores hardcodeados ni sm:.
+   ========================================================================== */
+
+/* ── Wizard Shell (2 columnas en desktop) ────────────────────────────────── */
+.wizardRoot {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.wizardGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.wizardMainCol,
+.wizardSideCol {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* ── Tarjetas principales (Form y Sidebar) ───────────────────────────────── */
+.formCard {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--elevation-sm);
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+.sidebarCard {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: var(--elevation-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-sizing: border-box;
+}
+
+/* ── Stepper Superior ────────────────────────────────────────────────────── */
+.stepperWrap {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.stepperNav {
+  width: 100%;
+  min-width: 0;
+}
+
+.stepperList {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-width: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.stepperItem {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.stepperItemEnd {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+.stepperButton {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.stepperButton:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+.stepperButtonDisabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.stepperCircle {
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  flex-shrink: 0;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.stepperCircleActive {
+  background: var(--primary);
+  color: #ffffff;
+  box-shadow: var(--elevation-xs);
+}
+
+.stepperCircleDone {
+  background: var(--success-bg);
+  color: var(--success);
+  border: 1px solid color-mix(in srgb, var(--success) 35%, transparent);
+}
+
+.stepperCirclePending {
+  background: var(--surface-alt);
+  color: var(--text-3);
+}
+
+.stepperTextGroup {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.stepperKicker {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-3);
+  line-height: 1;
+}
+
+.stepperLabel {
+  font-weight: 700;
+  white-space: nowrap; /* nowrap-ok: etiqueta fija corta de paso en stepper */
+  transition: color 150ms ease;
+}
+
+.stepperLabelActive {
+  color: var(--text);
+}
+
+.stepperLabelDone {
+  color: var(--text-2);
+}
+
+.stepperLabelPending {
+  color: var(--text-3);
+}
+
+.stepperLine {
+  flex: 1;
+  height: 2px;
+  border-radius: 9999px;
+  background: var(--border);
+  transition: background-color 150ms ease;
+}
+
+.stepperLineDone {
+  background: var(--success);
+}
+
+/* ── Cuerpo de los pasos ─────────────────────────────────────────────────── */
+.stepBody {
+  display: flex;
+  flex-direction: column;
+  padding-block: 4px;
+}
+
+.stepContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  margin-inline: auto;
+}
+
+.stepContainerNarrow {
+  max-width: 512px;
+}
+
+.stepHeader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.stepEyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-3);
+}
+
+.stepTitle {
+  font-size: clamp(1.125rem, 4.5vw, 1.375rem);
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -0.02em;
+  margin: 0;
+  line-height: 1.25;
+}
+
+.stepSubtitle {
+  font-size: 13px;
+  color: var(--text-2);
+  line-height: 1.45;
+  margin: 0;
+}
+
+/* ── Campos y etiquetas ──────────────────────────────────────────────────── */
+.fieldBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.fieldRowHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fieldLabel {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+
+.fieldMeta {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-3);
+}
+
+.fieldHint {
+  font-size: 12px;
+  color: var(--text-3);
+  line-height: 1.45;
+}
+
+.fieldError {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--error);
+}
+
+.fullWidthInput {
+  width: 100%;
+}
+
+/* ── Chips de cuotas ─────────────────────────────────────────────────────── */
+.cuotasChipsRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cuotaChip {
+  position: relative;
+  height: 36px;
+  padding: 0 14px;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text-2);
+  cursor: pointer;
+  font-family: inherit;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.cuotaChip::before {
+  content: '';
+  position: absolute;
+  inset: -5px -2px;
+}
+
+.cuotaChip:hover {
+  border-color: var(--text-3);
+}
+
+.cuotaChip:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.cuotaChipActive {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: var(--elevation-xs);
+}
+
+.cuotaChipActive:hover {
+  border-color: transparent;
+}
+
+.customCuotasBox {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  border-radius: 12px;
+  border: 1px solid var(--primary);
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
+  padding: 0 10px;
+  gap: 6px;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.customCuotasBox:focus-within {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+.customCuotasInput {
+  width: 48px;
+  height: 24px;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  outline: none;
+  font-family: inherit;
+}
+
+/* El foco visual lo marca .customCuotasBox:focus-within; sin recuadro interno. */
+.customCuotasInput:focus,
+.customCuotasInput:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.customCuotasSuffix {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+
+/* ── Sección financiación ────────────────────────────────────────────────── */
+.financingSection {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.financingActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.sinInteresBtn {
+  position: relative;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text-2);
+  cursor: pointer;
+  font-family: inherit;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.sinInteresBtn::before {
+  content: '';
+  position: absolute;
+  inset: -7px -4px;
+}
+
+.sinInteresBtn:hover {
+  border-color: var(--text-3);
+}
+
+.sinInteresBtn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.sinInteresBtnActive {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: var(--elevation-xs);
+}
+
+.inlineLinkBtn {
+  position: relative;
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--primary);
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.inlineLinkBtn::before {
+  content: '';
+  position: absolute;
+  inset: -8px -4px;
+}
+
+.inlineLinkBtn:hover {
+  text-decoration: underline;
+}
+
+.inlineLinkBtn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.rateSwitchRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 4px;
+}
+
+.rateSwitchBtn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--primary);
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.rateSwitchBtn::before {
+  content: '';
+  position: absolute;
+  inset: -13px -6px;
+}
+
+.rateSwitchBtn:hover {
+  text-decoration: underline;
+}
+
+.rateSwitchBtn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ── Input compuesto con sufijo (% por año / % por mes) ──────────────────── */
+.compositeInputWrap {
+  display: flex;
+  align-items: stretch;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  overflow: hidden;
+  transition: border-color 150ms ease;
+}
+
+.compositeInputWrapCompact {
+  height: 40px;
+  flex: 1;
+  min-width: 0;
+}
+
+.compositeInputWrap:focus-within {
+  border-color: var(--primary);
+  outline: 2px solid var(--primary);
+  outline-offset: -1px;
+}
+
+.compositeInput {
+  flex: 1;
+  min-width: 0;
+  padding: 0 14px;
+  font-size: 14px;
+  font-weight: 600;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  outline: none;
+  font-family: inherit;
+}
+
+/* El foco visual lo marca .compositeInputWrap:focus-within; sin recuadro interno. */
+.compositeInput:focus,
+.compositeInput:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.compositeSuffix {
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-2);
+  background: var(--surface-alt);
+  border-left: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+/* ── Paso 3: Resumen previo y supuestos ──────────────────────────────────── */
+.recapBanner {
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.recapItems {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: 12px;
+  color: var(--text);
+  min-width: 0;
+  flex: 1;
+}
+
+.recapDot {
+  color: var(--text-3);
+}
+
+.recapEditBtn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--primary);
+  cursor: pointer;
+  flex-shrink: 0;
+  font-family: inherit;
+}
+
+.recapEditBtn::before {
+  content: '';
+  position: absolute;
+  inset: -13px -8px;
+}
+
+.recapEditBtn:hover {
+  text-decoration: underline;
+}
+
+.recapEditBtn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.assumptionsGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding-top: 4px;
+}
+
+.assumptionCol {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.assumptionRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.syncIpcBtn {
+  position: relative;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background-color 150ms ease;
+}
+
+.syncIpcBtn::before {
+  content: '';
+  position: absolute;
+  inset: -3px -2px;
+}
+
+.syncIpcBtn:hover {
+  background: var(--surface);
+}
+
+.syncIpcBtn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.spinIcon {
+  animation: convSpin 600ms linear infinite;
+}
+
+@keyframes convSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Toggle Switch (gap 6px limita área táctil vertical sin superposición) */
+.toggleSwitch {
+  position: relative;
+  width: 40px;
+  height: 20px;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  padding: 2px;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.toggleSwitch::before {
+  content: '';
+  position: absolute;
+  inset: -13px -3px;
+}
+
+.toggleSwitch:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.toggleSwitchOn {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.toggleThumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #ffffff;
+  box-shadow: var(--elevation-xs);
+  transform: translateX(0);
+  transition: transform 150ms ease;
+}
+
+.toggleThumbOn {
+  transform: translateX(20px);
+}
+
+.usdNotice {
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+/* ── Resultado del Análisis (Vista A y Vista B) ──────────────────────────── */
+.resultStack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.verdictCard {
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.verdictHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.verdictTitle {
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.verdictIcon {
+  padding: 4px;
+  border-radius: 9999px;
+  color: var(--text-3);
+  flex-shrink: 0;
+}
+
+.toneSuccess {
+  color: var(--success);
+}
+
+.toneWarning {
+  color: var(--warning-text);
+}
+
+.toneNeutral {
+  color: var(--text-2);
+}
+
+.verdictLead {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.verdictBody {
+  font-size: 13px;
+  color: var(--text-2);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.verdictMuted {
+  font-size: 13px;
+  color: var(--text-3);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.metricsRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.metricTile {
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.metricLabel {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-3);
+}
+
+.metricAmount {
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--text);
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.metricSub {
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.chartLinkBtn {
+  position: relative;
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--surface-alt);
+  cursor: pointer;
+  font-family: inherit;
+  transition: background-color 150ms ease;
+}
+
+.chartLinkBtn::before {
+  content: '';
+  position: absolute;
+  inset: -2px 0;
+}
+
+.chartLinkBtn:hover {
+  background: var(--border);
+}
+
+.chartLinkBtn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.chartLinkIcon {
+  color: var(--text-3);
+}
+
+.chartViewHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.backToResultBtn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--primary);
+  cursor: pointer;
+  font-family: inherit;
+  transition: background-color 150ms ease;
+}
+
+.backToResultBtn::before {
+  content: '';
+  position: absolute;
+  inset: -9px -4px;
+}
+
+.backToResultBtn:hover {
+  background: var(--surface-alt);
+}
+
+.backToResultBtn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.chartViewTag {
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-3);
+}
+
+.chartPanel {
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.explainPanel {
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+/* ── Footer de acciones del Form ─────────────────────────────────────────── */
+.footerBar {
+  padding-top: 16px;
+  border-top: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.backStepBtn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: none;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-2);
+  cursor: pointer;
+  font-family: inherit;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.backStepBtn::before {
+  content: '';
+  position: absolute;
+  inset: -5px -2px;
+}
+
+.backStepBtn:hover {
+  background: var(--surface-alt);
+  color: var(--text);
+}
+
+.backStepBtn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.primaryActionBtn {
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 12px;
+  border: none;
+  font-weight: 700;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--primary);
+  color: #ffffff;
+  box-shadow: var(--elevation-xs);
+  cursor: pointer;
+  font-family: inherit;
+  transition: background-color 150ms ease, opacity 150ms ease;
+}
+
+.primaryActionBtn:hover:not(:disabled) {
+  background: var(--primary-hover, var(--primary));
+  opacity: 0.94;
+}
+
+.primaryActionBtn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.primaryActionBtn:disabled {
+  background: var(--surface-alt);
+  color: var(--text-3);
+  border: 1px solid var(--border);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.secondaryActionBtn {
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  font-weight: 700;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface-alt);
+  color: var(--text);
+  cursor: pointer;
+  font-family: inherit;
+  transition: background-color 150ms ease;
+}
+
+.secondaryActionBtn:hover {
+  background: var(--border);
+}
+
+.secondaryActionBtn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.btnSpinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
+  border-radius: 9999px;
+  animation: convSpin 700ms linear infinite;
+}
+
+/* ── Sidebar de Resumen ──────────────────────────────────────────────────── */
+.sidebarBody {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sidebarHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.sidebarTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sidebarBrandIcon {
+  color: var(--primary);
+}
+
+.sidebarTitle {
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-2);
+}
+
+.statusPill {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text-2);
+}
+
+.statusPillResult {
+  font-weight: 700;
+  color: var(--success);
+  background: var(--success-bg);
+  border-color: color-mix(in srgb, var(--success) 30%, transparent);
+}
+
+.statusPillStep3 {
+  color: var(--warning-text);
+  background: color-mix(in srgb, var(--warning-text) 10%, transparent);
+  border-color: color-mix(in srgb, var(--warning-text) 30%, transparent);
+}
+
+.sidebarStack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sidebarPairGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.summaryTile {
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.summaryTileActive {
+  border-color: var(--primary);
+}
+
+.summaryAmount {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -0.015em;
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.breakdownCard {
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.breakdownRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.breakdownRowDivider {
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.breakdownLabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.breakdownLabelStrong {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.breakdownValue {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.breakdownValueStrong {
+  font-size: 12px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.diffBanner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+}
+
+.diffTextGroup {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.diffAmount {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.barsBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 4px;
+}
+
+.barsHeader {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-3);
+}
+
+.barsList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.barRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.barLabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-3);
+  width: 56px;
+  flex-shrink: 0;
+}
+
+.barTrack {
+  flex: 1;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--surface-alt);
+  overflow: hidden;
+}
+
+.barFillContado {
+  height: 100%;
+  border-radius: 9999px;
+  background: var(--text-2);
+  transition: width 300ms ease;
+}
+
+.barFillSuccess {
+  height: 100%;
+  border-radius: 9999px;
+  background: var(--success);
+  transition: width 300ms ease;
+}
+
+.barFillWarning {
+  height: 100%;
+  border-radius: 9999px;
+  background: var(--warning-text);
+  transition: width 300ms ease;
+}
+
+.noteCard {
+  border-radius: 12px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.noteHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.noteBody {
+  font-size: 12px;
+  color: var(--text-2);
+  line-height: 1.45;
+  margin: 0;
+}
+
+.guideList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-2);
+  line-height: 1.5;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.guideItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.guideNumber {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.sidebarFooter {
+  padding-top: 12px;
+  border-top: none;
+  flex-shrink: 0;
+}
+
+.sidebarFooterText {
+  font-size: 12px;
+  color: var(--text-3);
+  line-height: 1.45;
+  display: block;
+}
+
+/* ── Cortes Oficiales ────────────────────────────────────────────────────── */
+@media (min-width: 768px) {
+  .wizardRoot,
+  .wizardGrid {
+    gap: 24px;
+  }
+
+  .formCard {
+    border-radius: 20px;
+    padding: 24px;
+  }
+
+  .sidebarCard {
+    border-radius: 20px;
+    padding: 20px;
+  }
+
+  .stepSubtitle {
+    font-size: 14px;
+  }
+
+  .assumptionsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .verdictCard {
+    padding: 20px;
+  }
+
+  .verdictTitle {
+    font-size: 24px;
+  }
+
+  .verdictLead {
+    font-size: 16px;
+  }
+
+  .verdictBody,
+  .verdictMuted {
+    font-size: 14px;
+  }
+
+  .metricsRow {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .metricAmount,
+  .summaryAmount {
+    font-size: 18px;
+  }
+
+  .chartLinkBtn,
+  .primaryActionBtn,
+  .secondaryActionBtn {
+    font-size: 14px;
+  }
+
+  .footerBar {
+    gap: 12px;
+  }
+
+  .backStepBtn {
+    padding: 8px 14px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .wizardGrid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .wizardMainCol {
+    grid-column: span 7 / span 7;
+  }
+
+  .wizardSideCol {
+    grid-column: span 5 / span 5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stepperCircle,
+  .stepperLabel,
+  .stepperLine,
+  .cuotaChip,
+  .customCuotasBox,
+  .sinInteresBtn,
+  .compositeInputWrap,
+  .syncIpcBtn,
+  .spinIcon,
+  .toggleSwitch,
+  .toggleThumb,
+  .chartLinkBtn,
+  .backToResultBtn,
+  .backStepBtn,
+  .primaryActionBtn,
+  .secondaryActionBtn,
+  .btnSpinner,
+  .summaryTile,
+  .barFillContado,
+  .barFillSuccess,
+  .barFillWarning {
+    transition: none;
+    animation: none;
+  }
+}

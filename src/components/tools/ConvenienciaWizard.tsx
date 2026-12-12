@@ -6,6 +6,7 @@ import { totalDesdeCuota, cuotaDesdeTotal } from '@/utils/ayudasEscritura';
 import { resolverValorCuotaFormulario, resolverTotalCuotasFormulario } from './conveniencia';
 import ConvenienciaForm from './ConvenienciaForm';
 import ConvenienciaSidebar from './ConvenienciaSidebar';
+import styles from './Conveniencia.module.css';
 
 const QUICK_CUOTAS = [3, 6, 12, 18, 24, 36];
 
@@ -341,13 +342,13 @@ export const ConvenienciaWizard: React.FC<ConvenienciaWizardProps> = ({
   );
 
   return (
-    <div className="w-full flex flex-col gap-4 md:gap-6">
+    <div className={styles.wizardRoot}>
       {/* ─────────────────────────────────────────────────────────────
           EXPERIENCIA GUIADA HORIZONTAL DE 2 COLUMNAS (58% / 42%)
          ───────────────────────────────────────────────────────────── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-6 items-start">
+      <div className={styles.wizardGrid}>
         {/* Columna Izquierda: Paso Activo Guiado (~58%) */}
-        <div className="lg:col-span-7 flex flex-col min-w-0">
+        <div className={styles.wizardMainCol}>
           <ConvenienciaForm
             currentStep={currentStep}
             setCurrentStep={setCurrentStep}
@@ -382,7 +383,7 @@ export const ConvenienciaWizard: React.FC<ConvenienciaWizardProps> = ({
         </div>
 
         {/* Columna Derecha: Balance Financiero Persistente (~42%) */}
-        <div className="lg:col-span-5 flex flex-col min-w-0">
+        <div className={styles.wizardSideCol}>
           <ConvenienciaSidebar
             currentStep={currentStep}
             formData={formData}

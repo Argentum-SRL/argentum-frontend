@@ -11,7 +11,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 .wc:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
@@ -19,58 +19,9 @@
   z-index: 35 !important;
 }
 
-
-@media (max-width: 767.98px) {
-  .wc {
-    height: 210px; /* Tamaño fijo tipo tarjeta solo en mobile */
-    box-shadow: var(--elevation-sm);
-  }
-  .frontCard {
-    order: 99;
-    transform: translateY(-16px);
-    /* r03-ok: solapamiento intencional de tarjeta activa en la pila móvil */
-    margin-bottom: -84px !important;
-    z-index: 10;
-  }
-}
-
-/* desktop */
-@media (min-width: 768px) {
-  .wc {
-    width: 100%;
-    border-radius: 20px;
-    aspect-ratio: 1.75 / 1;
-    box-sizing: border-box;
-  }
-
-  .wc:hover {
-    box-shadow: var(--elevation-md);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .wc:hover {
-    transform: translateY(-3px);
-    }
-  }
-}
-
 .archived {
   filter: grayscale(0.8) opacity(0.6);
   transition: filter 0.3s ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-
-.archived:hover {
-  filter: grayscale(0.3) opacity(0.9);
-}
-}
-
-@media (hover: hover) and (pointer: fine) {
-
-.archived:hover {
-  filter: grayscale(0.3) opacity(0.9);
-}
 }
 
 /* ── Fondo clipeado ──────────────────────────────────────────────────────── */
@@ -99,21 +50,6 @@
   flex-direction: column;
 }
 
-@media (max-width: 767.98px) {
-  .wcInner {
-    height: 100%;
-    justify-content: space-between;
-  }
-}
-
-@media (min-width: 768px) {
-  .wcInner {
-    padding: 20px 22px;
-    height: 100%;
-    justify-content: space-between;
-  }
-}
-
 /* ── TOP ROW ─────────────────────────────────────────────────────────────── */
 .wcTop {
   display: flex;
@@ -124,18 +60,6 @@
   pointer-events: none;
   /* Cuando hay logo de tarjeta, el contenido (wcCardLogoRow + chips) se apila
      en columna dentro del flex. El kebab queda auto-push a la derecha. */
-}
-
-@media (max-width: 767.98px) {
-  .wcTop {
-    margin-bottom: 0;
-  }
-}
-
-@media (min-width: 768px) {
-  .wcTop {
-    margin-bottom: 0;
-  }
 }
 
 /* ── Logo circular (banco / efectivo) ───────────────────────────────────── */
@@ -153,22 +77,6 @@
 
 /* ── Logo de tarjeta libre (sin círculo) ─────────────────────────────────── */
 /* Columna izquierda: logo + chips apilados; empuja el kebab al extremo derecho */
-.wcCardLogoCol {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  flex: 1;
-  min-width: 0;
-}
-
-.wcCardLogo {
-  width: 33%;          /* 1/3 del ancho de la tarjeta */
-  max-width: 120px;
-  height: auto;
-  object-fit: contain;
-  display: block;
-}
 
 .wcLogo img {
   width: 100%; height: 100%;
@@ -260,12 +168,7 @@
 }
 
 .chipMonedaLight    { background: rgba(255,255,255,0.15); color: rgba(255,255,255,0.75); }
-.chipPrincipalLight { background: rgba(255,255,255,0.22); color: white; }
 .chipMonedaDark     { background: rgba(0,0,0,0.10); color: rgba(0,0,0,0.60); }
-.chipPrincipalDark  { background: rgba(0,0,0,0.14); color: rgba(0,0,0,0.80); }
-.chipInversion      { display: inline-flex; align-items: center; gap: 2px; }
-.chipInversionLight { background: rgba(255,255,255,0.20); color: white; }
-.chipInversionDark  { background: rgba(0,0,0,0.12); color: rgba(0,0,0,0.80); }
 
 /* ── Kebab — siempre visible en mobile, hover-only en desktop ─────────────── */
 .wcKebab {
@@ -274,20 +177,6 @@
   opacity: 1; /* visible en mobile por defecto */
   z-index: 2;
   pointer-events: auto;
-}
-
-@media (hover: hover) {
-  /* Solo en dispositivos que soportan hover (desktop/trackpad) */
-  .wcKebab {
-    opacity: 0;
-    transition: opacity 150ms ease;
-  }
-
-  .wc:hover .wcKebab,
-  .wc:focus-within .wcKebab,
-  .wcMenuOpen .wcKebab {
-    opacity: 1;
-  }
 }
 
 .kebabBtn {
@@ -412,13 +301,6 @@
   min-width: 0;
 }
 
-@media (min-width: 768px) {
-  .wcBalAmt {
-    font-size: 32px;
-    letter-spacing: -1px;
-  }
-}
-
 .balAmtLight { color: white; }
 .balAmtDark  { color: #111; }
 
@@ -449,51 +331,6 @@
   max-width: 90%;
 }
 
-@media (max-width: 767.98px) {
-  .wcAdd {
-    display: none; /* Oculto en mobile, el botón está en el header */
-  }
-}
-
-@media (min-width: 768px) {
-  .wcAdd {
-    position: relative;
-    bottom: auto;
-    right: auto;
-    z-index: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 0;
-    border-radius: 20px;
-    border: 1.5px dashed #D4D1C7;
-    background: var(--surface);
-    width: 100%;
-    max-width: 100%;
-    height: auto;
-    aspect-ratio: 1.75 / 1;
-    box-sizing: border-box;
-    text-align: center;
-    box-shadow: none;
-    color: inherit;
-    transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
-  }
-
-  .wcAdd:hover {
-    border-color: var(--primary);
-    background: var(--surface-alt);
-    box-shadow: var(--elevation-sm);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .wcAdd:hover {
-    transform: translateY(-3px);
-    }
-  }
-}
-
 .card {
   position: relative;
   background: var(--surface);
@@ -520,24 +357,8 @@
   transition: background 0.2s ease;
 }
 
-.plusIcon {
-  color: #111 !important;
-}
-
-@media (min-width: 768px) {
-  .addIcon {
-    width: 40px; height: 40px;
-    background: #EDECEA;
-  }
-  .plusIcon {
-    color: var(--text-3) !important;
-  }
-  .wcAdd:hover .addIcon {
-    background: var(--primary);
-  }
-  .wcAdd:hover .plusIcon {
-    color: white !important;
-  }
+.addIcon .plusIcon {
+  color: #111;
 }
 
 .addText {
@@ -554,45 +375,12 @@
   transition: color 0.2s ease;
 }
 
-@media (min-width: 768px) {
-  .addTitle {
-    color: var(--text-3);
-  }
-  .wcAdd:hover .addTitle {
-    color: var(--primary);
-  }
-}
-
 /* Subtítulo — oculto en mobile, visible en desktop */
 .addSub {
   display: none;
   font-size: 12px;
   font-weight: 400;
   color: #B0B3BA;
-}
-
-@media (min-width: 768px) {
-  .addSub { display: block; }
-}
-
-/* ── Reduced motion ──────────────────────────────────────────────────────── */
-@media (prefers-reduced-motion: reduce) {
-  .wc, .wcAdd, .wcKebab, .dropdown { animation: none; transition: none; }
-
-  @media (hover: hover) {
-    .wcKebab { opacity: 0; }
-    .wc:hover .wcKebab, .wc:focus-within .wcKebab, .wcMenuOpen .wcKebab { opacity: 1; }
-  }
-
-  .archived,
-.kebabBtn,
-.dropdownItem,
-.card,
-.addIcon,
-.addTitle {
-    transition: none;
-    animation: none;
-  }
 }
 
 /* ── Overlay Button ──────────────────────────────────────────────────────── */
@@ -607,12 +395,6 @@
   z-index: 1;
   border-radius: 18px;
   outline: none;
-}
-
-@media (min-width: 768px) {
-  .overlayBtn {
-    border-radius: 20px;
-  }
 }
 
 .overlayBtn:focus-visible {
@@ -708,16 +490,6 @@
   min-width: 0;
 }
 
-@media (max-width: 767.98px) {
-  .selectName {
-    white-space: normal;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    -webkit-box-orient: vertical;
-  }
-}
-
 .selectBadgeIcon {
   display: inline-flex;
   align-items: center;
@@ -788,4 +560,180 @@
   width: 100%;
   min-width: 0;
   font-variant-numeric: tabular-nums;
+}
+
+/* ── Media queries consolidadas (siempre después de reglas base) ─────────── */
+@media (hover: hover) {
+  /* Solo en dispositivos que soportan hover (desktop/trackpad) */
+  .wcKebab {
+    opacity: 0;
+    transition: opacity 150ms ease;
+  }
+
+  .wc:hover .wcKebab,
+  .wc:focus-within .wcKebab,
+  .wcMenuOpen .wcKebab {
+    opacity: 1;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .archived:hover {
+    filter: grayscale(0.3) opacity(0.9);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .wc {
+    height: clamp(185px, 46vw, 220px);
+    box-shadow: var(--elevation-sm);
+  }
+
+  .frontCard {
+    order: 99;
+    transform: translateY(-16px);
+    /* r03-ok: solapamiento intencional de tarjeta activa en la pila móvil */
+    margin-bottom: -84px !important;
+    z-index: 10;
+  }
+
+  .wcInner {
+    height: 100%;
+    justify-content: space-between;
+  }
+
+  .wcTop {
+    margin-bottom: 0;
+  }
+
+  .wcAdd {
+    display: none; /* Oculto en mobile, el botón está en el header */
+  }
+
+  .selectName {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+}
+
+@media (min-width: 768px) {
+  .wc {
+    width: 100%;
+    border-radius: 20px;
+    aspect-ratio: 1.75 / 1;
+    box-sizing: border-box;
+  }
+
+  .wc:hover {
+    box-shadow: var(--elevation-md);
+  }
+
+  .wcInner {
+    padding: 20px 22px;
+    height: 100%;
+    justify-content: space-between;
+  }
+
+  .wcTop {
+    margin-bottom: 0;
+  }
+
+  .wcBalAmt {
+    font-size: 32px;
+    letter-spacing: -1px;
+  }
+
+  .wcAdd {
+    position: relative;
+    bottom: auto;
+    right: auto;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 0;
+    border-radius: 20px;
+    border: 1.5px dashed #D4D1C7;
+    background: var(--surface);
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: 1.75 / 1;
+    box-sizing: border-box;
+    text-align: center;
+    box-shadow: none;
+    color: inherit;
+    transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  }
+
+  .wcAdd:hover {
+    border-color: var(--primary);
+    background: var(--surface-alt);
+    box-shadow: var(--elevation-sm);
+  }
+
+  .addIcon {
+    width: 40px;
+    height: 40px;
+    background: #EDECEA;
+  }
+
+  .addIcon .plusIcon {
+    color: var(--text-3);
+  }
+
+  .wcAdd:hover .addIcon {
+    background: var(--primary);
+  }
+
+  .wcAdd:hover .addIcon .plusIcon {
+    color: white;
+  }
+
+  .addTitle {
+    color: var(--text-3);
+  }
+
+  .wcAdd:hover .addTitle {
+    color: var(--primary);
+  }
+
+  .addSub {
+    display: block;
+  }
+
+  .overlayBtn {
+    border-radius: 20px;
+  }
+}
+
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  .wc:hover {
+    transform: translateY(-3px);
+  }
+
+  .wcAdd:hover {
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wc,
+  .wcAdd,
+  .wcKebab,
+  .dropdown,
+  .archived,
+  .kebabBtn,
+  .dropdownItem,
+  .card,
+  .addIcon,
+  .addTitle {
+    transition: none;
+    animation: none;
+  }
 }

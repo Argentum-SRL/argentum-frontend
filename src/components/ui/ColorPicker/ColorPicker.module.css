@@ -47,17 +47,8 @@
   box-shadow: var(--focus-ring);
 }
 
-.trigger:focus,
-.trigger:focus-visible,
-.triggerOpen:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
-  outline-offset: 2px;
-}
-
-.trigger:focus,
-.trigger:focus-visible,
-.triggerOpen:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
+.trigger:focus-visible {
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
@@ -117,13 +108,6 @@
   padding: 12px 0 14px;
 }
 
-@media (min-width: 768px) {
-  .presetGrid {
-    padding: 14px 14px 10px;
-    gap: 6px;
-  }
-}
-
 .presetBtn {
   width: 100%;
   aspect-ratio: 1;
@@ -174,12 +158,6 @@
   margin: 0;
 }
 
-@media (min-width: 768px) {
-  .separator {
-    margin: 0 14px;
-  }
-}
-
 .hexRow {
   display: flex;
   align-items: center;
@@ -187,28 +165,13 @@
   padding: 14px 0;
 }
 
-@media (min-width: 768px) {
-  .hexRow {
-    padding: 10px 14px;
-    gap: 8px;
-  }
-}
-
 .hexPreview {
   width: 36px;
   height: 36px;
-  border-radius:10px;
+  border-radius: 10px;
   border: 2px solid #fff;
   box-shadow: var(--elevation-xs);
   flex-shrink: 0;
-}
-
-@media (min-width: 768px) {
-  .hexPreview {
-    width: 26px;
-    height: 26px;
-    border-radius:8px;
-  }
 }
 
 .hexInput {
@@ -218,7 +181,7 @@
   padding: 0 12px;
   background: var(--surface-alt);
   border: 1px solid transparent;
-  border-radius:12px;
+  border-radius: 12px;
   font-family: 'JetBrains Mono', 'Fira Mono', monospace;
   font-size: 14px;
   font-weight: 600;
@@ -227,15 +190,6 @@
   text-transform: uppercase;
   letter-spacing: 0.04em;
   transition: border-color 0.15s ease, background 0.15s ease;
-}
-
-@media (min-width: 768px) {
-  .hexInput {
-    height: 34px;
-    padding: 0 10px;
-    font-size: 13px;
-    border-radius:8px;
-  }
 }
 
 .hexInput:focus {
@@ -250,18 +204,6 @@
   background: var(--surface);
 }
 
-@media (max-width: 767.98px) {
-  .hexInput {
-    font-size: var(--control-font-mobile);
-    height: var(--control-h);
-  }
-  .presetBtn::before {
-    content: '';
-    position: absolute;
-    inset: -6px;
-  }
-}
-
 /* ─── DONE BUTTON ─────────────────────────────────── */
 .doneBtn {
   display: flex;
@@ -270,7 +212,7 @@
   width: 100%;
   height: 44px;
   margin: 4px 0 0;
-  border-radius:12px;
+  border-radius: 12px;
   border: none;
   background: var(--primary);
   color: #fff;
@@ -281,14 +223,49 @@
   transition: opacity 0.12s ease, transform 0.1s ease;
 }
 
+.doneBtn:hover {
+  opacity: 0.92;
+}
+
+.doneBtn:active {
+  transform: scale(0.98);
+}
+
 @media (min-width: 768px) {
+  .presetGrid {
+    padding: 14px 14px 10px;
+    gap: 6px;
+  }
+
+  .separator {
+    margin: 0 14px;
+  }
+
+  .hexRow {
+    padding: 10px 14px;
+    gap: 8px;
+  }
+
+  .hexPreview {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+  }
+
+  .hexInput {
+    height: 34px;
+    padding: 0 10px;
+    font-size: 13px;
+    border-radius: 8px;
+  }
+
   .doneBtn {
     position: relative;
     width: calc(100% - 28px);
     margin: 4px 14px 12px;
     height: 34px;
     font-size: 13px;
-    border-radius:8px;
+    border-radius: 8px;
   }
 
   .doneBtn::before {
@@ -298,12 +275,17 @@
   }
 }
 
-.doneBtn:hover {
-  opacity: 0.92;
-}
+@media (max-width: 767.98px) {
+  .hexInput {
+    font-size: var(--control-font-mobile);
+    height: var(--control-h);
+  }
 
-.doneBtn:active {
-  transform: scale(0.98);
+  .presetBtn::before {
+    content: '';
+    position: absolute;
+    inset: -6px;
+  }
 }
 
 /* ─── ANIMATIONS ──────────────────────────────────── */
@@ -335,10 +317,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bottomSheetOverlay,
-  .bottomSheet,
   .panel {
-    animation: none !important;
+    animation: none;
   }
   .trigger,
   .doneBtn,

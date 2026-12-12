@@ -32,6 +32,21 @@ La escala de espaciado de Argentum está calibrada para ofrecer ritmo vertical a
 | `--space-4xl` | `40px` | Márgenes estructurales y descansos visuales amplios. |
 | `--space-5xl` | `48px` | Separación máxima entre macrosecciones de layout. |
 
+### 2.1 Escala Tipográfica Canónica y Contenedor Máximo (`tokens.css`)
+
+| Token | Valor | Uso Normativo |
+| :--- | :--- | :--- |
+| `--text-xs` | `0.6875rem` (11px) | Piso tipográfico de microetiquetas, badges y leyendas legibles. |
+| `--text-sm` | `0.75rem` (12px) | Metadatos, ayudas, subtítulos secundarios y etiquetas de campos. |
+| `--text-base` | `0.84375rem` (13.5px) | Texto de lectura estándar, filas de listas y botones secundarios. |
+| `--text-md` | `0.9375rem` (15px) | Títulos de tarjeta, controles desktop y texto destacado. |
+| `--text-lg` | `1.0625rem` (17px) | Subtítulos de sección y encabezados internos. |
+| `--text-xl` | `1.25rem` (20px) | Encabezados secundarios mayores y cifras destacadas. |
+| `--page-title-size` | `clamp(1.375rem, 1.15rem + 0.8vw, 1.625rem)` | Título principal de página (`h1`), fluido de 22px en celular a 26px en escritorio. |
+| `--content-max-w` | `1440px` (`1600px` en `>= 1920px`, `1760px` en `>= 2560px`) | Ancho máximo centrado del contenedor `.content` de `AppLayout` (`margin-inline: auto`). |
+
+En monitores amplios, `tokens.css` escala la raíz `html` (`106.25%` desde `1920px` y `112.5%` desde `2560px`) junto con `--screen-scale` (`1`, `1.1`, `1.2`), manteniendo proporciones legibles en pantallas Full HD, QHD y 4K sin crear cortes ad-hoc en componentes.
+
 ---
 
 ## 3. Sombras, Niveles, Alcance y Regla de Contención
@@ -477,8 +492,11 @@ La arquitectura responsive de Argentum usa tres rangos oficiales, idénticos en 
 | `768px - 1023,98px` | Tablet | `@media (min-width: 768px) and (max-width: 1023.98px)` | Modales flotantes centrados |
 | `>= 1024px` | Escritorio | `@media (min-width: 1024px)` | Layout de escritorio completo |
 
-- **Escala de pantallas grandes:** `min-width: 1440px`, `1920px` y `2560px` se permiten **solo** en `src/styles/tokens.css` para el factor `--screen-scale` (`1`, `1.1`, `1.2`).
-- **Legado congelado:** Todo otro punto de corte existente (ej. `639`, `640`, `480`, `479`, `420`, `360`, `600`, `920`, `1100`, etc.) queda congelado en `src/styles/puntosDeCorte.test.ts` (solo puede bajar; las fases por área lo reemplazan por diseño fluido o corte justificado por contenido).
+- **Escala de pantallas grandes:** `min-width: 1440px`, `1920px` y `2560px` se permiten **solo** en `src/styles/tokens.css` para el factor `--screen-scale` (`1`, `1.1`, `1.2`), el ancho máximo centrado `--content-max-w` (`1440px` / `1600px` / `1760px`) y el escalado raíz en `html` (`106.25%` desde `1920px`, `112.5%` desde `2560px`).
+- **Tailwind restringido a cortes oficiales (`T-A7`):** `tailwind.config.js` solo declara `md: '768px'` y `lg: '1024px'`. Quedan prohibidos `xs:`, `sm:`, `xl:` y `2xl:` en todo `src/**/*.tsx`.
+- **Bloques `@media` consolidados (`R8`):** cada archivo `.css` físico contiene como máximo un bloque `@media` por condición normalizada, siempre después de las reglas base (`cascadaMedia.test.ts` cubre también descendientes/modificadores base posteriores a `@media (max-width: 767.98px)`).
+- **Foco accesible válido (`AC.9`):** `--focus-ring` es un valor de `box-shadow` y **nunca** debe usarse como color dentro de `outline` (usar `outline: 2px solid var(--primary); outline-offset: 2px;` o `box-shadow: var(--focus-ring);`), y se prohíbe el selector duplicado `:focus-visible:focus-visible`.
+- **Legado en cero:** `src/styles/puntosDeCorte.test.ts` fija `LEGADO = {}` y `TOPE_LEGADO = 0`.
 - **Lectura de ancho en JS:** El ancho en JS se lee solo con `useViewport` (`src/hooks/useViewport.ts`); prohibido `window.innerWidth` para decidir celular/tablet/escritorio y `matchMedia` de ancho fuera del hook.
 - **Montos que no entran:** `MontoFit` (`src/components/ui/MontoFit`) muestra completo o corto (`formatMontoCorto`), nunca `'…'` ni achicando la letra. `PageSummaryBar`: todo ítem con monto lleva `valorCorto`.
 - **Gráficos de barras (Presupuestos y Metas):** columna mínima 86px; asoma media barra si no entran todas; nombre hasta 2 renglones.
@@ -517,16 +535,18 @@ Toda verificación o certificación responsive debe comprobar el correcto render
 | Pestañas y selectores pendientes (Perfil: animación hover en íconos; Administración: AdminPage, AnimacionPreviewPage, MonitorWppPanel; Dashboard: switch $/%; PresupuestoModal: presets multiselección; PagarResumenModal: quickChips; tarjetas de elección: onboarding, CicloFinancieroSelector, StepMoneda, SuscripcionModal catálogo; BalanceCard: botones de moneda) | Pendiente | Tandas siguientes |
 | Espaciado modales: saltadas (SuscripcionModal, ProyeccionModal) | Pendiente | Estructura |
 | Altura adaptativa: resto de modales | Hecho | Tanda 3l |
-| Transacciones | Pendiente | Fases Futuras |
-| Transferencias | Pendiente | Fases Futuras |
-| Tarjetas | Pendiente | Fases Futuras |
-| Metas | Pendiente | Fases Futuras |
-| Presupuestos | Pendiente | Fases Futuras |
-| Billeteras | Pendiente | Fases Futuras |
-| Suscripciones | Pendiente | Fases Futuras |
-| Dashboard | Pendiente | Fases Futuras |
-| Perfil | Pendiente | Fases Futuras |
-| Herramientas / Admin | Completado | Rediseñado en fase_j3b_panel_admin |
+| Transacciones | Completado | fase_responsive_front_total |
+| Transferencias | Completado | fase_responsive_front_total |
+| Tarjetas | Completado | fase_responsive_front_total |
+| Metas | Completado | fase_responsive_front_total |
+| Presupuestos | Completado | fase_responsive_front_total |
+| Billeteras | Completado | fase_responsive_front_total |
+| Suscripciones | Completado | fase_responsive_front_total |
+| Lo que se repite | Completado | fase_responsive_front_total |
+| Análisis | Completado | fase_responsive_front_total |
+| Dashboard | Completado | fase_responsive_front_total |
+| Perfil | Completado | fase_responsive_front_total |
+| Herramientas / Admin | Completado | Rediseñado en fase_j3b_panel_admin y unificado en fase_responsive_front_total |
 
 ---
 
@@ -862,6 +882,8 @@ Para garantizar alineación matemática perfecta y ausencia de saltos o desaline
    - **Margen superior en escritorio (Eje Y Top en Desktop):**
      - El encabezado desktop unificado es flotante (`56px` + `12px` top) y `AppLayout.module.css` aplica `padding-top: 68px` en `.main` y `padding: 40px ...` en `.content`.
      - *Prohibición:* Las páginas hijas inician inmediatamente con su encabezado a `padding: 0`. Prohibido añadir `padding-top: 24px` propio en desktop (como el previo en `LoQueSeRepitePage`), que hacía descender el título respecto a las demás pantallas.
+   - **Contenedor centrado en monitores amplios (`AppLayout`):** `.content` limita su ancho con `max-width: var(--content-max-w)` (`1440px` base, `1600px` en `>= 1920px`, `1760px` en `>= 2560px`) y se centra mediante `margin-inline: auto`.
+   - **Alcance ampliado de R35:** La regla `R35` en `scripts/audit-design-rules.mjs` audita **todos** los archivos CSS bajo `src/pages/app/**` (incluyendo subcomponentes como `Tab*.module.css`), prohibiendo `padding-bottom` con `env(safe-area-inset-bottom)` en flujos normales de página y espaciadores `::after` con `height >= 16px` o `safe-area-inset-bottom` en contenedores de página.
 
 ### 17.2 Tokens Canónicos de Ritmo Vertical entre Bloques
 Los contenedores principales de página (`.page`, `.root`, `.container`) se estructuran como columnas flexibles con la escala canónica:
@@ -942,7 +964,7 @@ Para garantizar consistencia visual absoluta en todas las ventanas, modales, pan
 3. **Tokens de Color y Estados de Interacción:**
    - **Reposo:** `background: var(--surface-alt); color: var(--text-2);`.
    - **Hover / Active:** `background: var(--border); color: var(--text);`.
-   - **Focus visible:** `outline: 2px solid var(--focus-ring, var(--primary)); outline-offset: 2px;`.
+   - **Focus visible:** `outline: 2px solid var(--primary); outline-offset: 2px;` (o `box-shadow: var(--focus-ring);`; prohibido pasar `var(--focus-ring)` dentro de `outline`).
    - **Transición suave:** `transition: background-color 120ms ease, color 120ms ease;` con cobertura `prefers-reduced-motion: reduce`.
 4. **Candado Pre-Push (R37):** La regla automática **R37** en `scripts/audit-design-rules.mjs` verifica que ningún archivo CSS de vistas (`pages/app/**`) o componentes (`components/**`) declare botones de cierre con `border-radius` no circular. Cualquier transgresión aborta inmediatamente el `git push`.
 

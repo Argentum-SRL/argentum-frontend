@@ -99,7 +99,7 @@ export const UsuariosLista: React.FC<UsuariosListaProps> = ({
   onSelect,
   onRetry,
 }) => {
-  const { esCelular: esPantallaChica } = useViewport()
+  const { esCelular: esPantallaChica, esEscritorio } = useViewport()
 
   const conteos = data?.conteos_estado
   const opcionesEstado: SelectOption[] = [
@@ -195,124 +195,126 @@ export const UsuariosLista: React.FC<UsuariosListaProps> = ({
         />
       ) : (
         <>
-          <div className={styles.desktopTableWrap}>
-            <table className={styles.table}>
-              <colgroup>
-                <col />
-                <col className={styles.colEstado} />
-                <col className={styles.colMov} />
-                <col className={styles.colCosto} />
-              </colgroup>
-              <thead>
-                <tr>
-                  <th className={styles.th}>Usuario</th>
-                  <th className={styles.th}>Estado</th>
-                  <th className={`${styles.th} ${styles.thRight}`}>Movimientos del mes</th>
-                  <th className={`${styles.th} ${styles.thRight}`}>
-                    <span>
-                      <TextoConAyuda
-                        texto="Costo estimado"
-                        ayuda={{
-                          titulo: AYUDA_COSTO_ESTIMADO.titulo,
-                          intro: AYUDA_COSTO_ESTIMADO.texto,
-                        }}
-                      />
-                    </span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {usuarios.map((u) => {
-                  const selected = selectedId === u.id
-                  return (
-                    <tr
-                      key={u.id}
-                      role="button"
-                      tabIndex={0}
-                      aria-selected={selected}
-                      className={`${styles.tableRow} ${selected ? styles.tableRowSelected : ''}`}
-                      onClick={() => onSelect(u.id)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault()
-                          onSelect(u.id)
-                        }
-                      }}
-                    >
-                      <td className={`${styles.td} ${styles.firstCell}`}>
-                        <div className={styles.userCell}>
-                          <AvatarUsuario
-                            fotoUrl={u.foto_url}
-                            nombre={u.nombre}
-                            apellido={u.apellido}
-                            email={u.email}
-                            tamano={32}
-                          />
-                          <div className={styles.userText}>
-                            <span className={styles.userName}>
-                              {nombreUsuario(u)}
-                              {u.is_admin && <span className={styles.adminText}> · Admin</span>}
-                            </span>
-                            <span className={styles.userEmail}>{u.email || 'Sin email'}</span>
-                          </div>
-                        </div>
-                      </td>
-                      <td className={styles.td}>
-                        <PuntoEstado estado={u.estado_visible} />
-                      </td>
-                      <td className={`${styles.td} ${styles.tdRight} ${styles.numCell}`}>
-                        {formatearCantidad(u.movimientos_mes)}
-                      </td>
-                      <td className={`${styles.td} ${styles.tdRight} ${styles.numCell}`}>
-                        {formatMonto(u.costo_mes_ars, 'ARS')}
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
-
-          <div className={styles.mobileList}>
-            {usuarios.map((u) => {
-              const selected = selectedId === u.id
-              const movTexto =
-                u.movimientos_mes === 1
-                  ? '1 movimiento'
-                  : `${formatearCantidad(u.movimientos_mes)} movimientos`
-              return (
-                <button
-                  key={u.id}
-                  type="button"
-                  aria-selected={selected}
-                  className={`${styles.mobileRow} ${selected ? styles.mobileRowSelected : ''}`}
-                  onClick={() => onSelect(u.id)}
-                >
-                  <AvatarUsuario
-                    fotoUrl={u.foto_url}
-                    nombre={u.nombre}
-                    apellido={u.apellido}
-                    email={u.email}
-                    tamano={40}
-                  />
-                  <div className={styles.mobileRowInfo}>
-                    <span className={styles.userName}>
-                      {nombreUsuario(u)}
-                      {u.is_admin && <span className={styles.adminText}> · Admin</span>}
-                    </span>
-                    <div className={styles.mobileMeta}>
-                      <span className={styles.metaPieza}>
-                        <PuntoEstado estado={u.estado_visible} />
+          {esEscritorio ? (
+            <div className={styles.desktopTableWrap}>
+              <table className={styles.table}>
+                <colgroup>
+                  <col />
+                  <col className={styles.colEstado} />
+                  <col className={styles.colMov} />
+                  <col className={styles.colCosto} />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th className={styles.th}>Usuario</th>
+                    <th className={styles.th}>Estado</th>
+                    <th className={`${styles.th} ${styles.thRight}`}>Movimientos del mes</th>
+                    <th className={`${styles.th} ${styles.thRight}`}>
+                      <span>
+                        <TextoConAyuda
+                          texto="Costo estimado"
+                          ayuda={{
+                            titulo: AYUDA_COSTO_ESTIMADO.titulo,
+                            intro: AYUDA_COSTO_ESTIMADO.texto,
+                          }}
+                        />
                       </span>
-                      <span className={styles.metaPieza}>{movTexto}</span>
-                      <span className={styles.metaPieza}>{formatMonto(u.costo_mes_ars, 'ARS')}</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {usuarios.map((u) => {
+                    const selected = selectedId === u.id
+                    return (
+                      <tr
+                        key={u.id}
+                        role="button"
+                        tabIndex={0}
+                        aria-selected={selected}
+                        className={`${styles.tableRow} ${selected ? styles.tableRowSelected : ''}`}
+                        onClick={() => onSelect(u.id)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault()
+                            onSelect(u.id)
+                          }
+                        }}
+                      >
+                        <td className={`${styles.td} ${styles.firstCell}`}>
+                          <div className={styles.userCell}>
+                            <AvatarUsuario
+                              fotoUrl={u.foto_url}
+                              nombre={u.nombre}
+                              apellido={u.apellido}
+                              email={u.email}
+                              tamano={32}
+                            />
+                            <div className={styles.userText}>
+                              <span className={styles.userName}>
+                                {nombreUsuario(u)}
+                                {u.is_admin && <span className={styles.adminText}> · Admin</span>}
+                              </span>
+                              <span className={styles.userEmail}>{u.email || 'Sin email'}</span>
+                            </div>
+                          </div>
+                        </td>
+                        <td className={styles.td}>
+                          <PuntoEstado estado={u.estado_visible} />
+                        </td>
+                        <td className={`${styles.td} ${styles.tdRight} ${styles.numCell}`}>
+                          {formatearCantidad(u.movimientos_mes)}
+                        </td>
+                        <td className={`${styles.td} ${styles.tdRight} ${styles.numCell}`}>
+                          {formatMonto(u.costo_mes_ars, 'ARS')}
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className={styles.mobileList}>
+              {usuarios.map((u) => {
+                const selected = selectedId === u.id
+                const movTexto =
+                  u.movimientos_mes === 1
+                    ? '1 movimiento'
+                    : `${formatearCantidad(u.movimientos_mes)} movimientos`
+                return (
+                  <button
+                    key={u.id}
+                    type="button"
+                    aria-selected={selected}
+                    className={`${styles.mobileRow} ${selected ? styles.mobileRowSelected : ''}`}
+                    onClick={() => onSelect(u.id)}
+                  >
+                    <AvatarUsuario
+                      fotoUrl={u.foto_url}
+                      nombre={u.nombre}
+                      apellido={u.apellido}
+                      email={u.email}
+                      tamano={40}
+                    />
+                    <div className={styles.mobileRowInfo}>
+                      <span className={styles.userName}>
+                        {nombreUsuario(u)}
+                        {u.is_admin && <span className={styles.adminText}> · Admin</span>}
+                      </span>
+                      <div className={styles.mobileMeta}>
+                        <span className={styles.metaPieza}>
+                          <PuntoEstado estado={u.estado_visible} />
+                        </span>
+                        <span className={styles.metaPieza}>{movTexto}</span>
+                        <span className={styles.metaPieza}>{formatMonto(u.costo_mes_ars, 'ARS')}</span>
+                      </div>
                     </div>
-                  </div>
-                  <ChevronRight size={18} className={styles.mobileChevron} aria-hidden="true" />
-                </button>
-              )
-            })}
-          </div>
+                    <ChevronRight size={18} className={styles.mobileChevron} aria-hidden="true" />
+                  </button>
+                )
+              })}
+            </div>
+          )}
 
           <div className={styles.paginationFooter}>
             <span className={styles.rangeText}>{rangoPagina(page, limit, total)}</span>

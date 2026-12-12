@@ -437,12 +437,6 @@
   box-shadow: var(--elevation-xs);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .movimientosNavCard:hover {
-  transform: translateY(-1px);
-  }
-}
-
 .movimientosNavCard:active {
   transform: scale(0.99);
 }
@@ -491,12 +485,6 @@
 
 .movimientosNavCard:hover .movimientosNavArrow {
   color: var(--text);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .movimientosNavCard:hover .movimientosNavArrow {
-  transform: translateX(2px);
-  }
 }
 
 /* ── Content Section: Transacciones & Historial ────────────────────────────── */
@@ -770,13 +758,6 @@
   transition: opacity var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .primaryBtn:hover {
-    opacity: 0.9;
-    transform: translateY(-1px);
-  }
-}
-
 .primaryBtn:active {
   transform: scale(0.98);
 }
@@ -871,12 +852,6 @@
   opacity: 0.9;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .renewActionBtn:hover {
-  transform: translateY(-1px);
-  }
-}
-
 .renewActionBtn:active {
   transform: scale(0.98);
 }
@@ -912,6 +887,25 @@
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .movimientosNavCard:hover {
+    transform: translateY(-1px);
+  }
+
+  .movimientosNavCard:hover .movimientosNavArrow {
+    transform: translateX(2px);
+  }
+
+  .primaryBtn:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+  }
+
+  .renewActionBtn:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
 }
 
 @media (max-width: 767.98px) {

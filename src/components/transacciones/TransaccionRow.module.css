@@ -43,13 +43,6 @@
 }
 
 /* Estado pendiente con resplandor sutil */
-.rowPendiente {
-  background: rgba(245, 158, 11, 0.04);
-}
-
-.rowClickable.rowPendiente:hover {
-  background: rgba(245, 158, 11, 0.08);
-}
 
 /* ── 1. Avatar Squircle ─────────────────────────────────────────────── */
 .avatarContainer {
@@ -63,12 +56,6 @@
   position: relative;
   border: 1px solid var(--border);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .rowClickable:hover .avatarContainer {
-    transform: scale(1.04);
-  }
 }
 
 .avatarEgreso {
@@ -110,26 +97,6 @@
   color: var(--primary, #2563EB);
 }
 
-.avatarBadge {
-  position: absolute;
-  top: -4px;
-  right: -4px;
-  width: 16px;
-  height: 16px;
-  border-radius: 6px;
-  background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
-  color: #FFFFFF;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: var(--elevation-xs);
-  border: 1.5px solid var(--surface);
-}
-
-.sparkleIcon {
-  color: #FFFFFF;
-}
-
 /* ── 2. Information Area ─────────────────────────────────────────────── */
 .infoArea {
   flex: 1;
@@ -161,13 +128,6 @@
   letter-spacing: -0.01em;
 }
 
-.badgesWrapper {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
-}
-
 .badge {
   display: inline-flex;
   align-items: center;
@@ -178,63 +138,6 @@
   font-weight: 700;
   letter-spacing: 0.02em;
   text-transform: uppercase;
-}
-
-.badgePendiente {
-  background: #FEF3C7;
-  color: #B45309;
-  border: 1px solid rgba(217, 119, 6, 0.2);
-}
-
-[data-theme="dark"] .badgePendiente {
-  background: rgba(245, 158, 11, 0.15);
-  color: #FBBF24;
-  border-color: rgba(245, 158, 11, 0.3);
-}
-
-.badgeCuota {
-  background: #EEF2FF;
-  color: #4338CA;
-  border: 1px solid rgba(79, 70, 229, 0.18);
-}
-
-[data-theme="dark"] .badgeCuota {
-  background: rgba(99, 102, 241, 0.15);
-  color: #A5B4FC;
-  border-color: rgba(99, 102, 241, 0.3);
-}
-
-.badgeRecurrente {
-  background: #F0FDF4;
-  color: #15803D;
-  border: 1px solid rgba(22, 163, 74, 0.18);
-}
-
-[data-theme="dark"] .badgeRecurrente {
-  background: rgba(34, 197, 94, 0.15);
-  color: #86EFAC;
-  border-color: rgba(34, 197, 94, 0.3);
-}
-
-.badgeApartado {
-  background: var(--primary-subtle, rgba(37, 99, 235, 0.1));
-  color: var(--primary, #2563EB);
-  border: 1px solid var(--border);
-}
-
-.badgeRetiroMeta {
-  background: var(--surface-alt);
-  color: var(--text-2);
-  border: 1px solid var(--border);
-}
-
-.aclaracionText {
-  font-size: 12px;
-  color: var(--text-3);
-  font-weight: 400;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 /* ── Desktop Meta Sub-row ───────────────────────────────────────────── */
@@ -300,13 +203,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.metaTime {
-  font-size: 12px;
-  color: var(--text-3);
-  font-variant-numeric: tabular-nums;
-  flex-shrink: 0;
 }
 
 /* ── Mobile Subtitle (Limpio y sin saturación) ───────────────────────── */
@@ -399,8 +295,8 @@
   color: var(--text-2);
 }
 
-.amountNada {
-  color: var(--text-3) !important;
+.amount.amountNada {
+  color: var(--text-3);
 }
 
 .saldoDespues {
@@ -464,13 +360,6 @@
   opacity: 1;
 }
 
-@media (hover: hover) and (pointer: fine) {
-
-  .row:hover .deleteBtn {
-  transform: scale(1);
-  }
-}
-
 .deleteBtn:hover {
   background: var(--error-bg);
   color: var(--error);
@@ -489,29 +378,40 @@
   opacity: 0.9;
 }
 
-@media (hover: hover) and (pointer: fine) {
-
-  .rowClickable:hover .chevronAffordance {
-  transform: translateX(2px);
-  }
-}
-
 /* ── Visibilidad Condicional Desktop vs Mobile ──────────────────────── */
 .desktopOnly {
-  display: flex !important;
+  display: flex;
 }
 
 .mobileOnly {
-  display: none !important;
+  display: none;
+}
+
+.reintegroIconRecibido {
+  color: var(--success);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.reintegroIconPendiente {
+  color: var(--text-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  flex-shrink: 0;
 }
 
 @media (max-width: 767.98px) {
   .desktopOnly {
-    display: none !important;
+    display: none;
   }
 
   .mobileOnly {
-    display: flex !important;
+    display: flex;
   }
 
   .row {
@@ -538,41 +438,32 @@
     font-size: 14.5px;
   }
 
-  .badgeText {
-    display: none;
-  }
-
   .badge {
     padding: 2.5px 4.5px;
     border-radius: 4px;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (hover: hover) and (pointer: fine) {
+  .rowClickable:hover .avatarContainer {
+    transform: scale(1.04);
+  }
 
-  .rowClickable,
-.avatarContainer,
-.deleteBtn,
-.chevronAffordance {
-    transition: none;
-    animation: none;
+  .row:hover .deleteBtn {
+    transform: scale(1);
+  }
+
+  .rowClickable:hover .chevronAffordance {
+    transform: translateX(2px);
   }
 }
 
-.reintegroIconRecibido {
-  color: var(--success);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-  flex-shrink: 0;
-}
-
-.reintegroIconPendiente {
-  color: var(--text-2);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-  flex-shrink: 0;
+@media (prefers-reduced-motion: reduce) {
+  .rowClickable,
+  .avatarContainer,
+  .deleteBtn,
+  .chevronAffordance {
+    transition: none;
+    animation: none;
+  }
 }

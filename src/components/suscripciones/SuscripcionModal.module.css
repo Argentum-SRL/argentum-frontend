@@ -80,22 +80,8 @@
   visibility: hidden;
 }
 
-.slideExitRight {
-  transform: translateX(100%);
-  opacity: 0;
-  pointer-events: none;
-  visibility: hidden;
-}
-
 .slideEnterRight {
   transform: translateX(100%);
-  opacity: 0;
-  pointer-events: none;
-  visibility: hidden;
-}
-
-.slideEnterLeft {
-  transform: translateX(-100%);
   opacity: 0;
   pointer-events: none;
   visibility: hidden;

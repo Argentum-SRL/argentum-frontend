@@ -426,22 +426,10 @@
 }
 
 /* ── Utility Classes ─────────────────────────────────────────────────────── */
-.inputWrapperIcon {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
 
 .summaryLbl {
   font-size: 11px;
   color: rgba(255, 255, 255, 0.55);
-}
-
-.summaryVal {
-  font-size: 13px;
-  font-weight: 700;
-  color: white;
 }
 
 .cuotaHijaWarning {
@@ -532,7 +520,6 @@
   cursor: not-allowed;
 }
 
-
 .descFechaRow {
   display: flex;
   gap: var(--modal-field-gap); /* Separación estándar entre campos */
@@ -549,15 +536,6 @@
   width: clamp(108px, calc(100.8571px + 2.2321vw), 118px);
   min-width: 0;
 }
-
-.flex2 {
-  flex: 2;
-}
-
-.flex1 {
-  flex: 1;
-}
-
 
 /* ── Empty State Billetera / Tarjeta en Carrusel ─────────────────────────── */
 .emptyWalletBox {
@@ -624,7 +602,6 @@
     font-size: 16px;
   }
 
-  .montoHeroPrefix,
   .montoHeroField {
     font-size: 26px !important;
   }
@@ -639,21 +616,6 @@
   }
 }
 
-@media (max-height: 720px) {
-  .montoHeroPrefix,
-  .montoHeroField {
-    font-size: 26px !important;
-  }
-
-  .formFooter {
-    padding: 8px var(--modal-pad-x) var(--modal-footer-pad-bottom); /* Separación oficial del pie */
-  }
-
-  .cancelBtn,
-  .submitBtn {
-    font-size: 13px;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
 
   .planCustomBtn,
@@ -676,5 +638,4 @@
     animation: none;
   }
 }
-
 

@@ -104,12 +104,7 @@
 }
 
 .closeBtn:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.closeBtn:focus-visible:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
@@ -149,37 +144,6 @@
 }
 
 /* Empty State */
-.emptyState {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: var(--space-3xl) var(--modal-pad-x);
-  color: var(--text-3);
-}
-
-.emptyIcon {
-  width: 48px;
-  height: 48px;
-  margin-bottom: 16px;
-  color: var(--text-3);
-  opacity: 0.6;
-}
-
-.emptyTitle {
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--text);
-  margin: 0 0 8px 0;
-}
-
-.emptyText {
-  font-size: 14px;
-  margin: 0;
-  max-width: 320px;
-  line-height: 1.5;
-}
 
 /* Agrupadores */
 .group {
@@ -237,12 +201,7 @@
 }
 
 .gridCard:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.gridCard:focus-visible:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
@@ -254,12 +213,6 @@
 
 .gridCardActive {
   transform: translateY(-1px);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .gridCard:hover {
-    transform: translateY(-1px);
-  }
 }
 
 :global([data-theme="dark"]) .gridCard {
@@ -285,20 +238,6 @@
 
 .gridCardActive .iconWrapper {
   transform: scale(1.05);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .gridCard:hover .iconWrapper {
-    transform: scale(1.05);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .closeBtn,
-  .gridCard,
-  .iconWrapper {
-    transition: none;
-  }
 }
 
 /* Temas de color de los iconos */
@@ -395,19 +334,6 @@
 }
 
 /* Skeleton pulse loading */
-.loadingWrapper {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  color: var(--text-3);
-}
-
-.spinner {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
 
 .skeletonList {
   display: flex;
@@ -441,15 +367,24 @@
   }
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .gridCard:hover {
+    transform: translateY(-1px);
+  }
+
+  .gridCard:hover .iconWrapper {
+    transform: scale(1.05);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .closeBtn,
-  .actionItem,
-  .resultCard {
+  .closeBtn {
     transition: none;
     transform: none;
   }
+
   .gridCard,
-.iconWrapper {
+  .iconWrapper {
     transition: none;
     animation: none;
   }

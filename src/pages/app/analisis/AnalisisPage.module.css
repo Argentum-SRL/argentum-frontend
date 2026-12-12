@@ -11,18 +11,6 @@
   box-sizing: border-box;
 }
 
-@media (max-width: 767.98px) {
-  .page {
-    padding-top: 0;
-  }
-}
-
-@media (min-width: 768px) {
-  .page {
-    gap: var(--module-gap-desktop, 24px);
-  }
-}
-
 /* ── Encabezado ── */
 .pageHeader {
   display: flex;
@@ -90,12 +78,6 @@
   overflow-wrap: break-word;
 }
 
-@media (min-width: 768px) {
-  .titleGroup h1 {
-    font-size: 26px;
-  }
-}
-
 .subtitle {
   font-size: 13px;
   font-weight: 500;
@@ -113,26 +95,10 @@
   display: inline;
 }
 
-@media (min-width: 768px) {
-  .subtitleDesktop {
-    display: inline;
-  }
-
-  .subtitleMobile {
-    display: none;
-  }
-}
-
 .headerActions {
   display: flex;
   align-items: center;
   gap: 8px;
-}
-
-@media (max-width: 767.98px) {
-  .headerActions {
-    display: none;
-  }
 }
 
 .btnGhost {
@@ -173,21 +139,6 @@
   flex-shrink: 0;
 }
 
-@media (max-width: 767.98px) {
-  .btnGhost {
-    width: 44px;
-    height: 44px;
-    min-height: 44px;
-    min-width: 44px;
-    padding: 0;
-    justify-content: center;
-  }
-
-  .btnText {
-    display: none;
-  }
-}
-
 /* ── Grilla con Escenario y Panel Lateral ── */
 .layoutGrid {
   display: grid;
@@ -198,29 +149,14 @@
   box-sizing: border-box;
 }
 
-@media (min-width: 768px) {
-  .layoutGrid {
-    gap: var(--module-gap-desktop, 24px);
-  }
-
-  .layoutGridWithSidebar {
-    grid-template-columns: minmax(0, 1fr) 340px;
-  }
-
-  .layoutGridFull {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.layoutGridWithSidebar,
+.layoutGridFull {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 /* ── Selector de pestañas oficial solo para mobile (idéntico a Transacciones) ── */
 .tabsMobileOnly {
   width: 100%;
-}
-
-@media (min-width: 768px) {
-  .tabsMobileOnly {
-    display: none;
-  }
 }
 
 .stageColumn {
@@ -229,12 +165,6 @@
   gap: var(--module-gap-mobile, 16px);
   min-width: 0;
   width: 100%;
-}
-
-@media (min-width: 768px) {
-  .stageColumn {
-    gap: var(--module-gap-desktop, 24px);
-  }
 }
 
 /* ── Resumen y Frase ── */
@@ -248,30 +178,12 @@
   box-sizing: border-box;
 }
 
-.fraseResumen {
-  font-size: 13px;
-  color: var(--text-2);
-  margin: 0;
-  line-height: 1.4;
-  text-align: left;
-}
-
 .fraseDesktop {
   display: none;
 }
 
 .fraseMobile {
   display: block;
-}
-
-@media (min-width: 768px) {
-  .fraseDesktop {
-    display: block;
-  }
-
-  .fraseMobile {
-    display: none;
-  }
 }
 
 /* ── Mobile Controls Bar (Filtros + Descargar, como en Transacciones) ── */
@@ -282,12 +194,6 @@
   width: 100%;
   gap: 8px;
   box-sizing: border-box;
-}
-
-@media (min-width: 768px) {
-  .mobileControlsBar {
-    display: none;
-  }
 }
 
 .mobileLeftActions {
@@ -355,6 +261,81 @@
 /* ── Sección de Tarjeta Activa ── */
 .cardSection {
   width: 100%;
+}
+
+@media (max-width: 767.98px) {
+  .page {
+    padding-top: 0;
+  }
+
+  .headerActions {
+    display: none;
+  }
+
+  .btnGhost {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .btnText {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .page {
+    gap: var(--module-gap-desktop, 24px);
+  }
+
+  .titleGroup h1 {
+    font-size: 26px;
+  }
+
+  .subtitleDesktop {
+    display: inline;
+  }
+
+  .subtitleMobile {
+    display: none;
+  }
+
+  .layoutGrid {
+    gap: var(--module-gap-desktop, 24px);
+  }
+
+  .tabsMobileOnly {
+    display: none;
+  }
+
+  .stageColumn {
+    gap: var(--module-gap-desktop, 24px);
+  }
+
+  .fraseDesktop {
+    display: block;
+  }
+
+  .fraseMobile {
+    display: none;
+  }
+
+  .mobileControlsBar {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .layoutGridWithSidebar {
+    grid-template-columns: minmax(0, 1fr) 340px;
+  }
+
+  .layoutGridFull {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

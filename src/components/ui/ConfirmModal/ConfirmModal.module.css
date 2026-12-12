@@ -21,7 +21,6 @@
   padding-bottom: var(--modal-footer-gap);
 }
 
-
 .iconWrapDanger {
   background: var(--error-bg);
   color: var(--error);
@@ -96,12 +95,7 @@
 }
 
 .requireInput:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.requireInput:focus-visible:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
@@ -151,12 +145,7 @@
 }
 
 .cancelBtn:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.cancelBtn:focus-visible:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
@@ -203,12 +192,7 @@
 }
 
 .confirmBtnDanger:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.confirmBtnDanger:focus-visible:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
@@ -231,15 +215,6 @@
 .confirmBtn:disabled { 
   opacity: var(--control-disabled-opacity); 
   cursor: not-allowed; 
-}
-
-.spinner {
-  width: 18px;
-  height: 18px;
-  border: 2px solid rgba(255,255,255,0.3);
-  border-top-color: #fff;
-  border-radius: 50%;
-  animation: spin 0.6s linear infinite;
 }
 
 @keyframes spin { 
@@ -299,57 +274,9 @@
   }
 }
 
-@media (max-height: 720px) {
-  .iconWrap {
-    width: 52px;
-    height: 52px;
-    margin: 0 auto 12px;
-  }
-
-  .title {
-    font-size: var(--modal-title-size);
-    margin-bottom: 6px;
-    line-height: 1.25;
-  }
-
-  .description {
-    font-size: 0.875rem;
-    line-height: 1.45;
-    margin-bottom: 16px;
-  }
-
-  .actions {
-    gap: var(--modal-footer-btn-gap);
-  }
-
-  .cancelBtn {
-    height: 40px;
-    font-size: 13px;
-    max-width: 105px;
-    padding: 0 12px;
-  }
-
-  .confirmBtn {
-    height: 40px;
-    font-size: 12.5px;
-    padding: 0 12px;
-  }
-
-  .cancelBtn::before,
-  .confirmBtn::before {
-    content: '';
-    position: absolute;
-    inset: -4px 0;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .cancelBtn,
   .confirmBtn {
     transition: none;
-  }
-  .spinner {
-    animation-duration: 1.5s;
-    opacity: 0.8;
   }
 }

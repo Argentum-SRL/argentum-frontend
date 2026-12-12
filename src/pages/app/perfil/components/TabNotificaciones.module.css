@@ -74,6 +74,7 @@
   line-height: 1.45;
   word-break: normal;
   overflow-wrap: break-word;
+  max-width: 68ch;
 }
 
 /* ── 2. Grid Principal Superior (2 Columnas Desktop, 1 Mobile) ───────────── */
@@ -157,6 +158,7 @@
   line-height: 1.45;
   word-break: normal;
   overflow-wrap: break-word;
+  max-width: 68ch;
 }
 
 .subtitleMobile {
@@ -450,10 +452,6 @@
 
 /* ── 8. Adaptación Móvil Responsiva (<= 767.98px) ────────────────────────── */
 @media (max-width: 767.98px) {
-  .tabContainer {
-    padding-bottom: calc(80px + env(safe-area-inset-bottom, 20px));
-  }
-
   .unifiedActionBar {
     flex-wrap: wrap;
     padding: var(--space-sm) var(--space-md);

@@ -11,6 +11,7 @@ import { getBankById, findBankByNombre, getBankLogoUrl, sortBilleteras } from '@
 import { DateInput } from '@/components/ui'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import { toISODateString } from '@/utils/format'
+import { useViewport } from '@/hooks/useViewport'
 
 interface FilterBarProps {
   filters: TransaccionFilters
@@ -53,6 +54,7 @@ export default function FilterBar({
   hasActiveFilters,
   showMonedaFilter = false
 }: FilterBarProps) {
+  const { esCelular } = useViewport()
   const { periodo: periodoActual } = usePeriodoActual()
 
   const [walletPopoverOpen, setWalletPopoverOpen] = useState(false)
@@ -532,68 +534,72 @@ export default function FilterBar({
   return (
     <>
       <div className={styles.filterBar}>
-        {/* Mobile Filter Controls Bar (Visible only on mobile when search is NOT expanded) */}
-        <div className={`${styles.mobileControlsBar} ${mobileSearchOpen ? styles.mobileControlsHidden : ''}`}>
-          <div className={styles.mobileLeftActions}>
-            <button
-              className={styles.mobileFilterBtn}
-              onClick={() => open('transaccionFilters', {
-                data: {
-                  filters,
-                  onFilterChange,
-                  onClear,
-                  billeteras,
-                  categorias,
-                  hasActiveFilters,
-                  showMonedaFilter,
-                },
-              })}
-              aria-label="Abrir filtros"
-            >
-              <Filter size={16} />
-              <span>Filtros</span>
-            </button>
+        {esCelular ? (
+          <>
+            {/* Mobile Filter Controls Bar (Visible only on mobile when search is NOT expanded) */}
+            <div className={`${styles.mobileControlsBar} ${mobileSearchOpen ? styles.mobileControlsHidden : ''}`}>
+              <div className={styles.mobileLeftActions}>
+                <button
+                  className={styles.mobileFilterBtn}
+                  onClick={() => open('transaccionFilters', {
+                    data: {
+                      filters,
+                      onFilterChange,
+                      onClear,
+                      billeteras,
+                      categorias,
+                      hasActiveFilters,
+                      showMonedaFilter,
+                    },
+                  })}
+                  aria-label="Abrir filtros"
+                >
+                  <Filter size={16} />
+                  <span>Filtros</span>
+                </button>
 
-            {hasActiveFilters && (
-              <button className={styles.clearBtnMobileInline} onClick={onClear}>
-                Limpiar
+                {hasActiveFilters && (
+                  <button className={styles.clearBtnMobileInline} onClick={onClear}>
+                    Limpiar
+                  </button>
+                )}
+              </div>
+
+              <button
+                className={styles.mobileSearchTriggerBtn}
+                onClick={handleOpenMobileSearch}
+                aria-label="Buscar"
+              >
+                <Search size={16} />
               </button>
-            )}
-          </div>
+            </div>
 
-          <button
-            className={styles.mobileSearchTriggerBtn}
-            onClick={handleOpenMobileSearch}
-            aria-label="Buscar"
-          >
-            <Search size={16} />
-          </button>
-        </div>
-
-        {/* Mobile Expanded Search Bar */}
-        <div className={`${styles.mobileExpandedSearch} ${mobileSearchOpen ? styles.mobileExpandedSearchActive : ''}`}>
-          <Search size={16} className={styles.mobileExpandedSearchIcon} />
-          <input
-            ref={searchInputRef}
-            type="text"
-            className={styles.mobileExpandedSearchInput}
-            aria-label="Buscar transacciones"
-            placeholder="Buscar transacciones..."
-            value={localSearch}
-            onChange={handleSearchChange}
-          />
-          <button 
-            type="button" 
-            className={styles.mobileExpandedSearchClose} 
-            onClick={handleCloseMobileSearch}
-            aria-label="Cerrar búsqueda"
-          >
-            <X size={16} />
-          </button>
-        </div>
-
-        {/* Desktop-only filters group */}
-        <div className={styles.desktopFilterGroup}>
+            {/* Mobile Expanded Search Bar */}
+            <div className={`${styles.mobileExpandedSearch} ${mobileSearchOpen ? styles.mobileExpandedSearchActive : ''}`}>
+              <Search size={16} className={styles.mobileExpandedSearchIcon} />
+              <input
+                ref={searchInputRef}
+                type="text"
+                className={styles.mobileExpandedSearchInput}
+                aria-label="Buscar transacciones"
+                placeholder="Buscar transacciones..."
+                value={localSearch}
+                onChange={handleSearchChange}
+              />
+              <button 
+                type="button" 
+                className={styles.mobileExpandedSearchClose} 
+                onClick={handleCloseMobileSearch}
+                aria-label="Cerrar búsqueda"
+              >
+                <X size={16} />
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            {/* Desktop-only filters group */}
+            <div className={styles.desktopFilterGroup}>
           <SegmentedControl<'todos' | 'egreso' | 'ingreso'>
             options={[
               { value: 'todos', label: 'Todos' },
@@ -821,32 +827,34 @@ export default function FilterBar({
           )}
         </div>
 
-        {/* Search input (Desktop only) */}
-        <div className={styles.searchContainerDesktop} data-has-value={Boolean(localSearch)}>
-          <Search size={14} className={styles.searchIcon} />
-          <input
-            type="text"
-            className={styles.searchInput}
-            placeholder="Buscar..."
-            aria-label="Buscar transacciones"
-            title="Buscar transacción"
-            value={localSearch}
-            onChange={handleSearchChange}
-          />
-          {localSearch && (
-            <button
-              type="button"
-              className={styles.clearSearchBtn}
-              onClick={() => {
-                setLocalSearch('')
-                onFilterChange({ ...filters, busqueda: undefined })
-              }}
-              aria-label="Limpiar búsqueda"
-            >
-              <X size={12} />
-            </button>
-          )}
-        </div>
+            {/* Search input (Desktop only) */}
+            <div className={styles.searchContainerDesktop} data-has-value={Boolean(localSearch)}>
+              <Search size={14} className={styles.searchIcon} />
+              <input
+                type="text"
+                className={styles.searchInput}
+                placeholder="Buscar..."
+                aria-label="Buscar transacciones"
+                title="Buscar transacción"
+                value={localSearch}
+                onChange={handleSearchChange}
+              />
+              {localSearch && (
+                <button
+                  type="button"
+                  className={styles.clearSearchBtn}
+                  onClick={() => {
+                    setLocalSearch('')
+                    onFilterChange({ ...filters, busqueda: undefined })
+                  }}
+                  aria-label="Limpiar búsqueda"
+                >
+                  <X size={12} />
+                </button>
+              )}
+            </div>
+          </>
+        )}
       </div>
     </>
   )

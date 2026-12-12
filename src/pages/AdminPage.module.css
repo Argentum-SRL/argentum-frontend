@@ -6,12 +6,6 @@
   min-width: 0;
 }
 
-@media (min-width: 768px) {
-  .page {
-    gap: var(--module-gap-desktop, 24px);
-  }
-}
-
 .pageHeader {
   display: flex;
   flex-direction: row;
@@ -35,12 +29,6 @@
   line-height: 1.1;
 }
 
-@media (min-width: 768px) {
-  .titleGroup h1 {
-    font-size: 26px;
-  }
-}
-
 .subtitle {
   font-size: 13px;
   font-weight: 500;
@@ -53,34 +41,6 @@
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-}
-
-.disenoLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 0 12px;
-  border-radius: var(--radius-control);
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-2);
-  text-decoration: none;
-  transition:
-    background-color var(--motion-fast) var(--ease-out),
-    color var(--motion-fast) var(--ease-out);
-}
-
-.disenoLink:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .disenoLink:hover {
-    background: var(--surface-alt);
-    color: var(--text);
-  }
 }
 
 .tabsWrap {
@@ -101,10 +61,17 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .disenoLink {
-    transition: none;
+@media (min-width: 768px) {
+  .page {
+    gap: var(--module-gap-desktop, 24px);
   }
+
+  .titleGroup h1 {
+    font-size: 26px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
 
   .spinIcon {
     animation: none;

@@ -1,13 +1,32 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi, afterEach } from 'vitest'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import fs from 'node:fs'
 import path from 'node:path'
+
+const viewportMock = vi.hoisted(() => ({
+  tipo: 'escritorio' as 'celular' | 'tablet' | 'escritorio',
+  esCelular: false,
+  esTablet: false,
+  esEscritorio: true,
+}))
+
+vi.mock('@/hooks/useViewport', () => ({
+  useViewport: () => viewportMock,
+}))
+
 import PageSummaryBar from './PageSummaryBar'
 
 const ROOT_DIR = process.cwd()
 
 describe('PageSummaryBar unificado', () => {
+  afterEach(() => {
+    viewportMock.tipo = 'escritorio'
+    viewportMock.esCelular = false
+    viewportMock.esTablet = false
+    viewportMock.esEscritorio = true
+  })
+
   it('renderiza ítems básicos, subValue, highlight y notice nativo', () => {
     const html = renderToStaticMarkup(
       React.createElement(PageSummaryBar, {
@@ -66,36 +85,44 @@ describe('PageSummaryBar unificado', () => {
     expect(html.match(/colorRed/g)).toHaveLength(1)
   })
 
-  it('renderiza mobileVariant="strip" con mobileItems y mobileNotice junto con la barra desktop', () => {
-    const html = renderToStaticMarkup(
-      React.createElement(PageSummaryBar, {
-        mobileVariant: 'strip',
-        items: [
-          {
-            label: 'Balance del ciclo',
-            value: '+$ 50.000',
-            highlight: true,
-            notice: { text: 'Texto desktop largo' },
-          },
-          { label: 'Ingresos', value: '+$ 100.000', tone: 'positive' },
-          { label: 'Egresos', value: '-$ 50.000', tone: 'negative' },
-        ],
-        mobileItems: [
-          { label: 'Balance', value: '+$ 50.000', tone: 'positive' },
-          { label: 'Ingresos', value: '+$ 100.000', tone: 'positive' },
-          { label: 'Egresos', value: '-$ 50.000', tone: 'negative' },
-        ],
-        mobileNotice: { text: 'Texto mobile corto' },
-      })
-    )
+  it('renderiza mobileVariant="strip" con montaje único según useViewport (barra desktop o tira móvil)', () => {
+    const props = {
+      mobileVariant: 'strip' as const,
+      items: [
+        {
+          label: 'Balance del ciclo',
+          value: '+$ 50.000',
+          highlight: true,
+          notice: { text: 'Texto desktop largo' },
+        },
+        { label: 'Ingresos', value: '+$ 100.000', tone: 'positive' as const },
+        { label: 'Egresos', value: '-$ 50.000', tone: 'negative' as const },
+      ],
+      mobileItems: [
+        { label: 'Balance', value: '+$ 50.000', tone: 'positive' as const },
+        { label: 'Ingresos', value: '+$ 100.000', tone: 'positive' as const },
+        { label: 'Egresos', value: '-$ 50.000', tone: 'negative' as const },
+      ],
+      mobileNotice: { text: 'Texto mobile corto' },
+    }
 
-    expect(html).toContain('mobileStrip')
-    expect(html).toContain('Balance del ciclo')
-    expect(html).toContain('Balance')
-    expect(html).toContain('Texto desktop largo')
-    expect(html).toContain('Texto mobile corto')
-    expect(html).toContain('stripColorGreen')
-    expect(html).toContain('stripColorRed')
+    // En escritorio/tablet monta solo la barra desktop (sin doble montaje de mobileStrip)
+    const desktopHtml = renderToStaticMarkup(React.createElement(PageSummaryBar, props))
+    expect(desktopHtml).toContain('Balance del ciclo')
+    expect(desktopHtml).toContain('Texto desktop largo')
+    expect(desktopHtml).not.toContain('mobileStrip')
+
+    // En celular monta solo mobileStrip con mobileItems y mobileNotice (sin barra desktop)
+    viewportMock.tipo = 'celular'
+    viewportMock.esCelular = true
+    viewportMock.esEscritorio = false
+    const mobileHtml = renderToStaticMarkup(React.createElement(PageSummaryBar, props))
+    expect(mobileHtml).toContain('mobileStrip')
+    expect(mobileHtml).toContain('Balance')
+    expect(mobileHtml).toContain('Texto mobile corto')
+    expect(mobileHtml).toContain('stripColorGreen')
+    expect(mobileHtml).toContain('stripColorRed')
+    expect(mobileHtml).not.toContain('Balance del ciclo')
   })
 
   it('ningún módulo unificado duplica .mobileSplitStrip, .desktopSummaryBar, .resumenSlot, .balanceCicloSlot ni .metricsBar', () => {

@@ -232,9 +232,9 @@ export const LoQueSeRepitePage: React.FC = () => {
         <div className={styles.sections}>
           {[1, 2, 3, 4].map((i) => (
             <div key={i} className={styles.section}>
-              <div className={styles.skeletonGrid}>
+              <div className={styles.grid}>
                 {[1, 2].map((j) => (
-                  <div key={j} className={styles.skeletonCard} />
+                  <Skeleton key={j} variant="rounded" width="100%" height={124} borderRadius={14} />
                 ))}
               </div>
             </div>

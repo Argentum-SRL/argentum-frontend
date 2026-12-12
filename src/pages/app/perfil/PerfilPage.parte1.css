@@ -275,12 +275,6 @@
   box-sizing: border-box;
 }
 
-.chipSuccess {
-  background: rgba(16, 185, 129, 0.08);
-  color: #10b981;
-  border: 1px solid rgba(16, 185, 129, 0.2);
-}
-
 .chipWarning {
   background: rgba(239, 68, 68, 0.08);
   color: var(--error, #ef4444);
@@ -291,16 +285,6 @@
   background: rgba(245, 158, 11, 0.08);
   color: #f59e0b;
   border: 1px solid rgba(245, 158, 11, 0.2);
-}
-
-.chipInfo {
-  background: var(--surface-alt);
-  color: var(--text-2);
-  border: 1px solid var(--border);
-}
-
-.chipInfo strong {
-  color: var(--text);
 }
 
 .chipSub {
@@ -469,50 +453,6 @@
 }
 
 /* ── 4. General Tab & Generic Section Cards ──────────────────────── */
-.tabGrid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
-  width: 100%;
-  max-width: 100%;
-  box-sizing: border-box;
-  align-items: start;
-}
-
-.tabGridColumns {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  width: 100%;
-  max-width: 100%;
-  box-sizing: border-box;
-}
-
-@media (min-width: 1024px) {
-  .tabGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .tabGridColumns {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-    gap: 20px;
-  }
-
-  .tabGridFullCol {
-    grid-column: 1 / -1;
-  }
-}
-
-.tabCol {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
-}
 
 .sectionCard {
   background: var(--surface);
@@ -573,77 +513,7 @@
   margin: 0;
 }
 
-.actionBtnOutline {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: var(--radius-selector-pill);
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
-  margin-left: auto;
-  flex-shrink: 0;
-}
-
-.actionBtnOutline::before,
-.actionBtnOutlineSm::before {
-  content: '';
-  position: absolute;
-  inset: -10px 0;
-}
-
-.actionBtnOutline:hover {
-  background: var(--surface-alt);
-  border-color: var(--primary);
-}
-
-.actionBtnOutlineSm {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 5px 10px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
-}
-
-.actionBtnOutlineSm:hover {
-  background: var(--surface-alt);
-  border-color: var(--primary);
-}
-
 /* Fields Grid (Datos Personales) */
-.fieldsGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
-  gap: 12px;
-  width: 100%;
-}
-
-.fieldItem {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 12px 14px;
-  background: var(--surface-alt);
-  border-radius: var(--radius-control);
-  border: 1px solid var(--border);
-  min-width: 0;
-  box-sizing: border-box;
-  transition: border-color 0.15s ease;
-}
 
 .fieldLabel {
   font-size: 12px;
@@ -652,99 +522,7 @@
   letter-spacing: normal;
 }
 
-.fieldValue {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text);
-}
-
-.fieldValueWithIcon {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.mutedIcon {
-  color: var(--text-3);
-}
-
-.statusPillActive {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: #10b981;
-  font-size: 13px;
-  font-weight: 600;
-}
-
 /* Contact List (Contacto & Vinculación) */
-.contactList {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: 100%;
-}
-
-.contactItemBox {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 14px;
-  background: var(--surface-alt);
-  border-radius: 12px;
-  border: 1px solid var(--border);
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-}
-
-.contactItemBox.contactItemBoxToggle {
-  display: flex;
-  flex-direction: row;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.contactItemBox.contactItemBoxToggle .contactItemInfo {
-  flex: 1 1 0%;
-  min-width: 0;
-  word-break: normal;
-  overflow-wrap: break-word;
-}
-
-.contactItemBox.contactItemBoxToggle .contactItemAction {
-  flex: 0 0 44px;
-  width: 44px;
-  min-width: 44px;
-  margin-left: auto;
-  padding-top: 2px;
-}
-
-.contactItemInfo {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  flex: 1;
-  min-width: 0;
-}
-
-.contactItemLabelRow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.contactItemLabel {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text-3);
-  letter-spacing: normal;
-}
 
 .verifiedBadge {
   display: inline-flex;
@@ -903,22 +681,12 @@
     border-radius: 16px;
     gap: 12px;
   }
-
-  .contactItemBox {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .heroCard,
   .avatarOverlayBtn,
   .deletePhotoBtn,
-  .contactItem,
-  .copyIcon,
-  .actionBtnOutline,
-  .actionBtnOutlineSm,
   .editProfileHeroBtn {
     transition: none;
     animation: none;

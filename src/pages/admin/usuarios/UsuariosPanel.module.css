@@ -23,27 +23,8 @@
   width: 100%;
 }
 
-@media (min-width: 1024px) {
-  .layout {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    gap: var(--space-xl);
-    align-items: start;
-  }
-
-  .detalleCol {
-    position: sticky;
-    top: var(--space-xl);
-  }
-}
-
 .hiddenMobile {
   display: none;
-}
-
-@media (min-width: 1024px) {
-  .hiddenMobile {
-    display: block;
-  }
 }
 
 .sectionCard {
@@ -129,7 +110,8 @@
 }
 
 .desktopTableWrap {
-  display: none;
+  display: block;
+  width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }
@@ -138,17 +120,6 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-}
-
-@container (min-width: 720px) {
-  .desktopTableWrap {
-    display: block;
-    width: 100%;
-  }
-
-  .mobileList {
-    display: none;
-  }
 }
 
 .table {
@@ -183,13 +154,6 @@
   text-align: right;
 }
 
-.thWithHelp {
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
-}
-
 .tableRow {
   cursor: pointer;
   border-bottom: 1px solid var(--border);
@@ -199,12 +163,6 @@
 .tableRow:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: -2px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .tableRow:hover {
-    background: var(--surface-2);
-  }
 }
 
 .tableRowSelected {
@@ -265,23 +223,6 @@
   font-size: 12px;
   color: var(--text-2);
   overflow-wrap: anywhere;
-}
-
-.usoCell {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.usoTime {
-  font-size: 13px;
-  color: var(--text);
-  white-space: nowrap; /* nowrap-ok: marca de tiempo compacta en columna de último uso */
-}
-
-.usoCanal {
-  font-size: 12px;
-  color: var(--text-2);
 }
 
 /* Puntos de estado (8px + texto) */
@@ -430,12 +371,6 @@
   outline-offset: 2px;
 }
 
-@media (min-width: 1024px) {
-  .backMobileBtn {
-    display: none;
-  }
-}
-
 .detailHeader {
   display: flex;
   align-items: flex-start;
@@ -502,19 +437,6 @@
 .closeBtn:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .closeBtn:hover {
-    background: var(--border);
-    color: var(--text);
-  }
-}
-
-@media (min-width: 1024px) {
-  .closeBtn {
-    display: inline-flex;
-  }
 }
 
 .detailMetaLine {
@@ -692,17 +614,10 @@
   cursor: not-allowed;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .btnSecondary:hover:not(:disabled) {
-    background: var(--surface-alt);
-    border-color: var(--primary);
-    color: var(--primary);
-  }
-
-  .btnDanger:hover:not(:disabled) {
-    background: rgba(239, 68, 68, 0.08);
-    border-color: var(--error);
-  }
+.deleteSeparator {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  margin-top: 4px;
 }
 
 @media (max-width: 767.98px) {
@@ -731,10 +646,51 @@
   }
 }
 
-.deleteSeparator {
-  border-top: 1px solid var(--border);
-  padding-top: 16px;
-  margin-top: 4px;
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: var(--space-xl);
+    align-items: start;
+  }
+
+  .detalleCol {
+    position: sticky;
+    top: var(--space-xl);
+  }
+
+  .hiddenMobile {
+    display: block;
+  }
+
+  .backMobileBtn {
+    display: none;
+  }
+
+  .closeBtn {
+    display: inline-flex;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tableRow:hover {
+    background: var(--surface-2);
+  }
+
+  .closeBtn:hover {
+    background: var(--border);
+    color: var(--text);
+  }
+
+  .btnSecondary:hover:not(:disabled) {
+    background: var(--surface-alt);
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  .btnDanger:hover:not(:disabled) {
+    background: rgba(239, 68, 68, 0.08);
+    border-color: var(--error);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

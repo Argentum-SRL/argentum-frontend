@@ -17,9 +17,9 @@ const REPO_ROOT = path.resolve(__dirname, '..');
 // Escala permitida para R08 (gap en px)
 const GAPS_PERMITIDOS = new Set([0, 2, 4, 6, 8, 12, 16, 20, 24, 32, 40, 48]);
 
-// Escala permitida para R15 (@media min/max-width/height en px)
+// Escala permitida para R15 (@media min/max-width/height en px) — sincronizada con puntosDeCorte.test.ts
 const BREAKPOINTS_PERMITIDOS = new Set([
-  360, 479, 480, 639, 640, 719, 720, 767, 767.98, 768, 1023, 1023.98, 1024, 1279, 1280, 1439, 1440, 1919, 1920, 2559, 2560,
+  767.98, 768, 1023.98, 1024, 1440, 1920, 2560,
 ]);
 
 // Excepción única del corte 1199.98 / 1200 solo en el header de computadora
@@ -519,25 +519,41 @@ function auditCssFile(filePath, relPath, content) {
     violations.R31 += checkHoverTransformOutsideMedia(cleanContent);
   }
 
-  // R35: Margen o padding perimetral redundante en raíces de módulos de páginas (pages/app/**)
-  const isAppModuleCss = (relPath.startsWith('pages/app/') || relPath.startsWith('pages\\app\\')) &&
-    /(?:Page|Card)\.(?:module|parte\d+)\.css$/i.test(relPath);
+  // R35: Margen o padding perimetral redundante en módulos de páginas (pages/app/**, incluyendo Tab*.module.css)
+  // y espaciadores ::after en contenedores de página que dupliquen el despeje del shell AppLayout.
+  const isAppModuleCss = relPath.startsWith('pages/app/') || relPath.startsWith('pages\\app\\');
 
   if (isAppModuleCss) {
     const blocks = parseCssBlocks(cleanContent);
     for (const b of blocks) {
       const sel = b.selector.toLowerCase();
-      // Selectores de raíz de página o contenedores perimetrales
+      // 1. Prohibir padding-bottom con safe-area-inset-bottom en cualquier archivo bajo pages/app/**
+      //    (excluye overlays/modales/hojas o elementos fixed/sticky que gestionan su propia área segura)
+      if (
+        /padding-bottom\s*:[^;]*env\s*\(\s*safe-area-inset-bottom/i.test(b.body) &&
+        !/position\s*:\s*(?:fixed|sticky)\b/i.test(b.body) &&
+        !/(?:modal|drawer|sheet|overlay|backdrop|dropdown|popover)/i.test(sel)
+      ) {
+        violations.R35++;
+      }
+      // 2. Prohibir espaciadores ::after con height >= 16px en contenedores de página
+      if (/^\.(?:page|root|container|sections|content|layout|wrapper|tabcontent)[^{]*::after\b/.test(sel)) {
+        const hMatch = b.body.match(/(?:^|[;\s])height\s*:\s*([^;!}]+)/i);
+        if (hMatch) {
+          const hVal = hMatch[1].trim();
+          const pxM = hVal.match(/(\d+(?:\.\d+)?)px/i);
+          if ((pxM && parseFloat(pxM[1]) >= 16) || /safe-area-inset-bottom/i.test(hVal)) {
+            violations.R35++;
+          }
+        }
+      }
+      // 3. Selectores de raíz de página o contenedores perimetrales
       if (/^\.(?:page|root|container|sections)\b/.test(sel)) {
-        // 1. Prohibir max-width con centrado automático en raíz que rompa alineación
+        // Prohibir max-width con centrado automático en raíz que rompa alineación
         if (/max-width\s*:\s*\d+px/i.test(b.body) && /margin\s*:\s*0\s+auto/i.test(b.body)) {
           violations.R35++;
         }
-        // 2. Prohibir padding-bottom con safe-area-inset-bottom (duplica despeje AppLayout)
-        if (/padding-bottom\s*:[^;]*env\s*\(\s*safe-area-inset-bottom/i.test(b.body)) {
-          violations.R35++;
-        }
-        // 3. Prohibir padding-inline en raíz de página (duplica márgenes perimetrales del shell)
+        // Prohibir padding-inline en raíz de página (duplica márgenes perimetrales del shell)
         if (/padding-inline\s*:/i.test(b.body)) {
           violations.R35++;
         }

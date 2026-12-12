@@ -290,4 +290,28 @@ describe('Accesibilidad (fase_k2_noche — Parte A)', () => {
     }
     expect(fallos).toEqual([]);
   });
+
+  it('AC.9: ningún .css usa var(--focus-ring) en outline ni duplica :focus-visible:focus-visible', () => {
+    // --focus-ring es un valor de box-shadow (0 0 0 3px ...), inválido como color en outline.
+    const archivos = listarArchivos(SRC_DIR, '.css', false);
+    const fallos: string[] = [];
+
+    for (const file of archivos) {
+      const rel = path.relative(SRC_DIR, file).replace(/\\/g, '/');
+      const clean = fs
+        .readFileSync(file, 'utf-8')
+        .replace(/\/\*[\s\S]*?\*\//g, '');
+      const lines = clean.split(/\r?\n/);
+      lines.forEach((line, idx) => {
+        if (/outline\s*:[^;]*var\(\s*--focus-ring\b/i.test(line)) {
+          fallos.push(`${rel}:${idx + 1} usa var(--focus-ring) dentro de outline`);
+        }
+        if (/:focus-visible:focus-visible\b/i.test(line)) {
+          fallos.push(`${rel}:${idx + 1} contiene selector duplicado :focus-visible:focus-visible`);
+        }
+      });
+    }
+
+    expect(fallos).toEqual([]);
+  });
 });

@@ -1,4 +1,5 @@
 .card {
+  container-type: inline-size;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 20px;
@@ -112,7 +113,7 @@
 
 .emptyWrap {
   flex: 1;
-  min-height: 240px;
+  padding: 32px 20px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -639,6 +640,66 @@
   background: var(--surface-alt);
 }
 
+.movRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--surface-alt);
+}
+
+.movAvatarWrap {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.movInfo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.movDesc {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--text);
+  overflow-wrap: break-word;
+}
+
+.movSub {
+  font-size: 0.75rem;
+  line-height: 1.3;
+  color: var(--text-3);
+  overflow-wrap: break-word;
+}
+
+.movAmount {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--text);
+  flex-shrink: 0;
+}
+
+@container (min-width: 520px) {
+  .donutLayout {
+    grid-template-columns: 220px 1fr;
+  }
+
+  .subcatList {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
 @media (max-width: 767.98px) {
   .card {
     border-radius: 16px;
@@ -732,64 +793,6 @@
   .title {
     white-space: nowrap; /* nowrap-ok: título breve en un único renglón alineado al ícono */
   }
-
-  .donutLayout {
-    grid-template-columns: 240px 1fr;
-  }
-
-  .subcatList {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-.movRow {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 12px;
-  border-radius: 12px;
-  background: var(--surface-alt);
-}
-
-.movAvatarWrap {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: var(--surface);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.movInfo {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.movDesc {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  line-height: 1.25;
-  color: var(--text);
-  overflow-wrap: break-word;
-}
-
-.movSub {
-  font-size: 0.75rem;
-  line-height: 1.3;
-  color: var(--text-3);
-  overflow-wrap: break-word;
-}
-
-.movAmount {
-  font-size: 0.8125rem;
-  font-weight: 700;
-  color: var(--text);
-  flex-shrink: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

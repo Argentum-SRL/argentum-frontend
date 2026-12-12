@@ -4,6 +4,7 @@ import { formatMonto, formatPorcentaje } from '@/utils/format';
 import type { ConvenienciaResult as IConvenienciaResult } from '@/types/tools';
 import type { ConvenienciaFormState } from './ConvenienciaWizard';
 import { textoContadoResultado, esCuotaEstimadaFormulario } from './conveniencia';
+import styles from './Conveniencia.module.css';
 
 export interface ConvenienciaSidebarProps {
   currentStep: 1 | 2 | 3;
@@ -62,32 +63,32 @@ export const ConvenienciaSidebar: React.FC<ConvenienciaSidebarProps> = ({
     };
   })();
 
+  const toneResultado = isCuotas
+    ? styles.toneSuccess
+    : isContado
+    ? styles.toneWarning
+    : styles.toneNeutral;
+
   return (
-    <aside className="bg-white dark:bg-[#161B24] border border-slate-200/90 dark:border-slate-800 rounded-[16px] md:rounded-[20px] p-4 md:p-5 shadow-sm dark:shadow-none flex flex-col gap-4 transition-all">
+    <aside className={styles.sidebarCard}>
       {/* ── PARTE SUPERIOR: Header del Sidebar ── */}
-      <div className="flex flex-col gap-3.5">
-        <div className="flex items-center justify-between pb-3.5 border-b border-slate-100 dark:border-slate-800/80 shrink-0">
-          <div className="flex items-center gap-2">
-            <ArgentumCrescent size={16} className="text-[#0D2045] dark:text-[#A8B4C5]" />
-            <span className="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-              Resumen
-            </span>
+      <div className={styles.sidebarBody}>
+        <div className={styles.sidebarHeader}>
+          <div className={styles.sidebarTitleRow}>
+            <ArgentumCrescent size={16} className={styles.sidebarBrandIcon} />
+            <span className={styles.sidebarTitle}>Resumen</span>
           </div>
 
           {resultado ? (
-            <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/80 px-2 py-0.5 rounded-full">
+            <span className={`${styles.statusPill} ${styles.statusPillResult}`}>
               RESULTADO
             </span>
           ) : currentStep === 1 ? (
-            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-0.5 rounded-full">
-              PASO 1 DE 3
-            </span>
+            <span className={styles.statusPill}>PASO 1 DE 3</span>
           ) : currentStep === 2 ? (
-            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-0.5 rounded-full">
-              PASO 2 DE 3
-            </span>
+            <span className={styles.statusPill}>PASO 2 DE 3</span>
           ) : (
-            <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/80 px-2.5 py-0.5 rounded-full">
+            <span className={`${styles.statusPill} ${styles.statusPillStep3}`}>
               PASO 3 DE 3
             </span>
           )}
@@ -95,88 +96,70 @@ export const ConvenienciaSidebar: React.FC<ConvenienciaSidebarProps> = ({
 
         {/* ── CASO A: CUANDO HAY RESULTADOS (Resumen Financiero Ejecutivo Compacto) ── */}
         {resultado ? (
-          <div className="flex flex-col gap-3.5 animate-fadeIn">
+          <div className={styles.sidebarStack}>
             {/* Cifras Fundamentales */}
-            <div className="grid grid-cols-2 gap-2.5">
-              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/70 dark:border-slate-700/60 flex flex-col">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  Contado
-                </span>
-                <span className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-slate-100 tracking-tight mt-0.5 tabular-nums">
+            <div className={styles.sidebarPairGrid}>
+              <div className={styles.summaryTile}>
+                <span className={styles.metricLabel}>Contado</span>
+                <span className={styles.summaryAmount}>
                   {contadoDisplay ? contadoDisplay.monto : formatMonto(resultado.precio_contado, monedaContado)}
                 </span>
-                <span className="text-[11px] text-slate-400">
+                <span className={styles.metricSub}>
                   {contadoDisplay ? contadoDisplay.subtitulo : 'Un pago hoy'}
                 </span>
               </div>
 
-              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/70 dark:border-slate-700/60 flex flex-col">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  Total Cuotas
-                </span>
-                <span className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-slate-100 tracking-tight mt-0.5 tabular-nums">
+              <div className={styles.summaryTile}>
+                <span className={styles.metricLabel}>Total Cuotas</span>
+                <span className={styles.summaryAmount}>
                   {formatMonto(resultado.precio_total_cuotas_con_interes ?? totalFinanciadoDisplay ?? 0, monedaResultado)}
                 </span>
-                <span className="text-[11px] text-slate-400">
+                <span className={styles.metricSub}>
                   {formData.cantidad_cuotas} cuotas
                 </span>
               </div>
             </div>
 
             {/* Costo Real vs Ahorro / Sobrecosto */}
-            <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/70 dark:border-slate-700/60 flex flex-col gap-2">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">
-                  En plata de hoy
-                </span>
-                <span className="text-xs font-bold text-slate-900 dark:text-slate-100 tabular-nums">
+            <div className={styles.breakdownCard}>
+              <div className={styles.breakdownRow}>
+                <span className={styles.breakdownLabel}>En plata de hoy</span>
+                <span className={styles.breakdownValue}>
                   {formatMonto(resultado.costo_real_cuotas, monedaResultado)}
                 </span>
               </div>
 
-              <div className="flex items-center justify-between pt-2 border-t border-slate-200/60 dark:border-slate-700/60">
-                <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+              <div className={`${styles.breakdownRow} ${styles.breakdownRowDivider}`}>
+                <span className={styles.breakdownLabelStrong}>
                   {isCuotas ? 'Te ahorrás' : isContado ? 'Pagás de más' : 'Diferencia'}
                 </span>
-                <span
-                  className={`text-xs font-black tabular-nums ${
-                    isCuotas
-                      ? 'text-emerald-600 dark:text-emerald-400'
-                      : isContado
-                      ? 'text-amber-600 dark:text-amber-400'
-                      : 'text-slate-700 dark:text-slate-300'
-                  }`}
-                >
+                <span className={`${styles.breakdownValueStrong} ${toneResultado}`}>
                   {formatMonto(Math.abs(resultado.ahorro_real), monedaResultado)}
                 </span>
               </div>
             </div>
 
             {/* Comparativa visual de costo real */}
-            <div className="flex flex-col gap-1.5 pt-1">
-              <div className="flex justify-between text-[11px] font-medium text-slate-500">
+            <div className={styles.barsBlock}>
+              <div className={styles.barsHeader}>
                 <span>En plata de hoy</span>
-                <span className="font-semibold text-slate-400">Hoy</span>
+                <span>Hoy</span>
               </div>
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="text-[11px] font-semibold text-slate-400 w-14 shrink-0">Contado</span>
-                  <div className="flex-1 h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <div className={styles.barsList}>
+                <div className={styles.barRow}>
+                  <span className={styles.barLabel}>Contado</span>
+                  <div className={styles.barTrack}>
                     <div
-                      className="h-full bg-slate-700 dark:bg-slate-300 rounded-full transition-all duration-300"
+                      className={styles.barFillContado}
                       style={{ width: `${contadoVpnBarPct}%` }}
                     />
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-[11px] font-semibold text-slate-400 w-14 shrink-0">Cuotas</span>
-                  <div className="flex-1 h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                <div className={styles.barRow}>
+                  <span className={styles.barLabel}>Cuotas</span>
+                  <div className={styles.barTrack}>
                     <div
-                      className={`h-full rounded-full transition-all duration-300 ${
-                        isCuotas
-                          ? 'bg-emerald-500 dark:bg-emerald-400'
-                          : 'bg-amber-500 dark:bg-amber-400'
-                      }`}
+                      className={isCuotas ? styles.barFillSuccess : styles.barFillWarning}
                       style={{ width: `${cuotasVpnBarPct}%` }}
                     />
                   </div>
@@ -186,45 +169,37 @@ export const ConvenienciaSidebar: React.FC<ConvenienciaSidebarProps> = ({
           </div>
         ) : (
           /* ── CASO B: DURANTE LA CONFIGURACIÓN (PASOS 1, 2 Y 3 PRE-CÁLCULO) ── */
-          <div className="flex flex-col gap-3.5">
+          <div className={styles.sidebarStack}>
             {/* Fila Contado vs Financiación */}
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className={styles.sidebarPairGrid}>
               {/* Tarjeta Contado */}
               <div
-                className={`flex flex-col p-3 rounded-xl transition-all ${
-                  currentStep === 1
-                    ? 'bg-slate-50 dark:bg-slate-800/60 border border-slate-300 dark:border-slate-700'
-                    : 'bg-slate-50/50 dark:bg-slate-800/30 border border-slate-200/60 dark:border-slate-700/40'
+                className={`${styles.summaryTile} ${
+                  currentStep === 1 ? styles.summaryTileActive : ''
                 }`}
               >
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  Contado
-                </span>
-                <span className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-slate-100 tracking-tight mt-0.5 tabular-nums">
+                <span className={styles.metricLabel}>Contado</span>
+                <span className={styles.summaryAmount}>
                   {formData.precio_contado !== null && hasContado
                     ? formatMonto(formData.precio_contado, monedaContado)
                     : '—'}
                 </span>
-                <span className="text-[11px] text-slate-400">
+                <span className={styles.metricSub}>
                   {hasContado ? 'Precio de contado' : 'Ingresá el precio'}
                 </span>
               </div>
 
               {/* Tarjeta Oferta Financiada */}
               <div
-                className={`flex flex-col p-3 rounded-xl transition-all ${
-                  currentStep === 2
-                    ? 'bg-slate-50 dark:bg-slate-800/60 border border-slate-300 dark:border-slate-700'
-                    : 'bg-slate-50/50 dark:bg-slate-800/30 border border-slate-200/60 dark:border-slate-700/40'
+                className={`${styles.summaryTile} ${
+                  currentStep === 2 ? styles.summaryTileActive : ''
                 }`}
               >
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  Financiación
-                </span>
-                <span className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-slate-100 tracking-tight mt-0.5 tabular-nums">
+                <span className={styles.metricLabel}>Financiación</span>
+                <span className={styles.summaryAmount}>
                   {totalFinanciadoDisplay != null ? formatMonto(totalFinanciadoDisplay, monedaCuotas) : '—'}
                 </span>
-                <span className="text-[11px] text-slate-400">
+                <span className={styles.metricSub}>
                   {cuotaEstimada !== null && formData.cantidad_cuotas
                     ? `${formData.cantidad_cuotas}x de ${esCuotaEstimada ? '~' : ''}${formatMonto(cuotaEstimada, monedaCuotas)}`
                     : 'Paso 2'}
@@ -234,22 +209,20 @@ export const ConvenienciaSidebar: React.FC<ConvenienciaSidebarProps> = ({
 
             {/* Si ambos están completos (en paso 2 o 3 pre-cálculo) */}
             {hasContado && hasFinancingCondition && recargoNominal ? (
-              <div className="flex flex-col gap-3 animate-fadeIn">
+              <div className={styles.sidebarStack}>
                 {/* Fila de Diferencia Sin Inflación */}
-                <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/60">
-                  <div className="flex flex-col min-w-0">
-                    <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                      Diferencia sin inflación
-                    </span>
-                    <span className="text-[11px] text-slate-400">Entre contado y cuotas</span>
+                <div className={styles.diffBanner}>
+                  <div className={styles.diffTextGroup}>
+                    <span className={styles.fieldLabel}>Diferencia sin inflación</span>
+                    <span className={styles.metricSub}>Entre contado y cuotas</span>
                   </div>
                   <span
-                    className={`text-xs font-extrabold tracking-tight tabular-nums ${
+                    className={`${styles.diffAmount} ${
                       recargoNominal.diff > 0
-                        ? 'text-amber-600 dark:text-amber-400'
+                        ? styles.toneWarning
                         : recargoNominal.diff < 0
-                        ? 'text-emerald-600 dark:text-emerald-400'
-                        : 'text-slate-700 dark:text-slate-300'
+                        ? styles.toneSuccess
+                        : styles.toneNeutral
                     }`}
                   >
                     {recargoNominal.diff > 0
@@ -261,32 +234,28 @@ export const ConvenienciaSidebar: React.FC<ConvenienciaSidebarProps> = ({
                 </div>
 
                 {/* Barras comparativas proporcionales */}
-                <div className="flex flex-col gap-1.5">
-                  <div className="flex justify-between text-[11px] font-medium text-slate-500">
+                <div className={styles.barsBlock}>
+                  <div className={styles.barsHeader}>
                     <span>Comparación sin inflación</span>
                     <span>{formData.cantidad_cuotas} pagos</span>
                   </div>
 
-                  <div className="flex flex-col gap-2">
-                    <div className="flex items-center gap-2">
-                      <span className="text-[11px] font-semibold text-slate-400 w-14 shrink-0">Contado</span>
-                      <div className="flex-1 h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                  <div className={styles.barsList}>
+                    <div className={styles.barRow}>
+                      <span className={styles.barLabel}>Contado</span>
+                      <div className={styles.barTrack}>
                         <div
-                          className="h-full bg-slate-700 dark:bg-slate-300 rounded-full transition-all duration-300"
+                          className={styles.barFillContado}
                           style={{ width: `${contadoBarPct}%` }}
                         />
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2">
-                      <span className="text-[11px] font-semibold text-slate-400 w-14 shrink-0">Cuotas</span>
-                      <div className="flex-1 h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                    <div className={styles.barRow}>
+                      <span className={styles.barLabel}>Cuotas</span>
+                      <div className={styles.barTrack}>
                         <div
-                          className={`h-full rounded-full transition-all duration-300 ${
-                            recargoNominal.diff > 0
-                              ? 'bg-amber-500 dark:bg-amber-400'
-                              : 'bg-emerald-500 dark:bg-emerald-400'
-                          }`}
+                          className={recargoNominal.diff > 0 ? styles.barFillWarning : styles.barFillSuccess}
                           style={{ width: `${cuotasBarPct}%` }}
                         />
                       </div>
@@ -295,16 +264,12 @@ export const ConvenienciaSidebar: React.FC<ConvenienciaSidebarProps> = ({
                 </div>
 
                 {/* Nota aproximada para el Paso 3 */}
-                <div className="rounded-xl p-3 border bg-slate-50/70 dark:bg-slate-800/40 border-slate-200/80 dark:border-slate-700/70 flex flex-col gap-1.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                      Aproximado
-                    </span>
-                    <span className="text-[11px] font-semibold text-slate-400">
-                      Paso 2 de 3
-                    </span>
+                <div className={styles.noteCard}>
+                  <div className={styles.noteHeader}>
+                    <span className={styles.metricLabel}>Aproximado</span>
+                    <span className={styles.fieldMeta}>Paso 2 de 3</span>
                   </div>
-                  <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-normal">
+                  <p className={styles.noteBody}>
                     {recargoNominal.diff > 0
                       ? `Las cuotas suman ${formatPorcentaje(Math.abs(recargoNominal.pct))} más que de contado. En el paso 3 vemos si la inflación lo compensa.`
                       : recargoNominal.diff < 0
@@ -314,22 +279,20 @@ export const ConvenienciaSidebar: React.FC<ConvenienciaSidebarProps> = ({
                 </div>
               </div>
             ) : (
-              /* Composición Útil para Paso 1 o Paso 2 incompleto (Evita vacíos y repetición de guiones) */
-              <div className="p-3.5 rounded-xl bg-slate-50/80 dark:bg-slate-800/30 border border-slate-200/80 dark:border-slate-700/60 flex flex-col gap-2.5">
-                <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                  Cómo lo calculo
-                </span>
-                <ul className="flex flex-col gap-2 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed list-none p-0 m-0">
-                  <li className="flex items-start gap-2">
-                    <span className="font-bold text-slate-700 dark:text-slate-300">1.</span>
+              /* Composición Útil para Paso 1 o Paso 2 incompleto */
+              <div className={styles.noteCard}>
+                <span className={styles.fieldLabel}>Cómo lo calculo</span>
+                <ul className={styles.guideList}>
+                  <li className={styles.guideItem}>
+                    <span className={styles.guideNumber}>1.</span>
                     <span><strong>Contado:</strong> lo que pagás hoy en un solo pago.</span>
                   </li>
-                  <li className="flex items-start gap-2">
-                    <span className="font-bold text-slate-700 dark:text-slate-300">2.</span>
+                  <li className={styles.guideItem}>
+                    <span className={styles.guideNumber}>2.</span>
                     <span><strong>Cuotas:</strong> cuántas son y cuánto suman.</span>
                   </li>
-                  <li className="flex items-start gap-2">
-                    <span className="font-bold text-slate-700 dark:text-slate-300">3.</span>
+                  <li className={styles.guideItem}>
+                    <span className={styles.guideNumber}>3.</span>
                     <span><strong>Inflación:</strong> cuánto valen esas cuotas en plata de hoy.</span>
                   </li>
                 </ul>
@@ -339,9 +302,9 @@ export const ConvenienciaSidebar: React.FC<ConvenienciaSidebarProps> = ({
         )}
       </div>
 
-      {/* ── PARTE INFERIOR: Pie del Sidebar (Alineado con el pie de la columna izquierda) ── */}
-      <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80 shrink-0">
-        <span className="text-[11px] text-slate-400 leading-normal block">
+      {/* ── PARTE INFERIOR: Pie del Sidebar ── */}
+      <div className={styles.sidebarFooter}>
+        <span className={styles.sidebarFooterText}>
           {resultado
             ? (monedaResultado === 'USD' ? 'Montos en dólares, sin inflación.' : 'Montos en plata de hoy.')
             : 'Se actualiza mientras completás los datos.'}

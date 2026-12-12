@@ -38,8 +38,9 @@
   box-shadow: var(--focus-ring);
 }
 
-.montoHeroError {
-  border-color: var(--error) !important;
+.montoHero.montoHeroError,
+.montoOutlined.montoHeroError {
+  border-color: var(--error);
 }
 
 .montoHeroDisabled {
@@ -114,7 +115,7 @@
 }
 
 .montoHeroPrefix {
-  font-size: 36px;
+  font-size: clamp(1.5rem, 7vw, 2.25rem);
   font-weight: 800;
   color: var(--text-3);
   line-height: 1;
@@ -123,7 +124,7 @@
 }
 
 .montoHeroField {
-  font-size: 36px;
+  font-size: clamp(1.5rem, 7vw, 2.25rem);
   font-weight: 800;
   letter-spacing: -1.5px;
   border: none;
@@ -237,12 +238,6 @@
   line-height: var(--control-h);
 }
 
-@media (max-width: 767.98px) {
-  .montoOutlined .montoHeroField {
-    font-size: var(--control-font-mobile);
-  }
-}
-
 /* ── Modo Outlined LG — control amplio para pasos o inputs primarios (56px) ── */
 .montoOutlinedLg {
   height: 56px;
@@ -279,6 +274,10 @@
 }
 
 @media (max-width: 767.98px) {
+  .montoOutlined .montoHeroField {
+    font-size: var(--control-font-mobile);
+  }
+
   .montoOutlinedLg {
     height: 50px;
     padding: 0 12px;

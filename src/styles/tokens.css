@@ -61,12 +61,21 @@
   --select-card-w-min: 208px; /* Ancho mínimo de card de billetera/tarjeta selectora en carrusel */
   --select-card-w-max: 248px; /* Ancho máximo de card de billetera/tarjeta selectora en carrusel */
 
+  /* ── Escala Tipográfica Canónica (zoom-safe con rem) ── */
+  --text-xs: 0.75rem; /* 12px base: etiquetas secundarias y metadatos */
+  --text-sm: 0.8125rem; /* 13px base: textos auxiliares y controles compactos */
+  --text-base: 0.9375rem; /* 15px base: texto estándar de interfaz */
+  --text-md: 1rem; /* 16px base: lectura principal y controles móviles */
+  --text-lg: 1.125rem; /* 18px base: títulos de tarjetas y subtítulos */
+  --text-xl: 1.375rem; /* 22px base: títulos de sección destacados */
+  --page-title-size: clamp(1.375rem, 1.15rem + 0.6vw, 1.75rem); /* Título principal de página fluido y zoom-safe */
+
   /* ── Tokens de Controles Interactivos (Decisión 3) ── */
   --control-h: 44px; /* Alto de todos los controles de entrada y botones estándar */
   --control-h-sm: 36px; /* Alto para botones o controles explícitamente compactos */
   --control-radius: 12px; /* Radio de curvatura unificado para todos los controles interactivos */
   --control-pad-x: 14px; /* Relleno horizontal para controles de texto y selectores */
-  --control-font: 15px; /* Tamaño de letra de controles en pantallas de escritorio */
+  --control-font: calc(0.9375rem * var(--screen-scale)); /* Tamaño de letra de controles escalable en escritorios grandes */
   --control-font-mobile: 16px; /* Tamaño de letra de controles en <=768px para evitar zoom en iOS */
   --text-lectura-min: 12px; /* Piso de letra para todo texto de lectura (decisión 5A) */
   --control-disabled-opacity: 0.5; /* Opacidad estándar para controles en estado deshabilitado */
@@ -106,20 +115,30 @@
   --modal-w-md-wide: calc(540px * var(--screen-scale)); /* Ancho de modal mediano extendido adaptativo */
   --modal-w-lg: calc(800px * var(--screen-scale)); /* Ancho de modal grande adaptativo */
   --modal-w-xl: calc(1000px * var(--screen-scale)); /* Ancho de modal extra grande adaptativo */
-  --content-max-w: calc(1600px * var(--screen-scale)); /* Ancho máximo de contenido principal adaptativo */
+  --content-max-w: 1440px; /* Ancho máximo de contenido principal en desktop estándar */
 }
 
 /* Escala adaptativa para monitores grandes */
 @media (min-width: 1920px) {
+  html {
+    font-size: 16.75px;
+  }
+
   :root {
     --screen-scale: 1.1; /* Escala aumentada al 110% en pantallas de 1920px o más */
+    --content-max-w: 1600px; /* Ancho máximo equilibrado en monitores FHD/2K */
   }
 }
 
 /* Escala adaptativa para monitores muy grandes */
 @media (min-width: 2560px) {
+  html {
+    font-size: 17.5px;
+  }
+
   :root {
     --screen-scale: 1.2; /* Escala aumentada al 120% en pantallas de 2560px o más */
+    --content-max-w: 1760px; /* Ancho máximo equilibrado en monitores QHD/4K */
   }
 }
 

@@ -22,17 +22,6 @@
   white-space: nowrap; /* nowrap-ok: un renglón en escritorio; en celular pasa a normal */
 }
 
-@media (max-width: 767.98px) {
-  .btn {
-    white-space: normal;
-    text-wrap: balance;
-    line-height: 1.2;
-    height: auto;
-    min-height: var(--control-h);
-    padding-block: 8px;
-  }
-}
-
 .btn:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
@@ -48,7 +37,7 @@
 }
 
 .btn[data-loading="true"] {
-  opacity: 1 !important;
+  opacity: 1;
   cursor: wait;
   pointer-events: none;
 }
@@ -130,6 +119,19 @@
 
 .btn:not(:disabled):active svg {
   transform: scale(0.92);
+}
+
+@media (max-width: 767.98px) {
+  .btn {
+    min-width: 96px;
+    padding-inline: 16px;
+    white-space: normal;
+    text-wrap: balance;
+    line-height: 1.2;
+    height: auto;
+    min-height: var(--control-h);
+    padding-block: 8px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -83,35 +83,6 @@
 }
 
 /* ── Alt buttons (phone, apple) ──────────────── */
-.altBtn {
-  width: 100%;
-  max-width: 400px;
-  height: var(--control-h);
-  border-radius: 9999px;
-  border: 1px solid var(--silver);
-  background: transparent;
-  color: var(--text);
-  font-size: 0.875rem;
-  font-weight: 500;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  cursor: pointer;
-  margin: 12px auto 0;
-  text-decoration: none;
-  transition: border-color 0.15s;
-  box-sizing: border-box;
-}
-
-.altBtn:hover {
-  border-color: var(--primary);
-}
-
-.altBtnDisabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
 
 /* ── Footer ──────────────────────────────────── */
 .footer {
@@ -240,7 +211,6 @@
 @media (prefers-reduced-motion: reduce) {
 
   .submitBtn,
-.altBtn,
 .forgotLink {
     transition: none;
     animation: none;

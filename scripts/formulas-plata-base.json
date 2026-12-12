@@ -21,11 +21,25 @@
     "motivo": "Porcentaje visual para barra de progreso en detalle de meta"
   },
   {
+    "archivo": "src/components/layout/AppLayout/AppLayout.tsx",
+    "expresion": "total - 1",
+    "cantidad": 1,
+    "categoria": "dibujo",
+    "motivo": "Cálculo de índice del último elemento en barra de navegación superior (no es plata)"
+  },
+  {
     "archivo": "src/components/layout/AppLayout/SearchModal.tsx",
     "expresion": "(g.monto_actual / g.monto_objetivo) * 100",
     "cantidad": 1,
     "categoria": "dibujo",
     "motivo": "Porcentaje de progreso para barra visual de meta en buscador"
+  },
+  {
+    "archivo": "src/components/layout/MobileBottomNav/MobileBottomNav.tsx",
+    "expresion": "TOTAL_SLOTS - 1",
+    "cantidad": 1,
+    "categoria": "dibujo",
+    "motivo": "Cálculo de índice máximo de slots en barra de navegación móvil (no es plata)"
   },
   {
     "archivo": "src/components/mock/DashboardMockup/DashboardMockup.tsx",
@@ -306,6 +320,13 @@
     "cantidad": 1,
     "categoria": "dibujo",
     "motivo": "Redondeo de monto para presentación visual en transacciones"
+  },
+  {
+    "archivo": "src/pages/onboarding/OnboardingPage.tsx",
+    "expresion": "Math.min(pasoActual, totalPasos) - 1",
+    "cantidad": 1,
+    "categoria": "dibujo",
+    "motivo": "Cálculo de índice de paso activo en flujo de onboarding (no es plata)"
   },
   {
     "archivo": "src/services/exportPdf.service.ts",

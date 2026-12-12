@@ -26,6 +26,7 @@ import GruposCuotasTab from '@/components/transacciones/GruposCuotasTab'
 import { EmptyState, PageSummaryBar } from '@/components/ui'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import { useTituloPagina } from '@/hooks/useTituloPagina'
+import { useViewport } from '@/hooks/useViewport'
 
 const PAGE_SIZE = 50
 
@@ -45,6 +46,7 @@ function renderMetasTexto(texto: string, monto: string | null) {
 
 export default function TransaccionesPage() {
   useTituloPagina('Transacciones')
+  const { esCelular } = useViewport()
   const { usuario } = useAuth()
   const { periodo: periodoActual, loading: loadingPeriodo } = usePeriodoActual()
   const { lastDataUpdate } = useNotificaciones()
@@ -576,24 +578,28 @@ export default function TransaccionesPage() {
           )}
         </div>
         <div className={styles.headerActions}>
-          <button
-            className={`${styles.btnGhost} ${styles.desktopOnly}`}
-            onClick={handleExportar}
-            disabled={filteredMovimientos.length === 0}
-            title={filteredMovimientos.length === 0
-              ? 'No hay movimientos para exportar'
-              : 'Exportar PDF'}
-          >
-            <Download size={16} className={styles.btnIcon} />
-            Exportar
-          </button>
-          <button 
-            className={`${styles.btnGhost} ${activeTab === 'cuotas' ? styles.btnTabActive : ''} ${styles.desktopOnly}`} 
-            onClick={() => setActiveTab(prev => prev === 'cuotas' ? 'historial' : 'cuotas')}
-          >
-            <CreditCard size={16} className={styles.btnIcon} />
-            Cuotas
-          </button>
+          {!esCelular && (
+            <>
+              <button
+                className={styles.btnGhost}
+                onClick={handleExportar}
+                disabled={filteredMovimientos.length === 0}
+                title={filteredMovimientos.length === 0
+                  ? 'No hay movimientos para exportar'
+                  : 'Exportar PDF'}
+              >
+                <Download size={16} className={styles.btnIcon} />
+                Exportar
+              </button>
+              <button 
+                className={`${styles.btnGhost} ${activeTab === 'cuotas' ? styles.btnTabActive : ''}`} 
+                onClick={() => setActiveTab(prev => prev === 'cuotas' ? 'historial' : 'cuotas')}
+              >
+                <CreditCard size={16} className={styles.btnIcon} />
+                Cuotas
+              </button>
+            </>
+          )}
           <button 
             className={styles.nuevaBtn}
             onClick={openNewTransaccion}
@@ -605,18 +611,20 @@ export default function TransaccionesPage() {
       </div>
 
       {/* Selector de pestañas oficial solo para mobile */}
-      <SegmentedControl<'historial' | 'cuotas'>
-        options={[
-          { value: 'historial', label: 'Historial' },
-          { value: 'cuotas', label: 'Cuotas' },
-        ]}
-        value={activeTab}
-        onChange={setActiveTab}
-        fullWidth
-        ariaLabel="Secciones de transacciones"
-        size="md"
-        className={styles.tabsMobileOnly}
-      />
+      {esCelular && (
+        <SegmentedControl<'historial' | 'cuotas'>
+          options={[
+            { value: 'historial', label: 'Historial' },
+            { value: 'cuotas', label: 'Cuotas' },
+          ]}
+          value={activeTab}
+          onChange={setActiveTab}
+          fullWidth
+          ariaLabel="Secciones de transacciones"
+          size="md"
+          className={styles.tabsMobileOnly}
+        />
+      )}
 
       {activeTab === 'historial' ? (
         <>

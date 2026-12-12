@@ -79,48 +79,11 @@
   padding-bottom: var(--modal-footer-pad-bottom);
 }
 
-@media (max-width: 767.98px) {
-  .overlay {
-    align-items: flex-end;
-    padding: var(--alto-sin-conexion, 0px) 0 0;
-  }
-  .container {
-    width: 100%;
-    max-height: min(
-      var(--modal-max-h),
-      calc(
-        100dvh - env(safe-area-inset-top, 0px) -
-        var(--mobile-top-clearance, 48px) - var(--alto-sin-conexion, 0px)
-      )
-    );
-    border-radius: var(--modal-radius) var(--modal-radius) 0 0;
-    animation: slideUpMobile 240ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .container:not(.noPadding) .content {
-    padding-bottom: var(--modal-content-pad-bottom);
-  }
-  .container:not(.noPadding) .content:last-child {
-    padding-bottom: var(--modal-footer-pad-bottom);
-  }
-  .footer {
-    padding-bottom: var(--modal-footer-pad-bottom);
-  }
-}
-
 :global([data-theme="dark"]) .container,
 :global(.dark) .container {
   background: var(--surface);
   border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow: var(--elevation-lg);
-}
-
-@media (max-width: 767.98px) {
-  :global([data-theme="dark"]) .container,
-  :global(.dark) .container {
-    border-left: none;
-    border-right: none;
-    border-bottom: none;
-  }
 }
 
 .sheetHandle {
@@ -202,12 +165,7 @@
 }
 
 .closeButton:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.closeButton:focus-visible:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
@@ -432,6 +390,45 @@
 .borradorBtn:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
+}
+
+@media (max-width: 767.98px) {
+  .overlay {
+    align-items: flex-end;
+    padding: var(--alto-sin-conexion, 0px) 0 0;
+  }
+
+  .container {
+    width: 100%;
+    max-height: min(
+      var(--modal-max-h),
+      calc(
+        100dvh - env(safe-area-inset-top, 0px) -
+        var(--mobile-top-clearance, 48px) - var(--alto-sin-conexion, 0px)
+      )
+    );
+    border-radius: var(--modal-radius) var(--modal-radius) 0 0;
+    animation: slideUpMobile 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .container:not(.noPadding) .content {
+    padding-bottom: var(--modal-content-pad-bottom);
+  }
+
+  .container:not(.noPadding) .content:last-child {
+    padding-bottom: var(--modal-footer-pad-bottom);
+  }
+
+  .footer {
+    padding-bottom: var(--modal-footer-pad-bottom);
+  }
+
+  :global([data-theme="dark"]) .container,
+  :global(.dark) .container {
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

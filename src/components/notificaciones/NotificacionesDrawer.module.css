@@ -234,12 +234,6 @@
   box-shadow: var(--elevation-xs);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .card:hover {
-  transform: translateY(-1px);
-  }
-}
-
 .cardUnread {
   background: var(--surface);
   border-color: var(--primary);
@@ -341,12 +335,6 @@
   flex-shrink: 0;
   white-space: nowrap; /* nowrap-ok: hora corta HH:MM hs junto al título */
   transition: opacity 0.2s ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .card:hover .time {
-    opacity: 0;
-  }
 }
 
 /* ── Acciones de Card (Desktop) ─────────────────────────────────────────── */
@@ -621,6 +609,16 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    transform: translateY(-1px);
+  }
+
+  .card:hover .time {
+    opacity: 0;
+  }
 }
 
 /* ── Responsive Mobile Optimization ──────────────────────────────────────── */

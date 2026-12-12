@@ -10,17 +10,6 @@
   box-sizing: border-box;
 }
 
-@media (min-width: 768px) {
-  .filterBar {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px 12px;
-  }
-}
-
-/* ── Mobile Filter Controls Bar (Visible only on mobile when search is NOT expanded) ── */
 .mobileControlsBar {
   display: flex;
   align-items: center;
@@ -30,14 +19,8 @@
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
-.mobileControlsHidden {
-  display: none !important;
-}
-
-@media (min-width: 768px) {
-  .mobileControlsBar {
-    display: none !important;
-  }
+.mobileControlsBar.mobileControlsHidden {
+  display: none;
 }
 
 .mobileLeftActions {
@@ -152,14 +135,8 @@
   }
 }
 
-.mobileExpandedSearchActive {
-  display: flex !important;
-}
-
-@media (min-width: 768px) {
-  .mobileExpandedSearch {
-    display: none !important;
-  }
+.mobileExpandedSearch.mobileExpandedSearchActive {
+  display: flex;
 }
 
 .mobileExpandedSearchIcon {
@@ -239,16 +216,6 @@
   display: none;
 }
 
-@media (min-width: 768px) {
-  .desktopFilterGroup {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
-    min-width: 0;
-  }
-}
-
 /* ── Desktop Filter Pills ─────────────────────────────── */
 .pill {
   display: inline-flex;
@@ -289,7 +256,7 @@
 }
 
 .pillRelative {
-  position: relative !important;
+  position: relative;
 }
 
 .pillIconFlex {
@@ -317,7 +284,7 @@
 }
 
 .pillIconFlex:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
   border-radius: 8px;
 }
@@ -414,32 +381,9 @@
   display: none;
 }
 
-@media (min-width: 768px) {
-  .desktopOnlyBtn {
-    display: inline-block;
-  }
-}
-
 /* ── Search Container (Desktop) ──────────────────────── */
 .searchContainerDesktop {
   display: none;
-}
-
-@media (min-width: 768px) {
-  .searchContainerDesktop {
-    position: relative;
-    display: flex;
-    align-items: center;
-    width: 130px;
-    flex-shrink: 0;
-    transition: width 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-    margin-left: auto;
-  }
-
-  .searchContainerDesktop:focus-within,
-  .searchContainerDesktop[data-has-value="true"] {
-    width: 195px;
-  }
 }
 
 .searchIcon {
@@ -549,19 +493,13 @@
   }
 }
 
-.popoverRight {
-  left: auto !important;
-  right: 0 !important;
+.popover.popoverRight {
+  left: auto;
+  right: 0;
 }
 
 .popoverDesktopOnly {
-  display: none !important;
-}
-
-@media (min-width: 768px) {
-  .popoverDesktopOnly {
-    display: block !important;
-  }
+  display: none;
 }
 
 .popoverTitleRow {
@@ -685,6 +623,52 @@
   max-height: 250px;
   overflow-y: auto;
   padding-right: 2px;
+}
+
+@media (min-width: 768px) {
+  .filterBar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px 12px;
+  }
+
+  .mobileControlsBar,
+  .mobileExpandedSearch {
+    display: none;
+  }
+
+  .desktopFilterGroup {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+
+  .desktopOnlyBtn {
+    display: inline-block;
+  }
+
+  .searchContainerDesktop {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 130px;
+    flex-shrink: 0;
+    transition: width 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    margin-left: auto;
+  }
+
+  .searchContainerDesktop:focus-within,
+  .searchContainerDesktop[data-has-value="true"] {
+    width: 195px;
+  }
+
+  .popoverDesktopOnly {
+    display: block;
+  }
 }
 
 @media (min-width: 1024px) {

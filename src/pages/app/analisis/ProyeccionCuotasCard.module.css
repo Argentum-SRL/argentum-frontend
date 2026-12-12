@@ -146,7 +146,7 @@
 .chartWrap {
   width: 100%;
   min-width: 0;
-  height: 280px;
+  height: clamp(260px, 34dvh, 400px);
 }
 
 .tooltipCard {
@@ -292,7 +292,7 @@
 }
 
 .emptyWrap {
-  min-height: 220px;
+  padding: 32px 20px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -420,8 +420,7 @@
   }
 
   .chartWrap {
-    height: clamp(280px, 42dvh, 460px);
-    min-height: 280px;
+    height: clamp(260px, 34dvh, 400px);
   }
 }
 

@@ -33,12 +33,6 @@
   box-shadow: var(--elevation-md);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .toggleBtn:hover {
-    transform: scale(1.05);
-  }
-}
-
 .toggleBtn:active {
   transform: scale(0.95);
 }
@@ -73,23 +67,9 @@
   transition: transform var(--motion-base) var(--ease-out);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .toggleBtn:hover .iconWrap {
-    transform: rotate(15deg);
-  }
-}
-
 .iconSun {
   color: #FAF7F2;
   transition: color var(--motion-base) var(--ease-out);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .toggleBtn,
-  .iconWrap,
-  .iconSun {
-    transition: none;
-  }
 }
 
 :global([data-theme="dark"]) .iconSun,
@@ -120,4 +100,22 @@
 :global(.dark) .toggleBtn:hover {
   background: rgba(30, 37, 48, 0.95);
   border-color: rgba(255, 255, 255, 0.2);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .toggleBtn:hover {
+    transform: scale(1.05);
+  }
+
+  .toggleBtn:hover .iconWrap {
+    transform: rotate(15deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toggleBtn,
+  .iconWrap,
+  .iconSun {
+    transition: none;
+  }
 }

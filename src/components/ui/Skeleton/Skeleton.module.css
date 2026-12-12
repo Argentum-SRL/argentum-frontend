@@ -86,29 +86,6 @@
   box-sizing: border-box;
 }
 
-@media (max-width: 767.98px) {
-  .cardsGridOverlap > * {
-    /* r03-ok: solapamiento intencional del esqueleto de tarjetas apiladas */
-    margin-bottom: -100px;
-    position: relative;
-  }
-  .cardsGridNormal {
-    gap: 12px;
-  }
-}
-
-@media (min-width: 768px) {
-  .cardsGrid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
-    padding-bottom: 0;
-  }
-  .cardsGridOverlap > * {
-    margin-bottom: 0;
-  }
-}
-
 .cardSkeleton {
   height: 140px;
   border-radius: 18px;
@@ -122,14 +99,6 @@
   animation: skeletonPulse 1.5s ease infinite;
   box-sizing: border-box;
   max-width: 100%;
-}
-
-@media (min-width: 768px) {
-  .cardSkeleton {
-    height: unset;
-    border-radius: 20px;
-    aspect-ratio: 1.75 / 1;
-  }
 }
 
 /* ── 2. Lista de Transacciones (DayGroup + Rows) ─────────────────────────── */
@@ -224,14 +193,6 @@
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
-}
-
-@media (min-width: 768px) {
-  .cuotasMetricsBar {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
-  }
 }
 
 .cuotasMetricItem {
@@ -374,12 +335,6 @@
   box-sizing: border-box;
 }
 
-@media (min-width: 768px) {
-  .billeteraHeroCard {
-    height: 220px;
-  }
-}
-
 /* ── 7. Suscripciones Page Skeleton ──────────────────────────────────────── */
 .suscripcionesWrapper {
   display: flex;
@@ -403,17 +358,6 @@
   box-sizing: border-box;
 }
 
-@media (max-width: 767.98px) {
-  .summaryBarSkeleton {
-    grid-template-columns: 1fr;
-    height: auto;
-    padding: 16px;
-  }
-  .summaryBarSkeleton > *:nth-child(n+2) {
-    display: none;
-  }
-}
-
 .suscripcionesGrid {
   display: grid;
   grid-template-columns: 1fr;
@@ -421,13 +365,6 @@
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
-}
-
-@media (min-width: 768px) {
-  .suscripcionesGrid {
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 16px;
-  }
 }
 
 .suscripcionCardSkeleton {
@@ -508,12 +445,6 @@
   max-width: 100%;
 }
 
-@media (min-width: 768px) {
-  .goalsMobileChartSkeleton {
-    display: none;
-  }
-}
-
 .goalsGrid {
   display: grid;
   grid-template-columns: 1fr;
@@ -521,13 +452,6 @@
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
-}
-
-@media (min-width: 768px) {
-  .goalsGrid {
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 20px;
-  }
 }
 
 .goalCardSkeleton {
@@ -579,13 +503,6 @@
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
-}
-
-@media (min-width: 768px) {
-  .presupuestosWrapper {
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 20px;
-  }
 }
 
 .presupuestoCardSkeleton {
@@ -721,13 +638,6 @@
   overflow: hidden;
 }
 
-@media (min-width: 1024px) {
-  .balanceCardSkeleton {
-    height: 100%;
-    min-height: 0;
-  }
-}
-
 /* ── 15. Dashboard List Skeleton (Dashboard rows) ─────────────────────────── */
 .dashboardListSkeleton {
   display: flex;
@@ -817,12 +727,6 @@
   max-width: 100%;
 }
 
-@media (min-width: 768px) {
-  .wizardGridCols {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 /* ── 18. Comercios Recordados Skeleton (Perfil) ───────────────────────────── */
 .comerciosSkeletonWrapper {
   display: flex;
@@ -866,15 +770,6 @@
   box-sizing: border-box;
 }
 
-@media (min-width: 1024px) {
-  .seguridadGridSkeleton {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
-    align-items: stretch;
-  }
-}
-
 .seguridadCardSkeleton {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -888,14 +783,6 @@
   min-width: 0;
   box-sizing: border-box;
   box-shadow: var(--elevation-sm);
-}
-
-@media (max-width: 767.98px) {
-  .seguridadCardSkeleton {
-    padding: 16px;
-    border-radius: 16px;
-    gap: 12px;
-  }
 }
 
 .seguridadHeaderSkeleton {
@@ -920,6 +807,100 @@
   max-width: 100%;
   min-width: 0;
   box-sizing: border-box;
+}
+
+@media (max-width: 767.98px) {
+  .cardsGridOverlap > * {
+    /* r03-ok: solapamiento intencional del esqueleto de tarjetas apiladas */
+    margin-bottom: -100px;
+    position: relative;
+  }
+
+  .cardsGridNormal {
+    gap: 12px;
+  }
+
+  .summaryBarSkeleton {
+    grid-template-columns: 1fr;
+    height: auto;
+    padding: 16px;
+  }
+
+  .summaryBarSkeleton > *:nth-child(n+2) {
+    display: none;
+  }
+
+  .seguridadCardSkeleton {
+    padding: 16px;
+    border-radius: 16px;
+    gap: 12px;
+  }
+}
+
+@media (min-width: 768px) {
+  .cardsGrid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    padding-bottom: 0;
+  }
+
+  .cardsGridOverlap > * {
+    margin-bottom: 0;
+  }
+
+  .cardSkeleton {
+    height: unset;
+    border-radius: 20px;
+    aspect-ratio: 1.75 / 1;
+  }
+
+  .cuotasMetricsBar {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .billeteraHeroCard {
+    height: 220px;
+  }
+
+  .suscripcionesGrid {
+    grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+    gap: 16px;
+  }
+
+  .goalsMobileChartSkeleton {
+    display: none;
+  }
+
+  .goalsGrid {
+    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+    gap: 20px;
+  }
+
+  .presupuestosWrapper {
+    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+    gap: 20px;
+  }
+
+  .wizardGridCols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .balanceCardSkeleton {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .seguridadGridSkeleton {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: stretch;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

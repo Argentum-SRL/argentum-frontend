@@ -16,7 +16,8 @@ Fuente única y obligatoria para cualquier cambio que dependa del ancho de panta
 
 - Los modelos de celular (Galaxy, iPhone, Pixel) son solo ejemplos de que hay celulares chicos, medianos y grandes: nada se diseña para un modelo puntual. Todo tiene que verse bien en CUALQUIER ancho del rango, desde el más chico hasta el más grande; por eso se verifica en varios anchos repartidos y no en uno.
 - "Tablet y escritorio juntos" (todo lo que no es celular): `@media (min-width: 768px)` / `!useViewport().esCelular`.
-- Pantallas muy grandes: no se agregan cortes. El tamaño crece solo con `--screen-scale` (1 hasta 1919px, 1,1 desde 1920px y 1,2 desde 2560px), que vive únicamente en `src/styles/tokens.css`.
+- Pantallas muy grandes: no se agregan cortes en componentes. El contenedor principal `.content` de `AppLayout` va centrado (`margin-inline: auto; max-width: var(--content-max-w)`), con `--content-max-w` igual a `1440px` base, `1600px` desde `1920px` y `1760px` desde `2560px`. La tipografía y medidas `rem` escalan proporcionalmente en `html` (`106.25%` desde `1920px`, `112.5%` desde `2560px`) junto a `--screen-scale` (`1`, `1.1`, `1.2`), definidos únicamente en `src/styles/tokens.css`.
+- Escala tipográfica canónica (`src/styles/tokens.css`): `--text-xs` (`0.6875rem` / 11px), `--text-sm` (`0.75rem` / 12px), `--text-base` (`0.84375rem` / 13.5px), `--text-md` (`0.9375rem` / 15px), `--text-lg` (`1.0625rem` / 17px), `--text-xl` (`1.25rem` / 20px) y `--page-title-size` (`clamp(1.375rem, 1.15rem + 0.8vw, 1.625rem)`).
 - JS: el ancho se lee SOLO con `useViewport()` de `src/hooks/useViewport.ts` (`tipo`, `esCelular`, `esTablet`, `esEscritorio`). Prohibido `window.innerWidth <=/>=` y `matchMedia('(max-width: …)')` fuera del hook. Restar `window.innerWidth - ancho` para posicionar un popover sí está permitido.
 
 ## 2. Cómo interpretar un pedido de Sebastián
@@ -41,10 +42,10 @@ Reglas para escribir el cambio:
 | Tema | Celular (< 768) | Tablet (768–1023,98) | Escritorio (≥ 1024) |
 | :--- | :--- | :--- | :--- |
 | Navegación | Barra inferior (`MobileBottomNav`) + menú "Más" (`MobileMoreSheet`) + cabecera móvil | Cabecera superior compacta: sin título del logo ni nombre/email del usuario (perfil como botón circular) | Cabecera superior completa |
-| Margen lateral del contenido | `--container-px-mobile` (20px) + área segura; arriba `--mobile-top-clearance` (48px) + área segura | 32px arriba, `--container-px-tablet` (32px) a los costados | 40px arriba, `--container-px-desktop` (48px); ancho máximo `--content-max-w` |
+| Margen lateral del contenido | `--container-px-mobile` (20px) + área segura; arriba `--mobile-top-clearance` (48px) + área segura | 32px arriba, `--container-px-tablet` (32px) a los costados | 40px arriba, `--container-px-desktop` (48px); `.content` centrado (`margin-inline: auto`) con `--content-max-w` (`1440px` / `1600px` en `>= 1920px` / `1760px` en `>= 2560px`) |
 | Modales | Hoja desde abajo (bottom sheet) a todo el ancho; pie con `--modal-footer-pad-bottom` = máx(24px, área segura + 16px) | Ventana centrada con el ancho de su tamaño (`--modal-w-sm/md/lg/xl`); pie 20px | Igual que tablet |
 | Calendario y hora (DateInput / TimeInput) | Hoja desde abajo | Ventanita (popover) | Ventanita (popover) |
-| Grillas de tarjetas | 1 columna (salvo grillas de íconos chicos, como categorías en 4 columnas) | 2 o 3 columnas según el componente | Las columnas del diseño de escritorio |
+| Grillas de tarjetas y módulos | 1 columna (salvo grillas de íconos chicos, como categorías en 4 columnas) | Dashboard: 2 columnas; Billeteras: 2 columnas; Presupuestos y Metas: `auto-fill` con `minmax(min(300px, 100%), 1fr)`; Análisis: 2 columnas con filtros inline | Dashboard y Billeteras: 3 columnas; Presupuestos y Metas: grilla fluida `minmax(min(300px, 100%), 1fr)`; Análisis: grilla completa |
 | Texto de botones | Puede pasar a 2 renglones (`white-space: normal; text-wrap: balance`) | 1 renglón si entra | 1 renglón si entra |
 | Gráficos de barras de Presupuestos y Metas | Columnas de 86px como mínimo; si no entran todas asoma media barra; nombres hasta 2 renglones | Igual | Igual |
 | Tablas | Con su contenedor en `overflow-x: auto` | Igual | Igual |
@@ -69,11 +70,14 @@ Si algo se ve bien en un celular grande pero apretado en uno chico, no se agrega
 
 `clamp(A, calc(A + (B - A) * (100vw - 320px) / 448), B)`
 
-Ejemplo: gap de 8px en 320 y 12px desde 768 → `gap: clamp(8px, calc(8px + 4 * (100vw - 320px) / 448), 12px);`. Los valores fluidos que ya existen (calculados desde 360) no se rehacen. Si el componente vive dentro de una caja que no ocupa todo el ancho, se usa una container query (`container-type: inline-size` y unidades `cqi`) en vez de `vw`. También sirven `min()`, `max()`, `flex-wrap` y `grid-template-columns: repeat(auto-fit, minmax(min(Npx, 100%), 1fr))`.
+Ejemplo: gap de 8px en 320 y 12px desde 768 → `gap: clamp(8px, calc(8px + 4 * (100vw - 320px) / 448), 12px);`. Los valores fluidos que ya existen (calculados desde 360) no se rehacen. Si el componente vive dentro de una caja que no ocupa todo el ancho, se usa una container query (`container-type: inline-size` y unidades `cqi`) en vez de `vw`. También sirven `min()`, `max()`, `flex-wrap`, `grid-template-columns: repeat(auto-fit, minmax(min(Npx, 100%), 1fr))` y los tokens tipográficos (`--text-xs`..`--text-xl`, `--page-title-size`).
 
 ## 6. Prohibido
 
 - Cualquier corte de ancho distinto de los de la sección 1 (639, 640, 600, 480, 479, 420, 360, 920, 1100, etc.).
+- Prefijos responsive de Tailwind fuera de los cortes oficiales `md:` (`768px`) y `lg:` (`1024px`) — quedan terminantemente prohibidos `xs:`, `sm:`, `xl:` y `2xl:` en TSX y en `tailwind.config.js`.
+- Bloques `@media` duplicados con la misma condición normalizada dentro del mismo archivo `.css` (respetando particiones `@import './*.parteN.css'`).
+- Usar `var(--focus-ring)` dentro de `outline` (`--focus-ring` es un valor de `box-shadow`; en `outline` usar `var(--primary)`) o selectores duplicados `:focus-visible:focus-visible`.
 - La sintaxis de rango (`width < 768px`, `768px <= width`): no funciona en celulares viejos.
 - `max-width: 768px`, `max-width: 767px`, `max-width: 1024px` y `max-width: 1023px` (se solapan o dejan huecos en los bordes).
 - `window.innerWidth` o `matchMedia` de ancho fuera de `useViewport`.
@@ -81,11 +85,12 @@ Ejemplo: gap de 8px en 320 y 12px desde 768 → `gap: clamp(8px, calc(8px + 4 * 
 
 ## 7. Controles automáticos (si fallan, el cambio está mal; nunca se aflojan para que pasen)
 
-- `src/styles/puntosDeCorte.test.ts`: cortes oficiales, sin rango ni solapes, legado en cero al cierre de F8 (`LEGADO = {}`, `TOPE_LEGADO = 0`, 0 `matchMedia` de ancho fuera de `useViewport.ts`).
+- `src/styles/puntosDeCorte.test.ts`: cortes oficiales, sin rango ni solapes, legado en cero (`LEGADO = {}`, `TOPE_LEGADO = 0`), 0 `matchMedia` de ancho fuera de `useViewport.ts`, y prohibición de prefijos Tailwind no oficiales (`xs:`, `sm:`, `xl:`, `2xl:`) en TSX y `tailwind.config.js` (`T-A7`).
 - `src/components/ui/uiResponsive.test.ts`: componentes compartidos (letra, nowrap, toque, botones de cerrar con área de 44px).
-- `src/styles/responsiveAreas.test.ts`: las mismas reglas (`R1`–`R8`) y cobertura total del 100% de `.css` y `.tsx` (no test) de `src/` mediante `AREAS` + lista cerrada `SIN_PANTALLA` (`COBERTURA`). Cualquier carpeta o pantalla nueva se agrega a `AREAS` (o a `SIN_PANTALLA` con motivo solo si no dibuja estilos ni marcado propio).
-- `src/styles/cascadaMedia.test.ts`: garantiza que ninguna declaración dentro de `@media` quede pisada por una regla base posterior del mismo selector y propiedad.
-- `npm run lint` (incluye `audit:rules`, regla R15 de cortes).
+- `src/styles/responsiveAreas.test.ts`: reglas `R1`–`R8` (incluyendo `R8`: cero bloques `@media` duplicados por archivo `.css`) y cobertura total del 100% de `.css` y `.tsx` (no test) de `src/` mediante `AREAS` + lista cerrada `SIN_PANTALLA` (`COBERTURA`). Cualquier carpeta o pantalla nueva se agrega a `AREAS` (o a `SIN_PANTALLA` con motivo solo si no dibuja estilos ni marcado propio).
+- `src/styles/cascadaMedia.test.ts`: garantiza que ninguna declaración dentro de `@media` quede pisada por una regla base posterior del mismo selector y propiedad, ni por selectores descendientes/modificadores base posteriores a `@media (max-width: 767.98px)`.
+- `src/styles/accesibilidad.test.ts`: `AC.1`–`AC.9`, incluyendo `AC.9` (prohibición de `outline` con `var(--focus-ring)` y `:focus-visible:focus-visible`).
+- `npm run lint` (incluye `audit:rules`, con `R15` sincronizado a la escala oficial y `R35` cubriendo todos los archivos bajo `src/pages/app/**` y espaciadores `::after`).
 
 ## 8. Checklist antes de dar algo por terminado
 

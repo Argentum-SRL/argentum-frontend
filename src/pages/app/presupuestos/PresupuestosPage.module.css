@@ -5,12 +5,6 @@
   min-height: 100%;
 }
 
-@media (min-width: 768px) {
-  .page {
-    gap: var(--module-gap-desktop);
-  }
-}
-
 /* ── Header ──────────────────────────────────────────────────────────────── */
 .header {
   display: flex;
@@ -29,17 +23,13 @@
 }
 
 .titleGroup h1 {
-  font-size: 22px;
+  font-size: var(--page-title-size);
   font-weight: 800;
   color: var(--text);
   margin: 0;
   line-height: 1.15;
   overflow-wrap: normal;
   word-break: normal;
-}
-
-@media (min-width: 768px) {
-  .titleGroup h1 { font-size: 26px; }
 }
 
 .subtitle {
@@ -49,23 +39,11 @@
   margin: 0;
 }
 
-@media (max-width: 767.98px) {
-  .subtitle {
-    display: none;
-  }
-}
-
 .actions {
   display: flex;
   align-items: center;
   gap: var(--space-sm);
   flex-shrink: 0;
-}
-
-@media (min-width: 768px) {
-  .actions {
-    gap: var(--space-md);
-  }
 }
 
 .excelBtn {
@@ -103,12 +81,6 @@
   opacity: 0.88;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .excelBtn:hover {
-    transform: translateY(-1px);
-  }
-}
-
 .nuevaBtn {
   position: relative;
   display: flex;
@@ -138,29 +110,8 @@
   opacity: 0.88;
 }
 
-@media (hover: hover) and (pointer: fine) {
-
-  .nuevaBtn:hover {
-  transform: translateY(-1px);
-  }
-}
-
-.btnSuffix { display: none; }
-
-@media (min-width: 768px) {
-  .excelBtn {
-    width: auto;
-    padding: 0 18px;
-    height: 40px;
-  }
-  .excelBtnText {
-    display: inline;
-  }
-  .nuevaBtn {
-    padding: 0 18px;
-    height: 40px;
-  }
-  .btnSuffix { display: inline; }
+.btnSuffix {
+  display: none;
 }
 
 /* ── Controls Row & Tabs ─────────────────────────────────────────────────── */
@@ -177,28 +128,60 @@
 }
 
 .desktopGrid {
-  display: none;
-}
-
-@media (min-width: 768px) {
-  .controlsRow {
-    justify-content: flex-start;
-  }
-
-  .mobileChartContainer {
-    display: none;
-  }
-
-  .desktopGrid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr));
-    gap: var(--space-xl);
-  }
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: var(--space-xl);
 }
 
 /* Contrato validado por skeletonsResponsive.test.ts */
 .suggestionBanner {
   box-sizing: border-box;
+}
+
+@media (max-width: 767.98px) {
+  .subtitle {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .page {
+    gap: var(--module-gap-desktop);
+  }
+
+  .actions {
+    gap: var(--space-md);
+  }
+
+  .excelBtn {
+    width: auto;
+    padding: 0 18px;
+    height: 40px;
+  }
+
+  .excelBtnText {
+    display: inline;
+  }
+
+  .nuevaBtn {
+    padding: 0 18px;
+    height: 40px;
+  }
+
+  .btnSuffix {
+    display: inline;
+  }
+
+  .controlsRow {
+    justify-content: flex-start;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .excelBtn:hover,
+  .nuevaBtn:hover {
+    transform: translateY(-1px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

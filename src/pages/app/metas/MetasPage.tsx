@@ -18,9 +18,11 @@ import GoalsBarChart from './GoalsBarChart'
 import { EmptyState, PageSummaryBar, GoalsSkeleton } from '@/components/ui'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import { useTituloPagina } from '@/hooks/useTituloPagina'
+import { useViewport } from '@/hooks/useViewport'
 
 export default function MetasPage() {
   useTituloPagina('Metas')
+  const { esCelular } = useViewport()
   const { open, confirm } = useModal()
 
   const [activeTab, setActiveTab] = useState<'activa' | 'completada' | 'pausada'>('activa')
@@ -281,35 +283,31 @@ export default function MetasPage() {
             actionLabel={activeTab === 'activa' ? 'Crear mi primera meta' : undefined}
             onActionClick={handleCreate}
           />
+        ) : esCelular ? (
+          <div className={styles.mobileChartContainer}>
+            <GoalsBarChart 
+              goals={filteredGoals}
+              onEdit={handleEdit}
+              onContribute={handleContribute}
+              onDetails={(id) => {
+                const found = goals.find(g => g.id === id)
+                if (found) handleDetails(found)
+              }}
+              onToggleStatus={handleToggleStatus}
+              onDelete={handleDelete}
+            />
+          </div>
         ) : (
-          <>
-            {/* Mobile Comparative Bar Chart (< 768px) */}
-            <div className={styles.mobileChartContainer}>
-              <GoalsBarChart 
-                goals={filteredGoals}
-                onEdit={handleEdit}
-                onContribute={handleContribute}
-                onDetails={(id) => {
-                  const found = goals.find(g => g.id === id)
-                  if (found) handleDetails(found)
-                }}
-                onToggleStatus={handleToggleStatus}
-                onDelete={handleDelete}
+          <div className={styles.desktopGrid}>
+            {filteredGoals.map(g => (
+              <GoalCard 
+                key={g.id} 
+                goal={g} 
+                onContribute={() => handleContribute(g)}
+                onDetails={() => handleDetails(g)}
               />
-            </div>
-
-            {/* Desktop View (>= 768px) - Siempre Tarjetas */}
-            <div className={styles.desktopGrid}>
-              {filteredGoals.map(g => (
-                <GoalCard 
-                  key={g.id} 
-                  goal={g} 
-                  onContribute={() => handleContribute(g)}
-                  onDetails={() => handleDetails(g)}
-                />
-              ))}
-            </div>
-          </>
+            ))}
+          </div>
         )}
       </div>
     </div>

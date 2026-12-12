@@ -215,25 +215,6 @@
 }
 
 /* Ceiling Tag with Limit */
-.ceilingTag {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  pointer-events: none;
-  z-index: 4;
-}
-
-.ceilingAmount {
-  font-size: 12px;
-  font-weight: 800;
-  color: var(--text-2);
-  background: var(--surface-alt);
-  padding: 2px 7px;
-  border-radius:8px;
-  border: 1px solid var(--border);
-  letter-spacing: -0.2px;
-  white-space: nowrap; /* nowrap-ok: etiqueta corta de tope en barra */
-}
 
 /* Bottom Label: Goal Name */
 .budgetName {

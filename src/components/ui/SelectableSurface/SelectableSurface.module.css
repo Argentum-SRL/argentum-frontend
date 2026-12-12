@@ -27,12 +27,7 @@
 }
 
 .surface:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.surface:focus-visible:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
@@ -55,18 +50,6 @@
   cursor: pointer;
 }
 
-/* ── Hover State (Unselected) ──
-   Subtle micro-lift of -1px and micro-elevation-xs.
-   Strictly scale 1, strictly opacity 1. */
-@media (hover: hover) and (pointer: fine) {
-  .surface[data-clickable="true"]:not([data-selected="true"]):not([data-disabled="true"]):hover {
-    transform: translateY(-1px) scale(1.008);
-    box-shadow: var(--elevation-xs);
-    opacity: 1;
-    z-index: 2;
-  }
-}
-
 /* ── Selected State: Depth, Elevation and Leve Escala ──
    Selected surface floats 3.5px above resting plane with contextual ambient cushion
    and physical scale (1.025) to feel unmistakably closer in 3D space.
@@ -76,16 +59,6 @@
   box-shadow: var(--surface-elevation-selected, var(--elevation-selection));
   opacity: 1;
   z-index: 10;
-}
-
-/* Selected + Hover: stable resting on elevated plane without flutter */
-@media (hover: hover) and (pointer: fine) {
-  .surface[data-selected="true"]:not([data-disabled="true"]):hover {
-    transform: translateY(-3.5px) scale(1.025);
-    box-shadow: var(--surface-elevation-selected, var(--elevation-selection));
-    opacity: 1;
-    z-index: 10;
-  }
 }
 
 /* ── Active / Press State ──
@@ -143,14 +116,31 @@
   }
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .surface[data-clickable="true"]:not([data-selected="true"]):not([data-disabled="true"]):hover {
+    transform: translateY(-1px) scale(1.008);
+    box-shadow: var(--elevation-xs);
+    opacity: 1;
+    z-index: 2;
+  }
+
+  .surface[data-selected="true"]:not([data-disabled="true"]):hover {
+    transform: translateY(-3.5px) scale(1.025);
+    box-shadow: var(--surface-elevation-selected, var(--elevation-selection));
+    opacity: 1;
+    z-index: 10;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .surface,
   .surface[data-selected="true"],
   .surface:active,
   .surface[data-clickable="true"]:not([data-disabled="true"]):active {
-    transition: none !important;
-    transform: none !important;
+    transition: none;
+    transform: none;
   }
+
   .indicator {
     animation: none;
   }

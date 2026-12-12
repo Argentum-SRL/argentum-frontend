@@ -19,6 +19,7 @@ import {
 import { useAuth } from '@/hooks/useAuth'
 import { useTheme } from '@/hooks/useTheme'
 import { useNotificaciones } from '@/hooks/useNotificaciones'
+import { useViewport } from '@/hooks/useViewport'
 import { PanelNotificacionesContext } from '@/context/PanelNotificacionesContext'
 import NotificacionesDrawer from '@/components/notificaciones/NotificacionesDrawer'
 import SearchModal from './SearchModal'
@@ -80,6 +81,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
     }
   }, [usuario?.id])
   const { theme, toggleTheme } = useTheme()
+  const { esCelular } = useViewport()
   const { unreadCount } = useNotificaciones()
   const [isDrawerOpen, setIsDrawerOpen] = useState(false)
   const abrirPanelNotificaciones = useCallback(() => setIsDrawerOpen(true), [])
@@ -194,11 +196,12 @@ export default function AppLayout({ children }: AppLayoutProps) {
   }, [])
 
   useLayoutEffect(() => {
-    if (isDesktopScrubbing) return
+    if (esCelular || isDesktopScrubbing) return
     syncDesktopIndicator(desktopActiveIndex)
-  }, [desktopActiveIndex, desktopNavItems.length, isDesktopScrubbing, syncDesktopIndicator])
+  }, [esCelular, desktopActiveIndex, desktopNavItems.length, isDesktopScrubbing, syncDesktopIndicator])
 
   useEffect(() => {
+    if (esCelular) return
     const track = desktopTrackRef.current
     if (!track) return
     const handleSync = () => {
@@ -213,7 +216,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
     }
     window.addEventListener('resize', handleSync)
     return () => window.removeEventListener('resize', handleSync)
-  }, [desktopActiveIndex, syncDesktopIndicator])
+  }, [esCelular, desktopActiveIndex, syncDesktopIndicator])
 
   const getDesktopClosestSlot = useCallback((clientX: number): { slot: number; indicatorX: number } => {
     const track = desktopTrackRef.current
@@ -345,6 +348,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
     <div className={styles.root}>
 
       {/* ── Top Header Desktop & Tablet ─────────────────── */}
+      {!esCelular && (
       <header className={styles.desktopHeader}>
         {/* Left: Brand Logo */}
         <div className={styles.headerLeft}>
@@ -498,20 +502,23 @@ export default function AppLayout({ children }: AppLayoutProps) {
           </div>
         </div>
       </header>
+      )}
 
-      {/* ── Mobile bottom nav ────────────────────── */}
-      <MobileBottomNav isMoreOpen={isMoreOpen} onToggleMore={() => setIsMoreOpen((v) => !v)} />
-
-      {/* ── Mobile More Options Sheet ─────────────── */}
-      <MobileMoreSheet
-        isOpen={isMoreOpen}
-        onClose={() => setIsMoreOpen(false)}
-        isAdmin={!!is_admin}
-        theme={theme}
-        toggleTheme={toggleTheme}
-        onLogout={() => void logout()}
-        currentPath={location.pathname}
-      />
+      {/* ── Mobile bottom nav y hoja Más (solo en celular) ── */}
+      {esCelular && (
+        <>
+          <MobileBottomNav isMoreOpen={isMoreOpen} onToggleMore={() => setIsMoreOpen((v) => !v)} />
+          <MobileMoreSheet
+            isOpen={isMoreOpen}
+            onClose={() => setIsMoreOpen(false)}
+            isAdmin={!!is_admin}
+            theme={theme}
+            toggleTheme={toggleTheme}
+            onLogout={() => void logout()}
+            currentPath={location.pathname}
+          />
+        </>
+      )}
 
       {/* ── Main content ─────────────────────────── */}
       <main className={styles.main}>

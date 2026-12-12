@@ -74,12 +74,6 @@
   filter: brightness(1.1);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .impagoBtnPrimary:hover {
-  transform: translateY(-1px);
-  }
-}
-
 .impagoBtnSecondary {
   position: relative;
   background: var(--surface-alt);
@@ -154,12 +148,6 @@
   background: var(--surface-alt);
   color: var(--primary);
   border-color: var(--border);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .navBtn:hover:not(:disabled) {
-  transform: scale(1.06);
-  }
 }
 
 .navBtn:active:not(:disabled) {
@@ -237,7 +225,6 @@
   position: absolute;
   inset: -8px -4px;
 }
-
 
 /* ── Tarjeta de Resumen (Clean FinTech Card) ── */
 .summaryCard {
@@ -661,12 +648,6 @@
   box-shadow: var(--elevation-md);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .payBtn:hover:not(:disabled) {
-  transform: translateY(-1px);
-  }
-}
-
 .payBtn:active:not(:disabled) {
   transform: translateY(0);
 }
@@ -703,12 +684,6 @@
 .payBtnSecondary:hover:not(:disabled) {
   opacity: 0.92;
   box-shadow: var(--elevation-md);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .payBtnSecondary:hover:not(:disabled) {
-  transform: translateY(-1px);
-  }
 }
 
 .paidBadge {
@@ -782,16 +757,6 @@
   color: var(--text);
 }
 
-.loadingSkeleton {
-  height: 200px;
-  width: 100%;
-  max-width: 100%;
-  background: var(--surface-alt);
-  border-radius: 16px;
-  animation: pulse 1.5s infinite;
-  box-sizing: border-box;
-}
-
 @keyframes pulse {
   0% { opacity: 0.5; }
   50% { opacity: 1; }
@@ -834,6 +799,21 @@
   inset: -9px 0;
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .impagoBtnPrimary:hover {
+    transform: translateY(-1px);
+  }
+
+  .navBtn:hover:not(:disabled) {
+    transform: scale(1.06);
+  }
+
+  .payBtn:hover:not(:disabled),
+  .payBtnSecondary:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+}
+
 @media (max-width: 767.98px) {
   .summaryCard {
     padding: clamp(14px, calc(12.5714px + 0.4464vw), 16px) clamp(14px, calc(11.1429px + 0.8929vw), 18px);
@@ -857,8 +837,7 @@
 .vencimientoRow,
 .payBtn,
 .payBtnSecondary,
-.expandBtn,
-.loadingSkeleton {
+.expandBtn {
     transition: none;
     animation: none;
   }

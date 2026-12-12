@@ -33,19 +33,6 @@
   min-width: 0;
 }
 
-@media (min-width: 768px) {
-  .card {
-    padding: 20px 24px;
-    border-radius: 20px;
-    gap: 16px;
-  }
-}
-
-.cardCentered {
-  max-width: 860px;
-  margin: 0 auto;
-}
-
 /* ── Single & 2-Column Responsive Form Layout ────────────────────────────── */
 .formGrid1 {
   display: flex;
@@ -54,23 +41,6 @@
   width: 100%;
   max-width: 100%;
   min-width: 0;
-}
-
-.formGrid2 {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-}
-
-@media (min-width: 768px) {
-  .formGrid2 {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 20px 24px;
-    align-items: start;
-  }
 }
 
 .formCol {
@@ -90,13 +60,6 @@
   box-sizing: border-box;
 }
 
-@media (max-width: 767.98px) {
-  .modoPagoSelector [role="radio"] {
-    padding-inline: 8px;
-    font-size: 12px;
-  }
-}
-
 .interesSelector {
   width: 100%;
   max-width: 100%;
@@ -105,15 +68,6 @@
 }
 
 /* ── Stepper Header (01 Compra -> 02 Financiación -> 03 Análisis) ────────── */
-.stepperHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--border);
-  gap: 8px;
-  width: 100%;
-}
 
 .stepperTrack {
   display: flex;
@@ -134,11 +88,6 @@
   letter-spacing: 0.03em;
   transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
   user-select: none;
-}
-
-.stepBadgePending {
-  background: var(--surface-alt);
-  color: var(--text-3);
 }
 
 .stepBadgeActive {
@@ -175,64 +124,10 @@
 }
 
 /* ── Step 1 Focus Box ─────────────────────────────────────────────────────── */
-.step1Box {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  max-width: 540px;
-  margin: 16px auto 0;
-  width: 100%;
-  animation: fadeSlideUp 0.3s ease both;
-}
 
 /* ── Progressive Step 2 (2-Zone Composition) ─────────────────────────────── */
-.step2Layout {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 24px;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-@media (min-width: 1024px) {
-  .step2Layout {
-    grid-template-columns: 1fr 320px;
-    gap: 32px;
-    align-items: start;
-  }
-}
-
-.step2ConfigZone {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  width: 100%;
-  animation: fadeSlideUp 0.3s ease both;
-}
 
 /* ── Live Summary Panel (Right Zone) ─────────────────────────────────────── */
-.liveSummaryPanel {
-  background: var(--surface-alt);
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  padding: 22px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  box-sizing: border-box;
-  animation: fadeSlideUp 0.3s ease both;
-  position: sticky;
-  top: 24px;
-}
-
-.liveSummaryHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--border);
-}
 
 .liveSummaryTitle {
   font-size: 11px;
@@ -247,18 +142,6 @@
   color: #60a5fa;
 }
 
-.liveSummaryList {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.liveSummaryItem {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
 .liveSummaryLabel {
   font-size: 11px;
   font-weight: 700;
@@ -267,136 +150,7 @@
   color: var(--text-3);
 }
 
-.liveSummaryValue {
-  font-size: 17px;
-  font-weight: 800;
-  color: var(--text);
-  line-height: 1.2;
-}
-
-.liveSummarySubValue {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-2);
-}
-
-.liveStatusPills {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding-top: 12px;
-  border-top: 1px dashed var(--border);
-}
-
-.liveStatusPill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-3);
-}
-
-.liveStatusPillDone {
-  color: var(--success);
-  font-weight: 700;
-}
-
-.stepConfirmBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--success);
-  background: rgba(26, 122, 74, 0.1);
-  padding: 3px 10px;
-  border-radius: 99px;
-  border: 1px solid rgba(26, 122, 74, 0.2);
-  animation: fadeSlideUp 0.2s ease both;
-}
-
-[data-theme="dark"] .stepConfirmBadge {
-  background: rgba(26, 122, 74, 0.2);
-  border-color: rgba(26, 122, 74, 0.35);
-}
-
-.flowDivider {
-  border: none;
-  border-top: 1px dashed var(--border);
-  margin: 2px 0;
-}
-
-.compactInflationBox {
-  background: var(--surface-alt);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 12px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  animation: fadeSlideUp 0.25s ease both;
-}
-
-.compactInflationHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.compactInflationMeta {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  color: var(--text-3);
-  font-weight: 500;
-}
-
-.compactInflationRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-}
-
-.ctaSection {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding-top: 4px;
-  animation: fadeSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
 /* ── Editorial Comparison Band (Step 3) ──────────────────────────────────── */
-.comparisonBand {
-  background: var(--surface-alt);
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  padding: 20px 22px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  animation: fadeSlideUp 0.3s ease both;
-}
-
-@media (min-width: 768px) {
-  .comparisonBand {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr auto 1.1fr;
-    align-items: center;
-    gap: 16px 20px;
-  }
-}
-
-.comparisonItem {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
 
 .comparisonLabel {
   font-size: 11px;
@@ -404,99 +158,6 @@
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--text-3);
-}
-
-.comparisonValue {
-  font-size: 18px;
-  font-weight: 800;
-  color: var(--text);
-  line-height: 1.2;
-}
-
-.comparisonDesc {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text-3);
-}
-
-.comparisonSeparator {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text-3);
-  opacity: 0.6;
-  text-align: center;
-}
-
-.comparisonHighlight {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  padding: 12px 16px;
-  border-radius: 14px;
-  box-shadow: var(--elevation-xs);
-}
-
-.step1Header {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  text-align: left;
-}
-
-.step1Title {
-  font-size: 20px;
-  font-weight: 800;
-  color: var(--text);
-  margin: 0;
-  letter-spacing: -0.015em;
-}
-
-.step1Subtitle {
-  font-size: 13.5px;
-  font-weight: 500;
-  color: var(--text-2);
-  margin: 0;
-}
-
-.stepBackBtn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: transparent;
-  border: none;
-  color: var(--text-3);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  padding: 2px 0;
-  transition: color 0.15s ease;
-}
-
-.stepBackBtn::before {
-  content: '';
-  position: absolute;
-  inset: -11px -8px;
-}
-
-.stepBackBtn:hover {
-  color: var(--primary);
-}
-
-[data-theme="dark"] .stepBackBtn:hover {
-  color: #60a5fa;
-}
-
-.stepPriceBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: var(--surface-alt);
-  border: 1px solid var(--border);
-  padding: 4px 10px;
-  border-radius: 8px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--text);
 }
 
 /* ── Parameters Summary Bar (Top summary after calculation) ───────────────── */
@@ -512,14 +173,6 @@
   box-sizing: border-box;
   box-shadow: var(--elevation-xs);
   animation: fadeSlideUp 0.3s ease both;
-}
-
-@media (min-width: 768px) {
-  .summaryBarCard {
-    padding: 16px 24px;
-    border-radius: 20px;
-    gap: 12px;
-  }
 }
 
 .summaryBarCard .stepperTrack {
@@ -539,28 +192,12 @@
   width: 100%;
 }
 
-@media (min-width: 768px) {
-  .summaryBarMain {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    flex-wrap: wrap;
-  }
-}
-
 .summaryBarHeader {
   grid-area: header;
   display: flex;
   align-items: center;
   gap: 8px;
   min-width: 0;
-}
-
-@media (min-width: 768px) {
-  .summaryBarHeader {
-    gap: 8px;
-  }
 }
 
 .summaryBarIconBox {
@@ -573,14 +210,6 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-}
-
-@media (min-width: 768px) {
-  .summaryBarIconBox {
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-  }
 }
 
 [data-theme="dark"] .summaryBarIconBox {
@@ -597,12 +226,6 @@
   text-overflow: ellipsis;
 }
 
-@media (min-width: 768px) {
-  .summaryBarTitle {
-    font-size: 13.5px;
-  }
-}
-
 .summaryPills {
   grid-area: pills;
   display: flex;
@@ -610,13 +233,6 @@
   gap: 6px;
   flex-wrap: wrap;
   min-width: 0;
-}
-
-@media (min-width: 768px) {
-  .summaryPills {
-    gap: 8px;
-    margin-left: 0;
-  }
 }
 
 .summaryPill {
@@ -632,24 +248,10 @@
   max-width: 100%;
 }
 
-@media (min-width: 768px) {
-  .summaryPill {
-    padding: 4px 10px;
-    border-radius: 8px;
-    font-size: 12px;
-  }
-}
-
 .summaryPillLabel {
   color: var(--text-3);
   font-weight: 600;
   font-size: 11px;
-}
-
-@media (min-width: 768px) {
-  .summaryPillLabel {
-    font-size: 11px;
-  }
 }
 
 .summaryPillValue {
@@ -684,35 +286,14 @@
   inset: -8px -6px;
 }
 
-@media (min-width: 768px) {
-  .summaryEditBtn {
-    padding: 8px 14px;
-    border-radius: 10px;
-    font-size: 12.5px;
-    white-space: nowrap; /* nowrap-ok: botón corto de edición en cabecera desktop */
-  }
-}
-
 .summaryEditBtn:hover {
   background: var(--primary);
   color: #fff;
   border-color: var(--primary);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .summaryEditBtn:hover {
-    transform: translateY(-1px);
-  }
-}
-
 .summaryEditBtnText {
   display: none;
-}
-
-@media (min-width: 768px) {
-  .summaryEditBtnText {
-    display: inline;
-  }
 }
 
 [data-theme="dark"] .summaryEditBtn {
@@ -746,12 +327,6 @@
 
 .cardTitleSingleLine {
   font-size: clamp(15px, 4.5vw, 18px);
-}
-
-@media (min-width: 768px) {
-  .cardTitle {
-    font-size: 18px;
-  }
 }
 
 .cardSubtitle {
@@ -793,21 +368,90 @@
   margin: 0;
 }
 
+@media (max-width: 767.98px) {
+  .modoPagoSelector [role="radio"] {
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+}
+
+@media (min-width: 768px) {
+  .card {
+    padding: 20px 24px;
+    border-radius: 20px;
+    gap: 16px;
+  }
+
+  .summaryBarCard {
+    padding: 16px 24px;
+    border-radius: 20px;
+    gap: 12px;
+  }
+
+  .summaryBarMain {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .summaryBarHeader {
+    gap: 8px;
+  }
+
+  .summaryBarIconBox {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+
+  .summaryBarTitle {
+    font-size: 13.5px;
+  }
+
+  .summaryPills {
+    gap: 8px;
+    margin-left: 0;
+  }
+
+  .summaryPill {
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+  }
+
+  .summaryPillLabel {
+    font-size: 11px;
+  }
+
+  .summaryEditBtn {
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    white-space: nowrap; /* nowrap-ok: botón corto de edición en cabecera desktop */
+  }
+
+  .summaryEditBtnText {
+    display: inline;
+  }
+
+  .cardTitle {
+    font-size: 18px;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .summaryEditBtn:hover {
+    transform: translateY(-1px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animateFadeIn,
 .stepBadge,
-.step1Box,
-.step2ConfigZone,
-.liveSummaryPanel,
-.stepConfirmBadge,
-.compactInflationBox,
-.ctaSection,
-.comparisonBand,
-.stepBackBtn,
 .summaryBarCard,
 .summaryEditBtn { transition: none; animation: none;
   }
 }
-
-
 

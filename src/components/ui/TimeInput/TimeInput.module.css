@@ -56,10 +56,6 @@
   box-shadow: var(--focus-ring);
 }
 
-.inputError {
-  border-color: var(--error) !important;
-}
-
 .inputDisabled {
   opacity: var(--control-disabled-opacity);
   cursor: not-allowed;

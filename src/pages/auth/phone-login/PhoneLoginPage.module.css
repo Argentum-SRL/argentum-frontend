@@ -30,34 +30,6 @@
   box-shadow: var(--focus-ring);
 }
 
-.phoneInputWrapError {
-  border-color: var(--error);
-}
-
-.phonePrefix {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 14px;
-  height: 100%;
-  background: var(--surface-alt);
-  border-right: 1px solid var(--border);
-  -webkit-user-select: none;
-  user-select: none;
-  flex-shrink: 0;
-}
-
-.flag {
-  font-size: 1.125rem;
-  line-height: 1;
-}
-
-.countryCode {
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: var(--text);
-}
-
 .phoneInput {
   flex: 1;
   min-width: 0;
@@ -77,73 +49,13 @@
   box-shadow: none;
 }
 
-.phonePreview {
-  font-size: 0.75rem;
-  color: var(--text-3);
-  margin-top: 8px;
-}
-
 /* ── OTP ─────────────────────────────────────── */
-.otpWrap {
-  display: flex;
-  gap: 8px;
-  position: relative;
-  cursor: text;
-}
-
-.otpHiddenInput {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  cursor: text;
-  font-size: 1rem;
-}
-
-.otpBox {
-  flex: 1;
-  max-width: 44px;
-  min-width: 0;
-  height: 56px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: var(--text);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  -webkit-user-select: none;
-  user-select: none;
-  transition: border-color 0.15s, background 0.15s;
-}
-
-.otpBoxActive {
-  border-color: var(--primary);
-}
-
-.otpBoxFilled {
-  background: var(--surface-alt);
-  border-color: var(--primary);
-}
-
-.otpBoxError {
-  border-color: var(--error);
-  background: var(--error-bg);
-}
 
 /* ── Shared ──────────────────────────────────── */
 .error {
   font-size: 0.8125rem;
   color: var(--error);
   margin-bottom: 16px;
-}
-
-.errorCenter {
-  text-align: center;
 }
 
 .submitBtn {
@@ -189,30 +101,6 @@
 }
 
 /* ── Alt button ──────────────────────────────── */
-.altBtn {
-  width: 100%;
-  max-width: 400px;
-  height: var(--control-h);
-  border-radius: 9999px;
-  border: 1px solid var(--silver);
-  background: transparent;
-  color: var(--text);
-  font-size: 0.875rem;
-  font-weight: 500;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  cursor: pointer;
-  margin: 12px auto 0;
-  text-decoration: none;
-  transition: border-color 0.15s;
-  box-sizing: border-box;
-}
-
-.altBtn:hover {
-  border-color: var(--primary);
-}
 
 /* ── Footer ──────────────────────────────────── */
 .footer {
@@ -237,82 +125,10 @@
 }
 
 /* ── Code step ───────────────────────────────── */
-.codeSubtitle {
-  font-size: 0.9375rem;
-  color: var(--text-2);
-  line-height: 1.5;
-  margin-bottom: 24px;
-}
-
-.phoneHighlight {
-  font-weight: 600;
-  color: var(--text);
-}
 
 /* ── Resend / countdown ──────────────────────── */
-.resendWrap {
-  text-align: center;
-  margin-top: 20px;
-}
-
-.countdown {
-  font-size: 0.8125rem;
-  color: var(--text-3);
-}
-
-.countdownBold {
-  font-weight: 700;
-  color: var(--primary);
-}
-
-.resendBtn {
-  position: relative;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--primary);
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0;
-  transition: opacity 0.15s;
-}
-
-.resendBtn::before {
-  content: '';
-  position: absolute;
-  inset: -13px -6px;
-}
-
-.resendBtn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
 
 /* ── Back button ─────────────────────────────── */
-.backBtn {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 20px;
-  font-size: 0.8125rem;
-  color: var(--text-3);
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0;
-  transition: opacity 0.15s;
-}
-
-.backBtn::before {
-  content: '';
-  position: absolute;
-  inset: -13px -6px;
-}
-
-.backBtn:hover {
-  opacity: 0.7;
-}
 
 /* ── Disabled notice card ─────────────────────── */
 .disabledContainer {
@@ -390,11 +206,7 @@
 @media (prefers-reduced-motion: reduce) {
 
   .phoneInputWrap,
-.otpBox,
-.submitBtn,
-.altBtn,
-.resendBtn,
-.backBtn {
+.submitBtn {
     transition: none;
     animation: none;
   }

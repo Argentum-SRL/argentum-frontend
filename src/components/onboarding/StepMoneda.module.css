@@ -48,13 +48,6 @@
   background: var(--surface-alt);
 }
 
-@media (hover: hover) and (pointer: fine) {
-
-  .currencyCard:hover {
-  transform: translateY(-1px);
-  }
-}
-
 .currencyCardActive {
   background: var(--surface-alt);
   box-shadow: var(--elevation-selection);
@@ -156,16 +149,7 @@
   padding: 0;
 }
 
-
 /* ── Cotización cards ────────────────────────── */
-.cotizacionLoading {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  color: var(--text-3);
-  padding: 8px 0;
-}
 
 .cotizacionGrid {
   display: grid;
@@ -187,12 +171,6 @@
 :global([data-theme="dark"]) .cotizacionCard {
   background: rgba(255, 255, 255, 0.05);
   border-color: rgba(255, 255, 255, 0.12);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .cotizacionCard:hover {
-    transform: translateY(-1px);
-  }
 }
 
 :global([data-theme="dark"]) .cotizacionCard:hover {
@@ -264,6 +242,16 @@
 .submitBtn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .currencyCard:hover:not(.currencyCardActive) {
+    transform: translateY(-1px);
+  }
+
+  .cotizacionCard:hover:not(.cotizacionCardActive) {
+    transform: translateY(-1px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -29,39 +29,6 @@
 
 .formBody {
   padding: 16px var(--modal-pad-x) var(--modal-footer-gap); /* Separación lateral y pie oficial */
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-}
-
-.formBody::-webkit-scrollbar {
-  width: 4px;
-}
-
-.formBody::-webkit-scrollbar-thumb {
-  background: var(--surface-alt);
-  border-radius: 4px;
-}
-
-.formHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px var(--modal-pad-x) 10px; /* Separación lateral oficial */
-  flex-shrink: 0;
-}
-
-.headerTitle {
-  font-size: var(--modal-title-size);
-  font-weight: 700;
-  color: var(--text);
-  margin: 0;
-  line-height: 1.2;
-  letter-spacing: -0.2px;
-}
-
-.formBody {
-  padding: 16px var(--modal-pad-x) var(--modal-footer-gap); /* Separación lateral y pie oficial */
   display: flex;
   flex-direction: column;
   gap: var(--modal-field-gap); /* Separación estándar entre campos */
@@ -78,8 +45,6 @@
   background: var(--surface-alt);
   border-radius: 4px;
 }
-
-
 
 /* ── Botones y Footer ─────────────────────────────────────────────────────── */
 .formFooter {
@@ -290,58 +255,6 @@
   gap: 8px;
 }
 
-.radioRow {
-  display: flex;
-  gap: 8px;
-  background: var(--surface-alt);
-  padding: 4px;
-  border-radius: 12px;
-  border: 1px solid var(--border);
-}
-
-.radioPill {
-  position: relative;
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 38px;
-  border: 1px solid transparent;
-  background: transparent;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-2);
-  cursor: pointer;
-  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
-}
-
-.radioPill::before {
-  content: '';
-  position: absolute;
-  inset: -4px;
-}
-
-.pillActiveEgreso {
-  background: #fee2e2 !important;
-  color: #dc2626 !important;
-  border-color: #fecaca !important;
-}
-
-.pillActiveIngreso {
-  background: #dcfce7 !important;
-  color: #16a34a !important;
-  border-color: #bbf7d0 !important;
-}
-
-.pillActiveNeutral {
-  background: var(--surface) !important;
-  color: var(--text) !important;
-  border-color: var(--border) !important;
-  box-shadow: var(--elevation-xs);
-}
-
 /* ── Alertas e Información ────────────────────────────────────────────────── */
 .alertBox {
   background: rgba(217, 119, 6, 0.08);
@@ -389,10 +302,8 @@
   .selectField {
     font-size: var(--control-font-mobile);
   }
-}
 
-/* En mobile, Modal .content ya aporta --modal-footer-pad-bottom; evitamos doble margen */
-@media (max-width: 767.98px) {
+  /* En mobile, Modal .content ya aporta --modal-footer-pad-bottom; evitamos doble margen */
   .formFooter {
     padding-bottom: 0;
   }
@@ -403,7 +314,6 @@
   .submitBtn,
   .cancelImportBtn,
   .checkboxItem,
-  .radioPill,
   .selectField {
     transition: none;
     transform: none;

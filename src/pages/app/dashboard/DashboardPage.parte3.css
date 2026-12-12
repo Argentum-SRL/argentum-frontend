@@ -33,62 +33,6 @@
   background: var(--error-bg);
 }
 
-.progressDivider {
-  display: none;
-}
-
-.progressSection {
-  display: none;
-}
-
-.progressLabelRow { display: none; }
-.progressLabelLeft { display: none; }
-.progressLabelRight { display: none; }
-.progressLabelMuted { display: none; }
-.progressTrack { display: none; }
-.progressFill { display: none; }
-.progressFull { display: none; }
-.progressOk { display: none; }
-.progressWarn { display: none; }
-.progressDanger { display: none; }
-.progressContext { display: none; }
-
-.root::after {
-  content: '';
-  display: block;
-  height: 32px;
-  flex-shrink: 0;
-  width: 100%;
-}
-
-.pagoIconContainer {
-  width: 44px;
-  height: 44px;
-  border-radius:12px;
-  background: var(--surface-alt);
-  color: var(--primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  position: relative;
-}
-
-:global([data-theme="dark"]) .pagoIconContainer,
-:global(.dark) .pagoIconContainer,
-[data-theme="dark"] .pagoIconContainer {
-  background: var(--surface-alt);
-  color: var(--primary);
-}
-
-.colorIndicator {
-  position: absolute;
-  bottom: -2px;
-  right: -2px;
-  width: 12px;
-  height: 12px;
-}
-
 .itemTypeBadge {
   font-size: 0.6875rem;
   font-weight: 700;
@@ -136,13 +80,6 @@
   color: var(--primary);
 }
 
-@media (hover: hover) and (pointer: fine) {
-
-  .backBtn:hover {
-  transform: translateX(-2px);
-  }
-}
-
 .backBtn .cardTitle {
   color: var(--text);
 }
@@ -174,56 +111,6 @@
 
 /* ── Balance Footer ────────────────────────────────────────────── */
 
-.balanceMain {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  height: 100%;
-  gap: 8px;
-  animation: slideUpFadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
-}
-
-.balanceFooter {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.balanceTrends {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-}
-
-.balanceTrendItem {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.trendUp {
-  color: #4ade80;
-  flex-shrink: 0;
-}
-
-.trendDown {
-  color: #f87171;
-  flex-shrink: 0;
-}
-
-.trendAmount {
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.72);
-  font-variant-numeric: tabular-nums;
-}
-
-.balanceFooterDivider {
-  border: none;
-  border-top: none;
-  margin: 0;
-}
-
 .disponibleReal {
   display: flex;
   flex-direction: column;
@@ -239,93 +126,7 @@
   margin: 0 0 4px 0;
 }
 
-.disponibleRealAmount {
-  font-size: 1rem;
-  font-weight: 700;
-  color: rgba(255, 255, 255, 0.85);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.3px;
-  line-height: 1.2;
-  margin: 0;
-}
-
-.disponibleRealNegative {
-  color: #fca5a5;
-}
-
-.disponibleRealSub {
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.28);
-  margin: 3px 0 0 0;
-}
-
 /* ── Multi-currency Balance & Subcategories layouts ── */
-.balanceTopMulti {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  width: 100%;
-}
-
-.balanceFooterMulti {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  width: 100%;
-}
-
-.balanceCol {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-}
-
-.balanceColDivider {
-  width: 1px;
-  background: rgba(255, 255, 255, 0.12);
-  align-self: stretch;
-}
-
-.subcategoriasSplit {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 20px;
-  width: 100%;
-}
-
-.subcategoriasCol {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.subcategoriasColDivider {
-  height: 1px;
-  width: 100%;
-  background: var(--border);
-}
-
-.subcategoriaMonedaTitle {
-  font-size: 0.8125rem;
-  font-weight: 700;
-  color: var(--text-2);
-  margin-bottom: 8px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-@media (min-width: 768px) {
-  .subcategoriasSplit {
-    grid-template-columns: 1fr 1px 1fr;
-    gap: 16px;
-  }
-  .subcategoriasColDivider {
-    width: 1px;
-    height: auto;
-    align-self: stretch;
-  }
-}
 
 /* ── Top Banners Stack ────────────────────────────────────────────────────── */
 .topBannersStack {
@@ -472,13 +273,6 @@
   opacity: 0.9;
 }
 
-@media (hover: hover) and (pointer: fine) {
-
-  .whatsappBannerBtn:hover {
-  transform: translateY(-1px);
-  }
-}
-
 .whatsappBannerCloseBtn {
   position: relative;
   display: inline-flex;
@@ -574,16 +368,6 @@
 }
 
 @media (max-width: 767.98px) {
-  .balanceTopMulti, .balanceFooterMulti {
-    grid-template-columns: 1fr;
-    gap: 20px;
-  }
-
-  .balanceColDivider {
-    height: 1px;
-    width: 100%;
-    background: rgba(255, 255, 255, 0.12);
-  }
 
   .topBannersStack:has(> *) {
     margin-bottom: var(--space-md);
@@ -684,11 +468,20 @@
   }
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .backBtn:hover {
+    transform: translateX(-2px);
+  }
+
+  .whatsappBannerBtn:hover {
+    transform: translateY(-1px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
 
   .profileSheetItem,
   .backBtn,
-  .balanceMain,
   .whatsappBanner,
   .whatsappBannerHero,
   .whatsappBannerBtn,
@@ -697,6 +490,4 @@
     animation: none;
   }
 }
-
-
 

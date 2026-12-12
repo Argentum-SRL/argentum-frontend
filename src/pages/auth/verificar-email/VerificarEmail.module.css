@@ -141,19 +141,6 @@
   text-align: center;
 }
 
-.fallbackLink {
-  position: relative;
-  display: inline-block;
-  color: var(--primary);
-  text-decoration: none;
-}
-
-.fallbackLink::before {
-  content: '';
-  position: absolute;
-  inset: -13px -6px;
-}
-
 .successContainer {
   text-align: center;
   padding: 10px 0;

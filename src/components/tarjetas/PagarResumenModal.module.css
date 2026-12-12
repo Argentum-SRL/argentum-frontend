@@ -166,33 +166,12 @@
   letter-spacing: 0.05em;
 }
 
-.fieldSelect {
-  height: 44px;
-  padding: 0 12px;
-  border-radius: 12px;
-  background: var(--surface-alt);
-  border: 1.5px solid var(--border);
-  color: var(--text);
-  font-size: 13.5px;
-  font-weight: 600;
-  outline: none;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-  font-family: 'Figtree', sans-serif;
-}
-
-.fieldSelect:focus,
-.fieldSelect:focus-visible {
-  border-color: var(--border);
-  box-shadow: var(--elevation-none);
-}
-
 .stepContainer {
   display: flex;
   flex-direction: column;
   gap: var(--modal-block-gap);
   width: 100%;
 }
-
 
 .noWalletsText {
   font-size: 13px;
@@ -273,16 +252,6 @@
   content: '';
   position: absolute;
   inset: -9px -3px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .quickChip:hover {
-    background: var(--surface-alt);
-    color: var(--text);
-    border-color: var(--border);
-    box-shadow: var(--elevation-xs);
-    transform: translateY(-1px);
-  }
 }
 
 .quickChipActive {
@@ -438,9 +407,10 @@
   font-family: 'Figtree', sans-serif;
 }
 
-.inlineInput:focus {
-  border-color: var(--border);
-  box-shadow: var(--elevation-none);
+.inlineInput:focus,
+.inlineInput:focus-visible {
+  border-color: var(--primary);
+  box-shadow: var(--focus-ring);
 }
 
 .pesificacionTotalRow {
@@ -665,12 +635,6 @@
   box-shadow: var(--elevation-sm);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .submitBtn:hover:not(:disabled) {
-  transform: translateY(-1px);
-  }
-}
-
 .submitBtn:active:not(:disabled) {
   transform: translateY(0);
   box-shadow: var(--elevation-none);
@@ -700,27 +664,12 @@
     gap: var(--modal-field-gap); /* Separación estándar entre campos */
   }
   
-  .montoHeroAmountDisplay,
-  .montoHeroInput,
-  .montoHeroPrefix {
+  .montoHeroAmountDisplay {
     font-size: 26px;
   }
   
   .modalFooter {
     padding: 12px var(--modal-pad-x) var(--modal-footer-pad-bottom); /* Separación oficial del pie */
-  }
-  
-  .segmentBtn {
-    position: relative;
-    font-size: 12px;
-    padding: 0 6px;
-    height: 36px;
-  }
-
-  .segmentBtn::before {
-    content: '';
-    position: absolute;
-    inset: -4px 0;
   }
 }
 
@@ -774,8 +723,8 @@
   border-color: var(--primary);
 }
 
-.excedenteOpcionActiva {
-  border-color: var(--primary) !important;
+.excedenteOpcion.excedenteOpcionActiva {
+  border-color: var(--primary);
   background: color-mix(in srgb, var(--primary) 4%, var(--surface));
 }
 
@@ -815,6 +764,20 @@
   border-top: 1px dashed var(--border);
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .quickChip:hover:not(.quickChipActive) {
+    background: var(--surface-alt);
+    color: var(--text);
+    border-color: var(--border);
+    box-shadow: var(--elevation-xs);
+    transform: translateY(-1px);
+  }
+
+  .submitBtn:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .quickChip,
   .cancelBtn,
@@ -825,7 +788,6 @@
     transform: none;
   }
   .backBtn,
-.fieldSelect,
 .montoHeroCard,
 .excedenteOpcion {
     transition: none;

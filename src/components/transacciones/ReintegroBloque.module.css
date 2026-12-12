@@ -37,7 +37,7 @@
 }
 
 .settingCardClickable:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
@@ -215,12 +215,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .bloqueCampos {
-    animation: none;
-  }
-}
-
 .preguntaGrupo {
   display: flex;
   flex-direction: column;
@@ -250,17 +244,6 @@
   font-family: inherit;
   width: 100%;
   box-sizing: border-box;
-}
-
-@media (max-width: 767.98px) {
-  .settingCard {
-    padding: 10px 12px;
-    gap: 8px;
-  }
-
-  .porcentajeInput {
-    font-size: 16px;
-  }
 }
 
 .porcentajeInput:focus-visible {
@@ -327,7 +310,22 @@
   cursor: not-allowed;
 }
 
+@media (max-width: 767.98px) {
+  .settingCard {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .porcentajeInput {
+    font-size: 16px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .bloqueCampos {
+    animation: none;
+  }
+
   .settingCard,
   .settingIconBox,
   .settingSub,

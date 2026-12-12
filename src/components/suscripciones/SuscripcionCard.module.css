@@ -16,13 +16,6 @@
   box-shadow: var(--elevation-sm);
 }
 
-@media (hover: hover) and (pointer: fine) {
-
-  .card:hover {
-  transform: translateY(-2px);
-  }
-}
-
 .cardPausada {
   filter: grayscale(0.8) opacity(0.8);
 }
@@ -225,13 +218,6 @@
   background: rgba(255, 255, 255, 0.25);
 }
 
-@media (hover: hover) and (pointer: fine) {
-
-  .actionBtn:hover:not(:disabled) {
-  transform: translateY(-1px);
-  }
-}
-
 .actionBtn:disabled {
   opacity: 0.3;
   cursor: not-allowed;
@@ -243,9 +229,19 @@
   height: 15px;
 }
 
-.actionBtnDelete:hover {
-  background: #ef4444 !important;
-  color: white !important;
+.actionBtn.actionBtnDelete:hover:not(:disabled) {
+  background: #ef4444;
+  color: white;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    transform: translateY(-2px);
+  }
+
+  .actionBtn:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
 }
 
 @media (max-width: 767.98px) {

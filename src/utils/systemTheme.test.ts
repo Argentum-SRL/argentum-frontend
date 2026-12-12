@@ -515,7 +515,8 @@ describe('systemTheme — sincronización de barras del sistema en móviles y PW
     expect(dashCss).toMatch(/@media\s*\(max-width:\s*767\.98px\)\s*\{[^}]*\.header\s*\{[^}]*padding-top:\s*0;/s)
 
     const repiteCss = read('src/pages/app/lo-que-se-repite/LoQueSeRepitePage.module.css')
-    expect(repiteCss).toMatch(/\.root\s*\{[^}]*padding:\s*0\s+0\s+40px;/s)
+    const repiteRootBlock = repiteCss.match(/\.root\s*\{([^}]*)\}/s)?.[1] ?? ''
+    expect(repiteRootBlock).not.toMatch(/padding-top|padding\s*:|env\(safe-area-inset-top/i)
 
     const analisisCss = read('src/pages/app/analisis/AnalisisPage.module.css')
     expect(analisisCss).toMatch(/@media\s*\(max-width:\s*767\.98px\)\s*\{\s*\.page\s*\{\s*padding-top:\s*0;\s*\}/s)

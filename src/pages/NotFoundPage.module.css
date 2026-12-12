@@ -76,13 +76,6 @@
   box-shadow: var(--elevation-sm);
 }
 
-@media (hover: hover) and (pointer: fine) {
-
-  .primaryButton:hover {
-  transform: translateY(-1px);
-  }
-}
-
 .primaryButton:active {
   transform: scale(0.98);
 }
@@ -105,13 +98,6 @@
   background: var(--border);
 }
 
-@media (hover: hover) and (pointer: fine) {
-
-  .secondaryButton:hover {
-  transform: translateY(-1px);
-  }
-}
-
 :global([data-theme="dark"]) .secondaryButton:hover {
   background: rgba(255, 255, 255, 0.15);
   border-color: rgba(255, 255, 255, 0.25);
@@ -119,6 +105,13 @@
 
 .secondaryButton:active {
   transform: scale(0.98);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .primaryButton:hover,
+  .secondaryButton:hover {
+    transform: translateY(-1px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -359,7 +359,6 @@ const EXCEPCIONES: ReadonlyArray<readonly [string, string, CategoriaChica]> = [
   ['pages/app/presupuestos/BudgetHistoryModal.module.css', '.statusBadge', 'chip-badge'],
   ['pages/app/suscripciones/SuscripcionesPage.module.css', '.cardLabel', 'eyebrow'],
   ['pages/app/suscripciones/SuscripcionesPage.module.css', '.cardBadge', 'chip-badge'],
-  ['pages/app/transacciones/TransaccionesPage.module.css', '.heroLabel', 'eyebrow'],
 ];
 
 interface HallazgoFont {

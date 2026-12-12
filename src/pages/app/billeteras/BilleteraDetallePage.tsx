@@ -11,6 +11,7 @@ import SegmentedControl from '@/components/ui/SegmentedControl'
 import { sileo } from 'sileo'
 import { useModal } from '@/hooks/useModal'
 import { useTituloPagina } from '@/hooks/useTituloPagina'
+import { useViewport } from '@/hooks/useViewport'
 import DayGroup from '@/components/transacciones/DayGroup'
 import ProximosBloque from '@/components/transacciones/ProximosBloque'
 import TarjetaCard from '@/components/tarjetas/TarjetaCard'
@@ -41,6 +42,7 @@ const BilleteraDetallePage: React.FC = () => {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
   const { open, confirm } = useModal()
+  const { esCelular } = useViewport()
 
   const [billetera, setBilletera] = useState<Billetera | null>(null)
   useTituloPagina(billetera?.nombre || 'Billetera')
@@ -691,7 +693,7 @@ const BilleteraDetallePage: React.FC = () => {
       )}
 
       {/* Switch de pestañas solo para mobile (solo si no es efectivo) */}
-      {!billetera.es_efectivo && (
+      {esCelular && !billetera.es_efectivo && (
         <SegmentedControl<'movimientos' | 'credito'>
           options={[
             { value: 'movimientos', label: 'Movimientos' },
@@ -708,7 +710,8 @@ const BilleteraDetallePage: React.FC = () => {
 
       <div className={styles.contentGrid}>
         {/* Columna izquierda: Movimientos */}
-        <section className={`${styles.movimientosSection} ${!billetera.es_efectivo && activeTab !== 'movimientos' ? styles.hiddenMobile : ''}`}>
+        {(!esCelular || billetera.es_efectivo || activeTab === 'movimientos') && (
+        <section className={styles.movimientosSection}>
           <h2 className={styles.sectionTitle}>Movimientos</h2>
           {loadingData ? (
             <div style={{ padding: '8px 0' }}>
@@ -809,10 +812,11 @@ const BilleteraDetallePage: React.FC = () => {
             </div>
           )}
         </section>
+        )}
 
         {/* Columna derecha: Tarjetas (solo si no es efectivo) */}
-        {!billetera.es_efectivo && (
-          <section className={`${styles.tarjetasSection} ${activeTab !== 'credito' ? styles.hiddenMobile : ''}`}>
+        {!billetera.es_efectivo && (!esCelular || activeTab === 'credito') && (
+          <section className={styles.tarjetasSection}>
             <div className={styles.sectionHeader}>
               <h2 className={styles.sectionTitle}>Tarjetas de crédito</h2>
             </div>

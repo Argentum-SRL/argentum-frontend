@@ -4,7 +4,7 @@
   min-height: 100dvh;
   width: 100%;
   display: grid;
-  grid-template-columns: minmax(280px, 0.85fr) minmax(0, 1.15fr);
+  grid-template-columns: minmax(0, 0.9fr) minmax(380px, 1.1fr);
   background-color: var(--auth-hero-bg, #0A1938);
   background-image: radial-gradient(ellipse 95% 75% at 24% 38%, #18376E 0%, #0D2045 52%, #0A1938 100%);
   color: #F8FAFC;
@@ -222,27 +222,12 @@
   transition: max-width 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@media (min-width: 768px) {
-  .innerWide {
-    max-width: 700px;
-  }
-}
-
 /* ── Header ──────────────────────────────────── */
 .header {
   display: flex;
   align-items: center;
   gap: 8px;
   margin-bottom: 20px;
-}
-
-.headerMoon {
-  color: var(--primary);
-  transition: color 0.2s ease;
-}
-
-:global([data-theme="dark"]) .headerMoon {
-  color: var(--silver, #cbd5e1);
 }
 
 .logoText {
@@ -274,25 +259,6 @@
   background: rgba(13, 26, 54, 0.82);
   border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: var(--elevation-xl);
-}
-
-@media (max-width: 767.98px) {
-  .page {
-    padding-top: calc(
-      env(safe-area-inset-top, 0px) +
-      var(--mobile-top-clearance, 48px) +
-      var(--alto-sin-conexion, 0px)
-    );
-    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 48px);
-  }
-
-  .header {
-    padding-right: 52px;
-  }
-
-  .card {
-    padding: clamp(23.22px, calc(16.9412px + 1.9608vw), 32px) clamp(22.82px, calc(13.4118px + 2.9412vw), 36px) clamp(27.22px, calc(20.9412px + 1.9608vw), 36px);
-  }
 }
 
 /* ── Step transition ─────────────────────────── */
@@ -336,6 +302,31 @@
   color: #ffffff;
 }
 
+@media (max-width: 767.98px) {
+  .page {
+    padding-top: calc(
+      env(safe-area-inset-top, 0px) +
+      var(--mobile-top-clearance, 48px) +
+      var(--alto-sin-conexion, 0px)
+    );
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 48px);
+  }
+
+  .header {
+    padding-right: 52px;
+  }
+
+  .card {
+    padding: clamp(23.22px, calc(16.9412px + 1.9608vw), 32px) clamp(22.82px, calc(13.4118px + 2.9412vw), 36px) clamp(27.22px, calc(20.9412px + 1.9608vw), 36px);
+  }
+}
+
+@media (min-width: 768px) {
+  .innerWide {
+    max-width: 700px;
+  }
+}
+
 @media (min-width: 1024px) {
   .desktopRoot {
     grid-template-columns: minmax(340px, 0.82fr) minmax(0, 1.18fr);
@@ -356,7 +347,6 @@
   .desktopStepItem,
   .desktopStepDot,
   .inner,
-  .headerMoon,
   .logoText,
   .card,
   .stepWrap,

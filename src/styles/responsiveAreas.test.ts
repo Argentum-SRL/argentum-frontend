@@ -589,6 +589,31 @@ describe('Reglas responsive por área (AREAS)', () => {
     expect(insuficientes).toEqual([])
   })
 
+  it('R8: ningún archivo .css de AREAS repite dos bloques @media con la misma condición normalizada', () => {
+    // Respeta las particiones @import './*.parteN.css' (se evalúa por archivo físico .css).
+    const duplicados: string[] = []
+    for (const abs of cssFiles) {
+      const rel = path.relative(ROOT_DIR, abs).replace(/\\/g, '/')
+      const clean = stripCssComments(fs.readFileSync(abs, 'utf-8'))
+      const vistos = new Map<string, number[]>()
+      const re = /@media\s*([^{]+)\{/g
+      let m: RegExpExecArray | null
+      while ((m = re.exec(clean)) !== null) {
+        const norm = m[1].replace(/\s+/g, ' ').trim().toLowerCase()
+        const line = clean.slice(0, m.index).split('\n').length
+        const arr = vistos.get(norm) ?? []
+        arr.push(line)
+        vistos.set(norm, arr)
+      }
+      for (const [cond, lines] of vistos.entries()) {
+        if (lines.length > 1) {
+          duplicados.push(`${rel}: @media ${cond} repetido en líneas ${lines.join(', ')}`)
+        }
+      }
+    }
+    expect(duplicados).toEqual([])
+  })
+
   it('COBERTURA: AREAS + SIN_PANTALLA cubren el 100% de .css y .tsx (no test) en src/', () => {
     const todosCss = walkFiles(SRC_DIR, ['.css']).map((f) => path.relative(ROOT_DIR, f).replace(/\\/g, '/'))
     const todosTsx = walkFiles(SRC_DIR, ['.tsx'])

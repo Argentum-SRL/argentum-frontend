@@ -66,13 +66,6 @@
   color: #DC2626;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .editHeaderBtn:hover,
-  .deleteHeaderBtn:hover {
-    transform: scale(1.05);
-  }
-}
-
 /* ── 1. Tarjeta de Identidad (mismo patrón que Metas y Presupuestos) ──── */
 .identityCard {
   display: flex;
@@ -393,13 +386,6 @@
   box-shadow: var(--elevation-sm);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .detailPrepayActionBtn:hover,
-.detailAdelantarActionBtn:hover {
-  transform: translateY(-1px);
-  }
-}
-
 .detailPrepayActionBtn:active,
 .detailAdelantarActionBtn:active {
   transform: scale(0.98);
@@ -546,6 +532,18 @@
   .modalRoot {
     width: 100%;
     max-height: var(--modal-max-h);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .editHeaderBtn:hover,
+  .deleteHeaderBtn:hover {
+    transform: scale(1.05);
+  }
+
+  .detailPrepayActionBtn:hover,
+  .detailAdelantarActionBtn:hover {
+    transform: translateY(-1px);
   }
 }
 

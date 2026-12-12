@@ -123,7 +123,6 @@
   line-height: 1.4;
 }
 
-
 .btnResetContent {
   display: inline-flex;
   align-items: center;
@@ -131,15 +130,3 @@
 }
 
 /* ── Link a Gasto Fijo Responsive (1 renglón) ── */
-.btnLinkGastoFijo {
-  padding: 0 8px;
-  font-size: 13px;
-  max-width: 100%;
-}
-
-@media (max-width: 767.98px) {
-  .btnLinkGastoFijo {
-    font-size: 12px;
-    padding: 0 4px;
-  }
-}

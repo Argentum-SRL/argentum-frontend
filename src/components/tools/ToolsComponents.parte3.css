@@ -1,70 +1,13 @@
-.distBar {
-  width: 100%;
-  display: flex;
-  height: 14px;
-  border-radius:99px;
-  overflow: hidden;
-  background: var(--surface-alt);
-}
-
-.distSegment {
-  height: 100%;
-  transition: width 0.65s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.distSegmentPrevio   { background: var(--primary); }
-.distSegmentCuota    { background: #F59E0B; }
-.distSegmentVariable { background: var(--text-3); }
-.distSegmentLibre    { background: var(--success); }
-
-[data-theme="dark"] .distSegmentPrevio { background: var(--primary); }
-
 .distLegend {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px 16px;
 }
 
-@media (min-width: 768px) {
-  .distLegend {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-
-.distLegendItem {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-}
-
-.distDot {
-  width: 11px;
-  height: 11px;
-  border-radius:3px;
-  flex-shrink: 0;
-  margin-top: 3px;
-}
-
-.distLegendInfo {
-  display: flex;
-  flex-direction: column;
-  gap: 0px;
-  min-width: 0;
-}
-
 .distLegendLabel {
   font-size: 11px;
   color: var(--text-3);
   font-weight: 500;
-}
-
-.distLegendValue {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .distLegendPct {
@@ -95,13 +38,7 @@
 
 .chartWrapper {
   width: 100%;
-  height: 210px;
-}
-
-@media (max-width: 767.98px) {
-  .chartWrapper {
-    height: 180px;
-  }
+  height: clamp(210px, 30dvh, 320px);
 }
 
 .chartTooltip {
@@ -118,18 +55,6 @@
   color: var(--text-3);
   margin-bottom: 4px;
 }
-
-.tooltipValue {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text);
-  display: block;
-}
-
-.tooltipNominal   { color: var(--primary); }
-.tooltipValueCuotas    { color: var(--success); }
-.tooltipValueContado   { color: var(--error); }
-.tooltipValueIndiferente { color: var(--text-3); }
 
 /* ── Accordion (ExplicacionCalculo) ──────────────────────────────────────── */
 .accordion {
@@ -213,160 +138,14 @@
 }
 
 /* ── Pre-calculation Preview Cards ────────────────────────────────────────── */
-.previewPlaceholderCard {
-  background: var(--surface);
-  border-radius:20px;
-  border: 1px dashed var(--border);
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  box-sizing: border-box;
-  width: 100%;
-  animation: fadeSlideUp 0.3s ease both;
-}
-
-@media (min-width: 768px) {
-  .previewPlaceholderCard {
-    padding: 24px;
-    gap: 16px;
-  }
-}
-
-.previewHeader {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.previewIconBox {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border-radius:12px;
-  background: rgba(13, 32, 69, 0.06);
-  color: var(--primary);
-  flex-shrink: 0;
-}
-
-[data-theme="dark"] .previewIconBox {
-  background: rgba(96, 165, 250, 0.12);
-  color: #60a5fa;
-}
-
-.previewTitleGroup {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.previewTitle {
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--text);
-  margin: 0;
-  line-height: 1.2;
-}
-
-.previewSubtitle {
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--text-2);
-  margin: 0;
-  line-height: 1.4;
-}
-
-.previewFeatureList {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding-top: 6px;
-  border-top: 1px solid var(--border);
-}
-
-.previewFeatureItem {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 10px 12px;
-  border-radius:12px;
-  background: var(--surface-alt);
-  border: 1px solid transparent;
-  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
-}
-
-.previewFeatureItem:hover {
-  border-color: var(--border);
-}
-
-@media (hover: hover) and (pointer: fine) {
-
-  .previewFeatureItem:hover {
-  transform: translateX(2px);
-  }
-}
-
-.previewFeatureIcon {
-  font-size: 18px;
-  line-height: 1;
-  flex-shrink: 0;
-  margin-top: 2px;
-}
-
-.previewFeatureBody {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.previewFeatureTitle {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text);
-  line-height: 1.2;
-}
-
-.previewFeatureDesc {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text-2);
-  line-height: 1.4;
-}
 
 /* ══════════════════════════════════════════════════════════════════════════
    FINANCIAL WIZARD — fw* design system — Single Column / Apple style
    ══════════════════════════════════════════════════════════════════════════ */
 
 /* ── Shell ────────────────────────────────────────────────────────────── */
-.fwShell {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius:20px;
-  padding: 40px 24px 48px;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  width: 100%;
-  box-sizing: border-box;
-  position: relative;
-}
-
-@media (min-width: 768px) {
-  .fwShell {
-    padding: 56px 64px 56px;
-  }
-}
 
 /* ── Step dots ────────────────────────────────────────────────────────── */
-.fwDots {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0;
-  margin-bottom: 52px;
-}
 
 .fwDot {
   position: relative;
@@ -403,34 +182,6 @@
 
 .fwDot:disabled { cursor: not-allowed; }
 
-.fwDotActive {
-  background: var(--primary);
-  color: #fff;
-  border-color: var(--primary);
-  box-shadow: var(--elevation-xs);
-  transform: scale(1.1);
-}
-
-[data-theme="dark"] .fwDotActive {
-  background: #2563eb;
-  border-color: #2563eb;
-}
-
-.fwDotDone {
-  background: rgba(26, 122, 74, 0.1);
-  color: var(--success);
-  border-color: rgba(26, 122, 74, 0.25);
-}
-
-.fwDotLine {
-  width: 40px;
-  height: 1.5px;
-  background: var(--border);
-  transition: background 0.4s ease;
-}
-
-.fwDotLineFilled { background: rgba(26, 122, 74, 0.4); }
-
 .fwDotLabel {
   font-size: 11px;
   font-weight: 700;
@@ -439,12 +190,6 @@
 }
 
 /* ── Stage wrapper + animations ──────────────────────────────────────── */
-.fwStage {
-  width: 100%;
-  animation-duration: 340ms;
-  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-  animation-fill-mode: both;
-}
 
 @keyframes fwSlideInFwd {
   from { opacity: 0; transform: translateX(24px); }
@@ -456,25 +201,9 @@
   to   { opacity: 1; transform: translateX(0); }
 }
 
-.fwStageFwd { animation-name: fwSlideInFwd; }
-.fwStageBwd { animation-name: fwSlideInBwd; }
-
 /* ── Single column container ─────────────────────────────────────────── */
-.fwSingleCol {
-  max-width: 560px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
-  width: 100%;
-}
 
 /* ── Hero block ───────────────────────────────────────────────────────── */
-.fwHeroBlock {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
 
 .fwEyebrow {
   font-size: 11px;
@@ -488,68 +217,7 @@
 
 [data-theme="dark"] .fwEyebrow { color: #60a5fa; }
 
-.fwHeroTitle {
-  font-size: clamp(24px, 5vw, 34px);
-  font-weight: 900;
-  color: var(--text);
-  margin: 0;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
-}
-
-.fwHeroSub {
-  font-size: 15px;
-  color: var(--text-2);
-  margin: 0;
-  line-height: 1.55;
-  max-width: 420px;
-}
-
-.fwInputArea {
-  width: 100%;
-}
-
 /* ── Stage 2 top row ─────────────────────────────────────────────────── */
-.fwStage2Top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-.fwRecapChip {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: var(--surface-alt);
-  border: 1.5px solid var(--border);
-  border-radius:12px;
-  padding: 8px 14px;
-  cursor: pointer;
-  font-family: inherit;
-  transition: border-color 0.15s ease, background 0.15s ease;
-  flex-shrink: 0;
-  margin-top: 6px;
-}
-
-.fwRecapChip::before {
-  content: '';
-  position: absolute;
-  inset: -2px 0;
-}
-
-.fwRecapChip:hover {
-  border-color: var(--primary);
-  background: var(--surface);
-}
-
-.fwRecapPrice {
-  font-size: 15px;
-  font-weight: 800;
-  color: var(--text);
-}
 
 .fwRecapLabel {
   font-size: 11px;
@@ -557,171 +225,24 @@
   color: var(--text-3);
 }
 
-.fwRecapIcon {
-  color: var(--text-3);
-  opacity: 0.6;
-}
-
 /* ── Sections ─────────────────────────────────────────────────────────── */
-.fwSection {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.fwSectionLabelRow {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.fwSectionLabel {
-  font-size: 13.5px;
-  font-weight: 800;
-  color: var(--text);
-  letter-spacing: -0.01em;
-}
-
-.fwSectionMeta {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text-3);
-}
-
-.fwFieldLabel {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--text-2);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.fwFieldHint {
-  font-size: 12px;
-  color: var(--text-3);
-  font-weight: 500;
-  margin: 0;
-}
 
 /* Cuota live */
-.fwLiveCuota {
-  display: flex;
-  align-items: baseline;
-  gap: 4px;
-  animation: fwFadeSlideUp 0.25s ease both;
-}
-
-.fwLiveCuotaVal {
-  font-size: 20px;
-  font-weight: 900;
-  color: var(--text);
-  letter-spacing: -0.02em;
-}
-
-.fwLiveCuotaSub {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-3);
-}
 
 /* ── Chips ────────────────────────────────────────────────────────────── */
-.fwChipsRow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.fwChip {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 8px 16px;
-  border-radius:10px;
-  font-size: 13.5px;
-  font-weight: 700;
-  border: 1.5px solid var(--border);
-  background: var(--surface-alt);
-  color: var(--text-2);
-  cursor: pointer;
-  transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
-  user-select: none;
-  min-height: 40px;
-  font-family: inherit;
-}
-
-.fwChip::before {
-  content: '';
-  position: absolute;
-  inset: -4px;
-}
-
-.fwChip:hover {
-  border-color: var(--primary);
-  color: var(--text);
-  background: var(--surface);
-}
-
-@media (hover: hover) and (pointer: fine) {
-
-  .fwChip:hover {
-  transform: translateY(-1px);
-  }
-}
-
-.fwChipActive {
-  background: var(--primary);
-  color: #fff;
-  border-color: var(--primary);
-  box-shadow: var(--elevation-xs);
-  transform: translateY(-1px);
-}
-
-[data-theme="dark"] .fwChipActive {
-  background: #2563eb;
-  border-color: #2563eb;
-}
 
 /* ── Toggle ───────────────────────────────────────────────────────────── */
-.fwToggleRow {
-  display: flex;
-  border: 1.5px solid var(--border);
-  border-radius:12px;
-  overflow: hidden;
-  background: var(--surface-alt);
-}
 
-.fwToggleBtn {
-  flex: 1;
-  padding: 11px 14px;
-  font-size: 13px;
-  font-weight: 700;
-  border: none;
-  background: transparent;
-  color: var(--text-2);
-  cursor: pointer;
-  transition: background 0.18s ease, color 0.18s ease;
-  font-family: inherit;
+@media (min-width: 768px) {
+  .distLegend {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fwStage, .fwStageFwd, .fwStageBwd {
-    animation: none !important;
-    transform: none !important;
-  }
-  .distSegment,
-.accordionSummary,
+  .accordionSummary,
 .accordionContent,
-.previewPlaceholderCard,
-.previewFeatureItem,
-.fwDot,
-.fwDotLine,
-.fwRecapChip,
-.fwLiveCuota,
-.fwChip,
-.fwToggleBtn {
+.fwDot {
     transition: none;
     animation: none;
   }

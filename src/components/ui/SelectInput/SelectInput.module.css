@@ -51,12 +51,6 @@
   text-overflow: ellipsis;
 }
 
-@media (max-width: 767.98px) {
-  .trigger {
-    font-size: var(--control-font-mobile);
-  }
-}
-
 :global([data-theme="dark"]) .trigger,
 :global(.dark) .trigger {
   background: rgba(255, 255, 255, 0.06);
@@ -70,25 +64,15 @@
   box-shadow: var(--focus-ring);
 }
 
-.trigger:focus,
-.trigger:focus-visible:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
-  outline-offset: 2px;
-}
-
-.trigger:focus,
-.trigger:focus-visible:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
-  outline-offset: 2px;
-}
-
 .triggerPlaceholder {
   color: var(--text-3);
   font-weight: 400;
 }
 
-.triggerError {
-  border-color: var(--error) !important;
+.triggerWrap .triggerError,
+:global([data-theme="dark"]) .triggerWrap .triggerError,
+:global(.dark) .triggerWrap .triggerError {
+  border-color: var(--error);
 }
 
 .triggerDisabled {
@@ -145,7 +129,7 @@
 
 .panel {
   position: fixed;
-  z-index: var(--z-modal);
+  z-index: var(--z-popover-top);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -253,7 +237,7 @@
 }
 
 .inlineSearchClear:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
@@ -349,6 +333,11 @@
 }
 
 @media (max-width: 767.98px) {
+  .trigger,
+  .sm .trigger {
+    font-size: var(--control-font-mobile);
+  }
+
   .option {
     min-height: var(--control-h);
   }
@@ -357,12 +346,6 @@
     height: 36px;
     font-size: var(--control-font-mobile);
   }
-}
-
-.mobileBottomSheet .option {
-  padding: 13px 14px;
-  font-size: 15px;
-  border-radius:12px;
 }
 
 @media (prefers-reduced-motion: reduce) {

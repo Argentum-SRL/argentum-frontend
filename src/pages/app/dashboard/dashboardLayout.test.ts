@@ -25,20 +25,26 @@ describe('DashboardPage topRow y BalanceCard layout consistente entre usuarios',
     expect(balanceRules).not.toMatch(/transition:[^;]*\bheight\b/)
   })
 
-  it('aísla las tarjetas adyacentes con contain: size para que no estiren la fila ni abran huecos en BalanceCard', () => {
+  it('mantiene diseño intermedio de tablet y altura natural en tarjetas adyacentes sin recorte silencioso', () => {
     const css = fs.readFileSync(parte1Path, 'utf-8')
 
+    // Tablet 2 columnas con BalanceCard ocupando todo el ancho arriba
+    expect(css).toMatch(/@media\s*\(min-width:\s*768px\)\s*and\s*\(max-width:\s*1023\.98px\)\s*\{[\s\S]*?\.topRow\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/)
+    expect(css).toContain('grid-column: 1 / -1')
+
+    // Desktop garantiza mínimo 320px a BalanceCard y altura natural sin contain: size
+    expect(css).toContain('grid-template-columns: minmax(320px, 1.15fr) repeat(2, minmax(0, 1fr))')
     const cardsMatch = css.match(/\.topRowCompact\s+\.card,\s*\.topRowExpanded\s+\.card\s*\{([^}]+)\}/)
     expect(cardsMatch).not.toBeNull()
     const cardRules = cardsMatch![1]
-    expect(cardRules).toContain('contain: size')
-    expect(cardRules).toContain('height: 100%')
+    expect(cardRules).not.toContain('contain: size')
+    expect(cardRules).not.toContain('overflow: hidden')
+    expect(cardRules).toContain('height: auto')
     expect(cardRules).toContain('min-height: 0')
-    expect(cardRules).toContain('overflow: hidden')
 
     const contentMatch = css.match(/\.topRowCompact\s+\.chartCardContent[\s\S]*?\.topRowExpanded\s+\.cardContent\s*\{([^}]+)\}/)
     expect(contentMatch).not.toBeNull()
-    expect(contentMatch![1]).toContain('overflow: hidden')
+    expect(contentMatch![1]).not.toContain('overflow: hidden')
     expect(contentMatch![1]).toContain('min-height: 0')
     expect(contentMatch![1]).toContain('flex: 1')
 
@@ -86,7 +92,7 @@ describe('DashboardPage topRow y BalanceCard layout consistente entre usuarios',
 
     expect(parte1).toMatch(/\.insightsRow\s*\{[^}]*display:\s*grid/)
     expect(parte1).toMatch(/\.insightsRow:empty\s*\{[^}]*display:\s*none/)
-    expect(parte1).toMatch(/@media\s*\(min-width:\s*1024px\)\s*\{[^}]*\.insightsRow\s*\{[^}]*grid-auto-flow:\s*column[^}]*grid-auto-columns:\s*minmax\(0,\s*1fr\)[^}]*align-items:\s*stretch/)
+    expect(parte1).toMatch(/@media\s*\(min-width:\s*1024px\)\s*\{[\s\S]*?\.insightsRow\s*\{[^}]*grid-auto-flow:\s*column[^}]*grid-auto-columns:\s*minmax\(0,\s*1fr\)[^}]*align-items:\s*start/)
     expect(parte1).not.toContain('.bottomRowSingle')
   })
 

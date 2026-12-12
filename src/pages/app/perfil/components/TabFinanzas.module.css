@@ -24,15 +24,6 @@
   box-sizing: border-box;
 }
 
-@media (min-width: 1024px) {
-  .mainGrid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-    gap: var(--space-xl);
-  }
-}
-
 .formStack {
   display: flex;
   flex-direction: column;
@@ -70,14 +61,6 @@
   width: 100%;
 }
 
-.settingTextGroup {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2xs);
-  flex: 1;
-  min-width: 0;
-}
-
 .settingLabel {
   font-size: 0.9375rem;
   font-weight: 600;
@@ -89,6 +72,7 @@
   font-size: 0.8125rem;
   color: var(--text-2);
   line-height: 1.35;
+  max-width: 68ch;
 }
 
 /* Switch Apple-style */
@@ -185,27 +169,21 @@
   transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .dolarCard:hover {
-    background: var(--surface-alt);
-    border-color: rgba(var(--primary-rgb), 0.3);
-  }
-}
-
 .dolarCard:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 1px;
 }
 
-.dolarCardActive {
-  border-color: var(--primary) !important;
-  background: rgba(var(--primary-rgb), 0.04) !important;
+.dolarGrid .dolarCard.dolarCardActive {
+  border-color: var(--primary);
+  background: rgba(var(--primary-rgb), 0.04);
   box-shadow: var(--elevation-xs);
 }
 
-:global([data-theme="dark"]) .dolarCardActive {
-  border-color: #3b82f6 !important;
-  background: rgba(59, 130, 246, 0.08) !important;
+:global([data-theme="dark"]) .dolarGrid .dolarCard.dolarCardActive,
+:global(.dark) .dolarGrid .dolarCard.dolarCardActive {
+  border-color: #3b82f6;
+  background: rgba(59, 130, 246, 0.08);
 }
 
 .dolarCardTop {
@@ -324,14 +302,6 @@
   outline-offset: 2px;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .saveButton:hover:not(:disabled) {
-    background: var(--primary-light);
-    transform: translateY(-1px);
-    box-shadow: var(--elevation-sm);
-  }
-}
-
 .saveButton:active:not(:disabled) {
   transform: scale(0.97);
 }
@@ -347,24 +317,10 @@
   border-color: var(--border);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .saveButtonClean:hover:not(:disabled) {
-    background: var(--surface-alt);
-    color: var(--text);
-    box-shadow: none;
-  }
-}
-
 /* ── 4. Sección de Comercios Recordados (Secundaria y Colapsable) ── */
 .comerciosSection {
   margin-top: var(--space-lg);
   width: 100%;
-}
-
-@media (min-width: 1024px) {
-  .comerciosSection {
-    margin-top: var(--space-xl);
-  }
 }
 
 .comerciosHeader {
@@ -506,18 +462,6 @@
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .cicloSummaryRow:hover {
-    background: var(--surface-alt);
-    border-color: var(--primary);
-  }
-
-  .cicloSummaryRow:hover .cicloValuePill {
-    border-color: var(--primary);
-    color: var(--primary);
-  }
-}
-
 .cicloSummaryRow:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
@@ -567,29 +511,6 @@
   display: none;
 }
 
-@media (min-width: 768px) {
-  .monedaBlock {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-lg);
-    padding: var(--space-md) var(--space-lg);
-  }
-
-  .monedaControlWrap {
-    width: auto;
-    flex-shrink: 0;
-  }
-
-  .dateMobile {
-    display: none;
-  }
-
-  .dateDesktop {
-    display: inline;
-  }
-}
-
 .cicloAdjustBadge {
   display: inline-flex;
   align-items: center;
@@ -635,11 +556,36 @@
   text-overflow: ellipsis;
 }
 
-@media (max-width: 767.98px) {
-  .tabContainer {
-    padding-bottom: calc(120px + env(safe-area-inset-bottom, 20px));
+@media (hover: hover) and (pointer: fine) {
+  .dolarCard:hover {
+    background: var(--surface-alt);
+    border-color: rgba(var(--primary-rgb), 0.3);
   }
 
+  .saveButton:hover:not(:disabled) {
+    background: var(--primary-light);
+    transform: translateY(-1px);
+    box-shadow: var(--elevation-sm);
+  }
+
+  .saveButtonClean:hover:not(:disabled) {
+    background: var(--surface-alt);
+    color: var(--text);
+    box-shadow: none;
+  }
+
+  .cicloSummaryRow:hover {
+    background: var(--surface-alt);
+    border-color: var(--primary);
+  }
+
+  .cicloSummaryRow:hover .cicloValuePill {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+}
+
+@media (max-width: 767.98px) {
   .cicloTitle,
   .prioridadesTitle {
     white-space: normal;
@@ -687,6 +633,42 @@
 
   .cicloAdjustText {
     display: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .monedaBlock {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-lg);
+    padding: var(--space-md) var(--space-lg);
+  }
+
+  .monedaControlWrap {
+    width: auto;
+    flex-shrink: 0;
+  }
+
+  .dateMobile {
+    display: none;
+  }
+
+  .dateDesktop {
+    display: inline;
+  }
+}
+
+@media (min-width: 1024px) {
+  .mainGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: var(--space-xl);
+  }
+
+  .comerciosSection {
+    margin-top: var(--space-xl);
   }
 }
 

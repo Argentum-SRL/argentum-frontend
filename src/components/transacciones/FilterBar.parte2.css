@@ -173,7 +173,6 @@
   flex-direction: column;
 }
 
-
 .activePillsRowMobile {
   display: flex;
   flex-wrap: wrap;
@@ -181,7 +180,6 @@
   /* r03-ok: alineacion optica vertical de fila de chips activos en movil */
   margin-bottom: -8px;
 }
-
 
 /* ── Collapsible Dropdown Sections (Mobile Drawer) ── */
 .accountsSection {
@@ -210,7 +208,7 @@
 }
 
 .accountsTrigger:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
@@ -221,9 +219,9 @@
   }
 }
 
-.triggerActive {
-  background: var(--surface) !important;
-  border-color: var(--border) !important;
+.accountsTrigger.triggerActive {
+  background: var(--surface);
+  border-color: var(--border);
   box-shadow: var(--elevation-xs);
 }
 
@@ -239,10 +237,10 @@
   border-color: rgba(255, 255, 255, 0.15);
 }
 
-:global([data-theme="dark"]) .triggerActive,
-:global(.dark) .triggerActive {
-  background: #1e293b !important;
-  border-color: rgba(255, 255, 255, 0.2) !important;
+:global([data-theme="dark"]) .accountsTrigger.triggerActive,
+:global(.dark) .accountsTrigger.triggerActive {
+  background: #1e293b;
+  border-color: rgba(255, 255, 255, 0.2);
 }
 
 .triggerContent {
@@ -466,86 +464,6 @@
 }
 
 /* Category Checklist (Legacy support) */
-.categoriaListMobile {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-top: 6px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 6px;
-  background: rgba(0, 0, 0, 0.02);
-  box-sizing: border-box;
-}
-
-[data-theme="dark"] .categoriaListMobile {
-  background: rgba(255, 255, 255, 0.02);
-}
-
-.categoriaRowMobile {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 44px;
-  padding: 10px 12px;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text);
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  text-align: left;
-  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
-  width: 100%;
-  font-family: inherit;
-  box-sizing: border-box;
-}
-
-.categoriaRowMobile:active {
-  background: var(--surface-alt);
-}
-
-.categoriaRowActiveMobile {
-  background: var(--surface-alt);
-  font-weight: 600;
-}
-
-.categoriaRowLeftMobile {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.allCatsIconMobile {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  font-size: 12px;
-}
-
-.checkboxMobile {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 6px;
-  border: 2px solid var(--text-3);
-  background: transparent;
-  color: transparent;
-  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
-  flex-shrink: 0;
-}
-
-.checkboxCheckedMobile {
-  border-color: var(--primary);
-  background: var(--primary);
-  color: #ffffff;
-}
-
 
 /* Mobile drawer category groups */
 .catGroupMobile {
@@ -649,8 +567,6 @@
 .resetBtn,
 .accountRow,
 .checkbox,
-.categoriaRowMobile,
-.checkboxMobile,
 .clearBtnMobileNew,
 .applyBtnMobileNew {
     transition: none;

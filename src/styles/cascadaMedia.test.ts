@@ -102,6 +102,19 @@ function detectarPisadasEnCss(css: string, fromRel: string, lineMap: LineOrigin[
   })
 
   const hallazgos: string[] = []
+  const esSelectorBaseSimple = (sel: string): boolean => /^\.[A-Za-z_][A-Za-z0-9_-]*$/.test(sel)
+  const esOverrideEstadoOTema = (sel: string): boolean =>
+    /(?::hover|:focus|:active|:disabled|:checked|:global\(|\[data-|\[aria-)/.test(sel)
+  const esDescendienteOModificador = (baseSel: string, candSel: string): boolean => {
+    if (candSel === baseSel || esOverrideEstadoOTema(candSel)) return false
+    const esc = baseSel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    // Descendiente (ej. ".sm .trigger" o ".wrap > .trigger") o modificador compuesto (ej. ".trigger.compact")
+    const descRe = new RegExp(`(?:\\s|>|\\+|~)${esc}(?:\\.[A-Za-z_][A-Za-z0-9_-]*)*$`)
+    const modRe = new RegExp(`(?:^|\\s)${esc}\\.[A-Za-z_][A-Za-z0-9_-]*$`)
+    const modPreRe = new RegExp(`(?:^|\\s)\\.[A-Za-z_][A-Za-z0-9_-]*${esc}$`)
+    return descRe.test(candSel) || modRe.test(candSel) || modPreRe.test(candSel)
+  }
+
   for (const a of decls) {
     if (!a.ctx || a.important || !/^@media\b/i.test(a.ctx)) continue
     const b = decls.find(
@@ -113,6 +126,27 @@ function detectarPisadasEnCss(css: string, fromRel: string, lineMap: LineOrigin[
       hallazgos.push(
         `${a.file}:${a.line} [${a.sel}] ${a.prop}: ${a.val} (${a.ctx}) pisada por ${b.file}:${b.line} (${b.val})`
       )
+      continue
+    }
+
+    // También detectar selectores descendientes/modificadores base posteriores a @media (max-width: 767.98px)
+    // que pisan una propiedad móvil del selector base (ej. ".sm .trigger" pisando ".trigger").
+    if (/max-width\s*:\s*767\.98px/i.test(a.ctx) && esSelectorBaseSimple(a.sel)) {
+      const c = decls.find(
+        (x) =>
+          x.idx > a.idx &&
+          x.ctx === '' &&
+          x.prop === a.prop &&
+          x.val !== a.val &&
+          esDescendienteOModificador(a.sel, x.sel)
+      )
+      if (c) {
+        const clave = `${a.file}::${a.sel}::${c.sel}::${a.prop}`
+        if (clave in EXCEPCIONES_CASCADA) continue
+        hallazgos.push(
+          `${a.file}:${a.line} [${a.sel}] ${a.prop}: ${a.val} (${a.ctx}) pisada por selector derivado [${c.sel}] en ${c.file}:${c.line} (${c.val})`
+        )
+      }
     }
   }
 

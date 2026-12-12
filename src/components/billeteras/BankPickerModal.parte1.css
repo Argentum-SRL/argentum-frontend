@@ -479,11 +479,6 @@
   overflow: hidden;
 }
 
-.formContainerFlex {
-  display: flex;
-  flex-direction: column;
-}
-
 /* Header del form */
 .formHeader {
   display: flex;
@@ -738,27 +733,6 @@
   letter-spacing: 0.6px;
 }
 
-
-.fieldInput {
-  height: 44px;
-  padding: 0 14px;
-  border-radius: 12px;
-  border: 1.5px solid var(--surface-alt);
-  background: var(--page);
-  color: var(--text);
-  font-size: 15px;
-  font-weight: 500;
-  outline: none;
-  transition: border-color 150ms ease;
-}
-
-.fieldInput:focus {
-  border-color: var(--primary);
-}
-
-
-
-
 @media (prefers-reduced-motion: reduce) {
   .dot,
   .slide,
@@ -770,8 +744,7 @@
   .customBtn,
   .backBtn,
   .pencilIconWrapper,
-  .inlineNameInput,
-  .fieldInput {
+  .inlineNameInput {
     transition: none;
     transform: none;
     animation: none;

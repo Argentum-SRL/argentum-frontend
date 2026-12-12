@@ -7,7 +7,7 @@
   flex-direction: column;
   gap: var(--space-sm);
   box-shadow: var(--elevation-sm);
-  height: 100%;
+  height: auto;
   width: 100%;
   min-width: 0;
   animation: fadeIn 0.35s var(--ease-out);

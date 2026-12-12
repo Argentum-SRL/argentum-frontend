@@ -39,12 +39,6 @@
   transition: border-color 0.15s ease;
 }
 
-@media (max-width: 767.98px) {
-  .searchInput {
-    font-size: 16px;
-  }
-}
-
 .searchInput:focus,
 .searchInput:focus-visible {
   border-color: var(--search-border-focus);
@@ -78,12 +72,6 @@
 
 .merchantRow + .merchantRow {
   border-top: 1px solid var(--border-subtle);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .merchantRow:hover {
-    background: var(--surface-alt);
-  }
 }
 
 .merchantLeft {
@@ -164,13 +152,6 @@
   outline-offset: 1px;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .deleteBtn:hover {
-    color: var(--error);
-    background: var(--error-bg);
-  }
-}
-
 .deleteBtn:active {
   transform: scale(0.92);
 }
@@ -217,10 +198,27 @@
   line-height: 1.4;
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .merchantRow:hover {
+    background: var(--surface-alt);
+  }
+
+  .deleteBtn:hover {
+    color: var(--error);
+    background: var(--error-bg);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .searchInput {
+    font-size: 16px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .searchInput,
   .merchantRow,
   .deleteBtn {
-    transition: none !important;
+    transition: none;
   }
 }

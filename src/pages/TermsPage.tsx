@@ -48,11 +48,11 @@ export default function TermsPage() {
           <hr className={styles.divider} />
 
           {/* Document Header */}
-          <div style={{ marginBottom: '32px' }}>
-            <h1 style={{ fontSize: '2rem', fontWeight: 800, marginBottom: '8px', color: 'var(--text)' }}>
+          <div className={styles.docHeader}>
+            <h1 className={styles.docTitle}>
               Términos y Condiciones y Política de Privacidad — Argentum
             </h1>
-            <p className={styles.meta} style={{ marginBottom: '8px' }}>
+            <p className={styles.meta}>
               <strong>Última actualización:</strong> 13/10/2026
             </p>
           </div>
@@ -144,64 +144,64 @@ export default function TermsPage() {
               Para poder darte el servicio, parte de tus datos pasa por estos proveedores:
             </p>
 
-            <div style={{ overflowX: 'auto', margin: '20px 0' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.875rem' }}>
+            <div className={styles.tableWrap}>
+              <table className={styles.providersTable}>
                 <thead>
-                  <tr style={{ borderBottom: '2px solid var(--border)', textAlign: 'left' }}>
-                    <th style={{ padding: '10px', color: 'var(--text)', fontWeight: '600' }}>Proveedor</th>
-                    <th style={{ padding: '10px', color: 'var(--text)', fontWeight: '600' }}>Para qué lo usamos</th>
-                    <th style={{ padding: '10px', color: 'var(--text)', fontWeight: '600' }}>Qué le llega</th>
-                    <th style={{ padding: '10px', color: 'var(--text)', fontWeight: '600' }}>Dónde procesa</th>
+                  <tr>
+                    <th>Proveedor</th>
+                    <th>Para qué lo usamos</th>
+                    <th>Qué le llega</th>
+                    <th>Dónde procesa</th>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                    <td style={{ padding: '10px', fontWeight: '600' }}>Railway</td>
-                    <td style={{ padding: '10px', color: 'var(--text-2)' }}>Alojar el backend y la base de datos de la app</td>
-                    <td style={{ padding: '10px', color: 'var(--text-2)' }}>Todos tus datos de cuenta y financieros</td>
-                    <td style={{ padding: '10px', color: 'var(--text-2)' }}>Estados Unidos</td>
+                  <tr>
+                    <td className={styles.providerName}>Railway</td>
+                    <td>Alojar el backend y la base de datos de la app</td>
+                    <td>Todos tus datos de cuenta y financieros</td>
+                    <td>Estados Unidos</td>
                   </tr>
-                  <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                    <td style={{ padding: '10px', fontWeight: '600' }}>Supabase</td>
-                    <td style={{ padding: '10px', color: 'var(--text-2)' }}>Guardar tu foto de perfil</td>
-                    <td style={{ padding: '10px', color: 'var(--text-2)' }}>Tu foto de perfil</td>
-                    <td style={{ padding: '10px', color: 'var(--text-2)' }}>Brasil (San Pablo)</td>
+                  <tr>
+                    <td className={styles.providerName}>Supabase</td>
+                    <td>Guardar tu foto de perfil</td>
+                    <td>Tu foto de perfil</td>
+                    <td>Brasil (San Pablo)</td>
                   </tr>
-                  <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                    <td style={{ padding: '10px', fontWeight: '600' }}>OpenAI</td>
-                    <td style={{ padding: '10px', color: 'var(--text-2)' }}>Interpretar tus mensajes de WhatsApp, transcribir audios, leer fotos de comprobantes y facturas, y ayudar a leer resúmenes de tarjeta importados</td>
-                    <td style={{ padding: '10px', color: 'var(--text-2)' }}>Mensajes de texto, notas de voz, fotos de comprobantes (con tu nombre reducido, ej. &quot;Juan P.&quot;), el texto de las facturas que nos mandes, un resumen de tu situación financiera, y el texto de resúmenes de tarjeta ya sin CUIT, DNI, cuenta ni domicilio</td>
-                    <td style={{ padding: '10px', color: 'var(--text-2)' }}>Estados Unidos</td>
+                  <tr>
+                    <td className={styles.providerName}>OpenAI</td>
+                    <td>Interpretar tus mensajes de WhatsApp, transcribir audios, leer fotos de comprobantes y facturas, y ayudar a leer resúmenes de tarjeta importados</td>
+                    <td>Mensajes de texto, notas de voz, fotos de comprobantes (con tu nombre reducido, ej. &quot;Juan P.&quot;), el texto de las facturas que nos mandes, un resumen de tu situación financiera, y el texto de resúmenes de tarjeta ya sin CUIT, DNI, cuenta ni domicilio</td>
+                    <td>Estados Unidos</td>
                   </tr>
-                  <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                    <td style={{ padding: '10px', fontWeight: '600' }}>Meta (WhatsApp Cloud API)</td>
-                    <td style={{ padding: '10px', color: 'var(--text-2)' }}>Mandar y recibir tus mensajes de WhatsApp</td>
-                    <td style={{ padding: '10px', color: 'var(--text-2)' }}>Tu teléfono y el contenido de esos mensajes</td>
-                    <td style={{ padding: '10px', color: 'var(--text-2)' }}>Estados Unidos</td>
+                  <tr>
+                    <td className={styles.providerName}>Meta (WhatsApp Cloud API)</td>
+                    <td>Mandar y recibir tus mensajes de WhatsApp</td>
+                    <td>Tu teléfono y el contenido de esos mensajes</td>
+                    <td>Estados Unidos</td>
                   </tr>
-                  <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                    <td style={{ padding: '10px', fontWeight: '600' }}>Google</td>
-                    <td style={{ padding: '10px', color: 'var(--text-2)' }}>Iniciar sesión con tu cuenta de Google y cargar la tipografía de la app (Google Fonts)</td>
-                    <td style={{ padding: '10px', color: 'var(--text-2)' }}>Email, nombre, apellido y foto de tu cuenta de Google; para la tipografía, solo la IP y datos técnicos de la conexión</td>
-                    <td style={{ padding: '10px', color: 'var(--text-2)' }}>Estados Unidos</td>
+                  <tr>
+                    <td className={styles.providerName}>Google</td>
+                    <td>Iniciar sesión con tu cuenta de Google y cargar la tipografía de la app (Google Fonts)</td>
+                    <td>Email, nombre, apellido y foto de tu cuenta de Google; para la tipografía, solo la IP y datos técnicos de la conexión</td>
+                    <td>Estados Unidos</td>
                   </tr>
-                  <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                    <td style={{ padding: '10px', fontWeight: '600' }}>Resend</td>
-                    <td style={{ padding: '10px', color: 'var(--text-2)' }}>Mandar los emails (verificación, recupero de contraseña y alertas de seguridad)</td>
-                    <td style={{ padding: '10px', color: 'var(--text-2)' }}>Tu email, tu nombre y, en las alertas de seguridad, la fecha y la hora</td>
-                    <td style={{ padding: '10px', color: 'var(--text-2)' }}>Estados Unidos</td>
+                  <tr>
+                    <td className={styles.providerName}>Resend</td>
+                    <td>Mandar los emails (verificación, recupero de contraseña y alertas de seguridad)</td>
+                    <td>Tu email, tu nombre y, en las alertas de seguridad, la fecha y la hora</td>
+                    <td>Estados Unidos</td>
                   </tr>
-                  <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                    <td style={{ padding: '10px', fontWeight: '600' }}>Cloudflare</td>
-                    <td style={{ padding: '10px', color: 'var(--text-2)' }}>Entregar la aplicación web y el control antirobots del registro (Turnstile)</td>
-                    <td style={{ padding: '10px', color: 'var(--text-2)' }}>IP y datos técnicos de tu conexión</td>
-                    <td style={{ padding: '10px', color: 'var(--text-2)' }}>Red global de Cloudflare, con mecanismos para transferir a Estados Unidos</td>
+                  <tr>
+                    <td className={styles.providerName}>Cloudflare</td>
+                    <td>Entregar la aplicación web y el control antirobots del registro (Turnstile)</td>
+                    <td>IP y datos técnicos de tu conexión</td>
+                    <td>Red global de Cloudflare, con mecanismos para transferir a Estados Unidos</td>
                   </tr>
-                  <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                    <td style={{ padding: '10px', fontWeight: '600' }}>GitHub</td>
-                    <td style={{ padding: '10px', color: 'var(--text-2)' }}>Guardar las copias de seguridad diarias de la base de datos</td>
-                    <td style={{ padding: '10px', color: 'var(--text-2)' }}>Una copia cifrada de toda la base (no se puede leer sin la clave, que solo tiene Argentum)</td>
-                    <td style={{ padding: '10px', color: 'var(--text-2)' }}>Estados Unidos</td>
+                  <tr>
+                    <td className={styles.providerName}>GitHub</td>
+                    <td>Guardar las copias de seguridad diarias de la base de datos</td>
+                    <td>Una copia cifrada de toda la base (no se puede leer sin la clave, que solo tiene Argentum)</td>
+                    <td>Estados Unidos</td>
                   </tr>
                 </tbody>
               </table>

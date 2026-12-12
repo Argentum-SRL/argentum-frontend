@@ -59,7 +59,8 @@ export default function FiltrosAnalisis({
   pesosDeHoy = false, onPesosDeHoyChange,
   ...vistaProps
 }: FiltrosAnalisisProps) {
-  const { esCelular: isMobile } = useViewport()
+  const { esEscritorio } = useViewport()
+  const usarHojaFiltros = !esEscritorio
 
   const visibles = filtrosVisibles(vista)
   const billeteraOptions: SelectOption[] = [
@@ -169,8 +170,8 @@ export default function FiltrosAnalisis({
     </>
   )
 
-  // En mobile: se despliega como Modal sheet (idéntico a Transacciones)
-  if (isMobile) {
+  // En celular y tablet: se despliega como Modal sheet para no aplastar el escenario
+  if (usarHojaFiltros) {
     return (
       <Modal
         isOpen={isOpen}

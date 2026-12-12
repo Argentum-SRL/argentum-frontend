@@ -229,7 +229,7 @@ export function IconPlayground() {
 
   return (
     <div
-      className="w-full max-h-[85vh] overflow-y-auto px-6 pb-8 pt-[calc(env(safe-area-inset-top,0px)+var(--mobile-top-clearance,48px))] md:pt-8 bg-background text-foreground"
+      className="w-full max-h-[85dvh] overflow-y-auto px-6 pb-8 pt-[calc(env(safe-area-inset-top,0px)+var(--mobile-top-clearance,48px))] md:pt-8 bg-background text-foreground"
       data-reduced-motion={forceReducedMotion ? 'true' : undefined}
     >
       {/* ── Coherence & Quality Assurance Banner ────────────────────────────── */}
@@ -280,7 +280,7 @@ export function IconPlayground() {
         </div>
 
         {/* ── Visual System Consistency Metrics ── */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6 pt-6 border-t border-silver-700/30 text-xs">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6 pt-6 border-t border-silver-700/30 text-xs">
           <div>
             <div className="text-silver-400">Total en Catálogo</div>
             <div className="text-lg font-bold text-white">{CATALOG.length} Iconos Especializados</div>
@@ -364,7 +364,7 @@ export function IconPlayground() {
       </div>
 
       {/* ── Icon Cards Grid ────────────────────────────────────────────────── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
         {filteredItems.map((item) => {
           const signatureMeta = MOTION_SIGNATURES[item.signature];
           const IconComp = item.Component;

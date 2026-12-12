@@ -24,11 +24,8 @@ export default {
         'text-3': 'var(--text-3)',
       },
       screens: {
-        'xs': '375px',
-        'sm': '640px',
         'md': '768px',
         'lg': '1024px',
-        'xl': '1280px',
       },
       fontSize: {
         'hero': ['40px', { fontWeight: '700' }],

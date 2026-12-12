@@ -10,16 +10,6 @@
   z-index: var(--z-dropdown);
 }
 
-@media (min-width: 768px) {
-  .filterBar {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
-    margin-bottom: 20px;
-  }
-}
-
 /* ── Mobile Filter Controls Bar (Visible only on mobile when search is NOT expanded) ── */
 .mobileControlsBar {
   display: flex;
@@ -30,14 +20,8 @@
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
-.mobileControlsHidden {
-  display: none !important;
-}
-
-@media (min-width: 768px) {
-  .mobileControlsBar {
-    display: none !important;
-  }
+.mobileControlsBar.mobileControlsHidden {
+  display: none;
 }
 
 .mobileLeftActions {
@@ -169,14 +153,8 @@
   }
 }
 
-.mobileExpandedSearchActive {
-  display: flex !important;
-}
-
-@media (min-width: 768px) {
-  .mobileExpandedSearch {
-    display: none !important;
-  }
+.mobileExpandedSearch.mobileExpandedSearchActive {
+  display: flex;
 }
 
 .mobileExpandedSearchIcon {
@@ -256,24 +234,6 @@
   display: none;
 }
 
-@media (min-width: 768px) {
-  .desktopFilterGroup {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    max-width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-
-  .desktopFilterGroup::-webkit-scrollbar {
-    display: none;
-  }
-}
-
-
-
 /* ── Desktop Filter Pills (matching Transacciones FilterBar) ── */
 .pill {
   display: inline-flex;
@@ -314,7 +274,7 @@
 }
 
 .pillRelative {
-  position: relative !important;
+  position: relative;
 }
 
 .pillIconFlex {
@@ -422,13 +382,7 @@
 }
 
 .popoverDesktopOnly {
-  display: none !important;
-}
-
-@media (min-width: 768px) {
-  .popoverDesktopOnly {
-    display: block !important;
-  }
+  display: none;
 }
 
 .popoverDate {
@@ -477,31 +431,15 @@
   color: var(--text);
 }
 
-.desktopPresetBtnActive {
-  background: var(--primary) !important;
-  color: #ffffff !important;
-  border-color: var(--primary) !important;
+.desktopPresetBtn.desktopPresetBtnActive {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
 }
 
 /* ── Search Container (Desktop) ──────── */
 .searchContainerDesktop {
   display: none;
-}
-
-@media (min-width: 768px) {
-  .searchContainerDesktop {
-    position: relative;
-    display: flex;
-    align-items: center;
-    width: 105px;
-    flex-shrink: 0;
-    transition: width 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .searchContainerDesktop:focus-within,
-  .searchContainerDesktop[data-has-value="true"] {
-    width: 175px;
-  }
 }
 
 .searchIcon {
@@ -624,7 +562,7 @@
 }
 
 .accountsTrigger:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
@@ -904,6 +842,53 @@
   opacity: 0.4;
   cursor: not-allowed;
   pointer-events: none;
+}
+
+@media (min-width: 768px) {
+  .filterBar {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .mobileControlsBar,
+  .mobileExpandedSearch {
+    display: none;
+  }
+
+  .desktopFilterGroup {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .desktopFilterGroup::-webkit-scrollbar {
+    display: none;
+  }
+
+  .popoverDesktopOnly {
+    display: block;
+  }
+
+  .searchContainerDesktop {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 105px;
+    flex-shrink: 0;
+    transition: width 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .searchContainerDesktop:focus-within,
+  .searchContainerDesktop[data-has-value="true"] {
+    width: 175px;
+  }
 }
 
 @media (min-width: 1024px) {

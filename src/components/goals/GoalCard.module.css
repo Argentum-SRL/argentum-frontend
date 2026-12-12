@@ -23,13 +23,6 @@
   box-shadow: var(--elevation-sm);
 }
 
-@media (hover: hover) and (pointer: fine) {
-
-  .card:hover {
-  transform: translateY(-2px);
-  }
-}
-
 :global([data-theme="dark"]) .card:hover {
   border-color: rgba(72, 120, 184, 0.38);
   box-shadow: var(--elevation-sm);
@@ -80,12 +73,6 @@
   justify-content: center;
   flex-shrink: 0;
   transition: transform 0.2s ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .card:hover .goalAvatar {
-    transform: scale(1.05);
-  }
 }
 
 .headerText {
@@ -316,13 +303,6 @@
   opacity: 0.9;
 }
 
-@media (hover: hover) and (pointer: fine) {
-
-  .primaryBtn:hover {
-  transform: translateY(-1px);
-  }
-}
-
 .primaryBtn:active {
   transform: scale(0.98);
 }
@@ -337,6 +317,20 @@
   background: var(--page);
   border-color: var(--text-3);
   opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    transform: translateY(-2px);
+  }
+
+  .card:hover .goalAvatar {
+    transform: scale(1.05);
+  }
+
+  .primaryBtn:hover {
+    transform: translateY(-1px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -49,8 +49,6 @@
   to   { opacity: 1; transform: translateX(0); }
 }
 
-
-
 /* ── Formulario Base ─────────────────────────────────────────────────────── */
 .formContainer {
   display: flex;
@@ -190,16 +188,8 @@
 }
 
 .redTile:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .redTile[data-active="false"]:hover {
-    transform: translateY(-1px);
-    box-shadow: var(--elevation-xs);
-    background: var(--surface);
-  }
 }
 
 /* Active Tile: Depth, subtle scale, and contextual elevation inside modal */
@@ -373,20 +363,6 @@
   white-space: nowrap; /* nowrap-ok: etiqueta corta de columna de ciclo */
 }
 
-.cycleValueRow {
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 4px;
-}
-
-.cycleValuePrefix {
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--text-3);
-  user-select: none;
-}
-
 .cycleValueInput {
   background: transparent;
   border: none;
@@ -406,23 +382,6 @@
 .cycleValueInput:focus-visible {
   outline: none;
   box-shadow: none;
-}
-
-.cycleDivider {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 0 4px;
-  color: var(--text-3);
-  opacity: 0.4;
-  flex-shrink: 0;
-}
-
-.cycleDividerLine {
-  width: 1px;
-  height: 38px;
-  background: var(--surface-alt);
 }
 
 .fieldHeader {
@@ -741,7 +700,7 @@
 }
 
 .cardInfoValue {
-  font-size: clamp(12px, 3.2cqi, 12px);
+  font-size: clamp(0.75rem, 3.2cqi, 0.875rem);
   font-weight: 700;
   white-space: nowrap; /* nowrap-ok: fecha dd/mm corta en maqueta de tarjeta */
 }
@@ -792,16 +751,8 @@
 }
 
 .colorSwatchBtn:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .colorSwatchBtn[data-active="false"]:hover {
-    transform: translateY(0px) scale(1.0);
-    opacity: 0.85;
-    filter: saturate(0.95) brightness(0.98);
-  }
 }
 
 /* Active Swatch: Popping forward in 3D without outer colored rings */
@@ -992,6 +943,20 @@
 
   .dateInput {
     font-size: var(--control-font-mobile);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .redTile[data-active="false"]:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--elevation-xs);
+    background: var(--surface);
+  }
+
+  .colorSwatchBtn[data-active="false"]:hover {
+    transform: translateY(0px) scale(1.0);
+    opacity: 0.85;
+    filter: saturate(0.95) brightness(0.98);
   }
 }
 

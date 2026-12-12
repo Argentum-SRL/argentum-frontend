@@ -353,20 +353,14 @@
   color: var(--text);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .presetPill:hover {
-  transform: translateY(-1px);
-  }
-}
-
 .presetPill:active {
   transform: scale(0.97);
 }
 
-.presetPillActive {
-  background: rgba(var(--primary-rgb), 0.12) !important;
-  color: var(--primary) !important;
-  border-color: rgba(var(--primary-rgb), 0.35) !important;
+.presetPill.presetPillActive {
+  background: rgba(var(--primary-rgb), 0.12);
+  color: var(--primary);
+  border-color: rgba(var(--primary-rgb), 0.35);
   transform: translateY(-1.5px) scale(1.025);
   box-shadow: var(--elevation-sm);
   z-index: 5;
@@ -423,12 +417,6 @@
 .catCard:hover {
   border-color: var(--silver);
   background: var(--surface);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .catCard:hover {
-  transform: translateY(-1px);
-  }
 }
 
 .catCardSelected {
@@ -556,12 +544,6 @@
 .customSubcatBtn:hover {
   background: var(--border);
   color: var(--text);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .customSubcatBtn:hover {
-  transform: translateY(-1px);
-  }
 }
 
 .customSubcatBtnActive {
@@ -695,16 +677,10 @@
   color: var(--text);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .subcatChip:hover {
-  transform: translateY(-1px);
-  }
-}
-
-.subcatChipActive {
-  background: var(--primary) !important;
-  color: #ffffff !important;
-  border-color: var(--primary) !important;
+.subcatChip.subcatChipActive {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
   font-weight: 700;
   box-shadow: var(--elevation-sm);
   transform: translateY(-1.5px) scale(1.03);
@@ -756,25 +732,10 @@
   transform: scale(0.992);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .renewalCard:hover {
-    background: var(--surface);
-    border-color: rgba(var(--primary-rgb), 0.2);
-  }
-}
-
 :global([data-theme="dark"]) .renewalCard,
 :global(.dark) .renewalCard {
   background: var(--surface-2, rgba(255, 255, 255, 0.04));
   border-color: rgba(255, 255, 255, 0.06);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  :global([data-theme="dark"]) .renewalCard:hover,
-  :global(.dark) .renewalCard:hover {
-    background: rgba(255, 255, 255, 0.06);
-    border-color: rgba(255, 255, 255, 0.14);
-  }
 }
 
 .renewalCard.renewalCardActive {
@@ -955,13 +916,6 @@
   justify-content: center;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .submitBtn:hover:not(:disabled) {
-    opacity: 0.9;
-    transform: translateY(-1px);
-  }
-}
-
 .submitBtn:disabled {
   opacity: 0.4;
   cursor: not-allowed;
@@ -986,6 +940,40 @@
   20%, 80% { transform: translate3d(2px, 0, 0); }
   30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
   40%, 60% { transform: translate3d(4px, 0, 0); }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .presetPill:hover:not(.presetPillActive) {
+    transform: translateY(-1px);
+  }
+
+  .catCard:hover:not(.catCardSelected) {
+    transform: translateY(-1px);
+  }
+
+  .customSubcatBtn:hover {
+    transform: translateY(-1px);
+  }
+
+  .subcatChip:hover:not(.subcatChipActive) {
+    transform: translateY(-1px);
+  }
+
+  .renewalCard:hover:not(.renewalCardActive) {
+    background: var(--surface);
+    border-color: rgba(var(--primary-rgb), 0.2);
+  }
+
+  :global([data-theme="dark"]) .renewalCard:hover:not(.renewalCardActive),
+  :global(.dark) .renewalCard:hover:not(.renewalCardActive) {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.14);
+  }
+
+  .submitBtn:hover:not(:disabled) {
+    opacity: 0.9;
+    transform: translateY(-1px);
+  }
 }
 
 @media (max-width: 767.98px) {

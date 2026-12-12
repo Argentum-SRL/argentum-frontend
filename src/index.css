@@ -38,13 +38,13 @@ button svg,
 a svg,
 [role="button"] svg {
   transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform;
 }
 
 @media (hover: hover) and (pointer: fine) {
   button:hover svg,
   a:hover svg,
   [role="button"]:hover svg {
+    will-change: transform;
     transform: scale(1.12);
   }
 }
@@ -52,6 +52,7 @@ a svg,
 button:active svg,
 a:active svg,
 [role="button"]:active svg {
+  will-change: transform;
   transform: scale(0.92);
 }
 
@@ -97,7 +98,6 @@ p, h1, h2, h3, h4, h5, h6 {
   --border-subtle: rgba(0, 0, 0, 0.06);
 
   /* Content Layout Tokens */
-  --content-max-width: 1200px;
   --container-px-mobile: 20px;
   --container-px-tablet: 32px;
   --container-px-desktop: 48px;
@@ -305,10 +305,8 @@ input:-webkit-autofill:active {
     overflow-x: hidden;
     max-width: 100%;
   }
-}
 
-/* Prevenir auto-zoom de iOS Safari en campos de formulario (requiere mínimo 16px, excluyendo inputs de monto hero) */
-@media screen and (max-width: 767.98px) {
+  /* Prevenir auto-zoom de iOS Safari en campos de formulario (requiere mínimo 16px, excluyendo inputs de monto hero) */
   input:not([type="checkbox"]):not([type="radio"]):not([class*="montoHero"]):not([class*="Hero"]),
   select,
   textarea {

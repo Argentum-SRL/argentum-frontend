@@ -72,11 +72,6 @@
   flex-shrink: 0;
 }
 
-.barAmountProyectado {
-  color: var(--text-2);
-  font-weight: 600;
-}
-
 .barTrack {
   height: 5px;
   background: var(--surface-alt);
@@ -89,10 +84,6 @@
   height: 100%;
   border-radius:3px;
   transition: width 0.4s ease;
-}
-
-.barFillProyectado {
-  opacity: 0.6;
 }
 
 .barItemMore {
@@ -126,13 +117,6 @@
   background: var(--surface-hover, rgba(0, 0, 0, 0.04));
   color: var(--text);
   border-color: var(--border-hover, var(--border));
-}
-
-@media (hover: hover) and (pointer: fine) {
-
-  .barItemMore:hover {
-  transform: translateY(-1px);
-  }
 }
 
 .barItemMoreLeft {
@@ -226,14 +210,6 @@
   gap: 4px;
   min-width: 0;
   width: 100%;
-}
-@media (min-width: 1024px) {
-  .list {
-    flex: 1;
-    overflow-y: auto;
-    min-height: 0;
-    padding-right: 4px;
-  }
 }
 
 .listItem {
@@ -438,21 +414,6 @@
   letter-spacing: -0.01em;
 }
 
-.emptyState {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 48px 24px;
-  color: var(--text-3);
-  gap: 12px;
-  text-align: center;
-}
-
-.emptyIcon {
-  opacity: 0.3;
-}
-
 /* ── Skeletons ────────────────────────────────────────────────────── */
 
 @keyframes pulse {
@@ -497,50 +458,14 @@
   transition: transform 0.2s;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .retryBtn:hover {
-    transform: scale(1.05);
-  }
-}
-
-.confianzaDot {
-  width: 8px;
-  height: 8px;
-  border-radius:50%;
-  flex-shrink: 0;
-}
-
-.confianzaDot.alto { background-color: #86efac; }
-.confianzaDot.medio { background-color: #fcd34d; }
-.confianzaDot.bajo { background-color: #fca5a5; }
-
 .proyeccionSection {
   height: 100%;
   width: 100%;
   min-width: 0;
 }
 
-.goalSection {
-  margin-bottom: 8px;
-}
-
-@media (min-width: 768px) {
-  .goalSection {
-    max-width: 400px;
-  }
-}
-
 .clickable {
   cursor: pointer;
-}
-
-.itemIconTransparent {
-  position: relative;
-  background: transparent !important;
-}
-
-.marginLeft4 {
-  margin-left: 4px;
 }
 
 /* Premium scrollbars */
@@ -577,12 +502,22 @@
   transition: transform 0.15s ease;
 }
 .mobileAvatarBtn:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
 .mobileAvatarBtn:active {
   transform: scale(0.95);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .barItemMore:hover {
+    transform: translateY(-1px);
+  }
+
+  .retryBtn:hover {
+    transform: scale(1.05);
+  }
 }
 
 @media (max-width: 767.98px) {
@@ -602,6 +537,13 @@
   }
 }
 
+@media (min-width: 1024px) {
+  .list {
+    flex: 1;
+    min-height: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
 
   .barItem,
@@ -612,7 +554,6 @@
 .barCollapseBtn,
 .listItem,
 .pagoItem,
-.skeleton,
 .retryBtn,
 .mobileAvatarBtn {
     transition: none;

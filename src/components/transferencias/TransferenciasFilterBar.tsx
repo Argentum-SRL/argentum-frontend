@@ -4,6 +4,7 @@ import type { Billetera } from '@/types'
 import { TransferenciasFilterMobileModal } from './TransferenciasFilterMobileModal'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import styles from './TransferenciasFilterBar.module.css'
+import { useViewport } from '@/hooks/useViewport'
 
 function useClickOutside(ref: React.RefObject<HTMLElement | null>, handler: () => void) {
   useEffect(() => {
@@ -54,6 +55,7 @@ export const TransferenciasFilterBar: React.FC<TransferenciasFilterBarProps> = (
   hasActiveFilters = false,
   onClearFilters,
 }) => {
+  const { esCelular } = useViewport()
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false)
   const [datePopoverOpen, setDatePopoverOpen] = useState(false)
@@ -92,66 +94,70 @@ export const TransferenciasFilterBar: React.FC<TransferenciasFilterBarProps> = (
   return (
     <>
       <div className={styles.filterBar}>
-        {/* Mobile Filter Controls Bar (Visible only on mobile when search is NOT expanded) */}
-        <div className={`${styles.mobileControlsBar} ${mobileSearchOpen ? styles.mobileControlsHidden : ''}`}>
-          <div className={styles.mobileLeftActions}>
-            <button
-              type="button"
-              className={`${styles.mobileFilterBtn} ${hasActiveFilters ? styles.mobileFilterBtnActive : ''}`}
-              onClick={() => setIsFilterModalOpen(true)}
-              aria-label="Abrir filtros"
-            >
-              <Filter size={16} />
-              <span>Filtros</span>
-              {hasActiveFilters && <span className={styles.filterBadgeDot} />}
-            </button>
+        {esCelular ? (
+          <>
+            {/* Mobile Filter Controls Bar (Visible only on mobile when search is NOT expanded) */}
+            <div className={`${styles.mobileControlsBar} ${mobileSearchOpen ? styles.mobileControlsHidden : ''}`}>
+              <div className={styles.mobileLeftActions}>
+                <button
+                  type="button"
+                  className={`${styles.mobileFilterBtn} ${hasActiveFilters ? styles.mobileFilterBtnActive : ''}`}
+                  onClick={() => setIsFilterModalOpen(true)}
+                  aria-label="Abrir filtros"
+                >
+                  <Filter size={16} />
+                  <span>Filtros</span>
+                  {hasActiveFilters && <span className={styles.filterBadgeDot} />}
+                </button>
 
-            {hasActiveFilters && onClearFilters && (
+                {hasActiveFilters && onClearFilters && (
+                  <button
+                    type="button"
+                    className={styles.clearBtnMobileInline}
+                    onClick={onClearFilters}
+                  >
+                    Limpiar
+                  </button>
+                )}
+              </div>
+
               <button
                 type="button"
-                className={styles.clearBtnMobileInline}
-                onClick={onClearFilters}
+                className={styles.mobileSearchTriggerBtn}
+                onClick={handleOpenMobileSearch}
+                aria-label="Buscar"
               >
-                Limpiar
+                <Search size={16} />
               </button>
-            )}
-          </div>
+            </div>
 
-          <button
-            type="button"
-            className={styles.mobileSearchTriggerBtn}
-            onClick={handleOpenMobileSearch}
-            aria-label="Buscar"
-          >
-            <Search size={16} />
-          </button>
-        </div>
-
-        {/* Mobile Expanded Search Bar */}
-        <div className={`${styles.mobileExpandedSearch} ${mobileSearchOpen ? styles.mobileExpandedSearchActive : ''}`}>
-          <Search size={16} className={styles.mobileExpandedSearchIcon} />
-          <input
-            ref={searchInputRef}
-            type="text"
-            className={styles.mobileExpandedSearchInput}
-            aria-label="Buscar transferencias"
-            placeholder="Buscar..."
-            title="Buscar"
-            value={busqueda}
-            onChange={(e) => onBusquedaChange(e.target.value)}
-          />
-          <button
-            type="button"
-            className={styles.mobileExpandedSearchClose}
-            onClick={handleCloseMobileSearch}
-            aria-label="Cerrar búsqueda"
-          >
-            <X size={16} />
-          </button>
-        </div>
-
-        {/* Desktop Filter Group (matching transacciones style) */}
-        <div className={styles.desktopFilterGroup}>
+            {/* Mobile Expanded Search Bar */}
+            <div className={`${styles.mobileExpandedSearch} ${mobileSearchOpen ? styles.mobileExpandedSearchActive : ''}`}>
+              <Search size={16} className={styles.mobileExpandedSearchIcon} />
+              <input
+                ref={searchInputRef}
+                type="text"
+                className={styles.mobileExpandedSearchInput}
+                aria-label="Buscar transferencias"
+                placeholder="Buscar..."
+                title="Buscar"
+                value={busqueda}
+                onChange={(e) => onBusquedaChange(e.target.value)}
+              />
+              <button
+                type="button"
+                className={styles.mobileExpandedSearchClose}
+                onClick={handleCloseMobileSearch}
+                aria-label="Cerrar búsqueda"
+              >
+                <X size={16} />
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            {/* Desktop Filter Group (matching transacciones style) */}
+            <div className={styles.desktopFilterGroup}>
           <SegmentedControl<TipoOperacionFilter>
             options={[
               { value: 'todas', label: 'Todas' },
@@ -254,45 +260,49 @@ export const TransferenciasFilterBar: React.FC<TransferenciasFilterBarProps> = (
           )}
         </div>
 
-        {/* Search Input (Desktop) */}
-        <div className={styles.searchContainerDesktop} data-has-value={!!busqueda}>
-          <Search size={14} className={styles.searchIcon} />
-          <input
-            type="text"
-            className={styles.searchInput}
-            aria-label="Buscar transferencias"
-            placeholder="Buscar..."
-            title="Buscar"
-            value={busqueda}
-            onChange={(e) => onBusquedaChange(e.target.value)}
-          />
-          {busqueda && (
-            <button
-              type="button"
-              className={styles.clearSearchBtn}
-              onClick={() => onBusquedaChange('')}
-              aria-label="Limpiar búsqueda"
-            >
-              <X size={12} />
-            </button>
-          )}
-        </div>
+            {/* Search Input (Desktop) */}
+            <div className={styles.searchContainerDesktop} data-has-value={!!busqueda}>
+              <Search size={14} className={styles.searchIcon} />
+              <input
+                type="text"
+                className={styles.searchInput}
+                aria-label="Buscar transferencias"
+                placeholder="Buscar..."
+                title="Buscar"
+                value={busqueda}
+                onChange={(e) => onBusquedaChange(e.target.value)}
+              />
+              {busqueda && (
+                <button
+                  type="button"
+                  className={styles.clearSearchBtn}
+                  onClick={() => onBusquedaChange('')}
+                  aria-label="Limpiar búsqueda"
+                >
+                  <X size={12} />
+                </button>
+              )}
+            </div>
+          </>
+        )}
       </div>
 
       {/* Mobile Filters Modal */}
-      <TransferenciasFilterMobileModal
-        isOpen={isFilterModalOpen}
-        onClose={() => setIsFilterModalOpen(false)}
-        tipoOperacion={tipoOperacion}
-        onTipoOperacionChange={onTipoOperacionChange}
-        billeteraId={billeteraId}
-        onBilleteraChange={onBilleteraChange || (() => {})}
-        periodoPreset={periodoPreset}
-        onPeriodoPresetChange={onPeriodoPresetChange}
-        billeteras={billeteras}
-        hasActiveFilters={hasActiveFilters}
-        onClear={onClearFilters || (() => {})}
-      />
+      {esCelular && (
+        <TransferenciasFilterMobileModal
+          isOpen={isFilterModalOpen}
+          onClose={() => setIsFilterModalOpen(false)}
+          tipoOperacion={tipoOperacion}
+          onTipoOperacionChange={onTipoOperacionChange}
+          billeteraId={billeteraId}
+          onBilleteraChange={onBilleteraChange || (() => {})}
+          periodoPreset={periodoPreset}
+          onPeriodoPresetChange={onPeriodoPresetChange}
+          billeteras={billeteras}
+          hasActiveFilters={hasActiveFilters}
+          onClear={onClearFilters || (() => {})}
+        />
+      )}
     </>
   )
 }

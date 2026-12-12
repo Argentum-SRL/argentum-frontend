@@ -5,12 +5,6 @@
   min-height: 100%;
 }
 
-@media (min-width: 768px) {
-  .root {
-    gap: 24px;
-  }
-}
-
 /* ── Header ────────────────────────────────────────────────────────── */
 
 .header {
@@ -22,10 +16,6 @@
 .desktopGreeting {
   display: flex;
   flex-direction: column;
-}
-
-.mobileGreetingHeader {
-  display: none;
 }
 
 .headerLeft {
@@ -52,154 +42,9 @@
   font-weight: 400;
 }
 
-.headerInfo {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 8px;
-  flex-wrap: wrap;
-}
-
-.cycleDates {
-  position: relative;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--text-2);
-  background: var(--surface-alt);
-  padding: 4px 12px;
-  border-radius: 20px;
-  display: inline-block;
-  cursor: pointer;
-  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
-}
-
-.cycleDates::before {
-  content: '';
-  position: absolute;
-  inset: -9px 0;
-}
-
-.cycleDates:hover {
-  background: var(--border-subtle);
-  color: var(--primary);
-}
-
-.cycleNavigation {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.navBtn {
-  position: relative;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text-3);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
-  padding: 0;
-}
-
-.navBtn::before {
-  content: '';
-  position: absolute;
-  inset: -9px;
-}
-
-.navBtn:hover:not(:disabled) {
-  background: var(--surface-alt);
-  color: var(--primary);
-  border-color: var(--primary-light);
-}
-
-.navBtn:disabled {
-  opacity: 0.3;
-  cursor: not-allowed;
-}
-
-.dateSelectorWrap {
-  position: relative;
-}
-
-.datePickerPopover {
-  position: absolute;
-  top: calc(100% + 12px);
-  left: 50%;
-  transform: translateX(-50%);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 20px;
-  box-shadow: var(--elevation-md);
-  z-index: var(--z-dropdown);
-  min-width: min(260px, 100%);
-  animation: fadeInDown 0.2s ease-out;
-}
-
 @keyframes fadeInDown {
   from { opacity: 0; transform: translate(-50%, -10px); }
   to { opacity: 1; transform: translate(-50%, 0); }
-}
-
-.popoverField {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-bottom: 16px;
-}
-
-.popoverField label {
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--text-3);
-}
-
-.popoverField input {
-  padding: 8px 12px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: var(--surface-alt);
-  color: var(--text);
-  font-family: inherit;
-  font-size: 0.875rem;
-}
-
-.popoverActions {
-  display: flex;
-  gap: 12px;
-  margin-top: 20px;
-}
-
-.popoverReset {
-  flex: 1;
-  min-height: 44px;
-  background: transparent;
-  border: 1px solid var(--border);
-  color: var(--text-2);
-  padding: 8px;
-  border-radius: 8px;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.popoverApply {
-  flex: 1;
-  min-height: 44px;
-  background: var(--primary);
-  color: white;
-  border: none;
-  padding: 8px;
-  border-radius: 8px;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  cursor: pointer;
 }
 
 .cotizacion {
@@ -213,47 +58,6 @@
   border-radius: 20px;
   background: var(--surface-alt);
 }
-
-.cotLabel {
-  opacity: 0.7;
-}
-
-.cotValue {
-  color: var(--success);
-}
-
-.headerActions {
-  display: flex;
-  gap: 8px;
-}
-
-.actionBtn {
-  position: relative;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text-2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
-}
-
-.actionBtn::before {
-  content: '';
-  position: absolute;
-  inset: -3px;
-}
-
-.actionBtn:hover {
-  background: var(--surface-alt);
-  color: var(--primary);
-  border-color: var(--primary-light);
-}
-
 
 .mobileGreetingWrap {
   display: flex;
@@ -302,7 +106,7 @@
 }
 
 .mobileAvatarBtn:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
@@ -363,7 +167,7 @@
 }
 
 .mobileBellBtn:focus-visible {
-  outline: 2px solid var(--focus-ring, var(--primary));
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
@@ -642,75 +446,17 @@
   align-items: start;
 }
 
-@media (min-width: 1024px) {
-  .topRow {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: minmax(230px, auto);
-    align-items: stretch;
-  }
-
-  .topRowCompact,
-  .topRowExpanded {
-    height: auto;
-    max-height: none;
-  }
-
-  .topRowCompact .balanceCardTopRow,
-  .topRowExpanded .balanceCardTopRow {
-    height: auto;
-    min-height: 100%;
-    max-height: none;
-    overflow: hidden;
-    transition: background 0.25s ease, border-color 0.25s ease;
-  }
-
-  .topRowCompact .balanceCardSkeletonWrap,
-  .topRowExpanded .balanceCardSkeletonWrap {
-    height: auto;
-    min-height: 100%;
-    max-height: none;
-    overflow: hidden;
-  }
-
-  .topRowCompact .card,
-  .topRowExpanded .card {
-    contain: size;
-    width: 100%;
-    height: 100%;
-    min-height: 0;
-    max-height: 100%;
-    overflow: hidden;
-  }
-
-  .topRowCompact .chartCardContent,
-  .topRowCompact .cardContent,
-  .topRowExpanded .chartCardContent,
-  .topRowExpanded .cardContent {
-    overflow: hidden;
-    min-height: 0;
-    flex: 1;
-  }
-}
-
 .insightsRow {
   display: grid;
   grid-template-columns: 1fr;
   gap: var(--space-2xl);
   width: 100%;
   min-width: 0;
+  align-items: start;
 }
 
 .insightsRow:empty {
   display: none;
-}
-
-@media (min-width: 1024px) {
-  .insightsRow {
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
-    align-items: stretch;
-  }
 }
 
 .bottomRow {
@@ -737,12 +483,6 @@
   width: 100%;
   min-width: 0;
   overflow: hidden;
-}
-@media (min-width: 1024px) {
-  .card {
-    height: 100%;
-    min-height: 0;
-  }
 }
 
 .cardHeader {
@@ -880,11 +620,6 @@
   min-width: 0;
   box-sizing: border-box;
 }
-@media (min-width: 1024px) {
-  .cardContent {
-    min-height: 0;
-  }
-}
 
 .chartCardContent {
   padding: 4px 20px 16px;
@@ -894,11 +629,6 @@
   min-width: 0;
   box-sizing: border-box;
 }
-@media (min-width: 1024px) {
-  .chartCardContent {
-    min-height: 0;
-  }
-}
 
 /* ── Chart ────────────────────────────────────────────────────────── */
 
@@ -907,14 +637,6 @@
   flex-direction: column;
   gap: 6px;
   padding: 0;
-}
-@media (min-width: 1024px) {
-  .barChartWrap {
-    flex: 1;
-    overflow-y: auto;
-    min-height: 0;
-    padding-right: 4px;
-  }
 }
 
 @media (max-width: 767.98px) {
@@ -931,13 +653,8 @@
     display: none;
   }
 
-  .mobileGreetingHeader {
-    display: block;
-    width: 100%;
-  }
-
   .chartCardContent {
-    min-height: 175px;
+    min-height: auto;
   }
 
   .topRow,
@@ -953,13 +670,101 @@
     overflow: hidden;
   }
 }
+
+@media (min-width: 768px) {
+  .root {
+    gap: 24px;
+  }
+}
+
+/* Diseño intermedio explícito para Tablet: BalanceCard arriba a lo ancho y 2 columnas debajo */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .topRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .topRow .balanceCardTopRow,
+  .topRow .balanceCardSkeletonWrap {
+    grid-column: 1 / -1;
+  }
+
+  .insightsRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+@media (min-width: 1024px) {
+  .topRow {
+    grid-template-columns: minmax(320px, 1.15fr) repeat(2, minmax(0, 1fr));
+    grid-template-rows: minmax(230px, auto);
+    align-items: start;
+  }
+
+  .topRowCompact,
+  .topRowExpanded {
+    height: auto;
+    max-height: none;
+  }
+
+  .topRowCompact .balanceCardTopRow,
+  .topRowExpanded .balanceCardTopRow {
+    height: auto;
+    min-height: 100%;
+    max-height: none;
+    overflow: hidden;
+    transition: background 0.25s ease, border-color 0.25s ease;
+  }
+
+  .topRowCompact .balanceCardSkeletonWrap,
+  .topRowExpanded .balanceCardSkeletonWrap {
+    height: auto;
+    min-height: 100%;
+    max-height: none;
+    overflow: hidden;
+  }
+
+  .topRowCompact .card,
+  .topRowExpanded .card {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+  }
+
+  .topRowCompact .chartCardContent,
+  .topRowCompact .cardContent,
+  .topRowExpanded .chartCardContent,
+  .topRowExpanded .cardContent {
+    min-height: 0;
+    flex: 1;
+  }
+
+  .insightsRow {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .card {
+    height: auto;
+    min-height: 0;
+  }
+
+  .cardContent,
+  .chartCardContent {
+    min-height: 0;
+  }
+
+  .barChartWrap {
+    flex: 1;
+    min-height: 0;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .currencyBtn,
   .headerLeft,
-  .cycleDates,
-  .navBtn,
-  .datePickerPopover,
-  .actionBtn,
   .mobileHero,
   .mobileAvatar,
   .mobileBellBtn,
@@ -972,5 +777,4 @@
     animation: none;
   }
 }
-
 

@@ -31,9 +31,9 @@ const OPCIONES_TABS_MOBILE: SegmentedControlOption<'analisis' | 'informes'>[] = 
 
 export default function AnalisisPage() {
   useTituloPagina('Análisis')
-  const { esCelular } = useViewport()
+  const { esCelular, esEscritorio } = useViewport()
   const [vistaActiva, setVistaActiva] = useState<VistaActivaAnalisis>('evolucion')
-  const [sidebarOpen, setSidebarOpen] = useState<boolean>(() => !esCelular)
+  const [sidebarOpen, setSidebarOpen] = useState<boolean>(() => esEscritorio)
 
   // Filtros de datos
   const [monedaModo, setMonedaModo] = useState<MonedaModoAnalisis>('solo_ars')
@@ -272,15 +272,17 @@ export default function AnalisisPage() {
       >
         <main className={styles.stageColumn}>
           {/* Selector de pestañas oficial solo para mobile (idéntico a Transacciones) */}
-          <SegmentedControl<'analisis' | 'informes'>
-            options={OPCIONES_TABS_MOBILE}
-            value={vistaActiva === 'informes' ? 'informes' : 'analisis'}
-            onChange={(val) => setVistaActiva(val === 'informes' ? 'informes' : 'evolucion')}
-            fullWidth
-            ariaLabel="Secciones de análisis"
-            size="md"
-            className={styles.tabsMobileOnly}
-          />
+          {esCelular && (
+            <SegmentedControl<'analisis' | 'informes'>
+              options={OPCIONES_TABS_MOBILE}
+              value={vistaActiva === 'informes' ? 'informes' : 'analisis'}
+              onChange={(val) => setVistaActiva(val === 'informes' ? 'informes' : 'evolucion')}
+              fullWidth
+              ariaLabel="Secciones de análisis"
+              size="md"
+              className={styles.tabsMobileOnly}
+            />
+          )}
 
           {/* Números de arriba (solo en Evolución y Categorías cuando no está en informes) */}
           {vistaActiva !== 'informes' && (vistaActiva === 'evolucion' || vistaActiva === 'categorias') && (

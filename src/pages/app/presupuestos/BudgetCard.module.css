@@ -23,13 +23,6 @@
   box-shadow: var(--elevation-sm);
 }
 
-@media (hover: hover) and (pointer: fine) {
-
-  .card:hover {
-  transform: translateY(-2px);
-  }
-}
-
 :global([data-theme="dark"]) .card:hover {
   border-color: rgba(72, 120, 184, 0.38);
   box-shadow: var(--elevation-sm);
@@ -84,12 +77,6 @@
   justify-content: center;
   flex-shrink: 0;
   transition: transform 0.2s ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .card:hover .budgetAvatar {
-    transform: scale(1.05);
-  }
 }
 
 .headerText {
@@ -423,12 +410,6 @@
   color: #fff;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .sugerenciaBtn:hover {
-    transform: translateY(-0.5px);
-  }
-}
-
 .sugerenciaBtn:active {
   transform: translateY(0);
 }
@@ -436,6 +417,20 @@
 .sugerenciaBtn:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    transform: translateY(-2px);
+  }
+
+  .card:hover .budgetAvatar {
+    transform: scale(1.05);
+  }
+
+  .sugerenciaBtn:hover {
+    transform: translateY(-0.5px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

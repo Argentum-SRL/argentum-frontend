@@ -208,11 +208,6 @@
   outline-offset: 2px;
 }
 
-.legendChipHovered {
-  border-color: var(--primary);
-  box-shadow: var(--elevation-xs);
-}
-
 .legendChipMuted {
   opacity: 0.45;
   text-decoration: line-through;
@@ -238,7 +233,7 @@
 }
 
 .emptyWrap {
-  min-height: 240px;
+  padding: 32px 20px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -467,8 +462,7 @@
   }
 
   .chartContainer {
-    height: clamp(280px, 42dvh, 460px);
-    min-height: 280px;
+    height: clamp(260px, 34dvh, 400px);
   }
 }
 

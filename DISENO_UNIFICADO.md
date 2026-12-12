@@ -451,6 +451,7 @@ El componente `Modal` soporta la prop `variant?: 'dialog' | 'sheet'` (por defect
 16. ❌ Elementos `<select>` nativos de HTML en módulos de la app (`pages/app/**`) (R34 = 0). Todo dropdown o selector de opciones debe utilizar `SelectInput` (`@/components/ui/SelectInput`) o superficies de selección unificadas.
 17. ❌ Márgenes perimetrales redundantes en raíces de páginas/módulos (`pages/app/**`) (R35 = 0): prohibido declarar `padding-inline` propio, `max-width` artificial centrado con `margin: 0 auto`, o `padding-bottom` que duplique el despeje de la barra de navegación móvil gestionado por `AppLayout`.
 18. ❌ Textos o etiquetas visibles al usuario con siglas "ARS" o "USD" (R36 = 0). La interfaz debe presentar exclusivamente "Pesos" (en vez de "ARS") y "Dólares" (en vez de "USD"), formateando billeteras con `formatMoneda(moneda)` y montos con `formatMonto(monto, moneda)`.
+19. ❌ Agregar `!important` fuera de casos indispensables de navegador/accesibilidad (anti-zoom iOS 16px, `prefers-reduced-motion`, overrides de terceros; regla `R10`). Todo conflicto propio de estilos se resuelve con orden de cascada o especificidad.
 
 ---
 

@@ -37,7 +37,7 @@ export const RULE_DEFS = {
   R07: 'border-top distinto de none/0 dentro de selector footer',
   R08: 'gap, row-gap o column-gap en px fuera de la escala {0,2,4,6,8,12,16,20,24,32,40,48}',
   R09: 'overflow-x: hidden !important',
-  R10: 'Cantidad total de !important',
+  R10: 'Prohibido agregar !important fuera de casos indispensables de navegador/accesibilidad (anti-zoom iOS 16px, reduced-motion, overrides de terceros)',
   R11: 'Componente modal/dialog/drawer/sheet TSX que no usa ni importa ui/Modal',
   R12: 'Definiciones de selectores heredados (.segmented*, .methodGrid, etc.) fuera de SegmentedControl',
   R13: 'Definición de .stepDots en CSS (meta de unificación: 1)',

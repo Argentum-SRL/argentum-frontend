@@ -153,8 +153,8 @@ export default function BudgetBarChart({
                   className={`${styles.dashedFrame} ${isOverLimit ? styles.dashedFrameUnder : ''}`}
                   style={{ 
                     height: `${frameHeight}px`,
-                    borderColor: palette.border
-                  }}
+                    '--dashed-frame-border': palette.border,
+                  } as CSSProperties}
                 />
 
                 {/* 2. Solid Pastel Fill Bar (wrapped in fillTrack for capsule clipping) */}

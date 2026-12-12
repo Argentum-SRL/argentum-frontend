@@ -191,8 +191,8 @@
   cursor: grab;
 }
 
-.grabbing {
-  cursor: grabbing !important;
+.cropArea.grabbing {
+  cursor: grabbing;
 }
 
 .cropCanvas {

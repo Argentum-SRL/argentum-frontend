@@ -325,8 +325,8 @@
 }
 
 .wheelWrapper {
-  display: flex !important;
-  width: 100% !important;
+  display: flex;
+  width: 100%;
   gap: 8px;
   align-items: stretch;
   justify-content: space-between;
@@ -506,23 +506,23 @@
 
 /* ─── INTEGRACION CON CONTENEDORES EXTERNOS ───────── */
 
-.wrapper[class*="fieldInput"] {
-  padding: 0 !important;
+.wrapper.wrapper[class*="fieldInput"] {
+  padding: 0;
 }
 
-.wrapper[class*="fieldInput"] .input {
-  border: none !important;
-  background: transparent !important;
+.wrapper.wrapper[class*="fieldInput"] .input {
+  border: none;
+  background: transparent;
   box-shadow: none;
   height: 44px;
 }
 
-.wrapper[class*="fieldInput"]:focus-within {
-  border-color: var(--primary) !important;
+.wrapper.wrapper[class*="fieldInput"]:focus-within {
+  border-color: var(--primary);
 }
 
-.wrapper[class*="fieldInput"]:has(.inputError) {
-  border-color: var(--error) !important;
+.wrapper.wrapper[class*="fieldInput"]:has(.inputError) {
+  border-color: var(--error);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -533,8 +533,8 @@
 }
 
 @media (max-width: 1023.98px) {
-  .wrapper[class*="fieldInput"] .input {
-    font-size: 16px !important;
+  .wrapper.wrapper[class*="fieldInput"] .input {
+    font-size: 16px;
   }
 }
 

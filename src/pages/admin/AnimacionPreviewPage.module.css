@@ -15,8 +15,8 @@
   background-color: #060B14;
 }
 
-.scrollableRoot {
-  overflow-y: auto !important;
+.pageRoot.scrollableRoot {
+  overflow-y: auto;
 }
 
 /* ── Botón Flotante para Reabrir Controles ────────────────────────────────── */

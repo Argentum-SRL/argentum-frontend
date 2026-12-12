@@ -34,7 +34,7 @@ Reglas para escribir el cambio:
 1. Cada archivo .css tiene como máximo un bloque por rango (`767.98`, tablet, `1024`, y si hace falta `min-width: 768px`). Si ya existe, el cambio va adentro; si no existe, se crea uno solo, después de los estilos base del componente.
 2. En cada archivo .css (y en sus partes, en el orden de @import) todo bloque `@media` va DESPUÉS de las reglas base de los mismos selectores; si se mueven o fusionan bloques `@media`, nunca subirlos arriba de la regla base. Lo controla `src/styles/cascadaMedia.test.ts`.
 3. Un layout nunca dibuja dos veces el mismo contenido para celular y escritorio; se elige con `useViewport`.
-4. Nada de `!important` para ganarle a otro bloque: si no aplica, el orden o la especificidad están mal y se corrige eso.
+4. Prohibido agregar `!important` fuera de casos indispensables de navegador/accesibilidad (anti-zoom iOS 16px, `prefers-reduced-motion`, overrides de terceros; regla `R10`): si una regla no aplica, el orden de cascada o la especificidad están mal y se corrige eso.
 5. Al terminar, se mide en los anchos de la tabla del rango tocado y en los bordes del rango vecino (767/768 o 1023/1024) para confirmar que el otro rango no cambió.
 
 ## 3. Qué es distinto en cada rango (cómo está hoy y cómo tiene que quedar todo lo nuevo)

@@ -144,8 +144,8 @@ export default function GoalsBarChart({
                   className={`${styles.dashedFrame} ${isOverLimit ? styles.dashedFrameUnder : ''}`}
                   style={{ 
                     height: `${frameHeight}px`,
-                    borderColor: barBorderColor
-                  }}
+                    '--dashed-frame-border': barBorderColor,
+                  } as CSSProperties}
                 />
 
                 {/* 2. Solid Pastel Fill Bar (wrapped in fillTrack for capsule clipping) */}

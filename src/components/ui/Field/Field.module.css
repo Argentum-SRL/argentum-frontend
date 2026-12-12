@@ -55,8 +55,12 @@
   cursor: not-allowed;
 }
 
-.inputError {
-  border-color: var(--error) !important;
+.input.inputError,
+:global([data-theme="dark"]) .input.inputError,
+:global(.dark) .input.inputError,
+.input.inputError:focus,
+.input.inputError:focus-visible {
+  border-color: var(--error);
 }
 
 .inputWithSlot {

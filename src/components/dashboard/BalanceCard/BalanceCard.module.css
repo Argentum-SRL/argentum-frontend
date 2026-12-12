@@ -301,8 +301,9 @@
   font-feature-settings: "tnum";
 }
 
-.amountNegative {
-  color: #F87171 !important;
+.totalAmount.amountNegative,
+.availableAmount.amountNegative {
+  color: #F87171;
 }
 
 /* ── 3. Selector de Cuentas (Disimulado e integrado) ─────────────── */

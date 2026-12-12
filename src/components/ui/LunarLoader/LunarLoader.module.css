@@ -1,6 +1,6 @@
 /* ── LunarLoader — Componente Modular de Ultra Alta Fidelidad ── */
 
-.lunarLoader {
+span.lunarLoader.lunarLoader {
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -10,23 +10,23 @@
   line-height: 1;
   user-select: none;
   /* Prohibir estrictamente cualquier rotación heredada (ej. animate-spin) */
-  animation: none !important;
-  transform: none !important;
+  animation: none;
+  transform: none;
   box-sizing: border-box;
 }
 
 .halo {
-  display: none !important;
+  display: none;
 }
 
-.svg {
+span.lunarLoader .svg.svg {
   position: relative;
   z-index: 1;
   display: block;
   overflow: visible;
   shape-rendering: geometricPrecision;
-  animation: none !important;
-  transform: none !important;
+  animation: none;
+  transform: none;
 }
 
 /* ── Resplandor Estelar / Fulgor Atmosférico (desactivado: cuerpo lunar puro) ── */

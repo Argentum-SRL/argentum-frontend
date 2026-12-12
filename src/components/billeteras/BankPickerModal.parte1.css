@@ -522,8 +522,8 @@
   flex: 1;
 }
 
-.bankPreviewNoMargin {
-  margin-left: 0 !important;
+.bankPreview.bankPreviewNoMargin {
+  margin-left: 0;
 }
 
 .bankPreviewIcon {

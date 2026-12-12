@@ -92,11 +92,11 @@
   width: 100%;
 }
 
-.montoOverride > div {
-  background: transparent !important;
-  border: none !important;
-  border-radius: 0 !important;
-  padding: 16px 16px 14px 16px !important;
+.inputArea .montoOverride > div {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 16px 16px 14px 16px;
 }
 
 /* Divisor sutil entre el input y la explicación */

@@ -6,8 +6,8 @@
 }
 
 .modalTarjeta :global(.content) {
-  -webkit-mask-image: none !important;
-  mask-image: none !important;
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
 /* ── Slides container & animations ───────────────────────────────────────── */
@@ -276,8 +276,8 @@
   height: 48px;
   width: 100%;
   box-sizing: border-box;
-  flex-wrap: nowrap !important;
-  white-space: nowrap !important; /* nowrap-ok: prefijo e input de 4 dígitos en una fila */
+  flex-wrap: nowrap;
+  white-space: nowrap; /* nowrap-ok: prefijo e input de 4 dígitos en una fila */
   overflow: hidden;
   transition: border-color 150ms ease, background 150ms ease;
 }
@@ -295,7 +295,7 @@
   color: var(--text-3);
   font-family: 'Courier New', monospace;
   user-select: none;
-  white-space: nowrap !important; /* nowrap-ok: máscara fija de tarjeta */
+  white-space: nowrap; /* nowrap-ok: máscara fija de tarjeta */
   flex-shrink: 0;
 }
 
@@ -311,7 +311,7 @@
   color: var(--text);
   font-family: 'Courier New', monospace;
   padding: 0;
-  white-space: nowrap !important; /* nowrap-ok: input numérico de 4 dígitos */
+  white-space: nowrap; /* nowrap-ok: input numérico de 4 dígitos */
 }
 
 /* El foco visual lo marca .cardDigitsHero:focus-within; sin recuadro interno en el input. */

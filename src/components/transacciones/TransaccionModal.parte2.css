@@ -98,29 +98,29 @@
   min-height: 54px;
 }
 
-.planOptionCard:hover {
+.planOptionCard:not(.planOptionCardActive):hover {
   background: var(--surface-alt);
   border-color: var(--border);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .planOptionCard:hover {
-  transform: translateY(-1px);
+  .planOptionCard:not(.planOptionCardActive):hover {
+    transform: translateY(-1px);
   }
 }
 
-.planOptionCardActive {
-  background: var(--surface) !important;
-  border-color: rgba(72, 120, 184, 0.4) !important;
+.planOptionCard.planOptionCardActive {
+  background: var(--surface);
+  border-color: rgba(72, 120, 184, 0.4);
   box-shadow: var(--elevation-selection-modal);
   transform: translateY(-2px) scale(1.03);
   z-index: 6;
 }
 
-:global([data-theme="dark"]) .planOptionCardActive,
-:global(.dark) .planOptionCardActive {
-  background: #1e293b !important;
-  border-color: rgba(72, 120, 184, 0.5) !important;
+:global([data-theme="dark"]) .planOptionCard.planOptionCardActive,
+:global(.dark) .planOptionCard.planOptionCardActive {
+  background: #1e293b;
+  border-color: rgba(72, 120, 184, 0.5);
   box-shadow: var(--elevation-selection-modal);
 }
 

@@ -15,8 +15,9 @@
   outline-offset: 2px;
 }
 
-.wcMenuOpen {
-  z-index: 35 !important;
+.wc.wcMenuOpen,
+.wc.frontCard.wcMenuOpen {
+  z-index: 35;
 }
 
 .archived {
@@ -589,11 +590,11 @@
     box-shadow: var(--elevation-sm);
   }
 
-  .frontCard {
+  .wc.frontCard {
     order: 99;
     transform: translateY(-16px);
     /* r03-ok: solapamiento intencional de tarjeta activa en la pila móvil */
-    margin-bottom: -84px !important;
+    margin-bottom: -84px;
     z-index: 10;
   }
 

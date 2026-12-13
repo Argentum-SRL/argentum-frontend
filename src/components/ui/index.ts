@@ -10,11 +10,19 @@ import IconButton, {
   type IconButtonVariant,
   type IconButtonSize,
 } from './IconButton/IconButton.tsx'
-import Field from './Field/Field.tsx'
-import MontoInput, { BanderaArgentina, BanderaUSA } from './MontoInput/MontoInput.tsx'
+import Field, { type FieldProps } from './Field/Field.tsx'
+import MontoInput, {
+  BanderaArgentina,
+  BanderaUSA,
+  type MontoInputProps,
+} from './MontoInput/MontoInput.tsx'
+import { parsearMontoPegado } from './MontoInput/parsearMontoPegado.ts'
 import Modal, { type ModalStepDots } from './Modal/Modal.tsx'
 import { ModalFooter, type ModalFooterProps } from './Modal/ModalFooter.tsx'
-import { Input } from './Input/Input.tsx'
+import { Input, type InputProps } from './Input/Input.tsx'
+import { Switch, type SwitchProps } from './Switch/Switch.tsx'
+import { Checkbox, type CheckboxProps } from './Checkbox/Checkbox.tsx'
+import { Textarea, type TextareaProps } from './Textarea/Textarea.tsx'
 import EmptyState from './EmptyState/EmptyState.tsx'
 import PageSummaryBar from './PageSummaryBar'
 import { DateInput } from './DateInput/DateInput.tsx'
@@ -55,15 +63,25 @@ export {
   type IconButtonProps,
   type IconButtonVariant,
   type IconButtonSize,
-  Field, 
-  MontoInput, 
+  Field,
+  type FieldProps,
+  MontoInput,
+  type MontoInputProps,
+  parsearMontoPegado,
   BanderaArgentina,
   BanderaUSA,
   Modal, 
   type ModalStepDots,
   ModalFooter,
   type ModalFooterProps,
-  Input, 
+  Input,
+  type InputProps,
+  Switch,
+  type SwitchProps,
+  Checkbox,
+  type CheckboxProps,
+  Textarea,
+  type TextareaProps,
   EmptyState, 
   PageSummaryBar, 
   DateInput, 

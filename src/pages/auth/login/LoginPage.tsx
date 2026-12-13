@@ -1,4 +1,4 @@
-import { type FormEvent, useState, useCallback, useEffect } from 'react'
+import { type FormEvent, useState, useCallback, useEffect, useRef } from 'react'
 import { esPunteroFino } from '@/utils/foco'
 import { useNavigate, Link, useLocation } from 'react-router-dom'
 import { Eye, EyeOff, CheckCircle2 } from '@/components/ui/icons'
@@ -10,6 +10,7 @@ import { loginWithEmail, loginWithGoogle } from '@/services/auth.service'
 import { manejarRespuestaAuth } from '@/utils/authRedirect'
 import { useAuth } from '@/hooks/useAuth'
 import { getErrorMessage } from '@/utils/errorMessages'
+import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
 import styles from './LoginPage.module.css'
 import { useTituloPagina } from '@/hooks/useTituloPagina'
 
@@ -27,6 +28,9 @@ export default function LoginPage() {
   const [apiError, setApiError] = useState<string | null>(null)
   const [isEmailNoVerificado, setIsEmailNoVerificado] = useState(false)
   const [hasSubmitted, setHasSubmitted] = useState(false)
+  const [touched, setTouched] = useState<{ email?: boolean; password?: boolean }>({})
+  const [serverErrors, setServerErrors] = useState<Record<string, string>>({})
+  const formRef = useRef<HTMLFormElement>(null)
 
   const successMessage = location.state?.message
 
@@ -42,14 +46,19 @@ export default function LoginPage() {
     console.error(`[Auth][Google][Login] ${stage}`, error)
   }
 
-  const emailError = hasSubmitted
-    ? !email.trim()
-      ? 'Ingresá tu mail.'
-      : !EMAIL_REGEX.test(email.trim())
-        ? 'Ingresá un correo electrónico válido.'
-        : null
-    : null
-  const passwordError = hasSubmitted && !password ? 'Ingresá tu contraseña.' : null
+  const validarEmail = (val: string): string | null => {
+    const limpio = val.trim()
+    if (!limpio) return 'Ingresá tu mail.'
+    if (!EMAIL_REGEX.test(limpio)) return 'Ingresá un correo electrónico válido.'
+    return null
+  }
+
+  const validarPassword = (val: string): string | null => (!val ? 'Ingresá tu contraseña.' : null)
+
+  const emailError =
+    serverErrors.email ?? (hasSubmitted || touched.email ? validarEmail(email) : null)
+  const passwordError =
+    serverErrors.password ?? (hasSubmitted || touched.password ? validarPassword(password) : null)
 
   const handleGoogleSuccess = useCallback(async ({ credential }: { credential: string }) => {
     try {
@@ -78,8 +87,16 @@ export default function LoginPage() {
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
+    if (loading) return
     setHasSubmitted(true)
-    if (!email.trim() || !password) return
+    setServerErrors({})
+    const eErr = validarEmail(email)
+    const pErr = validarPassword(password)
+    if (eErr || pErr) {
+      const invalidos = [eErr ? 'email' : '', pErr ? 'password' : ''].filter(Boolean)
+      enfocarPrimerError(formRef.current, invalidos)
+      return
+    }
     setLoading(true)
     setApiError(null)
     setIsEmailNoVerificado(false)
@@ -90,6 +107,12 @@ export default function LoginPage() {
     } catch (err: unknown) {
       if (import.meta.env.DEV) {
         console.error('[Auth][Email][Login] Error visible en UI', err)
+      }
+      const porCampo = erroresPorCampo(err)
+      if (Object.keys(porCampo).length > 0) {
+        setServerErrors(porCampo)
+        enfocarPrimerError(formRef.current, Object.keys(porCampo))
+        return
       }
       const axiosError = err as { response?: { data?: { error?: { code?: string; message?: string } } } }
       const errCode = axiosError?.response?.data?.error?.code
@@ -118,7 +141,7 @@ export default function LoginPage() {
           <p className={styles.successText}>{successMessage}</p>
         </div>
       )}
-      <form onSubmit={handleSubmit} noValidate>
+      <form ref={formRef} onSubmit={handleSubmit} noValidate>
         <Field
           id="login-email"
           name="email"
@@ -131,7 +154,12 @@ export default function LoginPage() {
           label="Mail"
           type="email"
           value={email}
-          onChange={setEmail}
+          onChange={(val) => {
+            setEmail(val)
+            if (serverErrors.email) setServerErrors((prev) => ({ ...prev, email: '' }))
+            if (apiError) setApiError(null)
+          }}
+          onBlur={() => setTouched((prev) => ({ ...prev, email: true }))}
           autoFocus={esPunteroFino()}
           error={emailError}
           placeholder="tu@email.com"
@@ -145,7 +173,12 @@ export default function LoginPage() {
           label="Contraseña"
           type={showPassword ? 'text' : 'password'}
           value={password}
-          onChange={setPassword}
+          onChange={(val) => {
+            setPassword(val)
+            if (serverErrors.password) setServerErrors((prev) => ({ ...prev, password: '' }))
+            if (apiError) setApiError(null)
+          }}
+          onBlur={() => setTouched((prev) => ({ ...prev, password: true }))}
           error={passwordError}
           placeholder="Tu contraseña"
           rightSlot={

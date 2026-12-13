@@ -15,7 +15,7 @@ import { REGLA_MAP } from '@/lib/utils/ciclo'
 import { formatFechaCorta } from '@/utils/format'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import ComerciosRecordados from './ComerciosRecordados'
-import { TextoConAyuda, Skeleton, Button, CollapseToggle } from '@/components/ui'
+import { TextoConAyuda, Skeleton, Button, CollapseToggle, Switch } from '@/components/ui'
 import { AYUDAS } from '@/data/ayudas'
 import perfilStyles from '../PerfilPage.module.css'
 import localStyles from './TabFinanzas.module.css'
@@ -311,7 +311,7 @@ export const TabFinanzas: React.FC<TabFinanzasProps> = ({ usuario, updateUsuario
 
   return (
     <div className={localStyles.tabContainer}>
-      <form ref={formRef} onSubmit={handleSaveAll} className={localStyles.tabForm}>
+      <form ref={formRef} onSubmit={handleSaveAll} noValidate className={localStyles.tabForm}>
         {/* ── SECCIONES PRINCIPALES (2 cols en desktop / 1 col optimizada en mobile) ── */}
         <div className={localStyles.mainGrid}>
           {/* Card 1: Moneda & Mercado Cambiario */}
@@ -344,21 +344,16 @@ export const TabFinanzas: React.FC<TabFinanzasProps> = ({ usuario, updateUsuario
               {/* Fila Operar en Dólares (Conciso y sin wrap en mobile) */}
               <div className={localStyles.settingRow}>
                 <span className={localStyles.settingLabel}>Operar también en dólares</span>
-                <label className={localStyles.switch}>
-                  <input
-                    type="checkbox"
-                    checked={monedaSecundariaActiva}
-                    onChange={(e) => {
-                      const checked = e.target.checked
-                      setMonedaSecundariaActiva(checked)
-                      if (checked) {
-                        setTipoDolar('oficial')
-                      }
-                    }}
-                    aria-label="Operar también en dólares"
-                  />
-                  <span className={localStyles.slider} />
-                </label>
+                <Switch
+                  checked={monedaSecundariaActiva}
+                  onChange={(checked) => {
+                    setMonedaSecundariaActiva(checked)
+                    if (checked) {
+                      setTipoDolar('oficial')
+                    }
+                  }}
+                  aria-label="Operar también en dólares"
+                />
               </div>
 
               {/* Grid 2x2 Compacto de Cotizaciones (Cero scroll excesivo en mobile) */}

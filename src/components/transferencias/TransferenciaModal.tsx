@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react'
+import React, { useState, useMemo, useEffect, useRef, useCallback, useId } from 'react'
 import { esPunteroFino } from '@/utils/foco'
 import {
   ArrowRightLeft,
@@ -49,6 +49,10 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
   billeteras,
   cotizacionOficial,
 }) => {
+  const origenLabelId = useId()
+  const destinoLabelId = useId()
+  const tipoCambioLabelId = useId()
+
   // Cuentas activas ordenadas (principal primero, agrupadas por moneda, mayor a menor saldo)
   const activeWallets = useMemo(() => {
     return sortBilleteras(billeteras.filter(b => b.estado === 'activa'))
@@ -474,6 +478,7 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
           <div className={`${styles.slide} ${animClass}`} data-modal-frame>
             <form
               className={styles.formContainer}
+              noValidate
               onSubmit={(e) => {
                 e.preventDefault()
                 goNext()
@@ -547,14 +552,19 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
 
                 {/* Bloque 2: Cuenta de origen con carrusel */}
                 <div data-modal-block>
-                  <div className={styles.formField} data-modal-field>
-                    <label className={styles.fieldLabel}>
+                  <div
+                    className={styles.formField}
+                    data-modal-field
+                    role="group"
+                    aria-labelledby={origenLabelId}
+                  >
+                    <span id={origenLabelId} className={styles.fieldLabel}>
                       {tipoOperacion === 'fx'
                         ? fxDirection === 'compra'
                           ? '¿De qué cuenta salen los pesos?'
                           : '¿De qué cuenta salen los dólares?'
                         : '¿De qué cuenta sale el dinero?'}
-                    </label>
+                    </span>
 
                     {billeterasOrigenDisponibles.length === 0 ? (
                       <p className={styles.noWalletsText}>
@@ -631,6 +641,7 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
           <div className={`${styles.slide} ${animClass}`} data-modal-frame>
             <form
               className={styles.formContainer}
+              noValidate
               onSubmit={(e) => {
                 e.preventDefault()
                 goNext()
@@ -647,14 +658,19 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
               <div className={styles.formBody} data-modal-stack>
                 {/* Selector de Billetera de Destino (Carrusel) */}
                 <div data-modal-block>
-                  <div className={styles.formField} data-modal-field>
-                    <label className={styles.fieldLabel}>
+                  <div
+                    className={styles.formField}
+                    data-modal-field
+                    role="group"
+                    aria-labelledby={destinoLabelId}
+                  >
+                    <span id={destinoLabelId} className={styles.fieldLabel}>
                       {tipoOperacion === 'fx'
                         ? fxDirection === 'compra'
                           ? '¿A qué cuenta ingresan los dólares?'
                           : '¿A qué cuenta ingresan los pesos?'
                         : '¿A qué cuenta ingresa el dinero?'}
-                    </label>
+                    </span>
 
                     {billeterasDestinoDisponibles.length === 0 ? (
                       <p className={styles.noWalletsText}>No tenés otras cuentas disponibles para este destino.</p>
@@ -719,6 +735,7 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
           <div className={`${styles.slide} ${animClass}`} data-modal-frame>
             <form
               className={styles.formContainer}
+              noValidate
               onSubmit={(e) => {
                 e.preventDefault()
                 goNext()
@@ -735,8 +752,13 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
               <div className={styles.formBody} data-modal-stack>
                 <div data-modal-block>
                   {/* Selector de Tipos de Cambio para Dólares (FX) */}
-                  <div className={styles.formField} data-modal-field>
-                    <label className={styles.fieldLabel}>Tipo de cambio de referencia</label>
+                  <div
+                    className={styles.formField}
+                    data-modal-field
+                    role="group"
+                    aria-labelledby={tipoCambioLabelId}
+                  >
+                    <span id={tipoCambioLabelId} className={styles.fieldLabel}>Tipo de cambio de referencia</span>
                     <SegmentedControl<'oficial' | 'mep' | 'blue' | 'manual'>
                       ariaLabel="Tipo de cambio de referencia"
                       fullWidth
@@ -771,7 +793,7 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
 
                   {/* Input de Cotización con diseño Hero MontoInput */}
                   <div className={styles.formField} data-modal-field>
-                    <label className={styles.fieldLabel}>Cotización aplicada (1 Dólar = $)</label>
+                    <label htmlFor="transferencia-cotizacion" className={styles.fieldLabel}>Cotización aplicada (1 Dólar = $)</label>
                     <MontoInput
                       id="transferencia-cotizacion"
                       name="cotizacion"
@@ -825,6 +847,7 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
           <div className={`${styles.slide} ${animClass}`} data-modal-frame>
             <form
               className={styles.formContainer}
+              noValidate
               onSubmit={(e) => {
                 e.preventDefault()
                 handleSubmit()
@@ -848,6 +871,8 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
                         id="tx-nota"
                         name="notas"
                         type="text"
+                        enterKeyHint="done"
+                        autoCapitalize="sentences"
                         className={styles.fieldInput}
                         value={notas}
                         onChange={(e) => {

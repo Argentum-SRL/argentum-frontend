@@ -1163,3 +1163,46 @@ Para todas las tarjetas, secciones o bloques de informe que admitan plegado o de
 - **Regla `R43 = 0` y `R08 = 0`:** Registrados con línea base `0` en `scripts/design-rules-baseline.json` y validados en cada corrida de `npm run audit:rules` / `npm run lint`.
 - **Suite unitaria `src/styles/espaciadoTipografia.test.ts` (`ET.1`–`ET.4`):** Valida `--space-5xl` + los 5 tokens `--leading-*`, ausencia total de variables fantasma, presencia de los 4 candados en `scripts/install-hooks.mjs` y cumplimiento de `R43 === 0` y `R08 === 0`.
 - **Cuatro candados bloqueantes en `pre-push` (`scripts/install-hooks.mjs`):** `npm run audit:rules`, `npm run audit:elevation`, `npm run audit:modales` y `npm run audit:avisos`.
+
+---
+
+## 28. Sistema Unificado de Formularios, Inputs y Validación (Regla `R44` — 13/12/2026)
+
+### 28.1 Primitivas Canónicas de Entrada (`@/components/ui`)
+- **Familia completa unificada:** Todo campo, selector, interruptor o área de texto en producción utiliza las primitivas canónicas de `src/components/ui/`:
+  - `Field` (campo etiquetado completo con `useId()`, `forwardRef`, `onBlur`, `aria-invalid`, `aria-describedby`, `role="alert"` + `<AlertCircle aria-hidden="true" />` y slot de feedback estable anti-CLS).
+  - `Input` (control de texto/búsqueda reutilizable con `useId()`, `forwardRef`, `icon`, `rightSlot`, `error`, `size="sm" | "md"`).
+  - `MontoInput` (entrada monetaria con `useId()`, `parsearMontoPegado` compatible con formato argentino `"1.234,56"` e inglés `"1234.56"`, restricción estricta de `allowDecimals={false}`, tope de 2 decimales y `role="alert"`).
+  - `SelectInput` y `PhoneCountrySelect` (selectores portaleados con `useId()`, `aria-haspopup="listbox"`, `aria-expanded`, `role="listbox"`, `role="option"`, `aria-selected`, teclado completo `ArrowUp`/`ArrowDown`/`Home`/`End`/`Escape` y prohibición universal de `<select>` nativo vía `R34 = 0` en todo `src/**/*.tsx` fuera de `pages/admin/diseno/**`).
+  - `DateInput`, `TimeInput`, `ColorPicker` y `CategoriaBuscador` (todos vinculados automáticamente por `useId()`, sin controles interactivos anidados dentro de `role="button"`).
+  - `Switch` (`role="switch"`, área táctil `>= 44×44px` vía `::before`), `Checkbox` (input nativo vinculado por `useId()` con área táctil `>= 44×44px` vía `::before`) y `Textarea` (`useId()`, `aria-invalid`, `aria-describedby` y `role="alert"`).
+- **Excepciones permanentes intocables:** `BalanceCard.*` y `SegmentedControl.*` conservan su diseño y marcado intactos.
+
+### 28.2 Tokens Obligatorios y Contraste WCAG 2.2 AA (1.4.11 `>= 3.0:1`)
+- **Geometría unificada (`src/styles/tokens.css`):** `--control-h` (`44px`, `--control-h-sm: 36px`), `--control-radius` (`12px`), `--control-pad-x` (`14px`), `--control-font` (`15px`, `--control-font-mobile: 16px` para evitar auto-zoom iOS), `--modal-label-gap` (`8px`).
+- **Bordes y estados con contraste verificado (`AC.11` en `src/styles/accesibilidad.test.ts`):**
+  - `--border-control` (`>= 3.0:1` Light y Dark sobre `--surface`, `--surface-2`, `--surface-alt` y `--page`): obligatorio en reposo para todo input, textarea, campo o trigger. Prohibido rebajarlo a `var(--border)` o `var(--surface-alt)` (salvo comentario `/* border-ok: <motivo >= 15 chars> */`) y prohibido sobreescribir `border-color` sobre `input[data-field-input]` en layouts (`AuthLayout.module.css`).
+  - `--elevation-focus-error` (`>= 3.0:1` sobre `--surface` y `--surface-2` en Light y Dark): anillo de foco en estado de error.
+  - `--switch-track` (`>= 3.0:1` sobre `--surface` y `--surface-2` en Light y Dark): pista de `Switch` en reposo apagado.
+  - Placeholders en `--text-3` (`>= 4.5:1` WCAG 1.4.3, incluido `MontoInput`).
+  - Prohibido referenciar variables CSS fantasma sin fallback como `--border-strong`.
+
+### 28.3 Contratos de Accesibilidad WCAG 2.2 AA y Autenticación (3.3.8)
+- **Etiquetas y nombres accesibles (`R44.1`):** Todo `<label>` declara `htmlFor` o envuelve exactamente un único control etiquetable (`<input>`, `<textarea>`, `<select>`); prohibido envolver múltiples controles interactivos o compuestos (como `CategoriaSelector`) dentro de `<label>`. Todo `<input>` (salvo `hidden`/`file`) y `<textarea>` tiene nombre accesible explícito (`<label htmlFor>`, `<label>` envolvente, `aria-label` o `aria-labelledby`). Para grupos de opciones sin control único se usa `<fieldset><legend>` o `role="group" aria-labelledby`.
+- **Errores, ARIA y contraseñas (`R44.2`):**
+  - **WCAG 3.3.8 (Autenticación accesible):** Prohibido `onPaste` con `preventDefault()` en campos de contraseña; todo `<input type="password">` o `<Field>` de contraseña declara `autoComplete="current-password"` o `"new-password"`.
+  - **WCAG 2.1.1 (Teclado):** Prohibido `tabIndex={-1}` en botones de visibilidad de contraseña o acciones de campo dentro de formularios.
+  - **Errores vinculados:** Todo `<input>` / `<textarea>` con `aria-invalid` declara `aria-describedby` hacia el mensaje con `role="alert"` e ícono `<AlertCircle aria-hidden="true" />` (nunca solo color).
+  - **Sin anidamiento interactivo:** Prohibido anidar `<input>` dentro de cualquier `role="button"`, y prohibido `<button>`/`<IconButton>` dentro de `role="button"` en formularios o controles de `components/ui/**`.
+  - **Roles ARIA nombrados:** Todo `role="switch"`, `role="checkbox"`, `role="listbox"` o `role="radiogroup"` sin texto interno directo declara `aria-label` o `aria-labelledby` (única exención permanente: `BalanceCard.tsx` por norma).
+
+### 28.4 Teclados Móviles, `noValidate`, Doble Envío y `erroresPorCampo()`
+- **Teclados adaptativos (`R44.3`):** Todo `<input type="number">` declara `inputMode="decimal"` o `"numeric"`; todo buscador (`type="search"` o `placeholder`/`aria-label` con `/buscar|search/i`) declara `enterKeyHint="search"` y `autoComplete="off"`; campos de datos usan `autoComplete` semántico (`given-name`, `family-name`, `email`, `one-time-code`, `current-password`/`new-password`) y `enterKeyHint` (`next`/`done`).
+- **Validación unificada (`noValidate` + *reward early, punish late*):** Todo `<form>` que contenga descendientes con `required`, `min`, `max`, `pattern`, `type="email"` o `type="number"` declara `noValidate` para evitar tooltips nativos del navegador fuera de `REGLAS_TEXTOS_WEB.md`. La validación valida al salir del campo (`onBlur`) y revalida/limpia en `onChange` una vez mostrado el error.
+- **Guarda anti-doble envío (`R44.4`):** Dado que `<Button loading>` preserva el foco manteniendo `disabled={false}`, todo `<form onSubmit={handler}>` en archivos con estado de carga (`loading`, `isSubmitting`, `isSaving`, `saving`, `reenvioLoading`) incluye una guarda temprana `if (...loading...) return` en el handler o en `onSubmit` (salvo `/* submit-ok: <motivo >= 15 chars> */`).
+- **Errores de servidor por campo:** Los formularios conectados al backend mapean respuestas 422 mediante `erroresPorCampo()` y mueven el foco con `enfocarPrimerError()` (`src/utils/erroresCampo.ts`).
+
+### 28.5 Candados Automáticos (`R44 = 0`, `R34 = 0`, `formulariosInputs.test.ts` y `AC.11`)
+- **Reglas `R44 = 0` y `R34 = 0`:** Implementadas en `scripts/audit-design-rules.mjs` (AST TypeScript + Parser CSS) con línea base `0` en `scripts/design-rules-baseline.json`, bloqueantes en `npm run lint` y en el hook `pre-push`.
+- **Suite unitaria `src/styles/formulariosInputs.test.ts` (`FI.1`–`FI.6`):** Verifica `useId()` en los 7 controles `ui/`, contrato ARIA de `Field.tsx`, contrato `listbox`/`option` de `SelectInput.tsx` y `PhoneCountrySelect.tsx`, casos unitarios de `parsearMontoPegado`, integridad de `AuthLayout.module.css` sobre `input[data-field-input]` y cumplimiento de `R44 === 0` y `R34 === 0`.
+- **Contraste WCAG 1.4.11 (`AC.11` en `src/styles/accesibilidad.test.ts`):** Valida matemáticamente `>= 3.0:1` de `--border-control`, `--focus-ring`, `--elevation-focus-error` y `--switch-track` en Light y Dark Mode.

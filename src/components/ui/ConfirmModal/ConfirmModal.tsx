@@ -92,6 +92,7 @@ export function ConfirmModal({
     >
       <form
         className={styles.modalContent}
+        noValidate
         onSubmit={(e) => {
           e.preventDefault()
           if (canConfirm) handleConfirm()

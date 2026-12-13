@@ -200,6 +200,7 @@ export default function CambiarFechaSaldoModal({
         id="cambiar-fecha-saldo-form"
         ref={formRef}
         onSubmit={handleCambiar}
+        noValidate
         className={styles.modalContainer}
         data-modal-frame
       >

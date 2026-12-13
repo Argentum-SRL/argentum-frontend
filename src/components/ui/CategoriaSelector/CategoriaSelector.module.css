@@ -91,7 +91,7 @@
   position: relative;
   min-height: clamp(52px, 11vw, 64px);
   border-radius: clamp(11px, 2vw, 13px);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   background: var(--page);
   display: flex;
   flex-direction: column;
@@ -308,7 +308,7 @@
   gap: clamp(4px, 0.95vw, 6px);
   padding: clamp(6px, 1vw, 8px) clamp(12px, 1.8vw, 16px);
   background: var(--page);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   border-radius: clamp(10px, 1.8vw, 12px);
   font-size: clamp(12px, 2vw, 13px);
   font-weight: 600;

@@ -1,7 +1,7 @@
 import { type FormEvent, useState, useEffect, useRef } from 'react'
 import { esPunteroFino } from '@/utils/foco'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { ArrowLeft } from '@/components/ui/icons'
+import { ArrowLeft, AlertCircle } from '@/components/ui/icons'
 import AuthLayout from '@/components/auth/AuthLayout/AuthLayout'
 import { Field, Button, ButtonLink } from '@/components/ui'
 import { verificarCodigoEmail, enviarCodigoEmail } from '@/services/auth.service'
@@ -9,6 +9,7 @@ import { manejarRespuestaAuth } from '@/utils/authRedirect'
 import { useAuth } from '@/hooks/useAuth'
 import { sileo } from 'sileo'
 import { getErrorMessage } from '@/utils/errorMessages'
+import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
 import styles from './VerificarEmail.module.css'
 import { useTituloPagina } from '@/hooks/useTituloPagina'
 
@@ -39,8 +40,22 @@ export default function VerificarEmail() {
   const [reenvioLoading, setReenvioLoading] = useState(false)
   const [apiError, setApiError] = useState<string | null>(errorFromUrl || null)
   const [emailInputError, setEmailInputError] = useState<string | null>(null)
+  const [codigoTouched, setCodigoTouched] = useState(false)
+  const [serverErrors, setServerErrors] = useState<Record<string, string>>({})
   const [countdown, setCountdown] = useState(initialEmail ? 60 : 0)
   const inputRef = useRef<HTMLInputElement>(null)
+  const formRef = useRef<HTMLFormElement>(null)
+
+  const validarEmail = (val: string): string | null => {
+    const cleanEmail = val.trim().toLowerCase()
+    if (!cleanEmail) return 'Ingresá tu correo electrónico.'
+    if (!EMAIL_REGEX.test(cleanEmail)) return 'Ingresá un correo electrónico válido.'
+    return null
+  }
+
+  const codigoClientError =
+    codigoTouched && codigo.length !== 6 ? 'Ingresá el código de 6 dígitos.' : null
+  const codigoErrorVisible = serverErrors.codigo || codigoClientError || apiError
 
   useEffect(() => {
     if (!yaVerificado && !modoIngresoEmail && esPunteroFino()) {
@@ -56,13 +71,13 @@ export default function VerificarEmail() {
 
   async function handlePedirCodigo(e: FormEvent) {
     e.preventDefault()
+    if (reenvioLoading) return
+    setServerErrors({})
     const cleanEmail = email.trim().toLowerCase()
-    if (!cleanEmail) {
-      setEmailInputError('Ingresá tu correo electrónico.')
-      return
-    }
-    if (!EMAIL_REGEX.test(cleanEmail)) {
-      setEmailInputError('Ingresá un correo electrónico válido.')
+    const eError = validarEmail(cleanEmail)
+    if (eError) {
+      setEmailInputError(eError)
+      enfocarPrimerError(formRef.current, ['email'])
       return
     }
     setEmailInputError(null)
@@ -72,10 +87,18 @@ export default function VerificarEmail() {
       await enviarCodigoEmail(cleanEmail)
       setEmail(cleanEmail)
       setModoIngresoEmail(false)
+      setCodigoTouched(false)
       setCountdown(60)
       setCodigo('')
       sileo.success({ title: 'Si tu email tiene cuenta, te va a llegar un código nuevo.' })
     } catch (err: unknown) {
+      const porCampo = erroresPorCampo(err)
+      if (Object.keys(porCampo).length > 0) {
+        setServerErrors(porCampo)
+        if (porCampo.email) setEmailInputError(porCampo.email)
+        enfocarPrimerError(formRef.current, Object.keys(porCampo))
+        return
+      }
       const msg = getErrorMessage(err, 'No se pudo mandar el código. Probá de nuevo.')
       setApiError(msg)
       sileo.error({ title: msg })
@@ -86,8 +109,12 @@ export default function VerificarEmail() {
 
   async function handleVerificar(e: FormEvent) {
     e.preventDefault()
+    if (loading) return
+    setServerErrors({})
+    setCodigoTouched(true)
     if (codigo.length !== 6) {
       setApiError('Ingresá el código de 6 dígitos.')
+      enfocarPrimerError(formRef.current, ['codigo'])
       return
     }
     setLoading(true)
@@ -95,15 +122,21 @@ export default function VerificarEmail() {
     try {
       const respuesta = await verificarCodigoEmail(email.trim(), codigo)
       sileo.success({ title: 'Email verificado. Ya podés entrar.' })
-      
+
       // Solo hacemos login si la respuesta ya trae tokens.
       if (respuesta.access_token) {
         login(respuesta)
       }
-      
+
       manejarRespuestaAuth(respuesta, navigate)
     } catch (err: unknown) {
-            const msg = getErrorMessage(
+      const porCampo = erroresPorCampo(err)
+      if (Object.keys(porCampo).length > 0) {
+        setServerErrors(porCampo)
+        enfocarPrimerError(formRef.current, Object.keys(porCampo))
+        return
+      }
+      const msg = getErrorMessage(
         err,
         'No se pudo confirmar tu email. Pedí un código nuevo y probá.'
       )
@@ -158,7 +191,7 @@ export default function VerificarEmail() {
         mobileBackTo={fromPath || '/login'}
         mobileBackLabel={fromPath ? 'Volver al perfil' : 'Volver al login'}
       >
-        <form onSubmit={handlePedirCodigo} noValidate>
+        <form ref={formRef} onSubmit={handlePedirCodigo} noValidate>
           <button type="button" onClick={() => navigate(fromPath || '/login')} className={styles.backBtn}>
             <ArrowLeft size={14} />
             {fromPath ? 'Volver al perfil' : 'Volver al login'}
@@ -182,14 +215,22 @@ export default function VerificarEmail() {
             value={email}
             onChange={(val) => {
               setEmail(val)
-              if (emailInputError) setEmailInputError(null)
+              if (emailInputError) setEmailInputError(validarEmail(val))
+              if (serverErrors.email) setServerErrors((prev) => ({ ...prev, email: '' }))
+              if (apiError) setApiError(null)
             }}
+            onBlur={() => setEmailInputError(validarEmail(email))}
             placeholder="tu@email.com"
-            error={emailInputError}
+            error={serverErrors.email || emailInputError}
             autoFocus={esPunteroFino()}
           />
 
-          {apiError && <p className={styles.error} role="alert">{apiError}</p>}
+          {apiError && (
+            <p className={styles.error} role="alert">
+              <AlertCircle size={14} aria-hidden="true" className={styles.errorIcon} />
+              <span>{apiError}</span>
+            </p>
+          )}
 
           <Button
             type="submit"
@@ -213,7 +254,7 @@ export default function VerificarEmail() {
       mobileBackTo={fromPath || '/login'}
       mobileBackLabel={fromPath ? 'Volver al perfil' : 'Volver al login'}
     >
-      <form onSubmit={handleVerificar} noValidate>
+      <form ref={formRef} onSubmit={handleVerificar} noValidate>
         <button type="button" onClick={() => navigate(fromPath || '/login')} className={styles.backBtn}>
           <ArrowLeft size={14} />
           {fromPath ? 'Volver al perfil' : 'Volver al login'}
@@ -226,6 +267,8 @@ export default function VerificarEmail() {
             type="button"
             onClick={() => {
               setModoIngresoEmail(true)
+              setCodigoTouched(false)
+              setServerErrors({})
               setApiError(null)
             }}
             className={styles.resendBtn}
@@ -243,6 +286,7 @@ export default function VerificarEmail() {
           </label>
           <input
             id="verificar-email-codigo"
+            name="codigo"
             ref={inputRef}
             type="text"
             inputMode="numeric"
@@ -251,13 +295,26 @@ export default function VerificarEmail() {
             enterKeyHint="done"
             maxLength={6}
             value={codigo}
-            onChange={(e) => setCodigo(e.target.value.replace(/\D/g, '').slice(0, 6))}
+            onChange={(e) => {
+              const next = e.target.value.replace(/\D/g, '').slice(0, 6)
+              setCodigo(next)
+              if (serverErrors.codigo) setServerErrors((prev) => ({ ...prev, codigo: '' }))
+              if (apiError) setApiError(null)
+            }}
+            onBlur={() => setCodigoTouched(true)}
+            aria-invalid={Boolean(codigoErrorVisible)}
+            aria-describedby={codigoErrorVisible ? 'verificar-email-codigo-error' : undefined}
             placeholder="000000"
-            className={`${styles.codeInput} ${apiError ? styles.codeInputError : ''}`}
+            className={`${styles.codeInput} ${codigoErrorVisible ? styles.codeInputError : ''}`}
           />
         </div>
 
-        {apiError && <p className={styles.error} role="alert">{apiError}</p>}
+        {codigoErrorVisible && (
+          <p id="verificar-email-codigo-error" className={styles.error} role="alert">
+            <AlertCircle size={14} aria-hidden="true" className={styles.errorIcon} />
+            <span>{codigoErrorVisible}</span>
+          </p>
+        )}
 
         <Button
           type="submit"

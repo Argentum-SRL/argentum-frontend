@@ -101,7 +101,7 @@
   height: 44px;
   padding: 0 var(--control-pad-x);
   border-radius: 12px;
-  border: 1.5px solid var(--surface-alt);
+  border: 1.5px solid var(--border-control);
   background: var(--page);
   color: var(--text);
   font-size: 15px;
@@ -398,7 +398,7 @@
   height: 44px;
   padding: 0 8px;
   border-radius: 12px;
-  border: 1.5px solid var(--surface-alt);
+  border: 1.5px solid var(--border-control);
   background: var(--page);
   color: var(--text);
   font-size: 14.5px;
@@ -473,7 +473,7 @@
   justify-content: center;
   gap: 2px;
   background: var(--surface);
-  border: 1.5px solid var(--border);
+  border: 1.5px solid var(--border-control);
   border-radius: 12px;
   padding: 0 var(--space-md);
   height: 38px;

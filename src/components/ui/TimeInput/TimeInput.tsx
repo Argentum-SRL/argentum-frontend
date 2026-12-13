@@ -1,9 +1,10 @@
-import React, { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo } from 'react'
+import React, { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, useId } from 'react'
 import { createPortal } from 'react-dom'
-import { Clock } from '@/components/ui/icons'
+import { Clock, AlertCircle } from '@/components/ui/icons'
 import { WheelPicker, WheelPickerWrapper, type WheelPickerOption } from '@ncdai/react-wheel-picker'
 import '@ncdai/react-wheel-picker/style.css'
 import Modal from '@/components/ui/Modal/Modal'
+import { useDevolverFoco } from '@/hooks/useDevolverFoco'
 import { useViewport } from '@/hooks/useViewport'
 import styles from './TimeInput.module.css'
 
@@ -21,9 +22,11 @@ const triggerHapticFeedback = () => {
   }
 }
 
-interface TimeInputProps {
+export interface TimeInputProps {
   value: string // Formato "HH:mm"
   onChange: (value: string) => void
+  label?: string
+  error?: string | null
   disabled?: boolean
   className?: string
   id?: string
@@ -34,12 +37,17 @@ interface TimeInputProps {
 export const TimeInput: React.FC<TimeInputProps> = ({
   value,
   onChange,
+  label,
+  error,
   disabled,
   className,
   id,
   name,
-  ariaLabel = 'Seleccionar horario',
+  ariaLabel,
 }) => {
+  const generatedId = useId()
+  const inputId = id ?? generatedId
+  const errorId = `${inputId}-error`
   // Parsear valor inicial "HH:mm"
   const [horaNum, minutoNum] = useMemo(() => {
     if (!value || !value.includes(':')) return [9, 0]
@@ -50,6 +58,7 @@ export const TimeInput: React.FC<TimeInputProps> = ({
   }, [value])
 
   const [open, setOpen] = useState(false)
+  useDevolverFoco(open)
   const { esCelular: isMobile } = useViewport()
   const [selectedHour, setSelectedHour] = useState<number>(horaNum)
   const [selectedMinute, setSelectedMinute] = useState<number>(minutoNum)
@@ -112,7 +121,7 @@ export const TimeInput: React.FC<TimeInputProps> = ({
     }
   }, [open, isMobile, updatePosition])
 
-  // Click outside para cerrar
+  // Click outside y cierre por Escape en desktop
   useEffect(() => {
     if (!open || isMobile) return
     const handleClickOutside = (e: MouseEvent) => {
@@ -126,8 +135,18 @@ export const TimeInput: React.FC<TimeInputProps> = ({
         setOpen(false)
       }
     }
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        setOpen(false)
+      }
+    }
     document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
   }, [open, isMobile])
 
   // Generar opciones de horas (00 a 23)
@@ -224,21 +243,41 @@ export const TimeInput: React.FC<TimeInputProps> = ({
 
   return (
     <div className={[styles.wrapper, className].filter(Boolean).join(' ')} ref={wrapperRef}>
+      {label && (
+        <label htmlFor={inputId} className={styles.label}>
+          {label}
+        </label>
+      )}
       <div className={styles.inputWrap}>
         <button
           type="button"
-          id={id}
-          aria-label={ariaLabel}
+          id={inputId}
+          aria-label={ariaLabel ?? (!label ? 'Seleccionar horario' : undefined)}
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errorId : undefined}
           disabled={disabled}
-          className={[styles.input, disabled ? styles.inputDisabled : ''].filter(Boolean).join(' ')}
+          className={[
+            styles.input,
+            error ? styles.inputError : '',
+            disabled ? styles.inputDisabled : '',
+          ].filter(Boolean).join(' ')}
           onClick={() => !disabled && setOpen((prev) => !prev)}
         >
           {displayText}
         </button>
-        <span className={styles.icon}>
-          <Clock size={16} />
+        <span className={styles.icon} aria-hidden="true">
+          <Clock size={16} aria-hidden="true" />
         </span>
       </div>
+
+      {error && (
+        <span id={errorId} role="alert" className={styles.errorMsg}>
+          <AlertCircle size={14} aria-hidden="true" className={styles.errorIcon} />
+          <span>{error}</span>
+        </span>
+      )}
 
       {name && <input type="hidden" name={name} value={displayText} />}
 

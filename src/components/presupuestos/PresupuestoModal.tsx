@@ -1,4 +1,4 @@
-import { useMemo, useEffect, useReducer, useState, useCallback, useRef } from 'react'
+import { useMemo, useEffect, useReducer, useState, useCallback, useRef, useId } from 'react'
 import { esPunteroFino } from '@/utils/foco'
 import {
   Target,
@@ -14,7 +14,7 @@ import {
   Trash2,
 } from '@/components/ui/icons'
 import Modal from '@/components/ui/Modal/Modal'
-import { Button, IconButton, ModalFooter } from '@/components/ui'
+import { Button, IconButton, ModalFooter, Input } from '@/components/ui'
 import type { Presupuesto, Categoria, Subcategoria, SugerenciaPresupuesto } from '@/types'
 import presupuestoService from '@/services/presupuesto.service'
 import categoriaService from '@/services/categoria.service'
@@ -136,6 +136,7 @@ export default function PresupuestoModal({
   const [alertasExpanded, setAlertasExpanded] = useState(false)
   const [alertasSubmitAttempted, setAlertasSubmitAttempted] = useState(false)
   const alertasTocadasRef = useRef(false)
+  const periodoLabelId = useId()
 
   const {
     step, nombre, monto, moneda, periodo, renovacion, selectedCategorias, alertasPorcentajes, searchQuery, localError, isSubmitting
@@ -497,6 +498,7 @@ export default function PresupuestoModal({
   }
 
   const handleSubmit = async () => {
+    if (isSubmitting) return
     const trimmed = nombre.trim()
     if (!trimmed) {
       dispatch({ type: 'SET_FIELD', field: 'localError', value: 'Ingresá un nombre para el presupuesto' })
@@ -621,8 +623,9 @@ export default function PresupuestoModal({
         {/* ──── STEP 1: Nombre y Monto Límite ──── */}
         {step === 1 && (
           <div className={`${styles.slide} ${animClass}`} data-modal-frame>
-            <form 
+            <form
               className={styles.formContainer}
+              noValidate
               onSubmit={(e) => {
                 e.preventDefault()
                 goNext()
@@ -669,6 +672,8 @@ export default function PresupuestoModal({
                       id="presupuesto-nombre"
                       name="nombre"
                       type="text"
+                      enterKeyHint="next"
+                      autoCapitalize="sentences"
                       className={styles.fieldInput}
                       value={nombre}
                       onChange={(e) => {
@@ -760,8 +765,9 @@ export default function PresupuestoModal({
         {/* ──── STEP 2: Selección de Categorías de Egreso ──── */}
         {step === 2 && (
           <div className={`${styles.slide} ${animClass}`} data-modal-frame>
-            <form 
+            <form
               className={styles.formContainer}
+              noValidate
               onSubmit={(e) => {
                 e.preventDefault()
                 goNext()
@@ -789,29 +795,29 @@ export default function PresupuestoModal({
 
                 {/* Buscador Superior + Atajos Rápidos */}
                 <div data-modal-block>
-                  <div className={styles.catSearchContainer}>
-                    <Search size={16} className={styles.searchIcon} strokeWidth={2} />
-                    <input
-                      type="text"
-                      className={styles.catSearchInput}
-                      aria-label="Buscar categorías o subcategorías"
-                      placeholder="Buscar categorías o subcategorías..."
-                      value={searchQuery}
-                      onChange={e => setField('searchQuery', e.target.value)}
-                    />
-                    {searchQuery && (
-                      <IconButton
-                        variant="close"
-                        size="sm"
-                        className={styles.clearSearchPos}
-                        onClick={() => setField('searchQuery', '')}
-                        title="Limpiar búsqueda"
-                        aria-label="Limpiar búsqueda"
-                      >
-                        <X size={13} aria-hidden="true" />
-                      </IconButton>
-                    )}
-                  </div>
+                  <Input
+                    type="search"
+                    enterKeyHint="search"
+                    autoComplete="off"
+                    icon={<Search size={16} strokeWidth={2} aria-hidden="true" />}
+                    aria-label="Buscar categorías o subcategorías"
+                    placeholder="Buscar categorías o subcategorías..."
+                    value={searchQuery}
+                    onChange={e => setField('searchQuery', e.target.value)}
+                    rightSlot={
+                      searchQuery ? (
+                        <IconButton
+                          variant="close"
+                          size="sm"
+                          onClick={() => setField('searchQuery', '')}
+                          title="Limpiar búsqueda"
+                          aria-label="Limpiar búsqueda"
+                        >
+                          <X size={13} aria-hidden="true" />
+                        </IconButton>
+                      ) : undefined
+                    }
+                  />
 
                   {/* Atajos Rápidos de Selección en 1 toque (Presets) */}
                   <div className={styles.presetsBar} role="toolbar" aria-label="Atajos de categorías">
@@ -872,11 +878,12 @@ export default function PresupuestoModal({
                           className={`${styles.catCard} ${hasAnySelection ? styles.catCardSelected : ''} ${isExpanded ? styles.catCardExpanded : ''}`}
                         >
                           {/* Área Principal de Toque (Toggle Rápido de Categoría) */}
-                          <div 
+                          <div
                             className={styles.catCardTop}
                             onClick={() => toggleSelection(cat.id, null)}
                             role="checkbox"
                             aria-checked={isFull}
+                            aria-label={`Seleccionar categoría ${cat.nombre}`}
                             tabIndex={0}
                             onKeyDown={(e) => {
                               if (e.key === ' ' || e.key === 'Enter') {
@@ -1006,8 +1013,9 @@ export default function PresupuestoModal({
         {/* ──── STEP 3: Frecuencia y Renovación ──── */}
         {step === 3 && (
           <div className={`${styles.slide} ${animClass}`} data-modal-frame>
-            <form 
+            <form
               className={styles.formContainer}
+              noValidate
               onSubmit={(e) => {
                 e.preventDefault()
                 handleSubmit()
@@ -1035,8 +1043,8 @@ export default function PresupuestoModal({
 
                 {/* Bloque 1: Periodo de tiempo */}
                 <div data-modal-block>
-                  <div className={styles.formField} data-modal-field>
-                    <label className={styles.fieldLabel}>Periodo de tiempo</label>
+                  <div className={styles.formField} data-modal-field role="group" aria-labelledby={periodoLabelId}>
+                    <span id={periodoLabelId} className={styles.fieldLabel}>Periodo de tiempo</span>
                     <SegmentedControl<'semanal' | 'quincenal' | 'mensual'>
                       options={[
                         { value: 'semanal', label: etiquetaPeriodoPresupuesto('semanal'), icon: <Calendar size={15} /> },
@@ -1055,8 +1063,8 @@ export default function PresupuestoModal({
 
                 {/* Bloque 2: Renovación */}
                 <div data-modal-block>
-                  <div className={styles.formField} data-modal-field>
-                    <label className={styles.fieldLabel}>Renovación</label>
+                  <fieldset className={styles.fieldsetReset} data-modal-field>
+                    <legend className={styles.fieldLabel}>Renovación</legend>
                     <div className={styles.renewalOptions} role="radiogroup" aria-label="Tipo de renovación" data-modal-options>
                       <button
                         type="button"
@@ -1112,7 +1120,7 @@ export default function PresupuestoModal({
                         </div>
                       </button>
                     </div>
-                  </div>
+                  </fieldset>
                 </div>
 
                 <AlertasPorcentajeCampo

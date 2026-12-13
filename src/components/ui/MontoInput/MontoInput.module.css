@@ -1,7 +1,7 @@
 .wrap {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--modal-label-gap);
   width: 100%;
   max-width: 100%;
   min-width: 0;
@@ -25,27 +25,48 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  border: 1.5px solid transparent;
-  transition: background-color 150ms ease;
+  border: 1px solid var(--border-control);
+  transition: background-color var(--motion-fast) var(--ease-out),
+              border-color var(--motion-fast) var(--ease-out),
+              box-shadow var(--motion-fast) var(--ease-out);
   width: 100%;
   max-width: 100%;
   min-width: 0;
   box-sizing: border-box;
 }
 
+.montoHero:hover:not(.montoHeroDisabled):not(.montoHeroError):not(:focus-within) {
+  border-color: var(--border-hover);
+}
+
 .montoHero:focus-within {
-  border-color: transparent;
+  border-color: var(--primary);
   box-shadow: var(--focus-ring);
 }
 
 .montoHero.montoHeroError,
-.montoOutlined.montoHeroError {
+.montoOutlined.montoHeroError,
+:global([data-theme="dark"]) .montoOutlined.montoHeroError,
+:global(.dark) .montoOutlined.montoHeroError {
   border-color: var(--error);
+}
+
+.montoHero.montoHeroError:focus-within,
+.montoOutlined.montoHeroError:focus-within,
+:global([data-theme="dark"]) .montoOutlined.montoHeroError:focus-within,
+:global(.dark) .montoOutlined.montoHeroError:focus-within {
+  border-color: var(--error);
+  box-shadow: var(--elevation-focus-error);
 }
 
 .montoHeroDisabled {
   opacity: var(--control-disabled-opacity);
   cursor: not-allowed;
+}
+
+.montoHeroReadOnly {
+  background: var(--surface-alt);
+  cursor: default;
 }
 
 /* ── Chip de moneda ── */
@@ -146,16 +167,29 @@
 }
 
 .montoHeroField::placeholder {
-  color: var(--border);
+  color: var(--text-3);
 }
 
 .montoHeroField:disabled {
   cursor: not-allowed;
 }
 
+.montoHeroField:read-only {
+  cursor: default;
+}
+
 .error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-xs);
   font-size: 12px;
+  line-height: var(--leading-normal);
   color: var(--error);
+}
+
+.errorIcon {
+  flex-shrink: 0;
+  margin-top: 2px;
 }
 
 /* ── Modo compacto — para formularios con múltiples campos ── */
@@ -196,7 +230,7 @@
 /* ── Modo Outlined — control estándar de formulario (44px) ── */
 .montoOutlined {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   border-radius: var(--control-radius);
   padding: 0 var(--control-pad-x);
   height: var(--control-h);
@@ -204,7 +238,25 @@
   max-width: 100%;
   min-width: 0;
   box-sizing: border-box;
-  transition: border-color var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out);
+  transition: border-color var(--motion-fast) var(--ease-out),
+              box-shadow var(--motion-fast) var(--ease-out),
+              background-color var(--motion-fast) var(--ease-out);
+}
+
+:global([data-theme="dark"]) .montoOutlined,
+:global(.dark) .montoOutlined {
+  background: var(--surface-2);
+  border-color: var(--border-control);
+}
+
+.montoOutlined:hover:not(.montoHeroDisabled):not(.montoHeroError):not(:focus-within) {
+  border-color: var(--border-hover);
+}
+
+.montoOutlined.montoHeroReadOnly,
+:global([data-theme="dark"]) .montoOutlined.montoHeroReadOnly,
+:global(.dark) .montoOutlined.montoHeroReadOnly {
+  background: var(--surface-alt);
 }
 
 .montoOutlined:focus-within {
@@ -235,7 +287,7 @@
   font-weight: 600;
   letter-spacing: -0.2px;
   height: 100%;
-  line-height: var(--control-h);
+  line-height: var(--leading-snug);
 }
 
 /* ── Modo Outlined LG — control amplio para pasos o inputs primarios (56px) ── */

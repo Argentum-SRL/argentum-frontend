@@ -1,4 +1,4 @@
-import { type FormEvent, useState } from 'react'
+import { type FormEvent, useState, useRef } from 'react'
 import { esPunteroFino } from '@/utils/foco'
 import { useNavigate, Link, useSearchParams } from 'react-router-dom'
 import { Eye, EyeOff, CheckCircle2, ArrowLeft } from '@/components/ui/icons'
@@ -7,6 +7,7 @@ import WppChatMockup from '@/components/mock/WppChatMockup/WppChatMockup'
 import { Field, Button, IconButton } from '@/components/ui'
 import { recuperarPassword, verificarRecuperacion } from '@/services/auth.service'
 import { getErrorMessage } from '@/utils/errorMessages'
+import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
 import { validatePassword, validatePasswordConfirmation } from '@/utils/password.utils'
 import styles from './RecuperarPassword.module.css'
 import { useTituloPagina } from '@/hooks/useTituloPagina'
@@ -52,29 +53,65 @@ export default function RecuperarPassword() {
   const [loading, setLoading] = useState(false)
   const [apiError, setApiError] = useState<string | null>(null)
   const [hasSubmitted, setHasSubmitted] = useState(false)
+  const [touched, setTouched] = useState<{
+    email?: boolean
+    codigo?: boolean
+    nuevaPassword?: boolean
+    confirmarPassword?: boolean
+  }>({})
+  const [serverErrors, setServerErrors] = useState<Record<string, string>>({})
+  const formRef = useRef<HTMLFormElement>(null)
 
-  const emailError = hasSubmitted && (!tieneParams || modoManual) ? validateEmail(email) : null
-  const codigoError = hasSubmitted && modoManual ? validateCodigo(codigo) : null
-  
-  const passwordError = hasSubmitted && (tieneParams || modoManual) ? validatePassword(nuevaPassword) : null
-  const confirmarPasswordError = hasSubmitted && (tieneParams || modoManual)
-    ? validatePasswordConfirmation(nuevaPassword, confirmarPassword)
-    : null
+  const resetValidacion = () => {
+    setHasSubmitted(false)
+    setTouched({})
+    setServerErrors({})
+    setApiError(null)
+  }
+
+  const emailError =
+    serverErrors.email ||
+    ((hasSubmitted || touched.email) && (!tieneParams || modoManual) ? validateEmail(email) : null)
+  const codigoError =
+    serverErrors.codigo ||
+    ((hasSubmitted || touched.codigo) && modoManual ? validateCodigo(codigo) : null)
+
+  const passwordError =
+    serverErrors.nueva_password ||
+    ((hasSubmitted || touched.nuevaPassword) && (tieneParams || modoManual)
+      ? validatePassword(nuevaPassword)
+      : null)
+  const confirmarPasswordError =
+    serverErrors.confirmar_password ||
+    ((hasSubmitted || touched.confirmarPassword) && (tieneParams || modoManual)
+      ? validatePasswordConfirmation(nuevaPassword, confirmarPassword)
+      : null)
 
   async function handleSendCode(e: FormEvent) {
     e.preventDefault()
+    if (loading) return
     setHasSubmitted(true)
+    setServerErrors({})
     const eError = validateEmail(email)
-    if (eError) return
+    if (eError) {
+      enfocarPrimerError(formRef.current, ['email'])
+      return
+    }
 
     setLoading(true)
     setApiError(null)
-    
+
     try {
       await recuperarPassword(email)
       setEnviado(true)
-      setHasSubmitted(false)
+      resetValidacion()
     } catch (err: unknown) {
+      const porCampo = erroresPorCampo(err)
+      if (Object.keys(porCampo).length > 0) {
+        setServerErrors(porCampo)
+        enfocarPrimerError(formRef.current, Object.keys(porCampo))
+        return
+      }
       setApiError(
         getErrorMessage(
           err,
@@ -88,15 +125,25 @@ export default function RecuperarPassword() {
 
   async function handleResetPassword(e: FormEvent) {
     e.preventDefault()
+    if (loading) return
     setHasSubmitted(true)
+    setServerErrors({})
 
     const eError = modoManual ? validateEmail(email) : null
     const cError = modoManual ? validateCodigo(codigo) : null
     const pError = validatePassword(nuevaPassword)
     const cpError = validatePasswordConfirmation(nuevaPassword, confirmarPassword)
 
-
-    if (eError || cError || pError || cpError || !codigo.trim() || !email.trim()) return
+    if (eError || cError || pError || cpError || !codigo.trim() || !email.trim()) {
+      const invalidos = [
+        eError ? 'email' : '',
+        cError ? 'codigo' : '',
+        pError ? 'nueva_password' : '',
+        cpError ? 'confirmar_password' : '',
+      ].filter(Boolean)
+      enfocarPrimerError(formRef.current, invalidos)
+      return
+    }
 
     setLoading(true)
     setApiError(null)
@@ -107,11 +154,17 @@ export default function RecuperarPassword() {
         codigo: codigo.trim(),
         nueva_password: nuevaPassword
       })
-      
+
       navigate('/login', {
         state: { message: 'Tu contraseña se actualizó. Ya podés iniciar sesión.' }
       })
     } catch (err: unknown) {
+      const porCampo = erroresPorCampo(err)
+      if (Object.keys(porCampo).length > 0) {
+        setServerErrors(porCampo)
+        enfocarPrimerError(formRef.current, Object.keys(porCampo))
+        return
+      }
       setApiError(
         getErrorMessage(
           err,
@@ -133,7 +186,7 @@ export default function RecuperarPassword() {
         mobileBackLabel="Volver al inicio de sesión"
         leftPanel={<WppChatMockup />}
       >
-        <form onSubmit={handleResetPassword} noValidate>
+        <form ref={formRef} onSubmit={handleResetPassword} noValidate>
           <div className={styles.stepHeader}>
             <p className={styles.description}>
               Ingresá tu nueva contraseña para <strong>{email}</strong>.
@@ -143,12 +196,19 @@ export default function RecuperarPassword() {
           <div className={styles.passwordRow}>
             <div className={styles.passwordCol}>
               <Field
+                id="recuperar-nueva-password"
+                name="nueva_password"
                 label="Nueva contraseña"
                 type={showPassword ? 'text' : 'password'}
                 autoComplete="new-password"
                 enterKeyHint="next"
                 value={nuevaPassword}
-                onChange={setNuevaPassword}
+                onChange={(val) => {
+                  setNuevaPassword(val)
+                  if (serverErrors.nueva_password) setServerErrors((prev) => ({ ...prev, nueva_password: '' }))
+                  if (apiError) setApiError(null)
+                }}
+                onBlur={() => setTouched((prev) => ({ ...prev, nuevaPassword: true }))}
                 error={passwordError}
                 placeholder="Mínimo 8 caracteres"
                 rightSlot={
@@ -166,12 +226,21 @@ export default function RecuperarPassword() {
             </div>
             <div className={styles.passwordCol}>
               <Field
+                id="recuperar-confirmar-password"
+                name="confirmar_password"
                 label="Confirmar"
                 type={showConfirmPassword ? 'text' : 'password'}
                 autoComplete="new-password"
                 enterKeyHint="done"
                 value={confirmarPassword}
-                onChange={setConfirmarPassword}
+                onChange={(val) => {
+                  setConfirmarPassword(val)
+                  if (serverErrors.confirmar_password) {
+                    setServerErrors((prev) => ({ ...prev, confirmar_password: '' }))
+                  }
+                  if (apiError) setApiError(null)
+                }}
+                onBlur={() => setTouched((prev) => ({ ...prev, confirmarPassword: true }))}
                 error={confirmarPasswordError}
                 placeholder="Repetí tu contraseña"
                 rightSlot={
@@ -219,18 +288,19 @@ export default function RecuperarPassword() {
         mobileTitle="Ingresar código"
         onMobileBack={() => {
           setModoManual(false)
-          setHasSubmitted(false)
-          setApiError(null)
+          resetValidacion()
         }}
         mobileBackLabel="Volver a solicitar código"
         leftPanel={<WppChatMockup />}
       >
-        <form onSubmit={handleResetPassword} noValidate>
+        <form ref={formRef} onSubmit={handleResetPassword} noValidate>
           <p className={styles.description}>
             Ingresá tu mail, el código de 6 dígitos recibido y tu nueva contraseña.
           </p>
 
           <Field
+            id="recuperar-manual-email"
+            name="email"
             label="Mail"
             type="email"
             autoComplete="email"
@@ -240,12 +310,19 @@ export default function RecuperarPassword() {
             spellCheck={false}
             enterKeyHint="next"
             value={email}
-            onChange={setEmail}
+            onChange={(val) => {
+              setEmail(val)
+              if (serverErrors.email) setServerErrors((prev) => ({ ...prev, email: '' }))
+              if (apiError) setApiError(null)
+            }}
+            onBlur={() => setTouched((prev) => ({ ...prev, email: true }))}
             error={emailError}
             placeholder="tu@email.com"
           />
 
           <Field
+            id="recuperar-manual-codigo"
+            name="codigo"
             label="Código de recuperación"
             type="text"
             inputMode="numeric"
@@ -254,19 +331,31 @@ export default function RecuperarPassword() {
             maxLength={6}
             placeholder="123456"
             value={codigo}
-            onChange={(val) => setCodigo(val.replace(/\D/g, '').slice(0, 6))}
+            onChange={(val) => {
+              setCodigo(val.replace(/\D/g, '').slice(0, 6))
+              if (serverErrors.codigo) setServerErrors((prev) => ({ ...prev, codigo: '' }))
+              if (apiError) setApiError(null)
+            }}
+            onBlur={() => setTouched((prev) => ({ ...prev, codigo: true }))}
             error={codigoError}
           />
 
           <div className={styles.passwordRow}>
             <div className={styles.passwordCol}>
               <Field
+                id="recuperar-manual-nueva-password"
+                name="nueva_password"
                 label="Nueva contraseña"
                 type={showPassword ? 'text' : 'password'}
                 autoComplete="new-password"
                 enterKeyHint="next"
                 value={nuevaPassword}
-                onChange={setNuevaPassword}
+                onChange={(val) => {
+                  setNuevaPassword(val)
+                  if (serverErrors.nueva_password) setServerErrors((prev) => ({ ...prev, nueva_password: '' }))
+                  if (apiError) setApiError(null)
+                }}
+                onBlur={() => setTouched((prev) => ({ ...prev, nuevaPassword: true }))}
                 error={passwordError}
                 placeholder="Mínimo 8 caracteres"
                 rightSlot={
@@ -284,12 +373,21 @@ export default function RecuperarPassword() {
             </div>
             <div className={styles.passwordCol}>
               <Field
+                id="recuperar-manual-confirmar-password"
+                name="confirmar_password"
                 label="Confirmar"
                 type={showConfirmPassword ? 'text' : 'password'}
                 autoComplete="new-password"
                 enterKeyHint="done"
                 value={confirmarPassword}
-                onChange={setConfirmarPassword}
+                onChange={(val) => {
+                  setConfirmarPassword(val)
+                  if (serverErrors.confirmar_password) {
+                    setServerErrors((prev) => ({ ...prev, confirmar_password: '' }))
+                  }
+                  if (apiError) setApiError(null)
+                }}
+                onBlur={() => setTouched((prev) => ({ ...prev, confirmarPassword: true }))}
                 error={confirmarPasswordError}
                 placeholder="Repetí tu contraseña"
                 rightSlot={
@@ -325,8 +423,7 @@ export default function RecuperarPassword() {
               className={styles.manualCodeLink}
               onClick={() => {
                 setModoManual(false)
-                setHasSubmitted(false)
-                setApiError(null)
+                resetValidacion()
               }}
             >
               Volver a solicitar código
@@ -351,8 +448,7 @@ export default function RecuperarPassword() {
         mobileTitle="Revisá tu mail"
         onMobileBack={() => {
           setEnviado(false)
-          setHasSubmitted(false)
-          setApiError(null)
+          resetValidacion()
         }}
         mobileBackLabel="Cambiar email"
         leftPanel={<WppChatMockup />}
@@ -374,8 +470,7 @@ export default function RecuperarPassword() {
             fullWidth
             onClick={() => {
               setModoManual(true)
-              setHasSubmitted(false)
-              setApiError(null)
+              resetValidacion()
             }}
           >
             Ingresar código recibido
@@ -388,8 +483,7 @@ export default function RecuperarPassword() {
             style={{ marginTop: 10 }}
             onClick={() => {
               setEnviado(false)
-              setHasSubmitted(false)
-              setApiError(null)
+              resetValidacion()
             }}
           >
             Reenviar o cambiar email
@@ -413,12 +507,14 @@ export default function RecuperarPassword() {
       mobileBackLabel="Volver al inicio de sesión"
       leftPanel={<WppChatMockup />}
     >
-      <form onSubmit={handleSendCode} noValidate>
+      <form ref={formRef} onSubmit={handleSendCode} noValidate>
         <p className={styles.description}>
           Ingresá tu mail y te va a llegar un enlace y un código para restablecer tu contraseña.
         </p>
 
         <Field
+          id="recuperar-email"
+          name="email"
           label="Mail"
           type="email"
           autoComplete="email"
@@ -428,7 +524,12 @@ export default function RecuperarPassword() {
           spellCheck={false}
           enterKeyHint="send"
           value={email}
-          onChange={setEmail}
+          onChange={(val) => {
+            setEmail(val)
+            if (serverErrors.email) setServerErrors((prev) => ({ ...prev, email: '' }))
+            if (apiError) setApiError(null)
+          }}
+          onBlur={() => setTouched((prev) => ({ ...prev, email: true }))}
           autoFocus={esPunteroFino()}
           error={emailError}
           placeholder="tu@email.com"
@@ -452,8 +553,7 @@ export default function RecuperarPassword() {
             className={styles.manualCodeLink}
             onClick={() => {
               setModoManual(true)
-              setHasSubmitted(false)
-              setApiError(null)
+              resetValidacion()
             }}
           >
             ¿Ya tenés un código de recuperación? Ingresalo acá

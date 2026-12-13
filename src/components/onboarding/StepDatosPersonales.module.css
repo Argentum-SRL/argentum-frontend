@@ -30,7 +30,7 @@
   height: 44px;
   padding: 0 var(--control-pad-x);
   border-radius: 10px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   background: var(--surface);
   color: var(--text);
   font-size: 15px;
@@ -41,7 +41,7 @@
 :global([data-theme="dark"]) .input,
 :global(.dark) .input {
   background: var(--surface-hover);
-  border-color: var(--border-strong);
+  border-color: var(--border-control);
 }
 
 .input:focus,

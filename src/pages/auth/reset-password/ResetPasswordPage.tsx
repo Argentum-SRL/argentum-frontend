@@ -7,6 +7,7 @@ import { Field, Button, IconButton, LunarLoader } from '@/components/ui'
 import { validarResetToken, confirmarResetPassword } from '@/services/auth.service'
 import { sileo } from 'sileo'
 import { getErrorMessage } from '@/utils/errorMessages'
+import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
 import { validatePassword, validatePasswordConfirmation } from '@/utils/password.utils'
 import styles from './ResetPasswordPage.module.css'
 import { useTituloPagina } from '@/hooks/useTituloPagina'
@@ -32,6 +33,9 @@ export default function ResetPasswordPage() {
   const [loading, setLoading] = useState(false)
   const [apiError, setApiError] = useState<string | null>(null)
   const [hasSubmitted, setHasSubmitted] = useState(false)
+  const [touched, setTouched] = useState<{ nuevaPassword?: boolean; confirmarPassword?: boolean }>({})
+  const [serverErrors, setServerErrors] = useState<Record<string, string>>({})
+  const formRef = useRef<HTMLFormElement>(null)
 
   const initialized = useRef(false)
 
@@ -59,19 +63,34 @@ export default function ResetPasswordPage() {
   }, [token])
 
   // Validaciones inline
-  const passwordError = hasSubmitted ? validatePassword(nuevaPassword) : null
-  const confirmarPasswordError = hasSubmitted ? validatePasswordConfirmation(nuevaPassword, confirmarPassword) : null
+  const passwordError =
+    serverErrors.nueva_password ||
+    serverErrors.password ||
+    (hasSubmitted || touched.nuevaPassword ? validatePassword(nuevaPassword) : null)
+  const confirmarPasswordError =
+    serverErrors.confirmar_password ||
+    (hasSubmitted || touched.confirmarPassword
+      ? validatePasswordConfirmation(nuevaPassword, confirmarPassword)
+      : null)
 
   // 2. Procesar el envío de la nueva contraseña
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
+    if (loading) return
     setHasSubmitted(true)
+    setServerErrors({})
 
     const pError = validatePassword(nuevaPassword)
     const cpError = validatePasswordConfirmation(nuevaPassword, confirmarPassword)
 
-
-    if (pError || cpError || !token) return
+    if (pError || cpError || !token) {
+      const invalidos = [
+        pError ? 'nueva_password' : '',
+        cpError ? 'confirmar_password' : '',
+      ].filter(Boolean)
+      enfocarPrimerError(formRef.current, invalidos)
+      return
+    }
 
     setLoading(true)
     setApiError(null)
@@ -87,13 +106,20 @@ export default function ResetPasswordPage() {
         })
       }, 3000)
     } catch (err: unknown) {
+      const porCampo = erroresPorCampo(err)
+      if (Object.keys(porCampo).length > 0) {
+        setServerErrors(porCampo)
+        const campos = Object.keys(porCampo).map((c) => (c === 'password' ? 'nueva_password' : c))
+        enfocarPrimerError(formRef.current, campos)
+        return
+      }
       const error = err as { response?: { data?: { error?: { code?: string; message?: string } } } }
       const code = error.response?.data?.error?.code
 
       if (code === 'TOKEN_INVALIDO') {
         setStatus('invalido')
       } else {
-                const msg = getErrorMessage(
+        const msg = getErrorMessage(
           err,
           'No se pudo cambiar tu contraseña. Pedí un enlace nuevo y probá.'
         )
@@ -181,7 +207,7 @@ export default function ResetPasswordPage() {
       mobileBackLabel="Volver al inicio de sesión"
       leftPanel={<WppChatMockup />}
     >
-      <form onSubmit={handleSubmit} noValidate>
+      <form ref={formRef} onSubmit={handleSubmit} noValidate>
         <div className={styles.stepHeader}>
           <p className={styles.description}>
             Hola <strong>{nombre}</strong>, elegí tu nueva contraseña.
@@ -191,12 +217,21 @@ export default function ResetPasswordPage() {
         <div className={styles.passwordRow}>
           <div className={styles.passwordCol}>
             <Field
+              id="reset-nueva-password"
+              name="nueva_password"
               label="Nueva contraseña"
               type={showPassword ? 'text' : 'password'}
               autoComplete="new-password"
               enterKeyHint="next"
               value={nuevaPassword}
-              onChange={setNuevaPassword}
+              onChange={(val) => {
+                setNuevaPassword(val)
+                if (serverErrors.nueva_password || serverErrors.password) {
+                  setServerErrors((prev) => ({ ...prev, nueva_password: '', password: '' }))
+                }
+                if (apiError) setApiError(null)
+              }}
+              onBlur={() => setTouched((prev) => ({ ...prev, nuevaPassword: true }))}
               error={passwordError}
               placeholder="Mínimo 8 caracteres"
               rightSlot={
@@ -215,12 +250,21 @@ export default function ResetPasswordPage() {
           </div>
           <div className={styles.passwordCol}>
             <Field
+              id="reset-confirmar-password"
+              name="confirmar_password"
               label="Confirmar contraseña"
               type={showConfirmPassword ? 'text' : 'password'}
               autoComplete="new-password"
               enterKeyHint="done"
               value={confirmarPassword}
-              onChange={setConfirmarPassword}
+              onChange={(val) => {
+                setConfirmarPassword(val)
+                if (serverErrors.confirmar_password) {
+                  setServerErrors((prev) => ({ ...prev, confirmar_password: '' }))
+                }
+                if (apiError) setApiError(null)
+              }}
+              onBlur={() => setTouched((prev) => ({ ...prev, confirmarPassword: true }))}
               error={confirmarPasswordError}
               placeholder="Repetí tu contraseña"
               rightSlot={

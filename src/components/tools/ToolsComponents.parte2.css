@@ -56,7 +56,7 @@
   max-width: 100%;
   min-width: 0;
   border-radius: 12px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   background: var(--surface-alt);
   color: var(--text);
   padding: var(--space-md) var(--control-pad-x);
@@ -101,7 +101,7 @@
   max-width: 100%;
   min-width: 0;
   border-radius: 12px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   background: var(--surface-alt);
   color: var(--text);
   padding: var(--space-md) var(--space-4xl) var(--space-md) var(--control-pad-x);

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { esPunteroFino } from '@/utils/foco'
 import { 
   Search, Moon, Sun, User, LogOut, Wallet, Target, 
   PieChart, RefreshCw, LayoutDashboard, ArrowUpDown, 
@@ -64,9 +65,10 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
 
   const inputRef = useRef<HTMLInputElement>(null)
 
-  // Auto-focus input on open and clean state on close
+  // Auto-focus input on open (solo puntero fino) and clean state on close
   useEffect(() => {
     if (isOpen) {
+      if (!esPunteroFino()) return
       const timer = setTimeout(() => {
         inputRef.current?.focus()
       }, 50)
@@ -380,7 +382,9 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
             <Search size={18} className={styles.searchIcon} />
             <input
               ref={inputRef}
-              type="text"
+              type="search"
+              enterKeyHint="search"
+              autoComplete="off"
               className={styles.input}
               aria-label="Buscar en Argentum"
               placeholder="Buscar transacciones, billeteras, metas o acciones..."

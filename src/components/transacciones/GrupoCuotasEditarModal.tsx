@@ -2,7 +2,7 @@
  * Modal de edición en dos pasos para compras en cuotas.
  */
 import { esPunteroFino } from '@/utils/foco'
-import { useRef, useState, type RefObject } from 'react'
+import { useId, useRef, useState, type RefObject } from 'react'
 import { sileo } from 'sileo'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
@@ -95,6 +95,7 @@ export default function GrupoCuotasEditarModal({
     : localFieldErrors
   const step1FormRef = useRef<HTMLFormElement>(null)
   const step2FormRef = useRef<HTMLFormElement>(null)
+  const tarjetaLabelId = useId()
 
   const editPrecioContado =
     editingGrupo && precioContadoOverride?.grupoId === editingGrupo.id
@@ -103,6 +104,7 @@ export default function GrupoCuotasEditarModal({
 
   const handleSubmitPaso1 = (e: React.FormEvent) => {
     e.preventDefault()
+    if (saving || savingPrecioContado) return
     const nuevos: Record<string, string> = {}
     if (editMonto === null || editMonto <= 0) {
       nuevos.monto_total_nuevo = 'Ingresá un monto total mayor a 0.'
@@ -125,6 +127,7 @@ export default function GrupoCuotasEditarModal({
 
   const handleSubmitPaso2 = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (saving || savingPrecioContado) return
     if (!editingGrupo) return
     if (editPrecioContado !== null && editPrecioContado <= 0) {
       setFieldErrors({
@@ -204,6 +207,7 @@ export default function GrupoCuotasEditarModal({
                 <form
                   ref={step1FormRef}
                   className={styles.formContainer}
+                  noValidate
                   onSubmit={handleSubmitPaso1}
                 >
                   <div
@@ -228,7 +232,7 @@ export default function GrupoCuotasEditarModal({
                       {/* Bloque 1: Monto total recalculado */}
                       <div data-modal-block>
                         <div className={styles.formField} data-modal-field>
-                          <label className={styles.fieldLabel}>Monto total recalculado</label>
+                          <label htmlFor="edit-cuota-monto" className={styles.fieldLabel}>Monto total recalculado</label>
                           <MontoInput
                             id="edit-cuota-monto"
                             name="monto_total_nuevo"
@@ -249,8 +253,13 @@ export default function GrupoCuotasEditarModal({
 
                       {/* Bloque 2: Tarjeta de crédito */}
                       <div data-modal-block>
-                        <div className={styles.formField} data-modal-field>
-                          <label className={styles.fieldLabel}>Tarjeta de crédito</label>
+                        <div
+                          className={styles.formField}
+                          data-modal-field
+                          role="group"
+                          aria-labelledby={tarjetaLabelId}
+                        >
+                          <span id={tarjetaLabelId} className={styles.fieldLabel}>Tarjeta de crédito</span>
                           {tarjetasCarousel.length === 0 ? (
                             <div className={styles.emptyWalletBox}>
                               <div className={styles.emptyWalletIcon}>
@@ -329,6 +338,7 @@ export default function GrupoCuotasEditarModal({
                 <form
                   ref={step2FormRef}
                   className={styles.formContainer}
+                  noValidate
                   onSubmit={handleSubmitPaso2}
                 >
                   <div
@@ -369,6 +379,8 @@ export default function GrupoCuotasEditarModal({
                             <input
                               id="edit-cuota-desc"
                               type="text"
+                              enterKeyHint="done"
+                              autoCapitalize="sentences"
                               className={styles.fieldInput}
                               value={editDesc}
                               onChange={(e) => setEditDesc(e.target.value)}

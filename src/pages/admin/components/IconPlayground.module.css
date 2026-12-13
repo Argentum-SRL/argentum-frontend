@@ -103,7 +103,7 @@
 }
 
 .replayBtn:hover {
-  background: var(--primary-hover);
+  background: var(--primary-solid-hover);
 }
 
 .replayBtn:focus-visible {
@@ -209,7 +209,7 @@
 }
 
 .categoryBtnActive:hover {
-  background: var(--primary-hover);
+  background: var(--primary-solid-hover);
   color: var(--on-dark-text);
 }
 
@@ -228,11 +228,12 @@
 .searchInput {
   width: 256px;
   max-width: 100%;
-  padding: var(--space-sm) var(--control-pad-x);
+  height: var(--control-h-sm);
+  padding: 0 var(--control-pad-x);
   font-size: 12px;
   border-radius: 12px;
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   color: var(--text);
   outline: none;
   box-sizing: border-box;
@@ -284,7 +285,7 @@
 }
 
 .pillOptionActive:hover {
-  background: var(--primary-hover);
+  background: var(--primary-solid-hover);
   color: var(--on-dark-text);
 }
 
@@ -312,7 +313,7 @@
 }
 
 .iconCard:hover {
-  border-color: var(--border-strong);
+  border-color: var(--border-control);
 }
 
 .cardHeader {

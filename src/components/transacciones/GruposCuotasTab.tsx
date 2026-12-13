@@ -740,7 +740,9 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
           <Search size={16} className={styles.mobileExpandedSearchIcon} />
           <input
             ref={searchInputRef}
-            type="text"
+            type="search"
+            enterKeyHint="search"
+            autoComplete="off"
             className={styles.mobileExpandedSearchInput}
             aria-label="Buscar cuotas"
             placeholder="Buscar cuotas..."
@@ -778,7 +780,9 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
           <div className={styles.searchBoxDesktop}>
             <Search size={15} className={styles.searchIcon} />
             <input
-              type="text"
+              type="search"
+              enterKeyHint="search"
+              autoComplete="off"
               className={styles.searchInput}
               aria-label="Buscar cuotas"
               placeholder="Buscar cuotas..."

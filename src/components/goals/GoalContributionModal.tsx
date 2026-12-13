@@ -1,4 +1,4 @@
-import { useMemo, useEffect, useReducer, useRef, useState, useCallback } from 'react'
+import { useMemo, useEffect, useReducer, useRef, useState, useCallback, useId } from 'react'
 import {
   Plus,
   Minus,
@@ -24,6 +24,7 @@ import { sileo } from 'sileo'
 import { TextoConAyuda, DateInput, Button, IconButton, ModalFooter } from '@/components/ui'
 import { AYUDAS } from '@/data/ayudas'
 import { getErrorMessage } from '@/utils/errorMessages'
+import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
 import { nuevaClaveOperacion } from '@/services/api'
 import { useBorrador } from '@/hooks/useBorrador'
 import modalStyles from '@/components/ui/Modal/Modal.module.css'
@@ -105,8 +106,14 @@ export default function GoalContributionModal({
 }: GoalContributionModalProps) {
   const [state, dispatch] = useReducer(formReducer, initialState)
   const [animClass, setAnimClass] = useState('')
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+  const formStep2Ref = useRef<HTMLFormElement>(null)
   const cardRefs = useRef<Map<string, HTMLDivElement>>(new Map())
   const claveOperacionRef = useRef<string>('')
+  const uid = useId()
+  const walletLabelId = `${uid}-wallet-label`
+  const fechaInputId = `${uid}-fecha`
+  const cotizacionInputId = `${uid}-cotizacion`
 
   const {
     step, tipo, monto, moneda, billetera_id, fecha, cotizacion_usada, isSubmitting, localError
@@ -190,6 +197,7 @@ export default function GoalContributionModal({
       claveOperacionRef.current = nuevaClaveOperacion()
       const timer = setTimeout(() => {
         setSimulacion(null)
+        setFieldErrors({})
         dispatch({ type: 'RESET', goal, billeteras })
         setAnimClass('')
       }, 0)
@@ -291,6 +299,8 @@ export default function GoalContributionModal({
   }
 
   const handleSubmit = async () => {
+    if (isSubmitting) return
+    setFieldErrors({})
     const hoyStr = getTodayString()
     if (fecha > hoyStr) {
       dispatch({ type: 'SET_FIELD', field: 'localError', value: 'La fecha no puede ser futura' })
@@ -312,13 +322,18 @@ export default function GoalContributionModal({
         cotizacion_usada: needsExchangeRate ? cotizacion_usada : null
       }, claveOperacionRef.current)
       claveOperacionRef.current = nuevaClaveOperacion()
-            sileo.success({
+      sileo.success({
         title: tipo === 'aporte' ? 'Aporte guardado.' : 'Retiro guardado.',
       })
       limpiar()
       onSuccess()
       onClose()
     } catch (err: unknown) {
+      const porCampo = erroresPorCampo(err)
+      if (Object.keys(porCampo).length > 0) {
+        setFieldErrors(porCampo)
+        enfocarPrimerError(formStep2Ref.current, Object.keys(porCampo))
+      }
       const msg = getErrorMessage(err, 'No se pudo guardar el movimiento.')
       dispatch({ type: 'SET_FIELD', field: 'localError', value: msg })
     } finally {
@@ -343,8 +358,9 @@ export default function GoalContributionModal({
         {/* ──── PASO 1: Monto, Tipo y Billetera ──── */}
         {step === 1 && (
           <div className={`${styles.slide} ${animClass}`} data-modal-frame>
-            <form 
+            <form
               className={styles.formContainer}
+              noValidate
               onSubmit={(e) => {
                 e.preventDefault()
                 goNext()
@@ -434,11 +450,11 @@ export default function GoalContributionModal({
 
                 {/* Bloque 2: Selector de Billetera */}
                 <div data-modal-block>
-                  <div className={styles.formField} data-modal-field>
+                  <div className={styles.formField} data-modal-field role="group" aria-labelledby={walletLabelId}>
                     <div className={styles.labelWithBalance}>
-                      <label className={styles.fieldLabel}>
+                      <span id={walletLabelId} className={styles.fieldLabel}>
                         {tipo === 'aporte' ? '¿De dónde sale la plata?' : '¿A dónde va la plata?'}
-                      </label>
+                      </span>
                       {selectedBilletera && (
                         <span className={styles.balanceInfo}>
                           Disponible: {formatMonto(selectedBilletera.saldo_actual, selectedBilletera.moneda as 'ARS' | 'USD')}
@@ -495,8 +511,10 @@ export default function GoalContributionModal({
         {/* ──── PASO 2: Confirmación, Fecha y Conversión ──── */}
         {step === 2 && (
           <div className={`${styles.slide} ${animClass}`} data-modal-frame>
-            <form 
+            <form
+              ref={formStep2Ref}
               className={styles.formContainer}
+              noValidate
               onSubmit={(e) => {
                 e.preventDefault()
                 handleSubmit()
@@ -574,30 +592,34 @@ export default function GoalContributionModal({
                   <div data-modal-block>
                     <div className={styles.exchangeBox}>
                       <div className={styles.exchangeHeader}>
-                        <TrendingUp size={15} />
-                        <span>Conversión de moneda</span>
+                        <TrendingUp size={15} aria-hidden="true" />
+                        <span>Conversión de moneda (1 {moneda === 'ARS' ? 'peso' : 'dólar'} en {goal.moneda === 'ARS' ? 'pesos' : 'dólares'})</span>
                       </div>
                       <div className={styles.exchangeGrid}>
                         <div className={styles.rateInputWrap}>
-                          <span className={styles.rateUnitLabel}>1 {moneda === 'ARS' ? 'peso' : 'dólar'} =</span>
-                          <input
-                            type="number"
-                            aria-label="Cotización de conversión"
-                            step="any"
-                            min="0.0001"
-                            max="9999999"
-                            className={styles.rateInput}
-                            value={cotizacion_usada || ''}
-                            onChange={(e) => {
-                              const v = parseFloat(e.target.value) || 0
+                          <MontoInput
+                            id={cotizacionInputId}
+                            name="cotizacion_usada"
+                            label="Cotización de conversión"
+                            allowDecimals={true}
+                            moneda={goal.moneda as 'ARS' | 'USD'}
+                            variant="outlined"
+                            compact
+                            hideCurrency
+                            enterKeyHint="done"
+                            max={9999999}
+                            value={cotizacion_usada > 0 ? cotizacion_usada : null}
+                            onChange={(v) => {
                               cotizacionManualRef.current = true
-                              setField('cotizacion_usada', v)
+                              setField('cotizacion_usada', v ?? 0)
+                              if (fieldErrors.cotizacion_usada) {
+                                setFieldErrors((prev) => ({ ...prev, cotizacion_usada: '' }))
+                              }
                             }}
-                            title="Cotización de la moneda"
+                            error={fieldErrors.cotizacion_usada}
                           />
-                          <span className={styles.rateUnitLabel}>{goal.moneda === 'ARS' ? 'pesos' : 'dólares'}</span>
                         </div>
-                        <ArrowRight size={15} color="var(--primary)" />
+                        <ArrowRight size={15} color="var(--primary)" aria-hidden="true" />
                         <div className={styles.resultInfo}>
                           Impacto en meta: <br />
                           <span className={styles.bold}>{formatMonto(resultInGoalCurrency, goal.moneda as 'ARS' | 'USD')}</span>
@@ -610,10 +632,16 @@ export default function GoalContributionModal({
                 {/* Bloque 3: Fecha */}
                 <div data-modal-block>
                   <div className={styles.formField} data-modal-field>
-                    <label className={styles.fieldLabel}>Fecha</label>
+                    <label htmlFor={fechaInputId} className={styles.fieldLabel}>Fecha</label>
                     <DateInput
+                      id={fechaInputId}
+                      name="fecha"
                       value={fecha}
-                      onChange={val => setField('fecha', val)}
+                      onChange={val => {
+                        setField('fecha', val)
+                        if (fieldErrors.fecha) setFieldErrors((prev) => ({ ...prev, fecha: '' }))
+                      }}
+                      error={fieldErrors.fecha}
                     />
                   </div>
                 </div>

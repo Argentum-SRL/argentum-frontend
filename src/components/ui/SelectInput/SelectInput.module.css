@@ -1,7 +1,7 @@
 .wrapper {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--modal-label-gap);
   position: relative;
 }
 
@@ -57,6 +57,10 @@
   border-color: var(--border-control);
 }
 
+.trigger:hover:not(:disabled):not(:focus):not(.triggerError) {
+  border-color: var(--border-hover);
+}
+
 .trigger:focus,
 .trigger:focus-visible {
   outline: none;
@@ -73,6 +77,16 @@
 :global([data-theme="dark"]) .triggerWrap .triggerError,
 :global(.dark) .triggerWrap .triggerError {
   border-color: var(--error);
+}
+
+.triggerWrap .triggerError:focus,
+.triggerWrap .triggerError:focus-visible,
+:global([data-theme="dark"]) .triggerWrap .triggerError:focus,
+:global(.dark) .triggerWrap .triggerError:focus,
+:global([data-theme="dark"]) .triggerWrap .triggerError:focus-visible,
+:global(.dark) .triggerWrap .triggerError:focus-visible {
+  border-color: var(--error);
+  box-shadow: var(--elevation-focus-error);
 }
 
 .triggerDisabled {
@@ -101,11 +115,17 @@
 
 .errorMsg {
   font-size: 12px;
+  line-height: var(--leading-normal);
   color: var(--error);
   display: flex;
-  align-items: center;
-  gap: 4px;
+  align-items: flex-start;
+  gap: var(--space-xs);
   min-width: 0;
+}
+
+.errorIcon {
+  flex-shrink: 0;
+  margin-top: 2px;
 }
 
 .sm .trigger {
@@ -246,7 +266,14 @@
   border-radius:8px;
 }
 
-.option:hover {
+.option:hover,
+.optionActive {
+  background: var(--surface-hover);
+}
+
+.option:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
   background: var(--surface-hover);
 }
 

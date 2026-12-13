@@ -31,80 +31,9 @@
   margin-bottom: 20px;
 }
 
-.permisoLabel {
-  display: flex;
+.permisoCheckboxControl {
   align-items: flex-start;
-  gap: 8px;
-  cursor: pointer;
-}
-
-.checkboxControl {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  margin-top: var(--space-2xs);
-  flex-shrink: 0;
-}
-
-.permisoCheckbox {
-  position: absolute;
-  inset: -12px;
-  width: 44px;
-  height: 44px;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-  z-index: 1;
-}
-
-.permisoCheckbox:disabled {
-  cursor: not-allowed;
-}
-
-.moduloCheck {
-  width: 20px;
-  height: 20px;
-  border-radius: 6px;
-  border: 1.5px solid var(--border);
-  background: var(--surface);
-  color: transparent;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  pointer-events: none;
-  transition: border-color var(--motion-fast) ease, background-color var(--motion-fast) ease, color var(--motion-fast) ease;
-}
-
-:global([data-theme="dark"]) .moduloCheck,
-:global(.dark) .moduloCheck {
-  border-color: var(--border-hover);
-  background: var(--surface-alt);
-}
-
-.moduloCheckActive {
-  background: var(--primary-solid);
-  border-color: var(--primary-solid);
-  color: var(--primary-contrast);
-}
-
-:global([data-theme="dark"]) .moduloCheckActive,
-:global(.dark) .moduloCheckActive {
-  background: var(--primary-solid);
-  border-color: var(--primary-solid);
-  color: var(--primary-contrast);
-}
-
-.moduloCheckDisabled {
-  opacity: var(--control-disabled-opacity);
-}
-
-.permisoCheckbox:focus-visible + .moduloCheck {
-  border-color: var(--primary);
-  box-shadow: var(--focus-ring);
+  width: 100%;
 }
 
 .permisoTexto {
@@ -118,10 +47,4 @@
   font-size: 0.75rem;
   color: var(--text-2);
   margin-left: calc(20px + var(--space-sm));
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .moduloCheck {
-    transition: none;
-  }
 }

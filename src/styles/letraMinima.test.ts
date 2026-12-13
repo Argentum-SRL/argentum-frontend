@@ -331,7 +331,6 @@ const EXCEPCIONES: ReadonlyArray<readonly [string, string, CategoriaChica]> = [
   ['pages/app/perfil/components/TabSeguridad.module.css', '.badgeVerified', 'chip-badge'],
   ['pages/app/perfil/components/TabSeguridad.module.css', '.badgePending', 'chip-badge'],
   ['pages/app/perfil/components/TabSeguridad.module.css', '.badgeNeutral', 'chip-badge'],
-  ['pages/app/perfil/components/TabSeguridad.module.css', '.fieldLabel', 'eyebrow'],
   ['pages/app/perfil/components/TabSeguridad.module.css', '.reqTitle', 'eyebrow'],
   ['pages/app/perfil/PerfilPage.parte1.css', '.statusChip', 'chip-badge'],
   ['pages/app/perfil/PerfilPage.parte1.css', '.chipSub', 'chip-badge'],

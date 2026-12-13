@@ -1,16 +1,17 @@
 import { type FormEvent, useState, useEffect, useCallback, useRef } from 'react'
 import { esPunteroFino } from '@/utils/foco'
 import { useNavigate, Link } from 'react-router-dom'
-import { Eye, EyeOff, Check } from '@/components/ui/icons'
+import { Eye, EyeOff } from '@/components/ui/icons'
 import GoogleLoginButton from '@/components/ui/GoogleLoginButton/GoogleLoginButton'
 import AuthLayout from '@/components/auth/AuthLayout/AuthLayout'
 import DashboardMockup from '@/components/mock/DashboardMockup/DashboardMockup'
-import { Field, Button, IconButton } from '@/components/ui'
+import { Field, Button, IconButton, Checkbox } from '@/components/ui'
 import { registerWithEmail, loginWithGoogle } from '@/services/auth.service'
 import { manejarRespuestaAuth } from '@/utils/authRedirect'
 import { emailParaVerificar } from '@/utils/registro'
 import { useAuth } from '@/hooks/useAuth'
 import { getErrorMessage } from '@/utils/errorMessages'
+import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
 import { validatePassword, validatePasswordConfirmation } from '@/utils/password.utils'
 import { reportarErrorFrontend } from '@/services/reporteError.service'
 import styles from './RegisterPage.module.css'
@@ -75,6 +76,15 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false)
   const [apiError, setApiError] = useState<string | null>(null)
   const [hasSubmitted, setHasSubmitted] = useState(false)
+  const [touched, setTouched] = useState<{
+    nombre?: boolean
+    apellido?: boolean
+    email?: boolean
+    password?: boolean
+    confirmPassword?: boolean
+  }>({})
+  const [serverErrors, setServerErrors] = useState<Record<string, string>>({})
+  const formRef = useRef<HTMLFormElement>(null)
   const [aceptaTerminos, setAceptaTerminos] = useState(false)
   const [turnstileToken, setTurnstileToken] = useState('')
   const turnstileContainerRef = useRef<HTMLDivElement>(null)
@@ -258,16 +268,26 @@ export default function RegisterPage() {
     }
   }, [isAuthenticated, usuario, navigate])
 
-  const nombreError = hasSubmitted ? validateName(nombre, 'nombre') : null
-  const apellidoError = hasSubmitted ? validateName(apellido, 'apellido') : null
-  const emailError = hasSubmitted ? validateEmail(email) : null
-  const passwordError = hasSubmitted ? validatePassword(password) : null
-  const confirmPasswordError = hasSubmitted ? validatePasswordConfirmation(password, confirmPassword) : null
+  const nombreError =
+    serverErrors.nombre || (hasSubmitted || touched.nombre ? validateName(nombre, 'nombre') : null)
+  const apellidoError =
+    serverErrors.apellido || (hasSubmitted || touched.apellido ? validateName(apellido, 'apellido') : null)
+  const emailError =
+    serverErrors.email || (hasSubmitted || touched.email ? validateEmail(email) : null)
+  const passwordError =
+    serverErrors.password || (hasSubmitted || touched.password ? validatePassword(password) : null)
+  const confirmPasswordError =
+    serverErrors.confirm_password ||
+    (hasSubmitted || touched.confirmPassword
+      ? validatePasswordConfirmation(password, confirmPassword)
+      : null)
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
+    if (loading) return
     setHasSubmitted(true)
-    
+    setServerErrors({})
+
     const nError = validateName(nombre, 'nombre')
     const aError = validateName(apellido, 'apellido')
     const eError = validateEmail(email)
@@ -275,6 +295,15 @@ export default function RegisterPage() {
     const cpError = validatePasswordConfirmation(password, confirmPassword)
 
     if (nError || aError || eError || pError || cpError || !aceptaTerminos) {
+      const invalidos = [
+        nError ? 'nombre' : '',
+        aError ? 'apellido' : '',
+        eError ? 'email' : '',
+        pError ? 'password' : '',
+        cpError ? 'confirm_password' : '',
+        !aceptaTerminos ? 'acepta-terminos' : '',
+      ].filter(Boolean)
+      enfocarPrimerError(formRef.current, invalidos)
       return
     }
 
@@ -296,6 +325,12 @@ export default function RegisterPage() {
 
       navigate('/auth/verificar-email', { replace: true, state: { email: emailParaVerificar(email) } })
     } catch (err: unknown) {
+      const porCampo = erroresPorCampo(err)
+      if (Object.keys(porCampo).length > 0) {
+        setServerErrors(porCampo)
+        enfocarPrimerError(formRef.current, Object.keys(porCampo))
+        return
+      }
       setApiError(
         getErrorMessage(
           err,
@@ -342,18 +377,23 @@ export default function RegisterPage() {
       leftPanel={<DashboardMockup />}
       compact
     >
-      <form onSubmit={handleSubmit} noValidate>
+      <form ref={formRef} onSubmit={handleSubmit} noValidate>
         <div className={styles.nameRow}>
           <div className={styles.nameCol}>
             <Field
               id="register-nombre"
-              name="given-name"
+              name="nombre"
               autoComplete="given-name"
+              autoCapitalize="words"
               enterKeyHint="next"
               label="Nombre"
               type="text"
               value={nombre}
-              onChange={setNombre}
+              onChange={(val) => {
+                setNombre(val)
+                if (serverErrors.nombre) setServerErrors((prev) => ({ ...prev, nombre: '' }))
+              }}
+              onBlur={() => setTouched((prev) => ({ ...prev, nombre: true }))}
               autoFocus={esPunteroFino()}
               error={nombreError}
               placeholder="Juan"
@@ -362,13 +402,18 @@ export default function RegisterPage() {
           <div className={styles.nameCol}>
             <Field
               id="register-apellido"
-              name="family-name"
+              name="apellido"
               autoComplete="family-name"
+              autoCapitalize="words"
               enterKeyHint="next"
               label="Apellido"
               type="text"
               value={apellido}
-              onChange={setApellido}
+              onChange={(val) => {
+                setApellido(val)
+                if (serverErrors.apellido) setServerErrors((prev) => ({ ...prev, apellido: '' }))
+              }}
+              onBlur={() => setTouched((prev) => ({ ...prev, apellido: true }))}
               error={apellidoError}
               placeholder="Pérez"
             />
@@ -387,7 +432,11 @@ export default function RegisterPage() {
           label="Mail"
           type="email"
           value={email}
-          onChange={setEmail}
+          onChange={(val) => {
+            setEmail(val)
+            if (serverErrors.email) setServerErrors((prev) => ({ ...prev, email: '' }))
+          }}
+          onBlur={() => setTouched((prev) => ({ ...prev, email: true }))}
           error={emailError}
           placeholder="tu@email.com"
         />
@@ -396,13 +445,17 @@ export default function RegisterPage() {
           <div className={styles.passwordCol}>
             <Field
               id="register-password"
-              name="new-password"
+              name="password"
               autoComplete="new-password"
               enterKeyHint="next"
               label="Contraseña"
               type={showPassword ? 'text' : 'password'}
               value={password}
-              onChange={setPassword}
+              onChange={(val) => {
+                setPassword(val)
+                if (serverErrors.password) setServerErrors((prev) => ({ ...prev, password: '' }))
+              }}
+              onBlur={() => setTouched((prev) => ({ ...prev, password: true }))}
               error={passwordError}
               placeholder="Mín. 8 caracteres"
               rightSlot={
@@ -421,13 +474,17 @@ export default function RegisterPage() {
           <div className={styles.passwordCol}>
             <Field
               id="register-confirm-password"
-              name="confirm-password"
+              name="confirm_password"
               autoComplete="new-password"
               enterKeyHint="done"
               label="Repetir"
               type={showConfirmPassword ? 'text' : 'password'}
               value={confirmPassword}
-              onChange={setConfirmPassword}
+              onChange={(val) => {
+                setConfirmPassword(val)
+                if (serverErrors.confirm_password) setServerErrors((prev) => ({ ...prev, confirm_password: '' }))
+              }}
+              onBlur={() => setTouched((prev) => ({ ...prev, confirmPassword: true }))}
               error={confirmPasswordError}
               placeholder="Repetí tu clave"
               rightSlot={
@@ -446,24 +503,26 @@ export default function RegisterPage() {
         </div>
 
         <div className={styles.termsRow}>
-          <span className={styles.checkboxControl}>
-            <input
-              id="acepta-terminos"
-              type="checkbox"
-              checked={aceptaTerminos}
-              onChange={(e) => setAceptaTerminos(e.target.checked)}
-              className={styles.checkboxNative}
-            />
-            <span
-              className={[styles.moduloCheck, aceptaTerminos ? styles.moduloCheckActive : ''].filter(Boolean).join(' ')}
-              aria-hidden="true"
-            >
-              {aceptaTerminos && <Check size={12} strokeWidth={2.5} />}
-            </span>
-          </span>
-          <label htmlFor="acepta-terminos" className={styles.checkboxLabel}>
-            Acepto los <Link to="/terminos" target="_blank" rel="noopener noreferrer" className={styles.termsLink}>Términos</Link>, la <Link to="/terminos#politica" target="_blank" rel="noopener noreferrer" className={styles.termsLink}>Política de Privacidad</Link> (incl. IA) y confirmo ser mayor de 18 años.
-          </label>
+          <Checkbox
+            id="acepta-terminos"
+            name="acepta_terminos"
+            checked={aceptaTerminos}
+            onChange={setAceptaTerminos}
+            className={styles.termsCheckbox}
+            label={
+              <span className={styles.termsText}>
+                Acepto los{' '}
+                <Link to="/terminos" target="_blank" rel="noopener noreferrer" className={styles.termsLink}>
+                  Términos
+                </Link>
+                , la{' '}
+                <Link to="/terminos#politica" target="_blank" rel="noopener noreferrer" className={styles.termsLink}>
+                  Política de Privacidad
+                </Link>{' '}
+                (incl. IA) y confirmo ser mayor de 18 años.
+              </span>
+            }
+          />
         </div>
 
         <div className={styles.turnstileWrap}>

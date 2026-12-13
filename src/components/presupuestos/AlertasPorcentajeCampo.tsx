@@ -159,6 +159,7 @@ export default function AlertasPorcentajeCampo({
                         className={styles.porcentajeField}
                         aria-label={`Porcentaje del aviso ${indice + 1}`}
                         aria-invalid={errorFila ? true : undefined}
+                        aria-describedby={errorFila ? `presupuesto-alerta-error-${indice}` : undefined}
                         autoComplete="off"
                         autoCorrect="off"
                         spellCheck={false}
@@ -188,7 +189,15 @@ export default function AlertasPorcentajeCampo({
                     )}
                   </div>
 
-                  {errorFila && <p className={styles.errorText}>{errorFila}</p>}
+                  {errorFila && (
+                    <p
+                      id={`presupuesto-alerta-error-${indice}`}
+                      role="alert"
+                      className={styles.errorText}
+                    >
+                      {errorFila}
+                    </p>
+                  )}
                 </div>
               )
             })}

@@ -1,4 +1,4 @@
-import React, { useState, useReducer, useRef, useEffect, useMemo } from 'react'
+import React, { useState, useReducer, useRef, useEffect, useMemo, useId } from 'react'
 import { esPunteroFino } from '@/utils/foco'
 import {
   ChevronLeft,
@@ -294,6 +294,10 @@ export const TarjetaModal: React.FC = () => {
   const { getData, close } = useModal()
   const data = getData('tarjeta')
   const { usuario } = useAuth()
+  const uid = useId()
+  const redLabelId = `${uid}-red-label`
+  const cuentaLabelId = `${uid}-cuenta-label`
+  const fechasLabelId = `${uid}-fechas-label`
 
   const [state, dispatch] = useReducer(tarjetaReducer, data, getInitialTarjetaState)
   const [step, setStep] = useState<1 | 2 | 3>(1)
@@ -574,6 +578,7 @@ export const TarjetaModal: React.FC = () => {
   }
 
   const handleSubmit = async () => {
+    if (state.loading) return
     dispatch({ type: 'SET_FIELD', field: 'loading', value: true })
     dispatch({ type: 'SET_FIELD', field: 'error', value: null })
 
@@ -689,6 +694,7 @@ export const TarjetaModal: React.FC = () => {
           <div className={`${styles.slide} ${animClass}`} data-modal-frame>
             <form
               className={styles.formContainer}
+              noValidate
               onSubmit={(e) => {
                 e.preventDefault()
                 goNext()
@@ -712,8 +718,8 @@ export const TarjetaModal: React.FC = () => {
                 {/* Bloque 1: Red de la tarjeta y últimos 4 dígitos */}
                 <div data-modal-block>
                   {/* Red de la tarjeta (Apple Interactive Brand Tiles con efecto 3D Wallet) */}
-                  <div className={styles.formField} data-modal-field>
-                    <label className={styles.fieldLabel}>Red de la tarjeta</label>
+                  <div className={styles.formField} data-modal-field role="group" aria-labelledby={redLabelId}>
+                    <span id={redLabelId} className={styles.fieldLabel}>Red de la tarjeta</span>
                     <div className={styles.redGrid}>
                       {Object.entries(RED_CUSTOM_LABELS).map(([id, label]) => {
                         const isActive = state.red === id
@@ -804,6 +810,8 @@ export const TarjetaModal: React.FC = () => {
                       id="tarjeta-apodo"
                       type="text"
                       maxLength={50}
+                      enterKeyHint="next"
+                      autoCapitalize="sentences"
                       className={styles.fieldInput}
                       value={state.apodo}
                       onChange={(e) => dispatch({ type: 'SET_FIELD', field: 'apodo', value: e.target.value })}
@@ -818,8 +826,8 @@ export const TarjetaModal: React.FC = () => {
                 {/* Bloque 3: Cuenta bancaria asociada (solo si no viene fija) */}
                 {(!data.billeteraId && !data.tarjeta && bancarias.length > 0) && (
                   <div data-modal-block>
-                    <div className={styles.formField} data-modal-field>
-                      <label className={styles.fieldLabel}>Cuenta bancaria asociada</label>
+                    <div className={styles.formField} data-modal-field role="group" aria-labelledby={cuentaLabelId}>
+                      <span id={cuentaLabelId} className={styles.fieldLabel}>Cuenta bancaria asociada</span>
                       <div data-modal-carousel>
                         <div data-modal-carousel-track ref={carouselRef}>
                           {bancarias.map((b: Billetera) => (
@@ -877,6 +885,7 @@ export const TarjetaModal: React.FC = () => {
           <div className={`${styles.slide} ${animClass}`} data-modal-frame>
             <form
               className={styles.formContainer}
+              noValidate
               onSubmit={(e) => {
                 e.preventDefault()
                 goNext()
@@ -906,9 +915,9 @@ export const TarjetaModal: React.FC = () => {
               <div className={styles.formBody} data-modal-stack>
                 {/* Bloque 1: Fechas del resumen */}
                 <div data-modal-block>
-                  <div className={styles.formField} data-modal-field>
+                  <div className={styles.formField} data-modal-field role="group" aria-labelledby={fechasLabelId}>
                     <div className={styles.fieldHeader}>
-                      <label className={styles.fieldLabel}>Fechas del resumen</label>
+                      <span id={fechasLabelId} className={styles.fieldLabel}>Fechas del resumen</span>
                       <span className={styles.fieldHintTighter}>
                         <TextoConAyuda
                           texto="Las tres figuran en tu último resumen."
@@ -1055,12 +1064,14 @@ export const TarjetaModal: React.FC = () => {
                           aria-label="Recargo compras en Dólares (%)"
                           id="percepcion-me"
                           type="number"
+                          inputMode="decimal"
                           min={0}
                           max={100}
                           step="0.5"
                           className={styles.percepcionInputNumber}
                           value={state.percepcionMonedaExtranjera}
                           onChange={(e) => dispatch({ type: 'SET_FIELD', field: 'percepcionMonedaExtranjera', value: Number(e.target.value) })}
+                          onWheel={(e) => e.currentTarget.blur()}
                         />
                         <span className={styles.percepcionSuffixText}>%</span>
                       </div>
@@ -1092,6 +1103,7 @@ export const TarjetaModal: React.FC = () => {
           <div className={`${styles.slide} ${animClass}`} data-modal-frame>
             <form
               className={styles.formContainer}
+              noValidate
               onSubmit={(e) => {
                 e.preventDefault()
                 handleSubmit()

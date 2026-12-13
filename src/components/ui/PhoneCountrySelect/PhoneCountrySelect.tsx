@@ -1,7 +1,8 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react'
+import React, { useState, useRef, useEffect, useCallback, useId } from 'react'
 import { createPortal } from 'react-dom'
 import { ChevronDown, Check } from '@/components/ui/icons'
 import Modal from '@/components/ui/Modal/Modal'
+import { useDevolverFoco } from '@/hooks/useDevolverFoco'
 import { useViewport } from '@/hooks/useViewport'
 import styles from './PhoneCountrySelect.module.css'
 
@@ -11,7 +12,7 @@ export interface Country {
   nombre?: string
 }
 
-interface PhoneCountrySelectProps {
+export interface PhoneCountrySelectProps {
   value: string
   onChange: (value: string) => void
   countries: Country[]
@@ -24,10 +25,16 @@ export const PhoneCountrySelect: React.FC<PhoneCountrySelectProps> = ({
   countries,
   disabled,
 }) => {
+  const listboxId = useId()
   const [open, setOpen] = useState(false)
+  useDevolverFoco(open)
   const { esCelular: isMobile } = useViewport()
   const wrapperRef = useRef<HTMLDivElement>(null)
   const panelElRef = useRef<HTMLDivElement | null>(null)
+
+  const closePanel = useCallback(() => {
+    setOpen(false)
+  }, [])
 
   // Calcula y actualiza la posición fija del panel desktop acotada al viewport
   const updatePosition = useCallback(() => {
@@ -73,29 +80,56 @@ export const PhoneCountrySelect: React.FC<PhoneCountrySelectProps> = ({
       if (
         wrapperRef.current && !wrapperRef.current.contains(e.target as Node) &&
         panelElRef.current && !panelElRef.current.contains(e.target as Node)
-      ) setOpen(false)
+      ) closePanel()
     }
     document.addEventListener('mousedown', handler)
     return () => document.removeEventListener('mousedown', handler)
-  }, [open])
+  }, [open, closePanel])
+
+  // Cierre por Escape en escritorio
+  useEffect(() => {
+    if (!open || isMobile) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        closePanel()
+      }
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [open, isMobile, closePanel])
 
   const selected = countries.find(c => c.codigo === value)
 
   const optionsList = (
-    <div className={styles.optionsList} data-modal-block>
-      {countries.map(c => (
-        <button
-          key={c.codigo}
-          type="button"
-          className={[styles.option, c.codigo === value ? styles.optionSelected : ''].filter(Boolean).join(' ')}
-          onClick={() => { onChange(c.codigo); setOpen(false) }}
-        >
-          <span className={styles.optionFlag}>{c.bandera}</span>
-          <span className={styles.optionCode}>{c.codigo}</span>
-          {c.nombre && <span className={styles.optionName} title={c.nombre}>{c.nombre}</span>}
-          {c.codigo === value && <Check size={13} className={styles.optionCheck} />}
-        </button>
-      ))}
+    <div
+      id={listboxId}
+      role="listbox"
+      aria-label="Código de país"
+      className={styles.optionsList}
+      data-modal-block
+    >
+      {countries.map(c => {
+        const isSelected = c.codigo === value
+        return (
+          <button
+            key={c.codigo}
+            type="button"
+            role="option"
+            aria-selected={isSelected}
+            className={[styles.option, isSelected ? styles.optionSelected : ''].filter(Boolean).join(' ')}
+            onClick={() => {
+              onChange(c.codigo)
+              closePanel()
+            }}
+          >
+            <span className={styles.optionFlag} aria-hidden="true">{c.bandera}</span>
+            <span className={styles.optionCode}>{c.codigo}</span>
+            {c.nombre && <span className={styles.optionName} title={c.nombre}>{c.nombre}</span>}
+            {isSelected && <Check size={13} className={styles.optionCheck} aria-hidden="true" />}
+          </button>
+        )
+      })}
     </div>
   )
 
@@ -103,7 +137,7 @@ export const PhoneCountrySelect: React.FC<PhoneCountrySelectProps> = ({
     isMobile ? (
       <Modal
         isOpen={open}
-        onClose={() => setOpen(false)}
+        onClose={closePanel}
         variant="sheet"
         title="Código de país"
         size="sm"
@@ -125,12 +159,20 @@ export const PhoneCountrySelect: React.FC<PhoneCountrySelectProps> = ({
       <button
         type="button"
         disabled={disabled}
+        aria-label="Código de país"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={open ? listboxId : undefined}
         onClick={() => !disabled && setOpen(prev => !prev)}
         className={[styles.trigger, open ? styles.triggerOpen : ''].filter(Boolean).join(' ')}
       >
-        <span className={styles.flag}>{selected?.bandera}</span>
+        <span className={styles.flag} aria-hidden="true">{selected?.bandera}</span>
         <span className={styles.code}>{selected?.codigo}</span>
-        <ChevronDown size={13} className={[styles.chevron, open ? styles.chevronOpen : ''].filter(Boolean).join(' ')} />
+        <ChevronDown
+          size={13}
+          aria-hidden="true"
+          className={[styles.chevron, open ? styles.chevronOpen : ''].filter(Boolean).join(' ')}
+        />
       </button>
       {panel}
     </div>

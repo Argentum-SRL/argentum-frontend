@@ -1,7 +1,7 @@
 .wrapper {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--modal-label-gap);
   position: relative;
 }
 
@@ -56,6 +56,10 @@
   letter-spacing: 0.02em;
 }
 
+.input:hover:not(:disabled):not(:focus):not(.inputError) {
+  border-color: var(--border-hover);
+}
+
 .input:focus,
 .inputFocused,
 .input:focus-visible {
@@ -67,17 +71,48 @@
 :global([data-theme="dark"]) .input:focus,
 :global(.dark) .input:focus,
 :global([data-theme="dark"]) .inputFocused,
-:global(.dark) .inputFocused,
-[data-theme="dark"] .input:focus,
-[data-theme="dark"] .inputFocused {
+:global(.dark) .inputFocused {
   box-shadow: var(--focus-ring);
 }
 
 .input.inputError,
 :global([data-theme="dark"]) .input.inputError,
-:global(.dark) .input.inputError,
-[data-theme="dark"] .input.inputError {
+:global(.dark) .input.inputError {
   border-color: var(--error);
+}
+
+.input.inputError:focus,
+.input.inputError:focus-visible,
+.input.inputError.inputFocused,
+:global([data-theme="dark"]) .input.inputError:focus,
+:global(.dark) .input.inputError:focus,
+:global([data-theme="dark"]) .input.inputError:focus-visible,
+:global(.dark) .input.inputError:focus-visible,
+:global([data-theme="dark"]) .input.inputError.inputFocused,
+:global(.dark) .input.inputError.inputFocused {
+  border-color: var(--error);
+  box-shadow: var(--elevation-focus-error);
+}
+
+.mobileTrigger {
+  text-align: left;
+  cursor: pointer;
+}
+
+.mobilePlaceholder {
+  color: var(--text-3);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+.mobileCalendarIcon {
+  position: absolute;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-3);
+  pointer-events: none;
 }
 
 .inputDisabled {
@@ -149,11 +184,17 @@
 
 .errorMsg {
   font-size: 12px;
+  line-height: var(--leading-normal);
   color: var(--error);
   display: flex;
-  align-items: center;
-  gap: 4px;
+  align-items: flex-start;
+  gap: var(--space-xs);
   min-width: 0;
+}
+
+.errorIcon {
+  flex-shrink: 0;
+  margin-top: 2px;
 }
 
 /* ─── COMPACT VARIANT ─────────────────────────────── */

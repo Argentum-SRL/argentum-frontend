@@ -11,7 +11,13 @@ import {
 import { useNotificaciones } from '@/hooks/useNotificaciones'
 import { useSonidoAvisos } from '@/hooks/useSonidoAvisos'
 import type { ConfiguracionNotificacion } from '@/types'
-import { TimeInput, Button, IconButton, PerfilNotificacionesSkeleton } from '@/components/ui'
+import {
+  TimeInput,
+  Button,
+  IconButton,
+  Switch as UiSwitch,
+  PerfilNotificacionesSkeleton,
+} from '@/components/ui'
 import { sileo } from 'sileo'
 import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
 import fieldStyles from '@/components/ui/Field/Field.module.css'
@@ -167,20 +173,14 @@ interface SwitchProps {
   disabled?: boolean
 }
 
-const Switch: React.FC<SwitchProps> = ({ checked, onChange, ariaLabel, disabled = false }) => {
-  return (
-    <label className={localStyles.switch}>
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={onChange}
-        disabled={disabled}
-        aria-label={ariaLabel}
-      />
-      <span className={localStyles.slider} />
-    </label>
-  )
-}
+const Switch: React.FC<SwitchProps> = ({ checked, onChange, ariaLabel, disabled = false }) => (
+  <UiSwitch
+    checked={checked}
+    onChange={() => onChange()}
+    disabled={disabled}
+    aria-label={ariaLabel}
+  />
+)
 
 interface NotificacionesFormProps {
   initialConfig: ConfiguracionNotificacion | null
@@ -258,6 +258,7 @@ const NotificacionesForm: React.FC<NotificacionesFormProps> = ({ initialConfig, 
     <form
       ref={formRef}
       onSubmit={handleSubmit}
+      noValidate
       className={localStyles.tabContainer}
     >
       <div className={localStyles.tabForm}>

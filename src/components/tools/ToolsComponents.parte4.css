@@ -3,7 +3,7 @@
 .fwInlineInput {
   display: flex;
   align-items: stretch;
-  border: 1.5px solid var(--border);
+  border: 1.5px solid var(--border-control);
   border-radius:12px;
   overflow: hidden;
   background: var(--surface);

@@ -495,7 +495,7 @@
   align-items: stretch;
   min-height: 44px;
   border-radius: 12px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   background: var(--surface);
   overflow: hidden;
   transition: border-color 150ms ease;
@@ -631,52 +631,6 @@
   to {
     transform: rotate(360deg);
   }
-}
-
-/* Toggle Switch (gap 6px limita área táctil vertical sin superposición) */
-.toggleSwitch {
-  position: relative;
-  width: 40px;
-  height: 20px;
-  border-radius: 9999px;
-  border: 1px solid var(--border);
-  background: var(--surface-alt);
-  padding: 2px;
-  display: inline-flex;
-  align-items: center;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: background-color 150ms ease, border-color 150ms ease;
-}
-
-.toggleSwitch::before {
-  content: '';
-  position: absolute;
-  inset: -13px -3px;
-}
-
-.toggleSwitch:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
-.toggleSwitchOn {
-  background: var(--primary);
-  border-color: var(--primary);
-}
-
-.toggleThumb {
-  width: 14px;
-  height: 14px;
-  border-radius: 9999px;
-  background: var(--switch-thumb);
-  box-shadow: var(--elevation-xs);
-  transform: translateX(0);
-  transition: transform 150ms ease;
-}
-
-.toggleThumbOn {
-  transform: translateX(20px);
 }
 
 .usdNotice {
@@ -1282,8 +1236,6 @@
   .sinInteresBtn,
   .compositeInputWrap,
   .spinIcon,
-  .toggleSwitch,
-  .toggleThumb,
   .chartLinkBtn,
   .backToResultBtn,
   .summaryTile,

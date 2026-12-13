@@ -571,7 +571,9 @@ export default function LaboratorioAvisos() {
           <div className={styles.searchWrap}>
             <Search size={15} className={styles.searchIcon} />
             <input
-              type="text"
+              type="search"
+              enterKeyHint="search"
+              autoComplete="off"
               className={styles.searchInput}
               placeholder="Buscar aviso o archivo..."
               aria-label="Buscar aviso o archivo"

@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import MontoInput from '@/components/ui/MontoInput/MontoInput'
 import { DateInput } from '@/components/ui'
@@ -77,6 +78,9 @@ export interface ReintegroBloqueProps {
 }
 
 export function ReintegroBloque({ reintegro, isEdit, onToggleOff }: ReintegroBloqueProps) {
+  const uid = useId()
+  const cuantoLabelId = `${uid}-cuanto`
+  const recibidoLabelId = `${uid}-recibido`
   const {
     tieneReintegro,
     setTieneReintegro,
@@ -145,8 +149,8 @@ export function ReintegroBloque({ reintegro, isEdit, onToggleOff }: ReintegroBlo
           ) : (
             <>
               {/* ¿Cuánto te devuelven? */}
-              <div className={styles.preguntaGrupo}>
-                <label className={styles.preguntaLabel}>¿Cuánto te devuelven?</label>
+              <div className={styles.preguntaGrupo} role="group" aria-labelledby={cuantoLabelId}>
+                <span id={cuantoLabelId} className={styles.preguntaLabel}>¿Cuánto te devuelven?</span>
                 <SegmentedControl<'monto' | 'porcentaje' | 'todo'>
                   ariaLabel="¿Cuánto te devuelven?"
                   fullWidth
@@ -182,6 +186,7 @@ export function ReintegroBloque({ reintegro, isEdit, onToggleOff }: ReintegroBlo
                   <div className={styles.porcentajeWrapper}>
                     <input
                       type="number"
+                      inputMode="decimal"
                       aria-label="Porcentaje de reintegro"
                       min={1}
                       max={100}
@@ -190,6 +195,7 @@ export function ReintegroBloque({ reintegro, isEdit, onToggleOff }: ReintegroBlo
                         const val = e.target.value === '' ? null : Number(e.target.value)
                         setPorcentaje(val)
                       }}
+                      onWheel={(e) => e.currentTarget.blur()}
                       placeholder="Ej: 25"
                       className={styles.porcentajeInput}
                     />
@@ -206,8 +212,8 @@ export function ReintegroBloque({ reintegro, isEdit, onToggleOff }: ReintegroBlo
               </div>
 
               {/* ¿Ya te lo devolvieron? */}
-              <div className={styles.preguntaGrupo}>
-                <label className={styles.preguntaLabel}>¿Ya te lo devolvieron?</label>
+              <div className={styles.preguntaGrupo} role="group" aria-labelledby={recibidoLabelId}>
+                <span id={recibidoLabelId} className={styles.preguntaLabel}>¿Ya te lo devolvieron?</span>
                 <SegmentedControl<'si' | 'no'>
                   ariaLabel="¿Ya te lo devolvieron?"
                   fullWidth
@@ -224,7 +230,7 @@ export function ReintegroBloque({ reintegro, isEdit, onToggleOff }: ReintegroBlo
               {/* Al EDITAR una compra pendiente y elegir "Sí": aparece DateInput "¿Cuándo llegó?" con hoy por defecto */}
               {isEdit && yaRecibido && (
                 <div className={styles.preguntaGrupo}>
-                  <label className={styles.preguntaLabel}>¿Cuándo llegó?</label>
+                  <label htmlFor="reintegro-fecha-llegada" className={styles.preguntaLabel}>¿Cuándo llegó?</label>
                   <DateInput
                     id="reintegro-fecha-llegada"
                     value={fechaRecibido}

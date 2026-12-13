@@ -1,7 +1,7 @@
 .wrapper {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--modal-label-gap);
   position: relative;
 }
 
@@ -38,14 +38,14 @@
   box-sizing: border-box;
 }
 
-@media (max-width: 767.98px) {
-  .input {
-    font-size: var(--control-font-mobile);
-  }
+:global([data-theme="dark"]) .input,
+:global(.dark) .input {
+  background: var(--surface-2);
+  border-color: var(--border-control);
 }
 
-.input:hover {
-  border-color: var(--text-3);
+.input:hover:not(:disabled):not(:focus):not(.inputError) {
+  border-color: var(--border-hover);
   background: var(--surface-alt);
 }
 
@@ -56,9 +56,40 @@
   box-shadow: var(--focus-ring);
 }
 
+.input.inputError,
+:global([data-theme="dark"]) .input.inputError,
+:global(.dark) .input.inputError {
+  border-color: var(--error);
+}
+
+.input.inputError:focus,
+.input.inputError:focus-visible,
+:global([data-theme="dark"]) .input.inputError:focus,
+:global(.dark) .input.inputError:focus,
+:global([data-theme="dark"]) .input.inputError:focus-visible,
+:global(.dark) .input.inputError:focus-visible {
+  border-color: var(--error);
+  box-shadow: var(--elevation-focus-error);
+}
+
 .inputDisabled {
   opacity: var(--control-disabled-opacity);
   cursor: not-allowed;
+}
+
+.errorMsg {
+  font-size: 12px;
+  line-height: var(--leading-normal);
+  color: var(--error);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.errorIcon {
+  flex-shrink: 0;
+  margin-top: 2px;
 }
 
 .icon {
@@ -221,6 +252,12 @@
   color: var(--text);
 }
 
+.nowBtn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  box-shadow: var(--focus-ring);
+}
+
 .doneBtn {
   position: relative;
   font-size: 12px;
@@ -242,6 +279,18 @@
 
 .doneBtn:hover {
   opacity: 0.9;
+}
+
+.doneBtn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  box-shadow: var(--focus-ring);
+}
+
+@media (max-width: 767.98px) {
+  .input {
+    font-size: var(--control-font-mobile);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

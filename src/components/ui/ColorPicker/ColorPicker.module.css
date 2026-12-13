@@ -2,7 +2,7 @@
 .wrapper {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--modal-label-gap);
   position: relative;
   width: 100%;
 }
@@ -21,7 +21,7 @@
   height: var(--control-h);
   padding: 0 var(--control-pad-x);
   background: var(--surface-alt);
-  border: 1.5px solid transparent;
+  border: 1px solid var(--border-control);
   border-radius: var(--control-radius);
   cursor: pointer;
   font-family: inherit;
@@ -33,9 +33,15 @@
   width: 100%;
 }
 
+:global([data-theme="dark"]) .trigger,
+:global(.dark) .trigger {
+  background: var(--surface-2);
+  border-color: var(--border-control);
+}
+
 .trigger:hover {
   background: var(--surface);
-  border-color: var(--border);
+  border-color: var(--border-hover);
 }
 
 .trigger:focus,
@@ -182,7 +188,7 @@
   height: 42px;
   padding: 0 12px;
   background: var(--surface-alt);
-  border: 1px solid transparent;
+  border: 1px solid var(--border-control);
   border-radius: 12px;
   font-family: 'JetBrains Mono', 'Fira Mono', monospace;
   font-size: 14px;
@@ -191,7 +197,17 @@
   outline: none;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+:global([data-theme="dark"]) .hexInput,
+:global(.dark) .hexInput {
+  background: var(--surface-2);
+  border-color: var(--border-control);
+}
+
+.hexInput:hover:not(:focus) {
+  border-color: var(--border-hover);
 }
 
 .hexInput:focus {

@@ -259,7 +259,7 @@ export default function InformeEditor({
       <div ref={modalFormRef} className={styles.slidesContainer}>
         {step === 1 && (
           <div className={`${styles.slide} ${animClass}`} data-modal-frame>
-            <form className={styles.formContainer} onSubmit={(e) => { e.preventDefault(); goNext() }}>
+            <form className={styles.formContainer} noValidate onSubmit={(e) => { e.preventDefault(); goNext() }}>
               <div className={styles.formHeader}>
                 <div className={styles.headerLeft}>
                   {isEditingName ? (
@@ -335,6 +335,8 @@ export default function InformeEditor({
                         id="inf-desc"
                         name="descripcion"
                         type="text"
+                        enterKeyHint="next"
+                        autoCapitalize="sentences"
                         className={styles.fieldInput}
                         value={formDesc}
                         onChange={(e) => {

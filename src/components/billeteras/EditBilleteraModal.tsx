@@ -1,12 +1,13 @@
-import { useEffect, useReducer, useRef, useState, useMemo } from 'react'
+import { useEffect, useId, useReducer, useRef, useState, useMemo } from 'react'
 import { Pencil, Star, Landmark, ChevronRight, SlidersHorizontal, AlertTriangle } from '@/components/ui/icons'
 import type { Billetera, EntidadTasa } from '@/types'
 import { getBankById, findBankByNombre, getBankLogoUrl, getInitials } from '@/lib/utils/billeteras.utils'
 import type { BankDefinition } from '@/lib/constants/banks'
 import styles from './EditBilleteraModal.module.css'
 import Modal from '@/components/ui/Modal/Modal'
-import { TextoConAyuda, Field, SelectInput, Button, IconButton, ModalFooter, type SelectOption } from '@/components/ui'
+import { TextoConAyuda, Field, SelectInput, Button, IconButton, ModalFooter, Switch, type SelectOption } from '@/components/ui'
 import { AYUDAS } from '@/data/ayudas'
+import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
 import billeteraService from '@/services/billetera.service'
 
 export interface EditPayload {
@@ -78,6 +79,7 @@ interface EditState {
   opcionesAvanzadasOpen: boolean
   isSubmitting: boolean
   isEditingName: boolean
+  fieldErrors: Record<string, string>
 }
 
 type EditAction = 
@@ -100,6 +102,7 @@ function editReducer(state: EditState, action: EditAction): EditState {
         opcionesAvanzadasOpen: false,
         isSubmitting: false,
         isEditingName: false,
+        fieldErrors: {},
       }
     }
     case 'SET_FIELD':
@@ -128,9 +131,14 @@ export default function EditBilleteraModal({
     opcionesAvanzadasOpen: false,
     isSubmitting: false,
     isEditingName: false,
+    fieldErrors: {},
   })
 
   const [entidades, setEntidades] = useState<EntidadTasa[]>([])
+  const formRef = useRef<HTMLFormElement>(null)
+  const uid = useId()
+  const principalSwitchId = `${uid}-principal`
+  const inversionSwitchId = `${uid}-inversion`
 
   const {
     nombre,
@@ -144,6 +152,7 @@ export default function EditBilleteraModal({
     opcionesAvanzadasOpen,
     isSubmitting,
     isEditingName,
+    fieldErrors,
   } = state
 
   const nameInputRef = useRef<HTMLInputElement>(null)
@@ -226,8 +235,10 @@ export default function EditBilleteraModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (isSubmitting) return
+    dispatch({ type: 'SET_FIELD', field: 'fieldErrors', value: {} })
     const trimmedNombre = nombre.trim() || billetera.nombre
-    if (!trimmedNombre || isSubmitting) return
+    if (!trimmedNombre) return
     dispatch({ type: 'SET_FIELD', field: 'isSubmitting', value: true })
     try {
       const payload: EditPayload = {
@@ -261,6 +272,26 @@ export default function EditBilleteraModal({
 
       await onEditar(billetera.id, payload)
       onClose()
+    } catch (err) {
+      const porCampo = erroresPorCampo(err)
+      if (Object.keys(porCampo).length > 0) {
+        dispatch({ type: 'SET_FIELD', field: 'fieldErrors', value: porCampo })
+        if (porCampo.tna || porCampo.nivel_tasa) {
+          dispatch({ type: 'SET_FIELD', field: 'opcionesAvanzadasOpen', value: true })
+        }
+        if (porCampo.nombre) {
+          dispatch({ type: 'SET_FIELD', field: 'isEditingName', value: true })
+        }
+        requestAnimationFrame(() => {
+          enfocarPrimerError(formRef.current, [
+            porCampo.tna ? 'edit-tna-propia' : '',
+            porCampo.nivel_tasa ? 'edit-nivel' : '',
+            ...Object.keys(porCampo),
+          ].filter(Boolean))
+        })
+        return
+      }
+      throw err
     } finally {
       dispatch({ type: 'SET_FIELD', field: 'isSubmitting', value: false })
     }
@@ -303,8 +334,10 @@ export default function EditBilleteraModal({
       }
     >
       <form
+        ref={formRef}
         id="edit-billetera-form"
         onSubmit={handleSubmit}
+        noValidate
         className={styles.formContainer}
         data-modal-frame
       >
@@ -326,6 +359,7 @@ export default function EditBilleteraModal({
                     <div className={styles.bankPreviewInputWrapper}>
                       <input
                         ref={nameInputRef}
+                        name="nombre"
                         type="text"
                         aria-label="Nombre de la billetera"
                         className={styles.bankPreviewNombreInput}
@@ -385,15 +419,10 @@ export default function EditBilleteraModal({
           <div className={styles.formFields} data-modal-stack>
             <div className={styles.settingsCardsList} data-modal-options>
               {/* Card 1: Marcar como principal */}
-              <button
-                type="button"
-                className={`${styles.settingCard} ${styles.settingCardClickable} ${
+              <div
+                className={`${styles.settingCard} ${
                   esPrincipal ? styles.settingCardActiveGold : ''
                 }`}
-                onClick={() => dispatch({ type: 'SET_FIELD', field: 'esPrincipal', value: !esPrincipal })}
-                role="switch"
-                aria-checked={esPrincipal}
-                aria-label="Marcar como billetera principal"
               >
                 <div
                   className={`${styles.settingIconBox} ${
@@ -404,47 +433,27 @@ export default function EditBilleteraModal({
                 </div>
                 <div className={styles.settingInfo}>
                   <div className={styles.settingLabelRow}>
-                    <span className={styles.settingLabel}>Marcar como principal</span>
+                    <label htmlFor={principalSwitchId} className={styles.settingLabel}>Marcar como principal</label>
                     {esPrincipal && <span className={styles.badgePillGold}>Principal</span>}
                   </div>
                   <span className={styles.settingSub}>
                     Usar por defecto en transacciones
                   </span>
                 </div>
-                <div
-                  className={`${styles.customSwitch} ${esPrincipal ? styles.switchActiveGold : ''}`}
-                  aria-hidden="true"
-                >
-                  <div
-                    className={`${styles.customSwitchThumb} ${
-                      esPrincipal ? styles.switchThumbActive : ''
-                    }`}
-                  />
-                </div>
-              </button>
+                <Switch
+                  id={principalSwitchId}
+                  size="sm"
+                  checked={esPrincipal}
+                  onChange={(checked) => dispatch({ type: 'SET_FIELD', field: 'esPrincipal', value: checked })}
+                  aria-label="Marcar como billetera principal"
+                />
+              </div>
 
               {/* Card 2: Cuenta de inversión */}
               <div
-                className={`${styles.settingCard} ${styles.settingCardClickable} ${
+                className={`${styles.settingCard} ${
                   esInversion ? styles.settingCardActiveGreen : ''
                 }`}
-                onClick={() =>
-                  dispatch({ type: 'SET_FIELD', field: 'esInversion', value: !esInversion })
-                }
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault()
-                    dispatch({
-                      type: 'SET_FIELD',
-                      field: 'esInversion',
-                      value: !esInversion,
-                    })
-                  }
-                }}
-                tabIndex={0}
-                role="switch"
-                aria-checked={esInversion}
-                aria-label="Marcar como cuenta de inversión"
               >
                 <div
                   className={`${styles.settingIconBox} ${
@@ -455,7 +464,7 @@ export default function EditBilleteraModal({
                 </div>
                 <div className={styles.settingInfo}>
                   <div className={styles.settingLabelRow}>
-                    <span className={styles.settingLabel}>Cuenta de inversión</span>
+                    <label htmlFor={inversionSwitchId} className={styles.settingLabel}>Cuenta de inversión</label>
                     {esInversion && <span className={styles.badgePillGreen}>Inversión</span>}
                   </div>
                   <span className={styles.settingSub}>
@@ -465,16 +474,13 @@ export default function EditBilleteraModal({
                     />
                   </span>
                 </div>
-                <div
-                  className={`${styles.customSwitch} ${esInversion ? styles.switchActiveGreen : ''}`}
-                  aria-hidden="true"
-                >
-                  <div
-                    className={`${styles.customSwitchThumb} ${
-                      esInversion ? styles.switchThumbActive : ''
-                    }`}
-                  />
-                </div>
+                <Switch
+                  id={inversionSwitchId}
+                  size="sm"
+                  checked={esInversion}
+                  onChange={(checked) => dispatch({ type: 'SET_FIELD', field: 'esInversion', value: checked })}
+                  aria-label="Marcar como cuenta de inversión"
+                />
               </div>
 
               {/* Card 3: Opciones avanzadas — plegable, solo si no es efectivo */}
@@ -523,9 +529,13 @@ export default function EditBilleteraModal({
                       onChange={(val) => {
                         dispatch({ type: 'SET_FIELD', field: 'nivelTasa', value: val === '' ? null : val })
                         dispatch({ type: 'SET_FIELD', field: 'nivelTasaTouched', value: true })
+                        if (fieldErrors.nivel_tasa) {
+                          dispatch({ type: 'SET_FIELD', field: 'fieldErrors', value: { ...fieldErrors, nivel_tasa: '' } })
+                        }
                       }}
                       options={selectOptions}
                       placeholder="Seleccionar nivel..."
+                      error={fieldErrors.nivel_tasa}
                     />
                     {opcionSeleccionada?.condiciones && (
                       <div className={styles.condicionesCard}>
@@ -545,6 +555,7 @@ export default function EditBilleteraModal({
                   </span>
                   <Field
                     id="edit-tna-propia"
+                    name="tna"
                     label="Tasa propia (% por año)"
                     type="number"
                     inputMode="decimal"
@@ -556,7 +567,11 @@ export default function EditBilleteraModal({
                     onChange={(val) => {
                       dispatch({ type: 'SET_FIELD', field: 'tna', value: val })
                       dispatch({ type: 'SET_FIELD', field: 'tnaTouched', value: true })
+                      if (fieldErrors.tna) {
+                        dispatch({ type: 'SET_FIELD', field: 'fieldErrors', value: { ...fieldErrors, tna: '' } })
+                      }
                     }}
+                    error={fieldErrors.tna}
                     rightSlot={<span className={styles.tnaSuffix}>%</span>}
                     hint="Si la cargás, reemplaza la tasa automática."
                     className={styles.tnaField}

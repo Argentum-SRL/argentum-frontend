@@ -1,0 +1,86 @@
+.wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: var(--control-h);
+  min-width: var(--control-h);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.standalone {
+  justify-content: center;
+}
+
+.disabled {
+  opacity: var(--control-disabled-opacity);
+  cursor: not-allowed;
+}
+
+.nativeInput {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  pointer-events: none;
+}
+
+.box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  border: 1.5px solid var(--border-control);
+  background: var(--surface);
+  color: var(--primary-contrast);
+  box-sizing: border-box;
+  transition: background-color var(--motion-fast) var(--ease-out),
+              border-color var(--motion-fast) var(--ease-out),
+              box-shadow var(--motion-fast) var(--ease-out);
+}
+
+:global([data-theme="dark"]) .box,
+:global(.dark) .box {
+  background: var(--surface-2);
+  border-color: var(--border-control);
+}
+
+.wrapper:hover:not(.disabled) .box:not(.boxChecked) {
+  border-color: var(--border-hover);
+}
+
+.nativeInput:focus-visible + .box {
+  border-color: var(--primary);
+  box-shadow: var(--focus-ring);
+}
+
+.boxChecked,
+:global([data-theme="dark"]) .boxChecked,
+:global(.dark) .boxChecked {
+  background: var(--primary-solid);
+  border-color: var(--primary-solid);
+}
+
+.checkIcon {
+  flex-shrink: 0;
+}
+
+.labelText {
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .box {
+    transition: none;
+  }
+}

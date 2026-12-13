@@ -1,4 +1,4 @@
-import { memo, useState, useMemo } from 'react'
+import { memo, useState, useMemo, useId } from 'react'
 import { SlidersHorizontal, Plus, Minus, History } from '@/components/ui/icons'
 import { formatMonto, formatMontoCorto } from '@/utils/format'
 import { IconButton, MontoFit } from '@/components/ui'
@@ -56,6 +56,7 @@ export const CalculoCuotasResumen = memo(function CalculoCuotasResumen({
   const [showAdvanced, setShowAdvanced] = useState(false)
   const [isCustomOverride, setIsCustomOverride] = useState(false)
   const [cuotaDraft, setCuotaDraft] = useState<string | null>(null)
+  const cuotasLabelId = useId()
 
   const isCustomCuotas = isCustomOverride || ![1, 3, 6, 12].includes(cantidadCuotas)
   const esCompraAnterior = cantidadCuotas > 1 && cuotaInicial > 1
@@ -120,8 +121,8 @@ export const CalculoCuotasResumen = memo(function CalculoCuotasResumen({
   return (
     <div className={`${styles.formFields} ${styles.financiacionContainer}`}>
       {/* 1. Selector de Cantidad de Cuotas (Presets primarios + Otra) */}
-      <div className={styles.planSelectorSection}>
-        <label className={styles.fieldLabel}>¿En cuántas cuotas?</label>
+      <div className={styles.planSelectorSection} role="group" aria-labelledby={cuotasLabelId}>
+        <span id={cuotasLabelId} className={styles.fieldLabel}>¿En cuántas cuotas?</span>
         <div className={styles.planGrid}>
           {[1, 3, 6, 12].map((n) => {
             const isSelected = !isCustomCuotas && cantidadCuotas === n
@@ -391,6 +392,7 @@ export const CalculoCuotasResumen = memo(function CalculoCuotasResumen({
                 <input
                   id="cuota-interes-anual"
                   type="number"
+                  inputMode="decimal"
                   step="0.1"
                   min={0}
                   max={3000}
@@ -400,6 +402,7 @@ export const CalculoCuotasResumen = memo(function CalculoCuotasResumen({
                     const val = e.target.value === '' ? 0 : parseFloat(e.target.value) || 0
                     onFieldChange('tasaInteres', val)
                   }}
+                  onWheel={(e) => e.currentTarget.blur()}
                   className={styles.advInput}
                 />
               </div>

@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import { SelectableSurface } from '@/components/ui'
 import MovimientoAvatar from '@/components/ui/MovimientoAvatar'
@@ -17,6 +18,7 @@ export interface QueEsEstaPlataBloqueProps {
 }
 
 export function QueEsEstaPlataBloque({ hook, moneda, categorias }: QueEsEstaPlataBloqueProps) {
+  const gastoLabelId = useId()
   const {
     opcion,
     setOpcion,
@@ -49,8 +51,13 @@ export function QueEsEstaPlataBloque({ hook, moneda, categorias }: QueEsEstaPlat
       </div>
 
       {opcion === 'parte_de_gasto' && (
-        <div className={styles.gastosSeccion} data-modal-field>
-          <label className={styles.gastosLabel}>¿De qué gasto?</label>
+        <div
+          className={styles.gastosSeccion}
+          data-modal-field
+          role="group"
+          aria-labelledby={gastoLabelId}
+        >
+          <span id={gastoLabelId} className={styles.gastosLabel}>¿De qué gasto?</span>
 
           {cargandoGastos ? (
             <div className={styles.estadoTexto}>Buscando gastos…</div>

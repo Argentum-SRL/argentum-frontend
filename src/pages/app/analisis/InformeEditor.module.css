@@ -241,7 +241,7 @@
   height: var(--control-h);
   padding: 0 var(--control-pad-x);
   border-radius: var(--control-radius);
-  border: 1.5px solid var(--surface-alt);
+  border: 1.5px solid var(--border-control);
   background: var(--page);
   color: var(--text);
   font-size: var(--control-font);

@@ -197,7 +197,9 @@ export const TransferenciasFilterBar: React.FC<TransferenciasFilterBarProps> = (
               <Search size={16} className={styles.mobileExpandedSearchIcon} />
               <input
                 ref={searchInputRef}
-                type="text"
+                type="search"
+                enterKeyHint="search"
+                autoComplete="off"
                 className={styles.mobileExpandedSearchInput}
                 aria-label="Buscar transferencias"
                 placeholder="Buscar..."
@@ -329,7 +331,9 @@ export const TransferenciasFilterBar: React.FC<TransferenciasFilterBarProps> = (
             <div className={styles.searchContainerDesktop} data-has-value={!!busqueda}>
               <Search size={14} className={styles.searchIcon} />
               <input
-                type="text"
+                type="search"
+                enterKeyHint="search"
+                autoComplete="off"
                 className={styles.searchInput}
                 aria-label="Buscar transferencias"
                 placeholder="Buscar..."

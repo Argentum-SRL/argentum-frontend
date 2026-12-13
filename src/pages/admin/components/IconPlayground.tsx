@@ -314,7 +314,9 @@ export function IconPlayground() {
 
         <div className={styles.controlsWrap}>
           <input
-            type="text"
+            type="search"
+            enterKeyHint="search"
+            autoComplete="off"
             aria-label="Buscar íconos"
             placeholder="Buscar por nombre, concepto o motion signature..."
             value={search}

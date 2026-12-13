@@ -422,7 +422,9 @@ export default function FilterBar({
         <div className={styles.popoverSearchBox}>
           <Search size={13} className={styles.popoverSearchIcon} />
           <input
-            type="text"
+            type="search"
+            enterKeyHint="search"
+            autoComplete="off"
             className={styles.popoverSearchInput}
             placeholder="Buscar categoría..."
             aria-label="Buscar categoría"
@@ -555,7 +557,7 @@ export default function FilterBar({
         </button>
       </div>
 
-      <form onSubmit={handleDateSubmit} className={styles.dateGroup}>
+      <form onSubmit={handleDateSubmit} noValidate className={styles.dateGroup}>
         <DateInput
           id="filter-desde"
           label="Desde"
@@ -627,7 +629,9 @@ export default function FilterBar({
               <Search size={16} className={styles.mobileExpandedSearchIcon} />
               <input
                 ref={searchInputRef}
-                type="text"
+                type="search"
+                enterKeyHint="search"
+                autoComplete="off"
                 className={styles.mobileExpandedSearchInput}
                 aria-label="Buscar transacciones"
                 placeholder="Buscar transacciones..."
@@ -888,7 +892,9 @@ export default function FilterBar({
             <div className={styles.searchContainerDesktop} data-has-value={Boolean(localSearch)}>
               <Search size={14} className={styles.searchIcon} />
               <input
-                type="text"
+                type="search"
+                enterKeyHint="search"
+                autoComplete="off"
                 className={styles.searchInput}
                 placeholder="Buscar..."
                 aria-label="Buscar transacciones"

@@ -61,7 +61,7 @@ export const RULE_DEFS = {
   R31: 'regla :hover con transform/scale/translate fuera de @media (hover: hover) en el alcance decisión 3',
   R32: 'input, textarea o select real con tamaño de fuente resuelto < 16px en pantallas móviles (<= 768px)',
   R33: 'fila de botones del footer de modal con separación (gap) distinta de var(--modal-footer-btn-gap)',
-  R34: 'Elemento <select> nativo en páginas o componentes de la app (requiere SelectInput o componente unificado de dropdown)',
+  R34: 'Elemento <select> nativo en TSX de producción fuera de pages/admin/diseno/** (requiere SelectInput o componente unificado de dropdown)',
   R35: 'Margen o padding perimetral redundante en raíces de módulos de páginas (pages/app/**) que duplique el shell AppLayout',
   R36: 'Texto visible al usuario con códigos de moneda "ARS" o "USD" en lugar de "Pesos" o "Dólares" en la UI de la app (pages/app/** y components/**)',
   R37: 'Botón de cerrar o descartar con forma no circular (debe tener border-radius: 50% o 9999px)',
@@ -71,6 +71,7 @@ export const RULE_DEFS = {
   R41: 'Reglas anti-recorte y contención (R41.1 flex+ellipsis, R41.2 overflow-y:visible y padding/scroll-padding en scrollers horizontales, R41.3 popovers absolutos en overflow y portales UI con --z-popover-top, R41.4 íconos SVG animados y avatares canónicos con overflow visible y flex-shrink: 0)',
   R42: 'Sincronización de selectores dark (.dark + [data-theme="dark"]) y prohibición de colores literales o clases Tailwind de color hardcodeados fuera de tokens semánticos',
   R43: 'Escala rítmica estricta en padding/margin (R43.1), interlineado jerárquico sin px fijos (R43.2), proximidad Gestalt en modales (R43.3) y aire táctil Thumb Room >= 8px en controles (R43.4)',
+  R44: 'Integridad de formularios e inputs (R44.1 labels y controles accesibles, R44.2 ARIA de error y auth, R44.3 teclados móviles y noValidate, R44.4 bordes WCAG --border-control, variables fantasma y doble submit)',
 };
 
 // Eliminar comentarios de CSS para análisis limpio
@@ -113,7 +114,7 @@ function auditCssFile(filePath, relPath, content) {
     R15: 0, R16: 0, R17: 0, R18: 0, R19: 0,
     R20: 0, R21: 0, R22: 0, R23: 0, R24: 0, R25: 0,
     R26: 0, R27: 0, R28: 0, R29: 0, R30: 0, R31: 0,
-    R32: 0, R33: 0, R34: 0, R35: 0, R36: 0, R37: 0, R38: 0, R39: 0, R40: 0, R41: 0, R42: 0, R43: 0,
+    R32: 0, R33: 0, R34: 0, R35: 0, R36: 0, R37: 0, R38: 0, R39: 0, R40: 0, R41: 0, R42: 0, R43: 0, R44: 0,
   };
 
   const isSegmentedControl = relPath.endsWith('SegmentedControl.module.css');
@@ -671,6 +672,9 @@ function auditCssFile(filePath, relPath, content) {
 
   // R43 (parte CSS): R43.1 escala en padding*/margin*, R43.2 interlineado jerárquico, R43.4 Thumb Room >= 8px
   violations.R43 += checkR43Css(normRel, content);
+
+  // R44 (parte CSS): R44.4 bordes WCAG --border-control en inputs/triggers en reposo y prohibición de --border-strong
+  violations.R44 += checkR44Css(normRel, content);
 
   return violations;
 }
@@ -1456,7 +1460,7 @@ function auditTsxFile(filePath, relPath, content) {
     R15: 0, R16: 0, R17: 0, R18: 0, R19: 0,
     R20: 0, R21: 0, R22: 0, R23: 0, R24: 0, R25: 0,
     R26: 0, R27: 0, R28: 0, R29: 0, R30: 0, R31: 0,
-    R32: 0, R33: 0, R34: 0, R35: 0, R36: 0, R37: 0, R38: 0, R39: 0, R40: 0, R41: 0, R42: 0, R43: 0,
+    R32: 0, R33: 0, R34: 0, R35: 0, R36: 0, R37: 0, R38: 0, R39: 0, R40: 0, R41: 0, R42: 0, R43: 0, R44: 0,
   };
 
   const normRel = relPath.replace(/\\/g, '/');
@@ -1711,17 +1715,22 @@ function auditTsxFile(filePath, relPath, content) {
     checkFooters(sf, false);
   }
 
-  // R34: Elemento <select> nativo en páginas o componentes de la app (pages/app/**)
-  const isAppPageTsx = relPath.startsWith('pages/app/') || relPath.startsWith('pages\\app\\');
-  if (isAppPageTsx) {
-    const lines = content.split('\n');
-    for (const l of lines) {
-      const trimmed = l.trim();
-      if (trimmed.startsWith('//') || trimmed.startsWith('/*') || trimmed.startsWith('*')) continue;
-      if (/<select\b/i.test(l)) {
-        violations.R34++;
+  // R34: Elemento <select> nativo en todo src/**/*.tsx (excluye tests y pages/admin/diseno/**)
+  const isExemptR34 =
+    normRel.includes('.test.') ||
+    normRel.includes('.spec.') ||
+    normRel.startsWith('pages/admin/diseno/');
+  if (!isExemptR34 && /<select\b/.test(content)) {
+    const sfR34 = ts.createSourceFile(filePath, content, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+    const checkR34 = (node) => {
+      if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+        if (node.tagName.getText(sfR34) === 'select') {
+          violations.R34++;
+        }
       }
-    }
+      ts.forEachChild(node, checkR34);
+    };
+    checkR34(sfR34);
   }
 
   // R36: Texto visible con 'ARS' o 'USD' en lugar de 'Pesos' o 'Dólares'
@@ -1815,6 +1824,9 @@ function auditTsxFile(filePath, relPath, content) {
 
   // R43.3 (parte TSX): proximidad Gestalt en modales (refuerzo de R22)
   violations.R43 += checkR43Tsx(filePath, normRel, content, usesModal, isCanonicalModal);
+
+  // R44 (parte TSX): R44.1 labels/accesibilidad, R44.2 ARIA error/auth/nested, R44.3 teclados/noValidate, R44.4 doble submit
+  violations.R44 += checkR44Tsx(filePath, normRel, content);
 
   return violations;
 }
@@ -2321,6 +2333,665 @@ function checkR43Tsx(filePath, normRel, content, usesModal, isCanonicalModal) {
   };
 
   visit(sf);
+  return count;
+}
+
+// ── R44: Integridad de formularios e inputs (R44.1 labels/accesibilidad, R44.2 ARIA error/auth/controles,
+//         R44.3 teclados móviles y noValidate, R44.4 bordes WCAG --border-control, variables fantasma y doble submit) ──
+
+const R44_BORDER_EXEMPT = [
+  'styles/tokens.css',
+  'index.css',
+  'styles/elevation.css',
+  'components/dashboard/BalanceCard/BalanceCard.module.css',
+  'components/mock/WppChatMockup/WppChatMockup.module.css',
+  'components/ui/SegmentedControl.module.css',
+];
+
+// Selectores de estado no-reposo o pseudo-elementos que se omiten en la verificación de borde en reposo R44.4
+const R44_NON_RESTING_STATE_RE =
+  /:(?:hover|focus|focus-visible|focus-within|active|disabled|read-only|checked|indeterminate|placeholder-shown)\b|::|\[(?:disabled|aria-disabled|aria-invalid|data-invalid|data-error|data-state=["'](?:checked|open|active))|\.(?:disabled|error|inputError|textareaError|invalid|active|selected|open|focused)\b/i;
+
+// Clases/etiquetas de control de formulario/campo/trigger sujetas a borde >= 3:1 (var(--border-control))
+const R44_CONTROL_CLASS_RE =
+  /\.(?:fieldInput|searchInput|input|trigger|montoOutlined|passwordInput|codeInput|dateInput|compositeInputWrap)(?![a-zA-Z0-9_-])/;
+
+const R44_CONTROL_ELEMENT_RE = /^(?:input|textarea)(?![a-zA-Z0-9_-])/;
+
+// Extrae el último segmento simple de un selector CSS respetando paréntesis (ej. :global(.dark) .fieldInput -> .fieldInput)
+function getRightmostSelectorSegment(selPart) {
+  let depth = 0;
+  let lastSplit = -1;
+  for (let i = 0; i < selPart.length; i++) {
+    const ch = selPart[i];
+    if (ch === '(' || ch === '[') depth++;
+    else if ((ch === ')' || ch === ']') && depth > 0) depth--;
+    else if (depth === 0 && /[\s>+~]/.test(ch)) {
+      lastSplit = i;
+    }
+  }
+  return selPart.slice(lastSplit + 1).trim();
+}
+
+// Verifica si una parte de selector CSS apunta a un input/campo/trigger en estado de reposo
+function isR44RestingInputSelector(selPart) {
+  if (R44_NON_RESTING_STATE_RE.test(selPart)) return false;
+  const seg = getRightmostSelectorSegment(selPart);
+  if (!seg) return false;
+  // Ignorar inputs nativos ocultos o de tipo checkbox/radio/range/file con apariencia custom
+  if (/^input\[type=["'](?:checkbox|radio|hidden|file|range)["']\]/i.test(seg)) return false;
+  return R44_CONTROL_CLASS_RE.test(seg) || R44_CONTROL_ELEMENT_RE.test(seg);
+}
+
+// Helper R44 (parte CSS): R44.4 bordes WCAG --border-control y prohibición de variables fantasma (--border-strong)
+function checkR44Css(normRel, content) {
+  let count = 0;
+  const blocks = parseRawCssBlocks(content);
+  const isBorderExempt = R44_BORDER_EXEMPT.some((ex) => normRel === ex || normRel.endsWith(`/${ex}`));
+
+  for (const b of blocks) {
+    const selParts = b.selector.split(',').map((s) => s.trim()).filter(Boolean);
+    const hasBorderOk = hasValidDirectiveComment(b.rawBody, 'border-ok');
+    const isRestingControl = !isBorderExempt && selParts.some((p) => isR44RestingInputSelector(p));
+
+    const decls = b.cleanBody.split(';');
+    for (const rawDecl of decls) {
+      const decl = rawDecl.trim();
+      if (!decl) continue;
+      const colonIdx = decl.indexOf(':');
+      if (colonIdx === -1) continue;
+      const prop = decl.substring(0, colonIdx).trim().toLowerCase();
+      const val = decl.substring(colonIdx + 1).trim();
+      if (!val) continue;
+
+      // R44.4b: prohibir referencia sin fallback a variable fantasma --border-strong
+      if (/var\(\s*--border-strong\s*\)/i.test(val)) {
+        count++;
+      }
+
+      // R44.4a: en reposo, controles de formulario no pueden usar var(--border) ni var(--surface-alt) en border/border-color
+      if (isRestingControl && !hasBorderOk && (prop === 'border' || prop === 'border-color')) {
+        if (/var\(\s*--(?:border|surface-alt)\s*(?:,|\))/i.test(val)) {
+          count++;
+        }
+      }
+    }
+  }
+
+  return count;
+}
+
+// Utilidades AST para R44 (parte TSX)
+const R44_NATIVE_LABELABLE_TAGS = new Set(['input', 'textarea', 'select']);
+const R44_INTERACTIVE_IN_LABEL_TAGS = new Set([
+  'input',
+  'textarea',
+  'select',
+  'button',
+  'Button',
+  'IconButton',
+  'CategoriaSelector',
+  'SelectInput',
+  'DateInput',
+  'TimeInput',
+  'MontoInput',
+  'ColorPicker',
+  'Field',
+  'Input',
+  'Textarea',
+  'Switch',
+  'Checkbox',
+  'SegmentedControl',
+  'PhoneCountrySelect',
+]);
+
+const R44_ARIA_NAMED_ROLES = new Set(['switch', 'checkbox', 'listbox', 'radiogroup']);
+const R44_TEXT_COMPONENTS = new Set(['MontoFit', 'TextoConAyuda']);
+
+function getJsxAttrR44(openEl, name, sf) {
+  for (const prop of openEl.attributes.properties) {
+    if (ts.isJsxAttribute(prop) && prop.name && prop.name.getText(sf) === name) {
+      return prop;
+    }
+  }
+  return null;
+}
+
+function hasJsxSpreadR44(openEl) {
+  return openEl.attributes.properties.some((prop) => ts.isJsxSpreadAttribute(prop));
+}
+
+function getJsxAttrStaticStringR44(attr, sf) {
+  if (!attr || !attr.initializer) return null;
+  if (ts.isStringLiteral(attr.initializer)) return attr.initializer.text;
+  if (ts.isJsxExpression(attr.initializer) && attr.initializer.expression) {
+    const expr = attr.initializer.expression;
+    if (ts.isStringLiteral(expr) || ts.isNoSubstitutionTemplateLiteral(expr)) {
+      return expr.text;
+    }
+  }
+  return null;
+}
+
+function getJsxAttrExprKeyR44(attr, sf) {
+  if (!attr || !attr.initializer) return null;
+  const staticStr = getJsxAttrStaticStringR44(attr, sf);
+  if (staticStr !== null) return `str:${staticStr}`;
+  if (ts.isJsxExpression(attr.initializer) && attr.initializer.expression) {
+    return `expr:${attr.initializer.expression.getText(sf).replace(/\s+/g, '')}`;
+  }
+  return null;
+}
+
+function isPasswordTypeAttrR44(attr, sf) {
+  if (!attr || !attr.initializer) return false;
+  const staticStr = getJsxAttrStaticStringR44(attr, sf);
+  if (staticStr !== null) return staticStr === 'password';
+  const raw = attr.initializer.getText(sf);
+  return /['"]password['"]/.test(raw);
+}
+
+function isNegativeOneAttrR44(attr, sf) {
+  if (!attr || !attr.initializer) return false;
+  if (ts.isStringLiteral(attr.initializer)) return attr.initializer.text.trim() === '-1';
+  if (ts.isJsxExpression(attr.initializer) && attr.initializer.expression) {
+    const txt = attr.initializer.expression.getText(sf).replace(/\s+/g, '');
+    return txt === '-1' || txt === "'-1'" || txt === '"-1"';
+  }
+  return false;
+}
+
+function hasTsxDirectiveNearNode(sf, contentLines, node, tag) {
+  const startLine = sf.getLineAndCharacterOfPosition(node.getStart(sf)).line;
+  const endLine = sf.getLineAndCharacterOfPosition(node.getEnd()).line;
+  const from = Math.max(0, startLine - 2);
+  const to = Math.min(contentLines.length - 1, Math.max(startLine, Math.min(endLine, startLine + 2)));
+  const snippet = contentLines.slice(from, to + 1).join('\n');
+  if (hasValidDirectiveComment(snippet, tag)) return true;
+  if (hasValidDirectiveComment(node.getText(sf), tag)) return true;
+  return false;
+}
+
+// Cuenta controles etiquetables e interactivos dentro de un <label> respetando ramas excluyentes (ternarios)
+function countControlsInLabelR44(node, sf) {
+  if (!node) return { nativeLabelable: 0, totalInteractive: 0 };
+
+  if (ts.isConditionalExpression(node)) {
+    const t = countControlsInLabelR44(node.whenTrue, sf);
+    const f = countControlsInLabelR44(node.whenFalse, sf);
+    return {
+      nativeLabelable: Math.max(t.nativeLabelable, f.nativeLabelable),
+      totalInteractive: Math.max(t.totalInteractive, f.totalInteractive),
+    };
+  }
+
+  if (ts.isJsxSelfClosingElement(node) || ts.isJsxElement(node)) {
+    const open = ts.isJsxElement(node) ? node.openingElement : node;
+    const tag = open.tagName.getText(sf);
+    const typeStr = getJsxAttrStaticStringR44(getJsxAttrR44(open, 'type', sf), sf);
+    const isHiddenInput = tag === 'input' && typeStr === 'hidden';
+
+    let nativeLabelable = !isHiddenInput && R44_NATIVE_LABELABLE_TAGS.has(tag) ? 1 : 0;
+    // Componentes compuestos como CategoriaSelector agrupan múltiples elementos interactivos internos
+    let totalInteractive = 0;
+    if (!isHiddenInput && R44_INTERACTIVE_IN_LABEL_TAGS.has(tag)) {
+      totalInteractive = tag === 'CategoriaSelector' ? 2 : 1;
+    }
+
+    if (ts.isJsxElement(node)) {
+      for (const ch of node.children) {
+        const sub = countControlsInLabelR44(ch, sf);
+        nativeLabelable += sub.nativeLabelable;
+        totalInteractive += sub.totalInteractive;
+      }
+    }
+    return { nativeLabelable, totalInteractive };
+  }
+
+  let nativeLabelable = 0;
+  let totalInteractive = 0;
+  ts.forEachChild(node, (ch) => {
+    const sub = countControlsInLabelR44(ch, sf);
+    nativeLabelable += sub.nativeLabelable;
+    totalInteractive += sub.totalInteractive;
+  });
+  return { nativeLabelable, totalInteractive };
+}
+
+// Verifica si un nodo JSX tiene texto visible directo (análogo a AC.10 en accesibilidad.test.ts)
+function exprCanHaveTextR44(expr, sf) {
+  if (ts.isParenthesizedExpression(expr)) return exprCanHaveTextR44(expr.expression, sf);
+  if (ts.isJsxElement(expr)) return elementHasVisibleTextR44(expr, sf);
+  if (ts.isJsxSelfClosingElement(expr)) {
+    return R44_TEXT_COMPONENTS.has(expr.tagName.getText(sf));
+  }
+  if (ts.isJsxFragment(expr)) return childrenHaveVisibleTextR44(expr.children, sf);
+  if (ts.isConditionalExpression(expr)) {
+    return exprCanHaveTextR44(expr.whenTrue, sf) || exprCanHaveTextR44(expr.whenFalse, sf);
+  }
+  if (ts.isBinaryExpression(expr)) return exprCanHaveTextR44(expr.right, sf);
+  if (
+    expr.kind === ts.SyntaxKind.NullKeyword ||
+    expr.kind === ts.SyntaxKind.FalseKeyword ||
+    expr.kind === ts.SyntaxKind.TrueKeyword ||
+    expr.kind === ts.SyntaxKind.UndefinedKeyword
+  ) {
+    return false;
+  }
+  return true;
+}
+
+function elementHasVisibleTextR44(el, sf) {
+  const open = el.openingElement;
+  const tag = open.tagName.getText(sf);
+  if (tag === 'svg') return false;
+  const ariaHidden = getJsxAttrStaticStringR44(getJsxAttrR44(open, 'aria-hidden', sf), sf);
+  if (ariaHidden === 'true') return false;
+  if (R44_TEXT_COMPONENTS.has(tag)) return true;
+  return childrenHaveVisibleTextR44(el.children, sf);
+}
+
+function childrenHaveVisibleTextR44(children, sf) {
+  for (const ch of children) {
+    if (ts.isJsxText(ch)) {
+      if (ch.getText(sf).trim().length > 0) return true;
+    } else if (ts.isJsxElement(ch)) {
+      if (elementHasVisibleTextR44(ch, sf)) return true;
+    } else if (ts.isJsxSelfClosingElement(ch)) {
+      if (R44_TEXT_COMPONENTS.has(ch.tagName.getText(sf))) return true;
+    } else if (ts.isJsxFragment(ch)) {
+      if (childrenHaveVisibleTextR44(ch.children, sf)) return true;
+    } else if (ts.isJsxExpression(ch) && ch.expression) {
+      if (exprCanHaveTextR44(ch.expression, sf)) return true;
+    }
+  }
+  return false;
+}
+
+// Recolecta funciones declaradas en el archivo para resolver onPaste={fn} y onSubmit={fn}
+function collectNamedFunctionsR44(sf) {
+  const fnMap = new Map();
+  const visit = (node) => {
+    if (ts.isFunctionDeclaration(node) && node.name && node.body) {
+      fnMap.set(node.name.text, node);
+    } else if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer) {
+      const init = node.initializer;
+      if (ts.isArrowFunction(init) || ts.isFunctionExpression(init)) {
+        fnMap.set(node.name.text, init);
+      } else if (ts.isCallExpression(init) && init.arguments.length > 0) {
+        const firstArg = init.arguments[0];
+        if (ts.isArrowFunction(firstArg) || ts.isFunctionExpression(firstArg)) {
+          fnMap.set(node.name.text, firstArg);
+        }
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sf);
+  return fnMap;
+}
+
+// Verifica si un <form> contiene descendientes con validación nativa HTML5 (required, min, max, pattern, type email/number)
+function formHasNativeValidationDescendantsR44(formNode, sf) {
+  let found = false;
+  const visit = (node) => {
+    if (found) return;
+    if (node !== formNode && (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node))) {
+      for (const prop of node.attributes.properties) {
+        if (!ts.isJsxAttribute(prop) || !prop.name) continue;
+        const attrName = prop.name.getText(sf);
+        if (attrName === 'required' || attrName === 'min' || attrName === 'max' || attrName === 'pattern') {
+          found = true;
+          return;
+        }
+        if (attrName === 'type') {
+          const typeStr = getJsxAttrStaticStringR44(prop, sf);
+          if (typeStr === 'email' || typeStr === 'number') {
+            found = true;
+            return;
+          }
+        }
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(formNode);
+  return found;
+}
+
+const R44_LOADING_GUARD_RE =
+  /\bif\s*\([^)]*\b(?:loading|isSubmitting|isSaving|saving|reenvioLoading|submitting|guardando|isLoading|isPending|enviando|busy)[a-zA-Z0-9_]*\b[^)]*\)\s*(?:\{\s*)?return\b/;
+
+// Determina si un handler local es navegación síncrona entre pasos de wizard (no realiza envío/mutación)
+function isPureStepNavigationHandlerR44(fnNode, sf) {
+  const txt = fnNode.getText(sf);
+  if (/\basync\b/.test(txt) || /\bawait\b/.test(txt)) return false;
+  if (/\.mutate\b|Service\b|\bapi\.|\bfetch\s*\(/i.test(txt)) return false;
+  if (/\b(?:onSubmit|handleSubmit|handleConfirm)\s*\(/.test(txt)) return false;
+  if (/\bset(?:IsSubmitting|Loading|Saving|Submitting|Guardando)[a-zA-Z0-9_]*\s*\(\s*true\b/i.test(txt)) {
+    return false;
+  }
+  if (/SET_FIELD[^}]*isSubmitting/i.test(txt)) return false;
+  return true;
+}
+
+function checkHandlerHasSubmitGuardR44(expr, fnMap, sf, contentLines) {
+  if (!expr) return true;
+
+  // Resolver identificador (ej. onSubmit={handleSubmit})
+  if (ts.isIdentifier(expr)) {
+    const fnNode = fnMap.get(expr.text);
+    if (!fnNode) return true; // Prop externa (ej. onSubmit={onSubmit}) — la guarda reside en el consumidor
+    if (hasTsxDirectiveNearNode(sf, contentLines, fnNode, 'submit-ok')) return true;
+    if (isPureStepNavigationHandlerR44(fnNode, sf)) return true;
+    const bodyText = fnNode.getText(sf);
+    return R44_LOADING_GUARD_RE.test(bodyText);
+  }
+
+  // Resolver función inline (ej. onSubmit={(e) => { ... }})
+  if (ts.isArrowFunction(expr) || ts.isFunctionExpression(expr)) {
+    if (hasTsxDirectiveNearNode(sf, contentLines, expr, 'submit-ok')) return true;
+    const bodyText = expr.getText(sf);
+    if (R44_LOADING_GUARD_RE.test(bodyText)) return true;
+
+    // Si es un wrapper simple que solo delega en otro handler del mismo archivo, inspeccionar ese handler
+    let delegatedPassed = false;
+    let foundDelegated = false;
+    const visitCalls = (n) => {
+      if (ts.isCallExpression(n) && ts.isIdentifier(n.expression)) {
+        const callee = fnMap.get(n.expression.text);
+        if (callee) {
+          foundDelegated = true;
+          if (
+            hasTsxDirectiveNearNode(sf, contentLines, callee, 'submit-ok') ||
+            isPureStepNavigationHandlerR44(callee, sf) ||
+            R44_LOADING_GUARD_RE.test(callee.getText(sf))
+          ) {
+            delegatedPassed = true;
+          }
+        }
+      }
+      ts.forEachChild(n, visitCalls);
+    };
+    visitCalls(expr.body);
+    if (foundDelegated) return delegatedPassed;
+
+    // Si el onSubmit inline solo hace preventDefault() sin disparar envío (ej. formularios de búsqueda/filtro)
+    const stripped = bodyText.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+    if (
+      /preventDefault\s*\(\s*\)/.test(stripped) &&
+      !/\bawait\b/.test(stripped) &&
+      !/\.mutate\b/.test(stripped)
+    ) {
+      // Comprobar que no invoca ninguna llamada distinta a preventDefault/stopPropagation/blur/trim
+      const calls = stripped.match(/\b([a-zA-Z_$][a-zA-Z0-9_$]*)\s*\(/g) || [];
+      const nonPassive = calls.filter(
+        (c) => !/^(?:preventDefault|stopPropagation|blur|trim)\s*\($/.test(c),
+      );
+      if (nonPassive.length === 0) return true;
+    }
+
+    return false;
+  }
+
+  return true;
+}
+
+// Helper R44 (parte TSX): R44.1, R44.2, R44.3 y R44.4 (guard de doble envío)
+function checkR44Tsx(filePath, normRel, content) {
+  if (normRel.includes('.test.') || normRel.includes('.spec.')) return 0;
+
+  // BalanceCard.tsx es intocable por norma permanente (CLAUDE.md regla 7); se exime su role="listbox" en R44.2
+  const isBalanceCardUntouchable =
+    normRel === 'components/dashboard/BalanceCard/BalanceCard.tsx' ||
+    normRel.endsWith('/BalanceCard.tsx');
+
+  // Primitivas genéricas de ui/ que reenvían {...props} (aria-label / aria-describedby / id) desde el consumidor
+  const isGenericUiInputPrimitive = normRel === 'components/ui/Input/Input.tsx';
+
+  const sf = ts.createSourceFile(filePath, content, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const contentLines = content.split(/\r?\n/);
+  const fnMap = collectNamedFunctionsR44(sf);
+
+  // Recolectar todos los htmlFor de <label> en el archivo para validar R44.1
+  const labelHtmlForKeys = new Set();
+  const collectLabels = (node) => {
+    if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+      if (node.tagName.getText(sf) === 'label') {
+        const key = getJsxAttrExprKeyR44(getJsxAttrR44(node, 'htmlFor', sf), sf);
+        if (key) labelHtmlForKeys.add(key);
+      }
+    }
+    ts.forEachChild(node, collectLabels);
+  };
+  collectLabels(sf);
+
+  // Detectar si el archivo maneja un estado de carga de envío (para R44.4 doble submit)
+  const hasLoadingState =
+    /\b(?:loading|isSubmitting|isSaving|saving|reenvioLoading)\b/.test(content);
+
+  let count = 0;
+
+  const visit = (node, ctx) => {
+    if (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node)) {
+      const open = ts.isJsxElement(node) ? node.openingElement : node;
+      const tag = open.tagName.getText(sf);
+      const hasFormOk = hasTsxDirectiveNearNode(sf, contentLines, node, 'form-ok');
+      const roleAttr = getJsxAttrR44(open, 'role', sf);
+      const roleStr = getJsxAttrStaticStringR44(roleAttr, sf);
+
+      // ── R44.1: <label> válido ──
+      if (tag === 'label' && !hasFormOk) {
+        const hasHtmlFor = Boolean(getJsxAttrR44(open, 'htmlFor', sf));
+        const counts = ts.isJsxElement(node)
+          ? countControlsInLabelR44(node, sf)
+          : { nativeLabelable: 0, totalInteractive: 0 };
+
+        // Prohibido <label> sin htmlFor cuando no envuelve directamente un control etiquetable
+        if (!hasHtmlFor && counts.nativeLabelable === 0) {
+          count++;
+        }
+        // Prohibido <label> que envuelva más de un elemento interactivo/etiquetable
+        if (counts.totalInteractive > 1) {
+          count++;
+        }
+      }
+
+      // ── R44.1: Todo <input> (salvo hidden/file) y <textarea> con nombre accesible ──
+      if ((tag === 'input' || tag === 'textarea') && !hasFormOk) {
+        const typeAttr = getJsxAttrR44(open, 'type', sf);
+        const typeStr = getJsxAttrStaticStringR44(typeAttr, sf);
+        const skipHiddenOrFile = tag === 'input' && (typeStr === 'hidden' || typeStr === 'file');
+
+        if (!skipHiddenOrFile) {
+          const hasAriaName =
+            Boolean(getJsxAttrR44(open, 'aria-label', sf)) ||
+            Boolean(getJsxAttrR44(open, 'aria-labelledby', sf));
+          const idKey = getJsxAttrExprKeyR44(getJsxAttrR44(open, 'id', sf), sf);
+          const hasLinkedLabel = Boolean(idKey && labelHtmlForKeys.has(idKey));
+          const forwardsViaSpread = isGenericUiInputPrimitive && hasJsxSpreadR44(open);
+
+          if (!ctx.inLabel && !hasAriaName && !hasLinkedLabel && !forwardsViaSpread) {
+            count++;
+          }
+        }
+      }
+
+      // ── R44.2a y R44.2b: WCAG 3.3.8 en contraseñas (onPaste sin preventDefault y autoComplete obligatorio) ──
+      if ((tag === 'input' || tag === 'Field') && !hasFormOk) {
+        const typeAttr = getJsxAttrR44(open, 'type', sf);
+        if (isPasswordTypeAttrR44(typeAttr, sf)) {
+          // Prohibido onPaste con preventDefault()
+          const onPasteAttr = getJsxAttrR44(open, 'onPaste', sf);
+          if (onPasteAttr && onPasteAttr.initializer && ts.isJsxExpression(onPasteAttr.initializer) && onPasteAttr.initializer.expression) {
+            const pExpr = onPasteAttr.initializer.expression;
+            let blocksPaste = /\.preventDefault\s*\(/.test(pExpr.getText(sf));
+            if (!blocksPaste && ts.isIdentifier(pExpr)) {
+              const fnNode = fnMap.get(pExpr.text);
+              if (fnNode && /\.preventDefault\s*\(/.test(fnNode.getText(sf))) {
+                blocksPaste = true;
+              }
+            }
+            if (blocksPaste) {
+              count++;
+            }
+          }
+
+          // Obligatorio autoComplete="current-password" o "new-password"
+          const acAttr = getJsxAttrR44(open, 'autoComplete', sf);
+          let hasValidAc = false;
+          if (acAttr && acAttr.initializer) {
+            const acStatic = getJsxAttrStaticStringR44(acAttr, sf);
+            if (acStatic === 'current-password' || acStatic === 'new-password') {
+              hasValidAc = true;
+            } else {
+              const acRaw = acAttr.initializer.getText(sf);
+              if (/['"](?:current-password|new-password)['"]/.test(acRaw) || /\bautoComplete\b/.test(acRaw)) {
+                hasValidAc = true;
+              }
+            }
+          }
+          if (!hasValidAc) {
+            count++;
+          }
+        }
+      }
+
+      // ── R44.2c: Prohibido tabIndex={-1} en botones de visibilidad de contraseña o acciones de campo en formularios ──
+      if ((tag === 'button' || tag === 'IconButton' || tag === 'Button') && !hasFormOk) {
+        const tabIdxAttr = getJsxAttrR44(open, 'tabIndex', sf);
+        if (isNegativeOneAttrR44(tabIdxAttr, sf)) {
+          const openText = open.getText(sf);
+          const isFieldOrPasswordAction =
+            ctx.inForm ||
+            /(?:contrase|password|mostrar|ocultar|visib|limpiar|clear|ojo|eye|rightSlot)/i.test(openText);
+          if (isFieldOrPasswordAction) {
+            count++;
+          }
+        }
+      }
+
+      // ── R44.2d: Todo <input>/<textarea> con aria-invalid debe declarar también aria-describedby ──
+      if ((tag === 'input' || tag === 'textarea') && !hasFormOk) {
+        if (getJsxAttrR44(open, 'aria-invalid', sf)) {
+          const hasDescribedBy = Boolean(getJsxAttrR44(open, 'aria-describedby', sf));
+          const forwardsViaSpread = isGenericUiInputPrimitive && hasJsxSpreadR44(open);
+          if (!hasDescribedBy && !forwardsViaSpread) {
+            count++;
+          }
+        }
+      }
+
+      // ── R44.2e: Prohibido anidar <input> dentro de cualquier role="button", y prohibido <button>/<IconButton>
+      //            dentro de role="button" en formularios o controles de components/ui/** (previene regresión DateInput móvil) ──
+      if (ctx.inRoleButton && !hasFormOk) {
+        if (tag === 'input') {
+          count++;
+        } else if (
+          (tag === 'button' || tag === 'IconButton' || tag === 'Button') &&
+          (ctx.inForm || normRel.startsWith('components/ui/'))
+        ) {
+          count++;
+        }
+      }
+
+      // ── R44.2f: role="switch"|"checkbox"|"listbox"|"radiogroup" sin texto interno directo exige aria-label/aria-labelledby ──
+      if (roleStr && R44_ARIA_NAMED_ROLES.has(roleStr) && !hasFormOk && !isBalanceCardUntouchable) {
+        const hasAriaName =
+          Boolean(getJsxAttrR44(open, 'aria-label', sf)) ||
+          Boolean(getJsxAttrR44(open, 'aria-labelledby', sf));
+        const hasDirectText = ts.isJsxElement(node) && childrenHaveVisibleTextR44(node.children, sf);
+        if (!hasAriaName && !hasDirectText && !hasJsxSpreadR44(open)) {
+          count++;
+        }
+      }
+
+      // ── R44.3a: Todo <input type="number"> debe declarar inputMode="decimal" o "numeric" ──
+      if ((tag === 'input' || tag === 'Input' || tag === 'Field') && !hasFormOk) {
+        const typeStr = getJsxAttrStaticStringR44(getJsxAttrR44(open, 'type', sf), sf);
+        if (typeStr === 'number') {
+          const imAttr = getJsxAttrR44(open, 'inputMode', sf);
+          const imStatic = getJsxAttrStaticStringR44(imAttr, sf);
+          const imRaw = imAttr && imAttr.initializer ? imAttr.initializer.getText(sf) : '';
+          const hasValidInputMode =
+            imStatic === 'decimal' ||
+            imStatic === 'numeric' ||
+            /['"](?:decimal|numeric)['"]/.test(imRaw);
+          if (!hasValidInputMode) {
+            count++;
+          }
+        }
+      }
+
+      // ── R44.3b: Todo <input> de búsqueda debe declarar enterKeyHint="search" ──
+      if ((tag === 'input' || tag === 'Input') && !hasFormOk) {
+        const typeStr = getJsxAttrStaticStringR44(getJsxAttrR44(open, 'type', sf), sf);
+        const placeholderStr = getJsxAttrStaticStringR44(getJsxAttrR44(open, 'placeholder', sf), sf) || '';
+        const ariaLabelStr = getJsxAttrStaticStringR44(getJsxAttrR44(open, 'aria-label', sf), sf) || '';
+        const isSearchInput =
+          typeStr === 'search' ||
+          /buscar|search/i.test(placeholderStr) ||
+          /buscar|search/i.test(ariaLabelStr);
+
+        if (isSearchInput) {
+          const ekhAttr = getJsxAttrR44(open, 'enterKeyHint', sf);
+          const ekhStatic = getJsxAttrStaticStringR44(ekhAttr, sf);
+          const ekhRaw = ekhAttr && ekhAttr.initializer ? ekhAttr.initializer.getText(sf) : '';
+          if (ekhStatic !== 'search' && !/['"]search['"]/.test(ekhRaw)) {
+            count++;
+          }
+        }
+      }
+
+      // ── R44.3c y R44.4c: <form> con noValidate y guarda anti-doble envío ──
+      if (tag === 'form' && ts.isJsxElement(node)) {
+        // R44.3c: si tiene descendientes con validación nativa HTML5, exige noValidate
+        if (!hasFormOk && formHasNativeValidationDescendantsR44(node, sf)) {
+          if (!getJsxAttrR44(open, 'noValidate', sf)) {
+            count++;
+          }
+        }
+
+        // R44.4c: si el archivo tiene estado de carga y el form tiene onSubmit, exige guarda temprana
+        if (hasLoadingState) {
+          const onSubmitAttr = getJsxAttrR44(open, 'onSubmit', sf);
+          if (
+            onSubmitAttr &&
+            onSubmitAttr.initializer &&
+            ts.isJsxExpression(onSubmitAttr.initializer) &&
+            onSubmitAttr.initializer.expression &&
+            !hasTsxDirectiveNearNode(sf, contentLines, node, 'submit-ok')
+          ) {
+            const hasGuard = checkHandlerHasSubmitGuardR44(
+              onSubmitAttr.initializer.expression,
+              fnMap,
+              sf,
+              contentLines,
+            );
+            if (!hasGuard) {
+              count++;
+            }
+          }
+        }
+      }
+
+      const nextCtx = {
+        inLabel: ctx.inLabel || tag === 'label',
+        inForm: ctx.inForm || tag === 'form',
+        inRoleButton: ctx.inRoleButton || roleStr === 'button',
+      };
+      if (ts.isJsxElement(node)) {
+        for (const ch of node.children) {
+          visit(ch, nextCtx);
+        }
+      }
+      return;
+    }
+
+    ts.forEachChild(node, (ch) => visit(ch, ctx));
+  };
+
+  visit(sf, { inLabel: false, inForm: false, inRoleButton: false });
   return count;
 }
 

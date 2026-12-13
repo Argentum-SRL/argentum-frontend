@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import { AlertCircle } from '@/components/ui/icons'
 import Modal from '@/components/ui/Modal/Modal'
-import { Button, ModalFooter } from '@/components/ui'
+import { Button, ModalFooter, SelectInput } from '@/components/ui'
 import type { Billetera } from '@/types'
 import { sortBilleteras } from '@/lib/utils/billeteras.utils'
 import styles from './ModalesImportacion.module.css'
@@ -32,9 +32,22 @@ export const ModalBilleteraUSD: React.FC<ModalBilleteraUSDProps> = ({
   totalSteps,
 }) => {
   // Filtrar billeteras USD activas (ordenadas con principal primero y luego mayor a menor saldo)
-  const usdWallets = sortBilleteras(
-    billeteras.filter(b => b.moneda === 'USD' && b.estado === 'activa'),
-    'USD'
+  const usdWallets = useMemo(
+    () =>
+      sortBilleteras(
+        billeteras.filter(b => b.moneda === 'USD' && b.estado === 'activa'),
+        'USD'
+      ),
+    [billeteras]
+  )
+
+  const usdWalletOptions = useMemo(
+    () =>
+      usdWallets.map(b => ({
+        value: b.id,
+        label: `${b.nombre} (Dólares)`,
+      })),
+    [usdWallets]
   )
 
   const hasUsdWallets = usdWallets.length > 0
@@ -92,78 +105,59 @@ export const ModalBilleteraUSD: React.FC<ModalBilleteraUSDProps> = ({
           ) : (
             /* Caso con billeteras USD */
             <div data-modal-block>
-            <div className={styles.radioGroup} data-modal-options>
-              {/* Opción Importar */}
-              <div
-                className={`${styles.checkboxItem} ${
-                  option === 'import' ? styles.checkboxItemActive : ''
-                }`}
-                role="button"
-                tabIndex={0}
-                onClick={() => setOption('import')}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault()
-                    setOption('import')
-                  }
-                }}
-              >
-                <input
-                  id="usd-opt-import"
-                  type="radio"
-                  name="usd_option"
-                  className={styles.checkboxInput}
-                  checked={option === 'import'}
-                  onChange={() => setOption('import')}
-                />
-                <div className={styles.optionContent}>
-                  <label htmlFor="usd-opt-import" className={styles.checkboxLabel}>Importar los gastos en dólares</label>
-                  {option === 'import' && (
-                    <div className={styles.walletDropdownSelectContainer} onClick={e => e.stopPropagation()}>
-                      <label htmlFor="usd-wallet-select" className={styles.label}>Seleccionar Billetera en Dólares</label>
-                      <select
-                        id="usd-wallet-select"
-                        className={styles.selectField}
-                        value={localBilleteraId}
-                        onChange={e => setLocalBilleteraId(e.target.value)}
-                      >
-                        {usdWallets.map(b => (
-                          <option key={b.id} value={b.id}>
-                            {b.nombre} (Dólares)
-                          </option>
-                        ))}
-                      </select>
+              <fieldset className={styles.fieldsetReset}>
+                <legend className={styles.fieldLabel}>Gestión de gastos en dólares</legend>
+                <div className={styles.radioGroup} data-modal-options>
+                  {/* Opción Importar */}
+                  <div
+                    className={`${styles.checkboxItem} ${
+                      option === 'import' ? styles.checkboxItemActive : ''
+                    }`}
+                  >
+                    <input
+                      id="usd-opt-import"
+                      type="radio"
+                      name="usd_option"
+                      className={styles.checkboxInput}
+                      checked={option === 'import'}
+                      onChange={() => setOption('import')}
+                    />
+                    <div className={styles.optionContent}>
+                      <label htmlFor="usd-opt-import" className={styles.checkboxLabel}>Importar los gastos en dólares</label>
+                      {option === 'import' && (
+                        <div className={styles.walletDropdownSelectContainer}>
+                          <SelectInput
+                            id="usd-wallet-select"
+                            label="Seleccionar Billetera en Dólares"
+                            value={localBilleteraId}
+                            onChange={setLocalBilleteraId}
+                            options={usdWalletOptions}
+                            placeholder="Seleccionar billetera..."
+                          />
+                        </div>
+                      )}
                     </div>
-                  )}
-                </div>
-              </div>
+                  </div>
 
-              {/* Opción Ignorar */}
-              <div
-                className={`${styles.checkboxItem} ${
-                  option === 'ignore' ? styles.checkboxItemActive : ''
-                }`}
-                role="button"
-                tabIndex={0}
-                onClick={() => setOption('ignore')}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault()
-                    setOption('ignore')
-                  }
-                }}
-              >
-                <input
-                  id="usd-opt-ignore"
-                  type="radio"
-                  name="usd_option"
-                  className={styles.checkboxInput}
-                  checked={option === 'ignore'}
-                  onChange={() => setOption('ignore')}
-                />
-                <label htmlFor="usd-opt-ignore" className={styles.checkboxLabel}>Ignorar transacciones en dólares</label>
-              </div>
-            </div>
+                  {/* Opción Ignorar */}
+                  <label
+                    htmlFor="usd-opt-ignore"
+                    className={`${styles.checkboxItem} ${
+                      option === 'ignore' ? styles.checkboxItemActive : ''
+                    }`}
+                  >
+                    <input
+                      id="usd-opt-ignore"
+                      type="radio"
+                      name="usd_option"
+                      className={styles.checkboxInput}
+                      checked={option === 'ignore'}
+                      onChange={() => setOption('ignore')}
+                    />
+                    <span className={styles.checkboxLabel}>Ignorar transacciones en dólares</span>
+                  </label>
+                </div>
+              </fieldset>
             </div>
           )}
         </div>

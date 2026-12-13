@@ -38,12 +38,42 @@ const MAPA_PYDANTIC: Array<{ patron: RegExp; mensaje: string }> = [
     mensaje: 'Es demasiado largo.',
   },
   {
+    patron: /at least \d+ character|string_too_short|too_short|min_length/i,
+    mensaje: 'Es demasiado corto.',
+  },
+  {
+    patron: /value_error\.email|valid email address|\bemail\b/i,
+    mensaje: 'Ingresá un correo electrónico válido.',
+  },
+  {
+    patron: /less_than_equal|less than or equal|\ble=/i,
+    mensaje: 'Supera el máximo permitido.',
+  },
+  {
+    patron: /greater_than_equal|greater than or equal|\bge=/i,
+    mensaje: 'Está por debajo del mínimo permitido.',
+  },
+  {
     patron: /valid date|valid datetime|invalid date|date_parsing|date_from_datetime/i,
     mensaje: 'Elegí una fecha.',
   },
 ]
 
+const PATRON_ESPANOL =
+  /[áéíóúüñÁÉÍÓÚÜÑ¿¡]|\b(el|la|los|las|de|del|en|es|no|un|una|que|para|por|con|sin|más|menos|debe|puede|tiene|ingresá|completá|elegí|seleccioná|válido|válida|monto|fecha|nombre|correo|campo|contraseña|cuotas|tasa|saldo|mayor|menor)\b/i
+
+function extraerMensajeValueErrorEspanol(msg: string): string | null {
+  if (!/^Value error,\s*/i.test(msg)) return null
+  const limpio = msg.replace(/^Value error,\s*/i, '').trim()
+  if (!limpio || !PATRON_ESPANOL.test(limpio)) return null
+  return /[.!?]$/.test(limpio) ? limpio : `${limpio}.`
+}
+
 function traducirMensajePydantic(msg: string, tipo?: string): string {
+  const enEspanol = extraerMensajeValueErrorEspanol(msg)
+  if (enEspanol) {
+    return enEspanol
+  }
   const texto = `${msg} ${tipo ?? ''}`.trim()
   for (const regla of MAPA_PYDANTIC) {
     if (regla.patron.test(texto)) {
@@ -92,18 +122,35 @@ export function enfocarPrimerError(
   const buscados = new Set(campos.filter(Boolean))
   if (buscados.size === 0) return false
 
-  const selector = 'input, select, textarea, button, [tabindex], [data-field]'
+  const selector = 'input, select, textarea, button, [tabindex], [data-field], [id]'
   const nodos = form.querySelectorAll<HTMLElement>(selector)
-  for (const nodo of Array.from(nodos)) {
-    const claves = [
-      nodo.getAttribute?.('data-field'),
-      nodo.getAttribute?.('name'),
-      nodo.getAttribute?.('id'),
-    ].filter((v): v is string => Boolean(v))
+  const buscadosArr = Array.from(buscados)
 
-    if (claves.some((clave) => buscados.has(clave))) {
-      nodo.focus()
-      return true
+  for (const nodo of Array.from(nodos)) {
+    const dataField = nodo.getAttribute?.('data-field')
+    const name = nodo.getAttribute?.('name')
+    const id = nodo.getAttribute?.('id')
+    const claves = [dataField, name, id].filter((v): v is string => Boolean(v))
+
+    const coincideExacto = claves.some((clave) => buscados.has(clave))
+    const coincidePorSufijoId = Boolean(
+      id && buscadosArr.some((clave) => id.endsWith(`-${clave}`))
+    )
+
+    if (coincideExacto || coincidePorSufijoId) {
+      if (dataField && typeof nodo.querySelector === 'function') {
+        const controlInterno = nodo.querySelector<HTMLElement>(
+          'input, select, textarea, button, [tabindex]'
+        )
+        if (controlInterno && typeof controlInterno.focus === 'function') {
+          controlInterno.focus()
+          return true
+        }
+      }
+      if (typeof nodo.focus === 'function') {
+        nodo.focus()
+        return true
+      }
     }
   }
   return false

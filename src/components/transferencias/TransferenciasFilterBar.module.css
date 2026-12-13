@@ -140,10 +140,10 @@
 
 .mobileExpandedSearchInput {
   width: 100%;
-  height: 38px;
+  height: var(--control-h);
   padding: 0 var(--space-4xl);
   border-radius: 12px;
-  border: 1px solid var(--search-border);
+  border: 1px solid var(--border-control);
   background: var(--surface);
   color: var(--text);
   font-size: 13.5px;
@@ -372,10 +372,10 @@
 
 .searchInput {
   width: 100%;
-  height: 34px;
+  height: var(--control-h-sm);
   padding: 0 var(--space-3xl);
   border-radius: 9px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   background: var(--surface);
   font-size: 12.5px;
   font-weight: 500;
@@ -405,13 +405,7 @@
 /* Posicionamiento absoluto del IconButton para limpiar búsqueda desktop */
 .searchContainerDesktop .clearSearchPos {
   position: absolute;
-  right: 5px;
-  width: 22px;
-  height: 22px;
-}
-
-.searchContainerDesktop .clearSearchPos::before {
-  inset: -11px;
+  right: 4px;
 }
 
 /* ── Mobile Modal Drawer Content Styles ── */

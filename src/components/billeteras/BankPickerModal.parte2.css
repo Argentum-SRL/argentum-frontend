@@ -71,22 +71,6 @@
   }
 }
 
-/* Fila "marcar como principal" */
-
-.checkbox {
-  width: 20px;
-  height: 20px;
-  border-radius: 6px;
-  border: 2px solid var(--surface-alt);
-  background: var(--surface);
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 120ms ease, border-color 120ms ease;
-  margin-top: var(--space-2xs);
-}
-
 /* ── Panel de configuración inteligente & interactivo ─────────────────────── */
 .settingsCardsList {
   display: flex;
@@ -261,52 +245,6 @@
   pointer-events: none;
 }
 
-/* Switches elegantes */
-.customSwitch {
-  position: relative;
-  width: 36px;
-  height: 20px;
-  border-radius: 9999px;
-  background: var(--border);
-  flex-shrink: 0;
-  transition: background-color 200ms cubic-bezier(0.16, 1, 0.3, 1);
-  display: flex;
-  align-items: center;
-  padding: 2px;
-  box-sizing: border-box;
-}
-
-:global([data-theme="dark"]) .customSwitch,
-:global(.dark) .customSwitch {
-  background: var(--border-control);
-}
-
-.customSwitch.switchActiveGold,
-:global([data-theme="dark"]) .customSwitch.switchActiveGold,
-:global(.dark) .customSwitch.switchActiveGold {
-  background: var(--gold);
-}
-
-.customSwitch.switchActiveGreen,
-:global([data-theme="dark"]) .customSwitch.switchActiveGreen,
-:global(.dark) .customSwitch.switchActiveGreen {
-  background: var(--success);
-}
-
-.customSwitchThumb {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--primary-contrast);
-  box-shadow: var(--elevation-xs);
-  transform: translateX(0);
-  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.switchThumbActive {
-  transform: translateX(16px);
-}
-
 /* Warning box */
 .warningBox {
   display: flex;
@@ -474,12 +412,10 @@
   .bankInitialText {
     font-size: clamp(11px, calc(9.5714px + 0.4464vw), 13px);
   }
-
-  .searchInput { font-size: var(--control-font-mobile); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .modal, .overlay, .slide, .dot, .searchInput, .colorSwatch, .pickerCard, .categoryChip, .bankLogoImg, .otraBtn, .customBtn, .pencilIconWrapper, .inlineNameInput, .bankPreviewNombreInput, .saldoWrap, .checkbox, .settingCard, .settingIconBox, .settingSub, .customSwitch, .customSwitchThumb {
+  .modal, .overlay, .slide, .dot, .colorSwatch, .pickerCard, .categoryChip, .bankLogoImg, .otraBtn, .customBtn, .pencilIconWrapper, .inlineNameInput, .bankPreviewNombreInput, .saldoWrap, .settingCard, .settingIconBox, .settingSub {
     transition: none;
     transform: none;
     animation: none;

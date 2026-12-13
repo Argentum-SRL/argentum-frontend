@@ -183,7 +183,6 @@ describe('Accesibilidad (fase_k2_noche — Parte A)', () => {
       ['components/tools/ToolsComponents.parte4.css', '.fwNumInput'],
       ['components/tools/ToolsComponents.parte5.css', '.wbCustomInput'],
       ['components/transacciones/FilterBar.parte1.css', '.popoverSearchInput'],
-      ['pages/auth/phone-login/PhoneLoginPage.module.css', '.phoneInput'],
     ];
 
     const fallos: string[] = [];
@@ -236,7 +235,6 @@ describe('Accesibilidad (fase_k2_noche — Parte A)', () => {
       ['components/tools/ToolsComponents.parte4.css', '.fwInlineInput'],
       ['components/tools/ToolsComponents.parte5.css', '.wbCustomCuotasWrap'],
       ['components/transacciones/FilterBar.parte1.css', '.popoverSearchBox'],
-      ['pages/auth/phone-login/PhoneLoginPage.module.css', '.phoneInputWrap'],
       ['components/layout/AppLayout/SearchModal.module.css', '.formHeader'],
       ['components/suscripciones/SuscripcionModal.module.css', '.inlineNameWrap'],
       ['components/billeteras/BankPickerModal.parte1.css', '.inlineNameWrap'],
@@ -475,11 +473,22 @@ describe('Accesibilidad (fase_k2_noche — Parte A)', () => {
 
     const indexCss = fs.readFileSync(path.join(SRC_DIR, 'index.css'), 'utf-8');
     const tokensCss = fs.readFileSync(path.join(SRC_DIR, 'styles/tokens.css'), 'utf-8');
+    const elevationCss = fs.readFileSync(path.join(SRC_DIR, 'styles/elevation.css'), 'utf-8');
     const idxToks = extraerTokens(indexCss);
     const baseToks = extraerTokens(tokensCss);
+    const elevToks = extraerTokens(elevationCss);
 
-    const light: Record<string, string> = { ...baseToks.light, ...idxToks.light };
-    const dark: Record<string, string> = { ...light, ...baseToks.dark, ...idxToks.dark };
+    const light: Record<string, string> = {
+      ...baseToks.light,
+      ...elevToks.light,
+      ...idxToks.light,
+    };
+    const dark: Record<string, string> = {
+      ...light,
+      ...baseToks.dark,
+      ...elevToks.dark,
+      ...idxToks.dark,
+    };
 
     const rgbALum = ({ r, g, b }: RgbColor): number => {
       const canal = (v: number): number => {
@@ -605,6 +614,10 @@ describe('Accesibilidad (fase_k2_noche — Parte A)', () => {
       ['--border-control', '--page', 'Borde de control sobre --page'],
       ['--focus-ring', '--surface', 'Anillo --focus-ring sobre --surface'],
       ['--focus-ring', '--page', 'Anillo --focus-ring sobre --page'],
+      ['--elevation-focus-error', '--surface', 'Anillo --elevation-focus-error sobre --surface'],
+      ['--elevation-focus-error', '--surface-2', 'Anillo --elevation-focus-error sobre --surface-2'],
+      ['--switch-track', '--surface', 'Pista --switch-track sobre --surface'],
+      ['--switch-track', '--surface-2', 'Pista --switch-track sobre --surface-2'],
       ['--search-border-focus', '--surface', 'Borde --search-border-focus sobre --surface'],
       ['--search-focus-outline', '--surface', 'Outline --search-focus-outline sobre --surface'],
     ];

@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, type FormEvent } from 'react'
 import { esPunteroFino } from '@/utils/foco'
 import { Wallet, Check, AlertTriangle, CheckCircle2, ArrowLeft, ChevronLeft } from '@/components/ui/icons'
-import { TextoConAyuda, Button, IconButton, ModalFooter } from '@/components/ui'
+import { TextoConAyuda, Button, IconButton, ModalFooter, Checkbox } from '@/components/ui'
 import { AYUDAS } from '@/data/ayudas'
 import type { Billetera, ControlSaldoPreview } from '@/types'
 import Modal from '@/components/ui/Modal/Modal'
@@ -72,7 +72,7 @@ export default function ActualizarSaldoModal({
 
   const handleRevisar = async (e?: FormEvent) => {
     if (e) e.preventDefault()
-    if (isLoadingPreview) return
+    if (isLoadingPreview || isSubmitting) return
     if (!isMontoValid || monto === null) {
       setFieldErrors({ saldo_declarado: 'Ingresá un monto válido.' })
       enfocarPrimerError(formRef.current, ['saldo_declarado', 'actualizar-saldo-monto'])
@@ -314,6 +314,7 @@ export default function ActualizarSaldoModal({
               ref={formRef}
               id="actualizar-saldo-form"
               onSubmit={handleRevisar}
+              noValidate
               className={styles.formFields}
               data-modal-stack
             >
@@ -395,19 +396,17 @@ export default function ActualizarSaldoModal({
                   {/* Rendimiento propuesto si existe */}
                   {preview.rendimiento_propuesto != null && preview.rendimiento_propuesto > 0 && (
                     <div className={styles.rendimientoCard} data-modal-block>
-                      <label className={styles.checkboxLabel} data-modal-field>
-                        <input
-                          type="checkbox"
-                          className={styles.checkboxInput}
-                          checked={incluirRendimiento}
-                          onChange={(e) => setIncluirRendimiento(e.target.checked)}
-                        />
-                        <span className={styles.checkboxText}>
-                          Una parte puede ser lo que te rindió: estimamos{' '}
-                          <strong>{formatMonto(preview.rendimiento_propuesto, billetera.moneda)}</strong>.
-                          Anotarlo como rendimiento.
-                        </span>
-                      </label>
+                      <Checkbox
+                        checked={incluirRendimiento}
+                        onChange={setIncluirRendimiento}
+                        label={
+                          <span className={styles.checkboxText}>
+                            Una parte puede ser lo que te rindió: estimamos{' '}
+                            <strong>{formatMonto(preview.rendimiento_propuesto, billetera.moneda)}</strong>.
+                            Anotarlo como rendimiento.
+                          </span>
+                        }
+                      />
                       {incluirRendimiento && preview.resto_con_rendimiento != null && (
                         <p className={styles.restoNote}>
                           El resto, <strong>{formatMonto(Math.abs(preview.resto_con_rendimiento), billetera.moneda)}</strong>, queda como ajuste.

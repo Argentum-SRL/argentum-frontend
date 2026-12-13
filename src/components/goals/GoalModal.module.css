@@ -121,7 +121,7 @@
   height: 44px;
   padding: 0 var(--control-pad-x);
   border-radius: 12px;
-  border: 1.5px solid var(--surface-alt);
+  border: 1.5px solid var(--border-control);
   background: var(--page);
   color: var(--text);
   font-size: 15px;
@@ -141,35 +141,6 @@
 
 .fieldInput::placeholder {
   color: var(--text-3);
-}
-
-.textarea {
-  width: 100%;
-  height: 46px;
-  min-height: 46px;
-  padding: var(--space-md) var(--control-pad-x);
-  border-radius: 12px;
-  border: 1.5px solid var(--surface-alt);
-  background: var(--page);
-  color: var(--text);
-  font-size: 13.5px;
-  font-weight: 500;
-  outline: none;
-  transition: border-color 150ms ease, background 150ms ease;
-  font-family: 'Figtree', sans-serif;
-  box-sizing: border-box;
-  resize: none;
-  line-height: 1.35;
-}
-
-.textarea:focus {
-  background: var(--surface);
-  border-color: var(--primary);
-}
-
-.textarea::placeholder {
-  color: var(--text-3);
-  font-size: 13px;
 }
 
 .row {
@@ -223,15 +194,13 @@
     gap: 8px;
   }
 
-  .fieldInput,
-  .textarea {
+  .fieldInput {
     font-size: var(--control-font-mobile);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fieldInput,
-  .textarea {
+  .fieldInput {
     transition: none;
     transform: none;
   }

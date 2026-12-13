@@ -86,7 +86,8 @@
   --drop-shadow-md: drop-shadow(0 4px 12px rgba(var(--shadow-color-rgb), 0.14));
 
   /* ── Tokens Semánticos Específicos ── */
-  --elevation-focus-error: 0 0 0 3px color-mix(in srgb, var(--error) 35%, transparent);
+  /* Contraste >= 3.0:1 contra --surface y --surface-2 en modo claro (WCAG 1.4.11) */
+  --elevation-focus-error: 0 0 0 3px color-mix(in srgb, var(--error) 70%, transparent);
   --elevation-atmospheric: 0 24px 60px -12px rgba(20, 22, 29, 0.08),
                            0 6px 18px -4px rgba(194, 94, 46, 0.05),
                            inset 0 1px 0 rgba(255, 255, 255, 0.85);
@@ -160,7 +161,8 @@
   --drop-shadow-sm: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.32));
   --drop-shadow-md: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.42));
 
-  --elevation-focus-error: 0 0 0 3px color-mix(in srgb, var(--error) 35%, transparent);
+  /* Contraste >= 3.0:1 contra --surface y --surface-2 en modo oscuro (WCAG 1.4.11) */
+  --elevation-focus-error: 0 0 0 3px color-mix(in srgb, var(--error) 72%, transparent);
   --elevation-atmospheric: 0 28px 72px -12px rgba(0, 0, 0, 0.70),
                            0 6px 20px -4px rgba(56, 189, 248, 0.04),
                            inset 0 1px 0 rgba(255, 255, 255, 0.12);

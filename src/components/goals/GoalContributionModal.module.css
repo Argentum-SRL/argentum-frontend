@@ -298,38 +298,6 @@
   min-width: min(180px, 100%);
 }
 
-.rateUnitLabel {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--text-3);
-  white-space: nowrap; /* nowrap-ok: etiqueta corta de unidad cambiaria */
-}
-
-.rateInput {
-  width: 90px;
-  height: 36px;
-  padding: 0 8px;
-  border-radius: 10px;
-  border: 1.5px solid var(--surface-alt);
-  background: var(--surface);
-  color: var(--text);
-  font-size: 13.5px;
-  font-weight: 700;
-  outline: none;
-  font-family: 'Figtree', sans-serif;
-  text-align: center;
-}
-
-.rateInput:focus {
-  border-color: var(--primary);
-}
-
-.rateInput:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-  border-color: var(--primary);
-}
-
 .resultInfo {
   font-size: 12.5px;
   color: var(--text-2);
@@ -382,10 +350,6 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
-
-  .rateInput {
-    font-size: var(--control-font-mobile);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -393,10 +357,6 @@
   .slideBack,
   .localErrorAlert {
     animation: none;
-  }
-  .rateInput {
-    transition: none;
-    transform: none;
   }
   .summaryProgressFill {
     transition: none;

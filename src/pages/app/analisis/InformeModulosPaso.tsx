@@ -33,8 +33,10 @@ export default function InformeModulosPaso({
     <div className={`${styles.slide} ${animClass}`} data-modal-frame>
       <form
         className={styles.formContainer}
+        noValidate
         onSubmit={(e) => {
           e.preventDefault()
+          if (saving) return
           onSubmit()
         }}
       >

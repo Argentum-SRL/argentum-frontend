@@ -160,16 +160,23 @@
 }
 
 .compraAnteriorSwitch {
+  position: relative;
   width: 38px;
   height: 22px;
   border-radius: 9999px;
-  background: var(--border);
+  background: var(--switch-track);
   padding: 2px;
   display: flex;
   align-items: center;
   flex-shrink: 0;
   box-sizing: border-box;
   transition: background-color 150ms ease;
+}
+
+.compraAnteriorSwitch::before {
+  content: '';
+  position: absolute;
+  inset: -11px -3px;
 }
 
 .compraAnteriorSwitchOn {
@@ -226,7 +233,7 @@
   width: 64px;
   height: 38px;
   border-radius: 10px;
-  border: 1.5px solid var(--border);
+  border: 1.5px solid var(--border-control);
   background: var(--surface);
   text-align: center;
   font-size: 16px;
@@ -318,7 +325,7 @@
 .advInput {
   height: 36px;
   border-radius: 8px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   background: var(--surface);
   padding: 0 var(--space-md);
   font-size: 13px;

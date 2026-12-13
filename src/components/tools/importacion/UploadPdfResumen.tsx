@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react'
+import React, { useState, useRef, useId } from 'react'
 import { Upload, FileText, X, AlertCircle } from '@/components/ui/icons'
 import { IconButton } from '@/components/ui'
 import styles from './ImportacionResumenSection.module.css'
@@ -15,6 +15,7 @@ export const UploadPdfResumen: React.FC<UploadPdfResumenProps> = ({
   const [dragActive, setDragActive] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const uploadLabelId = useId()
 
   const validateAndSetFile = (file: File) => {
     setError(null)
@@ -89,26 +90,11 @@ export const UploadPdfResumen: React.FC<UploadPdfResumenProps> = ({
   }
 
   return (
-    <div className={styles.formField}>
-      <label className={styles.fieldLabel}>Archivo del Resumen</label>
+    <div className={styles.formField} role="group" aria-labelledby={uploadLabelId}>
+      <span id={uploadLabelId} className={styles.fieldLabel}>Archivo del Resumen</span>
       
       {!selectedFile ? (
-        <div
-          className={`${styles.dropzone} ${dragActive ? styles.dropzoneActive : ''}`}
-          onDragEnter={handleDrag}
-          onDragOver={handleDrag}
-          onDragLeave={handleDrag}
-          onDrop={handleDrop}
-          role="button"
-          tabIndex={0}
-          onClick={onButtonClick}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault()
-              onButtonClick()
-            }
-          }}
-        >
+        <>
           <input
             ref={inputRef}
             type="file"
@@ -118,12 +104,29 @@ export const UploadPdfResumen: React.FC<UploadPdfResumenProps> = ({
             aria-label="Subir archivo de resumen"
             title="Subir archivo de resumen"
           />
-          <Upload size={32} className={styles.uploadIcon} />
-          <p className={styles.uploadTitle}>
-            Arrastrá y soltá tu resumen acá, o hacé clic para buscar
-          </p>
-          <p className={styles.uploadSubtitle}>Formatos soportados: PDF (Hasta 50MB)</p>
-        </div>
+          <div
+            className={`${styles.dropzone} ${dragActive ? styles.dropzoneActive : ''}`}
+            onDragEnter={handleDrag}
+            onDragOver={handleDrag}
+            onDragLeave={handleDrag}
+            onDrop={handleDrop}
+            role="button"
+            tabIndex={0}
+            onClick={onButtonClick}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault()
+                onButtonClick()
+              }
+            }}
+          >
+            <Upload size={32} className={styles.uploadIcon} />
+            <p className={styles.uploadTitle}>
+              Arrastrá y soltá tu resumen acá, o hacé clic para buscar
+            </p>
+            <p className={styles.uploadSubtitle}>Formatos soportados: PDF (Hasta 50MB)</p>
+          </div>
+        </>
       ) : (
         <div className={styles.fileSelectedCard}>
           <FileText size={28} className={styles.fileIcon} />

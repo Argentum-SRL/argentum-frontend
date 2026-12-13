@@ -187,7 +187,7 @@ export const TransferenciasFilterMobileModal: React.FC<TransferenciasFilterMobil
                   </button>
                 </div>
 
-                <div className={styles.accountsList} role="listbox">
+                <div className={styles.accountsList} role="listbox" aria-label="Filtrar por billetera">
                   {activeWallets.map((b) => {
                     const isSelected = localBilleteraId === b.id
                     const bank = b.bank_id ? getBankById(b.bank_id) : findBankByNombre(b.nombre)

@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useRef } from 'react'
+import React, { useState, useMemo, useEffect, useRef, useId } from 'react'
 import { esPunteroFino } from '@/utils/foco'
 import { CreditCard, CheckCircle2, Edit3, AlertTriangle, Info, Check, DollarSign, ArrowRightLeft, ChevronLeft, ArrowRight } from '@/components/ui/icons'
 import type { TarjetaCredito, Billetera, PagarTarjetaPayload, Categoria, ResultadoPagoTarjeta } from '@/types'
@@ -10,6 +10,7 @@ import { formatMonto, formatMontoCorto } from '@/utils/format'
 import { MontoFit } from '@/components/ui/MontoFit/MontoFit'
 import { sortBilleteras } from '@/lib/utils/billeteras.utils'
 import { mitadRedondeada, excedente } from '@/utils/ayudasEscritura'
+import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
 import { useSimularPesificacion } from '@/hooks/useSimularPesificacion'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import BilleteraCard from '@/components/billeteras/BilleteraCard'
@@ -61,6 +62,16 @@ export const PagarResumenModal: React.FC<PagarResumenModalProps> = ({
 }) => {
   const [tipoPago, setTipoPago] = useState<'total' | 'otro'>('total')
   const [montoCustom, setMontoCustom] = useState<number | null>(null)
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+  const modalBodyRef = useRef<HTMLDivElement>(null)
+  const uid = useId()
+  const walletGroupLabelId = `${uid}-wallet-group`
+  const radioCargosId = `${uid}-diff-cargos`
+  const radioInteresesId = `${uid}-diff-intereses`
+  const radioComprasId = `${uid}-diff-compras`
+  const cotizacionInputId = `${uid}-cotizacion`
+  const montoPesosInputId = `${uid}-monto-pesos`
+  const montoPercepcionInputId = `${uid}-monto-percepcion`
 
   // Diferencia / Excedente opciones
   const [diferenciaTipo, setDiferenciaTipo] = useState<'cargos_banco' | 'intereses' | 'compras_no_cargadas'>('cargos_banco')
@@ -123,6 +134,7 @@ export const PagarResumenModal: React.FC<PagarResumenModalProps> = ({
       setCotizacionCustom(null)
       setMontoPesosCustom('')
       setMontoPercepcionCustom('')
+      setFieldErrors({})
     }
   }
 
@@ -215,7 +227,8 @@ export const PagarResumenModal: React.FC<PagarResumenModalProps> = ({
   }
 
   const handleConfirm = async () => {
-    if (!isFormValid || isPaying) return
+    if (isPaying || !isFormValid) return
+    setFieldErrors({})
     const montoFinal = tipoPago === 'total' ? undefined : numMonto
 
     const diferenciaPayload = isExcedente ? {
@@ -226,35 +239,45 @@ export const PagarResumenModal: React.FC<PagarResumenModalProps> = ({
       } : {})
     } : {}
 
-    if (monedaAPagar === 'ARS') {
-      await onConfirm({
-        moneda: 'ARS',
-        monto: montoFinal,
-        fecha_resumen: fechaResumen,
-        ...diferenciaPayload,
-      })
-    } else {
-      if (modoUSD === 'dolares') {
+    try {
+      if (monedaAPagar === 'ARS') {
         await onConfirm({
-          moneda: 'USD',
-          pesificar: false,
-          billetera_id: billeteraUSDId,
+          moneda: 'ARS',
           monto: montoFinal,
           fecha_resumen: fechaResumen,
           ...diferenciaPayload,
         })
       } else {
-        await onConfirm({
-          moneda: 'USD',
-          pesificar: true,
-          billetera_id: billeteraARSId,
-          monto: montoFinal,
-          fecha_resumen: fechaResumen,
-          cotizacion_personalizada: cotizacionNum > 0 ? cotizacionNum : undefined,
-          monto_pesos_personalizado: montoPesosCustom !== '' ? parseFloat(montoPesosCustom) : undefined,
-          monto_percepcion_personalizado: montoPercepcionCustom !== '' ? parseFloat(montoPercepcionCustom) : undefined
-        })
+        if (modoUSD === 'dolares') {
+          await onConfirm({
+            moneda: 'USD',
+            pesificar: false,
+            billetera_id: billeteraUSDId,
+            monto: montoFinal,
+            fecha_resumen: fechaResumen,
+            ...diferenciaPayload,
+          })
+        } else {
+          await onConfirm({
+            moneda: 'USD',
+            pesificar: true,
+            billetera_id: billeteraARSId,
+            monto: montoFinal,
+            fecha_resumen: fechaResumen,
+            cotizacion_personalizada: cotizacionNum > 0 ? cotizacionNum : undefined,
+            monto_pesos_personalizado: montoPesosCustom !== '' ? parseFloat(montoPesosCustom) : undefined,
+            monto_percepcion_personalizado: montoPercepcionCustom !== '' ? parseFloat(montoPercepcionCustom) : undefined
+          })
+        }
       }
+    } catch (err) {
+      const porCampo = erroresPorCampo(err)
+      if (Object.keys(porCampo).length > 0) {
+        setFieldErrors(porCampo)
+        enfocarPrimerError(modalBodyRef.current, Object.keys(porCampo))
+        return
+      }
+      throw err
     }
   }
 
@@ -387,6 +410,7 @@ export const PagarResumenModal: React.FC<PagarResumenModalProps> = ({
 
         {/* Body */}
         <div
+          ref={modalBodyRef}
           className={styles.modalBody}
           style={{
             flex: '1 1 auto',
@@ -444,10 +468,10 @@ export const PagarResumenModal: React.FC<PagarResumenModalProps> = ({
 
               {/* Carrusel de Billeteras */}
               <div data-modal-block>
-                <div className={styles.formField} data-modal-field>
-                  <label className={styles.fieldLabel}>
+                <div className={styles.formField} data-modal-field role="group" aria-labelledby={walletGroupLabelId}>
+                  <span id={walletGroupLabelId} className={styles.fieldLabel}>
                     ¿De qué cuenta sale el dinero?
-                  </label>
+                  </span>
 
                   {modoUSD === 'dolares' ? (
                     billeterasUSD.length === 0 ? (
@@ -550,9 +574,13 @@ export const PagarResumenModal: React.FC<PagarResumenModalProps> = ({
                 ) : (
                   <div className={styles.montoCustomSection}>
                     <MontoInput
+                      name="monto"
                       label="Monto a abonar"
                       value={montoCustom}
-                      onChange={setMontoCustom}
+                      onChange={(val) => {
+                        setMontoCustom(val)
+                        if (fieldErrors.monto) setFieldErrors((prev) => ({ ...prev, monto: '' }))
+                      }}
                       moneda={monedaAPagar}
                       hideCurrency
                       allowDecimals
@@ -560,6 +588,7 @@ export const PagarResumenModal: React.FC<PagarResumenModalProps> = ({
                       max={isPesificacion ? totalAPagar : undefined}
                       autoFocus={esPunteroFino()}
                       disabled={isPaying}
+                      error={fieldErrors.monto}
                     />
 
                     {/* Quick chips si elige otro monto y no supera el total */}
@@ -587,97 +616,99 @@ export const PagarResumenModal: React.FC<PagarResumenModalProps> = ({
                     {/* Bloque de excedente cuando montoCustom > totalAPagar */}
                     {isExcedente && (
                       <div className={styles.excedenteCard}>
-                        <div className={styles.excedenteHeader}>
-                          <span className={styles.excedenteTitulo}>
+                        <fieldset className={styles.excedenteFieldset}>
+                          <legend className={styles.excedenteLegend}>
                             Pagás {formatMonto(diferencia, monedaAPagar)} más que el total que calcula Argentum.
-                          </span>
-                        </div>
+                          </legend>
 
-                        <div className={styles.excedenteOpciones}>
-                          <label
-                            className={`${styles.excedenteOpcion} ${diferenciaTipo === 'cargos_banco' ? styles.excedenteOpcionActiva : ''}`}
-                            onClick={() => setDiferenciaTipo('cargos_banco')}
-                          >
-                            <div className={styles.excedenteRadioRow}>
-                              <input
-                                type="radio"
-                                name="diferencia_tipo"
-                                checked={diferenciaTipo === 'cargos_banco'}
-                                onChange={() => setDiferenciaTipo('cargos_banco')}
-                                className={styles.excedenteRadio}
-                              />
-                              <div className={styles.excedenteTextos}>
-                                <span className={styles.excedenteOpcionLabel}>
-                                  Cargos del banco (comisiones e impuestos)
-                                </span>
-                                <span className={styles.excedenteOpcionSublabel}>
-                                  Se anota como gasto en Banco &gt; Impuestos.
-                                </span>
-                              </div>
-                            </div>
-                          </label>
-
-                          <label
-                            className={`${styles.excedenteOpcion} ${diferenciaTipo === 'intereses' ? styles.excedenteOpcionActiva : ''}`}
-                            onClick={() => setDiferenciaTipo('intereses')}
-                          >
-                            <div className={styles.excedenteRadioRow}>
-                              <input
-                                type="radio"
-                                name="diferencia_tipo"
-                                checked={diferenciaTipo === 'intereses'}
-                                onChange={() => setDiferenciaTipo('intereses')}
-                                className={styles.excedenteRadio}
-                              />
-                              <div className={styles.excedenteTextos}>
-                                <span className={styles.excedenteOpcionLabel}>
-                                  Intereses por no pagar el total
-                                </span>
-                                <span className={styles.excedenteOpcionSublabel}>
-                                  Se anota como gasto en Banco &gt; Intereses.
-                                </span>
-                              </div>
-                            </div>
-                          </label>
-
-                          <label
-                            className={`${styles.excedenteOpcion} ${diferenciaTipo === 'compras_no_cargadas' ? styles.excedenteOpcionActiva : ''}`}
-                            onClick={() => setDiferenciaTipo('compras_no_cargadas')}
-                          >
-                            <div className={styles.excedenteRadioRow}>
-                              <input
-                                type="radio"
-                                name="diferencia_tipo"
-                                checked={diferenciaTipo === 'compras_no_cargadas'}
-                                onChange={() => setDiferenciaTipo('compras_no_cargadas')}
-                                className={styles.excedenteRadio}
-                              />
-                              <div className={styles.excedenteTextos}>
-                                <span className={styles.excedenteOpcionLabel}>
-                                  Compras que no cargué
-                                </span>
-                              </div>
-                            </div>
-
-                            {diferenciaTipo === 'compras_no_cargadas' && (
-                              <div className={styles.excedenteCategoriaSelectorWrap} onClick={(e) => e.stopPropagation()}>
-                                <CategoriaSelector
-                                  categorias={categorias}
-                                  categoriaId={diferenciaCategoriaId || ''}
-                                  subcategoriaId={diferenciaSubcategoriaId || ''}
-                                  tipo="egreso"
-                                  onSelectCategoria={(id) => {
-                                    setDiferenciaCategoriaId(id)
-                                    setDiferenciaSubcategoriaId(null)
-                                  }}
-                                  onSelectSubcategoria={(id) => {
-                                    setDiferenciaSubcategoriaId(id)
-                                  }}
+                          <div className={styles.excedenteOpciones}>
+                            <label
+                              htmlFor={radioCargosId}
+                              className={`${styles.excedenteOpcion} ${diferenciaTipo === 'cargos_banco' ? styles.excedenteOpcionActiva : ''}`}
+                            >
+                              <div className={styles.excedenteRadioRow}>
+                                <input
+                                  id={radioCargosId}
+                                  type="radio"
+                                  name="diferencia_tipo"
+                                  checked={diferenciaTipo === 'cargos_banco'}
+                                  onChange={() => setDiferenciaTipo('cargos_banco')}
+                                  className={styles.excedenteRadio}
                                 />
+                                <div className={styles.excedenteTextos}>
+                                  <span className={styles.excedenteOpcionLabel}>
+                                    Cargos del banco (comisiones e impuestos)
+                                  </span>
+                                  <span className={styles.excedenteOpcionSublabel}>
+                                    Se anota como gasto en Banco &gt; Impuestos.
+                                  </span>
+                                </div>
                               </div>
-                            )}
-                          </label>
-                        </div>
+                            </label>
+
+                            <label
+                              htmlFor={radioInteresesId}
+                              className={`${styles.excedenteOpcion} ${diferenciaTipo === 'intereses' ? styles.excedenteOpcionActiva : ''}`}
+                            >
+                              <div className={styles.excedenteRadioRow}>
+                                <input
+                                  id={radioInteresesId}
+                                  type="radio"
+                                  name="diferencia_tipo"
+                                  checked={diferenciaTipo === 'intereses'}
+                                  onChange={() => setDiferenciaTipo('intereses')}
+                                  className={styles.excedenteRadio}
+                                />
+                                <div className={styles.excedenteTextos}>
+                                  <span className={styles.excedenteOpcionLabel}>
+                                    Intereses por no pagar el total
+                                  </span>
+                                  <span className={styles.excedenteOpcionSublabel}>
+                                    Se anota como gasto en Banco &gt; Intereses.
+                                  </span>
+                                </div>
+                              </div>
+                            </label>
+
+                            <div
+                              className={`${styles.excedenteOpcion} ${diferenciaTipo === 'compras_no_cargadas' ? styles.excedenteOpcionActiva : ''}`}
+                            >
+                              <label htmlFor={radioComprasId} className={styles.excedenteRadioRow}>
+                                <input
+                                  id={radioComprasId}
+                                  type="radio"
+                                  name="diferencia_tipo"
+                                  checked={diferenciaTipo === 'compras_no_cargadas'}
+                                  onChange={() => setDiferenciaTipo('compras_no_cargadas')}
+                                  className={styles.excedenteRadio}
+                                />
+                                <div className={styles.excedenteTextos}>
+                                  <span className={styles.excedenteOpcionLabel}>
+                                    Compras que no cargué
+                                  </span>
+                                </div>
+                              </label>
+
+                              {diferenciaTipo === 'compras_no_cargadas' && (
+                                <div className={styles.excedenteCategoriaSelectorWrap}>
+                                  <CategoriaSelector
+                                    categorias={categorias}
+                                    categoriaId={diferenciaCategoriaId || ''}
+                                    subcategoriaId={diferenciaSubcategoriaId || ''}
+                                    tipo="egreso"
+                                    onSelectCategoria={(id) => {
+                                      setDiferenciaCategoriaId(id)
+                                      setDiferenciaSubcategoriaId(null)
+                                    }}
+                                    onSelectSubcategoria={(id) => {
+                                      setDiferenciaSubcategoriaId(id)
+                                    }}
+                                  />
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </fieldset>
                       </div>
                     )}
                   </div>
@@ -745,52 +776,77 @@ export const PagarResumenModal: React.FC<PagarResumenModalProps> = ({
                   </div>
 
                   <div className={styles.pesificacionRow}>
-                    <span className={styles.pesificacionLabelWithHelp}>
+                    <label htmlFor={cotizacionInputId} className={styles.pesificacionLabelWithHelp}>
                       Cotización oficial aplicada
                       <span title="Dólar oficial vendedor del día del pago (o del vencimiento, si pagás después)" className={styles.helpIcon}>
-                        <Info size={13} />
+                        <Info size={13} aria-hidden="true" />
                       </span>
-                    </span>
-                    <div className={styles.inlineInputWrapper}>
-                      <span>$</span>
-                      <input
-                        type="number"
-                        aria-label="Cotización de pesificación"
-                        step="0.01"
-                        placeholder="Ej. 1050.00"
-                        value={cotizacionEfectiva}
-                        onChange={(e) => setCotizacionCustom(e.target.value)}
-                        className={styles.inlineInput}
+                    </label>
+                    <div className={styles.inlineMontoWrapper}>
+                      <MontoInput
+                        id={cotizacionInputId}
+                        name="cotizacion_personalizada"
+                        moneda="ARS"
+                        compact
+                        variant="outlined"
+                        hideCurrency
+                        allowDecimals
+                        enterKeyHint="next"
+                        placeholder="1.050,00"
+                        value={cotizacionNum > 0 ? cotizacionNum : null}
+                        onChange={(val) => {
+                          setCotizacionCustom(val !== null ? String(val) : '')
+                          if (fieldErrors.cotizacion_personalizada) {
+                            setFieldErrors((prev) => ({ ...prev, cotizacion_personalizada: '' }))
+                          }
+                        }}
+                        error={fieldErrors.cotizacion_personalizada}
                       />
                     </div>
                   </div>
 
                   <div className={styles.pesificacionRow}>
-                    <span>Monto convertido</span>
+                    <label htmlFor={montoPesosInputId}>Monto convertido</label>
                     <div className={styles.inlineMontoWrapper}>
                       <MontoInput
+                        id={montoPesosInputId}
+                        name="monto_pesos_personalizado"
                         moneda="ARS"
                         compact
                         variant="outlined"
                         allowDecimals
                         value={montoPesosCustom !== '' ? Number(montoPesosCustom) : (pesificacionSim?.monto_convertido_ars ?? null)}
-                        onChange={(val) => setMontoPesosCustom(val !== null ? String(val) : '')}
+                        onChange={(val) => {
+                          setMontoPesosCustom(val !== null ? String(val) : '')
+                          if (fieldErrors.monto_pesos_personalizado) {
+                            setFieldErrors((prev) => ({ ...prev, monto_pesos_personalizado: '' }))
+                          }
+                        }}
                         placeholder={pesificacionSim?.monto_convertido_ars != null ? String(pesificacionSim.monto_convertido_ars) : '0'}
+                        error={fieldErrors.monto_pesos_personalizado}
                       />
                     </div>
                   </div>
 
                   <div className={styles.pesificacionRow}>
-                    <span>Percepción impositiva ({percPercent}%)</span>
+                    <label htmlFor={montoPercepcionInputId}>Percepción impositiva ({percPercent}%)</label>
                     <div className={styles.inlineMontoWrapper}>
                       <MontoInput
+                        id={montoPercepcionInputId}
+                        name="monto_percepcion_personalizado"
                         moneda="ARS"
                         compact
                         variant="outlined"
                         allowDecimals
                         value={montoPercepcionCustom !== '' ? Number(montoPercepcionCustom) : (pesificacionSim?.monto_percepcion_ars ?? null)}
-                        onChange={(val) => setMontoPercepcionCustom(val !== null ? String(val) : '')}
+                        onChange={(val) => {
+                          setMontoPercepcionCustom(val !== null ? String(val) : '')
+                          if (fieldErrors.monto_percepcion_personalizado) {
+                            setFieldErrors((prev) => ({ ...prev, monto_percepcion_personalizado: '' }))
+                          }
+                        }}
                         placeholder={pesificacionSim?.monto_percepcion_ars != null ? String(pesificacionSim.monto_percepcion_ars) : '0'}
+                        error={fieldErrors.monto_percepcion_personalizado}
                       />
                     </div>
                   </div>

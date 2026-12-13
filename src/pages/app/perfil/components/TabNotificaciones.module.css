@@ -227,68 +227,6 @@
   text-align: center;
 }
 
-/* ── 5. Switch iOS-Style Canónico ────────────────────────────────────────── */
-.switch {
-  position: relative;
-  display: inline-block;
-  width: 48px;
-  height: 28px;
-  flex-shrink: 0;
-}
-
-.switch::before {
-  content: '';
-  position: absolute;
-  inset: -8px 0;
-}
-
-.switch input {
-  opacity: 0;
-  width: 0;
-  height: 0;
-  position: absolute;
-}
-
-.slider {
-  position: absolute;
-  cursor: pointer;
-  inset: 0;
-  background-color: var(--border);
-  border-radius: 28px;
-  transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.slider::before {
-  position: absolute;
-  content: "";
-  height: 22px;
-  width: 22px;
-  left: 3px;
-  bottom: 3px;
-  background-color: var(--switch-thumb);
-  border-radius: 50%;
-  box-shadow: var(--elevation-xs);
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.switch input:checked + .slider {
-  background-color: var(--primary);
-}
-
-:global([data-theme="dark"]) .switch input:checked + .slider,
-:global(.dark) .switch input:checked + .slider {
-  background-color: var(--primary);
-}
-
-.switch input:focus-visible + .slider {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
-.switch input:checked + .slider::before {
-  transform: translateX(20px);
-}
-
 /* ── 6. Sección de WhatsApp (Ancho Completo Inferior) ─────────────────────── */
 .bottomSection {
   margin-top: var(--space-xs);
@@ -462,8 +400,6 @@
 /* ── 9. Accesibilidad y Reducción de Movimiento ──────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   .settingRow,
-  .slider,
-  .slider::before,
   .subPanel {
     transition: none;
     animation: none;

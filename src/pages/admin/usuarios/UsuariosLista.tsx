@@ -129,6 +129,8 @@ export const UsuariosLista: React.FC<UsuariosListaProps> = ({
         <Input
           icon={<Search size={16} />}
           type="search"
+          enterKeyHint="search"
+          autoComplete="off"
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder={esPantallaChica ? 'Buscar' : 'Buscar por nombre, email o teléfono'}

@@ -235,10 +235,6 @@
   line-height: 1.2;
 }
 
-.rightPanelCompact .surfaceFormContent input[data-field-input] {
-  height: 38px;
-}
-
 .rightPanelCompact .surfaceFormContent button[type="submit"] {
   height: 40px;
 }
@@ -332,31 +328,6 @@
 .surfaceFormContent {
   width: 100%;
   min-width: 0;
-}
-
-/* Mismos controles limpios 2026 del móvil aplicados a los Field de escritorio/tablet */
-.surfaceFormContent input[data-field-input] {
-  height: 42px;
-  border-radius: 12px;
-  background: var(--page);
-  border: 1px solid var(--border);
-}
-
-.surfaceFormContent input[data-field-input]:focus {
-  background: var(--surface);
-  border-color: var(--primary);
-}
-
-:global([data-theme="dark"]) .surfaceFormContent input[data-field-input],
-:global(.dark) .surfaceFormContent input[data-field-input] {
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-}
-
-:global([data-theme="dark"]) .surfaceFormContent input[data-field-input]:focus,
-:global(.dark) .surfaceFormContent input[data-field-input]:focus {
-  background: var(--surface-3);
-  border-color: var(--primary);
 }
 
 /* Botón primario tipo píldora unificado con mobile (especificidad superior a Button.module.css .btn) */
@@ -789,32 +760,6 @@
 .mobileSheetBody {
   width: 100%;
   min-width: 0;
-}
-
-/* Campos Field limpios y compactos (44px táctil exacto; no toca inputs embebidos como .phoneInput ni .otpHiddenInput) */
-.mobileSheetBody input[data-field-input] {
-  height: 44px;
-  border-radius: 12px;
-  background: var(--page);
-  border: 1px solid var(--border);
-  font-size: var(--control-font-mobile);
-}
-
-.mobileSheetBody input[data-field-input]:focus {
-  background: var(--surface);
-  border-color: var(--primary);
-}
-
-:global([data-theme="dark"]) .mobileSheetBody input[data-field-input],
-:global(.dark) .mobileSheetBody input[data-field-input] {
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-}
-
-:global([data-theme="dark"]) .mobileSheetBody input[data-field-input]:focus,
-:global(.dark) .mobileSheetBody input[data-field-input]:focus {
-  background: var(--surface-3);
-  border-color: var(--primary);
 }
 
 .mobileSheetBody label {

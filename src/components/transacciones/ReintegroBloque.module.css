@@ -173,6 +173,12 @@
   box-sizing: border-box;
 }
 
+.customSwitch::before {
+  content: '';
+  position: absolute;
+  inset: -12px -4px;
+}
+
 :global([data-theme="dark"]) .customSwitch,
 :global(.dark) .customSwitch {
   background: var(--switch-track);
@@ -242,7 +248,7 @@
 .porcentajeInput {
   height: var(--control-h, 40px);
   border-radius: var(--control-radius, 10px);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   background: var(--surface);
   color: var(--text);
   padding: 0 var(--control-pad-x, 12px);

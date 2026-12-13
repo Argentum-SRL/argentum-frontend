@@ -87,12 +87,43 @@
 }
 
 .checkboxInput {
+  position: relative;
   width: 18px;
   height: 18px;
   border-radius: 4px;
-  border: 1.5px solid var(--text-3);
+  border: 1.5px solid var(--border-control);
   accent-color: var(--primary);
   cursor: pointer;
+}
+
+.checkboxInput::before {
+  content: '';
+  position: absolute;
+  inset: -15px;
+}
+
+.checkboxFullRow {
+  width: 100%;
+}
+
+.fieldsetReset {
+  border: none;
+  padding: 0;
+  margin: 0;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--modal-label-gap);
+}
+
+.fieldLabel {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  padding: 0;
+  margin: 0 0 8px;
 }
 
 .checkboxLabel {
@@ -133,36 +164,6 @@
 
 .selectAllBtn:hover {
   background: var(--surface-alt);
-}
-
-/* ── Select Dropdown premium (Billetera USD) ───────────────────────────────── */
-.selectField {
-  appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238E9198' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 14px center;
-  padding-right: 40px;
-  height: 44px;
-  padding-left: var(--control-pad-x);
-  border-radius: 12px;
-  border: 1.5px solid var(--surface-alt);
-  background-color: var(--page);
-  color: var(--text);
-  font-size: 14px;
-  font-weight: 500;
-  outline: none;
-  transition: border-color 150ms ease;
-  width: 100%;
-}
-
-.selectField:focus {
-  border-color: var(--primary);
-}
-
-.selectField:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-  border-color: var(--primary);
 }
 
 /* ── Radio Pills (Cargos / Billetera USD) ────────────────────────────────── */
@@ -216,10 +217,6 @@
 }
 
 @media (max-width: 767.98px) {
-  .selectField {
-    font-size: var(--control-font-mobile);
-  }
-
   /* En mobile, Modal .content ya aporta --modal-footer-pad-bottom; evitamos doble margen */
   .formFooter {
     padding-bottom: 0;
@@ -227,8 +224,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .checkboxItem,
-  .selectField {
+  .checkboxItem {
     transition: none;
     transform: none;
   }

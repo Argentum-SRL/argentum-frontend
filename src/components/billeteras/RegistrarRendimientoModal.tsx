@@ -143,6 +143,7 @@ export default function RegistrarRendimientoModal({
         id="registrar-rendimiento-form"
         ref={formRef}
         onSubmit={handleSubmit}
+        noValidate
         className={styles.formContainer}
         data-modal-frame
       >

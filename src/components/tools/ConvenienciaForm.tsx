@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useId } from 'react';
 import { esPunteroFino } from '@/utils/foco';
 import {
   RefreshCcw,
@@ -10,7 +10,7 @@ import {
   HelpCircle,
   Edit3,
 } from '@/components/ui/icons';
-import { Button, MontoInput, TextoConAyuda } from '@/components/ui';
+import { Button, MontoInput, Switch, TextoConAyuda } from '@/components/ui';
 import SegmentedControl from '@/components/ui/SegmentedControl';
 import type { InflacionEsperadaData, ConvenienciaResult as IConvenienciaResult } from '@/types/tools';
 import { MAX_MONTO_INTEGRIDAD } from '@/lib/constants/limits';
@@ -97,6 +97,9 @@ export const ConvenienciaForm: React.FC<ConvenienciaFormProps> = ({
 }) => {
   const [step3View, setStep3View] = useState<'resultado' | 'grafico'>('resultado');
   const [slideDirection, setSlideDirection] = useState<'forward' | 'backward'>('forward');
+  const uid = useId();
+  const cuotasLabelId = `${uid}-cuotas`;
+  const investSwitchId = `${uid}-invest-switch`;
 
   const isContadoExceeded =
     formData.precio_contado !== null && formData.precio_contado > MAX_MONTO_INTEGRIDAD;
@@ -370,9 +373,9 @@ export const ConvenienciaForm: React.FC<ConvenienciaFormProps> = ({
             </div>
 
             {/* A. Selector de cantidad de cuotas */}
-            <div className={cStyles.fieldBlock}>
+            <div className={cStyles.fieldBlock} role="group" aria-labelledby={cuotasLabelId}>
               <div className={cStyles.fieldRowHeader}>
-                <label className={cStyles.fieldLabel}>Cantidad de cuotas</label>
+                <span id={cuotasLabelId} className={cStyles.fieldLabel}>Cantidad de cuotas</span>
                 {formData.cantidad_cuotas && (
                   <span className={cStyles.fieldMeta}>
                     {formData.cantidad_cuotas} pagos mensuales
@@ -427,6 +430,7 @@ export const ConvenienciaForm: React.FC<ConvenienciaFormProps> = ({
                       step="1"
                       className={cStyles.customCuotasInput}
                       inputMode="numeric"
+                      onWheel={(e) => e.currentTarget.blur()}
                       autoFocus={esPunteroFino()}
                     />
                     <span className={cStyles.customCuotasSuffix}>cuotas</span>
@@ -528,6 +532,7 @@ export const ConvenienciaForm: React.FC<ConvenienciaFormProps> = ({
                       onChange={(e) => handleChange('tna', e.target.value)}
                       className={cStyles.compositeInput}
                       inputMode="decimal"
+                      onWheel={(e) => e.currentTarget.blur()}
                     />
                     <span className={cStyles.compositeSuffix}>% por año</span>
                   </div>
@@ -556,6 +561,7 @@ export const ConvenienciaForm: React.FC<ConvenienciaFormProps> = ({
                   type="button"
                   role="switch"
                   aria-checked={formData.tiene_interes}
+                  aria-label="Calcular con interés"
                   onClick={() => handleChange('tiene_interes', !formData.tiene_interes)}
                   className={cStyles.rateSwitchBtn}
                 >
@@ -685,23 +691,14 @@ export const ConvenienciaForm: React.FC<ConvenienciaFormProps> = ({
                     {/* Supuesto 2: Rendimiento alternativo del dinero */}
                     <div className={cStyles.assumptionCol}>
                       <div className={cStyles.fieldRowHeader}>
-                        <label className={cStyles.fieldLabel}>Invertir el dinero hoy</label>
-                        <button
-                          type="button"
-                          role="switch"
-                          aria-checked={formData.hasCapitalToInvest}
-                          className={`${cStyles.toggleSwitch} ${
-                            formData.hasCapitalToInvest ? cStyles.toggleSwitchOn : ''
-                          }`}
-                          onClick={() => handleChange('hasCapitalToInvest', !formData.hasCapitalToInvest)}
+                        <label htmlFor={investSwitchId} className={cStyles.fieldLabel}>Invertir el dinero hoy</label>
+                        <Switch
+                          id={investSwitchId}
+                          size="sm"
+                          checked={formData.hasCapitalToInvest}
+                          onChange={(checked) => handleChange('hasCapitalToInvest', checked)}
                           aria-label="Invertir el dinero hoy"
-                        >
-                          <span
-                            className={`${cStyles.toggleThumb} ${
-                              formData.hasCapitalToInvest ? cStyles.toggleThumbOn : ''
-                            }`}
-                          />
-                        </button>
+                        />
                       </div>
 
                       {formData.hasCapitalToInvest ? (

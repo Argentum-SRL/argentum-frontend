@@ -42,59 +42,46 @@ export const ModalCargosBancarios: React.FC<ModalCargosBancariosProps> = ({
           </p>
 
           <div data-modal-block>
-          <div className={styles.radioGroup} data-modal-options>
-            <div
-              className={`${styles.checkboxItem} ${
-                decision === 'importar' ? styles.checkboxItemActive : ''
-              }`}
-              role="button"
-              tabIndex={0}
-              onClick={() => onChange('importar')}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault()
-                  onChange('importar')
-                }
-              }}
-            >
-              <input
-                id="cargo-importar"
-                type="radio"
-                name="cargos_decision"
-                className={styles.checkboxInput}
-                checked={decision === 'importar'}
-                onChange={() => onChange('importar')}
-              />
-              <label htmlFor="cargo-importar" className={styles.checkboxLabel}>
-                Importarlos con categoría Cargos bancarios
-              </label>
-            </div>
+            <fieldset className={styles.fieldsetReset}>
+              <legend className={styles.fieldLabel}>Decisión sobre cargos bancarios</legend>
+              <div className={styles.radioGroup} data-modal-options>
+                <label
+                  htmlFor="cargo-importar"
+                  className={`${styles.checkboxItem} ${
+                    decision === 'importar' ? styles.checkboxItemActive : ''
+                  }`}
+                >
+                  <input
+                    id="cargo-importar"
+                    type="radio"
+                    name="cargos_decision"
+                    className={styles.checkboxInput}
+                    checked={decision === 'importar'}
+                    onChange={() => onChange('importar')}
+                  />
+                  <span className={styles.checkboxLabel}>
+                    Importarlos con categoría Cargos bancarios
+                  </span>
+                </label>
 
-            <div
-              className={`${styles.checkboxItem} ${
-                decision === 'ignorar' ? styles.checkboxItemActive : ''
-              }`}
-              role="button"
-              tabIndex={0}
-              onClick={() => onChange('ignorar')}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault()
-                  onChange('ignorar')
-                }
-              }}
-            >
-              <input
-                id="cargo-ignorar"
-                type="radio"
-                name="cargos_decision"
-                className={styles.checkboxInput}
-                checked={decision === 'ignorar'}
-                onChange={() => onChange('ignorar')}
-              />
-              <label htmlFor="cargo-ignorar" className={styles.checkboxLabel}>Ignorarlos</label>
-            </div>
-          </div>
+                <label
+                  htmlFor="cargo-ignorar"
+                  className={`${styles.checkboxItem} ${
+                    decision === 'ignorar' ? styles.checkboxItemActive : ''
+                  }`}
+                >
+                  <input
+                    id="cargo-ignorar"
+                    type="radio"
+                    name="cargos_decision"
+                    className={styles.checkboxInput}
+                    checked={decision === 'ignorar'}
+                    onChange={() => onChange('ignorar')}
+                  />
+                  <span className={styles.checkboxLabel}>Ignorarlos</span>
+                </label>
+              </div>
+            </fieldset>
           </div>
         </div>
 

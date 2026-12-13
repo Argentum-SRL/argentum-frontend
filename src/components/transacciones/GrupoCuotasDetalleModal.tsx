@@ -1,7 +1,7 @@
 /**
  * Modal de detalle y acciones (prepago y cancelación) para un grupo de compras en cuotas.
  */
-import { useMemo, useState, type RefObject } from 'react'
+import { useId, useMemo, useState, type RefObject } from 'react'
 import {
   Trash2,
   XCircle,
@@ -82,6 +82,7 @@ export default function GrupoCuotasDetalleModal({
   setBilleteraSeleccionada,
   detailWalletsCarouselRef,
 }: GrupoCuotasDetalleModalProps) {
+  const billeteraLabelId = useId()
   const tieneTarjeta = Boolean(selectedGrupo?.tarjeta_nombre || selectedGrupo?.vencimiento_adelanto)
   const esPagoUnico = selectedGrupo ? selectedGrupo.cantidad_cuotas === 1 : false
   const esCancelada = selectedGrupo?.estado === 'cancelado'
@@ -424,8 +425,10 @@ export default function GrupoCuotasDetalleModal({
                 >
                   <form
                     className={styles.formContainer}
+                    noValidate
                     onSubmit={(e) => {
                       e.preventDefault()
+                      if (saving) return
                       ejecutarPrepago(selectedGrupo.id)
                     }}
                     data-modal-frame
@@ -480,8 +483,13 @@ export default function GrupoCuotasDetalleModal({
 
                         {/* 2. Wallet Carousel */}
                         <div data-modal-block>
-                          <div className={styles.formField} data-modal-field>
-                            <label className={styles.fieldLabel}>¿Con qué billetera o cuenta pagás?</label>
+                          <div
+                            className={styles.formField}
+                            data-modal-field
+                            role="group"
+                            aria-labelledby={billeteraLabelId}
+                          >
+                            <span id={billeteraLabelId} className={styles.fieldLabel}>¿Con qué billetera o cuenta pagás?</span>
                             {detailMatchingWallets.length === 0 ? (
                               <div className={styles.emptyWalletBox}>
                                 <div className={styles.emptyWalletIcon}>
@@ -577,9 +585,10 @@ export default function GrupoCuotasDetalleModal({
                 >
                   <form
                     className={styles.formContainer}
+                    noValidate
                     onSubmit={async (e) => {
                       e.preventDefault()
-                      if (!selectedGrupo.transaccion_padre_id) return
+                      if (savingReintegro || !selectedGrupo.transaccion_padre_id) return
                       setSavingReintegro(true)
                       try {
                         await reintegroHook.guardarReintegro(selectedGrupo.transaccion_padre_id)

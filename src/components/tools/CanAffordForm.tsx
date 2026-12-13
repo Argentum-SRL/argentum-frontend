@@ -65,6 +65,9 @@ export const CanAffordForm: React.FC<CanAffordFormProps> = ({
   setTna,
 }) => {
   const { usuario } = useAuth();
+  const monedaLabelId = 'can-afford-moneda-label';
+  const modoLabelId = 'can-afford-modo-label';
+  const interesLabelId = 'can-afford-interes-label';
   const monedaDefault: 'ARS' | 'USD' = usuario?.moneda_principal === 'USD' ? 'USD' : 'ARS';
   const monedaActual: 'ARS' | 'USD' = formData.moneda ?? monedaDefault;
   const verSelectorMoneda = mostrarSelectorMoneda(
@@ -129,8 +132,8 @@ export const CanAffordForm: React.FC<CanAffordFormProps> = ({
 
           {/* Selector Pesos | Dólares si usa dólares o tiene moneda principal en dólares */}
           {verSelectorMoneda && (
-            <div className={styles.formGroup}>
-              <label className={styles.label}>Moneda</label>
+            <div className={styles.formGroup} role="group" aria-labelledby={monedaLabelId}>
+              <span id={monedaLabelId} className={styles.label}>Moneda</span>
               <SegmentedControl<'ARS' | 'USD'>
                 className={styles.modoPagoSelector}
                 options={MONEDA_OPTIONS}
@@ -144,8 +147,8 @@ export const CanAffordForm: React.FC<CanAffordFormProps> = ({
           )}
 
           {/* Modo pago */}
-          <div className={styles.formGroup}>
-            <label className={styles.label}>¿Cómo lo vas a pagar?</label>
+          <div className={styles.formGroup} role="group" aria-labelledby={modoLabelId}>
+            <span id={modoLabelId} className={styles.label}>¿Cómo lo vas a pagar?</span>
             <SegmentedControl<'contado' | 'cuotas'>
               className={styles.modoPagoSelector}
               options={MODO_OPTIONS}
@@ -193,6 +196,7 @@ export const CanAffordForm: React.FC<CanAffordFormProps> = ({
                   step="1"
                   className={styles.cuotasInput}
                   inputMode="numeric"
+                  onWheel={(e) => e.currentTarget.blur()}
                 />
                 {formData.cantidad_cuotas !== null && !isNaN(formData.cantidad_cuotas) &&
                   (formData.cantidad_cuotas < 2 || formData.cantidad_cuotas > 120) && (
@@ -201,8 +205,8 @@ export const CanAffordForm: React.FC<CanAffordFormProps> = ({
               </div>
 
               {/* Interés */}
-              <div className={`${styles.formGroup} ${styles.animateFadeIn}`}>
-                <label className={styles.label}>¿Las cuotas tienen interés?</label>
+              <div className={`${styles.formGroup} ${styles.animateFadeIn}`} role="group" aria-labelledby={interesLabelId}>
+                <span id={interesLabelId} className={styles.label}>¿Las cuotas tienen interés?</span>
                 <SegmentedControl<'sin' | 'con'>
                   className={styles.interesSelector}
                   options={[
@@ -233,6 +237,7 @@ export const CanAffordForm: React.FC<CanAffordFormProps> = ({
                       onChange={(e) => setTna(e.target.value)}
                       className={styles.tnaInput}
                       inputMode="decimal"
+                      onWheel={(e) => e.currentTarget.blur()}
                     />
                     <span className={styles.tnaUnit}>%</span>
                   </div>

@@ -28,12 +28,11 @@ import { useModal } from '@/hooks/useModal'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { leerErrorDescarga } from '@/utils/errorDescarga'
 import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
-import fieldStyles from '@/components/ui/Field/Field.module.css'
 import { getPasswordRequirements, validatePassword, validatePasswordConfirmation } from '@/utils/password.utils'
 import { EliminarCuentaModal } from './EliminarCuentaModal'
 import perfilStyles from '../PerfilPage.module.css'
 import localStyles from './TabSeguridad.module.css'
-import { Button, IconButton, PerfilSeguridadSkeleton } from '@/components/ui'
+import { Button, Field, IconButton, Switch, PerfilSeguridadSkeleton } from '@/components/ui'
 
 interface TabSeguridadProps {
   usuario: Usuario | null
@@ -62,6 +61,8 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
   const [passwordConfirm, setPasswordConfirm] = useState('')
   const [showPwActual, setShowPwActual] = useState(false)
   const [showPwNueva, setShowPwNueva] = useState(false)
+  const [showPwConfirm, setShowPwConfirm] = useState(false)
+  const [touchedPw, setTouchedPw] = useState<{ actual?: boolean; nueva?: boolean; confirm?: boolean }>({})
   const [isSavingPw, setIsSavingPw] = useState(false)
   const [pwError, setPwError] = useState<string | null>(null)
 
@@ -74,6 +75,10 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
     setPasswordActual('')
     setPasswordNueva('')
     setPasswordConfirm('')
+    setShowPwActual(false)
+    setShowPwNueva(false)
+    setShowPwConfirm(false)
+    setTouchedPw({})
     setPwError(null)
     setFieldErrors({})
   }
@@ -81,8 +86,32 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const pwFormRef = useRef<HTMLFormElement>(null)
 
+  const validarPwActual = (val: string): string | null =>
+    usuario?.password_configurada && !val.trim()
+      ? 'Ingresá tu contraseña actual para confirmar el cambio.'
+      : null
+
+  const validarPwNueva = (val: string): string | null => {
+    if (usuario?.password_configurada && passwordActual && passwordActual === val) {
+      return 'La nueva contraseña no puede ser idéntica a tu contraseña actual.'
+    }
+    return validatePassword(val)
+  }
+
+  const validarPwConfirm = (val: string): string | null =>
+    validatePasswordConfirmation(passwordNueva, val)
+
+  const pwActualError =
+    fieldErrors.password_actual || (touchedPw.actual ? validarPwActual(passwordActual) : null)
+  const pwNuevaError =
+    fieldErrors.password_nueva || (touchedPw.nueva ? validarPwNueva(passwordNueva) : null)
+  const pwConfirmError =
+    fieldErrors.password_nueva_confirmacion ||
+    (touchedPw.confirm ? validarPwConfirm(passwordConfirm) : null)
+
   const handleSavePassword = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (isSavingPw) return
     setPwError(null)
     setFieldErrors({})
 
@@ -191,8 +220,8 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
     })
   }
 
-  const handleTogglePermisoMensajes = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setPermisoMensajes(e.target.checked)
+  const handleTogglePermisoMensajes = (checked: boolean) => {
+    setPermisoMensajes(checked)
   }
 
   const handleSaveAll = async (e?: React.FormEvent) => {
@@ -372,143 +401,116 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
                     className={localStyles.passwordExpandPanel}
                   >
                     {pwError && (
-                      <div className={localStyles.alertError}>
-                        <AlertCircle size={14} />
+                      <div className={localStyles.alertError} role="alert">
+                        <AlertCircle size={14} aria-hidden="true" />
                         <span>{pwError}</span>
                       </div>
                     )}
 
                     {usuario?.password_configurada && (
-                      <div className={localStyles.fieldGroup}>
-                        <label htmlFor="pw-actual-input" className={localStyles.fieldLabel}>
-                          Contraseña actual
-                        </label>
-                        <div className={localStyles.inputWrap}>
-                          <input
-                            id="pw-actual-input"
-                            name="current_account_pw"
-                            type={showPwActual ? 'text' : 'password'}
-                            autoComplete="current-password"
-                            className={localStyles.fieldInput}
-                            value={passwordActual}
-                            onChange={(e) => {
-                              setPasswordActual(e.target.value)
-                              if (fieldErrors.password_actual) {
-                                setFieldErrors((p) => ({ ...p, password_actual: '' }))
-                              }
-                            }}
-                            aria-invalid={fieldErrors.password_actual ? true : undefined}
-                            aria-describedby={
-                              fieldErrors.password_actual
-                                ? 'pw-actual-input-error'
-                                : undefined
-                            }
-                            placeholder="Ingresá tu contraseña actual"
-                            required
-                          />
+                      <Field
+                        id="pw-actual-input"
+                        name="password_actual"
+                        label="Contraseña actual"
+                        type={showPwActual ? 'text' : 'password'}
+                        autoComplete="current-password"
+                        enterKeyHint="next"
+                        value={passwordActual}
+                        onChange={(val) => {
+                          setPasswordActual(val)
+                          if (fieldErrors.password_actual) {
+                            setFieldErrors((p) => ({ ...p, password_actual: '' }))
+                          }
+                          if (pwError) setPwError(null)
+                        }}
+                        onBlur={() => setTouchedPw((prev) => ({ ...prev, actual: true }))}
+                        error={pwActualError}
+                        placeholder="Ingresá tu contraseña actual"
+                        className={localStyles.pwField}
+                        rightSlot={
                           <IconButton
                             variant="ghost"
                             size="sm"
-                            className={localStyles.eyeTogglePos}
-                            onClick={() => setShowPwActual(!showPwActual)}
-                            tabIndex={-1}
+                            onClick={() => setShowPwActual((v) => !v)}
                             aria-label={showPwActual ? 'Ocultar contraseña actual' : 'Mostrar contraseña actual'}
+                            aria-pressed={showPwActual}
                           >
                             {showPwActual ? <EyeOff size={15} aria-hidden="true" /> : <Eye size={15} aria-hidden="true" />}
                           </IconButton>
-                        </div>
-                        {fieldErrors.password_actual && (
-                          <p id="pw-actual-input-error" className={fieldStyles.error}>
-                            {fieldErrors.password_actual}
-                          </p>
-                        )}
-                      </div>
+                        }
+                      />
                     )}
 
-                    <div className={localStyles.fieldGroup}>
-                      <label htmlFor="pw-nueva-input" className={localStyles.fieldLabel}>
-                        Nueva contraseña
-                      </label>
-                      <div className={localStyles.inputWrap}>
-                        <input
-                          id="pw-nueva-input"
-                          name="new_account_pw"
-                          type={showPwNueva ? 'text' : 'password'}
-                          autoComplete="new-password"
-                          className={localStyles.fieldInput}
-                          value={passwordNueva}
-                          onChange={(e) => {
-                            setPasswordNueva(e.target.value)
-                            if (fieldErrors.password_nueva) {
-                              setFieldErrors((p) => ({ ...p, password_nueva: '' }))
-                            }
-                          }}
-                          aria-invalid={fieldErrors.password_nueva ? true : undefined}
-                          aria-describedby={
-                            fieldErrors.password_nueva
-                              ? 'pw-nueva-input-error'
-                              : undefined
-                          }
-                          placeholder="Ingresá tu nueva contraseña"
-                          required
-                        />
+                    <Field
+                      id="pw-nueva-input"
+                      name="password_nueva"
+                      label="Nueva contraseña"
+                      type={showPwNueva ? 'text' : 'password'}
+                      autoComplete="new-password"
+                      enterKeyHint="next"
+                      value={passwordNueva}
+                      onChange={(val) => {
+                        setPasswordNueva(val)
+                        if (fieldErrors.password_nueva) {
+                          setFieldErrors((p) => ({ ...p, password_nueva: '' }))
+                        }
+                        if (pwError) setPwError(null)
+                      }}
+                      onBlur={() => setTouchedPw((prev) => ({ ...prev, nueva: true }))}
+                      error={pwNuevaError}
+                      placeholder="Ingresá tu nueva contraseña"
+                      className={localStyles.pwField}
+                      rightSlot={
                         <IconButton
                           variant="ghost"
                           size="sm"
-                          className={localStyles.eyeTogglePos}
-                          onClick={() => setShowPwNueva(!showPwNueva)}
-                          tabIndex={-1}
+                          onClick={() => setShowPwNueva((v) => !v)}
                           aria-label={showPwNueva ? 'Ocultar nueva contraseña' : 'Mostrar nueva contraseña'}
+                          aria-pressed={showPwNueva}
                         >
                           {showPwNueva ? <EyeOff size={15} aria-hidden="true" /> : <Eye size={15} aria-hidden="true" />}
                         </IconButton>
-                      </div>
-                      {fieldErrors.password_nueva && (
-                        <p id="pw-nueva-input-error" className={fieldStyles.error}>
-                          {fieldErrors.password_nueva}
-                        </p>
-                      )}
-                    </div>
+                      }
+                    />
 
-                    <div className={localStyles.fieldGroup}>
-                      <label htmlFor="pw-confirm-input" className={localStyles.fieldLabel}>
-                        Confirmar nueva contraseña
-                      </label>
-                      <div className={localStyles.inputWrap}>
-                        <input
-                          id="pw-confirm-input"
-                          name="confirm_new_account_pw"
-                          type="password"
-                          autoComplete="new-password"
-                          className={localStyles.fieldInput}
-                          value={passwordConfirm}
-                          onChange={(e) => {
-                            setPasswordConfirm(e.target.value)
-                            if (fieldErrors.password_nueva_confirmacion) {
-                              setFieldErrors((p) => ({
-                                ...p,
-                                password_nueva_confirmacion: '',
-                              }))
-                            }
-                          }}
-                          aria-invalid={
-                            fieldErrors.password_nueva_confirmacion ? true : undefined
+                    <Field
+                      id="pw-confirm-input"
+                      name="password_nueva_confirmacion"
+                      label="Confirmar nueva contraseña"
+                      type={showPwConfirm ? 'text' : 'password'}
+                      autoComplete="new-password"
+                      enterKeyHint="done"
+                      value={passwordConfirm}
+                      onChange={(val) => {
+                        setPasswordConfirm(val)
+                        if (fieldErrors.password_nueva_confirmacion) {
+                          setFieldErrors((p) => ({
+                            ...p,
+                            password_nueva_confirmacion: '',
+                          }))
+                        }
+                        if (pwError) setPwError(null)
+                      }}
+                      onBlur={() => setTouchedPw((prev) => ({ ...prev, confirm: true }))}
+                      error={pwConfirmError}
+                      placeholder="Repetí la nueva contraseña"
+                      className={localStyles.pwField}
+                      rightSlot={
+                        <IconButton
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setShowPwConfirm((v) => !v)}
+                          aria-label={
+                            showPwConfirm
+                              ? 'Ocultar confirmación de contraseña'
+                              : 'Mostrar confirmación de contraseña'
                           }
-                          aria-describedby={
-                            fieldErrors.password_nueva_confirmacion
-                              ? 'pw-confirm-input-error'
-                              : undefined
-                          }
-                          placeholder="Repetí la nueva contraseña"
-                          required
-                        />
-                      </div>
-                      {fieldErrors.password_nueva_confirmacion && (
-                        <p id="pw-confirm-input-error" className={fieldStyles.error}>
-                          {fieldErrors.password_nueva_confirmacion}
-                        </p>
-                      )}
-                    </div>
+                          aria-pressed={showPwConfirm}
+                        >
+                          {showPwConfirm ? <EyeOff size={15} aria-hidden="true" /> : <Eye size={15} aria-hidden="true" />}
+                        </IconButton>
+                      }
+                    />
 
                     {/* Requisitos de seguridad */}
                     {(passwordNueva.length > 0 || passwordConfirm.length > 0) && !isPwValid && (
@@ -673,15 +675,11 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
                 </div>
 
                 <div className={localStyles.rowActions}>
-                  <label className={localStyles.switch}>
-                    <input
-                      type="checkbox"
-                      checked={permisoMensajes}
-                      onChange={handleTogglePermisoMensajes}
-                      aria-label="Permitir que el equipo de Argentum lea mis mensajes con el asistente para mejorarlo"
-                    />
-                    <span className={localStyles.slider} />
-                  </label>
+                  <Switch
+                    checked={permisoMensajes}
+                    onChange={handleTogglePermisoMensajes}
+                    aria-label="Permitir que el equipo de Argentum lea mis mensajes con el asistente para mejorarlo"
+                  />
                 </div>
               </div>
             </div>

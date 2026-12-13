@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react'
+import React, { useState, useEffect, useMemo, useId } from 'react'
 import type { Categoria, Subcategoria } from '@/types'
 import { CategoriaIcon } from '@/components/ui/CategoriaIcon'
 import { SubcategoriaIcon } from '@/components/ui/SubcategoriaIcon'
@@ -26,6 +26,7 @@ export const CategoriaSelector: React.FC<CategoriaSelectorProps> = ({
   onSelectSubcategoria,
   tipo = 'egreso',
 }) => {
+  const subcatLabelId = useId()
   const [subcategorias, setSubcategorias] = useState<Subcategoria[]>([])
   const [loadingSubcats, setLoadingSubcats] = useState(false)
 
@@ -84,7 +85,7 @@ export const CategoriaSelector: React.FC<CategoriaSelectorProps> = ({
             onSelectSubcategoria(res.subcategoria_id ?? '')
           }}
         >
-          <div className={styles.catGrid}>
+          <div className={styles.catGrid} role="group" aria-label="Categorías">
             {displayCategorias.map(cat => {
               const isActive = categoriaId === cat.id
               return (
@@ -92,6 +93,7 @@ export const CategoriaSelector: React.FC<CategoriaSelectorProps> = ({
                   type="button"
                   key={cat.id}
                   data-active={isActive}
+                  aria-pressed={isActive}
                   className={`${styles.catBtn} ${isActive ? styles.catBtnActive : ''}`}
                   title={`Categoría ${cat.nombre}`}
                   aria-label={`Seleccionar categoría ${cat.nombre}`}
@@ -140,8 +142,8 @@ export const CategoriaSelector: React.FC<CategoriaSelectorProps> = ({
       </div>
 
       <div className={styles.subcatContainer}>
-        <label className={styles.fieldLabel}>Subcategoría</label>
-        <div className={styles.subcatGrid}>
+        <span id={subcatLabelId} className={styles.fieldLabel}>Subcategoría</span>
+        <div className={styles.subcatGrid} role="group" aria-labelledby={subcatLabelId}>
           {loadingSubcats ? (
             <>
               {[1, 2, 3, 4].map(i => (
@@ -160,6 +162,7 @@ export const CategoriaSelector: React.FC<CategoriaSelectorProps> = ({
                     type="button"
                     key={sub.id}
                     data-active={isSubActive}
+                    aria-pressed={isSubActive}
                     className={`${styles.subcatChip} ${isSubActive ? styles.subcatChipActive : ''}`}
                     onClick={() => onSelectSubcategoria(sub.id)}
                   >
@@ -172,6 +175,7 @@ export const CategoriaSelector: React.FC<CategoriaSelectorProps> = ({
                 type="button"
                 key="subcat-otros-vacia"
                 data-active={isOtrosActive}
+                aria-pressed={isOtrosActive}
                 className={`${styles.subcatChip} ${isOtrosActive ? styles.subcatChipActive : ''}`}
                 onClick={() => onSelectSubcategoria('')}
               >

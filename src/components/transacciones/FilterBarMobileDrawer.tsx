@@ -369,7 +369,7 @@ export default function FilterBarMobileDrawer({
                   </button>
                 </div>
 
-                <div className={styles.accountsList} role="listbox">
+                <div className={styles.accountsList} role="listbox" aria-label="Filtrar por billetera">
                   {safeBilleteras.map((bill) => {
                     if (!bill) return null
                     const isSelected = localFilters.billetera_id === bill.id
@@ -470,7 +470,7 @@ export default function FilterBarMobileDrawer({
                   </button>
                 </div>
 
-                <div className={styles.accountsList} role="listbox">
+                <div className={styles.accountsList} role="listbox" aria-label="Filtrar por categoría">
                   {localFilters.tipo ? (
                     visibleCategorias.map((cat) => {
                       const isSelected = localFilters.categoria_ids?.includes(cat.id) || localFilters.categoria_id === cat.id

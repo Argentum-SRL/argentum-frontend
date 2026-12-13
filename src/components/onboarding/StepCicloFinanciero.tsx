@@ -37,6 +37,7 @@ export default function StepCicloFinanciero({ datosIniciales, onNext }: Props) {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+    if (loading) return
     setError(null)
     setFieldErrors({})
 

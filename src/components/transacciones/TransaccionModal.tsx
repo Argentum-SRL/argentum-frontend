@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useReducer, useRef, useCallback } from 'react'
+import { useState, useMemo, useEffect, useReducer, useRef, useCallback, useId } from 'react'
 import { esPunteroFino } from '@/utils/foco'
 import {
   ArrowUpRight,
@@ -63,6 +63,8 @@ export interface TransaccionModalProps {
 export default function TransaccionModal({
   open, onClose: onCloseProp, transaccion, billeteraInicialId, tipoInicial, billeteras, categorias, tarjetas, onSuccess,
 }: TransaccionModalProps) {
+  const metodoPagoLabelId = useId()
+  const origenLabelId = useId()
   const [precioContado, setPrecioContado] = useState<number | null>(null)
   const onClose = useCallback(() => {
     setPrecioContado(null)
@@ -821,6 +823,7 @@ export default function TransaccionModal({
           <div className={getSlideCls(1)} data-modal-frame>
             <form 
               className={styles.formContainer}
+              noValidate
               onSubmit={(e) => {
                 e.preventDefault()
                 goNext()
@@ -908,8 +911,12 @@ export default function TransaccionModal({
                   {/* Bloque 2: Método de Pago (se oculta automáticamente si solo hay 1 método disponible) */}
                   {availableMethods.length > 1 && (
                     <div data-modal-block>
-                      <div data-modal-field>
-                        <label className={styles.fieldLabel}>{tipo === 'ingreso' ? '¿Cómo recibiste?' : '¿Cómo pagaste?'}</label>
+                      <div
+                        data-modal-field
+                        role="group"
+                        aria-labelledby={metodoPagoLabelId}
+                      >
+                        <span id={metodoPagoLabelId} className={styles.fieldLabel}>{tipo === 'ingreso' ? '¿Cómo recibiste?' : '¿Cómo pagaste?'}</span>
                         <SegmentedControl<'debito' | 'transferencia' | 'credito' | 'efectivo'>
                           layout="stacked"
                           fullWidth
@@ -930,12 +937,16 @@ export default function TransaccionModal({
 
                   {/* Bloque 3: Origen Dinámico */}
                   <div data-modal-block>
-                    <div data-modal-field>
-                      <label className={styles.fieldLabel}>
+                    <div
+                      data-modal-field
+                      role="group"
+                      aria-labelledby={origenLabelId}
+                    >
+                      <span id={origenLabelId} className={styles.fieldLabel}>
                         {metodoPago === 'credito'
                           ? 'Seleccioná tu tarjeta'
                           : (tipo === 'ingreso' ? '¿A qué billetera?' : '¿De qué billetera?')}
-                      </label>
+                      </span>
 
                       {metodoPago === 'credito' ? (
                         tarjetasCarousel.length === 0 ? (
@@ -1039,6 +1050,7 @@ export default function TransaccionModal({
             <div className={getSlideCls(2)} data-modal-frame>
               <form 
                 className={styles.formContainer}
+                noValidate
                 onSubmit={(e) => {
                   e.preventDefault()
                   goNext()
@@ -1084,6 +1096,7 @@ export default function TransaccionModal({
           <div className={getSlideCls(3)} data-modal-frame>
             <form
               className={styles.formContainer}
+              noValidate
               onSubmit={(e) => {
                 e.preventDefault()
                 if (isStep3Last) handleSubmit()
@@ -1105,6 +1118,8 @@ export default function TransaccionModal({
                           id="tx-desc"
                           name="descripcion"
                           type="text"
+                          enterKeyHint="next"
+                          autoCapitalize="sentences"
                           className={styles.fieldInput}
                           value={descripcion}
                           onChange={(e) => {
@@ -1230,6 +1245,7 @@ export default function TransaccionModal({
               {(step === 5 || step === 4) && (
                 <form 
                   className={styles.formContainer}
+                  noValidate
                   onSubmit={(e) => {
                     e.preventDefault()
                     handleSubmit()

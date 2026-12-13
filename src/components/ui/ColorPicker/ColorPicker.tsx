@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback, useLayoutEffect } from 'react'
+import React, { useState, useRef, useEffect, useCallback, useLayoutEffect, useId } from 'react'
 import { createPortal } from 'react-dom'
 import { Check } from '@/components/ui/icons'
 import Modal from '@/components/ui/Modal/Modal'
@@ -30,6 +30,8 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
   className,
   id,
 }) => {
+  const generatedId = useId()
+  const triggerId = id ?? generatedId
   const [open, setOpen] = useState(false)
   useDevolverFoco(open)
   const { esCelular: isMobile } = useViewport()
@@ -146,6 +148,7 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
                   size={size === 'mobile' ? 14 : 12}
                   strokeWidth={3}
                   className={styles.checkIcon}
+                  aria-hidden="true"
                 />
               )}
             </button>
@@ -166,6 +169,7 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
           value={hexInput}
           onChange={handleHexChange}
           maxLength={7}
+          autoComplete="off"
           spellCheck={false}
           placeholder="#000000"
           aria-label="Código hexadecimal"
@@ -187,10 +191,10 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
       className={[styles.wrapper, className].filter(Boolean).join(' ')}
       ref={wrapperRef}
     >
-      {label && <label htmlFor={id} className={styles.label}>{label}</label>}
+      {label && <label htmlFor={triggerId} className={styles.label}>{label}</label>}
       
       <button
-        id={id}
+        id={triggerId}
         type="button"
         className={[styles.trigger, open ? styles.triggerOpen : ''].filter(Boolean).join(' ')}
         onClick={() => setOpen(prev => !prev)}

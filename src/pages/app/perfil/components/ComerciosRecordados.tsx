@@ -5,7 +5,7 @@ import memoriaComercioService from '@/services/memoriaComercio.service'
 import { useModal } from '@/hooks/useModal'
 import { sileo } from 'sileo'
 import { getErrorMessage } from '@/utils/errorMessages'
-import { ComerciosRecordadosSkeleton, IconButton } from '@/components/ui'
+import { ComerciosRecordadosSkeleton, IconButton, Input } from '@/components/ui'
 import styles from './ComerciosRecordados.module.css'
 
 export const ComerciosRecordados: React.FC = () => {
@@ -71,17 +71,17 @@ export const ComerciosRecordados: React.FC = () => {
   return (
     <div className={styles.container}>
       {comercios.length > 3 && (
-        <div className={styles.searchWrapper}>
-          <Search size={16} className={styles.searchIcon} />
-          <input
-            type="text"
-            placeholder="Buscar comercio o categoría..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className={styles.searchInput}
-            aria-label="Buscar comercios recordados"
-          />
-        </div>
+        <Input
+          type="search"
+          enterKeyHint="search"
+          autoComplete="off"
+          size="sm"
+          icon={<Search size={16} aria-hidden="true" />}
+          placeholder="Buscar comercio o categoría..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          aria-label="Buscar comercios recordados"
+        />
       )}
 
       {isLoading ? (

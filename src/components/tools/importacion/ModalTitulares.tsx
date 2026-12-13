@@ -1,6 +1,6 @@
 import React from 'react'
 import Modal from '@/components/ui/Modal/Modal'
-import { Button, ModalFooter } from '@/components/ui'
+import { Button, Checkbox, ModalFooter } from '@/components/ui'
 import styles from './ModalesImportacion.module.css'
 
 interface ModalTitularesProps {
@@ -65,37 +65,30 @@ export const ModalTitulares: React.FC<ModalTitularesProps> = ({
           </button>
 
           <div data-modal-block>
-          <div className={styles.checkboxGroup} data-modal-options>
-            {titulares.map(titular => {
-              const isChecked = seleccionados.includes(titular)
-              return (
-                <div
-                  key={titular}
-                  className={`${styles.checkboxItem} ${
-                    isChecked ? styles.checkboxItemActive : ''
-                  }`}
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => handleToggle(titular)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault()
-                      handleToggle(titular)
-                    }
-                  }}
-                >
-                  <input
-                    type="checkbox"
-                    className={styles.checkboxInput}
-                    checked={isChecked}
-                    onChange={() => {}} // Manejado por el onClick del contenedor
-                    aria-label={`Seleccionar titular ${titular}`}
-                  />
-                  <span className={styles.checkboxLabel}>{titular}</span>
-                </div>
-              )
-            })}
-          </div>
+            <fieldset className={styles.fieldsetReset}>
+              <legend className={styles.fieldLabel}>Titulares incluidos</legend>
+              <div className={styles.checkboxGroup} data-modal-options>
+                {titulares.map(titular => {
+                  const isChecked = seleccionados.includes(titular)
+                  return (
+                    <div
+                      key={titular}
+                      className={`${styles.checkboxItem} ${
+                        isChecked ? styles.checkboxItemActive : ''
+                      }`}
+                    >
+                      <Checkbox
+                        checked={isChecked}
+                        onChange={() => handleToggle(titular)}
+                        label={titular}
+                        aria-label={`Seleccionar titular ${titular}`}
+                        className={styles.checkboxFullRow}
+                      />
+                    </div>
+                  )
+                })}
+              </div>
+            </fieldset>
           </div>
         </div>
 

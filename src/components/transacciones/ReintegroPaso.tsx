@@ -52,8 +52,10 @@ export default function ReintegroPaso({
     >
       <form 
         className={styles.formContainer}
+        noValidate
         onSubmit={(e) => {
           e.preventDefault()
+          if (isSubmitting) return
           if (esDebitoUsdEnPesos) {
             onGoNext()
           } else {

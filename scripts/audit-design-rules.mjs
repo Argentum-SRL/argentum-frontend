@@ -70,6 +70,7 @@ export const RULE_DEFS = {
   R40: 'Elemento <button> nativo sin atributo type explícito ("button", "submit" o "reset") en TSX',
   R41: 'Reglas anti-recorte y contención (R41.1 flex+ellipsis, R41.2 overflow-y:visible y padding/scroll-padding en scrollers horizontales, R41.3 popovers absolutos en overflow y portales UI con --z-popover-top, R41.4 íconos SVG animados y avatares canónicos con overflow visible y flex-shrink: 0)',
   R42: 'Sincronización de selectores dark (.dark + [data-theme="dark"]) y prohibición de colores literales o clases Tailwind de color hardcodeados fuera de tokens semánticos',
+  R43: 'Escala rítmica estricta en padding/margin (R43.1), interlineado jerárquico sin px fijos (R43.2), proximidad Gestalt en modales (R43.3) y aire táctil Thumb Room >= 8px en controles (R43.4)',
 };
 
 // Eliminar comentarios de CSS para análisis limpio
@@ -112,7 +113,7 @@ function auditCssFile(filePath, relPath, content) {
     R15: 0, R16: 0, R17: 0, R18: 0, R19: 0,
     R20: 0, R21: 0, R22: 0, R23: 0, R24: 0, R25: 0,
     R26: 0, R27: 0, R28: 0, R29: 0, R30: 0, R31: 0,
-    R32: 0, R33: 0, R34: 0, R35: 0, R36: 0, R37: 0, R38: 0, R39: 0, R40: 0, R41: 0, R42: 0,
+    R32: 0, R33: 0, R34: 0, R35: 0, R36: 0, R37: 0, R38: 0, R39: 0, R40: 0, R41: 0, R42: 0, R43: 0,
   };
 
   const isSegmentedControl = relPath.endsWith('SegmentedControl.module.css');
@@ -278,14 +279,14 @@ function auditCssFile(filePath, relPath, content) {
         }
       }
 
-      // R08: gap, row-gap, column-gap en px fuera de escala
+      // R08: gap, row-gap, column-gap en px fuera de escala (captura enteros y decimales)
       if (prop === 'gap' || prop === 'row-gap' || prop === 'column-gap') {
-        const cleanVal = val.replace(/!important/g, '').trim();
-        const pxMatches = cleanVal.match(/(\d+)px/g);
+        const cleanVal = stripVarFunctions(val.replace(/!important/gi, '').trim());
+        const pxMatches = cleanVal.match(/(\d+(?:\.\d+)?)px/gi);
         if (pxMatches) {
           let hasInvalidGap = false;
           for (const pxStr of pxMatches) {
-            const num = parseInt(pxStr.replace('px', ''), 10);
+            const num = parseFloat(pxStr.replace(/px$/i, ''));
             if (!GAPS_PERMITIDOS.has(num)) {
               hasInvalidGap = true;
               break;
@@ -667,6 +668,9 @@ function auditCssFile(filePath, relPath, content) {
 
   // R42 (parte CSS): R42.1 paridad .dark + [data-theme="dark"], R42.2 cero colores literales UI
   violations.R42 += checkR42Css(normRel, content);
+
+  // R43 (parte CSS): R43.1 escala en padding*/margin*, R43.2 interlineado jerárquico, R43.4 Thumb Room >= 8px
+  violations.R43 += checkR43Css(normRel, content);
 
   return violations;
 }
@@ -1452,7 +1456,7 @@ function auditTsxFile(filePath, relPath, content) {
     R15: 0, R16: 0, R17: 0, R18: 0, R19: 0,
     R20: 0, R21: 0, R22: 0, R23: 0, R24: 0, R25: 0,
     R26: 0, R27: 0, R28: 0, R29: 0, R30: 0, R31: 0,
-    R32: 0, R33: 0, R34: 0, R35: 0, R36: 0, R37: 0, R38: 0, R39: 0, R40: 0, R41: 0, R42: 0,
+    R32: 0, R33: 0, R34: 0, R35: 0, R36: 0, R37: 0, R38: 0, R39: 0, R40: 0, R41: 0, R42: 0, R43: 0,
   };
 
   const normRel = relPath.replace(/\\/g, '/');
@@ -1809,6 +1813,9 @@ function auditTsxFile(filePath, relPath, content) {
   // R42 (parte TSX): prohibición de clases Tailwind de color hardcodeadas
   violations.R42 += checkR42Tsx(normRel, content);
 
+  // R43.3 (parte TSX): proximidad Gestalt en modales (refuerzo de R22)
+  violations.R43 += checkR43Tsx(filePath, normRel, content, usesModal, isCanonicalModal);
+
   return violations;
 }
 
@@ -1931,6 +1938,389 @@ function checkR42Tsx(normRel, content) {
       count += matches.length;
     }
   }
+  return count;
+}
+
+// ── R43: Escala rítmica en padding/margin (R43.1), interlineado jerárquico (R43.2),
+//         proximidad Gestalt en modales (R43.3) y Thumb Room >= 8px (R43.4) ──
+
+const R43_SPACE_EXEMPT = [
+  'styles/tokens.css',
+  'styles/elevation.css',
+  'styles/sileo.css',
+  'components/ui/SegmentedControl.module.css',
+  'components/dashboard/BalanceCard/BalanceCard.module.css',
+  'components/mock/WppChatMockup/WppChatMockup.module.css',
+];
+
+const R43_THUMB_EXEMPT = [
+  'components/ui/SegmentedControl.module.css',
+  'components/dashboard/BalanceCard/BalanceCard.module.css',
+  'components/mock/WppChatMockup/WppChatMockup.module.css',
+];
+
+const R43_SPACE_PROP_RE =
+  /^(?:padding|margin)(?:-(?:top|right|bottom|left|inline|inline-start|inline-end|block|block-start|block-end))?$/;
+
+const R43_ICON_OR_GLYPH_SELECTOR_RE =
+  /(?:icon|arrow|chevron|close|dot|spinner|loader|avatar|emoji|symbol|glyph|check|star|sign|prefix|suffix|bullet|marker|monogram|initial|flag|currencySign|clearBtn|dismiss)/i;
+
+const R43_DESC_SELECTOR_RE =
+  /(?:Desc|Subtitle|Notice|Hint|Disclaimer|Explanation)(?![a-z])/i;
+
+const R43_TITLE_SELECTOR_RE = /(?:Title|Heading|Label)(?![a-z])/i;
+
+const R43_THUMB_CONTAINER_RE =
+  /(?:Actions|Chips|Presets|FilterGroup|Stepper|ItemsList|AccountsList|PlanGrid|MobileMenu|CatList|MovsList|SheetActionsList|HeaderActions|TopNavTrack)/i;
+
+const LEADING_TOKEN_VALUES = {
+  '--leading-none': 1,
+  '--leading-tight': 1.15,
+  '--leading-snug': 1.25,
+  '--leading-normal': 1.45,
+  '--leading-relaxed': 1.6,
+};
+
+// Quita llamadas var(...) (con paréntesis anidados) para ignorar fallbacks dentro de var()
+function stripVarFunctions(val) {
+  let out = '';
+  let i = 0;
+  const n = val.length;
+  while (i < n) {
+    if (
+      val.slice(i, i + 4).toLowerCase() === 'var(' &&
+      (i === 0 || !/[a-zA-Z0-9_-]/.test(val[i - 1]))
+    ) {
+      let depth = 1;
+      i += 4;
+      while (i < n && depth > 0) {
+        if (val[i] === '(') depth++;
+        else if (val[i] === ')') depth--;
+        i++;
+      }
+      out += ' ';
+    } else {
+      out += val[i];
+      i++;
+    }
+  }
+  return out;
+}
+
+// Verifica comentario de excepción válido /* <tag>: <motivo de al menos 15 caracteres> */
+function hasValidDirectiveComment(rawText, tag) {
+  const re = new RegExp(`/\\*\\s*${tag}\\s*:\\s*([\\s\\S]*?)\\*/`, 'g');
+  let m;
+  while ((m = re.exec(rawText)) !== null) {
+    if (m[1].trim().length >= 15) return true;
+  }
+  return false;
+}
+
+// Determina si un valor de font-size alcanza >= 18px (1.125rem o tokens equivalentes)
+function isFontSizeAtLeast18px(val) {
+  const clean = val.replace(/!important/gi, '').trim();
+  if (/var\(\s*--(?:text-lg|text-xl|modal-title-size|page-title-size)\b/i.test(clean)) {
+    return true;
+  }
+  const noVar = stripVarFunctions(clean);
+  const pxRe = /(\d+(?:\.\d+)?)px\b/gi;
+  let m;
+  while ((m = pxRe.exec(noVar)) !== null) {
+    if (parseFloat(m[1]) >= 18) return true;
+  }
+  const remRe = /(\d+(?:\.\d+)?)rem\b/gi;
+  while ((m = remRe.exec(noVar)) !== null) {
+    if (parseFloat(m[1]) >= 1.125) return true;
+  }
+  return false;
+}
+
+// Resuelve el valor numérico sin unidad de line-height (retorna null si no aplica)
+function parseUnitlessLineHeight(val) {
+  const clean = val.replace(/!important/gi, '').trim();
+  const varMatch = clean.match(/^var\(\s*(--leading-[a-z]+)(?:\s*,[^)]+)?\)$/i);
+  if (varMatch) {
+    const tok = varMatch[1].toLowerCase();
+    if (Object.prototype.hasOwnProperty.call(LEADING_TOKEN_VALUES, tok)) {
+      return LEADING_TOKEN_VALUES[tok];
+    }
+  }
+  if (/^\d+(?:\.\d+)?$/.test(clean)) {
+    return parseFloat(clean);
+  }
+  return null;
+}
+
+// Evalúa si un valor de gap/row-gap/column-gap es menor a 8px (para R43.4 Thumb Room)
+function isGapBelow8px(val) {
+  const clean = val.replace(/!important/gi, '').trim();
+  if (/var\(\s*--(?:space-2xs|space-xs|space-icon)\b/i.test(clean)) {
+    return true;
+  }
+  const noVar = stripVarFunctions(clean);
+  const toks = splitCssTokens(noVar);
+  for (const tok of toks) {
+    const t = tok.trim();
+    if (!t) continue;
+    if (/^0(?:\.0+)?(?:px|rem|em)?$/i.test(t)) return true;
+    const pxM = t.match(/^(\d+(?:\.\d+)?)px$/i);
+    if (pxM && parseFloat(pxM[1]) < 8) return true;
+    const remM = t.match(/^(\d+(?:\.\d+)?)rem$/i);
+    if (remM && parseFloat(remM[1]) * 16 < 8) return true;
+  }
+  return false;
+}
+
+function checkR43Css(normRel, content) {
+  let count = 0;
+  const blocks = parseRawCssBlocks(content);
+  const isSpaceExempt = R43_SPACE_EXEMPT.some((ex) => normRel === ex || normRel.endsWith(`/${ex}`));
+  const isThumbExempt = R43_THUMB_EXEMPT.some((ex) => normRel === ex || normRel.endsWith(`/${ex}`));
+
+  // Recolectar selectores que ya declaran line-height en cualquier regla del archivo (para overrides responsive de font-size)
+  const selectorsWithLineHeight = new Set();
+  for (const b of blocks) {
+    if (/(?:^|[;\s])line-height\s*:/i.test(b.cleanBody)) {
+      for (const rawSel of b.selector.split(',')) {
+        const s = rawSel.trim();
+        if (s) selectorsWithLineHeight.add(s);
+      }
+    }
+  }
+
+  for (const b of blocks) {
+    const sel = b.selector;
+    const selParts = sel.split(',').map((s) => s.trim()).filter(Boolean);
+    const hasSpaceOk = hasValidDirectiveComment(b.rawBody, 'space-ok');
+    const hasThumbOk = hasValidDirectiveComment(b.rawBody, 'thumb-ok');
+
+    let blockHasLargeFont = false;
+    let blockHasLineHeight = false;
+
+    const decls = b.cleanBody.split(';');
+    for (const rawDecl of decls) {
+      const decl = rawDecl.trim();
+      if (!decl) continue;
+      const colonIdx = decl.indexOf(':');
+      if (colonIdx === -1) continue;
+      const prop = decl.substring(0, colonIdx).trim().toLowerCase();
+      const val = decl.substring(colonIdx + 1).trim();
+      if (!val) continue;
+
+      // R43.1: Escala rítmica estricta en padding* y margin*
+      if (!isSpaceExempt && !hasSpaceOk && R43_SPACE_PROP_RE.test(prop)) {
+        const valNoVar = stripVarFunctions(val.replace(/!important/gi, ''));
+        const pxRe = /(-?\d+(?:\.\d+)?)px\b/gi;
+        let m;
+        let hasInvalidPx = false;
+        while ((m = pxRe.exec(valNoVar)) !== null) {
+          const num = Math.abs(parseFloat(m[1]));
+          if (!GAPS_PERMITIDOS.has(num)) {
+            hasInvalidPx = true;
+            break;
+          }
+        }
+        if (hasInvalidPx) {
+          count++;
+        }
+      }
+
+      // R43.2a: Prohibir line-height con unidades fijas en px en todo src/**/*.css
+      if (prop === 'line-height') {
+        blockHasLineHeight = true;
+        const valNoVar = stripVarFunctions(val.replace(/!important/gi, ''));
+        if (/\d+(?:\.\d+)?px\b/i.test(valNoVar)) {
+          count++;
+        }
+
+        // R43.2c: Bloquear line-height < 1.35 en selectores descriptivos/párrafo/aviso salvo título/label
+        const lhNum = parseUnitlessLineHeight(val);
+        if (lhNum !== null && lhNum < 1.35) {
+          const isDescriptiveTarget = selParts.some(
+            (part) => R43_DESC_SELECTOR_RE.test(part) && !R43_TITLE_SELECTOR_RE.test(part),
+          );
+          if (isDescriptiveTarget) {
+            count++;
+          }
+        }
+      }
+
+      // Acumular font-size >= 18px para R43.2b
+      if (prop === 'font-size' && isFontSizeAtLeast18px(val)) {
+        blockHasLargeFont = true;
+      }
+
+      // R43.4: Thumb Room >= 8px en contenedores de controles interactivos consecutivos
+      if (
+        !isThumbExempt &&
+        !hasThumbOk &&
+        (prop === 'gap' || prop === 'row-gap' || prop === 'column-gap')
+      ) {
+        const isThumbContainer = selParts.some((part) => R43_THUMB_CONTAINER_RE.test(part));
+        if (isThumbContainer && isGapBelow8px(val)) {
+          count++;
+        }
+      }
+    }
+
+    // R43.2b: Exigir line-height explícito en todo selector con font-size >= 18px (salvo íconos/flechas/cierres/puntos/spinners)
+    if (blockHasLargeFont && !blockHasLineHeight && !isSpaceExempt) {
+      const needsExplicitLineHeight = selParts.some((part) => {
+        if (part.includes('::') || part === 'html' || part === ':root') return false;
+        if (R43_ICON_OR_GLYPH_SELECTOR_RE.test(part)) return false;
+        if (selectorsWithLineHeight.has(part)) return false;
+        return true;
+      });
+      if (needsExplicitLineHeight) {
+        count++;
+      }
+    }
+  }
+
+  return count;
+}
+
+// Evalúa contenido interactivo simultáneo dentro de un data-modal-block respetando ramas excluyentes (ternarios)
+function evaluateModalBlockContent(node, sf) {
+  if (!node) {
+    return { maxCarousels: 0, hasSegmented: false, hasBothSimultaneous: false };
+  }
+
+  if (ts.isConditionalExpression(node)) {
+    const t = evaluateModalBlockContent(node.whenTrue, sf);
+    const f = evaluateModalBlockContent(node.whenFalse, sf);
+    return {
+      maxCarousels: Math.max(t.maxCarousels, f.maxCarousels),
+      hasSegmented: t.hasSegmented || f.hasSegmented,
+      hasBothSimultaneous: t.hasBothSimultaneous || f.hasBothSimultaneous,
+    };
+  }
+
+  if (ts.isJsxSelfClosingElement(node)) {
+    const tag = node.tagName.getText(sf);
+    const isSegmented = tag === 'SegmentedControl';
+    let isCarousel = false;
+    for (const attr of node.attributes.properties) {
+      if (ts.isJsxAttribute(attr) && attr.name && attr.name.getText(sf) === 'data-modal-carousel') {
+        isCarousel = true;
+      }
+    }
+    return {
+      maxCarousels: isCarousel ? 1 : 0,
+      hasSegmented: isSegmented,
+      hasBothSimultaneous: false,
+    };
+  }
+
+  if (ts.isJsxElement(node)) {
+    const open = node.openingElement;
+    const tag = open.tagName.getText(sf);
+    let isCarousel = false;
+    let isNestedBlock = false;
+    for (const attr of open.attributes.properties) {
+      if (ts.isJsxAttribute(attr) && attr.name) {
+        const name = attr.name.getText(sf);
+        if (name === 'data-modal-carousel') isCarousel = true;
+        if (name === 'data-modal-block') isNestedBlock = true;
+      }
+    }
+    if (isNestedBlock) {
+      return { maxCarousels: 0, hasSegmented: false, hasBothSimultaneous: false };
+    }
+
+    let totalCarousels = isCarousel ? 1 : 0;
+    let hasSegmented = tag === 'SegmentedControl';
+    let hasBoth = false;
+
+    for (const child of node.children) {
+      const sub = evaluateModalBlockContent(child, sf);
+      totalCarousels += sub.maxCarousels;
+      if (sub.hasSegmented) hasSegmented = true;
+      if (sub.hasBothSimultaneous) hasBoth = true;
+    }
+
+    if (totalCarousels >= 1 && hasSegmented) {
+      hasBoth = true;
+    }
+
+    return {
+      maxCarousels: totalCarousels,
+      hasSegmented,
+      hasBothSimultaneous: hasBoth,
+    };
+  }
+
+  let totalCarousels = 0;
+  let hasSegmented = false;
+  let hasBoth = false;
+  ts.forEachChild(node, (child) => {
+    const sub = evaluateModalBlockContent(child, sf);
+    totalCarousels += sub.maxCarousels;
+    if (sub.hasSegmented) hasSegmented = true;
+    if (sub.hasBothSimultaneous) hasBoth = true;
+  });
+  if (totalCarousels >= 1 && hasSegmented) {
+    hasBoth = true;
+  }
+  return {
+    maxCarousels: totalCarousels,
+    hasSegmented,
+    hasBothSimultaneous: hasBoth,
+  };
+}
+
+// Helper R43.3: Proximidad Gestalt en modales (sin .formField + data-modal-block en el mismo nodo,
+// ni dos secciones interactivas independientes en el mismo data-modal-block)
+function checkR43Tsx(filePath, normRel, content, usesModal, isCanonicalModal) {
+  if (!usesModal || isCanonicalModal || normRel.includes('.test.')) return 0;
+  if (!content.includes('data-modal-block')) return 0;
+
+  let count = 0;
+  const sf = ts.createSourceFile(filePath, content, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+
+  const visit = (node) => {
+    if (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node)) {
+      const open = ts.isJsxElement(node) ? node.openingElement : node;
+      let hasModalBlock = false;
+      let classText = '';
+      for (const attr of open.attributes.properties) {
+        if (ts.isJsxAttribute(attr) && attr.name) {
+          const name = attr.name.getText(sf);
+          if (name === 'data-modal-block') hasModalBlock = true;
+          if (name === 'className' && attr.initializer) {
+            classText = attr.initializer.getText(sf);
+          }
+        }
+      }
+
+      if (hasModalBlock) {
+        // 1. Prohibir mezclar .formField y data-modal-block en el mismo elemento JSX
+        if (/\bformField\b/.test(classText)) {
+          count++;
+        }
+
+        // 2. Prohibir envolver simultáneamente dos secciones interactivas independientes
+        if (ts.isJsxElement(node)) {
+          let totalCarousels = 0;
+          let hasSegmented = false;
+          let hasBoth = false;
+          for (const child of node.children) {
+            const sub = evaluateModalBlockContent(child, sf);
+            totalCarousels += sub.maxCarousels;
+            if (sub.hasSegmented) hasSegmented = true;
+            if (sub.hasBothSimultaneous) hasBoth = true;
+          }
+          if (totalCarousels >= 2 || hasBoth || (totalCarousels >= 1 && hasSegmented)) {
+            count++;
+          }
+        }
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+
+  visit(sf);
   return count;
 }
 

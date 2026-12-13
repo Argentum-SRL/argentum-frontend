@@ -18,7 +18,7 @@ Fuente única y obligatoria para cualquier cambio que dependa del ancho de panta
 - "Tablet y escritorio juntos" (todo lo que no es celular): `@media (min-width: 768px)` / `!useViewport().esCelular`.
 - Pantallas muy grandes: no se agregan cortes en componentes. El contenedor principal `.content` de `AppLayout` va centrado (`margin-inline: auto; max-width: var(--content-max-w)`), con `--content-max-w` igual a `1440px` base, `1600px` desde `1920px` y `1760px` desde `2560px`. La tipografía y medidas `rem` escalan proporcionalmente en `html` (`16.75px` desde `1920px`, `17.5px` desde `2560px`) junto a `--screen-scale` (`1`, `1.1`, `1.2`), definidos únicamente en `src/styles/tokens.css`.
 - Escala tipográfica canónica (`src/styles/tokens.css`): `--text-xs` (`0.75rem` / 12px), `--text-sm` (`0.8125rem` / 13px), `--text-base` (`0.9375rem` / 15px), `--text-md` (`1rem` / 16px), `--text-lg` (`1.125rem` / 18px), `--text-xl` (`1.25rem` / 20px) y `--page-title-size` (`clamp(1.375rem, 1.15rem + 0.6vw, 1.75rem)`).
-- Escala oficial de interlineado (`src/styles/tokens.css`): `--leading-none` (`1`), `--leading-tight` (`1.15`), `--leading-snug` (`1.25`), `--leading-normal` (`1.45`) y `--leading-relaxed` (`1.6`).
+- Escala oficial de interlineado (`src/styles/tokens.css`): `--leading-none` (`1`), `--leading-tight` (`1.15`), `--leading-snug` (`1.25`), `--leading-normal` (`1.45`) y `--leading-relaxed` (`1.6`). Todo `font-size >= 18px` (`1.125rem`) lleva `line-height` explícito (`--leading-tight` o `--leading-snug`), todo texto descriptivo/aviso/subtítulo mantiene `line-height >= 1.35` (`--leading-normal`/`--leading-relaxed`), y quedan prohibidos los `line-height` en `px` fijos para que el escalado en `1920px`/`2560px` y el zoom del usuario nunca superpongan renglones (`R43.2`).
 - JS: el ancho se lee SOLO con `useViewport()` de `src/hooks/useViewport.ts` (`tipo`, `esCelular`, `esTablet`, `esEscritorio`). Prohibido `window.innerWidth <=/>=` y `matchMedia('(max-width: …)')` fuera del hook. Restar `window.innerWidth - ancho` para posicionar un popover sí está permitido.
 
 ## 2. Cómo interpretar un pedido de Sebastián
@@ -59,6 +59,7 @@ Reglas para escribir el cambio:
   con "…" nuevo ni partidos en dos renglones o filas; las frases de lectura
   (oraciones con verbo: subtítulos, descripciones, ayudas, notas) sí pueden bajar.
 - Zona de toque mínima 44 × 44px con un área invisible (`::before` o `::after` con `inset` negativo) sin cambiar lo que se ve. La cápsula (`SegmentedControl`) queda en 28px visibles con su área de toque ya resuelta.
+- Aire táctil (`Thumb Room >= 8px`, `R43.4`): todo contenedor de controles interactivos consecutivos (`*Actions`, `*Chips*`, `*Presets*`, `*FilterGroup`, `*Stepper*`, `*ItemsList`, `*AccountsList`, `*PlanGrid`, `*MobileMenu`, `*CatList`, `*MovsList`, `*SheetActionsList`, `*HeaderActions`, `*TopNavTrack`) debe mantener `gap >= 8px` (`var(--space-sm)`) en celular, tablet y escritorio (salvo `SegmentedControl`, `BalanceCard` o comentario explícito `/* thumb-ok: <motivo >= 15 chars> */`).
 - Montos: nunca cortados con "…". Si no entran, `MontoFit` muestra la forma corta (`formatMontoCorto`: "$ 1,2 M") con el monto completo en `title` y `aria-label`. En `PageSummaryBar`, todo ítem con monto lleva `valorCorto`.
 - `white-space: nowrap` solo con ellipsis + title, con `MontoFit`, o con el comentario `/* nowrap-ok: <motivo> */` en la misma línea.
 - Nada de `100vw` (incluye la barra de scroll y genera desborde horizontal): `100%`.
@@ -88,6 +89,7 @@ Ejemplo: gap de 8px en 320 y 12px desde 768 → `gap: clamp(8px, calc(8px + 4 * 
 - `window.innerWidth` o `matchMedia` de ancho fuera de `useViewport`.
 - Achicar la letra o el área de toque para que algo entre.
 - Combinar `display: flex|inline-flex` con `text-overflow: ellipsis` (`R41.1`) o `overflow-x: auto|scroll|hidden` con `overflow-y: visible` (`R41.2`).
+- Declarar `line-height` en `px` fijos, dejar títulos/cifras `>= 18px` sin `line-height` explícito, bajar de `1.35` el interlineado de descripciones/avisos (`R43.2`), usar literales `px` fuera de `{0, 2, 4, 6, 8, 12, 16, 20, 24, 32, 40, 48}` (incluyendo decimales) en `gap`/`padding*`/`margin*` (`R08`/`R43.1`), o comprimir controles interactivos consecutivos con `gap < 8px` (`R43.4`).
 
 ## 7. Controles automáticos (si fallan, el cambio está mal; nunca se aflojan para que pasen)
 
@@ -97,7 +99,8 @@ Ejemplo: gap de 8px en 320 y 12px desde 768 → `gap: clamp(8px, calc(8px + 4 * 
 - `src/styles/cascadaMedia.test.ts`: garantiza que ninguna declaración dentro de `@media` quede pisada por una regla base posterior del mismo selector y propiedad, ni por selectores descendientes/modificadores base posteriores a `@media (max-width: 767.98px)`.
 - `src/styles/accesibilidad.test.ts`: `AC.1`–`AC.9`, incluyendo `AC.9` (prohibición de `outline` con `var(--focus-ring)` y `:focus-visible:focus-visible`).
 - `src/styles/contencionRecortes.test.ts`: verifica `buildIconSvgStyle`, los 70 íconos animados (`overflow="visible"` + `flexShrink: 0`), `SubcategoriaIcon`, todas las ramas de `MovimientoAvatar`, y el cumplimiento de `R41 = 0` y `R21 = 0`.
-- `npm run lint` (incluye `audit:rules`, con `R15` sincronizado a la escala oficial, `R21` endurecido con `contain` + cruce AST TSX <-> CSS Modules, `R35` cubriendo todos los archivos bajo `src/pages/app/**` y espaciadores `::after`, y `R41 = 0` anti-recortes).
+- `src/styles/espaciadoTipografia.test.ts`: verifica `--space-5xl` + los 5 tokens `--leading-*` (`ET.1`), ausencia de variables fantasma `--spacing-*`/`--radius-*` (`ET.2`), los 4 candados del hook `pre-push` (`audit:rules`, `audit:elevation`, `audit:modales`, `audit:avisos`, `ET.3`) y el cumplimiento de `R43 = 0` y `R08 = 0` (`ET.4`).
+- `npm run lint` (incluye `audit:rules`, con `R08` endurecido para decimales, `R15` sincronizado a la escala oficial, `R21` endurecido con `contain` + cruce AST TSX <-> CSS Modules, `R35` cubriendo todos los archivos bajo `src/pages/app/**` y espaciadores `::after`, `R41 = 0` anti-recortes, `R42 = 0` paridad/tokens de tema y `R43 = 0` espaciado/tipografía/Gestalt/Thumb Room).
 
 ## 8. Checklist antes de dar algo por terminado
 

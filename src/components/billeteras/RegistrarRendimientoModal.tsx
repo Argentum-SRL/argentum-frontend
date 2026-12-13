@@ -169,8 +169,8 @@ export default function RegistrarRendimientoModal({
           </div>
 
           <div className={styles.formFields} data-modal-stack>
-            <div className={styles.formField} data-modal-block>
-              <div data-modal-field>
+            <div data-modal-block>
+              <div className={styles.formField} data-modal-field>
                 <MontoInput
                   id="rendimiento-monto"
                   name="monto"

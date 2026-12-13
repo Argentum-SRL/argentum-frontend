@@ -1,0 +1,93 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { describe, expect, it } from 'vitest'
+
+const FRONT_ROOT = path.resolve(__dirname, '../..')
+const SRC_DIR = path.resolve(__dirname, '..')
+
+type AuditModule = {
+  runAudit: (options?: { root?: string; baseline?: string }) => {
+    filesCount: number
+    totalViolations: Record<string, number>
+    auditResults: Record<string, Record<string, number>>
+  }
+}
+
+// Recorre src/ recolectando archivos de código fuente (excluyendo tests)
+function listarArchivosFuente(dir: string, acc: string[] = []): string[] {
+  for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, ent.name)
+    if (ent.isDirectory()) {
+      listarArchivosFuente(full, acc)
+    } else if (
+      /\.(?:css|scss|ts|tsx|js|jsx)$/.test(ent.name) &&
+      !ent.name.includes('.test.') &&
+      !ent.name.includes('.spec.')
+    ) {
+      acc.push(full)
+    }
+  }
+  return acc
+}
+
+describe('Espaciado, tipografía, interlineado y regla R43 (Tanda 4)', () => {
+  it('ET.1: src/styles/tokens.css define --space-5xl: 48px y los 5 tokens de interlineado --leading-*', () => {
+    const tokensCss = fs.readFileSync(path.join(SRC_DIR, 'styles', 'tokens.css'), 'utf-8')
+
+    expect(tokensCss).toMatch(/--space-5xl\s*:\s*48px\s*;/)
+    expect(tokensCss).toMatch(/--leading-none\s*:\s*1\s*;/)
+    expect(tokensCss).toMatch(/--leading-tight\s*:\s*1\.15\s*;/)
+    expect(tokensCss).toMatch(/--leading-snug\s*:\s*1\.25\s*;/)
+    expect(tokensCss).toMatch(/--leading-normal\s*:\s*1\.45\s*;/)
+    expect(tokensCss).toMatch(/--leading-relaxed\s*:\s*1\.6\s*;/)
+  })
+
+  it('ET.2: ningún archivo en src/ referencia variables fantasma --spacing-xs/sm/md o --radius-sm/md/--radius', () => {
+    const archivos = listarArchivosFuente(SRC_DIR)
+    const fantasmaRe =
+      /var\(\s*(--(?:spacing-xs|spacing-sm|spacing-md|radius-sm|radius-md|radius))(?![a-zA-Z0-9_-])/g
+    const fallos: string[] = []
+
+    for (const file of archivos) {
+      const rel = path.relative(SRC_DIR, file).replace(/\\/g, '/')
+      const contenido = fs.readFileSync(file, 'utf-8')
+      const lineas = contenido.split(/\r?\n/)
+      lineas.forEach((linea, idx) => {
+        const sinComentario = linea.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/, '')
+        let m: RegExpExecArray | null
+        fantasmaRe.lastIndex = 0
+        while ((m = fantasmaRe.exec(sinComentario)) !== null) {
+          fallos.push(`${rel}:${idx + 1} referencia variable fantasma ${m[1]}`)
+        }
+      })
+    }
+
+    expect(fallos).toEqual([])
+  })
+
+  it('ET.3: scripts/install-hooks.mjs incluye los 4 candados (audit:rules, audit:elevation, audit:modales y audit:avisos)', () => {
+    const hooksScript = fs.readFileSync(path.join(FRONT_ROOT, 'scripts', 'install-hooks.mjs'), 'utf-8')
+
+    expect(hooksScript).toContain('npm run audit:rules')
+    expect(hooksScript).toContain('npm run audit:elevation')
+    expect(hooksScript).toContain('npm run audit:modales')
+    expect(hooksScript).toContain('npm run audit:avisos')
+  })
+
+  it('ET.4: runAudit() devuelve R43 === 0 y R08 === 0 y la línea base fija ambos en 0', async () => {
+    const auditUrl = pathToFileURL(path.join(FRONT_ROOT, 'scripts', 'audit-design-rules.mjs')).href
+    const mod = (await import(auditUrl)) as AuditModule
+    const res = mod.runAudit({ root: SRC_DIR })
+
+    expect(res.totalViolations.R43).toBe(0)
+    expect(res.totalViolations.R08).toBe(0)
+
+    const baselinePath = path.join(FRONT_ROOT, 'scripts', 'design-rules-baseline.json')
+    const baseline = JSON.parse(fs.readFileSync(baselinePath, 'utf-8')) as {
+      totalViolations: Record<string, number>
+    }
+    expect(baseline.totalViolations.R43).toBe(0)
+    expect(baseline.totalViolations.R08).toBe(0)
+  }, 30_000)
+})

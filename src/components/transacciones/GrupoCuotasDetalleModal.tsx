@@ -479,40 +479,42 @@ export default function GrupoCuotasDetalleModal({
                         </div>
 
                         {/* 2. Wallet Carousel */}
-                        <div className={styles.formField} data-modal-block>
-                          <label className={styles.fieldLabel}>¿Con qué billetera o cuenta pagás?</label>
-                          {detailMatchingWallets.length === 0 ? (
-                            <div className={styles.emptyWalletBox}>
-                              <div className={styles.emptyWalletIcon}>
-                                <Wallet size={22} strokeWidth={1.75} />
+                        <div data-modal-block>
+                          <div className={styles.formField} data-modal-field>
+                            <label className={styles.fieldLabel}>¿Con qué billetera o cuenta pagás?</label>
+                            {detailMatchingWallets.length === 0 ? (
+                              <div className={styles.emptyWalletBox}>
+                                <div className={styles.emptyWalletIcon}>
+                                  <Wallet size={22} strokeWidth={1.75} />
+                                </div>
+                                <p className={styles.emptyWalletTitle}>
+                                  No tenés cuentas en {formatMoneda(selectedGrupo.moneda)}
+                                </p>
+                                <p className={styles.emptyWalletSub}>
+                                  Creá o activá una billetera en {formatMoneda(selectedGrupo.moneda)} para poder saldar estas cuotas.
+                                </p>
                               </div>
-                              <p className={styles.emptyWalletTitle}>
-                                No tenés cuentas en {formatMoneda(selectedGrupo.moneda)}
-                              </p>
-                              <p className={styles.emptyWalletSub}>
-                                Creá o activá una billetera en {formatMoneda(selectedGrupo.moneda)} para poder saldar estas cuotas.
-                              </p>
-                            </div>
-                          ) : (
-                            <div data-modal-carousel>
-                              <div data-modal-carousel-track ref={detailWalletsCarouselRef}>
-                                {detailMatchingWallets.map((b) => (
-                                  <SelectableSurface
-                                    key={b.id}
-                                    data-id={b.id}
-                                    selected={billeteraSeleccionada === b.id}
-                                    onClick={() => setBilleteraSeleccionada(b.id)}
-                                    aria-label={`Seleccionar cuenta ${b.nombre}`}
-                                  >
-                                    <BilleteraCard
-                                      billetera={b}
-                                      variant="select"
-                                    />
-                                  </SelectableSurface>
-                                ))}
+                            ) : (
+                              <div data-modal-carousel>
+                                <div data-modal-carousel-track ref={detailWalletsCarouselRef}>
+                                  {detailMatchingWallets.map((b) => (
+                                    <SelectableSurface
+                                      key={b.id}
+                                      data-id={b.id}
+                                      selected={billeteraSeleccionada === b.id}
+                                      onClick={() => setBilleteraSeleccionada(b.id)}
+                                      aria-label={`Seleccionar cuenta ${b.nombre}`}
+                                    >
+                                      <BilleteraCard
+                                        billetera={b}
+                                        variant="select"
+                                      />
+                                    </SelectableSurface>
+                                  ))}
+                                </div>
                               </div>
-                            </div>
-                          )}
+                            )}
+                          </div>
                         </div>
 
                         {/* 3. Notice */}

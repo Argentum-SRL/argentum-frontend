@@ -14,8 +14,8 @@ Nota: `.agents/`, `.claude/` y `.codex/` no se versionan en Git. Este archivo es
      - 8px etiqueta, texto de ayuda o error a control (`--modal-label-gap`). El hint/ayuda vive DENTRO del campo `[data-modal-field]`.
      - 8px lista de opciones/toggles de una misma pregunta (`--modal-option-gap`).
      - 12px campo a campo en el mismo bloque (`--modal-field-gap`).
-     - 15.61px–20px fluido bloque a bloque (`--modal-block-gap`: 16px en 360px, 20px desde 768px).
-     - 10px subtítulo de bloque a primer elemento (`--modal-section-title-gap`).
+     - 18px–24px fluido bloque a bloque (`--modal-block-gap`: `clamp(18px, calc(15.6471px + 0.7353vw), 24px)`, razón Gestalt `>= 2:1` respecto a `--modal-label-gap`).
+     - 8px subtítulo de bloque a primer elemento (`--modal-section-title-gap`: `var(--space-sm)`).
      - 20px header a primer bloque (`--modal-header-gap`).
      - 24px último bloque a botonera de footer (`--modal-footer-gap`).
      - 12px separación entre botones de footer (`--modal-footer-btn-gap`).
@@ -77,7 +77,7 @@ Nota: `.agents/`, `.claude/` y `.codex/` no se versionan en Git. Este archivo es
 10. **Verificación Previa y Candado:**
    - Correr `npm run lint` (que ejecuta `eslint`, `audit:rules` y `audit:elevation`), `node scripts/audit-design-rules.mjs` y `npm run audit:elevation` antes de cualquier commit/push.
    - La línea base solo se actualiza con `node scripts/audit-design-rules.mjs --update-baseline` y nunca debe sufrir aumentos.
-   - En cada push corre el candado automático (`audit:rules` + `audit:elevation` + `audit:modales`); está prohibido usar `--no-verify`.
+   - En cada push corre el candado automático de 4 controles (`audit:rules` + `audit:elevation` + `audit:modales` + `audit:avisos`, instalado por `scripts/install-hooks.mjs`); está prohibido usar `--no-verify`.
 11. **Plan vigente (13/11/2026):** Plan único en el Project de Claude.ai: `claude/PLAN_VIGENTE_12-11.md` (versión 4). El front no hace cuentas de plata: las pide al backend con useSimulacionBackend. Lo que queda son ayudas de escritura (src/utils/ayudasEscritura.ts) y dibujo, registradas en scripts/formulas-plata-base.json; npm run audit:plata falla si aparece una cuenta nueva. Pruebas de front con Vitest (npm test). La cuota, el total financiado y el recargo de una compra en cuotas los calcula el backend (GET /grupos-cuotas/simular con useSimularCuotas); el front no los calcula. Textos sin tecnicismos: nada de jerga técnica ni financiera en lo que ve el usuario; en Análisis lo controla src/pages/app/analisis/sinTecnicismos.test.ts. La carpeta de auditorías es `D:\Argentum\auditorias` (variable `ARGENTUM_AUDITORIAS_DIR`); nunca `..\auditorias`.
 
 12. **Patrón Obligatorio de Skeleton Mirroring y Reglas Responsive (Fase G3, 29/10/2026):**
@@ -271,7 +271,7 @@ tests/test_reglas_texto_web*.py en backend, y reglasTextoWeb.ts y textosCartelit
 - **Foco accesible válido (`accesibilidad.test.ts` `AC.9`):** Prohibido usar `var(--focus-ring)` dentro de `outline` (usar `var(--primary)` en `outline` o `var(--focus-ring)` en `box-shadow`) y prohibido `:focus-visible:focus-visible`.
 - **Orden de cascada `@media` (`cascadaMedia.test.ts`):** En cada archivo `.css` (y en sus partes, en el orden de `@import`) todo bloque `@media` va DESPUÉS de las reglas base de los mismos selectores, y ningún selector descendiente/modificador base posterior a `@media (max-width: 767.98px)` puede pisar propiedades móviles del selector base.
 - **Montaje único en layouts responsive (FC1):** Un layout nunca dibuja dos veces el mismo contenido para celular y escritorio; se elige con `useViewport`.
-- **Contenedor centrado y escala en monitores grandes (`tokens.css` / `AppLayout`):** `.content` centrado (`margin-inline: auto`) con `--content-max-w` (`1440px` / `1600px` en `>= 1920px` / `1760px` en `>= 2560px`), escala tipográfica `--text-xs`..`--text-xl` + `--page-title-size` y escalado raíz `html` en `>= 1920px` (`106.25%`) y `>= 2560px` (`112.5%`).
+- **Contenedor centrado y escala en monitores grandes (`tokens.css` / `AppLayout`):** `.content` centrado (`margin-inline: auto`) con `--content-max-w` (`1440px` / `1600px` en `>= 1920px` / `1760px` en `>= 2560px`), escala tipográfica `--text-xs`..`--text-xl` + `--page-title-size`, escala de interlineado `--leading-*` y escalado raíz `html` en `>= 1920px` (`16.75px`) y `>= 2560px` (`17.5px`).
 
 ### Laboratorio de avisos (fase_j4b2)
 - **Rutas (solo admin)**: `/diseno/notificacion`, `/diseño/notificacion`,
@@ -328,3 +328,13 @@ La configuración de avisos vive únicamente en Perfil > Notificaciones (`TabNot
     - **Paridad dual obligatoria:** Todo override dark en CSS debe declarar simultáneamente `[data-theme="dark"]` y `.dark` en la misma regla (`:global([data-theme="dark"]) .x, :global(.dark) .x`). Prohibidos colores literales UI en CSS y clases Tailwind de color hardcodeadas en `.tsx` fuera de tokens semánticos (preservando `BalanceCard`, `WppChatMockup`, catálogos de dominio y escenas verificadas por `systemTheme.test.ts`).
     - **Transición radial GPU:** `ThemeProvider.tsx` alterna tema con `document.startViewTransition` + `flushSync` sin transición wildcard en `*`, respetando `prefers-reduced-motion: reduce`.
     - **Candados automáticos:** Contraste WCAG 2.2 AA (`AC.11` >= 4.5:1 texto / >= 3.0:1 controles y `AC.12` escala *Midnight Slate* + View Transitions en `src/styles/accesibilidad.test.ts`) y regla **`R42 = 0`** (`scripts/audit-design-rules.mjs` + `AC.13`). Ver detalle completo en `DISENO_UNIFICADO.md` §26.
+
+31. **Agrupación Gestalt, Escala Rítmica, Interlineado (`--leading-*`), Aire Táctil (`Thumb Room >= 8px`), Regla `R43 = 0` y Candado `audit:avisos` en `pre-push` (Tandas 1–4, 13/12/2026):**
+    - **Tokens fundacionales (`src/styles/tokens.css`):** `--space-5xl: 48px`, `--container-px-mobile/tablet/desktop`, `--modal-block-gap` fluido (`18px–24px`), `--modal-section-title-gap: var(--space-sm)` (`8px`) y escala de interlineado `--leading-none: 1`, `--leading-tight: 1.15`, `--leading-snug: 1.25`, `--leading-normal: 1.45`, `--leading-relaxed: 1.6`. Cero variables fantasma (`--spacing-*`, `--radius-sm`, `--radius-md`, `--radius`).
+    - **Endurecimiento de `R08 = 0` y nueva regla `R43 = 0` (`scripts/audit-design-rules.mjs`, línea base `0` en `scripts/design-rules-baseline.json`):**
+      - `R08`: captura enteros y decimales (`(\d+(?:\.\d+)?)px`) en `gap`, `row-gap` y `column-gap`.
+      - `R43.1`: exige escala `{0, 2, 4, 6, 8, 12, 16, 20, 24, 32, 40, 48}` en `padding*` y `margin*` (fuera de fallbacks en `var(...)`, excluyendo `tokens.css`, `elevation.css`, `sileo.css`, `SegmentedControl.module.css`, `BalanceCard.module.css`, `WppChatMockup.module.css` y comentarios `/* space-ok: <motivo >= 15 chars> */`).
+      - `R43.2`: prohíbe `line-height` en `px` fijos, exige `line-height` explícito en todo selector de texto con `font-size >= 18px` (`1.125rem`) y bloquea `line-height < 1.35` en selectores descriptivos/aviso (`*Desc`, `*Subtitle`, `*Notice`, `*Hint`, `*Disclaimer`, `*Explanation`, salvo títulos/labels).
+      - `R43.3`: prohíbe mezclar `.formField` + `data-modal-block` en el mismo elemento JSX y prohíbe envolver simultáneamente dos secciones interactivas independientes (`<SegmentedControl` + `[data-modal-carousel]` o `>= 2` `[data-modal-carousel]`) dentro de un mismo `data-modal-block`.
+      - `R43.4`: bloquea `gap`/`row-gap`/`column-gap < 8px` en contenedores de controles interactivos consecutivos (`*Actions`, `*Chips*`, `*Presets*`, `*FilterGroup`, `*Stepper*`, `*ItemsList`, `*AccountsList`, `*PlanGrid`, `*MobileMenu`, `*CatList`, `*MovsList`, `*SheetActionsList`, `*HeaderActions`, `*TopNavTrack`), excluyendo `SegmentedControl.module.css`, `BalanceCard.module.css`, `WppChatMockup.module.css` y comentarios `/* thumb-ok: <motivo >= 15 chars> */`.
+    - **Suite unitaria y hook `pre-push`:** `src/styles/espaciadoTipografia.test.ts` (`ET.1`–`ET.4`) valida tokens, ausencia de variables fantasma, los 4 candados de `scripts/install-hooks.mjs` (`audit:rules`, `audit:elevation`, `audit:modales` y `audit:avisos`) y `R43 === 0` / `R08 === 0`. Ver detalle en `DISENO_UNIFICADO.md` §27 y `RESPONSIVE.md` §1/§4/§6/§7.

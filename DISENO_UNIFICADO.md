@@ -57,6 +57,8 @@ En monitores amplios, `tokens.css` escala la raíz `html` (`16.75px` desde `1920
 | `--leading-normal` | `1.45` | Cuerpo de texto, subtítulos, descripciones, alertas, ayudas y listas. |
 | `--leading-relaxed` | `1.6` | Párrafos largos de lectura (`TermsPage`, estados vacíos, onboarding narrativo). |
 
+> **Blindaje automático (`R08` y `R43 = 0`):** La escala rítmica estricta en `gap`/`padding*`/`margin*`, los principios de Proximidad Gestalt, *One Margin*, *Equal Padding*, interlineado `--leading-*` y aire táctil *Thumb Room >= 8px* están normados en **§27** y custodiados por `scripts/audit-design-rules.mjs` + `src/styles/espaciadoTipografia.test.ts`.
+
 ---
 
 ## 3. Sombras, Niveles, Alcance y Regla de Contención
@@ -1127,3 +1129,37 @@ Para todas las tarjetas, secciones o bloques de informe que admitan plegado o de
   - `R42.1`: bloquea cualquier regla CSS con `[data-theme="dark"]` sin `.dark` o viceversa.
   - `R42.2`: bloquea colores literales UI en CSS (fuera de `index.css`, `tokens.css`, `elevation.css`, escenas atmosféricas/lunares verificadas por `systemTheme.test.ts`, `SegmentedControl.module.css`, `BalanceCard.module.css`, `WppChatMockup.module.css` y selectores de entidad `[data-bank]`/`[data-color-hex]`) y clases Tailwind de color hardcodeadas en `.tsx`.
   - **Catálogos de dominio preservados:** `categoriaColores.ts`, `banks.ts`, `tarjetas.utils.ts`, `ColorPicker.tsx`, `cards.ts`, gradientes de tarjetas, paletas de series en gráficos y banderas de `MontoInput.tsx` mantienen sus colores de identidad de dominio intactos.
+
+---
+
+## 27. Agrupación Gestalt, Escala Rítmica, *One Margin*, *Equal Padding*, *Thumb Room* y Regla `R43` (13/12/2026)
+
+### 27.1 Escala Rítmica Única y Cero Valores Arbitrarios (`R08` y `R43.1`)
+- **Escala oficial única (`tokens.css`):** Toda separación (`gap`, `row-gap`, `column-gap`, `padding*` y `margin*`) deriva de los tokens `--space-*` o pertenece estrictamente al conjunto `{0, 2, 4, 6, 8, 12, 16, 20, 24, 32, 40, 48}` (incluyendo `--space-5xl: 48px` y `--container-px-*` centralizados en `tokens.css`).
+- **Endurecimiento de `R08`:** Captura tanto enteros como decimales (`(\d+(?:\.\d+)?)px`) en `gap`, `row-gap` y `column-gap`, impidiendo escapes como `4.4px` o `3.4px`.
+- **Prohibición en `padding*` y `margin*` (`R43.1`):** Ningún CSS bajo `src/` (excluyendo `tokens.css`, `elevation.css`, `sileo.css`, `SegmentedControl.module.css`, `BalanceCard.module.css` y `WppChatMockup.module.css`) puede declarar literales `px` fuera de la escala permitida (fuera de fallbacks dentro de `var(...)`), salvo que la declaración o regla justifique la compensación geométrica con `/* space-ok: <motivo de al menos 15 caracteres> */`.
+- **Cero variables fantasma:** Queda prohibido referenciar custom properties inexistentes (`--spacing-xs`, `--spacing-sm`, `--spacing-md`, `--radius-sm`, `--radius-md`, `--radius`); custodiado por `ET.2` en `src/styles/espaciadoTipografia.test.ts`.
+
+### 27.2 Proximidad Gestalt y Refuerzo en Modales (`R43.3`)
+- **Ley de Proximidad (razón `>= 2:1`):** La distancia entre bloques/preguntas independientes (`--modal-block-gap`: `18px–24px` fluido) debe ser al menos el doble que la distancia intra-grupo etiqueta-control (`--modal-label-gap`: `8px`) y claramente superior a la distancia entre campos hermanos (`--modal-field-gap`: `12px`).
+- **Separación estricta de bloques (`R43.3`):** En archivos `.tsx` con `<Modal`, queda prohibido:
+  1. Mezclar `.formField` y `data-modal-block` en el mismo elemento JSX (evita la colisión de especificidad entre `--modal-label-gap` y `--modal-field-gap`).
+  2. Envolver simultáneamente dentro de un mismo `data-modal-block` dos secciones interactivas independientes (por ejemplo, `<SegmentedControl` + `[data-modal-carousel]`, o `>= 2` `[data-modal-carousel]` activos a la vez).
+
+### 27.3 Alineación en Eje Único (*One Margin*) y Relleno Simétrico (*Equal Padding*)
+- **One Margin:** Dentro de modales (`--modal-pad-x: 20px`), drawers y tarjetas hermanas de una misma vista (`DashboardPage`, `PageSummaryBar`, `TarjetaSummary`, `NotificacionesDrawer`, `MobileMoreSheet`, `PresupuestoModal`), encabezados, listas y controles comparten un único eje vertical de inicio sin paddings laterales anidados que desplacen los ítems hacia adentro.
+- **Equal Padding:** Las tarjetas y contenedores principales aplican rellenos simétricos en escala (`var(--space-lg)` = `16px` o `var(--space-xl)` = `20px`), evitando asimetrías arbitrarias (`16px 18px`, `14px 16px`, `10px 14px`) y dobles cajas con padding redundante. En filas de ancho completo de escritorio, se preserva la conexión visual entre concepto y monto mediante separación controlada y divisores sutiles.
+
+### 27.4 Interlineado Jerárquico (`--leading-*` y `R43.2`)
+- **Prohibición de `line-height` en `px` fijos (`R43.2`):** Ningún selector de `src/**/*.css` puede declarar `line-height` en píxeles (`15px`, `56px`, etc.), ya que rompe el escalado `rem` en `1920px`/`2560px` y el zoom de accesibilidad del navegador.
+- **Títulos y cifras grandes (`font-size >= 18px` / `1.125rem`):** Todo selector de texto con `font-size >= 18px` (salvo íconos, flechas, cierres, puntos o spinners) debe declarar un `line-height` explícito (`var(--leading-none)`, `var(--leading-tight)` o `var(--leading-snug)`), evitando heredar `1.5` de `body`.
+- **Legibilidad de párrafos, avisos y bajadas:** Los selectores descriptivos (`*Desc`, `*Subtitle`, `*Notice`, `*Hint`, `*Disclaimer`, `*Explanation`, excluyendo títulos y labels) requieren `line-height >= 1.35` (`var(--leading-normal)` = `1.45` o `var(--leading-relaxed)` = `1.6`).
+
+### 27.5 Aire Táctil (*Thumb Room >= 8px* — `R43.4`)
+- **Separación mínima entre controles interactivos:** Todo contenedor de controles clicables o táctiles consecutivos (`*Actions`, `*Chips*`, `*Presets*`, `*FilterGroup`, `*Stepper*`, `*ItemsList`, `*AccountsList`, `*PlanGrid`, `*MobileMenu`, `*CatList`, `*MovsList`, `*SheetActionsList`, `*HeaderActions`, `*TopNavTrack`) debe mantener `gap`, `row-gap` y `column-gap >= 8px` (`var(--space-sm)` o superior) para prevenir toques accidentales en móvil y tablet.
+- **Excepciones:** `SegmentedControl.module.css`, `BalanceCard.module.css`, `WppChatMockup.module.css` y reglas justificadas con comentario explícito `/* thumb-ok: <motivo de al menos 15 caracteres> */` (por ejemplo, separación interna ícono-texto dentro de un mismo botón).
+
+### 27.6 Candados Automáticos y Hook `pre-push`
+- **Regla `R43 = 0` y `R08 = 0`:** Registrados con línea base `0` en `scripts/design-rules-baseline.json` y validados en cada corrida de `npm run audit:rules` / `npm run lint`.
+- **Suite unitaria `src/styles/espaciadoTipografia.test.ts` (`ET.1`–`ET.4`):** Valida `--space-5xl` + los 5 tokens `--leading-*`, ausencia total de variables fantasma, presencia de los 4 candados en `scripts/install-hooks.mjs` y cumplimiento de `R43 === 0` y `R08 === 0`.
+- **Cuatro candados bloqueantes en `pre-push` (`scripts/install-hooks.mjs`):** `npm run audit:rules`, `npm run audit:elevation`, `npm run audit:modales` y `npm run audit:avisos`.

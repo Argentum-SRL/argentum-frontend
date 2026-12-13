@@ -99,7 +99,7 @@
 
 .fieldInput {
   height: 44px;
-  padding: 0 14px;
+  padding: 0 var(--control-pad-x);
   border-radius: 12px;
   border: 1.5px solid var(--surface-alt);
   background: var(--page);
@@ -131,7 +131,7 @@
   grid-template-columns: repeat(auto-fit, minmax(min(72px, 100%), 1fr));
   gap: 8px;
   width: 100%;
-  padding: 8px 2px 14px;
+  padding: var(--space-sm) var(--space-2xs) var(--space-lg);
   overflow: visible;
 }
 
@@ -244,7 +244,7 @@
   background: var(--page);
   border: 1.5px solid var(--surface-alt);
   border-radius: 14px;
-  padding: 0 14px;
+  padding: 0 var(--control-pad-x);
   min-height: 48px;
   width: 100%;
   box-sizing: border-box;
@@ -279,6 +279,7 @@
   outline: none;
   font-size: 18px;
   font-weight: 800;
+  line-height: var(--leading-tight);
   letter-spacing: 0.18em;
   color: var(--text);
   font-family: 'Courier New', monospace;
@@ -303,7 +304,7 @@
   background: var(--page);
   border: 1.5px solid var(--surface-alt);
   border-radius: 16px;
-  padding: 14px 18px;
+  padding: var(--space-lg);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -341,6 +342,7 @@
   outline: none;
   font-size: 24px;
   font-weight: 900;
+  line-height: var(--leading-tight);
   color: var(--text);
   width: 48px;
   text-align: center;
@@ -462,7 +464,7 @@
 .percepcionSubtitle {
   font-size: 12px;
   color: var(--text-3);
-  line-height: 1.3;
+  line-height: var(--leading-normal);
 }
 
 .percepcionBadgeInput {
@@ -473,7 +475,7 @@
   background: var(--surface);
   border: 1.5px solid var(--border);
   border-radius: 12px;
-  padding: 0 10px;
+  padding: 0 var(--space-md);
   height: 38px;
   flex-shrink: 0;
   box-shadow: var(--elevation-none);
@@ -539,7 +541,7 @@
   border-radius: clamp(10px, 4cqi, 16px);
   position: relative;
   overflow: hidden;
-  padding: clamp(10px, 4.8cqi, 16px) clamp(12px, 5.8cqi, 20px);
+  padding: clamp(12px, 4.8cqi, 16px) clamp(12px, 5.8cqi, 20px);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -678,7 +680,7 @@
   justify-content: center;
   gap: 12px;
   flex-wrap: wrap;
-  padding: 8px 4px 14px;
+  padding: var(--space-sm) var(--space-xs) var(--space-lg);
 }
 
 .colorSwatchBtn {
@@ -803,7 +805,7 @@
   }
 
   .cardDigitsHero {
-    padding: 0 10px;
+    padding: 0 var(--space-md);
     gap: 6px;
   }
 

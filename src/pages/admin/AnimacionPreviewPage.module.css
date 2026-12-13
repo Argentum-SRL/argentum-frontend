@@ -65,7 +65,7 @@
   gap: 12px;
   max-width: 92vw;
   width: auto;
-  padding: 14px 18px;
+  padding: var(--space-lg);
   border-radius:20px;
   background: var(--glass-surface);
   border: 1px solid var(--border);
@@ -120,7 +120,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  padding: 2px 7px;
+  padding: var(--space-2xs) var(--space-sm);
   border-radius:6px;
   background: var(--primary-subtle);
   color: var(--primary);
@@ -150,7 +150,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 4px 10px;
+  padding: var(--space-xs) var(--space-md);
   border-radius:8px;
   border: 1px solid var(--border);
   background: transparent;
@@ -229,7 +229,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 12px;
+  padding: var(--space-icon) var(--space-md);
   border-radius:8px;
   border: 1px solid var(--border);
   background: transparent;
@@ -279,7 +279,7 @@
 .ambientDemoCard {
   max-width: 440px;
   width: 100%;
-  padding: 32px 28px;
+  padding: var(--space-3xl) var(--space-2xl);
   border-radius:20px;
   background: var(--glass-surface);
   border: 1px solid var(--border);
@@ -300,6 +300,7 @@
 .ambientDemoTitle {
   font-size: 1.25rem;
   font-weight: 700;
+  line-height: var(--leading-snug);
   margin-top: 12px;
   margin-bottom: 8px;
   color: var(--text);
@@ -328,7 +329,7 @@
   justify-content: center;
   gap: 8px;
   width: 100%;
-  padding: 11px 20px;
+  padding: var(--space-md) var(--space-xl);
   border-radius:12px;
   background: var(--primary);
   color: var(--on-dark-text);
@@ -352,7 +353,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 80px 24px 140px;
+  padding: 80px 24px 140px; /* space-ok: despeje vertical para dock flotante inferior de controles admin */
   box-sizing: border-box;
 }
 
@@ -362,7 +363,7 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius:20px;
-  padding: 32px 36px;
+  padding: var(--space-3xl);
   box-shadow: var(--elevation-sm);
   box-sizing: border-box;
 }
@@ -467,7 +468,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  padding: 3px 8px;
+  padding: var(--space-xs) var(--space-sm);
   border-radius: 6px;
   background: var(--surface-alt);
   color: var(--text);
@@ -482,7 +483,7 @@
 .phaseBadge {
   font-size: 11px;
   font-weight: 500;
-  padding: 3px 8px;
+  padding: var(--space-xs) var(--space-sm);
   border-radius: 6px;
   background: var(--primary-subtle);
   color: var(--primary);
@@ -517,7 +518,7 @@
 .controlGroup {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-sm);
 }
 
 .controlLabel {
@@ -533,7 +534,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 12px;
+  padding: var(--space-icon) var(--space-md);
   border-radius: 8px;
   border: 1px solid var(--border);
   background: transparent;
@@ -584,7 +585,7 @@
 
   .controlDock {
     bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
-    padding: 10px 14px;
+    padding: var(--space-md) var(--space-lg);
     gap: 8px;
   }
 
@@ -593,10 +594,11 @@
   }
 
   .dockRow {
-    gap: 6px;
+    gap: var(--space-sm);
   }
 
   .modularShowcase {
+    /* space-ok: despeje inferior de 140px para dock flotante movil de controles admin */
     padding: calc(env(safe-area-inset-top, 0px) + var(--mobile-top-clearance, 48px)) 16px calc(env(safe-area-inset-bottom, 0px) + 140px);
     align-items: flex-start;
   }

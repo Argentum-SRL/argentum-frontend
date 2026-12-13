@@ -186,6 +186,7 @@
 .percent {
   font-size: 20px;
   font-weight: 900;
+  line-height: var(--leading-tight);
   color: var(--text);
 }
 

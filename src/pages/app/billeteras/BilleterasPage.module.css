@@ -37,7 +37,7 @@
   font-weight: 500;
   color: var(--text-2);
   margin: 0;
-  line-height: 1.3;
+  line-height: var(--leading-normal);
 }
 
 /* " billetera" — oculto en mobile, visible en desktop */
@@ -98,7 +98,7 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 20px;
-  padding: 16px 18px;
+  padding: var(--space-lg);
   display: flex;
   flex-direction: column;
   box-shadow: var(--elevation-sm);
@@ -159,7 +159,7 @@
 @media (max-width: 767.98px) {
   .grid > *:not(button) {
     /* r03-ok: solapamiento intencional para pila de tarjetas tipo billetera real */
-    margin-bottom: -100px;
+    margin-bottom: -100px; /* space-ok: solapamiento geometrico de pila de tarjetas movil */
     position: relative;
     transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1), margin 0.4s cubic-bezier(0.175, 0.885, 0.32, 1);
   }

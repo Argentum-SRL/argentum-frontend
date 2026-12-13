@@ -93,7 +93,7 @@
 
 .fieldInput {
   height: 44px;
-  padding: 0 14px;
+  padding: 0 var(--control-pad-x);
   border-radius: 12px;
   border: 1.5px solid var(--surface-alt);
   background: var(--page);
@@ -146,7 +146,7 @@
   background: var(--surface-alt);
   border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 14px 16px;
+  padding: var(--space-lg);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -232,7 +232,7 @@
   }
 
   .operacionSelector button {
-    padding-inline: clamp(4px, calc(2.2353px + 0.4902vw), 6px);
+    padding-inline: var(--space-xs);
     font-size: clamp(0.75rem, 0.72rem + 0.15vw, 0.875rem);
     gap: 4px;
     letter-spacing: -0.25px;
@@ -247,7 +247,7 @@
   }
 
   .summaryBox {
-    padding: 12px 14px;
+    padding: var(--space-md) var(--space-lg);
     gap: 8px;
   }
 

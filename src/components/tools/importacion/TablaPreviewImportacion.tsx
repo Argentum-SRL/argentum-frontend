@@ -150,7 +150,7 @@ export const TablaPreviewImportacion: React.FC<TablaPreviewImportacionProps> = (
   // Si no se cargó el estado local, mostrar spinner lunar
   if (rowStates.length === 0) {
     return (
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, padding: 32, color: 'var(--text-3)' }}>
+      <div className={styles.previewLoading}>
         <LunarLoader size={20} color="var(--primary)" />
         <span>Procesando vista previa...</span>
       </div>

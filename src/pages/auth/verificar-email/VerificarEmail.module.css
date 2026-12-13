@@ -29,6 +29,7 @@
   color: var(--text);
   font-size: 1.5rem;
   font-weight: 600;
+  line-height: var(--leading-none);
   letter-spacing: 0.5em;
   text-align: center;
   outline: none;
@@ -120,7 +121,7 @@
 
 .successContainer {
   text-align: center;
-  padding: 10px 0;
+  padding: var(--space-md) 0;
 }
 
 @media (max-width: 767.98px) {
@@ -130,7 +131,7 @@
 
   .subtitle {
     font-size: 0.8125rem;
-    margin-bottom: 14px;
+    margin-bottom: var(--space-lg);
   }
 
   .codeInput {
@@ -141,11 +142,11 @@
   }
 
   .error {
-    padding: 10px 12px;
+    padding: var(--space-md);
     border-radius: 12px;
     background: var(--error-bg);
     border: 1px solid rgba(var(--error-rgb), 0.25);
-    margin-bottom: 10px;
+    margin-bottom: var(--space-md);
   }
 
   .resendWrap {

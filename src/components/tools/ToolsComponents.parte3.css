@@ -44,7 +44,7 @@
 .chartTooltip {
   background: var(--surface);
   border: 1px solid var(--border);
-  padding: 10px 14px;
+  padding: var(--space-md) var(--space-lg);
   border-radius:10px;
   box-shadow: var(--elevation-md);
 }
@@ -56,6 +56,33 @@
   margin-bottom: 4px;
 }
 
+.tooltipRows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.tooltipRow {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-lg);
+  font-size: 12px;
+}
+
+.tooltipRowDivider {
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-xs);
+  margin-top: var(--space-2xs);
+}
+
+.tooltipKey {
+  color: var(--text-3);
+}
+
+.tooltipVal {
+  color: var(--text);
+}
+
 /* ── Accordion (ExplicacionCalculo) ──────────────────────────────────────── */
 .accordion {
   border: 1px solid var(--border);
@@ -64,7 +91,7 @@
 }
 
 .accordionSummary {
-  padding: 14px 18px;
+  padding: var(--space-lg);
   font-size: 13px;
   font-weight: 700;
   color: var(--text);
@@ -83,7 +110,7 @@
 }
 
 .accordionContent {
-  padding: 0 18px 18px;
+  padding: 0 var(--space-lg) var(--space-lg);
   font-size: 13px;
   color: var(--text-2);
   line-height: 1.6;
@@ -187,7 +214,7 @@
   font-size: 11px;
   font-weight: 700;
   color: var(--text);
-  margin-left: 7px;
+  margin-left: var(--space-sm);
 }
 
 /* ── Stage wrapper + animations ──────────────────────────────────────── */

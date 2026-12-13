@@ -45,7 +45,7 @@
 .sizeSm {
   height: var(--control-h-sm);
   font-size: 13px;
-  padding: 0 14px;
+  padding: 0 var(--control-pad-x);
   gap: var(--space-icon, 6px);
 }
 
@@ -66,7 +66,7 @@
 .sizeLg {
   height: 48px;
   font-size: 15.5px;
-  padding: 0 22px;
+  padding: 0 var(--space-2xl);
   gap: var(--space-icon, 6px);
 }
 
@@ -80,11 +80,11 @@
 }
 
 .sizeMd.hasLeftIcon {
-  padding-left: 14px;
+  padding-left: var(--control-pad-x);
 }
 
 .sizeMd.hasRightIcon {
-  padding-right: 14px;
+  padding-right: var(--control-pad-x);
 }
 
 .sizeLg.hasLeftIcon {
@@ -274,12 +274,12 @@
 
   .btn.sizeSm {
     min-height: var(--control-h-sm);
-    padding: 6px 14px;
+    padding: var(--space-icon) var(--control-pad-x);
   }
 
   .btn.sizeLg {
     min-height: 48px;
-    padding: 10px 22px;
+    padding: var(--space-md) var(--space-2xl);
   }
 
   .btn.sizeSm.hasLeftIcon {
@@ -291,11 +291,11 @@
   }
 
   .btn.sizeMd.hasLeftIcon {
-    padding-left: 14px;
+    padding-left: var(--control-pad-x);
   }
 
   .btn.sizeMd.hasRightIcon {
-    padding-right: 14px;
+    padding-right: var(--control-pad-x);
   }
 
   .btn.sizeLg.hasLeftIcon {

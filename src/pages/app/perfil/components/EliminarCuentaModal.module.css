@@ -101,7 +101,7 @@
   gap: 8px;
   background: var(--error-bg);
   color: var(--error);
-  padding: 10px 14px;
+  padding: var(--space-md) var(--space-lg);
   border-radius: 10px;
   font-size: 0.875rem;
   font-weight: 600;
@@ -143,20 +143,20 @@
     color: var(--error);
   }
   .inputWrap {
-    margin-bottom: 14px;
+    margin-bottom: var(--space-md);
   }
   .passwordInput {
-    padding: 11px 14px;
+    padding: var(--space-md) var(--control-pad-x);
     font-size: var(--control-font-mobile);
   }
   .googleWrap {
-    margin-bottom: 14px;
-    gap: 8px;
+    margin-bottom: var(--space-md);
+    gap: var(--space-sm);
   }
   .errorAlert {
-    padding: 8px 12px;
+    padding: var(--space-sm) var(--space-md);
     font-size: 0.8125rem;
-    margin-bottom: 14px;
+    margin-bottom: var(--space-md);
   }
 }
 
@@ -164,8 +164,9 @@
   .modal .title {
     white-space: nowrap; /* nowrap-ok: título de modal 580px en >=768px */
     font-size: 1.22rem;
+    line-height: var(--leading-snug);
     letter-spacing: -0.015em;
-    margin-bottom: 10px;
+    margin-bottom: var(--space-sm);
   }
 }
 

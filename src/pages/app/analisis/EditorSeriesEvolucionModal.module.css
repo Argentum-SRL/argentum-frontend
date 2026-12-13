@@ -9,7 +9,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 14px;
+  padding: var(--space-md) var(--space-lg);
   border-radius: 12px;
   background: var(--surface-alt);
   border: 1px solid var(--border);
@@ -65,7 +65,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 10px 12px;
+  padding: var(--space-md);
   background: var(--surface-alt);
   border-radius: 13px;
   cursor: grab;
@@ -136,14 +136,14 @@
 .catQuickBtns {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-sm);
   flex-shrink: 0;
 }
 
 .addWholeCatBtn,
 .splitSubsBtn {
   position: relative;
-  padding: 6px 10px;
+  padding: var(--space-icon) var(--space-md);
   min-height: 36px;
   border-radius: 9999px;
   border: none;
@@ -215,8 +215,8 @@
 .subsContainer {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 10px 12px;
+  gap: var(--space-sm);
+  padding: var(--space-md);
   border-top: 1px solid var(--border);
   background: var(--surface);
   border-radius: 0 0 13px 13px;
@@ -227,9 +227,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--space-sm);
   min-height: 44px;
-  padding: 7px 10px;
+  padding: var(--space-sm) var(--space-md);
   border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--surface-alt);
@@ -324,7 +324,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 9px 12px;
+  padding: var(--space-sm) var(--space-md);
   border-radius: 12px;
   background: var(--surface);
   border: 1px solid var(--border);

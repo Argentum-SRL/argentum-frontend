@@ -6,7 +6,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 13px 18px;
+  padding: var(--space-md) var(--space-lg);
   background: var(--surface);
   position: relative;
   border-bottom: 1px solid var(--border);
@@ -209,7 +209,7 @@
   font-weight: 500;
   color: var(--text-3);
   font-variant-numeric: tabular-nums;
-  margin-top: 1px;
+  margin-top: var(--space-2xs);
 }
 
 .desktopOnly {

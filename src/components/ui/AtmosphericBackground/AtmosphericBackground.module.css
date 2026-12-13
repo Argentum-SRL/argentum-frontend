@@ -243,7 +243,7 @@
   max-width: 440px;
   width: 100%;
   min-width: 0;
-  padding: 36px 30px;
+  padding: var(--space-3xl);
   border-radius:20px;
   position: relative;
   z-index: 10;
@@ -294,6 +294,7 @@
   }
 
   .compensateBottomNav {
+    /* space-ok: compensacion geometrica por altura fija de 56px de la barra inferior movil */
     padding: calc(env(safe-area-inset-top, 0px) + var(--mobile-top-clearance, 48px)) max(16px, env(safe-area-inset-right, 0px)) calc(24px + 56px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
   }
 

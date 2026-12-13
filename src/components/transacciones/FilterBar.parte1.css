@@ -35,7 +35,7 @@
   align-items: center;
   gap: 6px;
   height: 36px;
-  padding: 0 14px;
+  padding: 0 var(--control-pad-x);
   border-radius: 9999px;
   color: var(--primary);
   background: var(--surface-alt);
@@ -122,7 +122,7 @@
 .mobileExpandedSearchInput {
   width: 100%;
   height: 38px;
-  padding: 0 38px 0 36px;
+  padding: 0 var(--space-4xl);
   border-radius: 12px;
   border: 1px solid var(--search-border);
   background: var(--surface);
@@ -167,7 +167,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 0 10px;
+  padding: 0 var(--space-md);
   height: 34px;
   font-size: 12.5px;
   font-weight: 600;
@@ -262,7 +262,7 @@
 .pill .pillRemoveTone {
   width: 20px;
   height: 20px;
-  margin-left: 3px;
+  margin-left: var(--space-xs);
   /* r03-ok: alineacion optica del boton quitar dentro del chip de filtro */
   margin-right: -4px;
   background: var(--on-dark-surface);
@@ -287,7 +287,7 @@
   background: transparent;
   border: none;
   cursor: pointer;
-  padding: 6px 10px;
+  padding: var(--space-icon) var(--space-md);
   white-space: nowrap; /* nowrap-ok: botón limpiar filtros en escritorio */
   border-radius: 8px;
   transition: background 0.15s ease, color 0.15s ease;
@@ -328,7 +328,7 @@
 .searchInput {
   width: 100%;
   height: 34px;
-  padding: 0 26px 0 30px;
+  padding: 0 var(--space-3xl);
   border-radius: 11px;
   border: 1px solid var(--border);
   background: var(--surface);
@@ -460,7 +460,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 10px;
+  padding: var(--space-icon) var(--space-md);
   background: var(--surface-alt);
   border: 1px solid var(--search-border);
   border-radius: 8px;
@@ -503,7 +503,7 @@
 .popoverList {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-sm);
   max-height: 250px;
   overflow-y: auto;
   padding-right: 2px;
@@ -526,7 +526,7 @@
   .desktopFilterGroup {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--space-sm);
     flex-wrap: wrap;
     min-width: 0;
   }
@@ -567,7 +567,7 @@
   }
 
   .pill {
-    padding: 0 14px;
+    padding: 0 var(--control-pad-x);
     height: 38px;
     font-size: 13px;
     gap: 6px;
@@ -600,7 +600,7 @@
     height: 38px;
     font-size: 13px;
     border-radius: 12px;
-    padding: 0 28px 0 34px;
+    padding: 0 var(--space-3xl);
   }
 }
 

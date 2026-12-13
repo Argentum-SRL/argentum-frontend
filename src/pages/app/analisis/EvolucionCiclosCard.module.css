@@ -118,7 +118,7 @@
   background: var(--surface-alt);
   border: 1px solid var(--border);
   border-radius: 999px;
-  padding: 4px 10px;
+  padding: var(--space-xs) var(--space-md);
   cursor: pointer;
   transition: opacity 140ms ease, border-color 140ms ease, background-color 140ms ease;
 }
@@ -184,7 +184,7 @@
   background: var(--surface-3);
   border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 12px 14px;
+  padding: var(--space-md) var(--space-lg);
   box-shadow: var(--elevation-md);
   min-width: min(220px, 100%);
   display: flex;
@@ -280,7 +280,7 @@
   font-weight: 700;
   color: var(--text-2);
   background: var(--surface-alt);
-  padding: 1px 6px;
+  padding: var(--space-2xs) var(--space-icon);
   border-radius: 999px;
 }
 

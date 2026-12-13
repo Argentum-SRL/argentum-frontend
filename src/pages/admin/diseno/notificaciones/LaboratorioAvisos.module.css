@@ -104,6 +104,7 @@
 .title {
   font-size: 24px;
   font-weight: 700;
+  line-height: var(--leading-tight);
   color: var(--text);
   letter-spacing: -0.02em;
   margin: 0 0 4px;
@@ -202,7 +203,7 @@
 .searchInput {
   width: 100%;
   height: var(--control-h);
-  padding: 0 var(--control-pad-x) 0 36px;
+  padding: 0 var(--control-pad-x) 0 var(--space-4xl);
   border-radius: var(--control-radius);
   border: 1px solid var(--search-border);
   background: var(--page);
@@ -402,8 +403,8 @@
 .phoneScroll {
   max-width: 100%;
   overflow-x: auto;
-  padding: 8px 10px 12px;
-  scroll-padding-inline: 10px;
+  padding: var(--space-sm) var(--space-md) var(--space-md);
+  scroll-padding-inline: 12px;
 }
 
 .phoneFrame {
@@ -471,7 +472,7 @@
 .table th,
 .table td {
   text-align: left;
-  padding: 10px 12px;
+  padding: var(--space-md);
   border-bottom: 1px solid var(--border);
   vertical-align: top;
 }

@@ -9,7 +9,7 @@
   font-size: 14px;
   color: var(--text-2);
   background: var(--surface-alt);
-  padding: 10px 16px;
+  padding: var(--space-md) var(--space-lg);
   border-radius: 10px;
   display: inline-block;
   align-self: flex-start;
@@ -26,6 +26,15 @@
   text-align: center;
   color: var(--text-3);
   font-weight: 500;
+}
+
+.previewLoading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-md);
+  padding: var(--space-3xl);
+  color: var(--text-3);
 }
 
 /* ─── DESKTOP TABLE ────────────────────────────────── */
@@ -141,7 +150,7 @@
 .tagBadge {
   font-size: 11px;
   font-weight: 700;
-  padding: 3px 8px;
+  padding: var(--space-xs) var(--space-sm);
   border-radius: 99px;
   text-transform: uppercase;
   letter-spacing: 0.3px;

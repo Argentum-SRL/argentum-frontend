@@ -2,7 +2,7 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-modal, 20px);
-  padding: 16px 20px;
+  padding: var(--space-xl);
   position: relative;
   box-shadow: var(--elevation-sm);
   display: flex;
@@ -98,12 +98,12 @@
 
 .pfIconGood {
   color: var(--success);
-  margin-top: 1px;
+  margin-top: var(--space-2xs);
 }
 
 .pfIconWarn {
   color: var(--warning-text);
-  margin-top: 1px;
+  margin-top: var(--space-2xs);
 }
 
 .pfIconEmpty {
@@ -124,7 +124,7 @@
   font-weight: 600;
   color: var(--text);
   margin: 0;
-  line-height: 1.35;
+  line-height: var(--leading-snug);
 }
 
 .pfRowText {
@@ -148,7 +148,7 @@
 
 @media (max-width: 767.98px) {
   .pfCard {
-    padding: 14px var(--space-lg);
+    padding: var(--space-lg);
   }
 
   .pfRowAction > button {

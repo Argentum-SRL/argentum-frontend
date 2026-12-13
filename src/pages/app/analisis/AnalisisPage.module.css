@@ -176,7 +176,7 @@
   align-items: center;
   gap: 6px;
   height: 36px;
-  padding: 0 14px;
+  padding: 0 var(--control-pad-x);
   border-radius: 9999px;
   color: var(--primary);
   background: var(--surface-alt);

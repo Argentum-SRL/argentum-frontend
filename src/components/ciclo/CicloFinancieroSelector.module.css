@@ -147,7 +147,7 @@
   justify-content: space-between;
   gap: var(--space-sm);
   min-height: 44px;
-  padding: 10px 14px;
+  padding: var(--space-md) var(--control-pad-x);
   font-family: inherit;
   font-size: 0.875rem;
   font-weight: 500;
@@ -269,7 +269,7 @@
   scroll-snap-type: y mandatory;
   scrollbar-width: none;
   -ms-overflow-style: none;
-  padding: 78px 0;
+  padding: 78px 0; /* space-ok: compensacion geometrica del tambor (200px - 44px) / 2 */
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -318,6 +318,7 @@
 .wheelItemActive {
   font-size: 1.25rem;
   font-weight: 800;
+  line-height: var(--leading-none);
   color: var(--text);
   opacity: 1;
   transform: scale(1.08);
@@ -414,7 +415,7 @@
   }
 
   .wheelTrack {
-    padding: 44px 0;
+    padding: 44px 0; /* space-ok: compensacion geometrica del tambor movil (132px - 44px) / 2 */
   }
 
   .contingencyRow {
@@ -490,7 +491,7 @@
   font-weight: 600;
   color: var(--warning-text);
   background: var(--warning-bg);
-  padding: 1px var(--space-icon);
+  padding: var(--space-2xs) var(--space-icon);
   border-radius: var(--space-xs);
 }
 

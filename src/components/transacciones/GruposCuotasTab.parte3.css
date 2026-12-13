@@ -149,7 +149,7 @@
 
 .fieldInput {
   height: 44px;
-  padding: 0 14px;
+  padding: 0 var(--control-pad-x);
   border-radius: 12px;
   border: 1.5px solid var(--surface-alt);
   background: var(--page);
@@ -189,7 +189,7 @@
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  padding: 10px 12px;
+  padding: var(--space-md);
   border-radius: 12px;
   background: var(--warning-bg);
   border: 1px solid var(--warning-border);
@@ -209,7 +209,7 @@
   width: 100%;
   max-width: 380px;
   margin: 4px auto 8px;
-  padding: 22px 20px;
+  padding: var(--space-2xl) var(--space-xl);
   border-radius: 20px;
   border: 1.5px dashed var(--border);
   background: var(--surface-alt);

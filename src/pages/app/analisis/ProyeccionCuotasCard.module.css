@@ -83,7 +83,7 @@
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
-  padding: 12px 14px;
+  padding: var(--space-md) var(--space-lg);
   background: var(--surface-alt);
   border-radius: 14px;
 }
@@ -209,7 +209,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 12px;
+  padding: var(--space-md);
   border-radius: 14px;
   background: var(--surface-alt);
 }
@@ -344,7 +344,7 @@
 
   .subtitle {
     font-size: 12px;
-    line-height: 1.25;
+    line-height: var(--leading-normal);
     overflow-wrap: break-word;
   }
 

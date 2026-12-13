@@ -32,7 +32,7 @@
   border-radius: 12px;
   border: 1.5px solid var(--surface-alt);
   background: var(--page);
-  padding: 8px 10px;
+  padding: var(--space-sm) var(--space-md);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -69,7 +69,7 @@
   justify-content: center;
   gap: 12px;
   background: var(--surface-alt);
-  padding: 6px 14px;
+  padding: var(--space-icon) var(--control-pad-x);
   border-radius: 12px;
   border: 1px solid var(--border);
   animation: fadeIn 150ms ease;
@@ -95,7 +95,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 12px;
+  padding: var(--space-md);
   border-radius: 14px;
   border: 1.5px solid var(--border);
   background: var(--page);
@@ -156,7 +156,7 @@
   font-size: 12px;
   font-weight: 500;
   color: var(--text-2);
-  line-height: 1.3;
+  line-height: var(--leading-normal);
 }
 
 .compraAnteriorSwitch {
@@ -194,7 +194,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 12px 14px;
+  padding: var(--space-md) var(--space-lg);
   border-radius: 14px;
   background: var(--surface-alt);
   border: 1px solid var(--border);
@@ -294,7 +294,7 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 12px 14px;
+  padding: var(--space-md) var(--space-lg);
   border-radius: 14px;
   background: var(--surface-alt);
   border: 1px solid var(--border);
@@ -320,7 +320,7 @@
   border-radius: 8px;
   border: 1px solid var(--border);
   background: var(--surface);
-  padding: 0 10px;
+  padding: 0 var(--space-md);
   font-size: 13px;
   font-weight: 700;
   color: var(--text);
@@ -339,7 +339,7 @@
   border-radius: 14px;
   background: var(--surface-alt);
   border: 1px solid var(--border);
-  padding: 10px 14px;
+  padding: var(--space-md) var(--space-lg);
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -381,7 +381,7 @@
   font-weight: 700;
   color: var(--text);
   background: var(--surface);
-  padding: 2px 7px;
+  padding: var(--space-2xs) var(--space-sm);
   border-radius: 6px;
   border: 1px solid var(--border);
 }
@@ -471,7 +471,7 @@
   width: 100%;
   max-width: 380px;
   margin: 4px auto 8px;
-  padding: 22px 20px;
+  padding: var(--space-2xl) var(--space-xl);
   border-radius: 20px;
   border: 1.5px dashed var(--border);
   background: var(--surface-alt);
@@ -528,6 +528,7 @@
 
   .montoHeroField {
     font-size: 26px;
+    line-height: var(--leading-none);
   }
 }
 

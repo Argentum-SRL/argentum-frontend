@@ -5,8 +5,8 @@
 .row {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 13px 18px;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
   background: var(--surface);
   position: relative;
   border-bottom: 1px solid var(--border);
@@ -122,7 +122,7 @@
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  padding: 1.5px 6px;
+  padding: var(--space-2xs) var(--space-icon);
   border-radius: 5px;
   font-size: 11px;
   font-weight: 700;
@@ -163,7 +163,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 1px 6px;
+  padding: var(--space-2xs) var(--space-icon);
   background: var(--surface-alt);
   border-radius: 5px;
   font-size: 11px;
@@ -180,7 +180,7 @@
   object-fit: contain;
   border-radius: 3px;
   background: var(--logo-plate-bg);
-  padding: 1px;
+  padding: var(--space-2xs);
   box-sizing: border-box;
   flex-shrink: 0;
   display: block;
@@ -217,7 +217,7 @@
   color: var(--warning-text);
   background: var(--warning-bg);
   border: 1px solid var(--warning-border);
-  padding: 1px 5px;
+  padding: var(--space-2xs) var(--space-xs);
   border-radius: 4px;
   flex-shrink: 0;
 }
@@ -292,7 +292,7 @@
   font-weight: 500;
   color: var(--text-3);
   font-variant-numeric: tabular-nums;
-  margin-top: 1px;
+  margin-top: var(--space-2xs);
 }
 
 .paymentMethod {
@@ -316,9 +316,9 @@
 .actionsArea {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-sm);
   flex-shrink: 0;
-  margin-left: 2px;
+  margin-left: var(--space-2xs);
 }
 
 /* Aparición suave en hover/foco del IconButton eliminar dentro de la fila */
@@ -381,8 +381,8 @@
   }
 
   .row {
-    padding: 12px 14px;
-    gap: 12px;
+    padding: var(--space-md) var(--space-lg);
+    gap: var(--space-md);
   }
 
   .avatarContainer {
@@ -405,7 +405,7 @@
   }
 
   .badge {
-    padding: 2.5px 4.5px;
+    padding: var(--space-2xs) var(--space-xs);
     border-radius: 4px;
   }
 }

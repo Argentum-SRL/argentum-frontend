@@ -44,7 +44,7 @@
   background: var(--info-bg);
   color: var(--primary);
   flex-shrink: 0;
-  margin-top: 1px;
+  margin-top: var(--space-2xs);
 }
 
 :global([data-theme="dark"]) .noticeIconBox,
@@ -66,7 +66,7 @@
   font-size: 0.875rem;
   font-weight: 600;
   color: var(--text);
-  line-height: 1.35;
+  line-height: var(--leading-snug);
 }
 
 .noticeDescription {
@@ -209,11 +209,11 @@
 .stepper {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-sm);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-selector-pill);
-  padding: 2px 4px;
+  padding: var(--space-2xs) var(--space-xs);
   box-sizing: border-box;
 }
 
@@ -374,7 +374,7 @@
   }
 
   .noticeCard {
-    padding: 10px 14px;
+    padding: var(--space-md) var(--space-lg);
     gap: var(--space-sm);
     align-items: center;
   }
@@ -395,8 +395,8 @@
   }
 
   .settingRow {
-    padding: 10px 14px;
-    gap: 8px;
+    padding: var(--space-md) var(--space-lg);
+    gap: var(--space-sm);
   }
 
   .settingLabel {
@@ -431,8 +431,8 @@
 
   .stepper {
     width: auto;
-    gap: 2px;
-    padding: 2px 4px;
+    gap: var(--space-sm);
+    padding: var(--space-2xs) var(--space-xs);
   }
 
   .stepperValue {

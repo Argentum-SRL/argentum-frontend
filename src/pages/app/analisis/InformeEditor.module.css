@@ -299,7 +299,7 @@
   font-weight: 700;
   color: var(--text-2);
   background: var(--surface-alt);
-  padding: 4px 10px;
+  padding: var(--space-xs) var(--space-md);
   border-radius: 9999px;
   border: 1px solid var(--border);
   flex-shrink: 0;
@@ -310,7 +310,7 @@
   display: flex;
   align-items: center;
   gap: var(--modal-field-gap);
-  padding: 10px 14px;
+  padding: var(--space-md) var(--space-lg);
   min-height: 48px;
   border-radius: var(--control-radius);
   border: 1px solid var(--border);
@@ -442,7 +442,7 @@
   }
 
   .moduloOption {
-    padding: 10px 12px;
+    padding: var(--space-md);
   }
 }
 

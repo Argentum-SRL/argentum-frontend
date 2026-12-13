@@ -21,7 +21,7 @@
   height: 1px;
   background: var(--border);
   align-self: center;
-  margin-bottom: 22px;
+  margin-bottom: var(--space-xl);
   transition: background 0.3s;
 }
 

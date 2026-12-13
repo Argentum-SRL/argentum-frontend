@@ -227,7 +227,7 @@
 .railNav {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2xs);
+  gap: var(--space-sm);
 }
 
 .railLink {
@@ -717,6 +717,7 @@
   min-height: var(--control-h);
   font-size: var(--text-lg);
   font-weight: 700;
+  line-height: var(--leading-snug);
   color: var(--text);
   text-decoration: none;
   word-break: break-word;
@@ -817,8 +818,8 @@
     overflow-x: auto;
     overflow-y: hidden;
     -webkit-overflow-scrolling: touch;
-    padding: 8px 10px 12px;
-    scroll-padding-inline: 10px;
+    padding: var(--space-sm) var(--space-md) var(--space-md);
+    scroll-padding-inline: 12px;
   }
 
   .summaryStrip {
@@ -872,8 +873,8 @@
     flex-wrap: nowrap;
     -webkit-overflow-scrolling: touch;
     scroll-behavior: smooth;
-    padding: 8px 10px 12px;
-    scroll-padding-inline: 10px;
+    padding: var(--space-sm) var(--space-md) var(--space-md);
+    scroll-padding-inline: 12px;
     width: 100%;
   }
 

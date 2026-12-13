@@ -36,7 +36,7 @@
   text-transform: uppercase;
   color: var(--text-3);
   background: var(--surface-alt);
-  padding: 3px 10px;
+  padding: var(--space-xs) var(--space-md);
   border-radius:20px;
   white-space: nowrap; /* nowrap-ok: chip corto de estado */
   flex-shrink: 0;
@@ -49,9 +49,9 @@
   gap: 16px;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  scroll-padding: 0 28px;
-  scroll-padding-left: 28px;
-  padding: 24px 28px 16px 28px;
+  scroll-padding: 0 var(--space-2xl);
+  scroll-padding-left: var(--space-2xl);
+  padding: var(--space-2xl) var(--space-2xl) var(--space-lg);
   -ms-overflow-style: none;
 }
 
@@ -150,7 +150,7 @@
   bottom: 0;
   left: 0;
   width: 100%;
-  padding: 14px 4px 16px 4px;
+  padding: var(--space-md) var(--space-xs) var(--space-lg);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -195,8 +195,9 @@
 .budgetName {
   font-size: 12px;
   font-weight: 700;
-  line-height: 15px;
-  min-height: 30px;
+  line-height: var(--leading-snug);
+  height: auto;
+  min-height: 2.5em;
   color: var(--text);
   text-align: center;
   width: 100%;
@@ -207,7 +208,7 @@
   overflow: hidden;
   white-space: normal;
   overflow-wrap: anywhere;
-  margin-top: 10px;
+  margin-top: var(--space-sm);
 }
 
 /* ── Bottom Sheet Styles ─────────────────────────────────────────────────── */
@@ -274,7 +275,7 @@
 .sheetSummaryCard {
   background: var(--surface-alt);
   border-radius:16px;
-  padding: 14px 16px;
+  padding: var(--space-lg);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -339,7 +340,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px 14px;
+  padding: var(--space-md) var(--space-lg);
   border-radius:14px;
   border: 1px solid var(--border);
   background: var(--surface);
@@ -414,23 +415,24 @@
   }
 
   .chartHeader {
-    padding: 0 28px 20px 28px;
+    padding: 0 var(--space-2xl) var(--space-xl);
   }
 
   .chartTitle {
     font-size: 18px;
+    line-height: var(--leading-snug);
   }
 
   .chartSubtitle {
     font-size: 12px;
-    padding: 4px 12px;
+    padding: var(--space-xs) var(--space-md);
   }
 
   .scrollContainer {
-    gap: 24px;
-    padding: 32px 36px 24px 36px;
-    scroll-padding: 0 36px;
-    scroll-padding-left: 36px;
+    gap: var(--space-2xl);
+    padding: var(--space-3xl) var(--space-3xl) var(--space-2xl);
+    scroll-padding: 0 var(--space-3xl);
+    scroll-padding-left: var(--space-3xl);
   }
 
   .barArea {
@@ -448,8 +450,8 @@
   }
 
   .barContent {
-    padding: 18px 6px 20px 6px;
-    gap: 4px;
+    padding: var(--space-lg) var(--space-icon) var(--space-xl);
+    gap: var(--space-xs);
   }
 
   .iconWrapper {
@@ -460,6 +462,7 @@
 
   .spentAmount {
     font-size: 18px;
+    line-height: var(--leading-tight);
     letter-spacing: -0.5px;
   }
 
@@ -469,9 +472,10 @@
 
   .budgetName {
     font-size: 13px;
-    line-height: 16px;
-    min-height: 32px;
-    margin-top: 12px;
+    line-height: var(--leading-snug);
+    height: auto;
+    min-height: 2.5em;
+    margin-top: var(--space-md);
   }
 }
 @media (max-width: 767.98px) {

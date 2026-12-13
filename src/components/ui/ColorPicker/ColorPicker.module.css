@@ -106,7 +106,7 @@
   display: grid;
   grid-template-columns: repeat(8, 1fr);
   gap: 8px;
-  padding: 12px 6px 14px;
+  padding: var(--space-md) var(--space-icon) var(--space-lg);
   overflow: visible;
 }
 
@@ -164,7 +164,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 14px 0;
+  padding: var(--space-lg) 0;
 }
 
 .hexPreview {
@@ -235,16 +235,16 @@
 
 @media (min-width: 768px) {
   .presetGrid {
-    padding: 14px 16px 14px;
-    gap: 6px;
+    padding: var(--space-lg);
+    gap: var(--space-sm);
   }
 
   .separator {
-    margin: 0 14px;
+    margin: 0 var(--space-lg);
   }
 
   .hexRow {
-    padding: 10px 14px;
+    padding: var(--space-md) var(--space-lg);
     gap: 8px;
   }
 
@@ -256,15 +256,15 @@
 
   .hexInput {
     height: 34px;
-    padding: 0 10px;
+    padding: 0 var(--space-md);
     font-size: 13px;
     border-radius: 8px;
   }
 
   .doneBtn {
     position: relative;
-    width: calc(100% - 28px);
-    margin: 4px 14px 12px;
+    width: calc(100% - 32px);
+    margin: var(--space-xs) var(--space-lg) var(--space-md);
     height: 34px;
     font-size: 13px;
     border-radius: 8px;

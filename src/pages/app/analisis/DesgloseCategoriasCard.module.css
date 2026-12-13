@@ -107,25 +107,27 @@
 .catList {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-sm);
   width: 100%;
 }
 
 .catListRanking {
-  gap: 0;
+  gap: var(--space-sm);
 }
 
 .catRow {
-  width: 100%;
+  width: auto;
   background: transparent;
   min-height: 54px;
   border: none;
   border-radius: 12px;
-  padding: 10px 8px;
+  padding: var(--space-sm);
+  /* r03-ok: sangrado hover negativo para alinear categorias al eje de la card */
+  margin-inline: calc(-1 * var(--space-sm));
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 8px;
+  gap: var(--space-sm);
   cursor: pointer;
   text-align: left;
   box-sizing: border-box;
@@ -210,7 +212,7 @@
 .catSubInfo {
   font-size: 12px;
   font-weight: 500;
-  line-height: 1.3;
+  line-height: var(--leading-normal);
   color: var(--text-3);
   overflow-wrap: break-word;
 }
@@ -341,7 +343,7 @@
 .donutLegendList {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-sm);
 }
 
 .donutLegendItem {
@@ -477,10 +479,10 @@
   background: var(--surface-alt);
   border: 1px solid transparent;
   border-radius: 12px;
-  padding: 10px 12px;
+  padding: var(--space-md);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-sm);
   cursor: pointer;
   text-align: left;
   transition: border-color var(--motion-fast) var(--ease-out), background var(--motion-fast) var(--ease-out);
@@ -573,7 +575,7 @@
 .movsList {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-sm);
   width: 100%;
 }
 
@@ -614,14 +616,14 @@
 .movDesc {
   font-size: 0.8125rem;
   font-weight: 600;
-  line-height: 1.25;
+  line-height: var(--leading-normal);
   color: var(--text);
   overflow-wrap: break-word;
 }
 
 .movSub {
   font-size: 0.75rem;
-  line-height: 1.3;
+  line-height: var(--leading-normal);
   color: var(--text-3);
   overflow-wrap: break-word;
 }
@@ -659,7 +661,9 @@
   }
 
   .catRow {
-    padding: 10px 0;
+    width: 100%;
+    margin-inline: 0;
+    padding: var(--space-sm) 0;
     border-radius: 10px;
   }
 

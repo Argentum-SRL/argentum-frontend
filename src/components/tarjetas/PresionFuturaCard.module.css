@@ -29,7 +29,7 @@
   border-radius: 16px;
   border: 1px solid var(--border);
   box-shadow: var(--elevation-sm);
-  padding: 16px 18px;
+  padding: var(--space-lg);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -200,7 +200,7 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 14px 16px;
+  padding: var(--space-lg);
   box-shadow: var(--elevation-none);
 }
 
@@ -242,7 +242,7 @@
   background: var(--surface);
   border-radius: 16px;
   border: 1px solid var(--border);
-  padding: 16px 18px;
+  padding: var(--space-lg);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -302,7 +302,7 @@
 
 @media (max-width: 767.98px) {
   .card {
-    padding: clamp(14px, calc(12.5714px + 0.4464vw), 16px) clamp(14px, calc(11.1429px + 0.8929vw), 18px);
+    padding: var(--space-lg);
   }
   .cardHeader {
     flex-direction: column;

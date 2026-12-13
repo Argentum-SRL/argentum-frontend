@@ -160,9 +160,9 @@
 
 /* ── Modo compacto — para formularios con múltiples campos ── */
 .montoHeroCompact {
-  padding: 10px 14px;
+  padding: var(--space-sm) var(--control-pad-x);
   border-radius: 12px;
-  gap: 8px;
+  gap: var(--space-sm);
 }
 
 .montoHeroCompact .monedaToggleChip {
@@ -215,8 +215,8 @@
 .montoOutlined .monedaToggleChip {
   flex-direction: row;
   align-items: center;
-  gap: 6px;
-  padding: 3px 6px;
+  gap: var(--space-icon);
+  padding: var(--space-xs) var(--space-icon);
 }
 
 .montoOutlined .montoDivider {
@@ -240,9 +240,10 @@
 
 /* ── Modo Outlined LG — control amplio para pasos o inputs primarios (56px) ── */
 .montoOutlinedLg {
-  height: 56px;
-  padding: 0 16px;
-  gap: 12px;
+  min-height: 56px;
+  height: auto;
+  padding: 0 var(--space-lg);
+  gap: var(--space-md);
 }
 
 .montoOutlinedLg .montoDivider {
@@ -261,6 +262,7 @@
 .montoOutlinedLg .montoHeroPrefix {
   font-size: 22px;
   font-weight: 800;
+  line-height: var(--leading-tight);
   letter-spacing: -0.5px;
   color: var(--text-2);
 }
@@ -270,7 +272,7 @@
   font-weight: 800;
   letter-spacing: -0.5px;
   height: 100%;
-  line-height: 56px;
+  line-height: var(--leading-tight);
 }
 
 @media (max-width: 767.98px) {
@@ -279,9 +281,10 @@
   }
 
   .montoOutlinedLg {
-    height: 50px;
-    padding: 0 12px;
-    gap: 8px;
+    min-height: 50px;
+    height: auto;
+    padding: 0 var(--space-md);
+    gap: var(--space-sm);
   }
 
   .montoOutlinedLg .montoDivider {
@@ -299,11 +302,12 @@
 
   .montoOutlinedLg .montoHeroPrefix {
     font-size: 18px;
+    line-height: var(--leading-tight);
   }
 
   .montoOutlinedLg .montoHeroField {
     font-size: 18px;
-    line-height: 50px;
+    line-height: var(--leading-tight);
   }
 }
 

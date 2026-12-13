@@ -17,7 +17,7 @@
 .saldoInput {
   flex: 1;
   height: 44px;
-  padding: 0 14px;
+  padding: 0 var(--control-pad-x);
   background: transparent;
   border: none;
   outline: none;
@@ -84,7 +84,7 @@
   align-items: center;
   justify-content: center;
   transition: background 120ms ease, border-color 120ms ease;
-  margin-top: 1px;
+  margin-top: var(--space-2xs);
 }
 
 /* ── Panel de configuración inteligente & interactivo ─────────────────────── */
@@ -100,7 +100,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 14px;
+  padding: var(--space-md) var(--space-lg);
   border-radius: 12px;
   background: var(--surface-alt);
   border: 1px solid var(--border-subtle);
@@ -221,7 +221,7 @@
 .settingSub {
   font-size: 12px;
   color: var(--text-3);
-  line-height: 1.25;
+  line-height: var(--leading-normal);
   transition: color 150ms ease;
 }
 
@@ -234,7 +234,7 @@
 .badgePillGold {
   font-size: 11px;
   font-weight: 700;
-  padding: 1px 7px;
+  padding: var(--space-2xs) var(--space-sm);
   border-radius: 5px;
   background: var(--warning-bg);
   color: var(--warning-text);
@@ -244,7 +244,7 @@
 .badgePillGreen {
   font-size: 11px;
   font-weight: 600;
-  padding: 1px 6px;
+  padding: var(--space-2xs) var(--space-icon);
   border-radius: 5px;
   background: var(--success-bg);
   color: var(--success);
@@ -257,7 +257,7 @@
   font-size: 12px;
   font-weight: 700;
   color: var(--text-3);
-  margin-left: 3px;
+  margin-left: var(--space-xs);
   pointer-events: none;
 }
 
@@ -312,7 +312,7 @@
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  padding: 12px 14px;
+  padding: var(--space-md) var(--space-lg);
   border-radius: 12px;
   background: var(--warning-bg);
   border: 1px solid var(--warning-border);
@@ -324,7 +324,7 @@
   justify-content: center;
   color: var(--warning-text);
   flex-shrink: 0;
-  margin-top: 1px;
+  margin-top: var(--space-2xs);
 }
 
 .warningText {
@@ -434,6 +434,7 @@
 
   .pickerTitle {
     font-size: var(--modal-title-size);
+    line-height: var(--leading-snug);
     letter-spacing: -0.2px;
   }
 
@@ -443,7 +444,7 @@
   }
 
   .pickerCard {
-    padding: 6px 7px;
+    padding: var(--space-icon) var(--space-sm);
     min-height: 44px;
     gap: 6px;
   }

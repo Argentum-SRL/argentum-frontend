@@ -93,7 +93,7 @@
   background: var(--success-bg);
   border: 1.5px solid var(--success-border);
   border-radius: 16px;
-  padding: 16px 18px;
+  padding: var(--space-lg);
   display: flex;
   align-items: flex-start;
   gap: 12px;
@@ -140,7 +140,7 @@
 .diffBreakdownCard {
   background: var(--surface-alt);
   border-radius: 16px;
-  padding: 16px 18px;
+  padding: var(--space-lg);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -196,7 +196,7 @@
 .diffMissingBadge {
   display: inline-flex;
   align-items: center;
-  padding: 4px 10px;
+  padding: var(--space-xs) var(--space-md);
   border-radius: 8px;
   background: var(--error-bg);
   color: var(--error);
@@ -208,7 +208,7 @@
 .diffSurplusBadge {
   display: inline-flex;
   align-items: center;
-  padding: 4px 10px;
+  padding: var(--space-xs) var(--space-md);
   border-radius: 8px;
   background: var(--success-bg);
   color: var(--success);
@@ -222,7 +222,7 @@
   background: var(--surface);
   border: 1.5px solid var(--border);
   border-radius: 14px;
-  padding: 14px 16px;
+  padding: var(--space-lg);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -257,7 +257,7 @@
 .restoNote {
   font-size: 12px;
   color: var(--text-2);
-  margin: 0 0 0 26px;
+  margin: 0 0 0 var(--space-2xl);
   line-height: 1.4;
 }
 
@@ -266,7 +266,7 @@
   background: var(--warning-bg);
   border: 1px solid var(--warning-border);
   border-radius: 14px;
-  padding: 14px 16px;
+  padding: var(--space-lg);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -308,7 +308,7 @@
 
 .ayudaList {
   margin: 0;
-  padding-left: 18px;
+  padding-left: var(--space-xl);
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -331,7 +331,7 @@
 /* ── Responsive Mobile ───────────────────────────────────────────────────── */
 @media (max-width: 767.98px) {
   .modalHeader {
-    padding: 14px var(--modal-pad-x) 10px; /* Separación lateral oficial */
+    padding: var(--space-lg) var(--modal-pad-x) var(--space-md); /* Separación lateral oficial */
   }
 
   .modalBody {

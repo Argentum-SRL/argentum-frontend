@@ -50,7 +50,7 @@
   background: var(--surface-alt);
   border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 14px 16px;
+  padding: var(--space-lg);
 }
 
 .lineaPlan {
@@ -67,7 +67,7 @@
   background: var(--surface-alt);
   border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 14px 16px;
+  padding: var(--space-lg);
 }
 
 .filaAhorro {

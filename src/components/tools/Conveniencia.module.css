@@ -290,7 +290,7 @@
 .cuotaChip {
   position: relative;
   height: 36px;
-  padding: 0 14px;
+  padding: 0 var(--control-pad-x);
   font-size: 12px;
   font-weight: 700;
   border-radius: 12px;
@@ -335,7 +335,7 @@
   border-radius: 12px;
   border: 1px solid var(--primary);
   background: color-mix(in srgb, var(--primary) 8%, transparent);
-  padding: 0 10px;
+  padding: 0 var(--space-md);
   gap: 6px;
   transition: border-color 150ms ease, background-color 150ms ease;
 }
@@ -516,7 +516,7 @@
 .compositeInput {
   flex: 1;
   min-width: 0;
-  padding: 0 14px;
+  padding: 0 var(--control-pad-x);
   font-size: 14px;
   font-weight: 600;
   background: transparent;
@@ -547,7 +547,7 @@
 
 /* ── Paso 3: Resumen previo y supuestos ──────────────────────────────────── */
 .recapBanner {
-  padding: 14px;
+  padding: var(--space-lg);
   border-radius: 12px;
   background: var(--surface-alt);
   border: 1px solid var(--border);
@@ -680,7 +680,7 @@
 }
 
 .usdNotice {
-  padding: 14px;
+  padding: var(--space-lg);
   border-radius: 12px;
   background: var(--surface-alt);
   border: 1px solid var(--border);
@@ -768,7 +768,7 @@
 }
 
 .metricTile {
-  padding: 14px;
+  padding: var(--space-lg);
   border-radius: 12px;
   background: var(--surface-alt);
   border: 1px solid var(--border);
@@ -840,7 +840,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding-bottom: 10px;
+  padding-bottom: var(--space-md);
   border-bottom: 1px solid var(--border);
   flex-shrink: 0;
 }
@@ -850,7 +850,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
+  padding: var(--space-xs) var(--space-md);
   border-radius: 8px;
   border: none;
   background: transparent;
@@ -921,7 +921,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: 14px;
+  padding-bottom: var(--space-lg);
   border-bottom: 1px solid var(--border);
   flex-shrink: 0;
 }
@@ -947,7 +947,7 @@
 .statusPill {
   font-size: 12px;
   font-weight: 600;
-  padding: 2px 10px;
+  padding: var(--space-2xs) var(--space-md);
   border-radius: 9999px;
   border: 1px solid var(--border);
   background: var(--surface-alt);
@@ -1004,7 +1004,7 @@
 }
 
 .breakdownCard {
-  padding: 14px;
+  padding: var(--space-lg);
   border-radius: 12px;
   background: var(--surface-alt);
   border: 1px solid var(--border);
@@ -1247,6 +1247,7 @@
   .metricAmount,
   .summaryAmount {
     font-size: 18px;
+    line-height: var(--leading-tight);
   }
 
   .chartLinkBtn {

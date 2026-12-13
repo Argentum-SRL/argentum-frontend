@@ -7,6 +7,7 @@
 .title {
   font-size: 1.25rem;
   font-weight: 700;
+  line-height: var(--leading-snug);
   color: var(--text);
   margin: 0 0 4px;
   text-align: center;
@@ -44,7 +45,7 @@
   justify-content: center;
   width: 20px;
   height: 20px;
-  margin-top: 1px;
+  margin-top: var(--space-2xs);
   flex-shrink: 0;
 }
 
@@ -116,7 +117,7 @@
 .permisoAclaracion {
   font-size: 0.75rem;
   color: var(--text-2);
-  margin-left: 28px;
+  margin-left: calc(20px + var(--space-sm));
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -2,6 +2,7 @@
   position: relative;
   display: flex;
   align-items: center;
+  /* thumb-ok: separacion interna entre etiqueta y chevron dentro del mismo boton */
   gap: var(--space-xs);
   flex-shrink: 0;
   background: transparent;

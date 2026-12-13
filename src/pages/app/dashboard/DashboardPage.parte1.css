@@ -469,18 +469,18 @@
 }
 
 .cardHeader {
-  padding: 16px 20px 6px;
+  padding: var(--space-xl) var(--space-xl) var(--space-xs);
   box-sizing: border-box;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-sm);
   flex-shrink: 0;
   /* border-bottom: 1px solid var(--border-subtle); */
 }
 
 .cardHeaderWithToggle {
-  padding: 16px 20px 6px;
+  padding: var(--space-xl) var(--space-xl) var(--space-xs);
   box-sizing: border-box;
   flex-shrink: 0;
 }
@@ -499,7 +499,7 @@
   position: relative;
   background: transparent;
   border: none;
-  padding: 3px 10px;
+  padding: var(--space-xs) var(--space-sm);
   font-size: 12px;
   font-weight: 500;
   color: var(--text-2);
@@ -574,7 +574,7 @@
 }
 
 .cardContent {
-  padding: 4px 20px 16px;
+  padding: var(--space-xs) var(--space-xl) var(--space-xl);
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -583,7 +583,7 @@
 }
 
 .chartCardContent {
-  padding: 4px 20px 16px;
+  padding: var(--space-xs) var(--space-xl) var(--space-xl);
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -596,7 +596,7 @@
 .barChartWrap {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-sm);
   padding: 0;
 }
 
@@ -614,7 +614,17 @@
     display: none;
   }
 
+  .cardHeader,
+  .cardHeaderWithToggle {
+    padding: var(--space-lg) var(--space-lg) var(--space-xs);
+  }
+
+  .cardContent {
+    padding: var(--space-xs) var(--space-lg) var(--space-lg);
+  }
+
   .chartCardContent {
+    padding: var(--space-xs) var(--space-lg) var(--space-lg);
     min-height: auto;
   }
 
@@ -748,7 +758,9 @@
   .topRow .barChartWrap {
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 2px 4px 2px 2px;
+    /* r03-ok: sangrado horizontal del contenedor scrolleable para alojar el hover sin recorte */
+    margin-inline: calc(-1 * var(--space-sm));
+    padding: var(--space-2xs) 0;
     box-sizing: border-box;
     scrollbar-width: thin;
   }

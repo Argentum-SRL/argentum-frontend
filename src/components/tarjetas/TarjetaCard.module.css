@@ -182,7 +182,7 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: clamp(10px, 4.5cqi, 16px) clamp(12px, 5.5cqi, 20px);
+  padding: clamp(12px, 4.5cqi, 16px) clamp(12px, 5.5cqi, 20px);
   box-sizing: border-box;
 }
 
@@ -287,7 +287,7 @@
   color: var(--card-preview-light-muted);
   text-transform: uppercase;
   line-height: 1;
-  margin-bottom: 1px;
+  margin-bottom: var(--space-2xs);
   letter-spacing: 0.04em;
 }
 
@@ -316,7 +316,7 @@
   align-items: center;
   justify-content: center;
   gap: 4px;
-  padding: clamp(5px, 2cqi, 8px) clamp(8px, 3.2cqi, 14px);
+  padding: clamp(6px, 2cqi, 8px) clamp(8px, 3.2cqi, 12px);
   border-radius: 8px;
   border: 1.5px solid var(--btn-border, var(--on-dark-border));
   background: var(--btn-bg, var(--on-dark-surface));

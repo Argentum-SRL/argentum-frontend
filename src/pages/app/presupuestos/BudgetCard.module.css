@@ -4,7 +4,7 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 18px;
-  padding: 16px 18px;
+  padding: var(--space-lg);
   box-shadow: var(--elevation-sm);
   display: flex;
   flex-direction: column;
@@ -113,7 +113,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.03em;
-  padding: 1.5px 5.5px;
+  padding: var(--space-2xs) var(--space-sm);
   border-radius: 5px;
   background: var(--surface-alt);
   color: var(--text-2);
@@ -187,7 +187,7 @@
 .categoryChips {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-sm);
   flex-wrap: wrap;
   /* r03-ok: alineacion optica vertical de chips de categoria en tarjeta */
   margin-top: -2px;
@@ -227,8 +227,8 @@
 .metricsSection {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 10px 12px;
+  gap: var(--space-sm);
+  padding: var(--space-md);
   background: var(--page);
   border-radius: 12px;
   border: 1px solid var(--border-subtle);
@@ -246,7 +246,7 @@
 .limitGroup {
   display: flex;
   flex-direction: column;
-  gap: 0px;
+  gap: var(--space-xs);
   min-width: 0;
 }
 
@@ -286,7 +286,7 @@
   border-radius: 999px;
   overflow: hidden;
   position: relative;
-  margin-top: 1px;
+  margin-top: var(--space-2xs);
 }
 
 .progressFill {
@@ -302,7 +302,7 @@
   flex-wrap: wrap;
   gap: 4px;
   font-size: 12px;
-  margin-top: 1px;
+  margin-top: var(--space-2xs);
 }
 
 .percentBadge {
@@ -355,7 +355,7 @@
   justify-content: space-between;
   gap: 8px;
   flex-wrap: wrap;
-  padding: 6px 9px;
+  padding: var(--space-icon) var(--space-sm);
   margin-top: 2px;
   background: var(--surface-alt);
   border: 1px solid var(--border-subtle);
@@ -376,7 +376,7 @@
 .sugerenciaIcon {
   color: var(--primary);
   flex-shrink: 0;
-  margin-top: 1.5px;
+  margin-top: var(--space-2xs);
 }
 
 .sugerenciaTexto {

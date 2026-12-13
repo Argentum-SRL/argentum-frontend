@@ -50,7 +50,7 @@ section[data-sileo-viewport][data-position] [data-sileo-toast] {
   min-width: 0;
   height: auto;
   min-height: 44px;
-  padding: 10px 18px 10px 12px;
+  padding: var(--space-md) var(--space-lg);
   box-sizing: border-box;
   border: 1px solid var(--border);
   border-radius: 22px;
@@ -153,7 +153,7 @@ section[data-sileo-viewport][data-position] [data-sileo-toast] [data-sileo-title
   font-family: inherit;
   font-size: 0.8125rem;
   font-weight: 600;
-  line-height: 1.4;
+  line-height: var(--leading-snug);
   letter-spacing: -0.01em;
   text-transform: none;
   text-align: center;
@@ -192,7 +192,7 @@ section[data-sileo-viewport][data-position] [data-sileo-toast] [data-sileo-descr
   margin: 0;
   font-family: inherit;
   font-size: 0.8125rem;
-  line-height: 1.4;
+  line-height: var(--leading-normal);
   color: var(--text-2);
   text-align: center;
   text-wrap: balance;
@@ -209,7 +209,7 @@ section[data-sileo-viewport][data-position] [data-sileo-toast] [data-sileo-butto
   align-items: center;
   justify-content: center;
   margin-top: 8px;
-  padding: 0 14px;
+  padding: 0 var(--control-pad-x);
   min-height: 32px;
   font-family: inherit;
   font-weight: 600;

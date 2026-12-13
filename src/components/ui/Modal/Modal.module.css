@@ -378,7 +378,7 @@
   justify-content: space-between;
   gap: 8px;
   padding: 8px 12px;
-  margin-bottom: 10px;
+  margin-bottom: var(--space-md);
   border-radius: var(--radius-control);
   background: var(--surface-alt);
   border: 1px solid var(--border);

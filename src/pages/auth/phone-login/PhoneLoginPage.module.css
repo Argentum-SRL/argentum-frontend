@@ -134,6 +134,7 @@
 .disabledTitle {
   font-size: 1.125rem;
   font-weight: 600;
+  line-height: var(--leading-snug);
   color: var(--text);
   margin-bottom: 12px;
 }

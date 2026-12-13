@@ -63,6 +63,7 @@
 .sectionTitle {
   font-size: 18px;
   font-weight: 700;
+  line-height: var(--leading-snug);
   color: var(--text);
   margin: 0;
 }
@@ -72,7 +73,7 @@
   color: var(--text-3);
   font-size: 12px;
   font-weight: 700;
-  padding: 2px 10px;
+  padding: var(--space-2xs) var(--space-sm);
   border-radius: 12px;
 }
 
@@ -224,7 +225,7 @@
   text-align: center;
   width: 100%;
   max-width: 480px;
-  padding: 56px 40px;
+  padding: var(--space-5xl) var(--space-4xl);
   background: var(--glass-surface);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   backdrop-filter: blur(24px) saturate(180%);
@@ -284,8 +285,8 @@
   font-size: 16px;
   font-weight: 450;
   color: var(--text-2);
-  line-height: 1.65;
-  margin-bottom: 36px;
+  line-height: var(--leading-normal);
+  margin-bottom: var(--space-3xl);
   max-width: 92%;
   width: 100%;
   margin-left: auto;
@@ -380,12 +381,12 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 20px;
-  padding: 16px 18px;
+  padding: var(--space-lg);
   display: flex;
   flex-direction: column;
   box-shadow: var(--elevation-sm);
-  margin-top: 16px;
-  margin-bottom: 4px;
+  margin-top: var(--space-lg);
+  margin-bottom: var(--space-xs);
 }
 
 .cardTopRow {
@@ -418,8 +419,8 @@
   font-weight: 900;
   color: var(--text);
   letter-spacing: -0.8px;
-  line-height: 1.1;
-  margin: 6px 0 4px 0;
+  line-height: var(--leading-tight);
+  margin: var(--space-xs) 0;
 }
 
 .cardSubline {
@@ -438,7 +439,7 @@
     /* r03-ok: sangrado a los bordes laterales para overlay en movil */
     margin-right: calc(-1 * var(--container-px-mobile, 20px));
     /* r03-ok: sangrado inferior compensando barra y safe-area en movil */
-    margin-bottom: calc(-1 * (24px + 110px + env(safe-area-inset-bottom, 0px)));
+    margin-bottom: calc(-1 * (24px + 110px + env(safe-area-inset-bottom, 0px))); /* space-ok: compensa padding-bottom de AppLayout (110px + 24px) en sangrado full-bleed */
     width: calc(100% + (2 * var(--container-px-mobile, 20px)));
     min-height: 100dvh;
     height: 100dvh;
@@ -483,7 +484,8 @@
     min-height: 100dvh;
     height: 100%;
     width: 100%;
-    padding: calc(var(--mobile-top-clearance, 48px) + env(safe-area-inset-top, 0px)) 16px calc(76px + env(safe-area-inset-bottom, 0px));
+    /* space-ok: despeje exacto de barra de navegacion inferior movil (76px) en estado vacio */
+    padding: calc(var(--mobile-top-clearance, 48px) + env(safe-area-inset-top, 0px)) var(--space-lg) calc(76px + env(safe-area-inset-bottom, 0px));
     display: flex;
     align-items: center;
     justify-content: center;
@@ -495,7 +497,7 @@
   .emptyContent {
     width: 100%;
     max-width: 326px;
-    padding: clamp(22px, calc(19.1429px + 0.8929vw), 26px) clamp(12px, calc(7.7143px + 1.3393vw), 18px);
+    padding: var(--space-2xl) var(--space-lg);
     border-radius: 26px;
     margin: 0 auto;
     box-sizing: border-box;
@@ -508,8 +510,8 @@
 
   .emptyTitle {
     font-size: 20px;
-    line-height: 1.25;
-    margin-bottom: 10px;
+    line-height: var(--leading-snug);
+    margin-bottom: var(--space-md);
     width: 100%;
     text-align: center;
   }

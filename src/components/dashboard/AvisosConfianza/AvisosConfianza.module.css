@@ -3,7 +3,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 6px 8px 6px 12px;
+  padding: var(--space-sm) var(--space-md);
   background: var(--surface);
   border: 1px solid var(--border);
   border-left: 3px solid var(--primary);
@@ -101,7 +101,7 @@
 
 /* ── Variante Hero Móvil (Tirita compacta sobre fondo marino del Hero) ── */
 .containerHero {
-  padding: 6px 8px 6px 10px;
+  padding: var(--space-sm) var(--space-md);
   gap: 8px;
   background: color-mix(in srgb, var(--primary-contrast) 6%, transparent);
   border: 1px solid color-mix(in srgb, var(--primary-contrast) 9%, transparent);
@@ -156,14 +156,14 @@
 
 @media (max-width: 767.98px) {
   .container {
-    padding: 6px 8px 6px 10px;
-    gap: 8px;
+    padding: var(--space-sm) var(--space-md);
+    gap: var(--space-sm);
     border-radius: 10px;
   }
 
   .containerHero {
-    padding: 6px 8px 6px 10px;
-    gap: 8px;
+    padding: var(--space-sm) var(--space-md);
+    gap: var(--space-sm);
     border-radius: 10px;
   }
 

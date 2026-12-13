@@ -150,7 +150,7 @@
   font-weight: 700;
   background: var(--surface-alt);
   color: var(--text-2);
-  padding: 1.5px 5.5px;
+  padding: var(--space-2xs) var(--space-icon);
   border-radius: 5px;
   text-transform: uppercase;
   letter-spacing: 0.02em;
@@ -161,7 +161,7 @@
   font-weight: 600;
   background: var(--surface-alt);
   color: var(--text-2);
-  padding: 1.5px 7px;
+  padding: var(--space-2xs) var(--space-sm);
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
@@ -173,7 +173,7 @@
   font-weight: 600;
   background: var(--error-bg);
   color: var(--error);
-  padding: 1.5px 7px;
+  padding: var(--space-2xs) var(--space-sm);
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
@@ -185,7 +185,7 @@
   font-weight: 600;
   background: var(--warning-bg);
   color: var(--warning-text);
-  padding: 1.5px 7px;
+  padding: var(--space-2xs) var(--space-sm);
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
@@ -232,7 +232,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 3px 8px;
+  padding: var(--space-xs) var(--space-sm);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 7px;
@@ -359,7 +359,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 10px;
+  padding: var(--space-sm) var(--space-md);
   background: var(--surface-alt);
   border-radius: 9px;
   font-size: 12px;
@@ -462,7 +462,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 9px 12px;
+  padding: var(--space-sm) var(--space-md);
   background: var(--surface);
   border: 1px solid var(--border-subtle);
   border-radius: 11px;
@@ -531,7 +531,7 @@
   background: var(--warning-bg);
   border: 1px solid var(--warning-border);
   border-radius: 12px;
-  padding: 12px 14px;
+  padding: var(--space-md) var(--space-lg);
   display: flex;
   gap: 8px;
   color: var(--text-2);
@@ -543,7 +543,7 @@
 .suggestionIcon {
   color: var(--warning-text);
   flex-shrink: 0;
-  margin-top: 1px;
+  margin-top: var(--space-2xs);
 }
 
 :global([data-theme="dark"]) .suggestionIcon,
@@ -573,7 +573,7 @@
 }
 
 .historyItem {
-  padding: 11px 13px;
+  padding: var(--space-md);
   border: 1px solid var(--border-subtle);
   border-radius: 12px;
   background: var(--surface);
@@ -598,7 +598,7 @@
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
-  padding: 1.5px 6px;
+  padding: var(--space-2xs) var(--space-icon);
   border-radius: 5px;
 }
 
@@ -692,7 +692,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--modal-field-gap);
-  padding: 14px 18px;
+  padding: var(--space-lg);
   background: var(--surface-alt);
   border: 1px solid var(--border);
   border-radius: 14px;
@@ -724,7 +724,7 @@
 .renewActionBtn {
   position: relative;
   height: 34px;
-  padding: 0 14px;
+  padding: 0 var(--control-pad-x);
   border-radius: 9px;
   background: var(--primary-solid);
   color: var(--primary-contrast);
@@ -770,7 +770,7 @@
 }
 
 .historySkeletonCard {
-  padding: 14px;
+  padding: var(--space-lg);
   background: var(--surface-alt);
   border-radius: 12px;
   width: 100%;

@@ -138,12 +138,6 @@ const SuscripcionCard: React.FC<SuscripcionCardProps> = ({
         }
       }}
     >
-      {suscripcion.estado !== 'activa' && (
-        <span className={`${styles.estadoBadge} ${suscripcion.estado === 'pausada' ? styles.badgePausada : styles.badgeCancelada}`}>
-          {suscripcion.estado}
-        </span>
-      )}
-
       {/* ZONA TOP: Logo, Nombre y Frecuencia */}
       <div className={styles.header}>
         <div className={styles.logoWrapper}>
@@ -179,16 +173,23 @@ const SuscripcionCard: React.FC<SuscripcionCardProps> = ({
         <div className={styles.info}>
           <div className={styles.nameRow}>
             <h3 className={styles.name} title={suscripcion.nombre}>{suscripcion.nombre}</h3>
-            <span 
-              className={styles.frecuencia} 
-              ref={el => {
-                if (el) {
-                  el.style.backgroundColor = isBrand ? 'rgba(var(--ink-rgb), 0.14)' : 'var(--surface-alt)'
-                }
-              }}
-            >
-              {suscripcion.frecuencia}
-            </span>
+            <div className={styles.nameBadges}>
+              {suscripcion.estado !== 'activa' && (
+                <span className={`${styles.estadoBadge} ${suscripcion.estado === 'pausada' ? styles.badgePausada : styles.badgeCancelada}`}>
+                  {suscripcion.estado}
+                </span>
+              )}
+              <span 
+                className={styles.frecuencia} 
+                ref={el => {
+                  if (el) {
+                    el.style.backgroundColor = isBrand ? 'rgba(var(--ink-rgb), 0.14)' : 'var(--surface-alt)'
+                  }
+                }}
+              >
+                {suscripcion.frecuencia}
+              </span>
+            </div>
           </div>
           <div 
             className={styles.proximoCobro} 

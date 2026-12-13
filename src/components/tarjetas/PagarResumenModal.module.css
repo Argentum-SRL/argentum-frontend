@@ -76,7 +76,7 @@
 .monedaBadge {
   display: inline-flex;
   align-items: center;
-  padding: 2px 7px;
+  padding: var(--space-2xs) var(--space-sm);
   border-radius: 6px;
   background: color-mix(in srgb, var(--primary) 10%, transparent);
   color: var(--primary);
@@ -128,7 +128,7 @@
 .montoHeroCard {
   background: var(--surface-alt);
   border-radius: 16px;
-  padding: 16px 18px;
+  padding: var(--space-lg);
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -276,7 +276,7 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 14px 16px;
+  padding: var(--space-lg);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -394,7 +394,7 @@
   background: var(--error-bg);
   border: 1px solid var(--error-border);
   color: var(--error);
-  padding: 12px 14px;
+  padding: var(--space-md) var(--space-lg);
   border-radius: 12px;
   font-size: 12.5px;
   display: flex;
@@ -440,7 +440,7 @@
   background: var(--surface-alt);
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 10px 14px;
+  padding: var(--space-md) var(--space-lg);
   display: flex;
   flex-direction: column;
 }
@@ -468,7 +468,7 @@
   text-transform: uppercase;
   background: var(--surface-active);
   color: var(--text-3);
-  padding: 1px 5px;
+  padding: var(--space-2xs) var(--space-icon);
   border-radius: 4px;
 }
 
@@ -483,7 +483,7 @@
   background: var(--warning-bg);
   border: 1px solid var(--warning-border);
   border-radius: 12px;
-  padding: 10px 12px;
+  padding: var(--space-md);
   display: flex;
   align-items: flex-start;
   gap: 8px;
@@ -497,7 +497,7 @@
   background: var(--error-bg);
   border: 1px solid var(--error-border);
   border-radius: 12px;
-  padding: 10px 12px;
+  padding: var(--space-md);
   display: flex;
   align-items: flex-start;
   gap: 8px;
@@ -509,7 +509,7 @@
 
 .alertIcon {
   flex-shrink: 0;
-  margin-top: 1px;
+  margin-top: var(--space-2xs);
 }
 
 /* ── Responsive Mobile ───────────────────────────────────────────────────── */
@@ -535,7 +535,7 @@
   background: var(--surface-alt);
   border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 14px;
+  padding: var(--space-lg);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -588,7 +588,7 @@
 }
 
 .excedenteRadio {
-  margin-top: 3px;
+  margin-top: var(--space-xs);
   accent-color: var(--primary);
   cursor: pointer;
 }

@@ -81,7 +81,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 14px;
+  padding: var(--space-icon) var(--control-pad-x);
   border-radius: 99px;
   font-size: 12px;
   font-weight: 700;
@@ -233,7 +233,7 @@
   grid-area: pills;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-sm);
   flex-wrap: wrap;
   min-width: 0;
 }
@@ -245,7 +245,7 @@
   gap: 4px;
   background: var(--surface-alt);
   border: 1px solid var(--border);
-  padding: 3px 8px;
+  padding: var(--space-xs) var(--space-sm);
   border-radius: 6px;
   font-size: 12px;
   max-width: 100%;
@@ -380,7 +380,7 @@
   }
 
   .summaryPill {
-    padding: 4px 10px;
+    padding: var(--space-xs) var(--space-md);
     border-radius: 8px;
     font-size: 12px;
   }
@@ -395,6 +395,7 @@
 
   .cardTitle {
     font-size: 18px;
+    line-height: var(--leading-snug);
   }
 }
 

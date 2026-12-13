@@ -4,7 +4,7 @@
   align-items: center;
   gap: 12px;
   width: 100%;
-  padding: 14px 16px;
+  padding: var(--space-md) var(--space-lg);
   border: none;
   background: var(--surface-alt);
   color: var(--text);
@@ -150,7 +150,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 6px 8px 6px 12px;
+  padding: var(--space-sm) var(--space-md);
   background: var(--surface);
   border: 1px solid var(--border);
   border-left: 3px solid var(--primary);
@@ -222,7 +222,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  padding: 1px 6px;
+  padding: var(--space-2xs) var(--space-icon);
   border-radius:4px;
   background: var(--primary-subtle);
   color: var(--primary);
@@ -258,7 +258,7 @@
 
 /* ── Variante Hero Móvil del banner de WhatsApp (tirita compacta sobre fondo marino del Hero) ── */
 .whatsappBannerHero {
-  padding: 6px 8px 6px 10px;
+  padding: var(--space-sm) var(--space-md);
   gap: 8px;
   background: var(--on-dark-surface);
   border: 1px solid var(--on-dark-border);
@@ -319,15 +319,15 @@
   }
 
   .whatsappBanner {
-    padding: 6px 8px 6px 10px;
-    gap: 8px;
+    padding: var(--space-sm) var(--space-md);
+    gap: var(--space-sm);
     margin-bottom: 0;
     border-radius:10px;
   }
 
   .whatsappBannerHero {
-    padding: 6px 8px 6px 10px;
-    gap: 8px;
+    padding: var(--space-sm) var(--space-md);
+    gap: var(--space-sm);
     border-radius: 10px;
   }
 

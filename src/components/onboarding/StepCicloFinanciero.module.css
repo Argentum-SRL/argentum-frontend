@@ -1,6 +1,7 @@
 .title {
   font-size: 1.25rem;
   font-weight: 700;
+  line-height: var(--leading-snug);
   color: var(--text);
   margin-bottom: 6px;
 }
@@ -16,4 +17,16 @@
   font-size: 13px;
   color: var(--error);
   margin-bottom: 16px;
+}
+
+.fieldError {
+  margin-top: var(--space-sm);
+}
+
+.formError {
+  margin-top: var(--space-lg);
+}
+
+.submitWrap {
+  margin-top: var(--space-2xl);
 }

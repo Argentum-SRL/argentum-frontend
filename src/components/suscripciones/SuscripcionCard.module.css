@@ -4,7 +4,7 @@
   flex-direction: column;
   justify-content: space-between;
   min-height: 140px;
-  padding: 16px;
+  padding: var(--space-lg);
   border-radius: 20px;
   background: var(--surface);
   box-shadow: var(--elevation-sm);
@@ -22,16 +22,14 @@
 }
 
 .estadoBadge {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  padding: 4px 10px;
-  border-radius: 8px;
+  padding: var(--space-2xs) var(--space-sm);
+  border-radius: 6px;
   font-size: 11px;
   font-weight: 700;
+  line-height: var(--leading-none);
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  z-index: 2;
+  flex-shrink: 0;
 }
 
 .badgePausada {
@@ -68,7 +66,7 @@
   height: 40px;
   object-fit: contain;
   border-radius: 10px;
-  padding: 3px;
+  padding: var(--space-xs);
   box-sizing: border-box;
   background: var(--logo-plate-bg);
   border: 1px solid var(--logo-plate-border);
@@ -84,6 +82,7 @@
   justify-content: center;
   font-size: 18px;
   font-weight: 700;
+  line-height: var(--leading-none);
   background: var(--surface-alt);
   color: var(--text-2);
 }
@@ -97,8 +96,15 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 2px;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-2xs);
+}
+
+.nameBadges {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-icon);
+  flex-shrink: 0;
 }
 
 .name {
@@ -163,6 +169,7 @@
 .montoReal {
   font-size: 20px;
   font-weight: 800;
+  line-height: var(--leading-tight);
   letter-spacing: -0.5px;
 }
 

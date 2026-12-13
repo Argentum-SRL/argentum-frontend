@@ -11,7 +11,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px var(--modal-pad-x) 10px; /* Separación lateral oficial */
+  padding: var(--space-md) var(--modal-pad-x); /* Separación lateral oficial */
   border-bottom: 1px solid var(--border);
   flex-shrink: 0;
   gap: 12px;
@@ -75,7 +75,7 @@
   font-weight: 700;
   color: var(--text-2);
   background: var(--surface-alt);
-  padding: 3px 6px;
+  padding: var(--space-xs) var(--space-icon);
   border-radius: 6px;
   border: 1px solid var(--border);
   font-family: monospace;
@@ -83,7 +83,7 @@
 
 /* Cuerpo y Área de Scroll */
 .formBody {
-  padding: 14px var(--modal-pad-x);
+  padding: var(--space-lg) var(--modal-pad-x);
   flex: 1;
   min-height: 0;
   display: flex;
@@ -124,7 +124,7 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--text-3);
-  margin: 0 0 10px 0;
+  margin: 0 0 var(--space-sm) 0;
   padding: 2px 0;
 }
 
@@ -156,7 +156,7 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--control-radius);
-  padding: 10px 12px;
+  padding: var(--space-sm) var(--space-md);
   display: flex;
   align-items: center;
   gap: 12px;
@@ -273,8 +273,8 @@
   font-size: 12px;
   font-weight: 700;
   color: var(--text-2);
-  line-height: 1.2;
-  margin-top: 1px;
+  line-height: var(--leading-snug);
+  margin-top: var(--space-2xs);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -285,8 +285,8 @@
   font-size: 12px;
   color: var(--text-3);
   margin: 0;
-  line-height: 1.2;
-  margin-top: 1px;
+  line-height: var(--leading-normal);
+  margin-top: var(--space-2xs);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -296,8 +296,8 @@
 .cardExtraSub {
   font-size: 12px;
   color: var(--text-3);
-  margin-top: 1px;
-  line-height: 1.2;
+  margin-top: var(--space-2xs);
+  line-height: var(--leading-normal);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

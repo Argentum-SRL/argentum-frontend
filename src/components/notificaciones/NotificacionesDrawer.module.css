@@ -178,7 +178,7 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--text-3);
-  margin: 0 0 10px 0;
+  margin: 0 0 var(--space-sm) 0;
   padding: 2px 0;
 }
 
@@ -194,7 +194,7 @@
   background: var(--surface-alt);
   border-radius: 12px;
   border: 1px solid var(--border);
-  padding: 14px 16px;
+  padding: var(--space-lg);
   display: flex;
   gap: 12px;
   box-sizing: border-box;
@@ -271,16 +271,18 @@
 .messageText,
 .messageList {
   font-size: 14px;
-  line-height: 1.4;
+  line-height: var(--leading-normal);
   color: var(--text);
-  margin: 0 0 6px 0;
+  margin: 0 0 var(--space-icon) 0;
   word-wrap: break-word;
   overflow-wrap: anywhere;
+  /* space-ok: reserva ancho fijo para los controles absolutos de .desktopActions */
   padding-right: 110px;
 }
 
 .messageTitle {
   font-weight: 600;
+  line-height: var(--leading-snug);
   flex: 1;
   min-width: 0;
   margin: 0;
@@ -289,7 +291,7 @@
 
 .messageList {
   list-style: disc;
-  padding-left: 18px;
+  padding-left: var(--space-xl);
 }
 
 .cardUnread .message,
@@ -399,7 +401,7 @@
   font-weight: 500;
   text-align: left;
   min-height: var(--control-h);
-  padding: 8px 10px;
+  padding: var(--space-sm) var(--space-md);
   border-radius: 8px;
   cursor: pointer;
   color: var(--text);
@@ -436,7 +438,7 @@
   color: var(--text-3);
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  padding: 4px 10px 2px;
+  padding: var(--space-xs) var(--space-md) var(--space-2xs);
 }
 
 .mobileSilenceRow {
@@ -453,7 +455,7 @@
   color: var(--text-2);
   font-size: 11px;
   font-weight: 600;
-  padding: 5px 0;
+  padding: var(--space-xs) 0;
   border-radius: 9999px;
   cursor: pointer;
   text-align: center;
@@ -547,8 +549,8 @@
   }
 
   .card {
-    padding: 11px 13px;
-    gap: 8px;
+    padding: var(--space-md);
+    gap: var(--space-sm);
     border-radius: 10px;
   }
 
@@ -559,26 +561,26 @@
   }
 
   .titleRow {
-    gap: 8px;
-    padding-right: 30px;
+    gap: var(--space-sm);
+    padding-right: var(--space-3xl);
   }
 
   .titleRow:not(:last-child) {
-    margin-bottom: 4px;
+    margin-bottom: var(--space-xs);
   }
 
   .message,
   .messageText,
   .messageList {
     font-size: 13.5px;
-    line-height: 1.35;
-    padding-right: 30px;
-    margin-bottom: 4px;
+    line-height: var(--leading-normal);
+    padding-right: var(--space-3xl);
+    margin-bottom: var(--space-xs);
   }
 
   .messageTitle {
     font-size: 13.5px;
-    line-height: 1.35;
+    line-height: var(--leading-snug);
   }
 
   .desktopActions {

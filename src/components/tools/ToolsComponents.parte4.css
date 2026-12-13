@@ -14,7 +14,7 @@
 
 .fwNumInput {
   flex: 1;
-  padding: 13px 16px;
+  padding: var(--space-md) var(--space-lg);
   font-size: 17px;
   font-weight: 600;
   border: none;
@@ -65,7 +65,7 @@
   flex-direction: column;
   gap: 2px;
   border-left: 1.5px solid var(--border);
-  padding-left: 18px;
+  padding-left: var(--space-lg);
 }
 
 .fwCompareDiffLabel {
@@ -82,7 +82,7 @@
   background: var(--surface-alt);
   border: 1px solid var(--border);
   border-radius:14px;
-  padding: 14px 18px;
+  padding: var(--space-lg);
   display: flex;
   flex-direction: column;
   gap: 2px;

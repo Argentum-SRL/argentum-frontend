@@ -10,7 +10,7 @@
 
 /* ── Card Variant ────────────────────────────────────────────────────────── */
 .card {
-  padding: 32px 18px;
+  padding: var(--space-3xl) var(--space-xl);
   background: var(--surface);
   border-radius: 20px;
   border: 1px solid var(--border);
@@ -54,7 +54,7 @@
 
 /* ── Compact Variant ─────────────────────────────────────────────────────── */
 .compact {
-  padding: 20px 14px;
+  padding: var(--space-xl) var(--space-lg);
   background: transparent;
   gap: 8px;
 }
@@ -103,7 +103,7 @@
 
 @media (min-width: 768px) {
   .card {
-    padding: 44px 32px;
+    padding: var(--space-4xl) var(--space-3xl);
     gap: 16px;
   }
 

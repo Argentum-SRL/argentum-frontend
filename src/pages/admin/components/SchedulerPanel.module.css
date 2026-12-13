@@ -2,7 +2,7 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 18px;
-  padding: 22px;
+  padding: var(--space-xl);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;

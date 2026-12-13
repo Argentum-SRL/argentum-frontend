@@ -67,7 +67,7 @@
   background: var(--warning-bg);
   border: 1px solid rgba(var(--warning-rgb), 0.28);
   border-radius: 14px;
-  padding: 12px 18px;
+  padding: var(--space-md) var(--space-lg);
   margin-bottom: 8px;
   width: 100%;
   max-width: 100%;
@@ -136,7 +136,7 @@
 }
 
 .loadingMore {
-  padding: 18px 20px;
+  padding: var(--space-lg) var(--space-xl);
   text-align: center;
   color: var(--text-2);
   font-size: 13px;

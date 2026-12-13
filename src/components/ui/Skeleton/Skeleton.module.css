@@ -66,7 +66,7 @@
   height: 1px;
   padding: 0;
   /* r03-ok: colapso de 1px para accesibilidad y lectores de pantalla */
-  margin: -1px;
+  margin: -1px; /* space-ok: patron estandar sr-only para accesibilidad y lectores de pantalla */
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
   clip-path: inset(50%);
@@ -145,7 +145,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 13px 16px;
+  padding: var(--space-md) var(--space-lg);
   border-bottom: 1px solid var(--border);
   box-sizing: border-box;
   width: 100%;
@@ -217,7 +217,7 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 14px 16px;
+  padding: var(--space-lg);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -249,7 +249,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 14px 16px;
+  padding: var(--space-md) var(--space-lg);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 14px;
@@ -398,7 +398,7 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 14px 20px;
+  padding: var(--space-md) var(--space-xl);
   background: var(--surface-alt);
   border-bottom: 1px solid var(--border);
   box-sizing: border-box;
@@ -410,7 +410,7 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 14px 20px;
+  padding: var(--space-md) var(--space-xl);
   border-bottom: 1px solid var(--border);
   box-sizing: border-box;
   width: 100%;
@@ -458,7 +458,7 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 20px;
-  padding: 22px;
+  padding: var(--space-xl);
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -577,7 +577,7 @@
   flex-direction: column;
   align-items: center;
   gap: 16px;
-  padding: 10px 0;
+  padding: var(--space-md) 0;
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
@@ -613,7 +613,7 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 20px;
-  padding: 32px 28px;
+  padding: var(--space-3xl) var(--space-2xl);
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -652,7 +652,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 5px 8px;
+  padding: var(--space-icon) var(--space-sm);
   box-sizing: border-box;
   width: 100%;
   max-width: 100%;
@@ -663,7 +663,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 8px 10px;
+  padding: var(--space-sm) var(--space-md);
   box-sizing: border-box;
   width: 100%;
   max-width: 100%;
@@ -674,7 +674,7 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 10px 12px;
+  padding: var(--space-sm) var(--space-md);
   box-sizing: border-box;
   width: 100%;
   max-width: 100%;
@@ -774,7 +774,7 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 18px;
-  padding: 22px;
+  padding: var(--space-xl);
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -812,7 +812,7 @@
 @media (max-width: 767.98px) {
   .cardsGridOverlap > * {
     /* r03-ok: solapamiento intencional del esqueleto de tarjetas apiladas */
-    margin-bottom: -100px;
+    margin-bottom: -100px; /* space-ok: solapamiento geometrico del esqueleto de tarjetas apiladas */
     position: relative;
   }
 

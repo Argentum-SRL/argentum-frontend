@@ -43,7 +43,7 @@
   background: var(--nav-surface-bg, color-mix(in srgb, var(--surface) 90%, transparent));
   background-clip: padding-box;
   border-radius: 9999px;
-  padding: 5px;
+  padding: var(--space-xs);
   box-shadow: var(--elevation-floating-nav);
   border: 1px solid var(--nav-surface-border, var(--border));
   z-index: 40;

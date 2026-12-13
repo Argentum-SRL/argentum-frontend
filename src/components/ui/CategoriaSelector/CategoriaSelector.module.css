@@ -46,7 +46,7 @@
   width: 100%;
   min-width: 0;
   height: 32px;
-  padding: 0 32px 0 30px;
+  padding: 0 var(--space-3xl);
   border-radius: 9px;
   border: 1px solid var(--search-border);
   background: var(--surface);
@@ -83,7 +83,7 @@
   grid-auto-rows: 1fr;
   gap: clamp(4px, 0.95vw, 6px);
   width: 100%;
-  padding: 6px 0 14px;
+  padding: var(--space-icon) 0 var(--space-lg);
   overflow: visible;
 }
 
@@ -99,7 +99,7 @@
   justify-content: center;
   gap: clamp(2px, 0.55vw, 4px);
   cursor: pointer;
-  padding: clamp(4px, 0.9vw, 6px) clamp(2px, 0.4vw, 3px) clamp(3px, 0.7vw, 5px);
+  padding: clamp(4px, 0.9vw, 6px) clamp(2px, 0.4vw, 4px) clamp(4px, 0.7vw, 6px);
   outline: none;
   -webkit-tap-highlight-color: transparent;
   opacity: 1;
@@ -194,7 +194,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: clamp(8px, 1.5vw, 10px) clamp(12px, 2vw, 14px);
+  padding: clamp(8px, 1.5vw, 12px) clamp(12px, 2vw, 16px);
   background: var(--surface);
   border-radius: clamp(12px, 2vw, 14px);
   box-shadow: var(--elevation-none);
@@ -258,7 +258,7 @@
   background: var(--page);
   border: none;
   cursor: pointer;
-  padding: clamp(5px, 1vw, 6px) clamp(10px, 1.8vw, 12px);
+  padding: clamp(4px, 1vw, 6px) clamp(8px, 1.8vw, 12px);
   border-radius: clamp(8px, 1.5vw, 10px);
   transition: background-color var(--motion-fast) var(--ease-out),
               color var(--motion-fast) var(--ease-out),
@@ -306,7 +306,7 @@
   max-width: 100%;
   box-sizing: border-box;
   gap: clamp(4px, 0.95vw, 6px);
-  padding: clamp(6px, 1vw, 7px) clamp(11px, 1.8vw, 13px);
+  padding: clamp(6px, 1vw, 8px) clamp(12px, 1.8vw, 16px);
   background: var(--page);
   border: 1px solid var(--border);
   border-radius: clamp(10px, 1.8vw, 12px);
@@ -386,7 +386,7 @@
   font-size: 12px;
   font-weight: 500;
   color: var(--text-3);
-  line-height: 1.15;
+  line-height: var(--leading-normal);
 }
 
 .subcatSkeleton {

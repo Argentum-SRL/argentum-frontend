@@ -109,8 +109,7 @@ export default function StepCicloFinanciero({ datosIniciales, onNext }: Props) {
           {cicloError && (
             <p
               id="ciclo-campo-error"
-              className={styles.error}
-              style={{ marginTop: '8px' }}
+              className={`${styles.error} ${styles.fieldError}`}
             >
               {cicloError}
             </p>
@@ -118,12 +117,12 @@ export default function StepCicloFinanciero({ datosIniciales, onNext }: Props) {
         </div>
 
         {error && (
-          <p className={styles.error} style={{ marginTop: '14px' }}>
+          <p className={`${styles.error} ${styles.formError}`}>
             {error}
           </p>
         )}
 
-        <div style={{ marginTop: '24px' }}>
+        <div className={styles.submitWrap}>
           <Button
             type="submit"
             loading={loading}

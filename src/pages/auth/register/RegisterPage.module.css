@@ -116,7 +116,7 @@
   justify-content: center;
   width: 20px;
   height: 20px;
-  margin-top: 1px;
+  margin-top: var(--space-2xs);
   flex-shrink: 0;
 }
 
@@ -171,7 +171,7 @@
 
 .checkboxLabel {
   font-size: 0.75rem;
-  line-height: 1.3;
+  line-height: var(--leading-normal);
   color: var(--text-2);
   cursor: pointer;
   -webkit-user-select: none;
@@ -215,34 +215,34 @@
 
   .termsRow {
     gap: 8px;
-    margin-bottom: 10px;
+    margin-bottom: var(--space-md);
   }
 
   .checkboxLabel {
     font-size: 0.75rem;
-    line-height: 1.35;
+    line-height: var(--leading-normal);
   }
 
   .turnstileWrap {
-    margin: 8px 0 10px;
+    margin: var(--space-sm) 0 var(--space-md);
     min-height: 60px;
   }
 
   .error {
-    padding: 10px 12px;
+    padding: var(--space-md);
     border-radius: 12px;
     background: var(--error-bg);
     border: 1px solid rgba(var(--error-rgb), 0.25);
-    margin-bottom: 10px;
+    margin-bottom: var(--space-md);
   }
 
   .divider {
-    margin: 10px 0;
+    margin: var(--space-md) 0;
   }
 
   .infoText {
     font-size: 0.75rem;
-    margin-top: 10px;
+    margin-top: var(--space-md);
     line-height: 1.35;
   }
 

@@ -116,7 +116,7 @@
   justify-content: center;
   width: 180px;
   height: 180px;
-  margin-bottom: 28px;
+  margin-bottom: var(--space-3xl);
   z-index: 20;
 }
 
@@ -176,6 +176,7 @@
   font-family: 'Figtree', sans-serif;
   font-size: 1.25rem;
   font-weight: 600;
+  line-height: var(--leading-snug);
   letter-spacing: 0.20em;
   text-transform: uppercase;
   margin-left: 0.20em; /* Compensación óptica de espaciado */

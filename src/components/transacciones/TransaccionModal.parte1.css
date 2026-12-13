@@ -109,7 +109,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px var(--modal-pad-x) 10px; /* Separación lateral oficial */
+  padding: var(--space-lg) var(--modal-pad-x) var(--space-md); /* Separación lateral oficial */
   flex-shrink: 0;
 }
 
@@ -185,7 +185,7 @@
 
 .fieldInput {
   height: 44px;
-  padding: 0 14px;
+  padding: 0 var(--control-pad-x);
   border-radius: 12px;
   border: 1.5px solid var(--surface-alt);
   background: var(--page);
@@ -205,7 +205,7 @@
 .montoHero {
   background: var(--surface-alt);
   border-radius: 14px;
-  padding: 10px 14px;
+  padding: var(--space-md) var(--space-lg);
   display: flex;
   align-items: center;
   gap: 8px;

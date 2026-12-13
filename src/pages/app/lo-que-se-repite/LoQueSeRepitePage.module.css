@@ -80,6 +80,7 @@
 .sectionTitle {
   font-size: 18px;
   font-weight: 700;
+  line-height: var(--leading-snug);
   color: var(--text);
   margin: 0;
 }
@@ -102,18 +103,18 @@
 .grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 12px;
+  gap: var(--space-lg);
 }
 
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 16px 18px;
+  padding: var(--space-lg);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-md);
   box-shadow: var(--elevation-sm);
   transition: border-color 0.2s, box-shadow 0.2s;
   position: relative;
@@ -215,7 +216,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  padding-top: 10px;
+  padding-top: var(--space-md);
   border-top: 1px solid var(--border-subtle, var(--border));
 }
 
@@ -251,7 +252,7 @@
   min-height: 44px;
   display: flex;
   align-items: center;
-  padding: 8px 10px;
+  padding: var(--space-sm) var(--space-md);
   font-size: 12.5px;
   font-weight: 500;
   color: var(--text);
@@ -313,7 +314,7 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 60px 20px;
+  padding: var(--space-5xl) var(--space-xl);
   gap: 12px;
   background: var(--surface);
   border: 1px solid var(--border);

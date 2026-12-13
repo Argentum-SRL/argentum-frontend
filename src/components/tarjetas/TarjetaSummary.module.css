@@ -14,7 +14,7 @@
   border: 1px solid var(--warning-border);
   border-left: 4px solid var(--warning);
   border-radius: 12px;
-  padding: 12px 14px;
+  padding: var(--space-md) var(--space-lg);
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
@@ -31,7 +31,7 @@
 .resumenImpagoIcon {
   color: var(--warning-text);
   flex-shrink: 0;
-  margin-top: 1px;
+  margin-top: var(--space-2xs);
 }
 
 .resumenImpagoTexto {
@@ -46,7 +46,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  padding-left: 28px;
+  padding-left: var(--space-2xl);
 }
 
 /* ── Navegación Compacta ── */
@@ -90,14 +90,14 @@
   font-weight: 600;
   color: var(--text-3);
   letter-spacing: 0.02em;
-  line-height: 1.25;
+  line-height: var(--leading-normal);
 }
 
 .textoFechas {
   font-size: 12px;
   color: var(--text-3);
   text-align: center;
-  line-height: 1.25;
+  line-height: var(--leading-normal);
   margin: 0;
   opacity: 0.85;
 }
@@ -116,10 +116,10 @@
   border-radius: 16px;
   box-shadow: var(--elevation-sm);
   border: 1px solid var(--border);
-  padding: 16px 18px;
+  padding: var(--space-lg);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-md);
   transition: transform 0.25s ease, opacity 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
   box-sizing: border-box;
   width: 100%;
@@ -129,16 +129,16 @@
 .itemListContainer {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-sm);
   border-bottom: 1px solid var(--surface-alt);
-  padding-bottom: 14px;
+  padding-bottom: var(--space-md);
 }
 
 .itemsHeaderRow {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 2px;
+  padding: 0;
 }
 
 .itemsHeaderTitle {
@@ -152,7 +152,7 @@
 .itemsCountBadge {
   font-size: 11px;
   font-weight: 700;
-  padding: 2px 7px;
+  padding: var(--space-2xs) var(--space-sm);
   border-radius: 10px;
   background: var(--surface-alt);
   color: var(--text-2);
@@ -161,18 +161,20 @@
 .itemList {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-sm);
 }
 
 .itemRow {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 8px 10px;
+  padding: var(--space-sm);
+  /* r03-ok: sangrado hover negativo para alinear consumos al eje de la card */
+  margin-inline: calc(-1 * var(--space-sm));
   border-radius: 10px;
   background: transparent;
   transition: background 0.15s ease;
-  gap: 8px;
+  gap: var(--space-sm);
 }
 
 .itemRow:hover {
@@ -216,7 +218,7 @@
   font-size: 12px;
   color: var(--text-3);
   font-weight: 500;
-  line-height: 1.2;
+  line-height: var(--leading-normal);
 }
 
 .badgeFinanciado {
@@ -224,7 +226,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  padding: 1.5px 6px;
+  padding: var(--space-2xs) var(--space-icon);
   border-radius: 4px;
   background: var(--warning-bg);
   color: var(--warning-text);
@@ -263,8 +265,8 @@
 .breakdownList {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 4px 0 6px;
+  gap: var(--space-sm);
+  padding: var(--space-xs) 0 var(--space-icon);
   border-bottom: 1px solid var(--surface-alt);
 }
 
@@ -331,7 +333,7 @@
 
 .minimoTag {
   font-size: 11px;
-  padding: 1px 4px;
+  padding: var(--space-2xs) var(--space-xs);
   background: var(--surface-active);
   color: var(--text-3);
   border-radius: 4px;
@@ -353,7 +355,7 @@
   gap: 8px;
   background: var(--surface-alt);
   border-radius: 12px;
-  padding: 10px 12px;
+  padding: var(--space-md);
 }
 
 .monedaBlock {
@@ -381,7 +383,7 @@
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  padding: 1.5px 6px;
+  padding: var(--space-2xs) var(--space-icon);
   border-radius: 4px;
   background: var(--surface);
   color: var(--text);
@@ -481,7 +483,7 @@
 .urgentBadge {
   font-size: 11px;
   font-weight: 800;
-  padding: 1px 5px;
+  padding: var(--space-2xs) var(--space-xs);
   border-radius: 4px;
   background: var(--error-solid);
   color: var(--primary-contrast);
@@ -510,7 +512,7 @@
   color: var(--success);
   font-weight: 800;
   font-size: 12px;
-  padding: 10px 14px;
+  padding: var(--space-md) var(--space-lg);
   border-radius: 10px;
   border: 1px solid var(--success-border);
   width: 100%;
@@ -523,7 +525,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 10px 14px;
+  padding: var(--space-md) var(--space-lg);
   border-radius: 10px;
   background: var(--surface-alt);
   color: var(--text-3);
@@ -547,7 +549,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 10px 0 4px;
+  padding: var(--space-sm) 0 var(--space-xs);
   width: 100%;
   border-top: 1px solid var(--surface-alt);
   margin-top: 2px;
@@ -593,9 +595,9 @@
 
 @media (max-width: 767.98px) {
   .summaryCard {
-    padding: clamp(14px, calc(12.5714px + 0.4464vw), 16px) clamp(14px, calc(11.1429px + 0.8929vw), 18px);
+    padding: var(--space-lg);
     border-radius: 14px;
-    gap: 12px;
+    gap: var(--space-md);
   }
 
   .heroTotalValue {

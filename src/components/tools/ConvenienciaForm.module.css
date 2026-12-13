@@ -82,16 +82,17 @@
 }
 
 .stepperLine {
-  margin: 0 10px;
+  margin: 0 var(--space-md);
 }
 
 @media (max-width: 767.98px) {
   .stepperList {
-    gap: 2px;
+    gap: var(--space-sm);
   }
 
   .stepperBtn {
-    gap: 4px;
+    /* thumb-ok: separacion interna entre circulo numerado y etiqueta del mismo boton */
+    gap: var(--space-xs);
   }
 
   .stepperCircle {
@@ -110,7 +111,7 @@
   }
 
   .stepperLine {
-    margin: 0 3px;
+    margin: 0 var(--space-xs);
     min-width: 4px;
   }
 }

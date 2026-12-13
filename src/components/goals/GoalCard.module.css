@@ -4,7 +4,7 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 18px;
-  padding: 16px 18px;
+  padding: var(--space-lg);
   box-shadow: var(--elevation-sm);
   display: flex;
   flex-direction: column;
@@ -107,7 +107,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.03em;
-  padding: 1.5px 5.5px;
+  padding: var(--space-2xs) var(--space-sm);
   border-radius: 5px;
   background: var(--surface-alt);
   color: var(--text-2);
@@ -117,7 +117,7 @@
 .metaRow {
   display: flex;
   align-items: center;
-  gap: 4.4px;
+  gap: var(--space-xs);
   font-size: 12px;
   line-height: 1;
   color: var(--text-3);
@@ -170,8 +170,8 @@
 .metricsSection {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 10px 12px;
+  gap: var(--space-sm);
+  padding: var(--space-md);
   background: var(--page);
   border-radius: 12px;
   border: 1px solid var(--border-subtle);
@@ -189,7 +189,7 @@
 .targetGroup {
   display: flex;
   flex-direction: column;
-  gap: 0px;
+  gap: var(--space-xs);
   min-width: 0;
 }
 
@@ -229,7 +229,7 @@
   border-radius: 999px;
   overflow: hidden;
   position: relative;
-  margin-top: 1px;
+  margin-top: var(--space-2xs);
 }
 
 .progressFill {
@@ -245,7 +245,7 @@
   flex-wrap: wrap;
   gap: 4px;
   font-size: 12px;
-  margin-top: 1px;
+  margin-top: var(--space-2xs);
 }
 
 .percentBadge {

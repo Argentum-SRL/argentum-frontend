@@ -1,6 +1,7 @@
 .title {
   font-size: 1.25rem;
   font-weight: 700;
+  line-height: var(--leading-snug);
   color: var(--text);
   margin-bottom: 6px;
 }
@@ -36,7 +37,7 @@
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  padding: 18px 12px;
+  padding: var(--space-xl) var(--space-md);
   border-radius: 12px;
   border: 1.5px solid var(--border);
   background: var(--surface);
@@ -79,6 +80,7 @@
 .currencyCode {
   font-size: 1.25rem;
   font-weight: 800;
+  line-height: var(--leading-tight);
   color: var(--text);
   letter-spacing: -0.5px;
 }

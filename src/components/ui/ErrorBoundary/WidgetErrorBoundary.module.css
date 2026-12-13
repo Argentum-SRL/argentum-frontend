@@ -5,7 +5,7 @@
   justify-content: center;
   text-align: center;
   padding: 1.5rem 1rem;
-  border-radius: var(--radius, 12px);
+  border-radius: var(--radius-control);
   background: var(--surface);
   border: 1px solid var(--border);
   min-height: 120px;

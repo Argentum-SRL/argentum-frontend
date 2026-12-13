@@ -23,29 +23,39 @@ La escala de espaciado de Argentum está calibrada para ofrecer ritmo vertical a
 | `--space-2xs` | `2px` | Ajustes sub-pixel, bordes internos, microalineación. |
 | `--space-xs` | `4px` | Padding interno de controles compactos. |
 | `--space-icon` | `6px` | Separación exclusiva entre ícono y texto; separación interna de controles. |
-| `--space-sm` | `8px` | Gap entre etiqueta y campo (`--modal-label-gap`), grupos de opciones (`--modal-option-gap`). |
+| `--space-sm` | `8px` | Gap entre etiqueta y campo (`--modal-label-gap`), grupos de opciones (`--modal-option-gap`), subtítulo de bloque (`--modal-section-title-gap`). |
 | `--space-md` | `12px` | Separación entre campos (`--modal-field-gap`), gap entre botones de footer (`--modal-footer-btn-gap`). |
-| `--space-lg` | `16px` | Valor base en 360px de `--modal-block-gap` (fluido de 15.61px a 20px), padding de tarjetas. |
-| `--space-xl` | `20px` | Valor `>= 768px` de `--modal-block-gap`, header a contenido (`--modal-header-gap`), padding lateral (`--modal-pad-x`). |
-| `--space-2xl` | `24px` | Separación vertical de último contenido a footer (`--modal-footer-gap`). |
-| `--space-3xl` | `32px` | Separación entre módulos o secciones mayores. |
+| `--space-lg` | `16px` | Padding de tarjetas y ritmo vertical móvil (`--module-gap-mobile`). |
+| `--space-xl` | `20px` | Header a contenido (`--modal-header-gap`), padding lateral (`--modal-pad-x`, `--container-px-mobile`). |
+| `--space-2xl` | `24px` | Valor desktop de `--modal-block-gap` (fluido de 18px a 24px), último contenido a footer (`--modal-footer-gap`), ritmo desktop (`--module-gap-desktop`). |
+| `--space-3xl` | `32px` | Separación entre módulos o secciones mayores y margen lateral tablet (`--container-px-tablet`). |
 | `--space-4xl` | `40px` | Márgenes estructurales y descansos visuales amplios. |
-| `--space-5xl` | `48px` | Separación máxima entre macrosecciones de layout. |
+| `--space-5xl` | `48px` | Separación máxima entre macrosecciones de layout y margen lateral desktop (`--container-px-desktop`). |
 
 ### 2.1 Escala Tipográfica Canónica y Contenedor Máximo (`tokens.css`)
 
 | Token | Valor | Uso Normativo |
 | :--- | :--- | :--- |
-| `--text-xs` | `0.6875rem` (11px) | Piso tipográfico de microetiquetas, badges y leyendas legibles. |
-| `--text-sm` | `0.75rem` (12px) | Metadatos, ayudas, subtítulos secundarios y etiquetas de campos. |
-| `--text-base` | `0.84375rem` (13.5px) | Texto de lectura estándar, filas de listas y botones secundarios. |
-| `--text-md` | `0.9375rem` (15px) | Títulos de tarjeta, controles desktop y texto destacado. |
-| `--text-lg` | `1.0625rem` (17px) | Subtítulos de sección y encabezados internos. |
+| `--text-xs` | `0.75rem` (12px) | Etiquetas secundarias, metadatos y badges legibles (piso global absoluto: 11px). |
+| `--text-sm` | `0.8125rem` (13px) | Textos auxiliares, subtítulos secundarios, ayudas y controles compactos. |
+| `--text-base` | `0.9375rem` (15px) | Texto estándar de interfaz, filas de listas, controles desktop y botones. |
+| `--text-md` | `1rem` (16px) | Lectura principal, títulos de tarjeta y controles móviles (anti-zoom iOS). |
+| `--text-lg` | `1.125rem` (18px) | Subtítulos de sección, títulos de tarjetas destacados y encabezados internos. |
 | `--text-xl` | `1.25rem` (20px) | Encabezados secundarios mayores y cifras destacadas. |
-| `--page-title-size` | `clamp(1.375rem, 1.15rem + 0.8vw, 1.625rem)` | Título principal de página (`h1`), fluido de 22px en celular a 26px en escritorio. |
+| `--page-title-size` | `clamp(1.375rem, 1.15rem + 0.6vw, 1.75rem)` | Título principal de página (`h1`), fluido de 22px en celular a 28px en escritorio. |
 | `--content-max-w` | `1440px` (`1600px` en `>= 1920px`, `1760px` en `>= 2560px`) | Ancho máximo centrado del contenedor `.content` de `AppLayout` (`margin-inline: auto`). |
 
-En monitores amplios, `tokens.css` escala la raíz `html` (`106.25%` desde `1920px` y `112.5%` desde `2560px`) junto con `--screen-scale` (`1`, `1.1`, `1.2`), manteniendo proporciones legibles en pantallas Full HD, QHD y 4K sin crear cortes ad-hoc en componentes.
+En monitores amplios, `tokens.css` escala la raíz `html` (`16.75px` desde `1920px` y `17.5px` desde `2560px`) junto con `--screen-scale` (`1`, `1.1`, `1.2`), manteniendo proporciones legibles en pantallas Full HD, QHD y 4K sin crear cortes ad-hoc en componentes.
+
+### 2.2 Escala Oficial de Interlineado (`--leading-*`, `tokens.css`)
+
+| Token | Valor | Uso Normativo |
+| :--- | :--- | :--- |
+| `--leading-none` | `1` | Cifras de una línea, badges compactos, íconos/avatares y step dots. |
+| `--leading-tight` | `1.15` | Títulos de página (`h1`), montos hero (`>= 20px`) y KPIs destacados. |
+| `--leading-snug` | `1.25` | Títulos de modal, títulos de tarjetas (`h2`/`h3`) y etiquetas de controles. |
+| `--leading-normal` | `1.45` | Cuerpo de texto, subtítulos, descripciones, alertas, ayudas y listas. |
+| `--leading-relaxed` | `1.6` | Párrafos largos de lectura (`TermsPage`, estados vacíos, onboarding narrativo). |
 
 ---
 
@@ -275,24 +285,24 @@ El sistema de espaciado para formularios, modales y hojas inferiores de Argentum
 | `--modal-label-gap` | `8px` | Separación vertical entre etiqueta, texto de ayuda o mensaje de error y su control. El texto de ayuda va adentro del campo. |
 | `--modal-option-gap` | `8px` | Separación entre ítems de una misma pregunta: filas de opciones/toggles, radios, chips, tarjetas de lista corta, pestañas (`[data-modal-options]`). |
 | `--modal-field-gap` | `12px` | Separación vertical entre campos consecutivos dentro del mismo bloque temático (misma pregunta o tema). |
-| `--modal-block-gap` | `clamp(15.61px, calc(12.4706px + 0.9804vw), 20px)` (`15.61px` en 320px, `16px` en 360px, `20px` desde 768px) | Separación vertical fluida entre bloques temáticos independientes (preguntas distintas). Se reduce progresivamente en celulares sin cortes fijos. |
-| `--modal-section-title-gap` | `10px` | Separación vertical entre el subtítulo de un bloque y su primer elemento. |
+| `--modal-block-gap` | `clamp(18px, calc(15.6471px + 0.7353vw), 24px)` (`18px` en 320px hasta `24px` en escritorio) | Separación vertical fluida entre bloques temáticos independientes (preguntas distintas). Garantiza razón Gestalt `>= 2:1` respecto a `--modal-label-gap` (`8px`). |
+| `--modal-section-title-gap` | `var(--space-sm)` (`8px`) | Separación vertical entre el subtítulo de un bloque y su primer elemento. |
 | `--modal-header-gap` | `20px` | Separación vertical entre el encabezado del modal y el primer bloque de contenido. |
 | `--modal-footer-gap` | `24px` | Separación vertical entre el último bloque de contenido y la botonera del pie (footer). |
 | `--modal-footer-btn-gap` | `12px` | Separación (gap) horizontal o vertical entre los botones de acción del footer. |
 | `--modal-footer-pad-bottom` | `max(24px, calc(env(safe-area-inset-bottom, 0px) + 16px))` (`< 768px` / `max-width: 767.98px`); `20px` (`--space-xl`, `>= 768px`) | Margen inferior del pie de modales y hojas hacia el borde. En móvil suma 16px al área segura (mínimo 24px) para despejar vidrios templados, fundas y el borde inferior donde el toque es menos preciso. |
 | `--modal-pad-x` | `20px` | Relleno lateral uniforme en el cuerpo y pie del modal. |
 
-Regla de Gestalt: ninguna distancia entre campos (`12px`) puede ser mayor o igual que la distancia entre bloques (`15.61px–20px`). Los grupos de opciones (`8px`) y las etiquetas/ayudas (`8px`) se mantienen cohesionados con su control.
+Regla de Gestalt: ninguna distancia entre campos (`12px`) puede ser mayor o igual que la distancia entre bloques (`18px–24px`), y la distancia entre bloques mantiene razón `>= 2:1` frente a `--modal-label-gap` (`8px`). Los grupos de opciones (`8px`) y las etiquetas/ayudas (`8px`) se mantienen cohesionados con su control.
 
 ### Mecanismo Único por Atributos de Marcado
 Para evitar CSS duplicado o ad-hoc en cada modal, el espaciado se gobierna centralizadamente desde `Modal.module.css` mediante atributos HTML semánticos:
 - `[data-modal-frame]`: Contenedores estructurales (slide, `modalContainer`, `formContainer`, `slidesContainer`, `mobileDrawerContainer`, etc.). Aplica `display: flex; flex-direction: column; gap: 0; width: 100%; min-height: 0;`. Header, cuerpo y footer se separan exclusivamente por sus tokens normativos, nunca por gap del frame estructural.
-- `[data-modal-stack]`: SOLO el contenedor del CUERPO del modal (el área de contenido scrolleable o editable). Gap = `--modal-block-gap` (fluido 15.61px–20px). NUNCA en contenedores estructurales ni en elementos que contengan directamente header o footer (R26 = 0).
+- `[data-modal-stack]`: SOLO el contenedor del CUERPO del modal (el área de contenido scrolleable o editable). Gap = `--modal-block-gap` (fluido 18px–24px). NUNCA en contenedores estructurales ni en elementos que contengan directamente header o footer (R26 = 0).
 - `[data-modal-block]`: Contenedor de un grupo de elementos de UNA sola pregunta o tema con gap `--modal-field-gap` (12px). Un aviso/alerta que comenta al grupo va dentro del mismo bloque a 12px.
 - `[data-modal-field]`: Contenedor de control + su etiqueta/ayuda/error con gap `--modal-label-gap` (8px). El texto de ayuda vive DENTRO del campo, debajo del control, sin márgenes propios inline.
 - `[data-modal-options]`: Contenedor de lista de ítems de una misma pregunta (toggles, tarjetas de opción, radios, chips) con gap `--modal-option-gap` (8px).
-- `[data-modal-section-title]`: Subtítulo o encabezado de bloque; aplica `margin-bottom: var(--modal-section-title-gap)` (10px).
+- `[data-modal-section-title]`: Subtítulo o encabezado de bloque; aplica `margin-bottom: var(--modal-section-title-gap)` (`8px`).
 - `[data-modal-delete]`: Identifica la acción destructiva de eliminar la entidad del modal (regla **F2**); se ubica exclusivamente como último elemento del contenido (último bloque), nunca en el encabezado ni en el pie.
 - **Prohibición de estilos inline en modales (R27):** Queda terminantemente prohibido usar estilos inline con `margin` o `padding` vertical para forzar separaciones dentro de modales; el ritmo visual se gobierna exclusivamente por los tokens y atributos del sistema.
 
@@ -385,7 +395,7 @@ Todos los carruseles horizontales de tarjetas de billeteras o crédito dentro de
   - Sangrado lateral *full-bleed*: `margin-inline: calc(-1 * var(--modal-pad-x))` con comentario `r03-ok`, compensado exactamente con `padding-inline: var(--modal-pad-x)` y `scroll-padding-inline: var(--modal-pad-x)`. La primera card queda perfectamente alineada al contenido (a 20px) y al deslizar se ve continua hasta el borde del modal.
   - Alojamiento vertical de sombras: `padding-top: var(--carousel-reach-top)` (10px) y `padding-bottom: var(--carousel-reach-bottom)` (20px), correspondientes al alcance real y levantamiento de `--elevation-selection-carousel` en Light y Dark Mode.
   - Compensación vertical sin agrandar el layout: `margin-top: calc(-1 * var(--carousel-reach-top))` y `margin-bottom: calc(-1 * var(--carousel-reach-bottom))` con el comentario normativo de patrón (4): `/* r03-ok: compensa el padding que aloja la sombra de selección para que el carrusel mida lo mismo que sus cards */`.
-  - Resultado: la distancia visible de la etiqueta a la card es exactamente `--modal-label-gap` (8px) y de la card al siguiente bloque es `--modal-block-gap` (fluido 15.61px–20px; 16px en 360px y 20px desde 768px) o `--modal-footer-gap` (24px), sin holguras sobrantes.
+  - Resultado: la distancia visible de la etiqueta a la card es exactamente `--modal-label-gap` (8px) y de la card al siguiente bloque es `--modal-block-gap` (fluido 18px–24px) o `--modal-footer-gap` (24px), sin holguras sobrantes.
 - **Pista (`[data-modal-carousel-track]`):**
   - Flexbox en fila con `gap: 12px` y `scroll-snap-type: x mandatory`.
   - Centrado automático cuando hay una sola card (`carouselCenter`) y alineación al inicio (`carouselStart`) cuando hay varias.
@@ -537,7 +547,7 @@ La arquitectura responsive de Argentum usa tres rangos oficiales, idénticos en 
 | `768px - 1023,98px` | Tablet | `@media (min-width: 768px) and (max-width: 1023.98px)` | Modales flotantes centrados |
 | `>= 1024px` | Escritorio | `@media (min-width: 1024px)` | Layout de escritorio completo |
 
-- **Escala de pantallas grandes:** `min-width: 1440px`, `1920px` y `2560px` se permiten **solo** en `src/styles/tokens.css` para el factor `--screen-scale` (`1`, `1.1`, `1.2`), el ancho máximo centrado `--content-max-w` (`1440px` / `1600px` / `1760px`) y el escalado raíz en `html` (`106.25%` desde `1920px`, `112.5%` desde `2560px`).
+- **Escala de pantallas grandes:** `min-width: 1440px`, `1920px` y `2560px` se permiten **solo** en `src/styles/tokens.css` para el factor `--screen-scale` (`1`, `1.1`, `1.2`), el ancho máximo centrado `--content-max-w` (`1440px` / `1600px` / `1760px`) y el escalado raíz en `html` (`16.75px` desde `1920px`, `17.5px` desde `2560px`).
 - **Tailwind restringido a cortes oficiales (`T-A7`):** `tailwind.config.js` solo declara `md: '768px'` y `lg: '1024px'`. Quedan prohibidos `xs:`, `sm:`, `xl:` y `2xl:` en todo `src/**/*.tsx`.
 - **Bloques `@media` consolidados (`R8`):** cada archivo `.css` físico contiene como máximo un bloque `@media` por condición normalizada, siempre después de las reglas base (`cascadaMedia.test.ts` cubre también descendientes/modificadores base posteriores a `@media (max-width: 767.98px)`).
 - **Foco accesible válido (`AC.9`):** `--focus-ring` es un valor de `box-shadow` y **nunca** debe usarse como color dentro de `outline` (usar `outline: 2px solid var(--primary); outline-offset: 2px;` o `box-shadow: var(--focus-ring);`), y se prohíbe el selector duplicado `:focus-visible:focus-visible`.

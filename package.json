@@ -19,6 +19,7 @@
     "audit:modales": "vitest run src/components/ui/Modal/alturaModales.test.ts",
     "audit:plata": "node scripts/audit-formulas-plata.mjs",
     "audit:autofocus": "node scripts/audit-no-autofocus.mjs",
+    "audit:avisos": "vitest run src/utils/textosCartelitos.test.ts src/data/catalogoAvisos.test.ts",
     "catalogo:avisos": "node scripts/generar-catalogo-avisos.mjs",
     "test": "vitest run"
   },

@@ -195,10 +195,7 @@ p, h1, h2, h3, h4, h5, h6 {
   --card-preview-light-text: #1E293B;
   --card-preview-light-muted: #64748B;
 
-  /* ── Layout y héroes móviles ── */
-  --container-px-mobile: 20px;
-  --container-px-tablet: 32px;
-  --container-px-desktop: 48px;
+  /* ── Héroes móviles Light ── */
   --auth-hero-bg: #0A1938;
   --auth-hero-gradient: radial-gradient(ellipse 95% 75% at 28% 34%, #18376E 0%, #0D2045 52%, #0A1938 100%);
   --auth-hero-mobile-gradient: radial-gradient(ellipse 125% 58% at 50% 18%, #18366B 0%, #0E2248 54%, #0A1938 100%);

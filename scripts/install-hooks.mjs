@@ -2,7 +2,7 @@
  * scripts/install-hooks.mjs — Instalador del hook pre-push para el candado de diseño unificado.
  *
  * Se ejecuta automáticamente en "prepare", "predev" y "predev:clean".
- * Verifica reglas de diseño, elevación y altura de modales antes de cada git push.
+ * Verifica reglas de diseño, elevación, altura de modales y avisos/catálogo web antes de cada git push.
  */
 
 import fs from 'node:fs';
@@ -78,6 +78,9 @@ const hookLines = [
     'de sombra no tokenizadas (ELEVATION_SYSTEM.md). Corregilas y volvé a intentar."; exit 1; }',
   'npm run audit:modales || { echo "Push cancelado: hay un modal o una hoja con un alto fijo. ' +
     'Tiene que medir lo que mide su contenido (DISENO_UNIFICADO.md, Altura de modales). ' +
+    'Corregilo y volvé a intentar."; exit 1; }',
+  'npm run audit:avisos || { echo "Push cancelado: hay cartelitos fuera de REGLAS_TEXTOS_WEB ' +
+    'o el catálogo de avisos está desactualizado (corré npm run catalogo:avisos). ' +
     'Corregilo y volvé a intentar."; exit 1; }'
 ];
 const hookContent = hookLines.join('\n') + '\n';

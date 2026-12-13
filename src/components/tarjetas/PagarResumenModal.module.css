@@ -168,7 +168,7 @@
 /* ── Quick Amount Chips ──────────────────────────────────────────────────── */
 .quickChipsRow {
   display: flex;
-  gap: 6px;
+  gap: var(--space-sm);
   flex-wrap: wrap;
   align-items: center;
   margin-top: 2px;
@@ -188,11 +188,11 @@
   box-shadow: var(--elevation-none);
 }
 
-/* Gap 6px en .quickChipsRow limita expansión horizontal a -3px sin superposición */
+/* Gap 8px en .quickChipsRow permite expandir horizontalmente hasta -4px sin superposición */
 .quickChip::before {
   content: '';
   position: absolute;
-  inset: -9px -3px;
+  inset: -9px -4px;
 }
 
 .quickChipActive {
@@ -522,12 +522,7 @@
   }
 
   .modalHeader {
-    padding: 14px var(--modal-pad-x) 12px; /* Separación lateral oficial */
-  }
-  
-  .modalBody {
-    padding: 14px var(--modal-pad-x); /* Separación lateral oficial */
-    gap: var(--modal-field-gap); /* Separación estándar entre campos */
+    padding: var(--space-lg) var(--modal-pad-x) 0; /* Sin bottom para respetar --modal-header-gap */
   }
   
   .montoHeroAmountDisplay {

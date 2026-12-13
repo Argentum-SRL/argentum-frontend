@@ -779,12 +779,7 @@
 /* ── Responsive Mobile (<768px) ──────────────────────────────────────────── */
 @media (max-width: 767.98px) {
   .formHeader {
-    padding: 2px var(--modal-pad-x) 6px;
-  }
-
-  .formBody {
-    padding: 4px var(--modal-pad-x) var(--modal-footer-gap); /* Separación lateral y pie oficial */
-    gap: var(--modal-field-gap); /* Separación estándar entre campos */
+    padding: var(--space-xs) var(--modal-pad-x) 0;
   }
 
   .redGrid {

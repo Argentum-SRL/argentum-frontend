@@ -803,7 +803,7 @@ export default function SuscripcionModal({
               <div className={`${styles.formBody} ${styles.formBodyWithHeader}`}>
                 {/* Header del formulario */}
                 <div className={styles.formHeader}>
-                  {!isEdit ? (
+                  {!isEdit && (
                     <IconButton
                       variant="subtle"
                       size="md"
@@ -812,8 +812,6 @@ export default function SuscripcionModal({
                     >
                       <ChevronLeft size={20} strokeWidth={1.75} aria-hidden="true" />
                     </IconButton>
-                  ) : (
-                    <div style={{ width: 32 }} />
                   )}
 
                   {/* Preview del servicio con edición en línea del nombre */}
@@ -934,7 +932,7 @@ export default function SuscripcionModal({
                     </div>
                   </div>
 
-                  {/* Bloque 2: Método de cobro y carrusel de medios */}
+                  {/* Bloque 2: Método de cobro */}
                   <div data-modal-block>
                     <div className={styles.formField} data-modal-field>
                       <label className={styles.fieldLabel}>¿Cómo se cobra?</label>
@@ -960,7 +958,10 @@ export default function SuscripcionModal({
                         ariaLabel="Método de cobro"
                       />
                     </div>
+                  </div>
 
+                  {/* Bloque 3: Billetera o tarjeta seleccionada */}
+                  <div data-modal-block>
                     <div className={styles.formField} data-modal-field>
                       <label className={styles.fieldLabel}>
                         {metodoCobro === 'tarjeta'

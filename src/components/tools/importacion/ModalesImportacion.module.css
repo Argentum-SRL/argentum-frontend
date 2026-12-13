@@ -14,7 +14,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px var(--modal-pad-x) 10px; /* Separación lateral oficial */
+  padding: var(--modal-pad-x) var(--modal-pad-x) 0; /* Sin bottom para respetar --modal-header-gap */
   flex-shrink: 0;
 }
 
@@ -28,7 +28,7 @@
 }
 
 .formBody {
-  padding: 16px var(--modal-pad-x) var(--modal-footer-gap); /* Separación lateral y pie oficial */
+  padding: var(--modal-header-gap) var(--modal-pad-x) var(--modal-footer-gap); /* Separación header, lateral y pie oficial */
   display: flex;
   flex-direction: column;
   gap: var(--modal-field-gap); /* Separación estándar entre campos */

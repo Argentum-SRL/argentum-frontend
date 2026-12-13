@@ -709,140 +709,144 @@ export const TarjetaModal: React.FC = () => {
               </div>
 
               <div className={styles.formBody} data-modal-stack>
+                {/* Bloque 1: Red de la tarjeta y últimos 4 dígitos */}
                 <div data-modal-block>
-
-                {/* Red de la tarjeta (Apple Interactive Brand Tiles con efecto 3D Wallet) */}
-                <div className={styles.formField} data-modal-field>
-                  <label className={styles.fieldLabel}>Red de la tarjeta</label>
-                  <div className={styles.redGrid}>
-                    {Object.entries(RED_CUSTOM_LABELS).map(([id, label]) => {
-                      const isActive = state.red === id
-                      return (
-                        <button
-                          type="button"
-                          key={id}
-                          data-active={isActive}
-                          className={styles.redTile}
-                          onClick={() => dispatch({ type: 'SET_FIELD', field: 'red', value: id })}
-                          title={label}
-                          aria-label={`Seleccionar red ${label}`}
-                        >
-                          <div className={styles.redLogoWrapper}>
-                            {RED_LOGOS[id] ? (
-                              <img
-                                src={RED_LOGOS[id]}
-                                alt={label}
-                                className={styles.networkLogoImg}
-                              />
-                            ) : (
-                              <span style={{ fontSize: '11px', fontWeight: 800 }}>{label}</span>
-                            )}
-                          </div>
-                          <span className={styles.redTileLabel} title={label}>{label}</span>
-                        </button>
-                      )
-                    })}
-                  </div>
-                </div>
-
-                {/* Últimos 4 Dígitos en un único renglón estricto */}
-                {recuperado && (
-                  <div className={modalStyles.borradorBanner} role="status">
-                    <span className={modalStyles.borradorText}>
-                      Se recuperó lo que estabas cargando.
-                    </span>
-                    <button
-                      type="button"
-                      className={modalStyles.borradorBtn}
-                      onClick={descartar}
-                    >
-                      Descartar
-                    </button>
-                  </div>
-                )}
-                <div className={styles.formField} data-modal-field>
-                  <label className={styles.fieldLabel} htmlFor="tarjeta-ultimos4">
-                    Últimos 4 dígitos
-                  </label>
-                  <div className={styles.cardDigitsHero}>
-                    <span className={styles.cardDigitsPrefix}>•••• •••• ••••</span>
-                    <input
-                      id="tarjeta-ultimos4"
-                      name="nombre"
-                      className={styles.cardDigitsInput}
-                      value={state.ultimos4}
-                      onChange={(e) => {
-                        const val = e.target.value.replace(/\D/g, '').slice(0, 4)
-                        dispatch({ type: 'SET_FIELD', field: 'ultimos4', value: val })
-                        if (fieldErrors.nombre) setFieldErrors({})
-                      }}
-                      aria-invalid={fieldErrors.nombre ? true : undefined}
-                      aria-describedby={
-                        fieldErrors.nombre ? 'tarjeta-ultimos4-error' : undefined
-                      }
-                      placeholder="0000"
-                      maxLength={4}
-                      inputMode="numeric"
-                      autoFocus={esPunteroFino()}
-                    />
-                  </div>
-                  {fieldErrors.nombre && (
-                    <p id="tarjeta-ultimos4-error" className={fieldStyles.error}>
-                      {fieldErrors.nombre}
-                    </p>
-                  )}
-                </div>
-
-                {/* Apodo / Identificador */}
-                <div className={styles.formField} data-modal-field>
-                  <label className={styles.fieldLabel} htmlFor="tarjeta-apodo">
-                    Apodo
-                  </label>
-                  <input
-                    id="tarjeta-apodo"
-                    type="text"
-                    maxLength={50}
-                    className={styles.fieldInput}
-                    value={state.apodo}
-                    onChange={(e) => dispatch({ type: 'SET_FIELD', field: 'apodo', value: e.target.value })}
-                    placeholder="Ej. Black Signature, Platinum Rewards, Titanium"
-                  />
-                  <span className={styles.fieldHint}>
-                    Alias para identificarla al instante en tus resúmenes y al registrar consumos por WhatsApp (ej. &quot;pagué con la Signature&quot;).
-                  </span>
-                </div>
-
-                {/* Selector de billetera solo si no viene fija */}
-                {(!data.billeteraId && !data.tarjeta && bancarias.length > 0) && (
+                  {/* Red de la tarjeta (Apple Interactive Brand Tiles con efecto 3D Wallet) */}
                   <div className={styles.formField} data-modal-field>
-                    <label className={styles.fieldLabel}>Cuenta bancaria asociada</label>
-                    <div data-modal-carousel>
-                      <div data-modal-carousel-track ref={carouselRef}>
-                        {bancarias.map((b: Billetera) => (
-                          <SelectableSurface
-                            key={b.id}
-                            selected={state.billeteraId === b.id}
-                            onClick={() => {
-                              dispatch({ type: 'SET_FIELD', field: 'billeteraId', value: b.id })
-                              dispatch({ type: 'SET_FIELD', field: 'moneda', value: b.moneda })
-                            }}
-                            ref={(el) => {
-                              if (el) cardRefs.current.set(b.id, el)
-                              else cardRefs.current.delete(b.id)
-                            }}
-                            aria-label={`Seleccionar ${b.nombre}`}
+                    <label className={styles.fieldLabel}>Red de la tarjeta</label>
+                    <div className={styles.redGrid}>
+                      {Object.entries(RED_CUSTOM_LABELS).map(([id, label]) => {
+                        const isActive = state.red === id
+                        return (
+                          <button
+                            type="button"
+                            key={id}
+                            data-active={isActive}
+                            className={styles.redTile}
+                            onClick={() => dispatch({ type: 'SET_FIELD', field: 'red', value: id })}
+                            title={label}
+                            aria-label={`Seleccionar red ${label}`}
                           >
-                            <BilleteraCard
-                              billetera={b}
-                              variant="select"
-                            />
-                          </SelectableSurface>
-                        ))}
+                            <div className={styles.redLogoWrapper}>
+                              {RED_LOGOS[id] ? (
+                                <img
+                                  src={RED_LOGOS[id]}
+                                  alt={label}
+                                  className={styles.networkLogoImg}
+                                />
+                              ) : (
+                                <span style={{ fontSize: '11px', fontWeight: 800 }}>{label}</span>
+                              )}
+                            </div>
+                            <span className={styles.redTileLabel} title={label}>{label}</span>
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Últimos 4 Dígitos en un único renglón estricto */}
+                  {recuperado && (
+                    <div className={modalStyles.borradorBanner} role="status">
+                      <span className={modalStyles.borradorText}>
+                        Se recuperó lo que estabas cargando.
+                      </span>
+                      <button
+                        type="button"
+                        className={modalStyles.borradorBtn}
+                        onClick={descartar}
+                      >
+                        Descartar
+                      </button>
+                    </div>
+                  )}
+                  <div className={styles.formField} data-modal-field>
+                    <label className={styles.fieldLabel} htmlFor="tarjeta-ultimos4">
+                      Últimos 4 dígitos
+                    </label>
+                    <div className={styles.cardDigitsHero}>
+                      <span className={styles.cardDigitsPrefix}>•••• •••• ••••</span>
+                      <input
+                        id="tarjeta-ultimos4"
+                        name="nombre"
+                        className={styles.cardDigitsInput}
+                        value={state.ultimos4}
+                        onChange={(e) => {
+                          const val = e.target.value.replace(/\D/g, '').slice(0, 4)
+                          dispatch({ type: 'SET_FIELD', field: 'ultimos4', value: val })
+                          if (fieldErrors.nombre) setFieldErrors({})
+                        }}
+                        aria-invalid={fieldErrors.nombre ? true : undefined}
+                        aria-describedby={
+                          fieldErrors.nombre ? 'tarjeta-ultimos4-error' : undefined
+                        }
+                        placeholder="0000"
+                        maxLength={4}
+                        inputMode="numeric"
+                        autoFocus={esPunteroFino()}
+                      />
+                    </div>
+                    {fieldErrors.nombre && (
+                      <p id="tarjeta-ultimos4-error" className={fieldStyles.error}>
+                        {fieldErrors.nombre}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                {/* Bloque 2: Apodo / Identificador */}
+                <div data-modal-block>
+                  <div className={styles.formField} data-modal-field>
+                    <label className={styles.fieldLabel} htmlFor="tarjeta-apodo">
+                      Apodo
+                    </label>
+                    <input
+                      id="tarjeta-apodo"
+                      type="text"
+                      maxLength={50}
+                      className={styles.fieldInput}
+                      value={state.apodo}
+                      onChange={(e) => dispatch({ type: 'SET_FIELD', field: 'apodo', value: e.target.value })}
+                      placeholder="Ej. Black Signature, Platinum Rewards, Titanium"
+                    />
+                    <span className={styles.fieldHint}>
+                      Alias para identificarla al instante en tus resúmenes y al registrar consumos por WhatsApp (ej. &quot;pagué con la Signature&quot;).
+                    </span>
+                  </div>
+                </div>
+
+                {/* Bloque 3: Cuenta bancaria asociada (solo si no viene fija) */}
+                {(!data.billeteraId && !data.tarjeta && bancarias.length > 0) && (
+                  <div data-modal-block>
+                    <div className={styles.formField} data-modal-field>
+                      <label className={styles.fieldLabel}>Cuenta bancaria asociada</label>
+                      <div data-modal-carousel>
+                        <div data-modal-carousel-track ref={carouselRef}>
+                          {bancarias.map((b: Billetera) => (
+                            <SelectableSurface
+                              key={b.id}
+                              selected={state.billeteraId === b.id}
+                              onClick={() => {
+                                dispatch({ type: 'SET_FIELD', field: 'billeteraId', value: b.id })
+                                dispatch({ type: 'SET_FIELD', field: 'moneda', value: b.moneda })
+                              }}
+                              ref={(el) => {
+                                if (el) cardRefs.current.set(b.id, el)
+                                else cardRefs.current.delete(b.id)
+                              }}
+                              aria-label={`Seleccionar ${b.nombre}`}
+                            >
+                              <BilleteraCard
+                                billetera={b}
+                                variant="select"
+                              />
+                            </SelectableSurface>
+                          ))}
+                        </div>
                       </div>
                     </div>
                   </div>
                 )}
-                </div>
               </div>
 
               <div className={modalStyles.footer}>
@@ -900,165 +904,168 @@ export const TarjetaModal: React.FC = () => {
               </div>
 
               <div className={styles.formBody} data-modal-stack>
+                {/* Bloque 1: Fechas del resumen */}
                 <div data-modal-block>
-
-                {/* Fechas del resumen */}
-                <div className={styles.formField} data-modal-field>
-                  <div className={styles.fieldHeader}>
-                    <label className={styles.fieldLabel}>Fechas del resumen</label>
-                    <span className={styles.fieldHintTighter}>
-                      <TextoConAyuda
-                        texto="Las tres figuran en tu último resumen."
-                        ayuda={AYUDAS.cierreVencimiento}
-                      />
-                    </span>
-                  </div>
-                  <div className={styles.fechasResumenGrid}>
-                    <div className={styles.fechaCol}>
-                      <label className={styles.subFieldLabel} htmlFor="tarjeta-proximo-cierre">
-                        Próximo cierre
-                      </label>
-                      <input
-                        id="tarjeta-proximo-cierre"
-                        name="proximo_cierre"
-                        type="text"
-                        inputMode="numeric"
-                        placeholder="dd/mm"
-                        maxLength={5}
-                        className={styles.dateInput}
-                        value={state.proximoCierre}
-                        onChange={(e) => {
-                          handleDateInputChange('proximoCierre', e.target.value)
-                          if (fieldErrors.proximo_cierre) setFieldErrors({})
-                        }}
-                        onBlur={() => handleDateBlur('proximoCierre')}
-                        aria-invalid={fieldErrors.proximo_cierre ? true : undefined}
-                        aria-describedby={
-                          fieldErrors.proximo_cierre
-                            ? 'tarjeta-proximo-cierre-error'
-                            : undefined
-                        }
-                        required
-                      />
-                      {fieldErrors.proximo_cierre && (
-                        <p id="tarjeta-proximo-cierre-error" className={fieldStyles.error}>
-                          {fieldErrors.proximo_cierre}
-                        </p>
-                      )}
-                    </div>
-                    <div className={styles.fechaCol}>
-                      <label className={styles.subFieldLabel} htmlFor="tarjeta-proximo-vencimiento">
-                        Próximo vencimiento
-                      </label>
-                      <input
-                        id="tarjeta-proximo-vencimiento"
-                        name="proximo_vencimiento"
-                        type="text"
-                        inputMode="numeric"
-                        placeholder="dd/mm"
-                        maxLength={5}
-                        className={styles.dateInput}
-                        value={state.proximoVencimiento}
-                        onChange={(e) => {
-                          handleDateInputChange('proximoVencimiento', e.target.value)
-                          if (fieldErrors.proximo_vencimiento) setFieldErrors({})
-                        }}
-                        onBlur={() => handleDateBlur('proximoVencimiento')}
-                        aria-invalid={
-                          fieldErrors.proximo_vencimiento ? true : undefined
-                        }
-                        aria-describedby={
-                          fieldErrors.proximo_vencimiento
-                            ? 'tarjeta-proximo-vencimiento-error'
-                            : undefined
-                        }
-                        required
-                      />
-                      {fieldErrors.proximo_vencimiento && (
-                        <p
-                          id="tarjeta-proximo-vencimiento-error"
-                          className={fieldStyles.error}
-                        >
-                          {fieldErrors.proximo_vencimiento}
-                        </p>
-                      )}
-                    </div>
-                    <div className={styles.fechaCol}>
-                      <label className={styles.subFieldLabel} htmlFor="tarjeta-ultimo-cierre">
-                        Último cierre (opcional)
-                      </label>
-                      <input
-                        id="tarjeta-ultimo-cierre"
-                        name="ultimo_cierre"
-                        type="text"
-                        inputMode="numeric"
-                        placeholder="dd/mm"
-                        maxLength={5}
-                        className={styles.dateInput}
-                        value={state.ultimoCierre}
-                        onChange={(e) => {
-                          handleDateInputChange('ultimoCierre', e.target.value)
-                          if (fieldErrors.ultimo_cierre) setFieldErrors({})
-                        }}
-                        onBlur={() => handleDateBlur('ultimoCierre')}
-                        aria-invalid={fieldErrors.ultimo_cierre ? true : undefined}
-                        aria-describedby={
-                          fieldErrors.ultimo_cierre
-                            ? 'tarjeta-ultimo-cierre-error'
-                            : undefined
-                        }
-                      />
-                      {fieldErrors.ultimo_cierre && (
-                        <p id="tarjeta-ultimo-cierre-error" className={fieldStyles.error}>
-                          {fieldErrors.ultimo_cierre}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Límite de Crédito (Componente Universal MontoInput) */}
-                <div className={styles.formField} data-modal-field>
-                  <MontoInput
-                    id="tarjeta-limite-credito"
-                    name="limite_credito"
-                    label="Límite de crédito"
-                    value={state.limiteCredito}
-                    onChange={(v) => {
-                      dispatch({ type: 'SET_FIELD', field: 'limiteCredito', value: v })
-                      if (fieldErrors.limite_credito) setFieldErrors({})
-                    }}
-                    error={fieldErrors.limite_credito || null}
-                    moneda={state.moneda}
-                    allowDecimals
-                  />
-                </div>
-
-                {/* Percepción Moneda Extranjera (Settings Row Card) */}
-                <div className={styles.formField} data-modal-field>
-                  <div className={styles.percepcionCard}>
-                    <div className={styles.percepcionInfo}>
-                      <span className={styles.percepcionTitle}>Recargo compras en Dólares</span>
-                      <span className={styles.percepcionSubtitle}>
-                        Percepción impositiva para gastos en el exterior
+                  <div className={styles.formField} data-modal-field>
+                    <div className={styles.fieldHeader}>
+                      <label className={styles.fieldLabel}>Fechas del resumen</label>
+                      <span className={styles.fieldHintTighter}>
+                        <TextoConAyuda
+                          texto="Las tres figuran en tu último resumen."
+                          ayuda={AYUDAS.cierreVencimiento}
+                        />
                       </span>
                     </div>
-                    <div className={styles.percepcionBadgeInput}>
-                      <input
-                        aria-label="Recargo compras en Dólares (%)"
-                        id="percepcion-me"
-                        type="number"
-                        min={0}
-                        max={100}
-                        step="0.5"
-                        className={styles.percepcionInputNumber}
-                        value={state.percepcionMonedaExtranjera}
-                        onChange={(e) => dispatch({ type: 'SET_FIELD', field: 'percepcionMonedaExtranjera', value: Number(e.target.value) })}
-                      />
-                      <span className={styles.percepcionSuffixText}>%</span>
+                    <div className={styles.fechasResumenGrid}>
+                      <div className={styles.fechaCol}>
+                        <label className={styles.subFieldLabel} htmlFor="tarjeta-proximo-cierre">
+                          Próximo cierre
+                        </label>
+                        <input
+                          id="tarjeta-proximo-cierre"
+                          name="proximo_cierre"
+                          type="text"
+                          inputMode="numeric"
+                          placeholder="dd/mm"
+                          maxLength={5}
+                          className={styles.dateInput}
+                          value={state.proximoCierre}
+                          onChange={(e) => {
+                            handleDateInputChange('proximoCierre', e.target.value)
+                            if (fieldErrors.proximo_cierre) setFieldErrors({})
+                          }}
+                          onBlur={() => handleDateBlur('proximoCierre')}
+                          aria-invalid={fieldErrors.proximo_cierre ? true : undefined}
+                          aria-describedby={
+                            fieldErrors.proximo_cierre
+                              ? 'tarjeta-proximo-cierre-error'
+                              : undefined
+                          }
+                          required
+                        />
+                        {fieldErrors.proximo_cierre && (
+                          <p id="tarjeta-proximo-cierre-error" className={fieldStyles.error}>
+                            {fieldErrors.proximo_cierre}
+                          </p>
+                        )}
+                      </div>
+                      <div className={styles.fechaCol}>
+                        <label className={styles.subFieldLabel} htmlFor="tarjeta-proximo-vencimiento">
+                          Próximo vencimiento
+                        </label>
+                        <input
+                          id="tarjeta-proximo-vencimiento"
+                          name="proximo_vencimiento"
+                          type="text"
+                          inputMode="numeric"
+                          placeholder="dd/mm"
+                          maxLength={5}
+                          className={styles.dateInput}
+                          value={state.proximoVencimiento}
+                          onChange={(e) => {
+                            handleDateInputChange('proximoVencimiento', e.target.value)
+                            if (fieldErrors.proximo_vencimiento) setFieldErrors({})
+                          }}
+                          onBlur={() => handleDateBlur('proximoVencimiento')}
+                          aria-invalid={
+                            fieldErrors.proximo_vencimiento ? true : undefined
+                          }
+                          aria-describedby={
+                            fieldErrors.proximo_vencimiento
+                              ? 'tarjeta-proximo-vencimiento-error'
+                              : undefined
+                          }
+                          required
+                        />
+                        {fieldErrors.proximo_vencimiento && (
+                          <p
+                            id="tarjeta-proximo-vencimiento-error"
+                            className={fieldStyles.error}
+                          >
+                            {fieldErrors.proximo_vencimiento}
+                          </p>
+                        )}
+                      </div>
+                      <div className={styles.fechaCol}>
+                        <label className={styles.subFieldLabel} htmlFor="tarjeta-ultimo-cierre">
+                          Último cierre (opcional)
+                        </label>
+                        <input
+                          id="tarjeta-ultimo-cierre"
+                          name="ultimo_cierre"
+                          type="text"
+                          inputMode="numeric"
+                          placeholder="dd/mm"
+                          maxLength={5}
+                          className={styles.dateInput}
+                          value={state.ultimoCierre}
+                          onChange={(e) => {
+                            handleDateInputChange('ultimoCierre', e.target.value)
+                            if (fieldErrors.ultimo_cierre) setFieldErrors({})
+                          }}
+                          onBlur={() => handleDateBlur('ultimoCierre')}
+                          aria-invalid={fieldErrors.ultimo_cierre ? true : undefined}
+                          aria-describedby={
+                            fieldErrors.ultimo_cierre
+                              ? 'tarjeta-ultimo-cierre-error'
+                              : undefined
+                          }
+                        />
+                        {fieldErrors.ultimo_cierre && (
+                          <p id="tarjeta-ultimo-cierre-error" className={fieldStyles.error}>
+                            {fieldErrors.ultimo_cierre}
+                          </p>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </div>
+
+                {/* Bloque 2: Límite de Crédito (Componente Universal MontoInput) */}
+                <div data-modal-block>
+                  <div className={styles.formField} data-modal-field>
+                    <MontoInput
+                      id="tarjeta-limite-credito"
+                      name="limite_credito"
+                      label="Límite de crédito"
+                      value={state.limiteCredito}
+                      onChange={(v) => {
+                        dispatch({ type: 'SET_FIELD', field: 'limiteCredito', value: v })
+                        if (fieldErrors.limite_credito) setFieldErrors({})
+                      }}
+                      error={fieldErrors.limite_credito || null}
+                      moneda={state.moneda}
+                      allowDecimals
+                    />
+                  </div>
+                </div>
+
+                {/* Bloque 3: Percepción Moneda Extranjera (Settings Row Card) */}
+                <div data-modal-block>
+                  <div className={styles.formField} data-modal-field>
+                    <div className={styles.percepcionCard}>
+                      <div className={styles.percepcionInfo}>
+                        <span className={styles.percepcionTitle}>Recargo compras en Dólares</span>
+                        <span className={styles.percepcionSubtitle}>
+                          Percepción impositiva para gastos en el exterior
+                        </span>
+                      </div>
+                      <div className={styles.percepcionBadgeInput}>
+                        <input
+                          aria-label="Recargo compras en Dólares (%)"
+                          id="percepcion-me"
+                          type="number"
+                          min={0}
+                          max={100}
+                          step="0.5"
+                          className={styles.percepcionInputNumber}
+                          value={state.percepcionMonedaExtranjera}
+                          onChange={(e) => dispatch({ type: 'SET_FIELD', field: 'percepcionMonedaExtranjera', value: Number(e.target.value) })}
+                        />
+                        <span className={styles.percepcionSuffixText}>%</span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
 

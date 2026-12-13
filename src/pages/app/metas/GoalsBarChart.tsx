@@ -226,7 +226,7 @@ export default function GoalsBarChart({
           const sheetGoalColor = activeGoal.color || 'var(--primary)'
 
           return (
-            <div className={styles.sheetContent}>
+            <div className={styles.sheetContent} data-modal-frame>
               {/* Sheet Header */}
               <div className={styles.sheetHeader}>
                 <div className={styles.sheetTitleGroup}>
@@ -252,8 +252,9 @@ export default function GoalsBarChart({
                 />
               </div>
 
-              {/* Summary Stats Card */}
-              <div className={styles.sheetSummaryCard}>
+              <div className={styles.sheetBody} data-modal-stack>
+                {/* Summary Stats Card */}
+                <div className={styles.sheetSummaryCard}>
                 <div className={styles.sheetSummaryRow}>
                   <span className={styles.sheetSummaryLabel}>Ahorrado</span>
                   <div className={styles.sheetSummaryValue}>
@@ -285,7 +286,7 @@ export default function GoalsBarChart({
               </div>
 
               {/* Action Buttons List */}
-              <div className={styles.sheetActionsList}>
+              <div className={styles.sheetActionsList} data-modal-options>
                 {/* 1. Aportar / Retirar Dinero (Primary Action) */}
                 <button
                   type="button"
@@ -397,6 +398,7 @@ export default function GoalsBarChart({
                     <ChevronRight size={16} className={styles.sheetChevron} />
                   </button>
                 )}
+              </div>
               </div>
             </div>
           )

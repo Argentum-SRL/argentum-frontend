@@ -214,8 +214,11 @@
 .sheetContent {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 20px 16px 28px 16px;
+  padding: var(--modal-header-gap) var(--modal-pad-x) var(--modal-footer-gap);
+}
+
+.sheetBody {
+  padding-top: var(--modal-header-gap);
 }
 
 .sheetHeader {
@@ -329,7 +332,7 @@
 .sheetActionsList {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-sm);
 }
 
 .sheetActionItem {

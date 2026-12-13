@@ -78,7 +78,7 @@
 .planGrid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
-  gap: 6px;
+  gap: var(--space-sm);
 }
 
 .planOptionCard {
@@ -134,7 +134,6 @@
 @media (max-width: 767.98px) {
   .planGrid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 4px;
   }
 }
 

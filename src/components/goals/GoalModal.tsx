@@ -287,40 +287,44 @@ export default function GoalModal({
                   </div>
                 )}
 
+                {/* Bloque 1: Nombre de la meta */}
                 <div data-modal-block>
-                <div className={styles.formField} data-modal-field>
-                  <label htmlFor="goal-nombre" className={styles.fieldLabel}>
-                    Nombre de la meta
-                  </label>
-                  <input
-                    id="goal-nombre"
-                    type="text"
-                    className={styles.fieldInput}
-                    value={nombre}
-                    onChange={e => setField('nombre', e.target.value)}
-                    placeholder="Ej: Nueva Notebook, Fondo de Emergencia..."
-                    maxLength={100}
-                    autoFocus={esPunteroFino()}
-                  />
+                  <div className={styles.formField} data-modal-field>
+                    <label htmlFor="goal-nombre" className={styles.fieldLabel}>
+                      Nombre de la meta
+                    </label>
+                    <input
+                      id="goal-nombre"
+                      type="text"
+                      className={styles.fieldInput}
+                      value={nombre}
+                      onChange={e => setField('nombre', e.target.value)}
+                      placeholder="Ej: Nueva Notebook, Fondo de Emergencia..."
+                      maxLength={100}
+                      autoFocus={esPunteroFino()}
+                    />
+                  </div>
                 </div>
 
-                <div className={styles.formField} data-modal-field>
-                  <MontoInput
-                    value={monto_objetivo}
-                    onChange={v => setField('monto_objetivo', v)}
-                    moneda={moneda}
-                    onMonedaChange={m => setField('moneda', m)}
-                    disabled={isEdit && (goal?.movimientos?.length ?? 0) > 0}
-                    allowDecimals={true}
-                    max={9999999999999.99}
-                    label="¿Cuánto necesitás?"
-                  />
-                  {isEdit && (goal?.movimientos?.length ?? 0) > 0 && (
-                    <p className={`${styles.fieldHint} ${styles.warning}`}>
-                      No podés cambiar la moneda porque ya hay movimientos registrados.
-                    </p>
-                  )}
-                </div>
+                {/* Bloque 2: Monto objetivo */}
+                <div data-modal-block>
+                  <div className={styles.formField} data-modal-field>
+                    <MontoInput
+                      value={monto_objetivo}
+                      onChange={v => setField('monto_objetivo', v)}
+                      moneda={moneda}
+                      onMonedaChange={m => setField('moneda', m)}
+                      disabled={isEdit && (goal?.movimientos?.length ?? 0) > 0}
+                      allowDecimals={true}
+                      max={9999999999999.99}
+                      label="¿Cuánto necesitás?"
+                    />
+                    {isEdit && (goal?.movimientos?.length ?? 0) > 0 && (
+                      <p className={`${styles.fieldHint} ${styles.warning}`}>
+                        No podés cambiar la moneda porque ya hay movimientos registrados.
+                      </p>
+                    )}
+                  </div>
                 </div>
               </div>
 
@@ -372,62 +376,69 @@ export default function GoalModal({
                   </div>
                 )}
 
+                {/* Bloque 1: Datos principales (Fecha límite y color) */}
                 <div data-modal-block>
-                <div className={styles.row}>
-                  <div className={styles.formField} data-modal-field>
-                    <label className={styles.fieldLabel}>Fecha límite</label>
-                    <DateInput
-                      value={fecha_limite}
-                      onChange={val => setField('fecha_limite', val)}
-                    />
+                  <div className={styles.row}>
+                    <div className={styles.formField} data-modal-field>
+                      <label className={styles.fieldLabel}>Fecha límite</label>
+                      <DateInput
+                        value={fecha_limite}
+                        onChange={val => setField('fecha_limite', val)}
+                      />
+                    </div>
+                    <div className={styles.formField} data-modal-field>
+                      <label className={styles.fieldLabel}>Color distintivo</label>
+                      <ColorPicker
+                        value={color}
+                        onChange={val => setField('color', val)}
+                      />
+                    </div>
                   </div>
+                </div>
+
+                {/* Bloque 2: Notas o motivación */}
+                <div data-modal-block>
                   <div className={styles.formField} data-modal-field>
-                    <label className={styles.fieldLabel}>Color distintivo</label>
-                    <ColorPicker
-                      value={color}
-                      onChange={val => setField('color', val)}
+                    <label htmlFor="goal-nota" className={styles.fieldLabel}>
+                      Notas o motivación
+                    </label>
+                    <textarea
+                      id="goal-nota"
+                      className={styles.textarea}
+                      value={nota}
+                      onChange={e => setField('nota', e.target.value)}
+                      placeholder="¿Por qué es importante esta meta? ¿Algún detalle extra?"
+                      maxLength={1000}
+                      rows={1}
                     />
                   </div>
                 </div>
 
-                <div className={styles.formField} data-modal-field>
-                  <label htmlFor="goal-nota" className={styles.fieldLabel}>
-                    Notas o motivación
-                  </label>
-                  <textarea
-                    id="goal-nota"
-                    className={styles.textarea}
-                    value={nota}
-                    onChange={e => setField('nota', e.target.value)}
-                    placeholder="¿Por qué es importante esta meta? ¿Algún detalle extra?"
-                    maxLength={1000}
-                    rows={1}
-                  />
-                </div>
-
+                {/* Bloque 3: Estado de la meta */}
                 {isEdit && (
-                  <div className={styles.formField} data-modal-field>
-                    <label className={styles.fieldLabel}>Estado de la meta</label>
-                    <SegmentedControl<EstadoMeta>
-                      options={[
-                        { value: EstadoMeta.ACTIVA, label: 'Activa', disabled: estado === EstadoMeta.COMPLETADA },
-                        { value: EstadoMeta.PAUSADA, label: 'Pausada', disabled: estado === EstadoMeta.COMPLETADA },
-                      ]}
-                      value={estado}
-                      onChange={s => setField('estado', s)}
-                      fullWidth
-                      size="lg"
-                      ariaLabel="Estado de la meta"
-                    />
-                    {estado === EstadoMeta.COMPLETADA && (
-                      <p className={styles.fieldHint}>Esta meta ya fue completada y no puede pausarse.</p>
-                    )}
-                    <p className={styles.fieldHint}>
-                      El estado "Completada" se asigna automáticamente cuando alcances tu objetivo.
-                    </p>
+                  <div data-modal-block>
+                    <div className={styles.formField} data-modal-field>
+                      <label className={styles.fieldLabel}>Estado de la meta</label>
+                      <SegmentedControl<EstadoMeta>
+                        options={[
+                          { value: EstadoMeta.ACTIVA, label: 'Activa', disabled: estado === EstadoMeta.COMPLETADA },
+                          { value: EstadoMeta.PAUSADA, label: 'Pausada', disabled: estado === EstadoMeta.COMPLETADA },
+                        ]}
+                        value={estado}
+                        onChange={s => setField('estado', s)}
+                        fullWidth
+                        size="lg"
+                        ariaLabel="Estado de la meta"
+                      />
+                      {estado === EstadoMeta.COMPLETADA && (
+                        <p className={styles.fieldHint}>Esta meta ya fue completada y no puede pausarse.</p>
+                      )}
+                      <p className={styles.fieldHint}>
+                        El estado "Completada" se asigna automáticamente cuando alcances tu objetivo.
+                      </p>
+                    </div>
                   </div>
                 )}
-                </div>
               </div>
 
               <div className={modalStyles.footer}>

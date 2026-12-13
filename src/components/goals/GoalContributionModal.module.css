@@ -106,7 +106,7 @@
 .formBodyStep2 {
   overflow-y: auto;
   overflow-x: hidden;
-  padding-right: 20px;
+  padding-right: var(--modal-pad-x);
 }
 
 .formBody::-webkit-scrollbar {

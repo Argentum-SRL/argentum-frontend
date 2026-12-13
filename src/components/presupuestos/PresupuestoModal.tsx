@@ -659,65 +659,69 @@ export default function PresupuestoModal({
                   </div>
                 )}
 
+                {/* Bloque 1: Nombre del presupuesto */}
                 <div data-modal-block>
-                <div className={styles.formField} data-modal-field>
-                  <label htmlFor="presupuesto-nombre" className={styles.fieldLabel}>
-                    Nombre del presupuesto
-                  </label>
-                  <input
-                    id="presupuesto-nombre"
-                    name="nombre"
-                    type="text"
-                    className={styles.fieldInput}
-                    value={nombre}
-                    onChange={(e) => {
-                      setField('nombre', e.target.value)
-                      if (fieldErrors.nombre) {
-                        setFieldErrors((p) => ({ ...p, nombre: '' }))
+                  <div className={styles.formField} data-modal-field>
+                    <label htmlFor="presupuesto-nombre" className={styles.fieldLabel}>
+                      Nombre del presupuesto
+                    </label>
+                    <input
+                      id="presupuesto-nombre"
+                      name="nombre"
+                      type="text"
+                      className={styles.fieldInput}
+                      value={nombre}
+                      onChange={(e) => {
+                        setField('nombre', e.target.value)
+                        if (fieldErrors.nombre) {
+                          setFieldErrors((p) => ({ ...p, nombre: '' }))
+                        }
+                      }}
+                      aria-invalid={fieldErrors.nombre ? true : undefined}
+                      aria-describedby={
+                        fieldErrors.nombre ? 'presupuesto-nombre-error' : undefined
                       }
-                    }}
-                    aria-invalid={fieldErrors.nombre ? true : undefined}
-                    aria-describedby={
-                      fieldErrors.nombre ? 'presupuesto-nombre-error' : undefined
-                    }
-                    placeholder="Ej. Supermercado, Salidas, Transporte"
-                    maxLength={100}
-                    autoFocus={esPunteroFino()}
-                  />
-                  {fieldErrors.nombre && (
-                    <p id="presupuesto-nombre-error" className={fieldStyles.error}>
-                      {fieldErrors.nombre}
-                    </p>
-                  )}
+                      placeholder="Ej. Supermercado, Salidas, Transporte"
+                      maxLength={100}
+                      autoFocus={esPunteroFino()}
+                    />
+                    {fieldErrors.nombre && (
+                      <p id="presupuesto-nombre-error" className={fieldStyles.error}>
+                        {fieldErrors.nombre}
+                      </p>
+                    )}
+                  </div>
                 </div>
 
-                <div className={styles.formField} data-modal-field>
-                  <MontoInput
-                    id="presupuesto-monto"
-                    name="monto"
-                    value={monto}
-                    onChange={(v) => {
-                      setField('monto', v)
-                      if (fieldErrors.monto) {
-                        setFieldErrors((p) => ({ ...p, monto: '' }))
-                      }
-                    }}
-                    error={fieldErrors.monto || null}
-                    moneda={moneda}
-                    onMonedaChange={m => setField('moneda', m)}
-                    allowDecimals={true}
-                    max={999999999999.99}
-                    label="Monto límite"
-                  />
-                  <p className={styles.fieldHint}>
-                    <span className={styles.hintDesktop}>
-                      Este será el límite máximo de gasto para el periodo seleccionado.
-                    </span>
-                    <span className={styles.hintMobile}>
-                      Límite máximo de gasto del período.
-                    </span>
-                  </p>
-                </div>
+                {/* Bloque 2: Monto límite */}
+                <div data-modal-block>
+                  <div className={styles.formField} data-modal-field>
+                    <MontoInput
+                      id="presupuesto-monto"
+                      name="monto"
+                      value={monto}
+                      onChange={(v) => {
+                        setField('monto', v)
+                        if (fieldErrors.monto) {
+                          setFieldErrors((p) => ({ ...p, monto: '' }))
+                        }
+                      }}
+                      error={fieldErrors.monto || null}
+                      moneda={moneda}
+                      onMonedaChange={m => setField('moneda', m)}
+                      allowDecimals={true}
+                      max={999999999999.99}
+                      label="Monto límite"
+                    />
+                    <p className={styles.fieldHint}>
+                      <span className={styles.hintDesktop}>
+                        Este será el límite máximo de gasto para el periodo seleccionado.
+                      </span>
+                      <span className={styles.hintMobile}>
+                        Límite máximo de gasto del período.
+                      </span>
+                    </p>
+                  </div>
                 </div>
 
                 {isEdit && (
@@ -846,7 +850,8 @@ export default function PresupuestoModal({
                 </div>
 
                 {/* Lista Espaciosa de Categorías */}
-                <div className={styles.catList}>
+                <div data-modal-block>
+                  <div className={styles.catList}>
                   {filteredCategorias.length === 0 ? (
                     <div className={styles.emptyCatList}>
                       <span>No se encontraron categorías de egreso</span>
@@ -973,6 +978,7 @@ export default function PresupuestoModal({
                       )
                     })
                   )}
+                  </div>
                 </div>
               </div>
 
@@ -1027,82 +1033,86 @@ export default function PresupuestoModal({
                   </div>
                 )}
 
+                {/* Bloque 1: Periodo de tiempo */}
                 <div data-modal-block>
-                <div className={styles.formField} data-modal-field>
-                  <label className={styles.fieldLabel}>Periodo de tiempo</label>
-                  <SegmentedControl<'semanal' | 'quincenal' | 'mensual'>
-                    options={[
-                      { value: 'semanal', label: etiquetaPeriodoPresupuesto('semanal'), icon: <Calendar size={15} /> },
-                      { value: 'quincenal', label: etiquetaPeriodoPresupuesto('quincenal'), icon: <Calendar size={15} /> },
-                      { value: 'mensual', label: etiquetaPeriodoPresupuesto('mensual'), icon: <Calendar size={15} /> },
-                    ]}
-                    value={periodo}
-                    onChange={(v) => setField('periodo', v)}
-                    ariaLabel="Periodo de tiempo"
-                    fullWidth
-                    ocultarIconosEnCelular
-                    size="lg"
-                  />
-                </div>
-
-                <div className={styles.formField} data-modal-field>
-                  <label className={styles.fieldLabel}>Renovación</label>
-                  <div className={styles.renewalOptions} role="radiogroup" aria-label="Tipo de renovación" data-modal-options>
-                    <button
-                      type="button"
-                      role="radio"
-                      aria-checked={renovacion === 'automatica'}
-                      className={`${styles.renewalCard} ${renovacion === 'automatica' ? styles.renewalCardActive : ''}`}
-                      onClick={() => setField('renovacion', 'automatica')}
-                      onKeyDown={(e) => {
-                        if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
-                          e.preventDefault()
-                          setField('renovacion', 'manual')
-                        }
-                      }}
-                    >
-                      <div className={styles.renewalLeft}>
-                        <div className={styles.renewalIconWrap}>
-                          <Settings size={18} strokeWidth={1.75} />
-                        </div>
-                        <div className={styles.renewalInfo}>
-                          <span className={styles.renewalTitle}>Automática</span>
-                          <span className={styles.renewalDesc}>Se reinicia solo cada periodo</span>
-                        </div>
-                      </div>
-                      <div className={`${styles.radioCircle} ${renovacion === 'automatica' ? styles.radioCircleActive : ''}`} aria-hidden="true">
-                        {renovacion === 'automatica' && <div className={styles.radioDot} />}
-                      </div>
-                    </button>
-
-                    <button
-                      type="button"
-                      role="radio"
-                      aria-checked={renovacion === 'manual'}
-                      className={`${styles.renewalCard} ${renovacion === 'manual' ? styles.renewalCardActive : ''}`}
-                      onClick={() => setField('renovacion', 'manual')}
-                      onKeyDown={(e) => {
-                        if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
-                          e.preventDefault()
-                          setField('renovacion', 'automatica')
-                        }
-                      }}
-                    >
-                      <div className={styles.renewalLeft}>
-                        <div className={styles.renewalIconWrap}>
-                          <Target size={18} strokeWidth={1.75} />
-                        </div>
-                        <div className={styles.renewalInfo}>
-                          <span className={styles.renewalTitle}>Manual</span>
-                          <span className={styles.renewalDesc}>Cerrás o renovás cuando decidas</span>
-                        </div>
-                      </div>
-                      <div className={`${styles.radioCircle} ${renovacion === 'manual' ? styles.radioCircleActive : ''}`} aria-hidden="true">
-                        {renovacion === 'manual' && <div className={styles.radioDot} />}
-                      </div>
-                    </button>
+                  <div className={styles.formField} data-modal-field>
+                    <label className={styles.fieldLabel}>Periodo de tiempo</label>
+                    <SegmentedControl<'semanal' | 'quincenal' | 'mensual'>
+                      options={[
+                        { value: 'semanal', label: etiquetaPeriodoPresupuesto('semanal'), icon: <Calendar size={15} /> },
+                        { value: 'quincenal', label: etiquetaPeriodoPresupuesto('quincenal'), icon: <Calendar size={15} /> },
+                        { value: 'mensual', label: etiquetaPeriodoPresupuesto('mensual'), icon: <Calendar size={15} /> },
+                      ]}
+                      value={periodo}
+                      onChange={(v) => setField('periodo', v)}
+                      ariaLabel="Periodo de tiempo"
+                      fullWidth
+                      ocultarIconosEnCelular
+                      size="lg"
+                    />
                   </div>
                 </div>
+
+                {/* Bloque 2: Renovación */}
+                <div data-modal-block>
+                  <div className={styles.formField} data-modal-field>
+                    <label className={styles.fieldLabel}>Renovación</label>
+                    <div className={styles.renewalOptions} role="radiogroup" aria-label="Tipo de renovación" data-modal-options>
+                      <button
+                        type="button"
+                        role="radio"
+                        aria-checked={renovacion === 'automatica'}
+                        className={`${styles.renewalCard} ${renovacion === 'automatica' ? styles.renewalCardActive : ''}`}
+                        onClick={() => setField('renovacion', 'automatica')}
+                        onKeyDown={(e) => {
+                          if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+                            e.preventDefault()
+                            setField('renovacion', 'manual')
+                          }
+                        }}
+                      >
+                        <div className={styles.renewalLeft}>
+                          <div className={styles.renewalIconWrap}>
+                            <Settings size={18} strokeWidth={1.75} />
+                          </div>
+                          <div className={styles.renewalInfo}>
+                            <span className={styles.renewalTitle}>Automática</span>
+                            <span className={styles.renewalDesc}>Se reinicia solo cada periodo</span>
+                          </div>
+                        </div>
+                        <div className={`${styles.radioCircle} ${renovacion === 'automatica' ? styles.radioCircleActive : ''}`} aria-hidden="true">
+                          {renovacion === 'automatica' && <div className={styles.radioDot} />}
+                        </div>
+                      </button>
+
+                      <button
+                        type="button"
+                        role="radio"
+                        aria-checked={renovacion === 'manual'}
+                        className={`${styles.renewalCard} ${renovacion === 'manual' ? styles.renewalCardActive : ''}`}
+                        onClick={() => setField('renovacion', 'manual')}
+                        onKeyDown={(e) => {
+                          if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+                            e.preventDefault()
+                            setField('renovacion', 'automatica')
+                          }
+                        }}
+                      >
+                        <div className={styles.renewalLeft}>
+                          <div className={styles.renewalIconWrap}>
+                            <Target size={18} strokeWidth={1.75} />
+                          </div>
+                          <div className={styles.renewalInfo}>
+                            <span className={styles.renewalTitle}>Manual</span>
+                            <span className={styles.renewalDesc}>Cerrás o renovás cuando decidas</span>
+                          </div>
+                        </div>
+                        <div className={`${styles.radioCircle} ${renovacion === 'manual' ? styles.radioCircleActive : ''}`} aria-hidden="true">
+                          {renovacion === 'manual' && <div className={styles.radioDot} />}
+                        </div>
+                      </button>
+                    </div>
+                  </div>
                 </div>
 
                 <AlertasPorcentajeCampo

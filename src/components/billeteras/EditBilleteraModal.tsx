@@ -306,6 +306,7 @@ export default function EditBilleteraModal({
         id="edit-billetera-form"
         onSubmit={handleSubmit}
         className={styles.formContainer}
+        data-modal-frame
       >
         {/* Cuerpo scrolleable que incluye el header */}
         <div

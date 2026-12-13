@@ -1046,32 +1046,33 @@ export default function TransaccionModal({
               >
                 <div
                   className={`${styles.formBody} ${styles.formBodyWithHeader}`}
-                  data-modal-block
                 >
                   {renderStepHeader('Plan de cuotas')}
 
-                  <CalculoCuotasResumen
-                    cantidadCuotas={cantidadCuotas}
-                    cuotaInicial={cuotaInicial}
-                    tasaInteres={tasaInteres}
-                    proximoResumen={proximoResumen}
-                    monto={monto}
-                    moneda={moneda}
-                    precioContado={precioContado}
-                    onPrecioContadoChange={setPrecioContado}
-                    resumenCompra={resumenCompra}
-                    loadingResumenCompra={loadingResumenCompra}
-                    errorResumenCompra={errorResumenCompra}
-                    vencimientoDDMM={vencimientoDDMM}
-                    vencimientoResumenActualDDMM={vencimientoResumenActualDDMM}
-                    onFieldChange={(field, value) => {
-                      if (field === 'proximoResumen') {
-                        dispatch({ type: 'SET_FIELD', field, value: Boolean(value) })
-                      } else {
-                        dispatch({ type: 'SET_FIELD', field, value: Number(value) })
-                      }
-                    }}
-                  />
+                  <div data-modal-block>
+                    <CalculoCuotasResumen
+                      cantidadCuotas={cantidadCuotas}
+                      cuotaInicial={cuotaInicial}
+                      tasaInteres={tasaInteres}
+                      proximoResumen={proximoResumen}
+                      monto={monto}
+                      moneda={moneda}
+                      precioContado={precioContado}
+                      onPrecioContadoChange={setPrecioContado}
+                      resumenCompra={resumenCompra}
+                      loadingResumenCompra={loadingResumenCompra}
+                      errorResumenCompra={errorResumenCompra}
+                      vencimientoDDMM={vencimientoDDMM}
+                      vencimientoResumenActualDDMM={vencimientoResumenActualDDMM}
+                      onFieldChange={(field, value) => {
+                        if (field === 'proximoResumen') {
+                          dispatch({ type: 'SET_FIELD', field, value: Boolean(value) })
+                        } else {
+                          dispatch({ type: 'SET_FIELD', field, value: Number(value) })
+                        }
+                      }}
+                    />
+                  </div>
                 </div>
 
                 {renderStepFooter('Atrás', goBack, 'Continuar')}
@@ -1096,7 +1097,7 @@ export default function TransaccionModal({
 
                 <div className={styles.formFields} data-modal-stack>
                   {/* Descripción + Fecha y aviso de saldo */}
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', width: '100%' }}>
+                  <div data-modal-block>
                     <div className={styles.descFechaRow}>
                       <div className={`${styles.formField} ${styles.descCol}`}>
                         <label className={styles.fieldLabel} htmlFor="tx-desc">Descripción</label>

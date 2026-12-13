@@ -15,8 +15,8 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 6px;
-  padding: 14px 24px 8px;
+  gap: var(--stepdot-gap);
+  padding: var(--space-lg) var(--modal-pad-x) var(--space-xs);
   flex-shrink: 0;
   background: var(--surface);
   position: relative;

@@ -243,16 +243,7 @@
   }
 
   .formHeader {
-    padding: 10px var(--modal-pad-x) 6px; /* Separación lateral oficial */
-  }
-
-  .headerTitle {
-    font-size: var(--modal-title-size);
-  }
-
-  .formBody {
-    padding: 4px var(--modal-pad-x) var(--modal-footer-gap); /* Separación lateral y pie oficial */
-    gap: var(--modal-field-gap); /* Separación estándar entre campos */
+    padding: var(--space-md) var(--modal-pad-x) 0; /* Separación lateral y header-gap oficial sin sumar bottom */
   }
 
   .summaryBox {

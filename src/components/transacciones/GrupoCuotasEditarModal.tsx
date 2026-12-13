@@ -225,68 +225,70 @@ export default function GrupoCuotasEditarModal({
                     </div>
 
                     <div className={styles.formFields} data-modal-stack>
+                      {/* Bloque 1: Monto total recalculado */}
                       <div data-modal-block>
-                      {/* 1. Hero Monto */}
-                      <div className={styles.formField} data-modal-field>
-                        <label className={styles.fieldLabel}>Monto total recalculado</label>
-                        <MontoInput
-                          id="edit-cuota-monto"
-                          name="monto_total_nuevo"
-                          value={editMonto}
-                          onChange={(v) => {
-                            setEditMonto(v)
-                            if (fieldErrors.monto_total_nuevo) {
-                              setFieldErrors((p) => ({ ...p, monto_total_nuevo: '' }))
-                            }
-                          }}
-                          error={fieldErrors.monto_total_nuevo || null}
-                          moneda={(editingGrupo.moneda as 'ARS' | 'USD') || 'ARS'}
-                          allowDecimals
-                          autoFocus={esPunteroFino()}
-                        />
+                        <div className={styles.formField} data-modal-field>
+                          <label className={styles.fieldLabel}>Monto total recalculado</label>
+                          <MontoInput
+                            id="edit-cuota-monto"
+                            name="monto_total_nuevo"
+                            value={editMonto}
+                            onChange={(v) => {
+                              setEditMonto(v)
+                              if (fieldErrors.monto_total_nuevo) {
+                                setFieldErrors((p) => ({ ...p, monto_total_nuevo: '' }))
+                              }
+                            }}
+                            error={fieldErrors.monto_total_nuevo || null}
+                            moneda={(editingGrupo.moneda as 'ARS' | 'USD') || 'ARS'}
+                            allowDecimals
+                            autoFocus={esPunteroFino()}
+                          />
+                        </div>
                       </div>
 
-                      {/* 2. Tarjeta Carousel */}
-                      <div className={styles.formField} data-modal-field>
-                        <label className={styles.fieldLabel}>Tarjeta de crédito</label>
-                        {tarjetasCarousel.length === 0 ? (
-                          <div className={styles.emptyWalletBox}>
-                            <div className={styles.emptyWalletIcon}>
-                              <CreditCard size={22} strokeWidth={1.75} />
+                      {/* Bloque 2: Tarjeta de crédito */}
+                      <div data-modal-block>
+                        <div className={styles.formField} data-modal-field>
+                          <label className={styles.fieldLabel}>Tarjeta de crédito</label>
+                          {tarjetasCarousel.length === 0 ? (
+                            <div className={styles.emptyWalletBox}>
+                              <div className={styles.emptyWalletIcon}>
+                                <CreditCard size={22} strokeWidth={1.75} />
+                              </div>
+                              <p className={styles.emptyWalletTitle}>No tenés tarjetas activas</p>
                             </div>
-                            <p className={styles.emptyWalletTitle}>No tenés tarjetas activas</p>
-                          </div>
-                        ) : (
-                          <div data-modal-carousel>
-                            <div data-modal-carousel-track ref={tarjetasCarouselRef}>
-                              {tarjetasCarousel.map(t => (
-                                <SelectableSurface
-                                  key={t.id}
-                                  data-id={t.id}
-                                  selected={editTarjetaId === t.id}
-                                  onClick={() => {
-                                    setEditTarjetaId(t.id)
-                                    setEditTarjetaTouched(true)
-                                  }}
-                                  aria-label={`Seleccionar tarjeta ${t.nombre}`}
-                                >
-                                  <RealCardPreview
-                                    ultimos4={t.nombre.replace('•••• ', '').slice(-4)}
-                                    red={t.red}
-                                    titular={t.nombre}
-                                    diaCierre={t.dia_cierre}
-                                    diaVencimiento={t.dia_vencimiento}
-                                    proximoCierre={t.proximo_cierre}
-                                    proximoVencimiento={t.proximo_vencimiento}
-                                    color={t.color || '#0D2045'}
-                                    billeteraNombre={billeteras.find(b => b.id === t.billetera_id)?.nombre || RED_LABEL[t.red]}
-                                  />
-                                </SelectableSurface>
-                              ))}
+                          ) : (
+                            <div data-modal-carousel>
+                              <div data-modal-carousel-track ref={tarjetasCarouselRef}>
+                                {tarjetasCarousel.map(t => (
+                                  <SelectableSurface
+                                    key={t.id}
+                                    data-id={t.id}
+                                    selected={editTarjetaId === t.id}
+                                    onClick={() => {
+                                      setEditTarjetaId(t.id)
+                                      setEditTarjetaTouched(true)
+                                    }}
+                                    aria-label={`Seleccionar tarjeta ${t.nombre}`}
+                                  >
+                                    <RealCardPreview
+                                      ultimos4={t.nombre.replace('•••• ', '').slice(-4)}
+                                      red={t.red}
+                                      titular={t.nombre}
+                                      diaCierre={t.dia_cierre}
+                                      diaVencimiento={t.dia_vencimiento}
+                                      proximoCierre={t.proximo_cierre}
+                                      proximoVencimiento={t.proximo_vencimiento}
+                                      color={t.color || '#0D2045'}
+                                      billeteraNombre={billeteras.find(b => b.id === t.billetera_id)?.nombre || RED_LABEL[t.red]}
+                                    />
+                                  </SelectableSurface>
+                                ))}
+                              </div>
                             </div>
-                          </div>
-                        )}
-                      </div>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -359,89 +361,96 @@ export default function GrupoCuotasEditarModal({
                     </div>
 
                     <div className={styles.formFields} data-modal-stack>
+                      {/* Bloque 1: Descripción + Fecha */}
                       <div data-modal-block>
-                      {/* Descripción + Fecha */}
-                      <div className={styles.descFechaRow}>
-                        <div className={`${styles.formField} ${styles.descCol}`} data-modal-field>
-                          <label className={styles.fieldLabel} htmlFor="edit-cuota-desc">Descripción</label>
-                          <input
-                            id="edit-cuota-desc"
-                            type="text"
-                            className={styles.fieldInput}
-                            value={editDesc}
-                            onChange={(e) => setEditDesc(e.target.value)}
-                            placeholder="Ej: Smart TV 55"
-                          />
-                        </div>
-                        <div className={`${styles.formField} ${styles.fechaCol}`} data-modal-field>
-                          <label className={styles.fieldLabel} htmlFor="edit-cuota-fecha">Fecha compra</label>
-                          <DateInput
-                            id="edit-cuota-fecha"
-                            value={editFechaReferencia}
-                            onChange={(val) => {
-                              setEditFechaReferencia(val)
-                              setEditFechaTouched(true)
-                            }}
-                            className={styles.fieldInput}
-                          />
+                        <div className={styles.descFechaRow}>
+                          <div className={`${styles.formField} ${styles.descCol}`} data-modal-field>
+                            <label className={styles.fieldLabel} htmlFor="edit-cuota-desc">Descripción</label>
+                            <input
+                              id="edit-cuota-desc"
+                              type="text"
+                              className={styles.fieldInput}
+                              value={editDesc}
+                              onChange={(e) => setEditDesc(e.target.value)}
+                              placeholder="Ej: Smart TV 55"
+                            />
+                          </div>
+                          <div className={`${styles.formField} ${styles.fechaCol}`} data-modal-field>
+                            <label className={styles.fieldLabel} htmlFor="edit-cuota-fecha">Fecha compra</label>
+                            <DateInput
+                              id="edit-cuota-fecha"
+                              value={editFechaReferencia}
+                              onChange={(val) => {
+                                setEditFechaReferencia(val)
+                                setEditFechaTouched(true)
+                              }}
+                              className={styles.fieldInput}
+                            />
+                          </div>
                         </div>
                       </div>
 
-                      {/* Categoría y Subcategoría (reusado CategoriaSelector) */}
-                      <CategoriaSelector
-                        categorias={categorias}
-                        categoriaId={editCategoriaId}
-                        subcategoriaId={editSubcategoriaId}
-                        tipo="egreso"
-                        onSelectCategoria={(id) => {
-                          setEditCategoriaId(id)
-                          setEditSubcategoriaId('')
-                        }}
-                        onSelectSubcategoria={(id) => setEditSubcategoriaId(id)}
-                      />
-
-                      <PrecioContadoCampo
-                        id="edit-cuota-precio-contado"
-                        value={editPrecioContado}
-                        onChange={(v) => {
-                          setPrecioContadoOverride({
-                            grupoId: editingGrupo.id,
-                            valor: v,
-                          })
-                          if (fieldErrors.precio_contado) {
-                            setFieldErrors((p) => ({ ...p, precio_contado: '' }))
-                          }
-                        }}
-                        moneda={(editingGrupo.moneda as 'ARS' | 'USD') || 'ARS'}
-                        labelClassName={styles.fieldLabel}
-                        wrapperClassName={styles.formField}
-                      />
-                      {fieldErrors.precio_contado && (
-                        <p
-                          id="edit-cuota-precio-contado-error"
-                          className={fieldStyles.error}
-                        >
-                          {fieldErrors.precio_contado}
-                        </p>
-                      )}
-
-                      {/* Recalculation Notice */}
-                      <div className={styles.editRecalcNotice}>
-                        <Lightbulb size={15} strokeWidth={2} className={styles.prepayNoticeIcon} aria-hidden="true" />
-                        <span>
-                          {editingGrupo.cantidad_pendientes === 1 ? (
-                            <>
-                              Al modificar el monto total o la tarjeta, se recalculará automáticamente la{' '}
-                              <strong>cuota pendiente</strong>.
-                            </>
-                          ) : (
-                            <>
-                              Al modificar el monto total o la tarjeta, se recalcularán automáticamente las{' '}
-                              <strong>{editingGrupo.cantidad_pendientes} cuotas pendientes</strong>.
-                            </>
-                          )}
-                        </span>
+                      {/* Bloque 2: Categoría y Subcategoría */}
+                      <div data-modal-block>
+                        <CategoriaSelector
+                          categorias={categorias}
+                          categoriaId={editCategoriaId}
+                          subcategoriaId={editSubcategoriaId}
+                          tipo="egreso"
+                          onSelectCategoria={(id) => {
+                            setEditCategoriaId(id)
+                            setEditSubcategoriaId('')
+                          }}
+                          onSelectSubcategoria={(id) => setEditSubcategoriaId(id)}
+                        />
                       </div>
+
+                      {/* Bloque 3: Precio contado */}
+                      <div data-modal-block>
+                        <PrecioContadoCampo
+                          id="edit-cuota-precio-contado"
+                          value={editPrecioContado}
+                          onChange={(v) => {
+                            setPrecioContadoOverride({
+                              grupoId: editingGrupo.id,
+                              valor: v,
+                            })
+                            if (fieldErrors.precio_contado) {
+                              setFieldErrors((p) => ({ ...p, precio_contado: '' }))
+                            }
+                          }}
+                          moneda={(editingGrupo.moneda as 'ARS' | 'USD') || 'ARS'}
+                          labelClassName={styles.fieldLabel}
+                          wrapperClassName={styles.formField}
+                        />
+                        {fieldErrors.precio_contado && (
+                          <p
+                            id="edit-cuota-precio-contado-error"
+                            className={fieldStyles.error}
+                          >
+                            {fieldErrors.precio_contado}
+                          </p>
+                        )}
+                      </div>
+
+                      {/* Bloque 4: Aviso de recálculo */}
+                      <div data-modal-block>
+                        <div className={styles.editRecalcNotice}>
+                          <Lightbulb size={15} strokeWidth={2} className={styles.prepayNoticeIcon} aria-hidden="true" />
+                          <span>
+                            {editingGrupo.cantidad_pendientes === 1 ? (
+                              <>
+                                Al modificar el monto total o la tarjeta, se recalculará automáticamente la{' '}
+                                <strong>cuota pendiente</strong>.
+                              </>
+                            ) : (
+                              <>
+                                Al modificar el monto total o la tarjeta, se recalcularán automáticamente las{' '}
+                                <strong>{editingGrupo.cantidad_pendientes} cuotas pendientes</strong>.
+                              </>
+                            )}
+                          </span>
+                        </div>
                       </div>
                     </div>
                   </div>

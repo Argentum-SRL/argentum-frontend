@@ -443,68 +443,70 @@ export const PagarResumenModal: React.FC<PagarResumenModalProps> = ({
               </div>
 
               {/* Carrusel de Billeteras */}
-              <div className={styles.formField} data-modal-block>
-                <label className={styles.fieldLabel}>
-                  ¿De qué cuenta sale el dinero?
-                </label>
+              <div data-modal-block>
+                <div className={styles.formField} data-modal-field>
+                  <label className={styles.fieldLabel}>
+                    ¿De qué cuenta sale el dinero?
+                  </label>
 
-                {modoUSD === 'dolares' ? (
-                  billeterasUSD.length === 0 ? (
-                    <p className={styles.noWalletsText}>No tenés cuentas en dólares disponibles.</p>
-                  ) : (
-                    <div data-modal-carousel>
-                      <div data-modal-carousel-track ref={carouselRef}>
-                        {billeterasUSD.map(b => (
-                          <SelectableSurface
-                            key={b.id}
-                            selected={billeteraUSDId === b.id}
-                            context="modal"
-                            onClick={() => setBilleteraUSDId(b.id)}
-                            ref={(el) => {
-                              if (el) cardRefs.current.set(b.id, el as HTMLDivElement)
-                              else cardRefs.current.delete(b.id)
-                            }}
-                            title={`Seleccionar ${b.nombre}`}
-                            aria-label={`Seleccionar ${b.nombre}`}
-                          >
-                            <BilleteraCard
-                              billetera={b}
-                              variant="select"
-                            />
-                          </SelectableSurface>
-                        ))}
+                  {modoUSD === 'dolares' ? (
+                    billeterasUSD.length === 0 ? (
+                      <p className={styles.noWalletsText}>No tenés cuentas en dólares disponibles.</p>
+                    ) : (
+                      <div data-modal-carousel>
+                        <div data-modal-carousel-track ref={carouselRef}>
+                          {billeterasUSD.map(b => (
+                            <SelectableSurface
+                              key={b.id}
+                              selected={billeteraUSDId === b.id}
+                              context="modal"
+                              onClick={() => setBilleteraUSDId(b.id)}
+                              ref={(el) => {
+                                if (el) cardRefs.current.set(b.id, el as HTMLDivElement)
+                                else cardRefs.current.delete(b.id)
+                              }}
+                              title={`Seleccionar ${b.nombre}`}
+                              aria-label={`Seleccionar ${b.nombre}`}
+                            >
+                              <BilleteraCard
+                                billetera={b}
+                                variant="select"
+                              />
+                            </SelectableSurface>
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                  )
-                ) : (
-                  billeterasARS.length === 0 ? (
-                    <p className={styles.noWalletsText}>No tenés cuentas en pesos disponibles.</p>
+                    )
                   ) : (
-                    <div data-modal-carousel>
-                      <div data-modal-carousel-track ref={carouselRef}>
-                        {billeterasARS.map(b => (
-                          <SelectableSurface
-                            key={b.id}
-                            selected={billeteraARSId === b.id}
-                            context="modal"
-                            onClick={() => setBilleteraARSId(b.id)}
-                            ref={(el) => {
-                              if (el) cardRefs.current.set(b.id, el as HTMLDivElement)
-                              else cardRefs.current.delete(b.id)
-                            }}
-                            title={`Seleccionar ${b.nombre}`}
-                            aria-label={`Seleccionar ${b.nombre}`}
-                          >
-                            <BilleteraCard
-                              billetera={b}
-                              variant="select"
-                            />
-                          </SelectableSurface>
-                        ))}
+                    billeterasARS.length === 0 ? (
+                      <p className={styles.noWalletsText}>No tenés cuentas en pesos disponibles.</p>
+                    ) : (
+                      <div data-modal-carousel>
+                        <div data-modal-carousel-track ref={carouselRef}>
+                          {billeterasARS.map(b => (
+                            <SelectableSurface
+                              key={b.id}
+                              selected={billeteraARSId === b.id}
+                              context="modal"
+                              onClick={() => setBilleteraARSId(b.id)}
+                              ref={(el) => {
+                                if (el) cardRefs.current.set(b.id, el as HTMLDivElement)
+                                else cardRefs.current.delete(b.id)
+                              }}
+                              title={`Seleccionar ${b.nombre}`}
+                              aria-label={`Seleccionar ${b.nombre}`}
+                            >
+                              <BilleteraCard
+                                billetera={b}
+                                variant="select"
+                              />
+                            </SelectableSurface>
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                  )
-                )}
+                    )
+                  )}
+                </div>
               </div>
             </div>
           )}

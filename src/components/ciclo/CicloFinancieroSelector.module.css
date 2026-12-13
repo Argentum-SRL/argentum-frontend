@@ -137,7 +137,7 @@
 .pickerOptionsList {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2xs);
+  gap: var(--space-sm);
   width: 100%;
 }
 

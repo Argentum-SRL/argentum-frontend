@@ -188,17 +188,20 @@ export const MobileMoreSheet: FC<MobileMoreSheetProps> = ({
           <p className={styles.sheetTitle}>Más opciones</p>
         </div>
 
-        {/* Main navigation options */}
-        <div className={styles.itemsList} data-modal-options>
-          {mainItems.map(renderItem)}
-        </div>
+        {/* Contenedor de secciones de navegación y utilidades */}
+        <div data-modal-stack>
+          {/* Main navigation options */}
+          <div className={styles.itemsList} data-modal-options>
+            {mainItems.map(renderItem)}
+          </div>
 
-        {/* Separator */}
-        <div className={styles.separator} />
-
-        {/* Utility / Account options */}
-        <div className={styles.itemsList} data-modal-options>
-          {utilityItems.map(renderItem)}
+          {/* Utility / Account options */}
+          <div data-modal-block>
+            <div className={styles.separator} />
+            <div className={styles.itemsList} data-modal-options>
+              {utilityItems.map(renderItem)}
+            </div>
+          </div>
         </div>
       </div>
     </Modal>

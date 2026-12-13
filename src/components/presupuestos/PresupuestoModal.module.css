@@ -255,7 +255,7 @@
 .presetsBar {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-sm);
   overflow-x: auto;
   padding: 10px 8px;
   scroll-padding-inline: 8px;
@@ -292,8 +292,8 @@
 .presetPill::before {
   content: '';
   position: absolute;
-  /* toque-ok: limitado horizontalmente por gap 6px en .presetsBar */
-  inset: -6px -3px;
+  /* toque-ok: limitado horizontalmente por gap 8px en .presetsBar */
+  inset: -6px -4px;
 }
 
 .presetPill:hover {
@@ -333,8 +333,8 @@
   display: flex;
   flex-direction: column;
   gap: var(--modal-option-gap);
-  /* Aloja el alcance de --elevation-selection-carousel en .catCardSelected sin recorte */
-  padding: 12px 12px var(--elevation-reach-selection-carousel);
+  /* Aloja el alcance vertical de --elevation-selection-carousel sin desplazar el eje lateral */
+  padding: var(--space-md) 0 var(--elevation-reach-selection-carousel);
   box-sizing: border-box;
   width: 100%;
 }
@@ -592,7 +592,7 @@
 .subcatChipsGrid {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--space-sm);
 }
 
 .subcatChip {
@@ -617,8 +617,8 @@
 .subcatChip::before {
   content: '';
   position: absolute;
-  /* toque-ok: limitado horizontalmente por gap 6px en .subcatChipsGrid */
-  inset: -9px -3px;
+  /* toque-ok: limitado horizontalmente por gap 8px en .subcatChipsGrid */
+  inset: -9px -4px;
 }
 
 .subcatChip:hover {

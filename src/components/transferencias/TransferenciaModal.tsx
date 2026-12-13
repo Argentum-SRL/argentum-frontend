@@ -484,7 +484,8 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
                 <IconButton variant="close" size="md" onClick={onClose} title="Cerrar" aria-label="Cerrar" />
               </div>
 
-              <div className={`${styles.formBody} ${styles.formBodyStep1}`} data-modal-stack>
+              <div className={styles.formBody} data-modal-stack>
+                {/* Bloque 1: Operación y monto */}
                 <div data-modal-block>
                   {/* Selector de Operación (SegmentedControl cápsula oficial) */}
                   <SegmentedControl<'entre_cuentas' | 'compra' | 'venta'>
@@ -542,8 +543,10 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
                     autoFocus={esPunteroFino()}
                     allowDecimals
                   />
+                </div>
 
-                  {/* Cuenta de Origen con Carrusel idéntico a TransaccionModal */}
+                {/* Bloque 2: Cuenta de origen con carrusel */}
+                <div data-modal-block>
                   <div className={styles.formField} data-modal-field>
                     <label className={styles.fieldLabel}>
                       {tipoOperacion === 'fx'
@@ -592,15 +595,17 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
                       </p>
                     )}
                   </div>
+                </div>
 
-                  {/* Alerta de saldo insuficiente */}
-                  {isOverdraft && (
+                {/* Bloque 3: Alerta de saldo insuficiente */}
+                {isOverdraft && (
+                  <div data-modal-block>
                     <div className={styles.overdraftWarning}>
                       <AlertCircle size={15} />
                       El monto supera el saldo disponible ({formatMonto(saldoOrigenActual, effectiveMoneda)})
                     </div>
-                  )}
-                </div>
+                  </div>
+                )}
               </div>
 
               <div className={modalStyles.footer}>
@@ -641,51 +646,53 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
 
               <div className={styles.formBody} data-modal-stack>
                 {/* Selector de Billetera de Destino (Carrusel) */}
-                <div className={styles.formField}>
-                  <label className={styles.fieldLabel}>
-                    {tipoOperacion === 'fx'
-                      ? fxDirection === 'compra'
-                        ? '¿A qué cuenta ingresan los dólares?'
-                        : '¿A qué cuenta ingresan los pesos?'
-                      : '¿A qué cuenta ingresa el dinero?'}
-                  </label>
+                <div data-modal-block>
+                  <div className={styles.formField} data-modal-field>
+                    <label className={styles.fieldLabel}>
+                      {tipoOperacion === 'fx'
+                        ? fxDirection === 'compra'
+                          ? '¿A qué cuenta ingresan los dólares?'
+                          : '¿A qué cuenta ingresan los pesos?'
+                        : '¿A qué cuenta ingresa el dinero?'}
+                    </label>
 
-                  {billeterasDestinoDisponibles.length === 0 ? (
-                    <p className={styles.noWalletsText}>No tenés otras cuentas disponibles para este destino.</p>
-                  ) : (
-                    <div data-modal-carousel>
-                      <div data-modal-carousel-track ref={carouselDestinoRef}>
-                        {billeterasDestinoDisponibles.map(b => (
-                          <SelectableSurface
-                            key={b.id}
-                            selected={billeteraDestinoId === b.id}
-                            context="modal"
-                            onClick={() => setSelectedDestinoId(b.id)}
-                            ref={(el) => {
-                              if (el) cardRefs.current.set(b.id, el)
-                              else cardRefs.current.delete(b.id)
-                            }}
-                            title={`Seleccionar ${b.nombre}`}
-                            aria-label={`Seleccionar ${b.nombre}`}
-                          >
-                            <BilleteraCard
-                              billetera={b}
-                              variant="select"
-                            />
-                          </SelectableSurface>
-                        ))}
+                    {billeterasDestinoDisponibles.length === 0 ? (
+                      <p className={styles.noWalletsText}>No tenés otras cuentas disponibles para este destino.</p>
+                    ) : (
+                      <div data-modal-carousel>
+                        <div data-modal-carousel-track ref={carouselDestinoRef}>
+                          {billeterasDestinoDisponibles.map(b => (
+                            <SelectableSurface
+                              key={b.id}
+                              selected={billeteraDestinoId === b.id}
+                              context="modal"
+                              onClick={() => setSelectedDestinoId(b.id)}
+                              ref={(el) => {
+                                if (el) cardRefs.current.set(b.id, el)
+                                else cardRefs.current.delete(b.id)
+                              }}
+                              title={`Seleccionar ${b.nombre}`}
+                              aria-label={`Seleccionar ${b.nombre}`}
+                            >
+                              <BilleteraCard
+                                billetera={b}
+                                variant="select"
+                              />
+                            </SelectableSurface>
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                  )}
-                  {fieldErrors.billetera_destino_id && (
-                    <p
-                      id="transferencia-destino-error"
-                      data-field="billetera_destino_id"
-                      className={fieldStyles.error}
-                    >
-                      {fieldErrors.billetera_destino_id}
-                    </p>
-                  )}
+                    )}
+                    {fieldErrors.billetera_destino_id && (
+                      <p
+                        id="transferencia-destino-error"
+                        data-field="billetera_destino_id"
+                        className={fieldStyles.error}
+                      >
+                        {fieldErrors.billetera_destino_id}
+                      </p>
+                    )}
+                  </div>
                 </div>
               </div>
 

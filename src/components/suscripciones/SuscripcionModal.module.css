@@ -19,8 +19,8 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 6px;
-  padding: 14px 24px 10px;
+  gap: var(--stepdot-gap);
+  padding: var(--space-lg) var(--modal-pad-x) var(--space-xs);
   flex-shrink: 0;
   background: var(--surface);
   position: relative;
@@ -159,7 +159,7 @@
 .categoryChipsWrap {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-sm);
   overflow-x: auto;
   overflow-y: hidden;
   padding: 8px 10px 12px;
@@ -196,8 +196,8 @@
 .categoryChip::before {
   content: '';
   position: absolute;
-  /* toque-ok: limitado horizontalmente por gap 6px en .categoryChipsWrap */
-  inset: -7px -3px;
+  /* toque-ok: limitado horizontalmente por gap 8px en .categoryChipsWrap */
+  inset: -7px -4px;
 }
 
 .categoryChip:hover {
@@ -702,7 +702,6 @@
 @media (max-width: 767.98px) {
   .modal {
     --modal-pad-x: clamp(12px, calc(6.2857px + 1.7857vw), 20px);
-    --modal-block-gap: clamp(16px, calc(13.1429px + 0.8929vw), 20px);
   }
 
   .pickerTitle {

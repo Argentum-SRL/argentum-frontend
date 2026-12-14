@@ -17,9 +17,9 @@ const REPO_ROOT = path.resolve(__dirname, '..');
 // Escala permitida para R08 (gap en px)
 const GAPS_PERMITIDOS = new Set([0, 2, 4, 6, 8, 12, 16, 20, 24, 32, 40, 48]);
 
-// Escala permitida para R15 (@media min/max-width/height en px)
+// Escala permitida para R15 (@media min/max-width/height en px) — sincronizada con puntosDeCorte.test.ts
 const BREAKPOINTS_PERMITIDOS = new Set([
-  360, 479, 480, 639, 640, 719, 720, 767, 767.98, 768, 1023, 1023.98, 1024, 1279, 1280, 1439, 1440, 1919, 1920, 2559, 2560,
+  767.98, 768, 1023.98, 1024, 1440, 1920, 2560,
 ]);
 
 // Excepción única del corte 1199.98 / 1200 solo en el header de computadora
@@ -31,13 +31,13 @@ export const RULE_DEFS = {
   R01: 'z-index con literal >= 100 fuera de var(--z-*) o negativo (0-99 permitido para orden local)',
   R02: 'border-radius con 24px en cualquier forma',
   R03: 'Margen negativo sin comentario r03-ok válido (solapamiento, sangrado, alineación óptica)',
-  R04: 'box-shadow con valor propio (distinto de var(--elevation-*), none, inherit o unset)',
+  R04: 'box-shadow con valor propio (distinto de var(--elevation-*), var(--focus-ring), none, inherit o unset) o filter: drop-shadow(...) literal fuera de var(--drop-shadow-*)',
   R05: 'box-shadow con !important',
   R06: 'cubic-bezier con rebote (y1 o y2 mayor a 1)',
   R07: 'border-top distinto de none/0 dentro de selector footer',
   R08: 'gap, row-gap o column-gap en px fuera de la escala {0,2,4,6,8,12,16,20,24,32,40,48}',
   R09: 'overflow-x: hidden !important',
-  R10: 'Cantidad total de !important',
+  R10: 'Prohibido agregar !important fuera de casos indispensables de navegador/accesibilidad (anti-zoom iOS 16px, reduced-motion, overrides de terceros)',
   R11: 'Componente modal/dialog/drawer/sheet TSX que no usa ni importa ui/Modal',
   R12: 'Definiciones de selectores heredados (.segmented*, .methodGrid, etc.) fuera de SegmentedControl',
   R13: 'Definición de .stepDots en CSS (meta de unificación: 1)',
@@ -61,11 +61,17 @@ export const RULE_DEFS = {
   R31: 'regla :hover con transform/scale/translate fuera de @media (hover: hover) en el alcance decisión 3',
   R32: 'input, textarea o select real con tamaño de fuente resuelto < 16px en pantallas móviles (<= 768px)',
   R33: 'fila de botones del footer de modal con separación (gap) distinta de var(--modal-footer-btn-gap)',
-  R34: 'Elemento <select> nativo en páginas o componentes de la app (requiere SelectInput o componente unificado de dropdown)',
+  R34: 'Elemento <select> nativo en TSX de producción fuera de pages/admin/diseno/** (requiere SelectInput o componente unificado de dropdown)',
   R35: 'Margen o padding perimetral redundante en raíces de módulos de páginas (pages/app/**) que duplique el shell AppLayout',
   R36: 'Texto visible al usuario con códigos de moneda "ARS" o "USD" en lugar de "Pesos" o "Dólares" en la UI de la app (pages/app/** y components/**)',
   R37: 'Botón de cerrar o descartar con forma no circular (debe tener border-radius: 50% o 9999px)',
   R38: 'Botón o disparador de colapso ad-hoc (requiere componente unificado CollapseToggle)',
+  R39: 'Botón icon-only con border-radius distinto de 50% o botón estándar con borde (border != none/0) fuera de Button.module.css (.outline), SegmentedControl, SelectInput y controles especializados',
+  R40: 'Elemento <button> nativo sin atributo type explícito ("button", "submit" o "reset") en TSX',
+  R41: 'Reglas anti-recorte y contención (R41.1 flex+ellipsis, R41.2 overflow-y:visible y padding/scroll-padding en scrollers horizontales, R41.3 popovers absolutos en overflow y portales UI con --z-popover-top, R41.4 íconos SVG animados y avatares canónicos con overflow visible y flex-shrink: 0)',
+  R42: 'Sincronización de selectores dark (.dark + [data-theme="dark"]) y prohibición de colores literales o clases Tailwind de color hardcodeados fuera de tokens semánticos',
+  R43: 'Escala rítmica estricta en padding/margin (R43.1), interlineado jerárquico sin px fijos (R43.2), proximidad Gestalt en modales (R43.3) y aire táctil Thumb Room >= 8px en controles (R43.4)',
+  R44: 'Integridad de formularios e inputs (R44.1 labels y controles accesibles, R44.2 ARIA de error y auth, R44.3 teclados móviles y noValidate, R44.4 bordes WCAG --border-control, variables fantasma y doble submit)',
 };
 
 // Eliminar comentarios de CSS para análisis limpio
@@ -108,7 +114,7 @@ function auditCssFile(filePath, relPath, content) {
     R15: 0, R16: 0, R17: 0, R18: 0, R19: 0,
     R20: 0, R21: 0, R22: 0, R23: 0, R24: 0, R25: 0,
     R26: 0, R27: 0, R28: 0, R29: 0, R30: 0, R31: 0,
-    R32: 0, R33: 0, R34: 0, R35: 0, R36: 0, R37: 0, R38: 0,
+    R32: 0, R33: 0, R34: 0, R35: 0, R36: 0, R37: 0, R38: 0, R39: 0, R40: 0, R41: 0, R42: 0, R43: 0, R44: 0,
   };
 
   const isSegmentedControl = relPath.endsWith('SegmentedControl.module.css');
@@ -251,7 +257,7 @@ function auditCssFile(filePath, relPath, content) {
         }
       }
 
-      // R04 & R05: box-shadow
+      // R04 & R05: box-shadow y filter: drop-shadow(...)
       if (prop === 'box-shadow') {
         // R05: con !important
         if (/!important/i.test(decl)) {
@@ -267,14 +273,21 @@ function auditCssFile(filePath, relPath, content) {
         }
       }
 
-      // R08: gap, row-gap, column-gap en px fuera de escala
-      if (prop === 'gap' || prop === 'row-gap' || prop === 'column-gap') {
+      if (prop === 'filter' || prop === '-webkit-filter') {
         const cleanVal = val.replace(/!important/g, '').trim();
-        const pxMatches = cleanVal.match(/(\d+)px/g);
+        if (/drop-shadow\s*\(/i.test(cleanVal)) {
+          violations.R04++;
+        }
+      }
+
+      // R08: gap, row-gap, column-gap en px fuera de escala (captura enteros y decimales)
+      if (prop === 'gap' || prop === 'row-gap' || prop === 'column-gap') {
+        const cleanVal = stripVarFunctions(val.replace(/!important/gi, '').trim());
+        const pxMatches = cleanVal.match(/(\d+(?:\.\d+)?)px/gi);
         if (pxMatches) {
           let hasInvalidGap = false;
           for (const pxStr of pxMatches) {
-            const num = parseInt(pxStr.replace('px', ''), 10);
+            const num = parseFloat(pxStr.replace(/px$/i, ''));
             if (!GAPS_PERMITIDOS.has(num)) {
               hasInvalidGap = true;
               break;
@@ -432,22 +445,11 @@ function auditCssFile(filePath, relPath, content) {
     }
   }
 
-  // R21: Contenedor con overflow que recorta cuyo padding es menor al alcance de sombra/levantamiento
-  const overflowBlocks = parseCssBlocks(cleanContent);
-  for (const b of overflowBlocks) {
-    const hasOverflowClip = /(?:^|[;\s])overflow(?:-[xy])?\s*:\s*(?:hidden|auto|scroll|clip)/i.test(b.body);
-    if (hasOverflowClip) {
-      const hasShadowOrLift = /(?:box-shadow|--elevation-|transform\s*:|scale\()/i.test(b.body);
-      const hasPadding = /(?:^|[;\s])(?:padding|scroll-padding|padding-inline|padding-block)\s*:/i.test(b.body);
-      // Si el mismo contenedor tiene desborde que recorta y tiene sombra/levantamiento interno sin padding/scroll-padding suficiente
-      if (hasShadowOrLift && !hasPadding) {
-        // Excluir resets y utilitarios globales
-        if (!b.selector.includes('html') && !b.selector.includes('body') && !b.selector.includes(':root')) {
-          violations.R21++;
-        }
-      }
-    }
-  }
+  // R21: Contenedor con overflow que recorta y padding 0 en ejes donde hijos/descendientes inmediatos usan sombras elevadas sin margen de respiro
+  const overflowBlocks = parseCssBlocks(cleanContent).filter(
+    (b) => !b.selector.startsWith('@') && !b.body.includes('{'),
+  );
+  violations.R21 += checkOverflowShadowClipping(overflowBlocks);
 
   // R23: Selectores de carrusel / card de billetera fuera de Modal base y BilleteraCard/RealCardPreview
   const isAllowedR23 = relPath.endsWith('Modal.module.css') ||
@@ -519,25 +521,41 @@ function auditCssFile(filePath, relPath, content) {
     violations.R31 += checkHoverTransformOutsideMedia(cleanContent);
   }
 
-  // R35: Margen o padding perimetral redundante en raíces de módulos de páginas (pages/app/**)
-  const isAppModuleCss = (relPath.startsWith('pages/app/') || relPath.startsWith('pages\\app\\')) &&
-    /(?:Page|Card)\.(?:module|parte\d+)\.css$/i.test(relPath);
+  // R35: Margen o padding perimetral redundante en módulos de páginas (pages/app/**, incluyendo Tab*.module.css)
+  // y espaciadores ::after en contenedores de página que dupliquen el despeje del shell AppLayout.
+  const isAppModuleCss = relPath.startsWith('pages/app/') || relPath.startsWith('pages\\app\\');
 
   if (isAppModuleCss) {
     const blocks = parseCssBlocks(cleanContent);
     for (const b of blocks) {
       const sel = b.selector.toLowerCase();
-      // Selectores de raíz de página o contenedores perimetrales
+      // 1. Prohibir padding-bottom con safe-area-inset-bottom en cualquier archivo bajo pages/app/**
+      //    (excluye overlays/modales/hojas o elementos fixed/sticky que gestionan su propia área segura)
+      if (
+        /padding-bottom\s*:[^;]*env\s*\(\s*safe-area-inset-bottom/i.test(b.body) &&
+        !/position\s*:\s*(?:fixed|sticky)\b/i.test(b.body) &&
+        !/(?:modal|drawer|sheet|overlay|backdrop|dropdown|popover)/i.test(sel)
+      ) {
+        violations.R35++;
+      }
+      // 2. Prohibir espaciadores ::after con height >= 16px en contenedores de página
+      if (/^\.(?:page|root|container|sections|content|layout|wrapper|tabcontent)[^{]*::after\b/.test(sel)) {
+        const hMatch = b.body.match(/(?:^|[;\s])height\s*:\s*([^;!}]+)/i);
+        if (hMatch) {
+          const hVal = hMatch[1].trim();
+          const pxM = hVal.match(/(\d+(?:\.\d+)?)px/i);
+          if ((pxM && parseFloat(pxM[1]) >= 16) || /safe-area-inset-bottom/i.test(hVal)) {
+            violations.R35++;
+          }
+        }
+      }
+      // 3. Selectores de raíz de página o contenedores perimetrales
       if (/^\.(?:page|root|container|sections)\b/.test(sel)) {
-        // 1. Prohibir max-width con centrado automático en raíz que rompa alineación
+        // Prohibir max-width con centrado automático en raíz que rompa alineación
         if (/max-width\s*:\s*\d+px/i.test(b.body) && /margin\s*:\s*0\s+auto/i.test(b.body)) {
           violations.R35++;
         }
-        // 2. Prohibir padding-bottom con safe-area-inset-bottom (duplica despeje AppLayout)
-        if (/padding-bottom\s*:[^;]*env\s*\(\s*safe-area-inset-bottom/i.test(b.body)) {
-          violations.R35++;
-        }
-        // 3. Prohibir padding-inline en raíz de página (duplica márgenes perimetrales del shell)
+        // Prohibir padding-inline en raíz de página (duplica márgenes perimetrales del shell)
         if (/padding-inline\s*:/i.test(b.body)) {
           violations.R35++;
         }
@@ -583,7 +601,819 @@ function auditCssFile(filePath, relPath, content) {
     }
   }
 
+  // R39: Botones icon-only 100% circulares (border-radius: 50%/9999px) y botones estándar sin recuadros (border: none/0)
+  const normRel = relPath.replace(/\\/g, '/');
+  const isR39IconButtonFile = normRel.endsWith('components/ui/IconButton/IconButton.module.css');
+  const isR39BorderExemptFile =
+    normRel.endsWith('components/ui/Button/Button.module.css') ||
+    normRel.endsWith('components/ui/SegmentedControl.module.css') ||
+    normRel.endsWith('components/ui/SelectInput/SelectInput.module.css') ||
+    normRel.endsWith('components/ui/DateInput/DateInput.module.css') ||
+    normRel.endsWith('components/ui/TimeInput/TimeInput.module.css') ||
+    normRel.endsWith('components/ui/ColorPicker/ColorPicker.module.css') ||
+    normRel.endsWith('components/ui/PhoneCountrySelect/PhoneCountrySelect.module.css') ||
+    normRel.endsWith('components/ui/CategoriaSelector/CategoriaSelector.module.css') ||
+    normRel.endsWith('components/ui/MontoInput/MontoInput.module.css') ||
+    normRel.endsWith('components/ui/AyudaBoton/AyudaBoton.module.css') ||
+    normRel.endsWith('components/ui/ThemeToggle/ThemeToggle.module.css') ||
+    normRel.endsWith('components/dashboard/BalanceCard/BalanceCard.module.css') ||
+    normRel.endsWith('components/mock/WppChatMockup/WppChatMockup.module.css') ||
+    normRel.endsWith('pages/admin/AnimacionPreviewPage.module.css');
+
+  // Clases especializadas de selección/tarjeta/superficie que NO son botones de acción estándar
+  const R39_SPECIAL_CONTROL_RE =
+    /\.(?:otraBtn|viewTileBtn|planCustomBtn|toggleBtn|backActionBtn|mobileBackBtn|catBtn|presetBtn|pickerCard|settingCard)\b/;
+
+  const r39Blocks = parseCssBlocks(cleanContent);
+  for (const b of r39Blocks) {
+    const sel = b.selector;
+    if (sel.startsWith('@') || sel.includes(':hover') || sel.includes(':active') || sel.includes(':focus') || sel.includes(':disabled') || sel.includes('::')) {
+      continue;
+    }
+
+    // Parte A: IconButton y botones estrictamente icon-only deben tener border-radius circular (50% / 9999px)
+    const isIconOnlySelector =
+      isR39IconButtonFile
+        ? /\.(?:iconBtn|ghost|subtle|dangerGhost|close)\b/.test(sel)
+        : /\.(?:iconBtn|closeBtn|closeButton|backIconBtn|deleteIconBtn|editIconBtn|clearIconBtn|dismissBtn|removeBtn|eyeBtn|kebabBtn)\b/i.test(sel);
+
+    if (isIconOnlySelector && !isR39BorderExemptFile) {
+      const isTextButton = /padding\s*:\s*[^;]*\d+(?:\.\d+)?(?:rem|px)\s+\d+(?:\.\d+)?(?:rem|px)/i.test(b.body);
+      if (!isTextButton) {
+        const brMatch = b.body.match(/(?:^|[;\s])border-radius\s*:\s*([^;!}]+)/i);
+        if (brMatch) {
+          const val = brMatch[1].trim();
+          const isCircular = /^(?:50%|9999px|999px|var\(--radius-full\))$/i.test(val);
+          if (!isCircular) {
+            violations.R39++;
+          }
+        }
+      }
+    }
+
+    // Parte B: Clases de botones estándar (*Btn / *Button) sin recuadro (border distinto de none/0)
+    if (!isR39BorderExemptFile && /\.[a-zA-Z0-9_-]*(?:Btn|Button)\b/.test(sel) && !R39_SPECIAL_CONTROL_RE.test(sel)) {
+      const borderMatch = b.body.match(/(?:^|[;\s])border\s*:\s*([^;!}]+)/i);
+      if (borderMatch) {
+        const val = borderMatch[1].replace(/!important/gi, '').trim();
+        const isBorderless = /^(?:none|0|0px|0\s+none)$/i.test(val);
+        if (!isBorderless) {
+          violations.R39++;
+        }
+      }
+    }
+  }
+
+  // R41 (parte CSS): R41.1 flex+ellipsis, R41.2 overflow-x/y y scrollers horizontales, R41.3 z-index en paneles fixed de components/ui
+  violations.R41 += checkR41Css(normRel, content);
+
+  // R42 (parte CSS): R42.1 paridad .dark + [data-theme="dark"], R42.2 cero colores literales UI
+  violations.R42 += checkR42Css(normRel, content);
+
+  // R43 (parte CSS): R43.1 escala en padding*/margin*, R43.2 interlineado jerárquico, R43.4 Thumb Room >= 8px
+  violations.R43 += checkR43Css(normRel, content);
+
+  // R44 (parte CSS): R44.4 bordes WCAG --border-control en inputs/triggers en reposo y prohibición de --border-strong
+  violations.R44 += checkR44Css(normRel, content);
+
   return violations;
+}
+
+// Helper para R21: evalúa padding/margin por eje y detecta recorte de sombras elevadas en hijos/descendientes inmediatos
+function splitCssTokens(val) {
+  const tokens = [];
+  let cur = '';
+  let depth = 0;
+  for (let i = 0; i < val.length; i++) {
+    const ch = val[i];
+    if (ch === '(') depth++;
+    else if (ch === ')' && depth > 0) depth--;
+    if (/\s/.test(ch) && depth === 0) {
+      if (cur) {
+        tokens.push(cur);
+        cur = '';
+      }
+    } else {
+      cur += ch;
+    }
+  }
+  if (cur) tokens.push(cur);
+  return tokens;
+}
+
+function isZeroLengthToken(tok) {
+  return /^0(?:\.0+)?(?:px|rem|em|%|vw|vh|dvh|cqi)?$/i.test(tok.trim());
+}
+
+function getBoxSpacingByAxis(body, propPrefix) {
+  let hasX = false;
+  let hasY = false;
+  const decls = body.split(';');
+  for (const rawDecl of decls) {
+    const decl = rawDecl.trim();
+    if (!decl) continue;
+    const colonIdx = decl.indexOf(':');
+    if (colonIdx === -1) continue;
+    const prop = decl.substring(0, colonIdx).trim().toLowerCase();
+    const val = decl.substring(colonIdx + 1).replace(/!important/gi, '').trim();
+    if (!val) continue;
+
+    if (prop === propPrefix || (propPrefix === 'padding' && prop === 'scroll-padding')) {
+      const toks = splitCssTokens(val);
+      if (toks.length === 1) {
+        const nz = !isZeroLengthToken(toks[0]);
+        hasX = nz;
+        hasY = nz;
+      } else if (toks.length === 2) {
+        hasY = !isZeroLengthToken(toks[0]);
+        hasX = !isZeroLengthToken(toks[1]);
+      } else if (toks.length === 3) {
+        hasY = !isZeroLengthToken(toks[0]) || !isZeroLengthToken(toks[2]);
+        hasX = !isZeroLengthToken(toks[1]);
+      } else if (toks.length >= 4) {
+        hasY = !isZeroLengthToken(toks[0]) || !isZeroLengthToken(toks[2]);
+        hasX = !isZeroLengthToken(toks[1]) || !isZeroLengthToken(toks[3]);
+      }
+    } else if (
+      prop === `${propPrefix}-inline` ||
+      prop === `${propPrefix}-inline-start` ||
+      prop === `${propPrefix}-inline-end` ||
+      prop === `${propPrefix}-left` ||
+      prop === `${propPrefix}-right` ||
+      (propPrefix === 'padding' && prop === 'scroll-padding-inline')
+    ) {
+      const toks = splitCssTokens(val);
+      if (toks.some((t) => !isZeroLengthToken(t))) hasX = true;
+    } else if (
+      prop === `${propPrefix}-block` ||
+      prop === `${propPrefix}-block-start` ||
+      prop === `${propPrefix}-block-end` ||
+      prop === `${propPrefix}-top` ||
+      prop === `${propPrefix}-bottom` ||
+      (propPrefix === 'padding' && prop === 'scroll-padding-block')
+    ) {
+      const toks = splitCssTokens(val);
+      if (toks.some((t) => !isZeroLengthToken(t))) hasY = true;
+    }
+  }
+  return { hasX, hasY };
+}
+
+function hasContainClipping(body) {
+  const m = body.match(/(?:^|[;\s])contain\s*:\s*([^;!}]+)/i);
+  if (!m) return false;
+  const val = m[1].trim().toLowerCase();
+  if (val === 'none') return false;
+  return /\b(?:paint|strict|content)\b/.test(val);
+}
+
+function checkOverflowShadowClipping(blocks) {
+  let count = 0;
+  const elevatedShadowRe = /(?:^|[;\s])box-shadow\s*:[^;]*var\(\s*--elevation-(?:sm|md|lg|xl|pill|selection[a-z-]*)\s*\)/i;
+  const overflowAllRe = /(?:^|[;\s])overflow\s*:\s*(?:hidden|auto|scroll|clip)(?=[;\s;!}]|$)/i;
+  const overflowXRe = /(?:^|[;\s])overflow-x\s*:\s*(?:hidden|auto|scroll|clip)(?=[;\s;!}]|$)/i;
+  const overflowYRe = /(?:^|[;\s])overflow-y\s*:\s*(?:hidden|auto|scroll|clip)(?=[;\s;!}]|$)/i;
+
+  // Combinar propiedades por selector normalizado para evaluar padding real de cada contenedor
+  const paddingBySelector = new Map();
+  for (const b of blocks) {
+    const pad = getBoxSpacingByAxis(b.body, 'padding');
+    for (const rawSel of b.selector.split(',')) {
+      const sel = rawSel.trim();
+      if (!sel) continue;
+      const prev = paddingBySelector.get(sel) || { hasX: false, hasY: false };
+      paddingBySelector.set(sel, {
+        hasX: prev.hasX || pad.hasX,
+        hasY: prev.hasY || pad.hasY,
+      });
+    }
+  }
+
+  const flaggedPairs = new Set();
+
+  for (const b of blocks) {
+    const clipsAll = overflowAllRe.test(b.body) || hasContainClipping(b.body);
+    const clipsX = clipsAll || overflowXRe.test(b.body);
+    const clipsY = clipsAll || overflowYRe.test(b.body);
+    if (!clipsX && !clipsY) continue;
+
+    for (const rawParentSel of b.selector.split(',')) {
+      const parentSel = rawParentSel.trim();
+      if (
+        !parentSel ||
+        parentSel.includes('html') ||
+        parentSel.includes('body') ||
+        parentSel.includes(':root') ||
+        parentSel.includes('::')
+      ) {
+        continue;
+      }
+
+      const pad = paddingBySelector.get(parentSel) || { hasX: false, hasY: false };
+      const zeroX = clipsX && !pad.hasX;
+      const zeroY = clipsY && !pad.hasY;
+      if (!zeroX && !zeroY) continue;
+
+      // Buscar hijos directos o descendientes inmediatos en el mismo CSS con sombras elevadas sin margen de respiro
+      for (const childBlock of blocks) {
+        if (!elevatedShadowRe.test(childBlock.body)) continue;
+        const childMargin = getBoxSpacingByAxis(childBlock.body, 'margin');
+
+        for (const rawChildSel of childBlock.selector.split(',')) {
+          const childSel = rawChildSel.trim();
+          const isDirectOrImmediateDescendant =
+            childSel.startsWith(`${parentSel} > `) ||
+            childSel.startsWith(`${parentSel}>`) ||
+            (childSel.startsWith(`${parentSel} `) &&
+              !childSel.slice(parentSel.length + 1).trim().includes(' '));
+
+          if (!isDirectOrImmediateDescendant) continue;
+
+          const clipsChildX = zeroX && !childMargin.hasX;
+          const clipsChildY = zeroY && !childMargin.hasY;
+          if (clipsChildX || clipsChildY) {
+            const key = `${parentSel} => ${childSel}`;
+            if (!flaggedPairs.has(key)) {
+              flaggedPairs.add(key);
+              count++;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  return count;
+}
+
+// Parser de bloques CSS preservando comentarios crudos (para validar /* scroll-pad-ok: ... */)
+function parseRawCssBlocks(css) {
+  const blocks = [];
+  const n = css.length;
+  let i = 0;
+
+  while (i < n) {
+    // Buscar llave de apertura ignorando comentarios /* ... */
+    let braceOpen = -1;
+    let k = i;
+    while (k < n) {
+      if (css[k] === '/' && css[k + 1] === '*') {
+        const end = css.indexOf('*/', k + 2);
+        k = end === -1 ? n : end + 2;
+        continue;
+      }
+      if (css[k] === '{') {
+        braceOpen = k;
+        break;
+      }
+      k++;
+    }
+    if (braceOpen === -1) break;
+
+    const rawSelector = css.substring(i, braceOpen);
+    const selector = stripCssComments(rawSelector).trim();
+    let depth = 1;
+    let j = braceOpen + 1;
+    while (j < n && depth > 0) {
+      if (css[j] === '/' && css[j + 1] === '*') {
+        const end = css.indexOf('*/', j + 2);
+        j = end === -1 ? n : end + 2;
+        continue;
+      }
+      if (css[j] === '{') depth++;
+      else if (css[j] === '}') depth--;
+      j++;
+    }
+    const rawBody = css.substring(braceOpen + 1, j - 1);
+    const cleanBody = stripCssComments(rawBody);
+    const isLeaf = !cleanBody.includes('{');
+    if (isLeaf && !selector.startsWith('@')) {
+      blocks.push({ selector, rawBody, cleanBody });
+    } else if (!isLeaf) {
+      blocks.push(...parseRawCssBlocks(rawBody));
+    }
+    i = j;
+  }
+
+  return blocks;
+}
+
+// Evalúa un token de longitud CSS en px para R41.2 (retorna null si es variable/función no cero)
+function evalCssLengthPx(tok) {
+  const t = tok.trim();
+  if (isZeroLengthToken(t)) return 0;
+  const pxM = t.match(/^(-?[\d.]+)px$/i);
+  if (pxM) return parseFloat(pxM[1]);
+  const remM = t.match(/^(-?[\d.]+)(?:rem|em)$/i);
+  if (remM) return parseFloat(remM[1]) * 16;
+  // Tokens o expresiones fluidas (var(--modal-pad-x), clamp(...), max(...)) con valor positivo
+  if (/^(?:var|calc|clamp|min|max)\s*\(/i.test(t)) return 16;
+  return null;
+}
+
+function getInlinePaddingAndScrollPadding(cleanBody) {
+  let leftPx = 0;
+  let rightPx = 0;
+  let hasScrollPadInline = false;
+
+  const decls = cleanBody.split(';');
+  for (const rawDecl of decls) {
+    const decl = rawDecl.trim();
+    if (!decl) continue;
+    const colonIdx = decl.indexOf(':');
+    if (colonIdx === -1) continue;
+    const prop = decl.substring(0, colonIdx).trim().toLowerCase();
+    const val = decl.substring(colonIdx + 1).replace(/!important/gi, '').trim();
+    if (!val) continue;
+
+    if (prop === 'padding') {
+      const toks = splitCssTokens(val);
+      if (toks.length === 1) {
+        const v = evalCssLengthPx(toks[0]) ?? 0;
+        leftPx = v;
+        rightPx = v;
+      } else if (toks.length === 2 || toks.length === 3) {
+        const v = evalCssLengthPx(toks[1]) ?? 0;
+        leftPx = v;
+        rightPx = v;
+      } else if (toks.length >= 4) {
+        rightPx = evalCssLengthPx(toks[1]) ?? 0;
+        leftPx = evalCssLengthPx(toks[3]) ?? 0;
+      }
+    } else if (prop === 'padding-inline') {
+      const toks = splitCssTokens(val);
+      if (toks.length === 1) {
+        const v = evalCssLengthPx(toks[0]) ?? 0;
+        leftPx = v;
+        rightPx = v;
+      } else if (toks.length >= 2) {
+        leftPx = evalCssLengthPx(toks[0]) ?? 0;
+        rightPx = evalCssLengthPx(toks[1]) ?? 0;
+      }
+    } else if (prop === 'padding-left' || prop === 'padding-inline-start') {
+      leftPx = evalCssLengthPx(val) ?? 0;
+    } else if (prop === 'padding-right' || prop === 'padding-inline-end') {
+      rightPx = evalCssLengthPx(val) ?? 0;
+    } else if (
+      prop === 'scroll-padding-inline' ||
+      prop === 'scroll-padding-inline-start' ||
+      prop === 'scroll-padding-inline-end' ||
+      prop === 'scroll-padding-left' ||
+      prop === 'scroll-padding-right'
+    ) {
+      const toks = splitCssTokens(val);
+      if (toks.some((t) => !isZeroLengthToken(t))) {
+        hasScrollPadInline = true;
+      }
+    } else if (prop === 'scroll-padding') {
+      const toks = splitCssTokens(val);
+      if (toks.length === 1 && !isZeroLengthToken(toks[0])) {
+        hasScrollPadInline = true;
+      } else if (toks.length >= 2 && !isZeroLengthToken(toks[1])) {
+        hasScrollPadInline = true;
+      }
+    }
+  }
+
+  return { leftPx, rightPx, hasScrollPadInline };
+}
+
+// Helper R41 (parte CSS): R41.1, R41.2 y parte CSS de R41.3
+function checkR41Css(normRel, content) {
+  let count = 0;
+  const blocks = parseRawCssBlocks(content);
+  const isUiComponentCss = normRel.startsWith('components/ui/');
+
+  for (const b of blocks) {
+    const sel = b.selector;
+    const body = b.cleanBody;
+
+    // R41.1: Prohibir display: flex | inline-flex combinado con text-overflow: ellipsis en el mismo bloque
+    const hasFlex = /(?:^|[;\s])display\s*:\s*(?:inline-)?flex(?=[;\s!}]|$)/i.test(body);
+    const hasEllipsis = /(?:^|[;\s])text-overflow\s*:\s*ellipsis(?=[;\s!}]|$)/i.test(body);
+    if (hasFlex && hasEllipsis) {
+      count++;
+    }
+
+    // R41.2a: Prohibir overflow-x: auto|scroll|hidden junto con overflow-y: visible en el mismo bloque
+    const hasOverflowXClip = /(?:^|[;\s])overflow-x\s*:\s*(?:auto|scroll|hidden)(?=[;\s!}]|$)/i.test(body);
+    const hasOverflowYVisible = /(?:^|[;\s])overflow-y\s*:\s*visible(?=[;\s!}]|$)/i.test(body);
+    if (hasOverflowXClip && hasOverflowYVisible) {
+      count++;
+    }
+
+    // R41.2b: Scrollers horizontales (overflow-x: auto|scroll) fuera de tablas y [data-modal-carousel]
+    // deben declarar padding-inline >= 6px y scroll-padding-inline explícito (salvo /* scroll-pad-ok: <motivo> */)
+    const hasHorizontalScroll = /(?:^|[;\s])overflow-x\s*:\s*(?:auto|scroll)(?=[;\s!}]|$)/i.test(body);
+    if (hasHorizontalScroll) {
+      const isTableScroller = /table/i.test(sel);
+      const isModalCarousel = /data-modal-carousel/i.test(sel);
+      const scrollPadOkMatch = /\/\*\s*scroll-pad-ok\s*:\s*([^*/]+?)\s*\*\//.exec(b.rawBody);
+      const hasValidScrollPadOk = Boolean(scrollPadOkMatch && scrollPadOkMatch[1].trim().length >= 15);
+      if (!isTableScroller && !isModalCarousel && !hasValidScrollPadOk) {
+        const info = getInlinePaddingAndScrollPadding(body);
+        if (info.leftPx < 6 || info.rightPx < 6 || !info.hasScrollPadInline) {
+          count++;
+        }
+      }
+    }
+
+    // R41.3 (parte CSS): en src/components/ui/**, todo .panel/.popover con position: fixed exige z-index: var(--z-popover-top)
+    if (isUiComponentCss && /\.(?:panel|popover)\b/.test(sel)) {
+      const isFixed = /(?:^|[;\s])position\s*:\s*fixed(?=[;\s!}]|$)/i.test(body);
+      if (isFixed) {
+        const hasPopoverTopZ = /(?:^|[;\s])z-index\s*:\s*var\(\s*--z-popover-top\s*\)/i.test(body);
+        if (!hasPopoverTopZ) {
+          count++;
+        }
+      }
+    }
+  }
+
+  return count;
+}
+
+// Caché en memoria de contenido CSS leído durante una corrida de auditoría
+const cssFileCache = new Map();
+
+function readCssCached(absPath) {
+  let cached = cssFileCache.get(absPath);
+  if (cached === undefined) {
+    cached = fs.existsSync(absPath) ? fs.readFileSync(absPath, 'utf-8') : null;
+    cssFileCache.set(absPath, cached);
+  }
+  return cached;
+}
+
+// Resuelve todos los archivos CSS importados por un TSX (siguiendo @import './*.css' anidados)
+function resolveImportedCssFiles(tsxFilePath, sf) {
+  const visited = new Set();
+  const queue = [];
+  for (const st of sf.statements) {
+    if (ts.isImportDeclaration(st) && st.moduleSpecifier && ts.isStringLiteral(st.moduleSpecifier)) {
+      const mod = st.moduleSpecifier.text;
+      if (mod.endsWith('.css')) {
+        queue.push(path.resolve(path.dirname(tsxFilePath), mod));
+      }
+    }
+  }
+
+  const contents = [];
+  while (queue.length > 0) {
+    const absPath = queue.shift();
+    if (!absPath || visited.has(absPath)) continue;
+    const cssText = readCssCached(absPath);
+    if (cssText === null) continue;
+    visited.add(absPath);
+    contents.push(cssText);
+
+    // Seguir @import relativos (ej. *.parte1.css, *.parte2.css)
+    const importRe = /@import\s+['"]([^'"]+\.css)['"]\s*;/g;
+    let m;
+    while ((m = importRe.exec(cssText)) !== null) {
+      queue.push(path.resolve(path.dirname(absPath), m[1]));
+    }
+  }
+
+  return contents;
+}
+
+// Extrae nombres de clase de CSS Module (styles.foo / styles['foo']) de un atributo className en TSX
+function extractStyleClassNames(classAttr, sf) {
+  const names = new Set();
+  if (!classAttr || !classAttr.initializer) return names;
+  const text = classAttr.initializer.getText(sf);
+  let m;
+  const dotRe = /\bstyles\.([a-zA-Z0-9_-]+)/g;
+  while ((m = dotRe.exec(text)) !== null) {
+    names.add(m[1]);
+  }
+  const bracketRe = /\bstyles\[\s*['"]([a-zA-Z0-9_-]+)['"]\s*\]/g;
+  while ((m = bracketRe.exec(text)) !== null) {
+    names.add(m[1]);
+  }
+  return names;
+}
+
+// Construye mapa por clase CSS para cruzar AST TSX <-> CSS en R21 y R41.3
+function buildCssClassMetadata(cssContents) {
+  const classInfo = new Map();
+  const overflowAllRe = /(?:^|[;\s])overflow\s*:\s*(?:hidden|auto|scroll|clip)(?=[;\s;!}]|$)/i;
+  const overflowXRe = /(?:^|[;\s])overflow-x\s*:\s*(?:hidden|auto|scroll|clip)(?=[;\s;!}]|$)/i;
+  const overflowYRe = /(?:^|[;\s])overflow-y\s*:\s*(?:hidden|auto|scroll|clip)(?=[;\s;!}]|$)/i;
+  const selectionOrPillShadowRe = /(?:^|[;\s])box-shadow\s*:[^;]*var\(\s*--elevation-(?:selection[a-z-]*|pill)\s*\)/i;
+  const posAbsoluteRe = /(?:^|[;\s])position\s*:\s*absolute(?=[;\s!}]|$)/i;
+  const posFixedRe = /(?:^|[;\s])position\s*:\s*fixed(?=[;\s!}]|$)/i;
+
+  const ensure = (cls) => {
+    let info = classInfo.get(cls);
+    if (!info) {
+      info = {
+        clipsX: false,
+        clipsY: false,
+        hasOverflowOrContain: false,
+        padX: false,
+        padY: false,
+        marginX: false,
+        marginY: false,
+        hasSelectionOrPillShadow: false,
+        isAbsolute: false,
+        isFixed: false,
+      };
+      classInfo.set(cls, info);
+    }
+    return info;
+  };
+
+  for (const css of cssContents) {
+    const clean = stripCssComments(css);
+    const blocks = parseCssBlocks(clean).filter((b) => !b.selector.startsWith('@') && !b.body.includes('{'));
+    for (const b of blocks) {
+      const pad = getBoxSpacingByAxis(b.body, 'padding');
+      const margin = getBoxSpacingByAxis(b.body, 'margin');
+      const clipsAll = overflowAllRe.test(b.body) || hasContainClipping(b.body);
+      const clipsX = clipsAll || overflowXRe.test(b.body);
+      const clipsY = clipsAll || overflowYRe.test(b.body);
+      const hasShadow = selectionOrPillShadowRe.test(b.body);
+      const isAbs = posAbsoluteRe.test(b.body);
+      const isFix = posFixedRe.test(b.body);
+
+      for (const rawSel of b.selector.split(',')) {
+        const sel = rawSel.trim();
+        if (!sel || sel.includes('::')) continue;
+        // Tomar el último segmento simple del selector para asociarlo a la clase objetivo
+        const segments = sel.split(/[\s>+~]+/).filter(Boolean);
+        const lastSeg = segments[segments.length - 1] || '';
+        const classMatches = lastSeg.match(/\.([a-zA-Z0-9_-]+)/g);
+        if (!classMatches) continue;
+        const isRootSimpleSel = segments.length === 1;
+        for (const cm of classMatches) {
+          const cls = cm.slice(1);
+          const info = ensure(cls);
+          if (isRootSimpleSel && !lastSeg.includes(':hover') && !lastSeg.includes(':active')) {
+            if (clipsX) info.clipsX = true;
+            if (clipsY) info.clipsY = true;
+            if (clipsX || clipsY) info.hasOverflowOrContain = true;
+            if (pad.hasX) info.padX = true;
+            if (pad.hasY) info.padY = true;
+            if (margin.hasX) info.marginX = true;
+            if (margin.hasY) info.marginY = true;
+            if (isAbs) info.isAbsolute = true;
+            if (isFix) info.isFixed = true;
+          }
+          if (hasShadow) {
+            info.hasSelectionOrPillShadow = true;
+          }
+        }
+      }
+    }
+  }
+
+  return classInfo;
+}
+
+// Helper R21 (cruce TSX <-> CSS Modules) + R41.3 (popovers absolutos en overflow y portales UI)
+function checkTsxCssContainment(filePath, normRel, content) {
+  let r21Count = 0;
+  let r41Count = 0;
+
+  if (normRel.includes('.test.') || normRel.includes('.spec.')) {
+    return { r21Count, r41Count };
+  }
+
+  // Salida rápida si el TSX no importa ningún CSS
+  if (!content.includes('.css')) {
+    return { r21Count, r41Count };
+  }
+
+  const sf = ts.createSourceFile(filePath, content, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const cssContents = resolveImportedCssFiles(filePath, sf);
+  if (cssContents.length === 0) {
+    return { r21Count, r41Count };
+  }
+
+  const classInfo = buildCssClassMetadata(cssContents);
+
+  // R41.3 (parte TSX): componentes UI con .panel/.popover position: fixed deben usar createPortal
+  if (normRel.startsWith('components/ui/')) {
+    const panelInfo = classInfo.get('panel');
+    const popoverInfo = classInfo.get('popover');
+    if ((panelInfo && panelInfo.isFixed) || (popoverInfo && popoverInfo.isFixed)) {
+      if (!content.includes('createPortal')) {
+        r41Count++;
+      }
+    }
+  }
+
+  const popoverNameRe = /(?:popover|dropdown|menu|tooltip|pickerPanel)/i;
+  const flaggedR21 = new Set();
+  const flaggedR41 = new Set();
+
+  // Recorrer árbol JSX manteniendo pila de ancestros (se reinicia dentro de createPortal)
+  const visit = (node, ancestors) => {
+    if (ts.isCallExpression(node)) {
+      const exprText = node.expression.getText(sf);
+      if (exprText === 'createPortal' || exprText.endsWith('.createPortal')) {
+        // El primer argumento de createPortal se monta fuera del subárbol DOM actual
+        if (node.arguments.length > 0) {
+          visit(node.arguments[0], []);
+        }
+        for (let i = 1; i < node.arguments.length; i++) {
+          visit(node.arguments[i], ancestors);
+        }
+        return;
+      }
+    }
+
+    if (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node)) {
+      const open = ts.isJsxElement(node) ? node.openingElement : node;
+      const tag = open.tagName.getText(sf);
+      let classAttr = null;
+      let isModalCarousel = false;
+      for (const attr of open.attributes.properties) {
+        if (ts.isJsxAttribute(attr) && attr.name) {
+          const attrName = attr.name.getText(sf);
+          if (attrName === 'className') classAttr = attr;
+          if (attrName === 'data-modal-carousel') isModalCarousel = true;
+        }
+      }
+      const clsSet = extractStyleClassNames(classAttr, sf);
+
+      // Evaluar R41.3: elemento absoluto tipo popover/dropdown/menu dentro de ancestro con overflow
+      for (const cls of clsSet) {
+        const info = classInfo.get(cls);
+        if (info && info.isAbsolute && popoverNameRe.test(cls)) {
+          for (const anc of ancestors) {
+            for (const ancCls of anc.classes) {
+              const ancInfo = classInfo.get(ancCls);
+              if (ancInfo && ancInfo.hasOverflowOrContain) {
+                const key = `${ancCls}=>${cls}`;
+                if (!flaggedR41.has(key)) {
+                  flaggedR41.add(key);
+                  r41Count++;
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // Evaluar R21 (cruce clases planas): hijo con --elevation-selection* o --elevation-pill (o <SegmentedControl>)
+      // dentro de ancestro con overflow/contain y padding 0 sin ancestro intermedio con padding en ese eje
+      const childHasSelectionOrPill =
+        tag === 'SegmentedControl' ||
+        Array.from(clsSet).some((cls) => classInfo.get(cls)?.hasSelectionOrPillShadow);
+
+      if (childHasSelectionOrPill) {
+        const childMarginX = Array.from(clsSet).some((cls) => classInfo.get(cls)?.marginX);
+        const childMarginY = Array.from(clsSet).some((cls) => classInfo.get(cls)?.marginY);
+
+        let shieldedX = childMarginX;
+        let shieldedY = childMarginY;
+
+        for (let idx = ancestors.length - 1; idx >= 0; idx--) {
+          const anc = ancestors[idx];
+          if (anc.isModalCarousel) {
+            shieldedX = true;
+            shieldedY = true;
+            break;
+          }
+          let ancPadX = false;
+          let ancPadY = false;
+          for (const ancCls of anc.classes) {
+            const ancInfo = classInfo.get(ancCls);
+            if (!ancInfo) continue;
+            if (ancInfo.padX) ancPadX = true;
+            if (ancInfo.padY) ancPadY = true;
+          }
+          for (const ancCls of anc.classes) {
+            const ancInfo = classInfo.get(ancCls);
+            if (!ancInfo || !ancInfo.hasOverflowOrContain) continue;
+            const clipsXZero = ancInfo.clipsX && !ancPadX && !shieldedX;
+            const clipsYZero = ancInfo.clipsY && !ancPadY && !shieldedY;
+            if (clipsXZero || clipsYZero) {
+              const childLabel = tag === 'SegmentedControl' ? 'SegmentedControl' : Array.from(clsSet).join('.');
+              const key = `${ancCls}=>${childLabel}`;
+              if (!flaggedR21.has(key)) {
+                flaggedR21.add(key);
+                r21Count++;
+              }
+            }
+          }
+          if (ancPadX) shieldedX = true;
+          if (ancPadY) shieldedY = true;
+        }
+      }
+
+      if (ts.isJsxElement(node)) {
+        const nextAncestors = [...ancestors, { classes: clsSet, isModalCarousel }];
+        for (const child of node.children) {
+          visit(child, nextAncestors);
+        }
+      }
+      return;
+    }
+
+    ts.forEachChild(node, (child) => visit(child, ancestors));
+  };
+
+  visit(sf, []);
+
+  return { r21Count, r41Count };
+}
+
+// Helper R41.4: exige overflow visible y flex-shrink: 0 en íconos animados, SubcategoriaIcon y MovimientoAvatar
+function checkR41IconsAndAvatars(filePath, normRel, content) {
+  let count = 0;
+  if (normRel.includes('.test.') || normRel.includes('.spec.')) return count;
+
+  const isAnimatedIcon = normRel.startsWith('components/ui/icons/animated/');
+  const isSubcategoriaIcon = normRel === 'components/ui/SubcategoriaIcon.tsx';
+  const isMovimientoAvatar = normRel === 'components/ui/MovimientoAvatar.tsx';
+  if (!isAnimatedIcon && !isSubcategoriaIcon && !isMovimientoAvatar) return count;
+
+  const sf = ts.createSourceFile(filePath, content, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+
+  const getAttrText = (openElem, name) => {
+    for (const attr of openElem.attributes.properties) {
+      if (ts.isJsxAttribute(attr) && attr.name && attr.name.getText(sf) === name && attr.initializer) {
+        return attr.initializer.getText(sf);
+      }
+    }
+    return '';
+  };
+
+  if (isAnimatedIcon) {
+    let svgCount = 0;
+    const visitIcon = (node) => {
+      if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+        const tag = node.tagName.getText(sf);
+        if (tag === 'motion.svg' || tag === 'svg') {
+          svgCount++;
+          const overflowAttr = getAttrText(node, 'overflow');
+          const styleAttr = getAttrText(node, 'style');
+          const hasOverflowVisible =
+            /['"]visible['"]/.test(overflowAttr) ||
+            /buildIconSvgStyle\s*\(/.test(styleAttr) ||
+            /overflow\s*:\s*['"]visible['"]/.test(styleAttr);
+          const hasFlexShrinkZero =
+            /buildIconSvgStyle\s*\(/.test(styleAttr) ||
+            /flexShrink\s*:\s*0\b/.test(styleAttr);
+          if (!hasOverflowVisible || !hasFlexShrinkZero) {
+            count++;
+          }
+        }
+      }
+      ts.forEachChild(node, visitIcon);
+    };
+    visitIcon(sf);
+
+    // Si es un wrapper sin <motion.svg> directo (ej. loader.tsx -> LunarLoader), verificar overflow visible y flexShrink: 0
+    if (svgCount === 0) {
+      const hasOverflow = /overflow\s*:\s*['"]visible['"]|buildIconSvgStyle\s*\(/.test(content);
+      const hasFlexShrink = /flexShrink\s*:\s*0\b|buildIconSvgStyle\s*\(/.test(content);
+      if (!hasOverflow || !hasFlexShrink) {
+        count++;
+      }
+    }
+  }
+
+  if (isSubcategoriaIcon) {
+    let imgFound = false;
+    const visitSub = (node) => {
+      if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+        if (node.tagName.getText(sf) === 'img') {
+          imgFound = true;
+          const styleAttr = getAttrText(node, 'style');
+          if (!/flexShrink\s*:\s*0\b/.test(styleAttr)) {
+            count++;
+          }
+        }
+      }
+      ts.forEachChild(node, visitSub);
+    };
+    visitSub(sf);
+    if (!imgFound) count++;
+  }
+
+  if (isMovimientoAvatar) {
+    const requiredTags = new Set(['img', 'Target', 'ArrowLeftRight', 'SubcategoriaIcon', 'CreditCard']);
+    const visitAvatar = (node) => {
+      if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+        const tag = node.tagName.getText(sf);
+        if (requiredTags.has(tag)) {
+          const styleAttr = getAttrText(node, 'style');
+          if (!/flexShrink\s*:\s*0\b/.test(styleAttr)) {
+            count++;
+          }
+        }
+      }
+      ts.forEachChild(node, visitAvatar);
+    };
+    visitAvatar(sf);
+  }
+
+  return count;
 }
 
 // Helper para R31: verifica si existen reglas :hover con transform/scale/translate fuera de @media (hover: hover)
@@ -630,19 +1460,23 @@ function auditTsxFile(filePath, relPath, content) {
     R15: 0, R16: 0, R17: 0, R18: 0, R19: 0,
     R20: 0, R21: 0, R22: 0, R23: 0, R24: 0, R25: 0,
     R26: 0, R27: 0, R28: 0, R29: 0, R30: 0, R31: 0,
-    R32: 0, R33: 0, R34: 0, R35: 0, R36: 0, R37: 0, R38: 0,
+    R32: 0, R33: 0, R34: 0, R35: 0, R36: 0, R37: 0, R38: 0, R39: 0, R40: 0, R41: 0, R42: 0, R43: 0, R44: 0,
   };
 
+  const normRel = relPath.replace(/\\/g, '/');
   const fileName = path.basename(filePath);
   const isModalCandidate = /Modal|Dialog|Drawer|Sheet/.test(fileName);
   const isCanonicalModal = relPath.endsWith('ui/Modal/Modal.tsx') || relPath.endsWith('ui\\Modal\\Modal.tsx');
+  const isDelegatedDesktopPopover =
+    relPath.endsWith('components/transferencias/TransferenciasFilterBar.tsx') ||
+    relPath.endsWith('components\\transferencias\\TransferenciasFilterBar.tsx');
   const usesModal = content.includes('<Modal') || content.includes('ui/Modal') || content.includes('@/components/ui/Modal');
 
   // R11: Modales y hojas propios que no usan Modal canónico (endurecido)
   if (!isCanonicalModal) {
     if (isModalCandidate && !usesModal) {
       violations.R11 = 1;
-    } else if (content.includes('createPortal(') && !usesModal) {
+    } else if (content.includes('createPortal(') && !usesModal && !isDelegatedDesktopPopover) {
       const hasInteractiveContent = /<form|<input|<button|<select|<textarea|role="dialog"/i.test(content);
       if (hasInteractiveContent) {
         violations.R11 = 1;
@@ -881,17 +1715,22 @@ function auditTsxFile(filePath, relPath, content) {
     checkFooters(sf, false);
   }
 
-  // R34: Elemento <select> nativo en páginas o componentes de la app (pages/app/**)
-  const isAppPageTsx = relPath.startsWith('pages/app/') || relPath.startsWith('pages\\app\\');
-  if (isAppPageTsx) {
-    const lines = content.split('\n');
-    for (const l of lines) {
-      const trimmed = l.trim();
-      if (trimmed.startsWith('//') || trimmed.startsWith('/*') || trimmed.startsWith('*')) continue;
-      if (/<select\b/i.test(l)) {
-        violations.R34++;
+  // R34: Elemento <select> nativo en todo src/**/*.tsx (excluye tests y pages/admin/diseno/**)
+  const isExemptR34 =
+    normRel.includes('.test.') ||
+    normRel.includes('.spec.') ||
+    normRel.startsWith('pages/admin/diseno/');
+  if (!isExemptR34 && /<select\b/.test(content)) {
+    const sfR34 = ts.createSourceFile(filePath, content, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+    const checkR34 = (node) => {
+      if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+        if (node.tagName.getText(sfR34) === 'select') {
+          violations.R34++;
+        }
       }
-    }
+      ts.forEachChild(node, checkR34);
+    };
+    checkR34(sfR34);
   }
 
   // R36: Texto visible con 'ARS' o 'USD' en lugar de 'Pesos' o 'Dólares'
@@ -944,7 +1783,1216 @@ function auditTsxFile(filePath, relPath, content) {
     }
   }
 
+  // R40: Prohibir <button> nativos sin atributo type explícito ("button", "submit" o "reset")
+  if (!relPath.includes('.test.') && /<button\b/.test(content)) {
+    const sf = ts.createSourceFile(filePath, content, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+    const checkR40 = (node) => {
+      if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+        if (node.tagName.getText(sf) === 'button') {
+          let hasValidType = false;
+          for (const attr of node.attributes.properties) {
+            if (ts.isJsxAttribute(attr) && attr.name && attr.name.getText(sf) === 'type' && attr.initializer) {
+              if (ts.isStringLiteral(attr.initializer)) {
+                if (['button', 'submit', 'reset'].includes(attr.initializer.text)) {
+                  hasValidType = true;
+                }
+              } else if (ts.isJsxExpression(attr.initializer) && attr.initializer.expression) {
+                hasValidType = true;
+              }
+            }
+          }
+          if (!hasValidType) {
+            violations.R40++;
+          }
+        }
+      }
+      ts.forEachChild(node, checkR40);
+    };
+    checkR40(sf);
+  }
+
+  // R21 (cruce clases planas TSX <-> CSS Modules) y R41.3 (popovers en overflow / portales UI)
+  const containment = checkTsxCssContainment(filePath, normRel, content);
+  violations.R21 += containment.r21Count;
+  violations.R41 += containment.r41Count;
+
+  // R41.4: íconos animados, SubcategoriaIcon y MovimientoAvatar con overflow visible y flexShrink: 0
+  violations.R41 += checkR41IconsAndAvatars(filePath, normRel, content);
+
+  // R42 (parte TSX): prohibición de clases Tailwind de color hardcodeadas
+  violations.R42 += checkR42Tsx(normRel, content);
+
+  // R43.3 (parte TSX): proximidad Gestalt en modales (refuerzo de R22)
+  violations.R43 += checkR43Tsx(filePath, normRel, content, usesModal, isCanonicalModal);
+
+  // R44 (parte TSX): R44.1 labels/accesibilidad, R44.2 ARIA error/auth/nested, R44.3 teclados/noValidate, R44.4 doble submit
+  violations.R44 += checkR44Tsx(filePath, normRel, content);
+
   return violations;
+}
+
+// Excepciones permanentes documentadas para R42 (sincronización dark y catálogo de tokens/escenas)
+const R42_DARK_SYNC_EXEMPT = [
+  'components/dashboard/BalanceCard/BalanceCard.module.css',
+  'components/mock/WppChatMockup/WppChatMockup.module.css',
+];
+
+const R42_COLOR_LITERAL_EXEMPT = [
+  'index.css',
+  'styles/tokens.css',
+  'styles/elevation.css',
+  'components/dashboard/BalanceCard/BalanceCard.module.css',
+  'components/mock/WppChatMockup/WppChatMockup.module.css',
+  'components/ui/AtmosphericBackground/AtmosphericBackground.module.css',
+  'components/ui/AtmosphericBackground/LunarLoading.module.css',
+  'components/ui/SegmentedControl.module.css',
+];
+
+const R42_COLOR_PROPS = new Set([
+  'color',
+  'background',
+  'background-color',
+  'background-image',
+  'border',
+  'border-color',
+  'border-top',
+  'border-right',
+  'border-bottom',
+  'border-left',
+  'border-top-color',
+  'border-right-color',
+  'border-bottom-color',
+  'border-left-color',
+  'border-inline',
+  'border-inline-color',
+  'border-block',
+  'border-block-color',
+  'outline',
+  'outline-color',
+  'fill',
+  'stroke',
+  'caret-color',
+  'accent-color',
+  'text-decoration-color',
+  'column-rule-color',
+  'stop-color',
+  'flood-color',
+  'lighting-color',
+  'box-shadow',
+  'text-shadow',
+]);
+
+function checkR42Css(normRel, content) {
+  let count = 0;
+  const blocks = parseRawCssBlocks(content);
+  const exemptDarkSync = R42_DARK_SYNC_EXEMPT.some((ex) => normRel === ex || normRel.endsWith(`/${ex}`));
+  const exemptColorLiterals = R42_COLOR_LITERAL_EXEMPT.some((ex) => normRel === ex || normRel.endsWith(`/${ex}`));
+
+  for (const b of blocks) {
+    // R42.1: todo bloque con [data-theme="dark"] debe emparejarse con .dark y viceversa
+    if (!exemptDarkSync) {
+      const hasDataThemeDark = /\[data-theme=["']dark["']\]/.test(b.selector);
+      const hasClassDark =
+        /(?:^|[\s,(>+~])(?:html|:root)?\.dark(?![a-zA-Z0-9_-])/.test(b.selector) ||
+        /:global\((?:html|:root)?\.dark(?![a-zA-Z0-9_-])\)/.test(b.selector);
+      if (hasDataThemeDark !== hasClassDark) {
+        count++;
+      }
+    }
+
+    // R42.2: prohibir colores literales UI en propiedades de color CSS
+    if (!exemptColorLiterals) {
+      if (/\[data-bank=|\[data-color-hex=/.test(b.selector)) continue;
+      const decls = b.cleanBody.split(';');
+      for (const rawDecl of decls) {
+        const decl = rawDecl.trim();
+        if (!decl) continue;
+        const colonIdx = decl.indexOf(':');
+        if (colonIdx === -1) continue;
+        const prop = decl.substring(0, colonIdx).trim().toLowerCase();
+        const val = decl.substring(colonIdx + 1).trim();
+        if (!val) continue;
+        if (!R42_COLOR_PROPS.has(prop) && !prop.startsWith('--')) continue;
+
+        const hasHex = /#[0-9a-fA-F]{3,8}\b/.test(val);
+        const hasNumericRgb = /\brgba?\s*\(\s*\d/.test(val);
+        const hasNumericHsl = /\bhsla?\s*\(\s*\d/.test(val);
+        const hasNamedBlackWhite = /(?<![-\w])(?:white|black)(?![-\w])/i.test(val);
+        if (hasHex || hasNumericRgb || hasNumericHsl || hasNamedBlackWhite) {
+          count++;
+        }
+      }
+    }
+  }
+
+  return count;
+}
+
+const R42_TAILWIND_COLOR_RE =
+  /(?:^|[\s"'`])(?:(?:hover|focus|focus-visible|active|disabled|dark|sm|md|lg|xl|2xl|group-hover(?:\/[a-zA-Z0-9_-]+)?):)*(?:(?:bg|text|border|ring|from|to|via|placeholder|fill|stroke)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-(?:50|100|200|300|400|500|600|700|800|900|950)(?:\/\d{1,3})?|(?:bg|text|border|ring)-(?:white|black)(?:\/\d{1,3})?)(?=[\s"'`}]|$)/g;
+
+function checkR42Tsx(normRel, content) {
+  if (normRel.includes('.test.')) return 0;
+  if (
+    normRel.endsWith('components/dashboard/BalanceCard/BalanceCard.tsx') ||
+    normRel.endsWith('components/mock/WppChatMockup/WppChatMockup.tsx')
+  ) {
+    return 0;
+  }
+
+  let count = 0;
+  const lines = content.split('\n');
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (trimmed.startsWith('//') || trimmed.startsWith('/*') || trimmed.startsWith('*')) continue;
+    const matches = line.match(R42_TAILWIND_COLOR_RE);
+    if (matches) {
+      count += matches.length;
+    }
+  }
+  return count;
+}
+
+// ── R43: Escala rítmica en padding/margin (R43.1), interlineado jerárquico (R43.2),
+//         proximidad Gestalt en modales (R43.3) y Thumb Room >= 8px (R43.4) ──
+
+const R43_SPACE_EXEMPT = [
+  'styles/tokens.css',
+  'styles/elevation.css',
+  'styles/sileo.css',
+  'components/ui/SegmentedControl.module.css',
+  'components/dashboard/BalanceCard/BalanceCard.module.css',
+  'components/mock/WppChatMockup/WppChatMockup.module.css',
+];
+
+const R43_THUMB_EXEMPT = [
+  'components/ui/SegmentedControl.module.css',
+  'components/dashboard/BalanceCard/BalanceCard.module.css',
+  'components/mock/WppChatMockup/WppChatMockup.module.css',
+];
+
+const R43_SPACE_PROP_RE =
+  /^(?:padding|margin)(?:-(?:top|right|bottom|left|inline|inline-start|inline-end|block|block-start|block-end))?$/;
+
+const R43_ICON_OR_GLYPH_SELECTOR_RE =
+  /(?:icon|arrow|chevron|close|dot|spinner|loader|avatar|emoji|symbol|glyph|check|star|sign|prefix|suffix|bullet|marker|monogram|initial|flag|currencySign|clearBtn|dismiss)/i;
+
+const R43_DESC_SELECTOR_RE =
+  /(?:Desc|Subtitle|Notice|Hint|Disclaimer|Explanation)(?![a-z])/i;
+
+const R43_TITLE_SELECTOR_RE = /(?:Title|Heading|Label)(?![a-z])/i;
+
+const R43_THUMB_CONTAINER_RE =
+  /(?:Actions|Chips|Presets|FilterGroup|Stepper|ItemsList|AccountsList|PlanGrid|MobileMenu|CatList|MovsList|SheetActionsList|HeaderActions|TopNavTrack)/i;
+
+const LEADING_TOKEN_VALUES = {
+  '--leading-none': 1,
+  '--leading-tight': 1.15,
+  '--leading-snug': 1.25,
+  '--leading-normal': 1.45,
+  '--leading-relaxed': 1.6,
+};
+
+// Quita llamadas var(...) (con paréntesis anidados) para ignorar fallbacks dentro de var()
+function stripVarFunctions(val) {
+  let out = '';
+  let i = 0;
+  const n = val.length;
+  while (i < n) {
+    if (
+      val.slice(i, i + 4).toLowerCase() === 'var(' &&
+      (i === 0 || !/[a-zA-Z0-9_-]/.test(val[i - 1]))
+    ) {
+      let depth = 1;
+      i += 4;
+      while (i < n && depth > 0) {
+        if (val[i] === '(') depth++;
+        else if (val[i] === ')') depth--;
+        i++;
+      }
+      out += ' ';
+    } else {
+      out += val[i];
+      i++;
+    }
+  }
+  return out;
+}
+
+// Verifica comentario de excepción válido /* <tag>: <motivo de al menos 15 caracteres> */
+function hasValidDirectiveComment(rawText, tag) {
+  const re = new RegExp(`/\\*\\s*${tag}\\s*:\\s*([\\s\\S]*?)\\*/`, 'g');
+  let m;
+  while ((m = re.exec(rawText)) !== null) {
+    if (m[1].trim().length >= 15) return true;
+  }
+  return false;
+}
+
+// Determina si un valor de font-size alcanza >= 18px (1.125rem o tokens equivalentes)
+function isFontSizeAtLeast18px(val) {
+  const clean = val.replace(/!important/gi, '').trim();
+  if (/var\(\s*--(?:text-lg|text-xl|modal-title-size|page-title-size)\b/i.test(clean)) {
+    return true;
+  }
+  const noVar = stripVarFunctions(clean);
+  const pxRe = /(\d+(?:\.\d+)?)px\b/gi;
+  let m;
+  while ((m = pxRe.exec(noVar)) !== null) {
+    if (parseFloat(m[1]) >= 18) return true;
+  }
+  const remRe = /(\d+(?:\.\d+)?)rem\b/gi;
+  while ((m = remRe.exec(noVar)) !== null) {
+    if (parseFloat(m[1]) >= 1.125) return true;
+  }
+  return false;
+}
+
+// Resuelve el valor numérico sin unidad de line-height (retorna null si no aplica)
+function parseUnitlessLineHeight(val) {
+  const clean = val.replace(/!important/gi, '').trim();
+  const varMatch = clean.match(/^var\(\s*(--leading-[a-z]+)(?:\s*,[^)]+)?\)$/i);
+  if (varMatch) {
+    const tok = varMatch[1].toLowerCase();
+    if (Object.prototype.hasOwnProperty.call(LEADING_TOKEN_VALUES, tok)) {
+      return LEADING_TOKEN_VALUES[tok];
+    }
+  }
+  if (/^\d+(?:\.\d+)?$/.test(clean)) {
+    return parseFloat(clean);
+  }
+  return null;
+}
+
+// Evalúa si un valor de gap/row-gap/column-gap es menor a 8px (para R43.4 Thumb Room)
+function isGapBelow8px(val) {
+  const clean = val.replace(/!important/gi, '').trim();
+  if (/var\(\s*--(?:space-2xs|space-xs|space-icon)\b/i.test(clean)) {
+    return true;
+  }
+  const noVar = stripVarFunctions(clean);
+  const toks = splitCssTokens(noVar);
+  for (const tok of toks) {
+    const t = tok.trim();
+    if (!t) continue;
+    if (/^0(?:\.0+)?(?:px|rem|em)?$/i.test(t)) return true;
+    const pxM = t.match(/^(\d+(?:\.\d+)?)px$/i);
+    if (pxM && parseFloat(pxM[1]) < 8) return true;
+    const remM = t.match(/^(\d+(?:\.\d+)?)rem$/i);
+    if (remM && parseFloat(remM[1]) * 16 < 8) return true;
+  }
+  return false;
+}
+
+function checkR43Css(normRel, content) {
+  let count = 0;
+  const blocks = parseRawCssBlocks(content);
+  const isSpaceExempt = R43_SPACE_EXEMPT.some((ex) => normRel === ex || normRel.endsWith(`/${ex}`));
+  const isThumbExempt = R43_THUMB_EXEMPT.some((ex) => normRel === ex || normRel.endsWith(`/${ex}`));
+
+  // Recolectar selectores que ya declaran line-height en cualquier regla del archivo (para overrides responsive de font-size)
+  const selectorsWithLineHeight = new Set();
+  for (const b of blocks) {
+    if (/(?:^|[;\s])line-height\s*:/i.test(b.cleanBody)) {
+      for (const rawSel of b.selector.split(',')) {
+        const s = rawSel.trim();
+        if (s) selectorsWithLineHeight.add(s);
+      }
+    }
+  }
+
+  for (const b of blocks) {
+    const sel = b.selector;
+    const selParts = sel.split(',').map((s) => s.trim()).filter(Boolean);
+    const hasSpaceOk = hasValidDirectiveComment(b.rawBody, 'space-ok');
+    const hasThumbOk = hasValidDirectiveComment(b.rawBody, 'thumb-ok');
+
+    let blockHasLargeFont = false;
+    let blockHasLineHeight = false;
+
+    const decls = b.cleanBody.split(';');
+    for (const rawDecl of decls) {
+      const decl = rawDecl.trim();
+      if (!decl) continue;
+      const colonIdx = decl.indexOf(':');
+      if (colonIdx === -1) continue;
+      const prop = decl.substring(0, colonIdx).trim().toLowerCase();
+      const val = decl.substring(colonIdx + 1).trim();
+      if (!val) continue;
+
+      // R43.1: Escala rítmica estricta en padding* y margin*
+      if (!isSpaceExempt && !hasSpaceOk && R43_SPACE_PROP_RE.test(prop)) {
+        const valNoVar = stripVarFunctions(val.replace(/!important/gi, ''));
+        const pxRe = /(-?\d+(?:\.\d+)?)px\b/gi;
+        let m;
+        let hasInvalidPx = false;
+        while ((m = pxRe.exec(valNoVar)) !== null) {
+          const num = Math.abs(parseFloat(m[1]));
+          if (!GAPS_PERMITIDOS.has(num)) {
+            hasInvalidPx = true;
+            break;
+          }
+        }
+        if (hasInvalidPx) {
+          count++;
+        }
+      }
+
+      // R43.2a: Prohibir line-height con unidades fijas en px en todo src/**/*.css
+      if (prop === 'line-height') {
+        blockHasLineHeight = true;
+        const valNoVar = stripVarFunctions(val.replace(/!important/gi, ''));
+        if (/\d+(?:\.\d+)?px\b/i.test(valNoVar)) {
+          count++;
+        }
+
+        // R43.2c: Bloquear line-height < 1.35 en selectores descriptivos/párrafo/aviso salvo título/label
+        const lhNum = parseUnitlessLineHeight(val);
+        if (lhNum !== null && lhNum < 1.35) {
+          const isDescriptiveTarget = selParts.some(
+            (part) => R43_DESC_SELECTOR_RE.test(part) && !R43_TITLE_SELECTOR_RE.test(part),
+          );
+          if (isDescriptiveTarget) {
+            count++;
+          }
+        }
+      }
+
+      // Acumular font-size >= 18px para R43.2b
+      if (prop === 'font-size' && isFontSizeAtLeast18px(val)) {
+        blockHasLargeFont = true;
+      }
+
+      // R43.4: Thumb Room >= 8px en contenedores de controles interactivos consecutivos
+      if (
+        !isThumbExempt &&
+        !hasThumbOk &&
+        (prop === 'gap' || prop === 'row-gap' || prop === 'column-gap')
+      ) {
+        const isThumbContainer = selParts.some((part) => R43_THUMB_CONTAINER_RE.test(part));
+        if (isThumbContainer && isGapBelow8px(val)) {
+          count++;
+        }
+      }
+    }
+
+    // R43.2b: Exigir line-height explícito en todo selector con font-size >= 18px (salvo íconos/flechas/cierres/puntos/spinners)
+    if (blockHasLargeFont && !blockHasLineHeight && !isSpaceExempt) {
+      const needsExplicitLineHeight = selParts.some((part) => {
+        if (part.includes('::') || part === 'html' || part === ':root') return false;
+        if (R43_ICON_OR_GLYPH_SELECTOR_RE.test(part)) return false;
+        if (selectorsWithLineHeight.has(part)) return false;
+        return true;
+      });
+      if (needsExplicitLineHeight) {
+        count++;
+      }
+    }
+  }
+
+  return count;
+}
+
+// Evalúa contenido interactivo simultáneo dentro de un data-modal-block respetando ramas excluyentes (ternarios)
+function evaluateModalBlockContent(node, sf) {
+  if (!node) {
+    return { maxCarousels: 0, hasSegmented: false, hasBothSimultaneous: false };
+  }
+
+  if (ts.isConditionalExpression(node)) {
+    const t = evaluateModalBlockContent(node.whenTrue, sf);
+    const f = evaluateModalBlockContent(node.whenFalse, sf);
+    return {
+      maxCarousels: Math.max(t.maxCarousels, f.maxCarousels),
+      hasSegmented: t.hasSegmented || f.hasSegmented,
+      hasBothSimultaneous: t.hasBothSimultaneous || f.hasBothSimultaneous,
+    };
+  }
+
+  if (ts.isJsxSelfClosingElement(node)) {
+    const tag = node.tagName.getText(sf);
+    const isSegmented = tag === 'SegmentedControl';
+    let isCarousel = false;
+    for (const attr of node.attributes.properties) {
+      if (ts.isJsxAttribute(attr) && attr.name && attr.name.getText(sf) === 'data-modal-carousel') {
+        isCarousel = true;
+      }
+    }
+    return {
+      maxCarousels: isCarousel ? 1 : 0,
+      hasSegmented: isSegmented,
+      hasBothSimultaneous: false,
+    };
+  }
+
+  if (ts.isJsxElement(node)) {
+    const open = node.openingElement;
+    const tag = open.tagName.getText(sf);
+    let isCarousel = false;
+    let isNestedBlock = false;
+    for (const attr of open.attributes.properties) {
+      if (ts.isJsxAttribute(attr) && attr.name) {
+        const name = attr.name.getText(sf);
+        if (name === 'data-modal-carousel') isCarousel = true;
+        if (name === 'data-modal-block') isNestedBlock = true;
+      }
+    }
+    if (isNestedBlock) {
+      return { maxCarousels: 0, hasSegmented: false, hasBothSimultaneous: false };
+    }
+
+    let totalCarousels = isCarousel ? 1 : 0;
+    let hasSegmented = tag === 'SegmentedControl';
+    let hasBoth = false;
+
+    for (const child of node.children) {
+      const sub = evaluateModalBlockContent(child, sf);
+      totalCarousels += sub.maxCarousels;
+      if (sub.hasSegmented) hasSegmented = true;
+      if (sub.hasBothSimultaneous) hasBoth = true;
+    }
+
+    if (totalCarousels >= 1 && hasSegmented) {
+      hasBoth = true;
+    }
+
+    return {
+      maxCarousels: totalCarousels,
+      hasSegmented,
+      hasBothSimultaneous: hasBoth,
+    };
+  }
+
+  let totalCarousels = 0;
+  let hasSegmented = false;
+  let hasBoth = false;
+  ts.forEachChild(node, (child) => {
+    const sub = evaluateModalBlockContent(child, sf);
+    totalCarousels += sub.maxCarousels;
+    if (sub.hasSegmented) hasSegmented = true;
+    if (sub.hasBothSimultaneous) hasBoth = true;
+  });
+  if (totalCarousels >= 1 && hasSegmented) {
+    hasBoth = true;
+  }
+  return {
+    maxCarousels: totalCarousels,
+    hasSegmented,
+    hasBothSimultaneous: hasBoth,
+  };
+}
+
+// Helper R43.3: Proximidad Gestalt en modales (sin .formField + data-modal-block en el mismo nodo,
+// ni dos secciones interactivas independientes en el mismo data-modal-block)
+function checkR43Tsx(filePath, normRel, content, usesModal, isCanonicalModal) {
+  if (!usesModal || isCanonicalModal || normRel.includes('.test.')) return 0;
+  if (!content.includes('data-modal-block')) return 0;
+
+  let count = 0;
+  const sf = ts.createSourceFile(filePath, content, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+
+  const visit = (node) => {
+    if (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node)) {
+      const open = ts.isJsxElement(node) ? node.openingElement : node;
+      let hasModalBlock = false;
+      let classText = '';
+      for (const attr of open.attributes.properties) {
+        if (ts.isJsxAttribute(attr) && attr.name) {
+          const name = attr.name.getText(sf);
+          if (name === 'data-modal-block') hasModalBlock = true;
+          if (name === 'className' && attr.initializer) {
+            classText = attr.initializer.getText(sf);
+          }
+        }
+      }
+
+      if (hasModalBlock) {
+        // 1. Prohibir mezclar .formField y data-modal-block en el mismo elemento JSX
+        if (/\bformField\b/.test(classText)) {
+          count++;
+        }
+
+        // 2. Prohibir envolver simultáneamente dos secciones interactivas independientes
+        if (ts.isJsxElement(node)) {
+          let totalCarousels = 0;
+          let hasSegmented = false;
+          let hasBoth = false;
+          for (const child of node.children) {
+            const sub = evaluateModalBlockContent(child, sf);
+            totalCarousels += sub.maxCarousels;
+            if (sub.hasSegmented) hasSegmented = true;
+            if (sub.hasBothSimultaneous) hasBoth = true;
+          }
+          if (totalCarousels >= 2 || hasBoth || (totalCarousels >= 1 && hasSegmented)) {
+            count++;
+          }
+        }
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+
+  visit(sf);
+  return count;
+}
+
+// ── R44: Integridad de formularios e inputs (R44.1 labels/accesibilidad, R44.2 ARIA error/auth/controles,
+//         R44.3 teclados móviles y noValidate, R44.4 bordes WCAG --border-control, variables fantasma y doble submit) ──
+
+const R44_BORDER_EXEMPT = [
+  'styles/tokens.css',
+  'index.css',
+  'styles/elevation.css',
+  'components/dashboard/BalanceCard/BalanceCard.module.css',
+  'components/mock/WppChatMockup/WppChatMockup.module.css',
+  'components/ui/SegmentedControl.module.css',
+];
+
+// Selectores de estado no-reposo o pseudo-elementos que se omiten en la verificación de borde en reposo R44.4
+const R44_NON_RESTING_STATE_RE =
+  /:(?:hover|focus|focus-visible|focus-within|active|disabled|read-only|checked|indeterminate|placeholder-shown)\b|::|\[(?:disabled|aria-disabled|aria-invalid|data-invalid|data-error|data-state=["'](?:checked|open|active))|\.(?:disabled|error|inputError|textareaError|invalid|active|selected|open|focused)\b/i;
+
+// Clases/etiquetas de control de formulario/campo/trigger sujetas a borde >= 3:1 (var(--border-control))
+const R44_CONTROL_CLASS_RE =
+  /\.(?:fieldInput|searchInput|input|trigger|montoOutlined|passwordInput|codeInput|dateInput|compositeInputWrap)(?![a-zA-Z0-9_-])/;
+
+const R44_CONTROL_ELEMENT_RE = /^(?:input|textarea)(?![a-zA-Z0-9_-])/;
+
+// Extrae el último segmento simple de un selector CSS respetando paréntesis (ej. :global(.dark) .fieldInput -> .fieldInput)
+function getRightmostSelectorSegment(selPart) {
+  let depth = 0;
+  let lastSplit = -1;
+  for (let i = 0; i < selPart.length; i++) {
+    const ch = selPart[i];
+    if (ch === '(' || ch === '[') depth++;
+    else if ((ch === ')' || ch === ']') && depth > 0) depth--;
+    else if (depth === 0 && /[\s>+~]/.test(ch)) {
+      lastSplit = i;
+    }
+  }
+  return selPart.slice(lastSplit + 1).trim();
+}
+
+// Verifica si una parte de selector CSS apunta a un input/campo/trigger en estado de reposo
+function isR44RestingInputSelector(selPart) {
+  if (R44_NON_RESTING_STATE_RE.test(selPart)) return false;
+  const seg = getRightmostSelectorSegment(selPart);
+  if (!seg) return false;
+  // Ignorar inputs nativos ocultos o de tipo checkbox/radio/range/file con apariencia custom
+  if (/^input\[type=["'](?:checkbox|radio|hidden|file|range)["']\]/i.test(seg)) return false;
+  return R44_CONTROL_CLASS_RE.test(seg) || R44_CONTROL_ELEMENT_RE.test(seg);
+}
+
+// Helper R44 (parte CSS): R44.4 bordes WCAG --border-control y prohibición de variables fantasma (--border-strong)
+function checkR44Css(normRel, content) {
+  let count = 0;
+  const blocks = parseRawCssBlocks(content);
+  const isBorderExempt = R44_BORDER_EXEMPT.some((ex) => normRel === ex || normRel.endsWith(`/${ex}`));
+
+  for (const b of blocks) {
+    const selParts = b.selector.split(',').map((s) => s.trim()).filter(Boolean);
+    const hasBorderOk = hasValidDirectiveComment(b.rawBody, 'border-ok');
+    const isRestingControl = !isBorderExempt && selParts.some((p) => isR44RestingInputSelector(p));
+
+    const decls = b.cleanBody.split(';');
+    for (const rawDecl of decls) {
+      const decl = rawDecl.trim();
+      if (!decl) continue;
+      const colonIdx = decl.indexOf(':');
+      if (colonIdx === -1) continue;
+      const prop = decl.substring(0, colonIdx).trim().toLowerCase();
+      const val = decl.substring(colonIdx + 1).trim();
+      if (!val) continue;
+
+      // R44.4b: prohibir referencia sin fallback a variable fantasma --border-strong
+      if (/var\(\s*--border-strong\s*\)/i.test(val)) {
+        count++;
+      }
+
+      // R44.4a: en reposo, controles de formulario no pueden usar var(--border) ni var(--surface-alt) en border/border-color
+      if (isRestingControl && !hasBorderOk && (prop === 'border' || prop === 'border-color')) {
+        if (/var\(\s*--(?:border|surface-alt)\s*(?:,|\))/i.test(val)) {
+          count++;
+        }
+      }
+    }
+  }
+
+  return count;
+}
+
+// Utilidades AST para R44 (parte TSX)
+const R44_NATIVE_LABELABLE_TAGS = new Set(['input', 'textarea', 'select']);
+const R44_INTERACTIVE_IN_LABEL_TAGS = new Set([
+  'input',
+  'textarea',
+  'select',
+  'button',
+  'Button',
+  'IconButton',
+  'CategoriaSelector',
+  'SelectInput',
+  'DateInput',
+  'TimeInput',
+  'MontoInput',
+  'ColorPicker',
+  'Field',
+  'Input',
+  'Textarea',
+  'Switch',
+  'Checkbox',
+  'SegmentedControl',
+  'PhoneCountrySelect',
+]);
+
+const R44_ARIA_NAMED_ROLES = new Set(['switch', 'checkbox', 'listbox', 'radiogroup']);
+const R44_TEXT_COMPONENTS = new Set(['MontoFit', 'TextoConAyuda']);
+
+function getJsxAttrR44(openEl, name, sf) {
+  for (const prop of openEl.attributes.properties) {
+    if (ts.isJsxAttribute(prop) && prop.name && prop.name.getText(sf) === name) {
+      return prop;
+    }
+  }
+  return null;
+}
+
+function hasJsxSpreadR44(openEl) {
+  return openEl.attributes.properties.some((prop) => ts.isJsxSpreadAttribute(prop));
+}
+
+function getJsxAttrStaticStringR44(attr, sf) {
+  if (!attr || !attr.initializer) return null;
+  if (ts.isStringLiteral(attr.initializer)) return attr.initializer.text;
+  if (ts.isJsxExpression(attr.initializer) && attr.initializer.expression) {
+    const expr = attr.initializer.expression;
+    if (ts.isStringLiteral(expr) || ts.isNoSubstitutionTemplateLiteral(expr)) {
+      return expr.text;
+    }
+  }
+  return null;
+}
+
+function getJsxAttrExprKeyR44(attr, sf) {
+  if (!attr || !attr.initializer) return null;
+  const staticStr = getJsxAttrStaticStringR44(attr, sf);
+  if (staticStr !== null) return `str:${staticStr}`;
+  if (ts.isJsxExpression(attr.initializer) && attr.initializer.expression) {
+    return `expr:${attr.initializer.expression.getText(sf).replace(/\s+/g, '')}`;
+  }
+  return null;
+}
+
+function isPasswordTypeAttrR44(attr, sf) {
+  if (!attr || !attr.initializer) return false;
+  const staticStr = getJsxAttrStaticStringR44(attr, sf);
+  if (staticStr !== null) return staticStr === 'password';
+  const raw = attr.initializer.getText(sf);
+  return /['"]password['"]/.test(raw);
+}
+
+function isNegativeOneAttrR44(attr, sf) {
+  if (!attr || !attr.initializer) return false;
+  if (ts.isStringLiteral(attr.initializer)) return attr.initializer.text.trim() === '-1';
+  if (ts.isJsxExpression(attr.initializer) && attr.initializer.expression) {
+    const txt = attr.initializer.expression.getText(sf).replace(/\s+/g, '');
+    return txt === '-1' || txt === "'-1'" || txt === '"-1"';
+  }
+  return false;
+}
+
+function hasTsxDirectiveNearNode(sf, contentLines, node, tag) {
+  const startLine = sf.getLineAndCharacterOfPosition(node.getStart(sf)).line;
+  const endLine = sf.getLineAndCharacterOfPosition(node.getEnd()).line;
+  const from = Math.max(0, startLine - 2);
+  const to = Math.min(contentLines.length - 1, Math.max(startLine, Math.min(endLine, startLine + 2)));
+  const snippet = contentLines.slice(from, to + 1).join('\n');
+  if (hasValidDirectiveComment(snippet, tag)) return true;
+  if (hasValidDirectiveComment(node.getText(sf), tag)) return true;
+  return false;
+}
+
+// Cuenta controles etiquetables e interactivos dentro de un <label> respetando ramas excluyentes (ternarios)
+function countControlsInLabelR44(node, sf) {
+  if (!node) return { nativeLabelable: 0, totalInteractive: 0 };
+
+  if (ts.isConditionalExpression(node)) {
+    const t = countControlsInLabelR44(node.whenTrue, sf);
+    const f = countControlsInLabelR44(node.whenFalse, sf);
+    return {
+      nativeLabelable: Math.max(t.nativeLabelable, f.nativeLabelable),
+      totalInteractive: Math.max(t.totalInteractive, f.totalInteractive),
+    };
+  }
+
+  if (ts.isJsxSelfClosingElement(node) || ts.isJsxElement(node)) {
+    const open = ts.isJsxElement(node) ? node.openingElement : node;
+    const tag = open.tagName.getText(sf);
+    const typeStr = getJsxAttrStaticStringR44(getJsxAttrR44(open, 'type', sf), sf);
+    const isHiddenInput = tag === 'input' && typeStr === 'hidden';
+
+    let nativeLabelable = !isHiddenInput && R44_NATIVE_LABELABLE_TAGS.has(tag) ? 1 : 0;
+    // Componentes compuestos como CategoriaSelector agrupan múltiples elementos interactivos internos
+    let totalInteractive = 0;
+    if (!isHiddenInput && R44_INTERACTIVE_IN_LABEL_TAGS.has(tag)) {
+      totalInteractive = tag === 'CategoriaSelector' ? 2 : 1;
+    }
+
+    if (ts.isJsxElement(node)) {
+      for (const ch of node.children) {
+        const sub = countControlsInLabelR44(ch, sf);
+        nativeLabelable += sub.nativeLabelable;
+        totalInteractive += sub.totalInteractive;
+      }
+    }
+    return { nativeLabelable, totalInteractive };
+  }
+
+  let nativeLabelable = 0;
+  let totalInteractive = 0;
+  ts.forEachChild(node, (ch) => {
+    const sub = countControlsInLabelR44(ch, sf);
+    nativeLabelable += sub.nativeLabelable;
+    totalInteractive += sub.totalInteractive;
+  });
+  return { nativeLabelable, totalInteractive };
+}
+
+// Verifica si un nodo JSX tiene texto visible directo (análogo a AC.10 en accesibilidad.test.ts)
+function exprCanHaveTextR44(expr, sf) {
+  if (ts.isParenthesizedExpression(expr)) return exprCanHaveTextR44(expr.expression, sf);
+  if (ts.isJsxElement(expr)) return elementHasVisibleTextR44(expr, sf);
+  if (ts.isJsxSelfClosingElement(expr)) {
+    return R44_TEXT_COMPONENTS.has(expr.tagName.getText(sf));
+  }
+  if (ts.isJsxFragment(expr)) return childrenHaveVisibleTextR44(expr.children, sf);
+  if (ts.isConditionalExpression(expr)) {
+    return exprCanHaveTextR44(expr.whenTrue, sf) || exprCanHaveTextR44(expr.whenFalse, sf);
+  }
+  if (ts.isBinaryExpression(expr)) return exprCanHaveTextR44(expr.right, sf);
+  if (
+    expr.kind === ts.SyntaxKind.NullKeyword ||
+    expr.kind === ts.SyntaxKind.FalseKeyword ||
+    expr.kind === ts.SyntaxKind.TrueKeyword ||
+    expr.kind === ts.SyntaxKind.UndefinedKeyword
+  ) {
+    return false;
+  }
+  return true;
+}
+
+function elementHasVisibleTextR44(el, sf) {
+  const open = el.openingElement;
+  const tag = open.tagName.getText(sf);
+  if (tag === 'svg') return false;
+  const ariaHidden = getJsxAttrStaticStringR44(getJsxAttrR44(open, 'aria-hidden', sf), sf);
+  if (ariaHidden === 'true') return false;
+  if (R44_TEXT_COMPONENTS.has(tag)) return true;
+  return childrenHaveVisibleTextR44(el.children, sf);
+}
+
+function childrenHaveVisibleTextR44(children, sf) {
+  for (const ch of children) {
+    if (ts.isJsxText(ch)) {
+      if (ch.getText(sf).trim().length > 0) return true;
+    } else if (ts.isJsxElement(ch)) {
+      if (elementHasVisibleTextR44(ch, sf)) return true;
+    } else if (ts.isJsxSelfClosingElement(ch)) {
+      if (R44_TEXT_COMPONENTS.has(ch.tagName.getText(sf))) return true;
+    } else if (ts.isJsxFragment(ch)) {
+      if (childrenHaveVisibleTextR44(ch.children, sf)) return true;
+    } else if (ts.isJsxExpression(ch) && ch.expression) {
+      if (exprCanHaveTextR44(ch.expression, sf)) return true;
+    }
+  }
+  return false;
+}
+
+// Recolecta funciones declaradas en el archivo para resolver onPaste={fn} y onSubmit={fn}
+function collectNamedFunctionsR44(sf) {
+  const fnMap = new Map();
+  const visit = (node) => {
+    if (ts.isFunctionDeclaration(node) && node.name && node.body) {
+      fnMap.set(node.name.text, node);
+    } else if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer) {
+      const init = node.initializer;
+      if (ts.isArrowFunction(init) || ts.isFunctionExpression(init)) {
+        fnMap.set(node.name.text, init);
+      } else if (ts.isCallExpression(init) && init.arguments.length > 0) {
+        const firstArg = init.arguments[0];
+        if (ts.isArrowFunction(firstArg) || ts.isFunctionExpression(firstArg)) {
+          fnMap.set(node.name.text, firstArg);
+        }
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sf);
+  return fnMap;
+}
+
+// Verifica si un <form> contiene descendientes con validación nativa HTML5 (required, min, max, pattern, type email/number)
+function formHasNativeValidationDescendantsR44(formNode, sf) {
+  let found = false;
+  const visit = (node) => {
+    if (found) return;
+    if (node !== formNode && (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node))) {
+      for (const prop of node.attributes.properties) {
+        if (!ts.isJsxAttribute(prop) || !prop.name) continue;
+        const attrName = prop.name.getText(sf);
+        if (attrName === 'required' || attrName === 'min' || attrName === 'max' || attrName === 'pattern') {
+          found = true;
+          return;
+        }
+        if (attrName === 'type') {
+          const typeStr = getJsxAttrStaticStringR44(prop, sf);
+          if (typeStr === 'email' || typeStr === 'number') {
+            found = true;
+            return;
+          }
+        }
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(formNode);
+  return found;
+}
+
+const R44_LOADING_GUARD_RE =
+  /\bif\s*\([^)]*\b(?:loading|isSubmitting|isSaving|saving|reenvioLoading|submitting|guardando|isLoading|isPending|enviando|busy)[a-zA-Z0-9_]*\b[^)]*\)\s*(?:\{\s*)?return\b/;
+
+// Determina si un handler local es navegación síncrona entre pasos de wizard (no realiza envío/mutación)
+function isPureStepNavigationHandlerR44(fnNode, sf) {
+  const txt = fnNode.getText(sf);
+  if (/\basync\b/.test(txt) || /\bawait\b/.test(txt)) return false;
+  if (/\.mutate\b|Service\b|\bapi\.|\bfetch\s*\(/i.test(txt)) return false;
+  if (/\b(?:onSubmit|handleSubmit|handleConfirm)\s*\(/.test(txt)) return false;
+  if (/\bset(?:IsSubmitting|Loading|Saving|Submitting|Guardando)[a-zA-Z0-9_]*\s*\(\s*true\b/i.test(txt)) {
+    return false;
+  }
+  if (/SET_FIELD[^}]*isSubmitting/i.test(txt)) return false;
+  return true;
+}
+
+function checkHandlerHasSubmitGuardR44(expr, fnMap, sf, contentLines) {
+  if (!expr) return true;
+
+  // Resolver identificador (ej. onSubmit={handleSubmit})
+  if (ts.isIdentifier(expr)) {
+    const fnNode = fnMap.get(expr.text);
+    if (!fnNode) return true; // Prop externa (ej. onSubmit={onSubmit}) — la guarda reside en el consumidor
+    if (hasTsxDirectiveNearNode(sf, contentLines, fnNode, 'submit-ok')) return true;
+    if (isPureStepNavigationHandlerR44(fnNode, sf)) return true;
+    const bodyText = fnNode.getText(sf);
+    return R44_LOADING_GUARD_RE.test(bodyText);
+  }
+
+  // Resolver función inline (ej. onSubmit={(e) => { ... }})
+  if (ts.isArrowFunction(expr) || ts.isFunctionExpression(expr)) {
+    if (hasTsxDirectiveNearNode(sf, contentLines, expr, 'submit-ok')) return true;
+    const bodyText = expr.getText(sf);
+    if (R44_LOADING_GUARD_RE.test(bodyText)) return true;
+
+    // Si es un wrapper simple que solo delega en otro handler del mismo archivo, inspeccionar ese handler
+    let delegatedPassed = false;
+    let foundDelegated = false;
+    const visitCalls = (n) => {
+      if (ts.isCallExpression(n) && ts.isIdentifier(n.expression)) {
+        const callee = fnMap.get(n.expression.text);
+        if (callee) {
+          foundDelegated = true;
+          if (
+            hasTsxDirectiveNearNode(sf, contentLines, callee, 'submit-ok') ||
+            isPureStepNavigationHandlerR44(callee, sf) ||
+            R44_LOADING_GUARD_RE.test(callee.getText(sf))
+          ) {
+            delegatedPassed = true;
+          }
+        }
+      }
+      ts.forEachChild(n, visitCalls);
+    };
+    visitCalls(expr.body);
+    if (foundDelegated) return delegatedPassed;
+
+    // Si el onSubmit inline solo hace preventDefault() sin disparar envío (ej. formularios de búsqueda/filtro)
+    const stripped = bodyText.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+    if (
+      /preventDefault\s*\(\s*\)/.test(stripped) &&
+      !/\bawait\b/.test(stripped) &&
+      !/\.mutate\b/.test(stripped)
+    ) {
+      // Comprobar que no invoca ninguna llamada distinta a preventDefault/stopPropagation/blur/trim
+      const calls = stripped.match(/\b([a-zA-Z_$][a-zA-Z0-9_$]*)\s*\(/g) || [];
+      const nonPassive = calls.filter(
+        (c) => !/^(?:preventDefault|stopPropagation|blur|trim)\s*\($/.test(c),
+      );
+      if (nonPassive.length === 0) return true;
+    }
+
+    return false;
+  }
+
+  return true;
+}
+
+// Helper R44 (parte TSX): R44.1, R44.2, R44.3 y R44.4 (guard de doble envío)
+function checkR44Tsx(filePath, normRel, content) {
+  if (normRel.includes('.test.') || normRel.includes('.spec.')) return 0;
+
+  // BalanceCard.tsx es intocable por norma permanente (CLAUDE.md regla 7); se exime su role="listbox" en R44.2
+  const isBalanceCardUntouchable =
+    normRel === 'components/dashboard/BalanceCard/BalanceCard.tsx' ||
+    normRel.endsWith('/BalanceCard.tsx');
+
+  // Primitivas genéricas de ui/ que reenvían {...props} (aria-label / aria-describedby / id) desde el consumidor
+  const isGenericUiInputPrimitive = normRel === 'components/ui/Input/Input.tsx';
+
+  const sf = ts.createSourceFile(filePath, content, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const contentLines = content.split(/\r?\n/);
+  const fnMap = collectNamedFunctionsR44(sf);
+
+  // Recolectar todos los htmlFor de <label> en el archivo para validar R44.1
+  const labelHtmlForKeys = new Set();
+  const collectLabels = (node) => {
+    if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+      if (node.tagName.getText(sf) === 'label') {
+        const key = getJsxAttrExprKeyR44(getJsxAttrR44(node, 'htmlFor', sf), sf);
+        if (key) labelHtmlForKeys.add(key);
+      }
+    }
+    ts.forEachChild(node, collectLabels);
+  };
+  collectLabels(sf);
+
+  // Detectar si el archivo maneja un estado de carga de envío (para R44.4 doble submit)
+  const hasLoadingState =
+    /\b(?:loading|isSubmitting|isSaving|saving|reenvioLoading)\b/.test(content);
+
+  let count = 0;
+
+  const visit = (node, ctx) => {
+    if (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node)) {
+      const open = ts.isJsxElement(node) ? node.openingElement : node;
+      const tag = open.tagName.getText(sf);
+      const hasFormOk = hasTsxDirectiveNearNode(sf, contentLines, node, 'form-ok');
+      const roleAttr = getJsxAttrR44(open, 'role', sf);
+      const roleStr = getJsxAttrStaticStringR44(roleAttr, sf);
+
+      // ── R44.1: <label> válido ──
+      if (tag === 'label' && !hasFormOk) {
+        const hasHtmlFor = Boolean(getJsxAttrR44(open, 'htmlFor', sf));
+        const counts = ts.isJsxElement(node)
+          ? countControlsInLabelR44(node, sf)
+          : { nativeLabelable: 0, totalInteractive: 0 };
+
+        // Prohibido <label> sin htmlFor cuando no envuelve directamente un control etiquetable
+        if (!hasHtmlFor && counts.nativeLabelable === 0) {
+          count++;
+        }
+        // Prohibido <label> que envuelva más de un elemento interactivo/etiquetable
+        if (counts.totalInteractive > 1) {
+          count++;
+        }
+      }
+
+      // ── R44.1: Todo <input> (salvo hidden/file) y <textarea> con nombre accesible ──
+      if ((tag === 'input' || tag === 'textarea') && !hasFormOk) {
+        const typeAttr = getJsxAttrR44(open, 'type', sf);
+        const typeStr = getJsxAttrStaticStringR44(typeAttr, sf);
+        const skipHiddenOrFile = tag === 'input' && (typeStr === 'hidden' || typeStr === 'file');
+
+        if (!skipHiddenOrFile) {
+          const hasAriaName =
+            Boolean(getJsxAttrR44(open, 'aria-label', sf)) ||
+            Boolean(getJsxAttrR44(open, 'aria-labelledby', sf));
+          const idKey = getJsxAttrExprKeyR44(getJsxAttrR44(open, 'id', sf), sf);
+          const hasLinkedLabel = Boolean(idKey && labelHtmlForKeys.has(idKey));
+          const forwardsViaSpread = isGenericUiInputPrimitive && hasJsxSpreadR44(open);
+
+          if (!ctx.inLabel && !hasAriaName && !hasLinkedLabel && !forwardsViaSpread) {
+            count++;
+          }
+        }
+      }
+
+      // ── R44.2a y R44.2b: WCAG 3.3.8 en contraseñas (onPaste sin preventDefault y autoComplete obligatorio) ──
+      if ((tag === 'input' || tag === 'Field') && !hasFormOk) {
+        const typeAttr = getJsxAttrR44(open, 'type', sf);
+        if (isPasswordTypeAttrR44(typeAttr, sf)) {
+          // Prohibido onPaste con preventDefault()
+          const onPasteAttr = getJsxAttrR44(open, 'onPaste', sf);
+          if (onPasteAttr && onPasteAttr.initializer && ts.isJsxExpression(onPasteAttr.initializer) && onPasteAttr.initializer.expression) {
+            const pExpr = onPasteAttr.initializer.expression;
+            let blocksPaste = /\.preventDefault\s*\(/.test(pExpr.getText(sf));
+            if (!blocksPaste && ts.isIdentifier(pExpr)) {
+              const fnNode = fnMap.get(pExpr.text);
+              if (fnNode && /\.preventDefault\s*\(/.test(fnNode.getText(sf))) {
+                blocksPaste = true;
+              }
+            }
+            if (blocksPaste) {
+              count++;
+            }
+          }
+
+          // Obligatorio autoComplete="current-password" o "new-password"
+          const acAttr = getJsxAttrR44(open, 'autoComplete', sf);
+          let hasValidAc = false;
+          if (acAttr && acAttr.initializer) {
+            const acStatic = getJsxAttrStaticStringR44(acAttr, sf);
+            if (acStatic === 'current-password' || acStatic === 'new-password') {
+              hasValidAc = true;
+            } else {
+              const acRaw = acAttr.initializer.getText(sf);
+              if (/['"](?:current-password|new-password)['"]/.test(acRaw) || /\bautoComplete\b/.test(acRaw)) {
+                hasValidAc = true;
+              }
+            }
+          }
+          if (!hasValidAc) {
+            count++;
+          }
+        }
+      }
+
+      // ── R44.2c: Prohibido tabIndex={-1} en botones de visibilidad de contraseña o acciones de campo en formularios ──
+      if ((tag === 'button' || tag === 'IconButton' || tag === 'Button') && !hasFormOk) {
+        const tabIdxAttr = getJsxAttrR44(open, 'tabIndex', sf);
+        if (isNegativeOneAttrR44(tabIdxAttr, sf)) {
+          const openText = open.getText(sf);
+          const isFieldOrPasswordAction =
+            ctx.inForm ||
+            /(?:contrase|password|mostrar|ocultar|visib|limpiar|clear|ojo|eye|rightSlot)/i.test(openText);
+          if (isFieldOrPasswordAction) {
+            count++;
+          }
+        }
+      }
+
+      // ── R44.2d: Todo <input>/<textarea> con aria-invalid debe declarar también aria-describedby ──
+      if ((tag === 'input' || tag === 'textarea') && !hasFormOk) {
+        if (getJsxAttrR44(open, 'aria-invalid', sf)) {
+          const hasDescribedBy = Boolean(getJsxAttrR44(open, 'aria-describedby', sf));
+          const forwardsViaSpread = isGenericUiInputPrimitive && hasJsxSpreadR44(open);
+          if (!hasDescribedBy && !forwardsViaSpread) {
+            count++;
+          }
+        }
+      }
+
+      // ── R44.2e: Prohibido anidar <input> dentro de cualquier role="button", y prohibido <button>/<IconButton>
+      //            dentro de role="button" en formularios o controles de components/ui/** (previene regresión DateInput móvil) ──
+      if (ctx.inRoleButton && !hasFormOk) {
+        if (tag === 'input') {
+          count++;
+        } else if (
+          (tag === 'button' || tag === 'IconButton' || tag === 'Button') &&
+          (ctx.inForm || normRel.startsWith('components/ui/'))
+        ) {
+          count++;
+        }
+      }
+
+      // ── R44.2f: role="switch"|"checkbox"|"listbox"|"radiogroup" sin texto interno directo exige aria-label/aria-labelledby ──
+      if (roleStr && R44_ARIA_NAMED_ROLES.has(roleStr) && !hasFormOk && !isBalanceCardUntouchable) {
+        const hasAriaName =
+          Boolean(getJsxAttrR44(open, 'aria-label', sf)) ||
+          Boolean(getJsxAttrR44(open, 'aria-labelledby', sf));
+        const hasDirectText = ts.isJsxElement(node) && childrenHaveVisibleTextR44(node.children, sf);
+        if (!hasAriaName && !hasDirectText && !hasJsxSpreadR44(open)) {
+          count++;
+        }
+      }
+
+      // ── R44.3a: Todo <input type="number"> debe declarar inputMode="decimal" o "numeric" ──
+      if ((tag === 'input' || tag === 'Input' || tag === 'Field') && !hasFormOk) {
+        const typeStr = getJsxAttrStaticStringR44(getJsxAttrR44(open, 'type', sf), sf);
+        if (typeStr === 'number') {
+          const imAttr = getJsxAttrR44(open, 'inputMode', sf);
+          const imStatic = getJsxAttrStaticStringR44(imAttr, sf);
+          const imRaw = imAttr && imAttr.initializer ? imAttr.initializer.getText(sf) : '';
+          const hasValidInputMode =
+            imStatic === 'decimal' ||
+            imStatic === 'numeric' ||
+            /['"](?:decimal|numeric)['"]/.test(imRaw);
+          if (!hasValidInputMode) {
+            count++;
+          }
+        }
+      }
+
+      // ── R44.3b: Todo <input> de búsqueda debe declarar enterKeyHint="search" ──
+      if ((tag === 'input' || tag === 'Input') && !hasFormOk) {
+        const typeStr = getJsxAttrStaticStringR44(getJsxAttrR44(open, 'type', sf), sf);
+        const placeholderStr = getJsxAttrStaticStringR44(getJsxAttrR44(open, 'placeholder', sf), sf) || '';
+        const ariaLabelStr = getJsxAttrStaticStringR44(getJsxAttrR44(open, 'aria-label', sf), sf) || '';
+        const isSearchInput =
+          typeStr === 'search' ||
+          /buscar|search/i.test(placeholderStr) ||
+          /buscar|search/i.test(ariaLabelStr);
+
+        if (isSearchInput) {
+          const ekhAttr = getJsxAttrR44(open, 'enterKeyHint', sf);
+          const ekhStatic = getJsxAttrStaticStringR44(ekhAttr, sf);
+          const ekhRaw = ekhAttr && ekhAttr.initializer ? ekhAttr.initializer.getText(sf) : '';
+          if (ekhStatic !== 'search' && !/['"]search['"]/.test(ekhRaw)) {
+            count++;
+          }
+        }
+      }
+
+      // ── R44.3c y R44.4c: <form> con noValidate y guarda anti-doble envío ──
+      if (tag === 'form' && ts.isJsxElement(node)) {
+        // R44.3c: si tiene descendientes con validación nativa HTML5, exige noValidate
+        if (!hasFormOk && formHasNativeValidationDescendantsR44(node, sf)) {
+          if (!getJsxAttrR44(open, 'noValidate', sf)) {
+            count++;
+          }
+        }
+
+        // R44.4c: si el archivo tiene estado de carga y el form tiene onSubmit, exige guarda temprana
+        if (hasLoadingState) {
+          const onSubmitAttr = getJsxAttrR44(open, 'onSubmit', sf);
+          if (
+            onSubmitAttr &&
+            onSubmitAttr.initializer &&
+            ts.isJsxExpression(onSubmitAttr.initializer) &&
+            onSubmitAttr.initializer.expression &&
+            !hasTsxDirectiveNearNode(sf, contentLines, node, 'submit-ok')
+          ) {
+            const hasGuard = checkHandlerHasSubmitGuardR44(
+              onSubmitAttr.initializer.expression,
+              fnMap,
+              sf,
+              contentLines,
+            );
+            if (!hasGuard) {
+              count++;
+            }
+          }
+        }
+      }
+
+      const nextCtx = {
+        inLabel: ctx.inLabel || tag === 'label',
+        inForm: ctx.inForm || tag === 'form',
+        inRoleButton: ctx.inRoleButton || roleStr === 'button',
+      };
+      if (ts.isJsxElement(node)) {
+        for (const ch of node.children) {
+          visit(ch, nextCtx);
+        }
+      }
+      return;
+    }
+
+    ts.forEachChild(node, (ch) => visit(ch, ctx));
+  };
+
+  visit(sf, { inLabel: false, inForm: false, inRoleButton: false });
+  return count;
 }
 
 // Recorrer directorio recursivamente
@@ -970,6 +3018,7 @@ function collectFiles(dir) {
 
 // Función principal
 export function runAudit(options = {}) {
+  cssFileCache.clear();
   const rootDir = options.root ? path.resolve(options.root) : path.join(REPO_ROOT, 'src');
   const baselinePath = options.baseline
     ? path.resolve(options.baseline)

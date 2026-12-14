@@ -46,37 +46,11 @@
   line-height: 1.2;
 }
 
-.closeBtn {
-  position: relative;
-  background: var(--surface-alt);
-  border: none;
-  border-radius: 50%;
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  color: var(--text-3);
-  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, color 0.2s;
-}
-
-.closeBtn::before {
-  content: '';
-  position: absolute;
-  inset: -6px;
-}
-
-.closeBtn:hover {
-  background: var(--border);
-  color: var(--text);
-}
-
 .suggestionBanner {
   display: flex;
   gap: var(--space-lg);
-  background: rgba(59, 130, 246, 0.1);
-  border: 1px solid rgba(59, 130, 246, 0.25);
+  background: var(--info-bg);
+  border: 1px solid rgba(var(--info-rgb), 0.25);
   border-radius: 20px;
   padding: var(--space-xl);
   color: var(--text-2);
@@ -90,7 +64,7 @@
 }
 
 .suggestionIcon {
-  color: #3B82F6;
+  color: var(--info);
   flex-shrink: 0;
 }
 
@@ -157,13 +131,13 @@
 }
 
 .statusSuccess {
-  background: rgba(34, 197, 94, 0.15);
-  color: #22C55E;
+  background: var(--success-bg);
+  color: var(--success);
 }
 
 .statusError {
-  background: rgba(239, 68, 68, 0.15);
-  color: #EF4444;
+  background: var(--error-bg);
+  color: var(--error);
 }
 
 /* Progress Section */
@@ -212,14 +186,13 @@
 .percent {
   font-size: 20px;
   font-weight: 900;
+  line-height: var(--leading-tight);
   color: var(--text);
 }
 
 @media (prefers-reduced-motion: reduce) {
-
-  .closeBtn,
-.historyItem,
-.progressBar {
+  .historyItem,
+  .progressBar {
     transition: none;
     animation: none;
   }

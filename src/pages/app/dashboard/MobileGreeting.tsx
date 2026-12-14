@@ -1,6 +1,7 @@
 import { memo, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Modal } from '@/components/ui/Modal'
+import { IconButton } from '@/components/ui'
 import { Bell, LogOut, Moon, Sun, User } from '@/components/ui/icons'
 import { useAbrirPanelNotificaciones } from '@/context/PanelNotificacionesContext'
 import { useAuth } from '@/hooks/useAuth'
@@ -53,17 +54,18 @@ const MobileGreeting = memo(({
           <span className={styles.mobileGreetingName}>{usuario?.nombre}</span>
         </div>
         <div className={styles.mobileGreetingActions}>
-          <button
-            type="button"
-            className={styles.mobileBellBtn}
+          <IconButton
+            variant="subtle"
+            size="lg"
+            className={isHero ? styles.mobileBellHero : styles.mobileBellSurface}
             onClick={abrirPanel}
             aria-label={etiquetaCampanita(unreadCount)}
           >
-            <Bell size={20} strokeWidth={1.8} />
+            <Bell size={20} strokeWidth={1.8} aria-hidden="true" />
             {mostrarPuntito(unreadCount) && (
               <span className={styles.mobileBellDot} aria-hidden="true" />
             )}
-          </button>
+          </IconButton>
           <button
             type="button"
             className={styles.mobileAvatarBtn}
@@ -109,8 +111,8 @@ const MobileGreeting = memo(({
           <button
             type="button"
             className={styles.profileSheetItem}
-            onClick={() => {
-              toggleTheme()
+            onClick={(e) => {
+              toggleTheme(e)
             }}
           >
             {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}

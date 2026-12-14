@@ -6,71 +6,24 @@
   border-radius: 18px;
   isolation: isolate;
   z-index: 1;
+  box-shadow: var(--elevation-sm);
   transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease;
   outline: none;
   -webkit-tap-highlight-color: transparent;
 }
 .wc:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
-.wcMenuOpen {
-  z-index: 35 !important;
-}
-
-
-@media (max-width: 767.98px) {
-  .wc {
-    height: 210px; /* Tamaño fijo tipo tarjeta solo en mobile */
-    box-shadow: var(--elevation-sm);
-  }
-  .frontCard {
-    order: 99;
-    transform: translateY(-16px);
-    /* r03-ok: solapamiento intencional de tarjeta activa en la pila móvil */
-    margin-bottom: -84px !important;
-    z-index: 10;
-  }
-}
-
-/* desktop */
-@media (min-width: 768px) {
-  .wc {
-    width: 100%;
-    border-radius: 20px;
-    aspect-ratio: 1.75 / 1;
-    box-sizing: border-box;
-  }
-
-  .wc:hover {
-    box-shadow: var(--elevation-md);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .wc:hover {
-    transform: translateY(-3px);
-    }
-  }
+.wc.wcMenuOpen,
+.wc.frontCard.wcMenuOpen {
+  z-index: 35;
 }
 
 .archived {
   filter: grayscale(0.8) opacity(0.6);
   transition: filter 0.3s ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-
-.archived:hover {
-  filter: grayscale(0.3) opacity(0.9);
-}
-}
-
-@media (hover: hover) and (pointer: fine) {
-
-.archived:hover {
-  filter: grayscale(0.3) opacity(0.9);
-}
 }
 
 /* ── Fondo clipeado ──────────────────────────────────────────────────────── */
@@ -79,7 +32,7 @@
   inset: 0;
   border-radius: inherit;
   overflow: hidden;
-  background: var(--wc-bg, #0D2045);
+  background: var(--wc-bg, var(--primary-dark));
 }
 
 .decoA {
@@ -94,24 +47,9 @@
 .wcInner {
   position: relative;
   z-index: 1;
-  padding: 18px 20px;
+  padding: var(--space-xl);
   display: flex;
   flex-direction: column;
-}
-
-@media (max-width: 767.98px) {
-  .wcInner {
-    height: 100%;
-    justify-content: space-between;
-  }
-}
-
-@media (min-width: 768px) {
-  .wcInner {
-    padding: 20px 22px;
-    height: 100%;
-    justify-content: space-between;
-  }
 }
 
 /* ── TOP ROW ─────────────────────────────────────────────────────────────── */
@@ -126,25 +64,13 @@
      en columna dentro del flex. El kebab queda auto-push a la derecha. */
 }
 
-@media (max-width: 767.98px) {
-  .wcTop {
-    margin-bottom: 0;
-  }
-}
-
-@media (min-width: 768px) {
-  .wcTop {
-    margin-bottom: 0;
-  }
-}
-
 /* ── Logo circular (banco / efectivo) ───────────────────────────────────── */
 .wcLogo {
   width: 36px; height: 36px;
   border-radius: 50%;
   overflow: hidden;
   flex-shrink: 0;
-  background: rgba(255, 255, 255, 0.12);
+  background: var(--on-dark-surface);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -153,32 +79,21 @@
 
 /* ── Logo de tarjeta libre (sin círculo) ─────────────────────────────────── */
 /* Columna izquierda: logo + chips apilados; empuja el kebab al extremo derecho */
-.wcCardLogoCol {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  flex: 1;
-  min-width: 0;
-}
-
-.wcCardLogo {
-  width: 33%;          /* 1/3 del ancho de la tarjeta */
-  max-width: 120px;
-  height: auto;
-  object-fit: contain;
-  display: block;
-}
 
 .wcLogo img {
   width: 100%; height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  padding: 2px;
+  border-radius: 50%;
+  background: var(--logo-plate-bg);
+  box-sizing: border-box;
+  display: block;
 }
 
 .logoFallback {
   font-size: 12px;
   font-weight: 800;
-  color: white;
+  color: var(--on-dark-text);
   letter-spacing: -0.3px;
 }
 
@@ -210,16 +125,16 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  margin-top: 1px;
+  margin-top: var(--space-2xs);
   pointer-events: auto;
 }
 
 .starLight {
-  color: #FCD34D;
+  color: var(--on-dark-warning);
 }
 
 .starDark {
-  color: #D97706;
+  color: var(--on-light-warning);
 }
 
 .inversionBadge {
@@ -227,20 +142,20 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  margin-top: 1px;
+  margin-top: var(--space-2xs);
   pointer-events: auto;
 }
 
 .inversionLight {
-  color: #34D399;
+  color: var(--on-dark-success);
 }
 
 .inversionDark {
-  color: #059669;
+  color: var(--on-light-success);
 }
 
-.textLight { color: white; }
-.textDark  { color: #111; }
+.textLight { color: var(--on-dark-text); }
+.textDark  { color: var(--on-light-text); }
 
 .wcChipRow {
   display: flex;
@@ -253,19 +168,14 @@
 .chip {
   font-size: 11px;
   font-weight: 700;
-  padding: 2px 7px;
+  padding: var(--space-2xs) var(--space-sm);
   border-radius: 5px;
   line-height: 1.6;
   white-space: nowrap; /* nowrap-ok: chip corto de moneda o efectivo */
 }
 
-.chipMonedaLight    { background: rgba(255,255,255,0.15); color: rgba(255,255,255,0.75); }
-.chipPrincipalLight { background: rgba(255,255,255,0.22); color: white; }
-.chipMonedaDark     { background: rgba(0,0,0,0.10); color: rgba(0,0,0,0.60); }
-.chipPrincipalDark  { background: rgba(0,0,0,0.14); color: rgba(0,0,0,0.80); }
-.chipInversion      { display: inline-flex; align-items: center; gap: 2px; }
-.chipInversionLight { background: rgba(255,255,255,0.20); color: white; }
-.chipInversionDark  { background: rgba(0,0,0,0.12); color: rgba(0,0,0,0.80); }
+.chipMonedaLight    { background: var(--on-dark-surface); color: var(--on-dark-muted); }
+.chipMonedaDark     { background: var(--on-light-surface); color: var(--on-light-muted); }
 
 /* ── Kebab — siempre visible en mobile, hover-only en desktop ─────────────── */
 .wcKebab {
@@ -276,55 +186,27 @@
   pointer-events: auto;
 }
 
-@media (hover: hover) {
-  /* Solo en dispositivos que soportan hover (desktop/trackpad) */
-  .wcKebab {
-    opacity: 0;
-    transition: opacity 150ms ease;
-  }
-
-  .wc:hover .wcKebab,
-  .wc:focus-within .wcKebab,
-  .wcMenuOpen .wcKebab {
-    opacity: 1;
-  }
+/* Superficie translúcida del IconButton kebab sobre el color del banco */
+.wcKebab .kebabSurface {
+  background: var(--on-dark-surface);
 }
 
-.kebabBtn {
-  position: relative;
-  width: 28px; height: 28px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.15);
-  border: none;
-  cursor: pointer;
+.wcKebab .kebabSurface:hover {
+  background: var(--on-dark-surface-hover);
+}
+
+.kebabDots {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
-  padding: 0;
-  transition: background 120ms ease;
-}
-
-.kebabBtn::before {
-  content: '';
-  position: absolute;
-  inset: -8px;
-}
-
-.kebabBtn:hover {
-  background: rgba(255, 255, 255, 0.28);
-}
-
-.kebabBtn:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
 }
 
 .dot {
   width: 3px; height: 3px;
   border-radius: 50%;
-  background: white;
+  background: var(--on-dark-text);
 }
 
 /* ── Dropdown ─────────────────────────────────────────────────────────────── */
@@ -332,7 +214,7 @@
   position: absolute;
   top: calc(100% + 6px);
   right: 0;
-  background: var(--surface);
+  background: var(--surface-3);
   border-radius: 12px;
   box-shadow: var(--elevation-md);
   border: 1px solid var(--border);
@@ -353,7 +235,7 @@
   gap: 8px;
   width: 100%;
   min-height: 44px;
-  padding: 10px 14px;
+  padding: var(--space-md) var(--space-lg);
   font-size: 13px;
   font-weight: 500;
   color: var(--text);
@@ -392,15 +274,15 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  margin: 0 0 5px;
+  margin: 0 0 var(--space-icon);
   line-height: 1;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.balLblLight { color: rgba(255,255,255,0.45); }
-.balLblDark  { color: rgba(0,0,0,0.40); }
+.balLblLight { color: var(--on-dark-subtle); }
+.balLblDark  { color: var(--on-light-muted); }
 
 .wcBalAmt {
   font-size: 26px;
@@ -412,19 +294,13 @@
   min-width: 0;
 }
 
-@media (min-width: 768px) {
-  .wcBalAmt {
-    font-size: 32px;
-    letter-spacing: -1px;
-  }
-}
-
-.balAmtLight { color: white; }
-.balAmtDark  { color: #111; }
+.balAmtLight { color: var(--on-dark-text); }
+.balAmtDark  { color: var(--on-light-text); }
 
 /* Segundo renglón de totales (billetera con pesos y dólares) */
 .wcBalAmt.wcBalAmtSegundo {
   font-size: 18px;
+  line-height: var(--leading-tight);
   letter-spacing: -0.4px;
   opacity: 0.85;
 }
@@ -445,8 +321,8 @@
   padding: 6px 16px 6px 6px;
   border-radius: 9999px;
   border: 6px solid var(--page); /* Borde grueso para crear la ilusión de recorte */
-  background: #111;
-  color: white;
+  background: var(--primary-solid);
+  color: var(--primary-contrast);
   cursor: pointer;
   text-align: left;
   transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
@@ -454,51 +330,6 @@
   box-shadow: none; /* SIN SOMBRA para no romper la ilusión de recorte */
   width: max-content;
   max-width: 90%;
-}
-
-@media (max-width: 767.98px) {
-  .wcAdd {
-    display: none; /* Oculto en mobile, el botón está en el header */
-  }
-}
-
-@media (min-width: 768px) {
-  .wcAdd {
-    position: relative;
-    bottom: auto;
-    right: auto;
-    z-index: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 0;
-    border-radius: 20px;
-    border: 1.5px dashed #D4D1C7;
-    background: var(--surface);
-    width: 100%;
-    max-width: 100%;
-    height: auto;
-    aspect-ratio: 1.75 / 1;
-    box-sizing: border-box;
-    text-align: center;
-    box-shadow: none;
-    color: inherit;
-    transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
-  }
-
-  .wcAdd:hover {
-    border-color: var(--primary);
-    background: var(--surface-alt);
-    box-shadow: var(--elevation-sm);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .wcAdd:hover {
-    transform: translateY(-3px);
-    }
-  }
 }
 
 .card {
@@ -519,7 +350,7 @@
 .addIcon {
   width: 28px; height: 28px;
   border-radius: 50%;
-  background: white;
+  background: var(--primary-contrast);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -527,24 +358,8 @@
   transition: background 0.2s ease;
 }
 
-.plusIcon {
-  color: #111 !important;
-}
-
-@media (min-width: 768px) {
-  .addIcon {
-    width: 40px; height: 40px;
-    background: #EDECEA;
-  }
-  .plusIcon {
-    color: var(--text-3) !important;
-  }
-  .wcAdd:hover .addIcon {
-    background: var(--primary);
-  }
-  .wcAdd:hover .plusIcon {
-    color: white !important;
-  }
+.addIcon .plusIcon {
+  color: var(--primary-solid);
 }
 
 .addText {
@@ -557,17 +372,8 @@
 .addTitle {
   font-size: 14px;
   font-weight: 700;
-  color: white;
+  color: var(--primary-contrast);
   transition: color 0.2s ease;
-}
-
-@media (min-width: 768px) {
-  .addTitle {
-    color: var(--text-3);
-  }
-  .wcAdd:hover .addTitle {
-    color: var(--primary);
-  }
 }
 
 /* Subtítulo — oculto en mobile, visible en desktop */
@@ -575,31 +381,7 @@
   display: none;
   font-size: 12px;
   font-weight: 400;
-  color: #B0B3BA;
-}
-
-@media (min-width: 768px) {
-  .addSub { display: block; }
-}
-
-/* ── Reduced motion ──────────────────────────────────────────────────────── */
-@media (prefers-reduced-motion: reduce) {
-  .wc, .wcAdd, .wcKebab, .dropdown { animation: none; transition: none; }
-
-  @media (hover: hover) {
-    .wcKebab { opacity: 0; }
-    .wc:hover .wcKebab, .wc:focus-within .wcKebab, .wcMenuOpen .wcKebab { opacity: 1; }
-  }
-
-  .archived,
-.kebabBtn,
-.dropdownItem,
-.card,
-.addIcon,
-.addTitle {
-    transition: none;
-    animation: none;
-  }
+  color: var(--text-3);
 }
 
 /* ── Overlay Button ──────────────────────────────────────────────────────── */
@@ -614,12 +396,6 @@
   z-index: 1;
   border-radius: 18px;
   outline: none;
-}
-
-@media (min-width: 768px) {
-  .overlayBtn {
-    border-radius: 20px;
-  }
 }
 
 .overlayBtn:focus-visible {
@@ -638,6 +414,14 @@
   box-sizing: border-box;
   container-type: inline-size;
   user-select: none;
+  transition: transform var(--motion-base) var(--ease-out), box-shadow var(--motion-base) var(--ease-out);
+}
+
+/* Elevación contextual de tarjeta seleccionada en variante select sin recorte */
+.wcSelect[data-selected="true"],
+.wcSelect.wcSelected {
+  box-shadow: var(--elevation-selection-carousel);
+  transform: translateY(-2px);
 }
 
 .selectInner {
@@ -645,7 +429,7 @@
   z-index: 2;
   width: 100%;
   height: 100%;
-  padding: clamp(10px, 4.8cqi, 14px) clamp(12px, 5.8cqi, 16px);
+  padding: clamp(12px, 4.8cqi, 16px) clamp(12px, 5.8cqi, 16px);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -674,7 +458,7 @@
   height: 28px;
   min-width: 28px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.15);
+  background: var(--on-dark-surface);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -685,14 +469,18 @@
 .selectLogo img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  padding: 2px;
+  border-radius: 50%;
+  background: var(--logo-plate-bg);
+  box-sizing: border-box;
   display: block;
 }
 
 .selectLogoFallback {
   font-size: 11px;
   font-weight: 700;
-  color: #FFFFFF;
+  color: var(--on-dark-text);
   text-transform: uppercase;
 }
 
@@ -713,16 +501,6 @@
   text-overflow: ellipsis;
   flex: 1;
   min-width: 0;
-}
-
-@media (max-width: 767.98px) {
-  .selectName {
-    white-space: normal;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    -webkit-box-orient: vertical;
-  }
 }
 
 .selectBadgeIcon {
@@ -761,30 +539,30 @@
 }
 
 .metaLight {
-  color: rgba(255, 255, 255, 0.75);
+  color: var(--on-dark-muted);
 }
 
 .metaDark {
-  color: rgba(15, 23, 42, 0.7);
+  color: var(--on-light-muted);
 }
 
 .selectMonedaBadge {
   font-size: 11px;
   font-weight: 800;
-  padding: 1px 5px;
+  padding: var(--space-2xs) var(--space-icon);
   border-radius: 4px;
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 
 .monedaBadgeLight {
-  background: rgba(255, 255, 255, 0.18);
-  color: #FFFFFF;
+  background: var(--on-dark-surface);
+  color: var(--on-dark-text);
 }
 
 .monedaBadgeDark {
-  background: rgba(0, 0, 0, 0.12);
-  color: #0F172A;
+  background: var(--on-light-surface);
+  color: var(--on-light-text);
 }
 
 .selectSaldo {
@@ -795,4 +573,176 @@
   width: 100%;
   min-width: 0;
   font-variant-numeric: tabular-nums;
+}
+
+/* ── Media queries consolidadas (siempre después de reglas base) ─────────── */
+@media (hover: hover) {
+  /* Solo en dispositivos que soportan hover (desktop/trackpad) */
+  .wcKebab {
+    opacity: 0;
+    transition: opacity 150ms ease;
+  }
+
+  .wc:hover .wcKebab,
+  .wc:focus-within .wcKebab,
+  .wcMenuOpen .wcKebab {
+    opacity: 1;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .archived:hover {
+    filter: grayscale(0.3) opacity(0.9);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .wc {
+    height: clamp(185px, 46vw, 220px);
+  }
+
+  .wc.frontCard {
+    order: 99;
+    transform: translateY(-16px);
+    /* r03-ok: solapamiento intencional de tarjeta activa en la pila móvil */
+    margin-bottom: -84px; /* space-ok: solapamiento geometrico de pila de tarjetas tipo Apple Wallet */
+    z-index: 10;
+  }
+
+  .wcInner {
+    height: 100%;
+    justify-content: space-between;
+  }
+
+  .wcTop {
+    margin-bottom: 0;
+  }
+
+  .wcAdd {
+    display: none; /* Oculto en mobile, el botón está en el header */
+  }
+
+  .selectName {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+}
+
+@media (min-width: 768px) {
+  .wc {
+    width: 100%;
+    border-radius: 20px;
+    aspect-ratio: 1.75 / 1;
+    box-sizing: border-box;
+  }
+
+  .wcInner {
+    padding: var(--space-xl) var(--space-2xl);
+    height: 100%;
+    justify-content: space-between;
+  }
+
+  .wcTop {
+    margin-bottom: 0;
+  }
+
+  .wcBalAmt {
+    font-size: 32px;
+    letter-spacing: -1px;
+  }
+
+  .wcAdd {
+    position: relative;
+    bottom: auto;
+    right: auto;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 0;
+    border-radius: 20px;
+    border: 1.5px dashed var(--border-control);
+    background: var(--surface);
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: 1.75 / 1;
+    box-sizing: border-box;
+    text-align: center;
+    box-shadow: none;
+    color: inherit;
+    transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  }
+
+  .wcAdd:hover {
+    border-color: var(--primary);
+    background: var(--surface-alt);
+    box-shadow: var(--elevation-sm);
+  }
+
+  .addIcon {
+    width: 40px;
+    height: 40px;
+    background: var(--surface-alt);
+  }
+
+  .addIcon .plusIcon {
+    color: var(--text-3);
+  }
+
+  .wcAdd:hover .addIcon {
+    background: var(--primary-solid);
+  }
+
+  .wcAdd:hover .addIcon .plusIcon {
+    color: var(--primary-contrast);
+  }
+
+  .addTitle {
+    color: var(--text-3);
+  }
+
+  .wcAdd:hover .addTitle {
+    color: var(--primary);
+  }
+
+  .addSub {
+    display: block;
+  }
+
+  .overlayBtn {
+    border-radius: 20px;
+  }
+}
+
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  .wc:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--elevation-md);
+  }
+
+  .wcAdd:hover {
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wc,
+  .wcSelect,
+  .wcAdd,
+  .wcKebab,
+  .dropdown,
+  .archived,
+  .dropdownItem,
+  .card,
+  .addIcon,
+  .addTitle {
+    transition: none;
+    animation: none;
+  }
 }

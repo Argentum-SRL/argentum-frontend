@@ -1,8 +1,9 @@
-import React, { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo } from 'react'
+import React, { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, useId } from 'react'
 import { createPortal } from 'react-dom'
 import { format, parse, isValid, getDaysInMonth, startOfDay } from 'date-fns'
 import { es } from 'date-fns/locale/es'
 import { Calendar, AlertCircle, Keyboard } from '@/components/ui/icons'
+import { IconButton } from '@/components/ui/IconButton/IconButton'
 import { WheelPicker, WheelPickerWrapper, type WheelPickerOption } from '@ncdai/react-wheel-picker'
 import '@ncdai/react-wheel-picker/style.css'
 import Modal from '@/components/ui/Modal/Modal'
@@ -76,6 +77,9 @@ export const DateInput: React.FC<DateInputProps> = ({
   pedirAnio = false,
   onTextChange,
 }) => {
+  const generatedId = useId()
+  const inputId = id ?? generatedId
+  const errorId = `${inputId}-error`
   const placeholderEfectivo = placeholderDateInput(pedirAnio, placeholder)
   // Parsear min/max
   const fromDate = useMemo(() => (min ? parse(min, INTERNAL_FORMAT, new Date()) : undefined), [min])
@@ -162,9 +166,11 @@ export const DateInput: React.FC<DateInputProps> = ({
     const spaceBelow = window.innerHeight - wrapperRect.bottom - VIEWPORT_MARGIN
     const spaceAbove = wrapperRect.top - VIEWPORT_MARGIN
 
-    const top = (spaceBelow >= popoverHeight || spaceBelow >= spaceAbove)
+    const rawTop = (spaceBelow >= popoverHeight || spaceBelow >= spaceAbove)
       ? wrapperRect.bottom + 6
       : wrapperRect.top - popoverHeight - 6
+    const maxTop = Math.max(VIEWPORT_MARGIN, window.innerHeight - VIEWPORT_MARGIN - popoverHeight)
+    const top = Math.max(VIEWPORT_MARGIN, Math.min(rawTop, maxTop))
 
     let left = wrapperRect.left
     if (left + popoverWidth > window.innerWidth - VIEWPORT_MARGIN) {
@@ -198,7 +204,7 @@ export const DateInput: React.FC<DateInputProps> = ({
     }
   }, [open, calcPosition])
 
-  // Cerrar al hacer clic fuera
+  // Cerrar al hacer clic fuera o presionar Escape en desktop
   useEffect(() => {
     if (!open) return
     const handler = (e: MouseEvent) => {
@@ -209,9 +215,19 @@ export const DateInput: React.FC<DateInputProps> = ({
         closePicker()
       }
     }
+    const handleEscape = (e: KeyboardEvent) => {
+      if (!isMobile && e.key === 'Escape') {
+        e.preventDefault()
+        closePicker()
+      }
+    }
     document.addEventListener('mousedown', handler)
-    return () => document.removeEventListener('mousedown', handler)
-  }, [open, closePicker])
+    document.addEventListener('keydown', handleEscape)
+    return () => {
+      document.removeEventListener('mousedown', handler)
+      document.removeEventListener('keydown', handleEscape)
+    }
+  }, [open, isMobile, closePicker])
 
   const yearOptions = useMemo<WheelPickerOption<number>[]>(() => {
     const options: WheelPickerOption<number>[] = []
@@ -574,11 +590,13 @@ export const DateInput: React.FC<DateInputProps> = ({
     return (
       <div className={[styles.compactWrapper, className].filter(Boolean).join(' ')} ref={wrapperRef}>
         <div
-          id={id}
+          id={inputId}
           role="button"
           tabIndex={disabled ? -1 : 0}
+          aria-haspopup="dialog"
+          aria-expanded={open}
           aria-invalid={error ? true : undefined}
-          aria-describedby={error && id ? `${id}-error` : undefined}
+          aria-describedby={error ? errorId : undefined}
           className={[
             styles.compactRow,
             error ? styles.inputError : '',
@@ -597,16 +615,16 @@ export const DateInput: React.FC<DateInputProps> = ({
             <span className={[styles.compactValue, !inputText ? styles.compactPlaceholder : ''].filter(Boolean).join(' ')}>
               {inputText || placeholderEfectivo}
             </span>
-            <span className={styles.compactIcon}>
-              <Calendar size={15} />
+            <span className={styles.compactIcon} aria-hidden="true">
+              <Calendar size={15} aria-hidden="true" />
             </span>
           </div>
         </div>
         {name && <input type="hidden" name={name} value={value} required={required} />}
         {error && (
-          <span id={id ? `${id}-error` : undefined} className={styles.errorMsg}>
-            <AlertCircle size={12} />
-            {error}
+          <span id={errorId} role="alert" className={styles.errorMsg}>
+            <AlertCircle size={14} aria-hidden="true" className={styles.errorIcon} />
+            <span>{error}</span>
           </span>
         )}
         {open && isMobile && (
@@ -636,81 +654,100 @@ export const DateInput: React.FC<DateInputProps> = ({
 
   return (
     <div className={[styles.wrapper, className].filter(Boolean).join(' ')} ref={wrapperRef}>
-      {label && <label htmlFor={id} className={styles.label}>{label}</label>}
-      <div
-        className={styles.inputWrap}
-        role={isMobile ? 'button' : 'presentation'}
-        tabIndex={isMobile ? 0 : -1}
-        onClick={() => {
-          if (isMobile && !disabled) {
-            setOpen(true)
-          }
-        }}
-        onKeyDown={(e) => {
-          if (isMobile && !disabled && (e.key === 'Enter' || e.key === ' ')) {
-            e.preventDefault()
-            setOpen(true)
-          }
-        }}
-      >
-        <input
-          ref={inputRef}
-          id={id}
-          type="text"
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error && id ? `${id}-error` : undefined}
-          value={inputText}
-          placeholder={placeholderEfectivo}
-          disabled={disabled}
-          required={required}
-          readOnly={isMobile}
-          inputMode={isMobile ? 'none' : 'text'}
-          tabIndex={isMobile ? -1 : 0}
-          onChange={handleTextInput}
-          onFocus={handleFocus}
-          onBlur={handleBlur}
-          onKeyDown={handleKeyDown}
-          title={
-            isMobile
-              ? undefined
-              : `Escribí la fecha (${pedirAnio ? 'DD/MM/AAAA' : 'DD/MM'}) o abrí el calendario`
-          }
-          className={[
-            styles.input,
-            isFocused ? styles.inputFocused : '',
-            error ? styles.inputError : '',
-            disabled ? styles.inputDisabled : '',
-          ].filter(Boolean).join(' ')}
-        />
-        {name && <input type="hidden" name={name} value={value} required={required} />}
-        
-        <button
-          type="button"
-          tabIndex={-1}
-          className={[
-            styles.calendarBtn,
-            open ? styles.calendarBtnActive : '',
-            error ? styles.calendarBtnError : '',
-          ].filter(Boolean).join(' ')}
-          onClick={handleCalendarToggle}
-          title={open ? "Cerrar calendario" : "Abrir calendario"}
-          aria-label={open ? "Cerrar calendario" : "Abrir calendario"}
-          disabled={disabled}
-        >
-          <Calendar size={16} />
-        </button>
+      {label && <label htmlFor={inputId} className={styles.label}>{label}</label>}
+      {isMobile ? (
+        <div className={styles.inputWrap}>
+          <button
+            type="button"
+            id={inputId}
+            disabled={disabled}
+            aria-haspopup="dialog"
+            aria-expanded={open}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? errorId : undefined}
+            onClick={() => {
+              if (!disabled) setOpen(true)
+            }}
+            className={[
+              styles.input,
+              styles.mobileTrigger,
+              !inputText ? styles.mobilePlaceholder : '',
+              error ? styles.inputError : '',
+              disabled ? styles.inputDisabled : '',
+            ].filter(Boolean).join(' ')}
+          >
+            {inputText || placeholderEfectivo}
+          </button>
+          <span
+            className={[
+              styles.mobileCalendarIcon,
+              open ? styles.calendarTriggerActive : '',
+              error ? styles.calendarTriggerError : '',
+            ].filter(Boolean).join(' ')}
+            aria-hidden="true"
+          >
+            <Calendar size={16} aria-hidden="true" />
+          </span>
+          {name && <input type="hidden" name={name} value={value} required={required} />}
+        </div>
+      ) : (
+        <div className={styles.inputWrap}>
+          <input
+            ref={inputRef}
+            id={inputId}
+            type="text"
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? errorId : undefined}
+            value={inputText}
+            placeholder={placeholderEfectivo}
+            disabled={disabled}
+            required={required}
+            inputMode="text"
+            onChange={handleTextInput}
+            onFocus={handleFocus}
+            onBlur={handleBlur}
+            onKeyDown={handleKeyDown}
+            title={`Escribí la fecha (${pedirAnio ? 'DD/MM/AAAA' : 'DD/MM'}) o abrí el calendario`}
+            className={[
+              styles.input,
+              isFocused ? styles.inputFocused : '',
+              error ? styles.inputError : '',
+              disabled ? styles.inputDisabled : '',
+            ].filter(Boolean).join(' ')}
+          />
+          {name && <input type="hidden" name={name} value={value} required={required} />}
 
-        {isFocused && !isMobile && (
-          <div className={styles.formatHintBadge} aria-hidden="true">
-            <Keyboard size={12} className={styles.formatHintIcon} />
-            <span>{pedirAnio ? 'DD/MM/AAAA' : 'DD/MM'}</span>
-          </div>
-        )}
-      </div>
+          <IconButton
+            variant="ghost"
+            size="lg"
+            tabIndex={-1}
+            aria-haspopup="dialog"
+            aria-expanded={open}
+            className={[
+              styles.calendarTriggerPos,
+              open ? styles.calendarTriggerActive : '',
+              error ? styles.calendarTriggerError : '',
+            ].filter(Boolean).join(' ')}
+            onClick={handleCalendarToggle}
+            title={open ? 'Cerrar calendario' : 'Abrir calendario'}
+            aria-label={open ? 'Cerrar calendario' : 'Abrir calendario'}
+            disabled={disabled}
+          >
+            <Calendar size={16} aria-hidden="true" />
+          </IconButton>
+
+          {isFocused && (
+            <div className={styles.formatHintBadge} aria-hidden="true">
+              <Keyboard size={12} className={styles.formatHintIcon} />
+              <span>{pedirAnio ? 'DD/MM/AAAA' : 'DD/MM'}</span>
+            </div>
+          )}
+        </div>
+      )}
       {error && (
-        <span id={id ? `${id}-error` : undefined} className={styles.errorMsg}>
-          <AlertCircle size={12} />
-          {error}
+        <span id={errorId} role="alert" className={styles.errorMsg}>
+          <AlertCircle size={14} aria-hidden="true" className={styles.errorIcon} />
+          <span>{error}</span>
         </span>
       )}
       {open && isMobile && (

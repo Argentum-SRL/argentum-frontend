@@ -91,34 +91,6 @@
   text-overflow: ellipsis;
 }
 
-.backBtn, .closeBtn {
-  position: relative;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: none;
-  background: var(--surface-alt);
-  color: var(--text-2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: background 120ms ease, color 120ms ease;
-}
-
-.closeBtn::before,
-.backBtn::before {
-  content: '';
-  position: absolute;
-  inset: -6px;
-}
-
-.backBtn:hover, .closeBtn:hover {
-  background: var(--border);
-  color: var(--text);
-}
-
 .formBody {
   flex: 1;
   padding: var(--modal-header-gap) var(--modal-pad-x) var(--modal-footer-gap); /* Separación oficial v3 */
@@ -134,7 +106,7 @@
 .formBodyStep2 {
   overflow-y: auto;
   overflow-x: hidden;
-  padding-right: 20px;
+  padding-right: var(--modal-pad-x);
 }
 
 .formBody::-webkit-scrollbar {
@@ -181,7 +153,7 @@
   background: var(--page);
   border: 1.5px solid var(--surface-alt);
   border-radius: 16px;
-  padding: 14px 16px;
+  padding: var(--space-lg);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -205,20 +177,20 @@
 .summaryBadge {
   font-size: 11px;
   font-weight: 800;
-  padding: 3px 8px;
+  padding: var(--space-xs) var(--space-sm);
   border-radius: 6px;
   text-transform: uppercase;
   letter-spacing: 0.4px;
 }
 
 .badgeAporte {
-  background: rgba(16, 185, 129, 0.12);
-  color: #10B981;
+  background: var(--success-bg);
+  color: var(--success);
 }
 
 .badgeRetiro {
-  background: rgba(239, 68, 68, 0.12);
-  color: #EF4444;
+  background: var(--error-bg);
+  color: var(--error);
 }
 
 .summaryStatsGrid {
@@ -251,11 +223,11 @@
 }
 
 .statGreen {
-  color: #10B981;
+  color: var(--success);
 }
 
 .statRed {
-  color: #EF4444;
+  color: var(--error);
 }
 
 .summaryProgressContainer {
@@ -294,7 +266,7 @@
   background: var(--page);
   border: 1.5px solid var(--surface-alt);
   border-radius: 16px;
-  padding: 12px 14px;
+  padding: var(--space-md) var(--space-lg);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -326,42 +298,10 @@
   min-width: min(180px, 100%);
 }
 
-.rateUnitLabel {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--text-3);
-  white-space: nowrap; /* nowrap-ok: etiqueta corta de unidad cambiaria */
-}
-
-.rateInput {
-  width: 90px;
-  height: 36px;
-  padding: 0 8px;
-  border-radius: 10px;
-  border: 1.5px solid var(--surface-alt);
-  background: var(--surface);
-  color: var(--text);
-  font-size: 13.5px;
-  font-weight: 700;
-  outline: none;
-  font-family: 'Figtree', sans-serif;
-  text-align: center;
-}
-
-.rateInput:focus {
-  border-color: var(--primary);
-}
-
-.rateInput:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-  border-color: var(--primary);
-}
-
 .resultInfo {
   font-size: 12.5px;
   color: var(--text-2);
-  line-height: 1.3;
+  line-height: var(--leading-normal);
 }
 
 .bold {
@@ -369,80 +309,16 @@
   color: var(--text);
 }
 
-/* ── Footer ──────────────────────────────────────────────────────────────── */
-.formFooter {
-  padding: var(--modal-footer-pad-top) var(--modal-pad-x) var(--modal-footer-pad-bottom); /* Espaciado oficial del pie */
-  background: var(--surface);
-  display: flex;
-  gap: var(--modal-footer-btn-gap); /* Separación oficial entre botones del pie */
-  align-items: center;
-  flex-shrink: 0;
-  border-top: none;
-}
-
-.cancelBtn {
-  flex: 1;
-  height: 44px;
-  padding: 0 16px;
-  border-radius: 12px;
-  border: 1.5px solid var(--surface-alt);
-  background: transparent;
-  color: var(--text-2);
-  font-size: 13.5px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 120ms ease, color 120ms ease;
-  font-family: 'Figtree', sans-serif;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.cancelBtn:hover {
-  background: var(--surface-alt);
-  color: var(--text);
-}
-
-.submitBtn {
-  flex: 2;
-  height: 44px;
-  padding: 0 16px;
-  border-radius: 12px;
-  border: none;
-  background: var(--primary);
-  color: white;
-  font-size: 13.5px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: opacity 120ms ease, transform 120ms ease;
-  font-family: 'Figtree', sans-serif;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .submitBtn:hover:not(:disabled) {
-    opacity: 0.9;
-    transform: translateY(-1px);
-  }
-}
-
-.submitBtn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
 /* ── Error Alert ─────────────────────────────────────────────────────────── */
 .localErrorAlert {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: rgba(239, 68, 68, 0.1);
-  border: 1px solid rgba(239, 68, 68, 0.25);
+  background: var(--error-bg);
+  border: 1px solid var(--error-border);
   border-radius: 12px;
-  padding: 10px 14px;
-  color: #EF4444;
+  padding: var(--space-md) var(--space-lg);
+  color: var(--error);
   font-size: 12.5px;
   font-weight: 700;
   margin-bottom: 2px;
@@ -474,14 +350,6 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
-
-  .formFooter {
-    padding: 8px var(--modal-pad-x) var(--modal-footer-pad-bottom);
-  }
-
-  .rateInput {
-    font-size: var(--control-font-mobile);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -490,15 +358,7 @@
   .localErrorAlert {
     animation: none;
   }
-  .cancelBtn,
-  .submitBtn,
-  .rateInput {
-    transition: none;
-    transform: none;
-  }
-  .backBtn,
-.closeBtn,
-.summaryProgressFill {
+  .summaryProgressFill {
     transition: none;
     animation: none;
   }

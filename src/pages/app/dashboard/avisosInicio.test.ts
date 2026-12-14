@@ -39,12 +39,13 @@ describe('Campanita de avisos en el saludo del Inicio (fase_j4c)', () => {
     const tsx = fs.readFileSync(path.join(DASH_DIR, 'MobileGreeting.tsx'), 'utf-8')
     expect(tsx).toContain('useAbrirPanelNotificaciones()')
     expect(tsx).toContain('useNotificaciones()')
+    expect(tsx).toContain('<IconButton')
     expect(tsx).toContain('aria-label={etiquetaCampanita(unreadCount)}')
     expect(tsx).toContain('mostrarPuntito(unreadCount)')
-    expect(tsx).toContain('className={styles.mobileBellBtn}')
+    expect(tsx).toContain('styles.mobileBellSurface')
     expect(tsx).toContain('className={styles.mobileGreetingActions}')
 
-    const idxBell = tsx.indexOf('styles.mobileBellBtn')
+    const idxBell = tsx.indexOf('<IconButton')
     const idxAvatar = tsx.indexOf('styles.mobileAvatarBtn')
     expect(idxBell).toBeGreaterThan(-1)
     expect(idxAvatar).toBeGreaterThan(-1)
@@ -53,8 +54,8 @@ describe('Campanita de avisos en el saludo del Inicio (fase_j4c)', () => {
     expect(tsx).not.toContain('autoFocus')
     expect(tsx).not.toContain('.focus(')
 
-    const inicioBell = tsx.indexOf('className={styles.mobileBellBtn}')
-    const finBell = tsx.indexOf('</button>', inicioBell)
+    const inicioBell = tsx.indexOf('<IconButton')
+    const finBell = tsx.indexOf('</IconButton>', inicioBell)
     expect(inicioBell).toBeGreaterThan(-1)
     expect(finBell).toBeGreaterThan(inicioBell)
     const botonBell = tsx.slice(inicioBell, finBell)
@@ -77,20 +78,19 @@ describe('Campanita de avisos en el saludo del Inicio (fase_j4c)', () => {
     expect(tsx).not.toContain('styles.mobileIconBtn')
   })
 
-  it('CA.6 DashboardPage.parte1.css define campanita 46x46 redonda, punto y reduced-motion', () => {
+  it('CA.6 DashboardPage.parte1.css e IconButton definen campanita 46x46 redonda, punto y reduced-motion', () => {
     const css = leer('src/pages/app/dashboard/DashboardPage.parte1.css')
+    const iconBtnCss = leer('src/components/ui/IconButton/IconButton.module.css')
 
-    const bloqueBell = extraerBloqueCss(css, '.mobileBellBtn')
+    const bloqueBell = extraerBloqueCss(css, '.mobileGreetingActions .mobileBellSurface')
     expect(bloqueBell).toContain('width: 46px')
     expect(bloqueBell).toContain('height: 46px')
-    expect(bloqueBell).toContain('border-radius: 50%')
+    expect(iconBtnCss).toContain('border-radius: 50%')
 
     const bloqueDot = extraerBloqueCss(css, '.mobileBellDot')
     expect(bloqueDot).toContain('var(--error)')
 
-    const reReduced = /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?\}\s*\}/
-    const reducedMatch = css.match(reReduced)
-    expect(reducedMatch?.[0] ?? '').toContain('.mobileBellBtn')
+    expect(iconBtnCss).toContain('prefers-reduced-motion: reduce')
   })
 
   it('CA.7 AppLayout.module.css elimina reglas del header móvil y preserva despeje', () => {

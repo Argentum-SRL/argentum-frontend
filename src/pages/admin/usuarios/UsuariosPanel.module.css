@@ -23,34 +23,15 @@
   width: 100%;
 }
 
-@media (min-width: 1024px) {
-  .layout {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    gap: var(--space-xl);
-    align-items: start;
-  }
-
-  .detalleCol {
-    position: sticky;
-    top: var(--space-xl);
-  }
-}
-
 .hiddenMobile {
   display: none;
-}
-
-@media (min-width: 1024px) {
-  .hiddenMobile {
-    display: block;
-  }
 }
 
 .sectionCard {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 18px;
-  padding: 22px;
+  padding: var(--space-xl);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -80,8 +61,9 @@
   flex-shrink: 0;
 }
 
-[data-theme="dark"] .sectionIconWrap {
-  color: #60a5fa;
+:global([data-theme="dark"]) .sectionIconWrap,
+:global(.dark) .sectionIconWrap {
+  color: var(--primary);
 }
 
 .sectionHeaderText {
@@ -129,7 +111,8 @@
 }
 
 .desktopTableWrap {
-  display: none;
+  display: block;
+  width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }
@@ -138,17 +121,6 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-}
-
-@container (min-width: 720px) {
-  .desktopTableWrap {
-    display: block;
-    width: 100%;
-  }
-
-  .mobileList {
-    display: none;
-  }
 }
 
 .table {
@@ -183,13 +155,6 @@
   text-align: right;
 }
 
-.thWithHelp {
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
-}
-
 .tableRow {
   cursor: pointer;
   border-bottom: 1px solid var(--border);
@@ -199,12 +164,6 @@
 .tableRow:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: -2px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .tableRow:hover {
-    background: var(--surface-2);
-  }
 }
 
 .tableRowSelected {
@@ -265,23 +224,6 @@
   font-size: 12px;
   color: var(--text-2);
   overflow-wrap: anywhere;
-}
-
-.usoCell {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.usoTime {
-  font-size: 13px;
-  color: var(--text);
-  white-space: nowrap; /* nowrap-ok: marca de tiempo compacta en columna de último uso */
-}
-
-.usoCanal {
-  font-size: 12px;
-  color: var(--text-2);
 }
 
 /* Puntos de estado (8px + texto) */
@@ -409,31 +351,8 @@
   min-width: 0;
 }
 
-.backMobileBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+.backMobileWrap {
   align-self: flex-start;
-  min-height: 44px;
-  padding: 0 12px;
-  border-radius: var(--radius-control);
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.backMobileBtn:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
-@media (min-width: 1024px) {
-  .backMobileBtn {
-    display: none;
-  }
 }
 
 .detailHeader {
@@ -474,47 +393,9 @@
   overflow-wrap: anywhere;
 }
 
-/* Boton de cierre circular (DISENO_UNIFICADO §20) */
-.closeBtn {
-  position: relative;
+/* Visibilidad solo en escritorio del IconButton de cierre del panel */
+.detailHeader .desktopPanelDismiss {
   display: none;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: var(--surface-alt);
-  border: none;
-  color: var(--text-2);
-  cursor: pointer;
-  flex-shrink: 0;
-  transition:
-    background-color var(--motion-fast) var(--ease-out),
-    color var(--motion-fast) var(--ease-out);
-}
-
-.closeBtn::before {
-  content: '';
-  position: absolute;
-  inset: -6px;
-}
-
-.closeBtn:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .closeBtn:hover {
-    background: var(--border);
-    color: var(--text);
-  }
-}
-
-@media (min-width: 1024px) {
-  .closeBtn {
-    display: inline-flex;
-  }
 }
 
 .detailMetaLine {
@@ -641,68 +522,10 @@
   flex-shrink: 0;
 }
 
-.btnSecondary,
-.btnDanger {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 12px;
-  border-radius: var(--radius-selector-pill);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap; /* nowrap-ok: etiqueta corta de botón de acción en fila de seguridad */
-  transition:
-    background-color var(--motion-fast) var(--ease-out),
-    border-color var(--motion-fast) var(--ease-out),
-    color var(--motion-fast) var(--ease-out);
-}
-
-.btnSecondary::before,
-.btnDanger::before {
-  content: '';
-  position: absolute;
-  inset: -7px 0;
-}
-
-.btnSecondary {
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
-}
-
-.btnDanger {
-  border: 1px solid rgba(239, 68, 68, 0.28);
-  background: transparent;
-  color: var(--error);
-}
-
-.btnSecondary:focus-visible,
-.btnDanger:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
-.btnSecondary:disabled,
-.btnDanger:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .btnSecondary:hover:not(:disabled) {
-    background: var(--surface-alt);
-    border-color: var(--primary);
-    color: var(--primary);
-  }
-
-  .btnDanger:hover:not(:disabled) {
-    background: rgba(239, 68, 68, 0.08);
-    border-color: var(--error);
-  }
+.deleteSeparator {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  margin-top: 4px;
 }
 
 @media (max-width: 767.98px) {
@@ -722,27 +545,45 @@
     width: 100%;
   }
 
-  .btnSecondary,
-  .btnDanger {
+  .rowActions button {
     width: 100%;
-    height: auto;
-    min-height: 44px;
-    font-size: 13px;
   }
 }
 
-.deleteSeparator {
-  border-top: 1px solid var(--border);
-  padding-top: 16px;
-  margin-top: 4px;
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: var(--space-xl);
+    align-items: start;
+  }
+
+  .detalleCol {
+    position: sticky;
+    top: var(--space-xl);
+  }
+
+  .hiddenMobile {
+    display: block;
+  }
+
+  .backMobileWrap {
+    display: none;
+  }
+
+  .detailHeader .desktopPanelDismiss {
+    display: inline-flex;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tableRow:hover {
+    background: var(--surface-2);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .tableRow,
-  .mobileRow,
-  .closeBtn,
-  .btnSecondary,
-  .btnDanger {
+  .mobileRow {
     transition: none;
   }
 }

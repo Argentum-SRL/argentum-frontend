@@ -1,5 +1,6 @@
 import React from 'react';
 import MontoFit from '../MontoFit/MontoFit';
+import { useViewport } from '@/hooks/useViewport';
 import styles from './PageSummaryBar.module.css';
 
 export type SummaryBarTone = 'default' | 'positive' | 'warning' | 'negative';
@@ -53,12 +54,57 @@ export default function PageSummaryBar({
   mobileFooter,
   className = '',
 }: PageSummaryBarProps) {
+  const { esCelular } = useViewport();
   const hideOnMobile = mobileVariant === 'none' || mobileVariant === 'strip';
   const stripItems = mobileItems ?? items;
   const stripNotice = mobileNotice ?? items.find((i) => i.notice)?.notice;
   const stripFooter = mobileFooter ?? footer;
   const renderValue = (item: SummaryBarItem) =>
     item.valorCorto ? <MontoFit completo={item.value} corto={item.valorCorto} /> : item.value;
+
+  if (esCelular && mobileVariant === 'none') {
+    return null;
+  }
+
+  if (esCelular && mobileVariant === 'strip') {
+    return (
+      <div className={`${styles.mobileStrip} ${className}`.trim()}>
+        <div className={styles.mobileStripGrid}>
+          {stripItems.map((item, index) => {
+            const toneClass = getStripToneClass(item.tone ?? 'default');
+            return (
+              <React.Fragment key={index}>
+                {index > 0 && <div className={styles.stripDivider} />}
+                <div className={styles.stripItem}>
+                  <span className={styles.stripLabel} title={item.label}>{item.label}</span>
+                  <span className={`${styles.stripValue} ${toneClass}`.trim()}>
+                    {renderValue(item)}
+                  </span>
+                </div>
+              </React.Fragment>
+            );
+          })}
+        </div>
+        {(stripNotice || stripFooter) && (
+          <div className={styles.mobileStripMeta}>
+            {stripNotice && (
+              <div className={styles.mobileStripNotice} title={stripNotice.tooltip}>
+                {stripNotice.icon && (
+                  <span className={styles.mobileStripNoticeIcon} aria-hidden="true">
+                    {stripNotice.icon}
+                  </span>
+                )}
+                <span className={styles.mobileStripNoticeText}>{stripNotice.text}</span>
+              </div>
+            )}
+            {stripFooter && (
+              <div className={styles.mobileStripSummaryNote}>{stripFooter}</div>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  }
 
   const desktopItems = items.map((item, index) => {
     const colorClass = getDesktopToneClass(item.tone ?? 'default');
@@ -113,59 +159,19 @@ export default function PageSummaryBar({
   });
 
   return (
-    <>
-      {mobileVariant === 'strip' && (
-        <div className={`${styles.mobileStrip} ${className}`.trim()}>
-          <div className={styles.mobileStripGrid}>
-            {stripItems.map((item, index) => {
-              const toneClass = getStripToneClass(item.tone ?? 'default');
-              return (
-                <React.Fragment key={index}>
-                  {index > 0 && <div className={styles.stripDivider} />}
-                  <div className={styles.stripItem}>
-                    <span className={styles.stripLabel} title={item.label}>{item.label}</span>
-                    <span className={`${styles.stripValue} ${toneClass}`.trim()}>
-                      {renderValue(item)}
-                    </span>
-                  </div>
-                </React.Fragment>
-              );
-            })}
-          </div>
-          {(stripNotice || stripFooter) && (
-            <div className={styles.mobileStripMeta}>
-              {stripNotice && (
-                <div className={styles.mobileStripNotice} title={stripNotice.tooltip}>
-                  {stripNotice.icon && (
-                    <span className={styles.mobileStripNoticeIcon} aria-hidden="true">
-                      {stripNotice.icon}
-                    </span>
-                  )}
-                  <span className={styles.mobileStripNoticeText}>{stripNotice.text}</span>
-                </div>
-              )}
-              {stripFooter && (
-                <div className={styles.mobileStripSummaryNote}>{stripFooter}</div>
-              )}
-            </div>
-          )}
-        </div>
+    <div
+      className={`${styles.container} ${
+        hideOnMobile ? styles.hideMobile : ''
+      } ${footer ? styles.containerWithFooter : ''} ${className}`.trim()}
+    >
+      {footer ? (
+        <>
+          <div className={styles.itemsRow}>{desktopItems}</div>
+          <div className={styles.desktopSummaryNote}>{footer}</div>
+        </>
+      ) : (
+        desktopItems
       )}
-
-      <div
-        className={`${styles.container} ${
-          hideOnMobile ? styles.hideMobile : ''
-        } ${footer ? styles.containerWithFooter : ''} ${className}`.trim()}
-      >
-        {footer ? (
-          <>
-            <div className={styles.itemsRow}>{desktopItems}</div>
-            <div className={styles.desktopSummaryNote}>{footer}</div>
-          </>
-        ) : (
-          desktopItems
-        )}
-      </div>
-    </>
+    </div>
   );
 }

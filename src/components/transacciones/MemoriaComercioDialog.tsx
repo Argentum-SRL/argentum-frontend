@@ -1,7 +1,6 @@
 import React, { useState } from 'react'
 import Modal from '@/components/ui/Modal/Modal'
-import { LunarLoader } from '@/components/ui'
-import { X } from '@/components/ui/icons'
+import { Button, IconButton, ModalFooter } from '@/components/ui'
 import { SubcategoriaIcon } from '@/components/ui/SubcategoriaIcon'
 import memoriaComercioService from '@/services/memoriaComercio.service'
 import type { TransaccionAnteriorItem } from '@/types'
@@ -116,6 +115,61 @@ export const MemoriaComercioDialog: React.FC<MemoriaComercioDialogProps> = ({
     }
   }
 
+  const footerContent =
+    step === 1 ? (
+      <ModalFooter
+        secondary={
+          <Button
+            type="button"
+            variant="secondary"
+            fullWidth
+            onClick={handleCloseSoloEstaVez}
+            disabled={isLoading}
+          >
+            Solo esta vez
+          </Button>
+        }
+        primary={
+          <Button
+            type="button"
+            variant="primary"
+            fullWidth
+            onClick={handleGuardarSiempre}
+            loading={isLoading}
+            autoFocus
+          >
+            Sí, siempre
+          </Button>
+        }
+      />
+    ) : (
+      <ModalFooter
+        secondary={
+          <Button
+            type="button"
+            variant="secondary"
+            fullWidth
+            onClick={handleDejarlosComoEstan}
+            disabled={isLoading}
+          >
+            Dejarlos como están
+          </Button>
+        }
+        primary={
+          <Button
+            type="button"
+            variant="primary"
+            fullWidth
+            onClick={handlePasarlos}
+            loading={isLoading}
+            autoFocus
+          >
+            Pasarlos
+          </Button>
+        }
+      />
+    )
+
   return (
     <Modal
       isOpen={isOpen}
@@ -124,21 +178,20 @@ export const MemoriaComercioDialog: React.FC<MemoriaComercioDialogProps> = ({
       size="sm"
       autoHeight
       noPadding
+      footer={footerContent}
     >
       <div className={styles.modalRoot}>
         {step === 1 ? (
           <div className={styles.formContainer} data-modal-frame>
             <div className={styles.formHeader}>
               <h2 className={styles.headerTitle}>¿Siempre así?</h2>
-              <button
-                type="button"
-                className={styles.closeBtn}
+              <IconButton
+                variant="close"
+                size="md"
                 onClick={handleCloseSoloEstaVez}
                 title="Cerrar"
                 aria-label="Cerrar"
-              >
-                <X size={18} strokeWidth={1.75} />
-              </button>
+              />
             </div>
 
             <div className={styles.formBody} data-modal-stack>
@@ -160,41 +213,18 @@ export const MemoriaComercioDialog: React.FC<MemoriaComercioDialogProps> = ({
                 </div>
               </div>
             </div>
-
-            <div className={styles.formFooter}>
-              <button
-                type="button"
-                className={styles.cancelBtn}
-                onClick={handleCloseSoloEstaVez}
-                disabled={isLoading}
-              >
-                Solo esta vez
-              </button>
-              <button
-                type="button"
-                className={styles.submitBtn}
-                onClick={handleGuardarSiempre}
-                disabled={isLoading}
-                autoFocus
-              >
-                {isLoading && <LunarLoader size={16} />}
-                <span>Sí, siempre</span>
-              </button>
-            </div>
           </div>
         ) : (
           <div className={styles.formContainer} data-modal-frame>
             <div className={styles.formHeader}>
               <h2 className={styles.headerTitle}>Movimientos anteriores</h2>
-              <button
-                type="button"
-                className={styles.closeBtn}
+              <IconButton
+                variant="close"
+                size="md"
                 onClick={handleDejarlosComoEstan}
                 title="Cerrar"
                 aria-label="Cerrar"
-              >
-                <X size={18} strokeWidth={1.75} />
-              </button>
+              />
             </div>
 
             <div className={styles.formBody} data-modal-stack>
@@ -223,7 +253,7 @@ export const MemoriaComercioDialog: React.FC<MemoriaComercioDialogProps> = ({
                       <span className={styles.anteriorDot}>·</span>
                       <span className={styles.anteriorAmount}>{formatMonto(item.monto, item.moneda)}</span>
                       <span className={styles.anteriorDot}>·</span>
-                      <span className={styles.anteriorCategory}>{item.categoria_nombre}</span>
+                      <span className={styles.anteriorCategory} title={item.categoria_nombre}>{item.categoria_nombre}</span>
                     </div>
                   ))}
                 </div>
@@ -237,27 +267,6 @@ export const MemoriaComercioDialog: React.FC<MemoriaComercioDialogProps> = ({
               <p className={styles.pregunta}>
                 ¿Los pasamos también a <strong>{categoriaTexto}</strong>?
               </p>
-            </div>
-
-            <div className={styles.formFooter}>
-              <button
-                type="button"
-                className={styles.cancelBtn}
-                onClick={handleDejarlosComoEstan}
-                disabled={isLoading}
-              >
-                Dejarlos como están
-              </button>
-              <button
-                type="button"
-                className={styles.submitBtn}
-                onClick={handlePasarlos}
-                disabled={isLoading}
-                autoFocus
-              >
-                {isLoading && <LunarLoader size={16} />}
-                <span>Pasarlos</span>
-              </button>
             </div>
           </div>
         )}

@@ -3,7 +3,7 @@ import { sileo } from 'sileo'
 import goalsService from '@/services/goals.service'
 import type { CuentasParaUnir, Goal, GoalCuenta } from '@/types/goals'
 import SelectableSurface from '@/components/ui/SelectableSurface'
-import { TextoConAyuda } from '@/components/ui'
+import { Button, TextoConAyuda } from '@/components/ui'
 import { Plus } from '@/components/ui/icons'
 import { AYUDAS } from '@/data/ayudas'
 import { useModal } from '@/hooks/useModal'
@@ -91,14 +91,15 @@ export default function MetaCuentasBloque({ goal, onCambiar }: MetaCuentasBloque
             <li key={c.billetera_id} className={styles.fila}>
               <span className={styles.nombre}>{c.nombre_visible}</span>
               <span className={styles.monto}>{formatMonto(c.saldo_actual, c.moneda)}</span>
-              <button
+              <Button
                 type="button"
-                className={styles.enlace}
+                variant="ghost"
+                size="sm"
                 onClick={() => separar(c)}
                 aria-label={`Separar ${c.nombre_visible}`}
               >
                 Separar
-              </button>
+              </Button>
             </li>
           ))}
           {fuera > 0 && (
@@ -111,15 +112,17 @@ export default function MetaCuentasBloque({ goal, onCambiar }: MetaCuentasBloque
       )}
 
       {!opciones && (
-        <button
+        <Button
           type="button"
-          className={styles.unirBtn}
+          variant="outline"
+          size="sm"
+          fullWidth
+          leftIcon={<Plus size={14} strokeWidth={2.5} />}
           onClick={() => void abrirOpciones()}
           disabled={ocupado}
         >
-          <Plus size={14} strokeWidth={2.5} />
-          <span>Unir una cuenta</span>
-        </button>
+          Unir una cuenta
+        </Button>
       )}
 
       {opciones && !elegida && (
@@ -146,9 +149,15 @@ export default function MetaCuentasBloque({ goal, onCambiar }: MetaCuentasBloque
               </SelectableSurface>
             ))
           )}
-          <button type="button" className={styles.enlace} onClick={cerrarOpciones}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className={styles.enlace}
+            onClick={cerrarOpciones}
+          >
             Cancelar
-          </button>
+          </Button>
         </div>
       )}
 
@@ -159,26 +168,36 @@ export default function MetaCuentasBloque({ goal, onCambiar }: MetaCuentasBloque
             <strong>¿Esa plata ya está en {elegida.nombre_visible}?</strong>
           </p>
           <div className={styles.respuestas}>
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               className={styles.respuesta}
               disabled={ocupado}
               onClick={() => void unir(elegida, true)}
             >
               Sí, ya está ahí
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               className={styles.respuesta}
               disabled={ocupado}
               onClick={() => void unir(elegida, false)}
             >
               No, es aparte
-            </button>
+            </Button>
           </div>
-          <button type="button" className={styles.enlace} onClick={cerrarOpciones}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className={styles.enlace}
+            onClick={cerrarOpciones}
+          >
             Cancelar
-          </button>
+          </Button>
         </div>
       )}
     </div>

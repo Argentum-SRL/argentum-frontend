@@ -19,8 +19,8 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 6px;
-  padding: 14px 24px 10px;
+  gap: var(--stepdot-gap);
+  padding: var(--space-lg) var(--modal-pad-x) var(--space-xs);
   flex-shrink: 0;
   background: var(--surface);
   position: relative;
@@ -80,56 +80,11 @@
   visibility: hidden;
 }
 
-.slideExitRight {
-  transform: translateX(100%);
-  opacity: 0;
-  pointer-events: none;
-  visibility: hidden;
-}
-
 .slideEnterRight {
   transform: translateX(100%);
   opacity: 0;
   pointer-events: none;
   visibility: hidden;
-}
-
-.slideEnterLeft {
-  transform: translateX(-100%);
-  opacity: 0;
-  pointer-events: none;
-  visibility: hidden;
-}
-
-/* ── Botones Header (cerrar y volver) ─────────────────────────────────────── */
-.closeBtn,
-.backBtn {
-  position: relative;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: none;
-  background: var(--surface-alt);
-  color: var(--text-2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: background 120ms ease, color 120ms ease;
-}
-
-.closeBtn::before,
-.backBtn::before {
-  content: '';
-  position: absolute;
-  inset: -6px;
-}
-
-.closeBtn:hover,
-.backBtn:hover {
-  background: var(--border);
-  color: var(--text);
 }
 
 /* ─────────────────────────────────────────────────────────────────────────── */
@@ -159,66 +114,16 @@
   line-height: 1.2;
 }
 
-/* Search input */
-.searchWrap {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.searchIcon {
-  position: absolute;
-  left: 12px;
-  color: var(--text-3);
-  pointer-events: none;
-}
-
-.searchInput {
-  width: 100%;
-  height: 40px;
-  padding: 0 36px;
-  border-radius: 12px;
-  border: 1px solid var(--search-border);
-  background: var(--page);
-  color: var(--text);
-  font-size: 14px;
-  outline: none;
-  transition: border-color 150ms ease;
-}
-
-.searchInput:focus,
-.searchInput:focus-visible {
-  border-color: var(--search-border-focus);
-  outline: 2px solid var(--search-focus-outline);
-  outline-offset: 0;
-}
-
-.searchClear {
-  position: absolute;
-  right: 10px;
-  background: none;
-  border: none;
-  color: var(--text-3);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  padding: 2px;
-}
-
-.searchClear::before {
-  content: '';
-  position: absolute;
-  inset: -14px;
-}
-
 /* ── Filtro rápido de categorías (Chips horizontales) ─────────────────────── */
 
 .categoryChipsWrap {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-sm);
   overflow-x: auto;
-  padding: 6px 0;
+  overflow-y: hidden;
+  padding: var(--space-sm) var(--space-md) var(--space-md);
+  scroll-padding-inline: 12px;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
 }
@@ -233,7 +138,7 @@
   align-items: center;
   justify-content: center;
   min-height: 32px;
-  padding: 5px 12px;
+  padding: var(--space-icon) var(--space-md);
   border-radius: 9999px;
   font-size: 12px;
   font-weight: 500;
@@ -251,8 +156,8 @@
 .categoryChip::before {
   content: '';
   position: absolute;
-  /* toque-ok: limitado horizontalmente por gap 6px en .categoryChipsWrap */
-  inset: -7px -3px;
+  /* toque-ok: limitado horizontalmente por gap 8px en .categoryChipsWrap */
+  inset: -7px -4px;
 }
 
 .categoryChip:hover {
@@ -262,16 +167,16 @@
 }
 
 .categoryChipActive {
-  background: var(--primary);
-  color: var(--primary-contrast, #ffffff);
-  border-color: var(--primary);
+  background: var(--primary-solid);
+  color: var(--primary-contrast);
+  border-color: var(--primary-solid);
   font-weight: 600;
 }
 
 .categoryChipActive:hover {
-  background: var(--primary);
-  color: var(--primary-contrast, #ffffff);
-  border-color: var(--primary);
+  background: var(--primary-solid);
+  color: var(--primary-contrast);
+  border-color: var(--primary-solid);
 }
 
 /* Cuerpo scrolleable del picker */
@@ -328,7 +233,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 10px;
+  padding: var(--space-icon) var(--space-md);
   min-height: 48px;
   border-radius: var(--control-radius);
   cursor: pointer;
@@ -381,8 +286,11 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  background: transparent;
-  border: none;
+  background: var(--logo-plate-bg);
+  border: 1px solid var(--logo-plate-border);
+  border-radius: 10px;
+  padding: 2px;
+  box-sizing: border-box;
 }
 
 .logoSlot40 {
@@ -515,10 +423,10 @@
 .customBtn {
   margin-top: 8px;
   min-height: 44px;
-  padding: 10px 20px;
+  padding: var(--space-md) var(--space-xl);
   border-radius: 12px;
-  background: var(--primary);
-  color: white;
+  background: var(--primary-solid);
+  color: var(--primary-contrast);
   font-size: 13px;
   font-weight: 600;
   border: none;
@@ -654,7 +562,7 @@
   border: none;
   border-bottom: 1.5px solid var(--border);
   border-radius: 0;
-  padding: 0 0 1px;
+  padding: 0 0 var(--space-2xs);
   font-size: 15px;
   font-weight: 700;
   color: var(--text);
@@ -711,7 +619,7 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 4px 8px;
-  padding: 10px 14px;
+  padding: var(--space-md) var(--space-lg);
   background: var(--surface-alt);
   border: 1px solid var(--border-subtle);
   border-radius: 10px;
@@ -750,62 +658,10 @@
   width: 100%;
 }
 
-/* Footer fijo del form */
-.formFooter {
-  padding: var(--modal-footer-pad-top) var(--modal-pad-x) var(--modal-footer-pad-bottom);
-  background: var(--surface);
-  display: flex;
-  gap: var(--modal-footer-btn-gap);
-  flex-shrink: 0;
-}
-
-.cancelBtn {
-  flex: 1;
-  height: 44px;
-  border-radius: 12px;
-  border: 1.5px solid var(--surface-alt);
-  background: transparent;
-  color: var(--text-2);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 120ms ease, color 120ms ease;
-  font-family: inherit;
-}
-
-.cancelBtn:hover {
-  background: var(--surface-alt);
-  color: var(--text);
-}
-
-.submitBtn {
-  flex: 2;
-  height: 44px;
-  border-radius: 12px;
-  border: none;
-  background: var(--primary);
-  color: white;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: opacity 120ms ease;
-  font-family: inherit;
-}
-
-.submitBtn:hover:not(:disabled) {
-  opacity: 0.88;
-}
-
-.submitBtn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
 /* ── Mobile ─────────────────────────────────────────────────────────────────── */
 @media (max-width: 767.98px) {
   .modal {
     --modal-pad-x: clamp(12px, calc(6.2857px + 1.7857vw), 20px);
-    --modal-block-gap: clamp(16px, calc(13.1429px + 0.8929vw), 20px);
   }
 
   .pickerTitle {
@@ -824,7 +680,7 @@
   }
 
   .pickerCard {
-    padding: 6px 7px;
+    padding: var(--space-icon) var(--space-sm);
     min-height: 44px;
     gap: 6px;
   }
@@ -873,7 +729,7 @@
   }
 
   .equivalenteEstimado {
-    padding: 7px 9px;
+    padding: var(--space-sm) var(--space-md);
     gap: 4px 6px;
   }
 
@@ -891,56 +747,55 @@
     min-width: 0;
   }
 
-  .searchInput,
   .inlineNameInput {
     font-size: var(--control-font-mobile);
   }
 }
 
 /* ── Dark Mode ──────────────────────────────────────────────────────────────── */
-[data-theme="dark"] .pickerCard {
+:global([data-theme="dark"]) .pickerCard,
+:global(.dark) .pickerCard {
   background: var(--surface-alt);
   border-color: var(--border);
 }
 
-[data-theme="dark"] .pickerCard:hover {
+:global([data-theme="dark"]) .pickerCard:hover,
+:global(.dark) .pickerCard:hover {
   background: var(--surface);
 }
 
-[data-theme="dark"] .categoryChip {
+:global([data-theme="dark"]) .categoryChip,
+:global(.dark) .categoryChip {
   background: var(--surface-alt);
   border-color: var(--border-subtle);
   color: var(--text-2);
 }
 
-[data-theme="dark"] .categoryChip:hover {
+:global([data-theme="dark"]) .categoryChip:hover,
+:global(.dark) .categoryChip:hover {
   background: var(--surface);
   color: var(--text);
   border-color: var(--border);
 }
 
-[data-theme="dark"] .categoryChipActive {
-  background: var(--primary);
-  color: var(--primary-contrast, #ffffff);
-  border-color: var(--primary);
+:global([data-theme="dark"]) .categoryChipActive,
+:global(.dark) .categoryChipActive {
+  background: var(--primary-solid);
+  color: var(--primary-contrast);
+  border-color: var(--primary-solid);
 }
 
 /* ── Reduced motion ─────────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   .slide,
   .dot,
-  .closeBtn,
-  .backBtn,
-  .searchInput,
   .categoryChip,
   .pickerCard,
   .serviceIconSlot,
   .otraBtn,
   .customBtn,
   .pencilIconWrapper,
-  .inlineNameInput,
-  .cancelBtn,
-  .submitBtn {
+  .inlineNameInput {
     transition: none;
     transform: none;
     animation: none;

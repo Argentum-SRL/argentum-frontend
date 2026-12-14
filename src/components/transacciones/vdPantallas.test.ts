@@ -87,6 +87,7 @@ describe('VD: pantallas', () => {
     expect(alta).toContain('disabled={repetido}')
     const edicion = leer('components/billeteras/EditBilleteraModal.tsx')
     expect(edicion).toContain('nombreRepetido(nombre.trim() || billetera.nombre, cuentasDeLaBilletera, billetera.id)')
-    expect(edicion).toContain('disabled={!nombre.trim() || isSubmitting || nombreTomado}')
+    expect(edicion).toContain('disabled={!nombre.trim() || nombreTomado}')
+    expect(edicion).toContain('if (isSubmitting) return')
   })
 })

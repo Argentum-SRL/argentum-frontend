@@ -1,6 +1,6 @@
 import { memo } from 'react'
 import { Trash2 } from '@/components/ui/icons'
-import { MontoFit, TransferenciaDualAvatar } from '@/components/ui'
+import { IconButton, MontoFit, TransferenciaDualAvatar } from '@/components/ui'
 import { useViewport } from '@/hooks/useViewport'
 import type { TransferenciaInterna, Billetera } from '@/types'
 import { formatMonto, formatMontoCorto } from '@/utils/format'
@@ -66,7 +66,7 @@ export const TransferenciaRow = memo(({
           <div className={styles.titleRow}>
             {esCrossCurrency ? (
               <span className={styles.accountsTitle} title={etiquetaFx}>
-                {etiquetaFx}
+                <span className={styles.bankName}>{etiquetaFx}</span>
               </span>
             ) : (
               <span className={styles.accountsTitle} title={`${visOrigen.nombre} → ${visDestino.nombre}`}>
@@ -182,9 +182,10 @@ export const TransferenciaRow = memo(({
       </div>
 
       {/* ── Delete Button ── */}
-      <button
-        type="button"
-        className={styles.deleteBtn}
+      <IconButton
+        variant="danger-ghost"
+        size="sm"
+        className={styles.rowDeleteAction}
         onClick={(e) => {
           e.stopPropagation()
           onDelete(transferencia.id)
@@ -192,8 +193,8 @@ export const TransferenciaRow = memo(({
         aria-label="Eliminar transferencia"
         title="Eliminar transferencia"
       >
-        <Trash2 size={15} strokeWidth={1.75} />
-      </button>
+        <Trash2 size={15} strokeWidth={1.75} aria-hidden="true" />
+      </IconButton>
     </div>
   )
 })

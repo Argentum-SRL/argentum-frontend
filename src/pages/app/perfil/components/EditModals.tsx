@@ -1,11 +1,22 @@
-import React, { useState } from 'react'
-import { X, AlertCircle, Eye, EyeOff } from '@/components/ui/icons'
+import React, { useRef, useState } from 'react'
+import { AlertCircle, Eye, EyeOff } from '@/components/ui/icons'
 import type { Usuario } from '@/types'
 import usuarioService from '@/services/usuario.service'
 import { sileo } from 'sileo'
 import { getErrorMessage } from '@/utils/errorMessages'
+import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
 import { validarFechaNacimiento } from '@/utils/fechaNacimiento'
-import { Modal, DateInput, SelectInput, type SelectOption } from '@/components/ui'
+import {
+  Modal,
+  Field,
+  DateInput,
+  SelectInput,
+  Button,
+  IconButton,
+  ModalFooter,
+  type SelectOption,
+} from '@/components/ui'
+import modalStyles from '@/components/ui/Modal/Modal.module.css'
 import styles from '../PerfilPage.module.css'
 
 const OPCIONES_SEXO: SelectOption[] = [
@@ -31,6 +42,10 @@ const DatosPersonalesForm: React.FC<{
 }> = ({ usuario, onClose, updateUsuario }) => {
   const [isSaving, setIsSaving] = useState(false)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
+  const [hasSubmitted, setHasSubmitted] = useState(false)
+  const [touched, setTouched] = useState<{ nombre?: boolean; apellido?: boolean }>({})
+  const [serverErrors, setServerErrors] = useState<Record<string, string>>({})
+  const formRef = useRef<HTMLFormElement>(null)
 
   const [formDatos, setFormDatos] = useState({
     nombre: usuario?.nombre || '',
@@ -40,36 +55,54 @@ const DatosPersonalesForm: React.FC<{
   })
   const [fechaTexto, setFechaTexto] = useState(usuario?.fecha_nacimiento || '')
 
+  const validarNombre = (val: string): string | null => {
+    const limpio = val.trim()
+    if (!limpio || limpio.length < 2) return 'El nombre debe tener al menos 2 caracteres.'
+    return null
+  }
+
+  const validarApellido = (val: string): string | null => {
+    const limpio = val.trim()
+    if (!limpio || limpio.length < 2) return 'El apellido debe tener al menos 2 caracteres.'
+    return null
+  }
+
+  const entradaFechaActual = fechaTexto.trim() || formDatos.fecha_nacimiento
+  const nombreError =
+    serverErrors.nombre || (hasSubmitted || touched.nombre ? validarNombre(formDatos.nombre) : null)
+  const apellidoError =
+    serverErrors.apellido ||
+    (hasSubmitted || touched.apellido ? validarApellido(formDatos.apellido) : null)
+  const fechaError =
+    serverErrors.fecha_nacimiento ||
+    (hasSubmitted && entradaFechaActual ? validarFechaNacimiento(entradaFechaActual) : null)
+  const sexoError = serverErrors.sexo || null
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    setIsSaving(true)
+    if (isSaving) return
+    setHasSubmitted(true)
     setErrorMsg(null)
+    setServerErrors({})
 
     const nombreLimpio = formDatos.nombre.trim()
     const apellidoLimpio = formDatos.apellido.trim()
-
-    if (!nombreLimpio || nombreLimpio.length < 2) {
-      setErrorMsg('El nombre debe tener al menos 2 caracteres.')
-      setIsSaving(false)
-      return
-    }
-
-    if (!apellidoLimpio || apellidoLimpio.length < 2) {
-      setErrorMsg('El apellido debe tener al menos 2 caracteres.')
-      setIsSaving(false)
-      return
-    }
-
+    const errNombre = validarNombre(formDatos.nombre)
+    const errApellido = validarApellido(formDatos.apellido)
     const entradaFecha = fechaTexto.trim() || formDatos.fecha_nacimiento
-    if (entradaFecha) {
-      const errorFecha = validarFechaNacimiento(entradaFecha)
-      if (errorFecha) {
-        setErrorMsg(errorFecha)
-        setIsSaving(false)
-        return
-      }
+    const errFecha = entradaFecha ? validarFechaNacimiento(entradaFecha) : null
+
+    if (errNombre || errApellido || errFecha) {
+      const invalidos = [
+        errNombre ? 'nombre' : '',
+        errApellido ? 'apellido' : '',
+        errFecha ? 'modal-nacimiento' : '',
+      ].filter(Boolean)
+      enfocarPrimerError(formRef.current, invalidos)
+      return
     }
 
+    setIsSaving(true)
     try {
       const updated = await usuarioService.actualizarDatosPersonales({
         nombre: nombreLimpio,
@@ -81,7 +114,20 @@ const DatosPersonalesForm: React.FC<{
       sileo.success({ title: 'Datos personales actualizados.' })
       onClose()
     } catch (err: unknown) {
-            const msg = getErrorMessage(
+      const porCampo = erroresPorCampo(err)
+      if (Object.keys(porCampo).length > 0) {
+        setServerErrors(porCampo)
+        const ids = [
+          porCampo.nombre ? 'nombre' : '',
+          porCampo.apellido ? 'apellido' : '',
+          porCampo.fecha_nacimiento ? 'modal-nacimiento' : '',
+          porCampo.sexo ? 'modal-sexo' : '',
+          ...Object.keys(porCampo),
+        ].filter(Boolean)
+        enfocarPrimerError(formRef.current, ids)
+        return
+      }
+      const msg = getErrorMessage(
         err,
         'No se pudieron actualizar los datos personales. Probá de nuevo.'
       )
@@ -105,28 +151,32 @@ const DatosPersonalesForm: React.FC<{
   })()
 
   return (
-    <form onSubmit={handleSubmit} className={styles.formContainer} data-modal-frame>
+    <form
+      ref={formRef}
+      onSubmit={handleSubmit}
+      noValidate
+      className={styles.formContainer}
+      data-modal-frame
+    >
       <div className={`${styles.formBody} ${styles.formBodyWithHeader}`}>
         <div className={styles.formHeader}>
           <div className={styles.headerLeft}>
             <h2 className={styles.headerTitle}>Editar datos personales</h2>
           </div>
           <div className={styles.headerRightActions}>
-            <button
-              type="button"
-              className={styles.closeBtn}
+            <IconButton
+              variant="close"
+              size="md"
               onClick={onClose}
               title="Cerrar"
               aria-label="Cerrar"
-            >
-              <X size={18} strokeWidth={1.75} />
-            </button>
+            />
           </div>
         </div>
 
         {errorMsg && (
-          <div className={styles.modalAlertError}>
-            <AlertCircle size={15} />
+          <div className={styles.modalAlertError} role="alert">
+            <AlertCircle size={15} aria-hidden="true" />
             <span>{errorMsg}</span>
           </div>
         )}
@@ -134,36 +184,46 @@ const DatosPersonalesForm: React.FC<{
         <div className={styles.formFields} data-modal-stack>
           <div data-modal-block className={styles.modalStackBlock}>
             <div className={styles.formRowDual}>
-              <div className={styles.formField}>
-                <label htmlFor="modal-nombre" className={styles.fieldLabel}>
-                  Nombre
-                </label>
-                <input
-                  id="modal-nombre"
-                  type="text"
-                  maxLength={100}
-                  className={styles.fieldInput}
-                  value={formDatos.nombre}
-                  onChange={(e) => setFormDatos({ ...formDatos, nombre: e.target.value })}
-                  placeholder="Ej: Tester"
-                  required
-                />
-              </div>
-              <div className={styles.formField}>
-                <label htmlFor="modal-apellido" className={styles.fieldLabel}>
-                  Apellido
-                </label>
-                <input
-                  id="modal-apellido"
-                  type="text"
-                  maxLength={100}
-                  className={styles.fieldInput}
-                  value={formDatos.apellido}
-                  onChange={(e) => setFormDatos({ ...formDatos, apellido: e.target.value })}
-                  placeholder="Ej: Argentum"
-                  required
-                />
-              </div>
+              <Field
+                id="modal-nombre"
+                name="nombre"
+                label="Nombre"
+                type="text"
+                autoComplete="given-name"
+                autoCapitalize="words"
+                enterKeyHint="next"
+                maxLength={100}
+                value={formDatos.nombre}
+                onChange={(val) => {
+                  setFormDatos((prev) => ({ ...prev, nombre: val }))
+                  if (serverErrors.nombre) setServerErrors((prev) => ({ ...prev, nombre: '' }))
+                  if (errorMsg) setErrorMsg(null)
+                }}
+                onBlur={() => setTouched((prev) => ({ ...prev, nombre: true }))}
+                error={nombreError}
+                placeholder="Ej: Tester"
+                className={styles.modalField}
+              />
+              <Field
+                id="modal-apellido"
+                name="apellido"
+                label="Apellido"
+                type="text"
+                autoComplete="family-name"
+                autoCapitalize="words"
+                enterKeyHint="next"
+                maxLength={100}
+                value={formDatos.apellido}
+                onChange={(val) => {
+                  setFormDatos((prev) => ({ ...prev, apellido: val }))
+                  if (serverErrors.apellido) setServerErrors((prev) => ({ ...prev, apellido: '' }))
+                  if (errorMsg) setErrorMsg(null)
+                }}
+                onBlur={() => setTouched((prev) => ({ ...prev, apellido: true }))}
+                error={apellidoError}
+                placeholder="Ej: Argentum"
+                className={styles.modalField}
+              />
             </div>
 
             <div className={styles.formField}>
@@ -176,8 +236,14 @@ const DatosPersonalesForm: React.FC<{
                 min={minBirthDate}
                 max={maxBirthDate}
                 pedirAnio
-                onChange={(val) => setFormDatos({ ...formDatos, fecha_nacimiento: val })}
+                onChange={(val) => {
+                  setFormDatos((prev) => ({ ...prev, fecha_nacimiento: val }))
+                  if (serverErrors.fecha_nacimiento) {
+                    setServerErrors((prev) => ({ ...prev, fecha_nacimiento: '' }))
+                  }
+                }}
                 onTextChange={(txt) => setFechaTexto(txt)}
+                error={fechaError || undefined}
               />
             </div>
 
@@ -188,27 +254,38 @@ const DatosPersonalesForm: React.FC<{
               <SelectInput
                 id="modal-sexo"
                 value={formDatos.sexo}
-                onChange={(val) => setFormDatos({ ...formDatos, sexo: val })}
+                onChange={(val) => {
+                  setFormDatos((prev) => ({ ...prev, sexo: val }))
+                  if (serverErrors.sexo) setServerErrors((prev) => ({ ...prev, sexo: '' }))
+                }}
                 options={OPCIONES_SEXO}
                 placeholder="Seleccionar..."
+                error={sexoError || undefined}
               />
             </div>
           </div>
         </div>
       </div>
 
-      <div className={styles.formFooter}>
-        <button
-          type="button"
-          className={styles.cancelBtn}
-          onClick={onClose}
-          disabled={isSaving}
-        >
-          Cancelar
-        </button>
-        <button type="submit" disabled={isSaving} className={styles.submitBtn}>
-          {isSaving ? 'Guardando...' : 'Guardar cambios'}
-        </button>
+      <div className={modalStyles.footer}>
+        <ModalFooter
+          secondary={
+            <Button
+              type="button"
+              variant="secondary"
+              fullWidth
+              onClick={onClose}
+              disabled={isSaving}
+            >
+              Cancelar
+            </Button>
+          }
+          primary={
+            <Button type="submit" variant="primary" fullWidth loading={isSaving}>
+              Guardar cambios
+            </Button>
+          }
+        />
       </div>
     </form>
   )
@@ -222,38 +299,64 @@ const EmailForm: React.FC<{
   const [isSaving, setIsSaving] = useState(false)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [showPassword, setShowPassword] = useState(false)
+  const [hasSubmitted, setHasSubmitted] = useState(false)
+  const [touched, setTouched] = useState<{ email?: boolean; password?: boolean }>({})
+  const [serverErrors, setServerErrors] = useState<Record<string, string>>({})
+  const formRef = useRef<HTMLFormElement>(null)
 
   const [emailNuevo, setEmailNuevo] = useState(usuario?.email || '')
   const [passwordActual, setPasswordActual] = useState('')
 
   const hasPassword = !!(usuario?.password_configurada && usuario?.auth_provider !== 'google')
 
+  const validarEmailNuevo = (val: string): string | null => {
+    const emailLimpio = val.trim().toLowerCase()
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    if (!emailRegex.test(emailLimpio)) {
+      return 'Ingresá un correo electrónico válido (ej: nombre@dominio.com).'
+    }
+    if (usuario?.email && emailLimpio === usuario.email.toLowerCase()) {
+      return 'El correo ingresado es idéntico a tu correo actual.'
+    }
+    return null
+  }
+
+  const validarPasswordActual = (val: string): string | null => {
+    if (hasPassword && !val.trim()) {
+      return 'Ingresá tu contraseña actual para confirmar la modificación de tu email.'
+    }
+    return null
+  }
+
+  const emailError =
+    serverErrors.email_nuevo ||
+    serverErrors.email ||
+    (hasSubmitted || touched.email ? validarEmailNuevo(emailNuevo) : null)
+  const passwordError =
+    serverErrors.password_actual ||
+    (hasSubmitted || touched.password ? validarPasswordActual(passwordActual) : null)
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    setIsSaving(true)
+    if (isSaving) return
+    setHasSubmitted(true)
     setErrorMsg(null)
+    setServerErrors({})
 
     const emailLimpio = emailNuevo.trim().toLowerCase()
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    const errEmail = validarEmailNuevo(emailNuevo)
+    const errPassword = validarPasswordActual(passwordActual)
 
-    if (!emailRegex.test(emailLimpio)) {
-      setErrorMsg('Ingresá un correo electrónico válido (ej: nombre@dominio.com).')
-      setIsSaving(false)
+    if (errEmail || errPassword) {
+      const invalidos = [
+        errEmail ? 'email_nuevo' : '',
+        errPassword ? 'password_actual' : '',
+      ].filter(Boolean)
+      enfocarPrimerError(formRef.current, invalidos)
       return
     }
 
-    if (usuario?.email && emailLimpio === usuario.email.toLowerCase()) {
-      setErrorMsg('El correo ingresado es idéntico a tu correo actual.')
-      setIsSaving(false)
-      return
-    }
-
-    if (hasPassword && !passwordActual.trim()) {
-      setErrorMsg('Ingresá tu contraseña actual para confirmar la modificación de tu email.')
-      setIsSaving(false)
-      return
-    }
-
+    setIsSaving(true)
     try {
       await usuarioService.actualizarEmail({
         email_nuevo: emailLimpio,
@@ -264,7 +367,14 @@ const EmailForm: React.FC<{
       })
       onClose()
     } catch (err: unknown) {
-            const msg = getErrorMessage(
+      const porCampo = erroresPorCampo(err)
+      if (Object.keys(porCampo).length > 0) {
+        setServerErrors(porCampo)
+        const ids = Object.keys(porCampo).map((c) => (c === 'email' ? 'email_nuevo' : c))
+        enfocarPrimerError(formRef.current, ids)
+        return
+      }
+      const msg = getErrorMessage(
         err,
         'No se pudo actualizar el email. Revisá los datos y probá de nuevo.'
       )
@@ -276,99 +386,120 @@ const EmailForm: React.FC<{
   }
 
   return (
-    <form onSubmit={handleSubmit} className={styles.formContainer} autoComplete="off" data-modal-frame>
+    <form
+      ref={formRef}
+      onSubmit={handleSubmit}
+      noValidate
+      className={styles.formContainer}
+      data-modal-frame
+    >
       <div className={`${styles.formBody} ${styles.formBodyWithHeader}`}>
         <div className={styles.formHeader}>
           <div className={styles.headerLeft}>
             <h2 className={styles.headerTitle}>Actualizar correo electrónico</h2>
           </div>
           <div className={styles.headerRightActions}>
-            <button
-              type="button"
-              className={styles.closeBtn}
+            <IconButton
+              variant="close"
+              size="md"
               onClick={onClose}
               title="Cerrar"
               aria-label="Cerrar"
-            >
-              <X size={18} strokeWidth={1.75} />
-            </button>
+            />
           </div>
         </div>
 
         {errorMsg && (
-          <div className={styles.modalAlertError}>
-            <AlertCircle size={15} />
+          <div className={styles.modalAlertError} role="alert">
+            <AlertCircle size={15} aria-hidden="true" />
             <span>{errorMsg}</span>
           </div>
         )}
 
         <div className={styles.formFields} data-modal-stack>
           <div data-modal-block className={styles.modalStackBlock}>
-            <div className={styles.formField}>
-              <label htmlFor="modal-email-nuevo" className={styles.fieldLabel}>
-                Nuevo correo electrónico
-              </label>
-              <input
-                id="modal-email-nuevo"
-                name="new_email_address"
-                type="email"
-                autoComplete="email"
-                className={styles.fieldInput}
-                value={emailNuevo}
-                onChange={(e) => setEmailNuevo(e.target.value)}
-                placeholder="nombre@ejemplo.com"
-                required
-              />
-              <span className={styles.modalFieldHint}>
-                Enviaremos un código de seguridad de 6 dígitos a esta nueva casilla.
-              </span>
-            </div>
+            <Field
+              id="modal-email-nuevo"
+              name="email_nuevo"
+              label="Nuevo correo electrónico"
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              enterKeyHint="next"
+              value={emailNuevo}
+              onChange={(val) => {
+                setEmailNuevo(val)
+                if (serverErrors.email_nuevo || serverErrors.email) {
+                  setServerErrors((prev) => ({ ...prev, email_nuevo: '', email: '' }))
+                }
+                if (errorMsg) setErrorMsg(null)
+              }}
+              onBlur={() => setTouched((prev) => ({ ...prev, email: true }))}
+              error={emailError}
+              placeholder="nombre@ejemplo.com"
+              hint="Enviaremos un código de seguridad de 6 dígitos a esta nueva casilla."
+              className={styles.modalField}
+            />
 
             {hasPassword && (
-              <div className={styles.formField}>
-                <label htmlFor="modal-email-pw" className={styles.fieldLabel}>
-                  Contraseña actual
-                </label>
-                <div className={styles.passwordInputWrap}>
-                  <input
-                    id="modal-email-pw"
-                    name="current_security_pw"
-                    type={showPassword ? 'text' : 'password'}
-                    autoComplete="current-password"
-                    className={styles.fieldInput}
-                    value={passwordActual}
-                    onChange={(e) => setPasswordActual(e.target.value)}
-                    placeholder="Ingresá tu contraseña"
-                    required
-                  />
-                  <button
-                    type="button"
-                    className={styles.modalPwEyeBtn}
-                    onClick={() => setShowPassword(!showPassword)}
-                    tabIndex={-1}
-                    aria-label={showPassword ? "Ocultar contraseña" : "Ver contraseña"}
+              <Field
+                id="modal-email-pw"
+                name="password_actual"
+                label="Contraseña actual"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="current-password"
+                enterKeyHint="done"
+                value={passwordActual}
+                onChange={(val) => {
+                  setPasswordActual(val)
+                  if (serverErrors.password_actual) {
+                    setServerErrors((prev) => ({ ...prev, password_actual: '' }))
+                  }
+                  if (errorMsg) setErrorMsg(null)
+                }}
+                onBlur={() => setTouched((prev) => ({ ...prev, password: true }))}
+                error={passwordError}
+                placeholder="Ingresá tu contraseña"
+                className={styles.modalField}
+                rightSlot={
+                  <IconButton
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                    aria-pressed={showPassword}
                   >
-                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                  </button>
-                </div>
-              </div>
+                    {showPassword ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
+                  </IconButton>
+                }
+              />
             )}
           </div>
         </div>
       </div>
 
-      <div className={styles.formFooter}>
-        <button
-          type="button"
-          className={styles.cancelBtn}
-          onClick={onClose}
-          disabled={isSaving}
-        >
-          Cancelar
-        </button>
-        <button type="submit" disabled={isSaving} className={styles.submitBtn}>
-          {isSaving ? 'Actualizando...' : 'Actualizar y verificar'}
-        </button>
+      <div className={modalStyles.footer}>
+        <ModalFooter
+          secondary={
+            <Button
+              type="button"
+              variant="secondary"
+              fullWidth
+              onClick={onClose}
+              disabled={isSaving}
+            >
+              Cancelar
+            </Button>
+          }
+          primary={
+            <Button type="submit" variant="primary" fullWidth loading={isSaving}>
+              Actualizar y verificar
+            </Button>
+          }
+        />
       </div>
     </form>
   )

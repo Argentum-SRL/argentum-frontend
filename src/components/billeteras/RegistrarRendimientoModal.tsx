@@ -1,8 +1,9 @@
 import { useState, useRef, useEffect } from 'react'
 import { esPunteroFino } from '@/utils/foco'
-import { X, TrendingUp, Lightbulb } from '@/components/ui/icons'
+import { TrendingUp, Lightbulb } from '@/components/ui/icons'
 import type { Billetera } from '@/types'
 import Modal from '@/components/ui/Modal/Modal'
+import { Button, IconButton, ModalFooter } from '@/components/ui'
 import MontoInput from '@/components/ui/MontoInput/MontoInput'
 import billeteraService from '@/services/billetera.service'
 import { nuevaClaveOperacion } from '@/services/api'
@@ -111,10 +112,39 @@ export default function RegistrarRendimientoModal({
       noPadding
       autoHeight
       ariaLabel="Registrar rendimiento"
+      footer={
+        <ModalFooter
+          secondary={
+            <Button
+              type="button"
+              variant="secondary"
+              fullWidth
+              onClick={onClose}
+              disabled={isSubmitting}
+            >
+              Cancelar
+            </Button>
+          }
+          primary={
+            <Button
+              type="submit"
+              form="registrar-rendimiento-form"
+              variant="primary"
+              fullWidth
+              loading={isSubmitting}
+              disabled={!isValid}
+            >
+              Confirmar rendimiento
+            </Button>
+          }
+        />
+      }
     >
       <form
+        id="registrar-rendimiento-form"
         ref={formRef}
         onSubmit={handleSubmit}
+        noValidate
         className={styles.formContainer}
         data-modal-frame
       >
@@ -123,7 +153,7 @@ export default function RegistrarRendimientoModal({
         >
           <div className={styles.formHeader}>
             <div className={`${styles.bankPreview} ${styles.bankPreviewNoMargin}`}>
-              <div className={`${styles.pickerLogoCircle} ${styles.size36}`} style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#10B981' }}>
+              <div className={`${styles.pickerLogoCircle} ${styles.size36}`} style={{ background: 'var(--success-bg)', color: 'var(--success)' }}>
                 <TrendingUp size={20} strokeWidth={2.5} />
               </div>
               <div className={styles.bankPreviewInfo}>
@@ -132,19 +162,17 @@ export default function RegistrarRendimientoModal({
               </div>
             </div>
 
-            <button
-              type="button"
-              className={styles.closeBtn}
+            <IconButton
+              variant="close"
+              size="md"
               onClick={onClose}
               aria-label="Cerrar"
-            >
-              <X size={18} strokeWidth={1.75} />
-            </button>
+            />
           </div>
 
           <div className={styles.formFields} data-modal-stack>
-            <div className={styles.formField} data-modal-block>
-              <div data-modal-field>
+            <div data-modal-block>
+              <div className={styles.formField} data-modal-field>
                 <MontoInput
                   id="rendimiento-monto"
                   name="monto"
@@ -171,8 +199,8 @@ export default function RegistrarRendimientoModal({
               </div>
             </div>
 
-            <div className={styles.warningBox} style={{ background: 'rgba(16, 185, 129, 0.08)', borderColor: 'rgba(16, 185, 129, 0.25)' }}>
-              <span className={styles.warningIcon} style={{ color: '#10B981' }} aria-hidden="true">
+            <div className={styles.warningBox} style={{ background: 'var(--success-bg)', borderColor: 'var(--success-border)' }}>
+              <span className={styles.warningIcon} style={{ color: 'var(--success)' }} aria-hidden="true">
                 <Lightbulb size={15} strokeWidth={2} />
               </span>
               <p className={styles.warningText} style={{ color: 'var(--text-2)' }}>
@@ -180,19 +208,6 @@ export default function RegistrarRendimientoModal({
               </p>
             </div>
           </div>
-        </div>
-
-        <div className={styles.formFooter}>
-          <button type="button" className={styles.cancelBtn} onClick={onClose}>
-            Cancelar
-          </button>
-          <button
-            type="submit"
-            className={styles.crearBtn}
-            disabled={!isValid || isSubmitting}
-          >
-            {isSubmitting ? 'Registrando...' : 'Confirmar rendimiento'}
-          </button>
         </div>
       </form>
     </Modal>

@@ -330,7 +330,6 @@ const EXCEPCIONES: ReadonlyArray<readonly [string, string, CategoriaChica]> = [
   ['pages/app/perfil/components/TabSeguridad.module.css', '.badgeVerified', 'chip-badge'],
   ['pages/app/perfil/components/TabSeguridad.module.css', '.badgePending', 'chip-badge'],
   ['pages/app/perfil/components/TabSeguridad.module.css', '.badgeNeutral', 'chip-badge'],
-  ['pages/app/perfil/components/TabSeguridad.module.css', '.fieldLabel', 'eyebrow'],
   ['pages/app/perfil/components/TabSeguridad.module.css', '.reqTitle', 'eyebrow'],
   ['pages/app/perfil/PerfilPage.parte1.css', '.statusChip', 'chip-badge'],
   ['pages/app/perfil/PerfilPage.parte1.css', '.chipSub', 'chip-badge'],
@@ -358,7 +357,6 @@ const EXCEPCIONES: ReadonlyArray<readonly [string, string, CategoriaChica]> = [
   ['pages/app/presupuestos/BudgetHistoryModal.module.css', '.statusBadge', 'chip-badge'],
   ['pages/app/suscripciones/SuscripcionesPage.module.css', '.cardLabel', 'eyebrow'],
   ['pages/app/suscripciones/SuscripcionesPage.module.css', '.cardBadge', 'chip-badge'],
-  ['pages/app/transacciones/TransaccionesPage.module.css', '.heroLabel', 'eyebrow'],
 ];
 
 interface HallazgoFont {

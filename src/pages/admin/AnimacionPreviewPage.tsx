@@ -7,6 +7,7 @@ import {
   AtmosphericMoonIcon,
   LunarLoader,
   Button,
+  SelectInput,
 } from '@/components/ui'
 import { useTheme } from '@/hooks/useTheme'
 import {
@@ -40,6 +41,30 @@ const PREVIEW_PHRASES = [
   'Claridad total sobre cada uno de tus gastos.',
   'Control hoy, tranquilidad todo el mes.',
   'El ciclo continúa, tu control también.',
+]
+
+const PHRASE_OPTIONS = PREVIEW_PHRASES.map((phrase) => ({
+  value: phrase,
+  label: phrase,
+}))
+
+const CONSTELLATION_OPTIONS = [
+  { value: 'both', label: 'Ciclo continuo (Capricornio ⇄ Leo)' },
+  { value: 'capricorn', label: 'Solo Capricornio' },
+  { value: 'leo', label: 'Solo Leo' },
+]
+
+const SPEED_OPTIONS = [
+  { value: '0.5', label: '0.5x (Lenta)' },
+  { value: '1', label: '1.0x (Normal)' },
+  { value: '1.5', label: '1.5x (Rápida)' },
+  { value: '2', label: '2.0x (Doble)' },
+]
+
+const DENSITY_OPTIONS = [
+  { value: 'low', label: 'Baja (45)' },
+  { value: 'medium', label: 'Media (80)' },
+  { value: 'high', label: 'Alta (130)' },
 ]
 
 export default function AnimacionPreviewPage() {
@@ -321,18 +346,14 @@ export default function AnimacionPreviewPage() {
 
             {/* Selector de microcopy contextual en modo Hero */}
             {viewMode === 'hero' && (
-              <select
-                className={styles.selectInput}
+              <SelectInput
+                size="sm"
                 value={selectedPhrase}
-                onChange={(e) => setSelectedPhrase(e.target.value)}
-                aria-label="Seleccionar microcopy contextual"
-              >
-                {PREVIEW_PHRASES.map((phrase) => (
-                  <option key={phrase} value={phrase}>
-                    {phrase}
-                  </option>
-                ))}
-              </select>
+                onChange={setSelectedPhrase}
+                options={PHRASE_OPTIONS}
+                sheetTitle="Seleccionar microcopy contextual"
+                placeholder="Seleccionar microcopy contextual"
+              />
             )}
           </div>
 
@@ -342,16 +363,14 @@ export default function AnimacionPreviewPage() {
               {/* Selector de Constelación */}
               <div className={styles.controlGroup}>
                 <span className={styles.controlLabel}>Figura:</span>
-                <select
-                  className={styles.selectInput}
+                <SelectInput
+                  size="sm"
                   value={constellationSelect}
-                  onChange={(e) => setConstellationSelect(e.target.value as typeof constellationSelect)}
-                  aria-label="Seleccionar figura astronómica"
-                >
-                  <option value="both">Ciclo continuo (Capricornio ⇄ Leo)</option>
-                  <option value="capricorn">Solo Capricornio</option>
-                  <option value="leo">Solo Leo</option>
-                </select>
+                  onChange={(val) => setConstellationSelect(val as typeof constellationSelect)}
+                  options={CONSTELLATION_OPTIONS}
+                  sheetTitle="Seleccionar figura astronómica"
+                  placeholder="Seleccionar figura astronómica"
+                />
               </div>
 
               {/* Intensidad Atmosférica */}
@@ -370,32 +389,27 @@ export default function AnimacionPreviewPage() {
               {/* Velocidad del Trazado */}
               <div className={styles.controlGroup}>
                 <span className={styles.controlLabel}>Velocidad:</span>
-                <select
-                  className={styles.selectInput}
-                  value={speedMultiplier}
-                  onChange={(e) => setSpeedMultiplier(Number(e.target.value))}
-                  aria-label="Velocidad del trazado"
-                >
-                  <option value={0.5}>0.5x (Lenta)</option>
-                  <option value={1}>1.0x (Normal)</option>
-                  <option value={1.5}>1.5x (Rápida)</option>
-                  <option value={2}>2.0x (Doble)</option>
-                </select>
+                <SelectInput
+                  size="sm"
+                  value={String(speedMultiplier)}
+                  onChange={(val) => setSpeedMultiplier(Number(val))}
+                  options={SPEED_OPTIONS}
+                  sheetTitle="Velocidad del trazado"
+                  placeholder="Velocidad del trazado"
+                />
               </div>
 
               {/* Densidad de Estrellas */}
               <div className={styles.controlGroup}>
                 <span className={styles.controlLabel}>Densidad:</span>
-                <select
-                  className={styles.selectInput}
+                <SelectInput
+                  size="sm"
                   value={starDensity}
-                  onChange={(e) => setStarDensity(e.target.value as typeof starDensity)}
-                  aria-label="Densidad del campo estelar"
-                >
-                  <option value="low">Baja (45)</option>
-                  <option value="medium">Media (80)</option>
-                  <option value="high">Alta (130)</option>
-                </select>
+                  onChange={(val) => setStarDensity(val as typeof starDensity)}
+                  options={DENSITY_OPTIONS}
+                  sheetTitle="Densidad del campo estelar"
+                  placeholder="Densidad del campo estelar"
+                />
               </div>
 
               {/* Pausar / Reanudar */}

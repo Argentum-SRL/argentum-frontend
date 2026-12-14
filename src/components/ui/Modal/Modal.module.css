@@ -2,7 +2,7 @@
   position: fixed;
   inset: 0;
   z-index: var(--z-modal);
-  background: rgba(10, 13, 18, 0.5);
+  background: var(--overlay-backdrop);
   /* Very subtle blur of the content behind the overlay */
   -webkit-backdrop-filter: blur(1px);
   backdrop-filter: blur(1px);
@@ -68,6 +68,8 @@
   );
   margin: 0 auto;
   border-radius: var(--modal-radius) var(--modal-radius) 0 0;
+  /* Sombra proyectada hacia arriba en hojas inferiores */
+  box-shadow: var(--elevation-sheet);
   animation: slideUpMobile 240ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -79,48 +81,10 @@
   padding-bottom: var(--modal-footer-pad-bottom);
 }
 
-@media (max-width: 767.98px) {
-  .overlay {
-    align-items: flex-end;
-    padding: var(--alto-sin-conexion, 0px) 0 0;
-  }
-  .container {
-    width: 100%;
-    max-height: min(
-      var(--modal-max-h),
-      calc(
-        100dvh - env(safe-area-inset-top, 0px) -
-        var(--mobile-top-clearance, 48px) - var(--alto-sin-conexion, 0px)
-      )
-    );
-    border-radius: var(--modal-radius) var(--modal-radius) 0 0;
-    animation: slideUpMobile 240ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .container:not(.noPadding) .content {
-    padding-bottom: var(--modal-content-pad-bottom);
-  }
-  .container:not(.noPadding) .content:last-child {
-    padding-bottom: var(--modal-footer-pad-bottom);
-  }
-  .footer {
-    padding-bottom: var(--modal-footer-pad-bottom);
-  }
-}
-
 :global([data-theme="dark"]) .container,
 :global(.dark) .container {
   background: var(--surface);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: var(--elevation-lg);
-}
-
-@media (max-width: 767.98px) {
-  :global([data-theme="dark"]) .container,
-  :global(.dark) .container {
-    border-left: none;
-    border-right: none;
-    border-bottom: none;
-  }
+  border: 1px solid var(--border-control);
 }
 
 .sheetHandle {
@@ -150,8 +114,8 @@
 
 :global([data-theme="dark"]) .sheetHandle,
 :global(.dark) .sheetHandle {
-  background: rgba(255, 255, 255, 0.22);
-  opacity: 1;
+  background: var(--text-3);
+  opacity: 0.55;
 }
 
 .sheetSnapBack {
@@ -202,12 +166,7 @@
 }
 
 .closeButton:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.closeButton:focus-visible:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
@@ -373,14 +332,28 @@
 
 .footerSecondary {
   flex: 1;
+  min-width: 0;
+  display: flex;
 }
 
 .footerPrimary {
   flex: 2;
+  min-width: 0;
+  display: flex;
 }
 
 .footerPrimaryOnly {
   flex: 1;
+  min-width: 0;
+  display: flex;
+}
+
+/* Fuerza ancho completo y radio canónico (12px) en todos los botones del pie */
+.footerSecondary > *,
+.footerPrimary > *,
+.footerPrimaryOnly > * {
+  width: 100%;
+  border-radius: var(--control-radius);
 }
 
 @keyframes fadeIn {
@@ -405,8 +378,8 @@
   justify-content: space-between;
   gap: 8px;
   padding: 8px 12px;
-  margin-bottom: 10px;
-  border-radius: var(--radius-md, 10px);
+  margin-bottom: var(--space-md);
+  border-radius: var(--radius-control);
   background: var(--surface-alt);
   border: 1px solid var(--border);
   font-size: 12px;
@@ -432,6 +405,47 @@
 .borradorBtn:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
+}
+
+@media (max-width: 767.98px) {
+  .overlay {
+    align-items: flex-end;
+    padding: var(--alto-sin-conexion, 0px) 0 0;
+  }
+
+  .container {
+    width: 100%;
+    max-height: min(
+      var(--modal-max-h),
+      calc(
+        100dvh - env(safe-area-inset-top, 0px) -
+        var(--mobile-top-clearance, 48px) - var(--alto-sin-conexion, 0px)
+      )
+    );
+    border-radius: var(--modal-radius) var(--modal-radius) 0 0;
+    /* Sombra proyectada hacia arriba en hojas móviles */
+    box-shadow: var(--elevation-sheet);
+    animation: slideUpMobile 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .container:not(.noPadding) .content {
+    padding-bottom: var(--modal-content-pad-bottom);
+  }
+
+  .container:not(.noPadding) .content:last-child {
+    padding-bottom: var(--modal-footer-pad-bottom);
+  }
+
+  .footer {
+    padding-bottom: var(--modal-footer-pad-bottom);
+  }
+
+  :global([data-theme="dark"]) .container,
+  :global(.dark) .container {
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

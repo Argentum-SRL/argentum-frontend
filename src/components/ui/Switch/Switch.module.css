@@ -1,0 +1,76 @@
+.switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 44px;
+  height: 24px;
+  padding: 2px;
+  border: none;
+  border-radius: 9999px;
+  background: var(--switch-track);
+  cursor: pointer;
+  flex-shrink: 0;
+  outline: none;
+  box-sizing: border-box;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--motion-fast) var(--ease-out),
+              box-shadow var(--motion-fast) var(--ease-out);
+}
+
+/* Expansión táctil invisible para garantizar área >= 44x44px en móvil */
+.switch::before {
+  content: '';
+  position: absolute;
+  inset: -12px -4px;
+}
+
+.switch:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.checked {
+  background: var(--primary-solid);
+}
+
+.disabled {
+  opacity: var(--control-disabled-opacity);
+  cursor: not-allowed;
+}
+
+.thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--switch-thumb);
+  box-shadow: var(--elevation-xs);
+  transform: translateX(0);
+  transition: transform var(--motion-fast) var(--ease-out);
+  pointer-events: none;
+}
+
+.checked .thumb {
+  transform: translateX(20px);
+}
+
+.sm {
+  width: 36px;
+  height: 20px;
+}
+
+.sm .thumb {
+  width: 16px;
+  height: 16px;
+}
+
+.sm.checked .thumb {
+  transform: translateX(16px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switch,
+  .thumb {
+    transition: none;
+  }
+}

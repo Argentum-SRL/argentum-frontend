@@ -2,7 +2,8 @@ import { useState, useCallback } from 'react'
 import { esPunteroFino } from '@/utils/foco'
 import { AlertTriangle, Info } from '@/components/ui/icons'
 import Modal from '@/components/ui/Modal/Modal'
-import { LunarLoader } from '@/components/ui/LunarLoader'
+import ModalFooter from '@/components/ui/Modal/ModalFooter'
+import Button from '@/components/ui/Button/Button'
 import styles from './ConfirmModal.module.css'
 
 /**
@@ -40,15 +41,18 @@ export function ConfirmModal({
   const [inputValue, setInputValue] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
 
+  // Unifica estado de carga externo e interno para mostrar spinner y bloquear Cancelar
+  const busy = Boolean(isLoading || isSubmitting)
+
   const handleClose = useCallback(() => {
-    if (isLoading || isSubmitting) return
+    if (busy) return
     setInputValue('')
     onClose()
-  }, [isLoading, isSubmitting, onClose])
+  }, [busy, onClose])
 
   const handleConfirm = useCallback(async () => {
     if (requireTyping && inputValue !== requireTyping) return
-    if (isLoading || isSubmitting) return
+    if (busy) return
 
     setIsSubmitting(true)
     try {
@@ -60,11 +64,10 @@ export function ConfirmModal({
     } finally {
       setIsSubmitting(false)
     }
-  }, [requireTyping, inputValue, isLoading, isSubmitting, onConfirm, onClose])
-
+  }, [requireTyping, inputValue, busy, onConfirm, onClose])
 
   const isTypingCorrect = requireTyping ? inputValue === requireTyping : true
-  const canConfirm = isTypingCorrect && !isLoading && !isSubmitting
+  const canConfirm = isTypingCorrect && !busy
 
   const iconMap = {
     danger: <AlertTriangle size={32} />,
@@ -78,12 +81,6 @@ export function ConfirmModal({
     default: styles.iconWrapDefault
   }
 
-  const confirmBtnClassMap = {
-    danger: styles.confirmBtnDanger,
-    warning: styles.confirmBtnWarning,
-    default: styles.confirmBtnDefault
-  }
-
   return (
     <Modal
       isOpen={isOpen}
@@ -93,8 +90,9 @@ export function ConfirmModal({
       autoHeight
       className={styles.confirmModal}
     >
-      <form 
+      <form
         className={styles.modalContent}
+        noValidate
         onSubmit={(e) => {
           e.preventDefault()
           if (canConfirm) handleConfirm()
@@ -105,7 +103,7 @@ export function ConfirmModal({
           <div className={[styles.iconWrap, iconClassMap[variant]].join(' ')}>
             {iconMap[variant]}
           </div>
-          
+
           <h2 className={styles.title}>{title}</h2>
         </div>
 
@@ -114,43 +112,49 @@ export function ConfirmModal({
 
           {requireTyping && (
             <div data-modal-block>
-            <div className={styles.requireWrap} data-modal-field>
-              <p className={styles.requireLabel}>Escribí <strong>{requireTyping}</strong> para confirmar</p>
-              <input
-                type="text"
-                className={styles.requireInput}
-                aria-label={`Escribí ${requireTyping} para confirmar`}
-                value={inputValue}
-                onChange={(e) => setInputValue(e.target.value)}
-                placeholder="..."
-                disabled={isLoading}
-                autoFocus={esPunteroFino()}
-              />
-            </div>
+              <div className={styles.requireWrap} data-modal-field>
+                <p className={styles.requireLabel}>Escribí <strong>{requireTyping}</strong> para confirmar</p>
+                <input
+                  type="text"
+                  className={styles.requireInput}
+                  aria-label={`Escribí ${requireTyping} para confirmar`}
+                  value={inputValue}
+                  onChange={(e) => setInputValue(e.target.value)}
+                  placeholder="..."
+                  disabled={busy}
+                  autoFocus={esPunteroFino()}
+                />
+              </div>
             </div>
           )}
         </div>
 
-        <div className={styles.actions}>
-          <button
-            type="button"
-            className={styles.cancelBtn}
-            onClick={handleClose}
-            disabled={isLoading}
-          >
-            {cancelLabel}
-          </button>
-          <button
-            type="submit"
-            className={[styles.confirmBtn, confirmBtnClassMap[variant]].join(' ')}
-            disabled={!canConfirm}
-            autoFocus={!requireTyping}
-            data-modal-delete={variant === 'danger' ? '' : undefined}
-          >
-            {isLoading && <LunarLoader size={16} />}
-            {confirmLabel}
-          </button>
-        </div>
+        <ModalFooter
+          secondary={
+            <Button
+              type="button"
+              variant="secondary"
+              fullWidth
+              onClick={handleClose}
+              disabled={busy}
+            >
+              {cancelLabel}
+            </Button>
+          }
+          primary={
+            <Button
+              type="submit"
+              variant={variant === 'danger' ? 'danger' : 'primary'}
+              fullWidth
+              loading={busy}
+              disabled={!isTypingCorrect}
+              autoFocus={!requireTyping}
+              data-modal-delete={variant === 'danger' ? '' : undefined}
+            >
+              {confirmLabel}
+            </Button>
+          }
+        />
       </form>
     </Modal>
   )

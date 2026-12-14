@@ -4,7 +4,7 @@ import type { CotizacionesDolarResponse } from '@/types'
 import { sileo } from 'sileo'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
-import { Button, Skeleton } from '@/components/ui'
+import { Button, Skeleton, Switch } from '@/components/ui'
 import styles from './StepMoneda.module.css'
 
 interface Props {
@@ -62,6 +62,7 @@ export default function StepMoneda({ datosIniciales, onNext }: Props) {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+    if (loading) return
     setError(null)
     setFieldErrors({})
 
@@ -113,8 +114,14 @@ export default function StepMoneda({ datosIniciales, onNext }: Props) {
 
       <form ref={formRef} onSubmit={handleSubmit} noValidate>
         <div className={styles.field}>
-          <label className={styles.label}>Seleccioná tu moneda principal</label>
-          <div className={styles.currencyCards}>
+          <span id="step-moneda-principal-label" className={styles.label}>
+            Seleccioná tu moneda principal
+          </span>
+          <div
+            className={styles.currencyCards}
+            role="group"
+            aria-labelledby="step-moneda-principal-label"
+          >
             {(['ARS', 'USD'] as const).map((m) => (
               <button
                 key={m}
@@ -145,26 +152,28 @@ export default function StepMoneda({ datosIniciales, onNext }: Props) {
         </div>
 
         <div className={styles.field}>
-          <label className={styles.toggleLabel}>
-            <div
-              className={[styles.toggle, secundaria ? styles.toggleOn : ''].filter(Boolean).join(' ')}
+          <div className={styles.toggleRow}>
+            <Switch
+              id="step-moneda-secundaria"
+              checked={secundaria}
+              onChange={setSecundaria}
+              aria-labelledby="step-moneda-secundaria-label"
+            />
+            <label
+              id="step-moneda-secundaria-label"
+              htmlFor="step-moneda-secundaria"
+              className={styles.toggleText}
             >
-              <input
-                type="checkbox"
-                checked={secundaria}
-                onChange={(e) => setSecundaria(e.target.checked)}
-                className={styles.checkboxInput}
-                title="Alternar moneda secundaria"
-              />
-              <div className={styles.toggleThumb} />
-            </div>
-            <span className={styles.toggleText}>Mostrar moneda secundaria</span>
-          </label>
+              Mostrar moneda secundaria
+            </label>
+          </div>
         </div>
 
         {necesitaDolar && (
           <div className={styles.field}>
-            <label className={styles.label}>Tipo de cambio de referencia</label>
+            <span id="step-tipo-cambio-label" className={styles.label}>
+              Tipo de cambio de referencia
+            </span>
 
             {cargando ? (
               <div className={styles.cotizacionGrid} aria-hidden="true">
@@ -177,7 +186,11 @@ export default function StepMoneda({ datosIniciales, onNext }: Props) {
                 ))}
               </div>
             ) : cotizaciones ? (
-              <div className={styles.cotizacionGrid}>
+              <div
+                className={styles.cotizacionGrid}
+                role="group"
+                aria-labelledby="step-tipo-cambio-label"
+              >
                 {DOLARES.map((d) => {
                   const c = cotizaciones.cotizaciones[d.id]
                   const active = tipoDolar === d.id
@@ -220,9 +233,9 @@ export default function StepMoneda({ datosIniciales, onNext }: Props) {
 
         <Button
           type="submit"
+          size="lg"
           loading={loading}
           fullWidth
-          className={styles.submitBtn}
         >
           {loading
             ? (guardadoExitoso ? 'Finalizando...' : 'Guardando...')

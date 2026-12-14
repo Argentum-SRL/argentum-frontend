@@ -15,12 +15,22 @@
   pointer-events: none;
 }
 
+.rightSlot {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .input {
   width: 100%;
   height: var(--control-h);
   padding: 0 var(--control-pad-x);
   background: var(--surface-alt);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   border-radius: var(--control-radius);
   font-size: var(--control-font);
   font-weight: 500;
@@ -32,17 +42,20 @@
   outline: none;
 }
 
-@media (max-width: 767.98px) {
-  .input {
-    font-size: var(--control-font-mobile);
-  }
+.sm {
+  height: var(--control-h-sm);
+  font-size: var(--text-sm);
 }
 
 :global([data-theme="dark"]) .input,
 :global(.dark) .input {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.12);
+  background: var(--surface-2);
+  border-color: var(--border-control);
   color: var(--text);
+}
+
+.input:hover:not(:disabled):not(:focus):not([aria-invalid="true"]) {
+  border-color: var(--border-hover);
 }
 
 .input:focus,
@@ -61,6 +74,37 @@
   box-shadow: none;
 }
 
+.input:read-only {
+  background: var(--surface-alt);
+  cursor: default;
+}
+
+:global([data-theme="dark"]) .input:read-only,
+:global(.dark) .input:read-only {
+  background: var(--surface-alt);
+}
+
+.input[aria-invalid="true"],
+.input.inputError,
+:global([data-theme="dark"]) .input[aria-invalid="true"],
+:global(.dark) .input[aria-invalid="true"],
+:global([data-theme="dark"]) .input.inputError,
+:global(.dark) .input.inputError {
+  border-color: var(--error);
+}
+
+.input[aria-invalid="true"]:focus,
+.input[aria-invalid="true"]:focus-visible,
+.input.inputError:focus,
+.input.inputError:focus-visible,
+:global([data-theme="dark"]) .input[aria-invalid="true"]:focus,
+:global(.dark) .input[aria-invalid="true"]:focus,
+:global([data-theme="dark"]) .input[aria-invalid="true"]:focus-visible,
+:global(.dark) .input[aria-invalid="true"]:focus-visible {
+  border-color: var(--error);
+  box-shadow: var(--elevation-focus-error);
+}
+
 .input:disabled {
   opacity: var(--control-disabled-opacity);
   cursor: not-allowed;
@@ -68,6 +112,17 @@
 
 .withIcon {
   padding-left: 40px;
+}
+
+.withRightSlot {
+  padding-right: 48px;
+}
+
+@media (max-width: 767.98px) {
+  .input,
+  .sm {
+    font-size: var(--control-font-mobile);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

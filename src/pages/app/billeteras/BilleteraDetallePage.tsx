@@ -16,17 +16,20 @@ import billeteraService from '@/services/billetera.service'
 import tarjetaService from '@/services/tarjeta.service'
 import movimientoService from '@/services/movimiento.service'
 import categoriaService from '@/services/categoria.service'
-import { EmptyState, MontoFit, BilleteraDetalleSkeleton, TransactionsListSkeleton, CardsGridSkeleton } from '@/components/ui'
+import { Button, EmptyState, IconButton, MontoFit, BilleteraDetalleSkeleton, TransactionsListSkeleton, CardsGridSkeleton } from '@/components/ui'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import { sileo } from 'sileo'
 import { useModal } from '@/hooks/useModal'
 import { useTituloPagina } from '@/hooks/useTituloPagina'
+import { useViewport } from '@/hooks/useViewport'
 import DayGroup from '@/components/transacciones/DayGroup'
 import ProximosBloque from '@/components/transacciones/ProximosBloque'
 import TarjetaCard from '@/components/tarjetas/TarjetaCard'
 import TarjetaSummary from '@/components/tarjetas/TarjetaSummary'
 import { PresionFuturaCard } from '@/components/tarjetas/PresionFuturaCard'
 import RegistrarRendimientoModal from '@/components/billeteras/RegistrarRendimientoModal'
+import PlazosFijosVencidos from '@/components/billeteras/PlazosFijosVencidos'
+import AvisosDeCuenta from '@/components/billeteras/AvisosDeCuenta'
 import ActualizarSaldoModal from '@/components/billeteras/ActualizarSaldoModal'
 import {
   bancoDeCuenta,
@@ -74,6 +77,7 @@ const DetalleDeCuenta: React.FC = () => {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
   const { open, confirm } = useModal()
+  const { esCelular } = useViewport()
 
   const [billetera, setBilletera] = useState<Billetera | null>(null)
   useTituloPagina(billetera ? nombreCuenta(billetera) : 'Billetera')
@@ -651,13 +655,16 @@ const DetalleDeCuenta: React.FC = () => {
         <div className={styles.headerInner}>
           <div className={styles.headerLeftCol}>
             {/* Back button */}
-            <button 
-              className={styles.backBtn} 
+            <IconButton
+              variant="ghost"
+              size="md"
+              className={styles.headerBackSurface}
               onClick={() => navigate('/app/billeteras')}
               title="Volver a Billeteras"
+              aria-label="Volver a Billeteras"
             >
-              <ChevronLeft size={18} />
-            </button>
+              <ChevronLeft size={18} aria-hidden="true" />
+            </IconButton>
 
             {/* Logo */}
             <div className={styles.headerLogo}>
@@ -721,15 +728,16 @@ const DetalleDeCuenta: React.FC = () => {
 
             {/* Acciones */}
             <div className={styles.headerActions}>
-              <button
-                type="button"
-                className={styles.headerEditBtn}
+              <IconButton
+                variant="ghost"
+                size="sm"
+                className={styles.headerEditSurface}
                 onClick={handleEditarBilletera}
                 title="Editar billetera"
                 aria-label="Editar billetera"
               >
-                <Edit2 size={14} />
-              </button>
+                <Edit2 size={14} aria-hidden="true" />
+              </IconButton>
 
               {billetera.estado !== 'archivada' && !plazoFijo && (
                 <button
@@ -850,23 +858,28 @@ const DetalleDeCuenta: React.FC = () => {
 
             {!plazoFijo && (
             <div className={styles.rendimientoAction}>
-              <button
-                type="button"
-                className={styles.registrarRendimientoBtn}
+              <Button
+                variant="secondary"
+                size="sm"
+                shape="pill"
+                leftIcon={<Plus size={14} strokeWidth={2.5} />}
                 onClick={() => setIsRegistrarModalOpen(true)}
               >
-                <Plus size={14} strokeWidth={2.5} />
                 <span className={styles.btnTextShort}>Registrar</span>
                 <span className={styles.btnTextLong}>Registrar rendimiento</span>
-              </button>
+              </Button>
             </div>
             )}
           </div>
         </section>
       )}
 
+      {/* V6: plazo fijo vencido de esta cuenta (3A) y avisos de la cuenta (16A) */}
+      <PlazosFijosVencidos billeteraId={billetera.id} onActualizado={refreshData} />
+      <AvisosDeCuenta billeteraId={billetera.id} version={billetera.saldo_actual} />
+
       {/* Switch de pestañas solo para mobile (solo si la cuenta lleva tarjetas) */}
-      {conTarjetas && (
+      {esCelular && conTarjetas && (
         <SegmentedControl<'movimientos' | 'credito'>
           options={[
             { value: 'movimientos', label: 'Movimientos' },
@@ -883,11 +896,8 @@ const DetalleDeCuenta: React.FC = () => {
 
       <div className={styles.contentGrid}>
         {/* Columna izquierda: Movimientos */}
-        <section
-          className={`${styles.movimientosSection} ${
-            conTarjetas && activeTab !== 'movimientos' ? styles.hiddenMobile : ''
-          }`}
-        >
+        {(!esCelular || !conTarjetas || activeTab === 'movimientos') && (
+        <section className={styles.movimientosSection}>
           <h2 className={styles.sectionTitle}>Movimientos</h2>
           {loadingData ? (
             <div style={{ padding: '8px 0' }}>
@@ -935,14 +945,15 @@ const DetalleDeCuenta: React.FC = () => {
                   )}
                   {hasMoreMovimientos && (
                     <div className={styles.verMasContainer}>
-                      <button
-                        type="button"
-                        className={styles.verMasBtn}
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        shape="pill"
                         onClick={handleLoadMoreMovimientos}
-                        disabled={loadingMoreMovimientos}
+                        loading={loadingMoreMovimientos}
                       >
-                        {loadingMoreMovimientos ? 'Cargando...' : 'Ver más'}
-                      </button>
+                        Ver más
+                      </Button>
                     </div>
                   )}
                 </div>
@@ -973,15 +984,15 @@ const DetalleDeCuenta: React.FC = () => {
                         <span className={styles.controlMonto}>{montoLabel}</span>
                       </div>
                       {ajuste.se_puede_borrar && (
-                        <button
-                          type="button"
-                          className={styles.deleteControlBtn}
+                        <IconButton
+                          variant="danger-ghost"
+                          size="sm"
                           onClick={() => handleEliminarAjuste(ajuste)}
                           title="Borrar control"
                           aria-label="Borrar control"
                         >
-                          <Trash2 size={15} />
-                        </button>
+                          <Trash2 size={15} aria-hidden="true" />
+                        </IconButton>
                       )}
                     </div>
                   )
@@ -990,10 +1001,11 @@ const DetalleDeCuenta: React.FC = () => {
             </div>
           )}
         </section>
+        )}
 
         {/* Columna derecha: Tarjetas (solo si la cuenta lleva tarjetas) */}
-        {conTarjetas && (
-          <section className={`${styles.tarjetasSection} ${activeTab !== 'credito' ? styles.hiddenMobile : ''}`}>
+        {conTarjetas && (!esCelular || activeTab === 'credito') && (
+          <section className={styles.tarjetasSection}>
             <div className={styles.sectionHeader}>
               <h2 className={styles.sectionTitle}>Tarjetas de crédito</h2>
             </div>
@@ -1014,13 +1026,15 @@ const DetalleDeCuenta: React.FC = () => {
               <>
                 {/* Carousel de tarjetas */}
                 <div className={`${styles.carouselContainer} ${isResumenExpanded ? styles.carouselContainerShrunk : ''}`}>
-                  <button
-                    className={styles.carouselBtn}
+                  <IconButton
+                    variant="subtle"
+                    size="md"
+                    className={styles.carouselSurface}
                     onClick={() => setSelectedTarjetaIndex((i) => (i - 1 + (tarjetas.length + 1)) % (tarjetas.length + 1))}
                     aria-label="Tarjeta anterior"
                   >
-                    <ChevronLeft size={20} />
-                  </button>
+                    <ChevronLeft size={20} aria-hidden="true" />
+                  </IconButton>
 
                   <div className={styles.carouselPreview}>
                     {selectedTarjetaIndex < tarjetas.length ? (
@@ -1053,19 +1067,22 @@ const DetalleDeCuenta: React.FC = () => {
                     )}
                   </div>
 
-                  <button
-                    className={styles.carouselBtn}
+                  <IconButton
+                    variant="subtle"
+                    size="md"
+                    className={styles.carouselSurface}
                     onClick={() => setSelectedTarjetaIndex((i) => (i + 1) % (tarjetas.length + 1))}
                     aria-label="Próxima tarjeta"
                   >
-                    <ChevronRight size={20} />
-                  </button>
+                    <ChevronRight size={20} aria-hidden="true" />
+                  </IconButton>
                 </div>
 
                 {/* Indicador de posición del carrusel */}
                 <div className={styles.carouselIndicator}>
                   {[...Array(tarjetas.length + 1)].map((_, index) => (
                     <button
+                      type="button"
                       key={index}
                       className={`${styles.indicator} ${index === selectedTarjetaIndex ? styles.indicatorActive : ''}`}
                       onClick={() => setSelectedTarjetaIndex(index)}

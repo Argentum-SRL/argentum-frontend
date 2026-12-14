@@ -7,6 +7,7 @@ import {
   Target,
   ArrowRight
 } from '@/components/ui/icons'
+import { Button } from '@/components/ui'
 import type { Presupuesto } from '@/types'
 import { formatMonto, formatFechaCorta } from '@/utils/format'
 import { SubcategoriaIcon } from '@/components/ui/SubcategoriaIcon'
@@ -56,16 +57,16 @@ export default function BudgetCard({
   const avatarStyle = useMemo(() => {
     if (isSuperado) {
       return {
-        backgroundColor: 'rgba(192, 57, 43, 0.12)',
+        backgroundColor: 'rgba(var(--error-rgb), 0.12)',
         color: 'var(--error)',
-        borderColor: 'rgba(192, 57, 43, 0.25)'
+        borderColor: 'rgba(var(--error-rgb), 0.25)'
       }
     }
     if (isAlerta) {
       return {
-        backgroundColor: 'rgba(201, 162, 39, 0.12)',
+        backgroundColor: 'rgba(var(--warning-rgb), 0.12)',
         color: 'var(--warning)',
-        borderColor: 'rgba(201, 162, 39, 0.25)'
+        borderColor: 'rgba(var(--warning-rgb), 0.25)'
       }
     }
     if (isPaused) {
@@ -246,17 +247,18 @@ export default function BudgetCard({
                 {presupuesto.sugerencia_limite.texto}
               </span>
             </div>
-            <button
-              type="button"
-              className={styles.sugerenciaBtn}
+            <Button
+              variant="secondary"
+              size="sm"
+              shape="pill"
+              rightIcon={<ArrowRight size={14} />}
               onClick={(e) => {
                 e.stopPropagation()
                 onSubirLimite?.()
               }}
             >
-              <span>{presupuesto.sugerencia_limite.boton}</span>
-              <ArrowRight size={10} />
-            </button>
+              {presupuesto.sugerencia_limite.boton}
+            </Button>
           </div>
         )}
       </div>

@@ -197,4 +197,36 @@ describe('Trinquete de puntos de corte y defectos (FS2B)', () => {
     const timePopover = timeCss.match(/\.popover\s*\{[^}]*\}/)?.[0] ?? ''
     expect(timePopover).not.toMatch(/\bwidth\s*:\s*\d{3}px/)
   })
+
+  it('T-A7: ningún TSX ni tailwind.config.js usa prefijos responsive de Tailwind fuera de md/lg (xs:, sm:, xl:, 2xl:)', () => {
+    // Verificar que tailwind.config.js solo declara pantallas oficiales (md y lg)
+    const twConfig = fs.readFileSync(path.join(ROOT_DIR, 'tailwind.config.js'), 'utf-8')
+    const screensBlock = twConfig.match(/screens\s*:\s*\{([^}]*)\}/)?.[1] ?? ''
+    expect(screensBlock).toMatch(/['"]?md['"]?\s*:\s*['"]768px['"]/)
+    expect(screensBlock).toMatch(/['"]?lg['"]?\s*:\s*['"]1024px['"]/)
+    expect(screensBlock).not.toMatch(/['"]?(?:xs|sm|xl|2xl)['"]?\s*:/)
+
+    // Verificar que ningún TSX (no test) usa prefijos Tailwind no oficiales
+    const tsxFiles = walkFiles(SRC_DIR, ['.tsx'])
+      .filter((f) => !f.endsWith('.test.tsx') && !f.endsWith('.spec.tsx'))
+      .sort()
+    const prohibidos: string[] = []
+    const twPrefixRe = /(?:^|[\s"'`])(?:xs|sm|xl|2xl):[a-z[!]/g
+
+    for (const abs of tsxFiles) {
+      const rel = path.relative(ROOT_DIR, abs).replace(/\\/g, '/')
+      const lines = fs.readFileSync(abs, 'utf-8').split(/\r?\n/)
+      lines.forEach((line, idx) => {
+        const trimmed = line.trim()
+        if (trimmed.startsWith('//') || trimmed.startsWith('*') || trimmed.startsWith('/*')) return
+        twPrefixRe.lastIndex = 0
+        const match = twPrefixRe.exec(line)
+        if (match) {
+          prohibidos.push(`${rel}:${idx + 1} -> ${match[0].trim()}`)
+        }
+      })
+    }
+
+    expect(prohibidos).toEqual([])
+  })
 })

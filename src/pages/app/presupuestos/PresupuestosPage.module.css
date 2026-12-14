@@ -5,12 +5,6 @@
   min-height: 100%;
 }
 
-@media (min-width: 768px) {
-  .page {
-    gap: var(--module-gap-desktop);
-  }
-}
-
 /* ── Header ──────────────────────────────────────────────────────────────── */
 .header {
   display: flex;
@@ -29,17 +23,13 @@
 }
 
 .titleGroup h1 {
-  font-size: 22px;
+  font-size: var(--page-title-size);
   font-weight: 800;
   color: var(--text);
   margin: 0;
   line-height: 1.15;
   overflow-wrap: normal;
   word-break: normal;
-}
-
-@media (min-width: 768px) {
-  .titleGroup h1 { font-size: 26px; }
 }
 
 .subtitle {
@@ -49,12 +39,6 @@
   margin: 0;
 }
 
-@media (max-width: 767.98px) {
-  .subtitle {
-    display: none;
-  }
-}
-
 .actions {
   display: flex;
   align-items: center;
@@ -62,105 +46,8 @@
   flex-shrink: 0;
 }
 
-@media (min-width: 768px) {
-  .actions {
-    gap: var(--space-md);
-  }
-}
-
-.excelBtn {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  width: 38px;
-  height: 38px;
-  padding: 0;
-  border-radius: 12px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  color: var(--text);
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  white-space: nowrap; /* nowrap-ok: botón de acción en cabecera (solo ícono en celular) */
-  flex-shrink: 0;
-  transition: opacity 120ms ease, transform 120ms ease;
-}
-
-.excelBtn::before {
-  content: '';
-  position: absolute;
-  inset: -4px;
-}
-
-.excelBtnText {
+.btnSuffix {
   display: none;
-}
-
-.excelBtn:hover {
-  opacity: 0.88;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .excelBtn:hover {
-    transform: translateY(-1px);
-  }
-}
-
-.nuevaBtn {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 14px;
-  height: 38px;
-  border-radius: 12px;
-  background: var(--primary);
-  color: white;
-  font-size: 13px;
-  font-weight: 700;
-  border: none;
-  cursor: pointer;
-  white-space: nowrap; /* nowrap-ok: botón primario corto en cabecera ("Nuevo") */
-  flex-shrink: 0;
-  transition: opacity 120ms ease, transform 120ms ease;
-}
-
-.nuevaBtn::before {
-  content: '';
-  position: absolute;
-  inset: -3px 0;
-}
-
-.nuevaBtn:hover {
-  opacity: 0.88;
-}
-
-@media (hover: hover) and (pointer: fine) {
-
-  .nuevaBtn:hover {
-  transform: translateY(-1px);
-  }
-}
-
-.btnSuffix { display: none; }
-
-@media (min-width: 768px) {
-  .excelBtn {
-    width: auto;
-    padding: 0 18px;
-    height: 40px;
-  }
-  .excelBtnText {
-    display: inline;
-  }
-  .nuevaBtn {
-    padding: 0 18px;
-    height: 40px;
-  }
-  .btnSuffix { display: inline; }
 }
 
 /* ── Controls Row & Tabs ─────────────────────────────────────────────────── */
@@ -177,23 +64,9 @@
 }
 
 .desktopGrid {
-  display: none;
-}
-
-@media (min-width: 768px) {
-  .controlsRow {
-    justify-content: flex-start;
-  }
-
-  .mobileChartContainer {
-    display: none;
-  }
-
-  .desktopGrid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr));
-    gap: var(--space-xl);
-  }
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: var(--space-xl);
 }
 
 /* Contrato validado por skeletonsResponsive.test.ts */
@@ -201,9 +74,26 @@
   box-sizing: border-box;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .excelBtn,
-  .nuevaBtn {
-    transition: none;
+@media (max-width: 767.98px) {
+  .subtitle {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .page {
+    gap: var(--module-gap-desktop);
+  }
+
+  .actions {
+    gap: var(--space-md);
+  }
+
+  .btnSuffix {
+    display: inline;
+  }
+
+  .controlsRow {
+    justify-content: flex-start;
   }
 }

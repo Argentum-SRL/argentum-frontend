@@ -24,15 +24,6 @@
   box-sizing: border-box;
 }
 
-@media (min-width: 1024px) {
-  .mainGrid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-    gap: var(--space-xl);
-  }
-}
-
 .formStack {
   display: flex;
   flex-direction: column;
@@ -70,14 +61,6 @@
   width: 100%;
 }
 
-.settingTextGroup {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2xs);
-  flex: 1;
-  min-width: 0;
-}
-
 .settingLabel {
   font-size: 0.9375rem;
   font-weight: 600;
@@ -89,67 +72,7 @@
   font-size: 0.8125rem;
   color: var(--text-2);
   line-height: 1.35;
-}
-
-/* Switch Apple-style */
-.switch {
-  position: relative;
-  display: inline-block;
-  width: 48px;
-  height: 28px;
-  flex-shrink: 0;
-}
-
-.switch::before {
-  content: '';
-  position: absolute;
-  inset: -8px 0;
-}
-
-.switch input {
-  opacity: 0;
-  width: 0;
-  height: 0;
-  position: absolute;
-}
-
-.slider {
-  position: absolute;
-  cursor: pointer;
-  inset: 0;
-  background-color: var(--border);
-  border-radius: 28px;
-  transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.slider::before {
-  position: absolute;
-  content: "";
-  height: 22px;
-  width: 22px;
-  left: 3px;
-  bottom: 3px;
-  background-color: #ffffff;
-  border-radius: 50%;
-  box-shadow: var(--elevation-xs);
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.switch input:checked + .slider {
-  background-color: var(--primary);
-}
-
-:global([data-theme="dark"]) .switch input:checked + .slider {
-  background-color: #2563eb;
-}
-
-.switch input:focus-visible + .slider {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
-.switch input:checked + .slider::before {
-  transform: translateX(20px);
+  max-width: 68ch;
 }
 
 /* ── 2. Grid de Cotizaciones de Dólar (2x2 Compacto) ── */
@@ -185,27 +108,21 @@
   transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .dolarCard:hover {
-    background: var(--surface-alt);
-    border-color: rgba(var(--primary-rgb), 0.3);
-  }
-}
-
 .dolarCard:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 1px;
 }
 
-.dolarCardActive {
-  border-color: var(--primary) !important;
-  background: rgba(var(--primary-rgb), 0.04) !important;
+.dolarGrid .dolarCard.dolarCardActive {
+  border-color: var(--primary);
+  background: rgba(var(--primary-rgb), 0.04);
   box-shadow: var(--elevation-xs);
 }
 
-:global([data-theme="dark"]) .dolarCardActive {
-  border-color: #3b82f6 !important;
-  background: rgba(59, 130, 246, 0.08) !important;
+:global([data-theme="dark"]) .dolarGrid .dolarCard.dolarCardActive,
+:global(.dark) .dolarGrid .dolarCard.dolarCardActive {
+  border-color: var(--primary);
+  background: var(--primary-subtle);
 }
 
 .dolarCardTop {
@@ -231,7 +148,7 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  color: #ffffff;
+  color: var(--on-dark-text);
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
@@ -240,9 +157,10 @@
   background: var(--primary);
 }
 
-:global([data-theme="dark"]) .dolarCardActive .radioIndicator {
-  border-color: #2563eb;
-  background: #2563eb;
+:global([data-theme="dark"]) .dolarCardActive .radioIndicator,
+:global(.dark) .dolarCardActive .radioIndicator {
+  border-color: var(--primary);
+  background: var(--primary);
 }
 
 .dolarPricesGroup {
@@ -287,84 +205,13 @@
   width: var(--space-sm);
   height: var(--space-sm);
   border-radius: 50%;
-  background: #f59e0b;
-}
-
-.saveButton {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-sm);
-  height: 38px;
-  padding: 0 var(--space-lg);
-  border-radius: var(--radius-selector-pill);
-  border: 1px solid var(--primary);
-  background: var(--primary);
-  color: #ffffff;
-  font-size: 0.875rem;
-  font-weight: 600;
-  cursor: pointer;
-  outline: none;
-  white-space: nowrap; /* nowrap-ok: boton guardar configuracion */
-  flex-shrink: 0;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-.saveButton::before {
-  content: '';
-  position: absolute;
-  inset: -5px 0;
-}
-
-.saveButton:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .saveButton:hover:not(:disabled) {
-    background: var(--primary-light);
-    transform: translateY(-1px);
-    box-shadow: var(--elevation-sm);
-  }
-}
-
-.saveButton:active:not(:disabled) {
-  transform: scale(0.97);
-}
-
-.saveButton:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.saveButtonClean {
-  background: var(--surface);
-  color: var(--text-2);
-  border-color: var(--border);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .saveButtonClean:hover:not(:disabled) {
-    background: var(--surface-alt);
-    color: var(--text);
-    box-shadow: none;
-  }
+  background: var(--warning);
 }
 
 /* ── 4. Sección de Comercios Recordados (Secundaria y Colapsable) ── */
 .comerciosSection {
   margin-top: var(--space-lg);
   width: 100%;
-}
-
-@media (min-width: 1024px) {
-  .comerciosSection {
-    margin-top: var(--space-xl);
-  }
 }
 
 .comerciosHeader {
@@ -413,9 +260,10 @@
   white-space: nowrap; /* nowrap-ok: badge contador corto */
 }
 
-:global([data-theme="dark"]) .comerciosBadge {
-  color: #93c5fd;
-  background: rgba(147, 197, 253, 0.15);
+:global([data-theme="dark"]) .comerciosBadge,
+:global(.dark) .comerciosBadge {
+  color: var(--primary);
+  background: var(--primary-subtle);
 }
 
 .chevronIcon {
@@ -506,18 +354,6 @@
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .cicloSummaryRow:hover {
-    background: var(--surface-alt);
-    border-color: var(--primary);
-  }
-
-  .cicloSummaryRow:hover .cicloValuePill {
-    border-color: var(--primary);
-    color: var(--primary);
-  }
-}
-
 .cicloSummaryRow:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
@@ -536,7 +372,7 @@
   font-size: 0.8125rem;
   font-weight: 600;
   text-align: center;
-  box-shadow: var(--elevation-xs);
+  box-shadow: var(--elevation-none);
   transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
   box-sizing: border-box;
   max-width: 100%;
@@ -567,29 +403,6 @@
   display: none;
 }
 
-@media (min-width: 768px) {
-  .monedaBlock {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-lg);
-    padding: var(--space-md) var(--space-lg);
-  }
-
-  .monedaControlWrap {
-    width: auto;
-    flex-shrink: 0;
-  }
-
-  .dateMobile {
-    display: none;
-  }
-
-  .dateDesktop {
-    display: inline;
-  }
-}
-
 .cicloAdjustBadge {
   display: inline-flex;
   align-items: center;
@@ -598,9 +411,9 @@
   height: 20px;
   padding: 0 6px;
   border-radius: var(--radius-selector-pill);
-  background: rgba(245, 158, 11, 0.12);
-  border: 1px solid rgba(245, 158, 11, 0.25);
-  color: #f59e0b;
+  background: var(--warning-bg);
+  border: 1px solid rgba(var(--warning-rgb), 0.25);
+  color: var(--warning-text);
   font-size: 0.6875rem;
   font-weight: 600;
   line-height: 1;
@@ -635,11 +448,24 @@
   text-overflow: ellipsis;
 }
 
-@media (max-width: 767.98px) {
-  .tabContainer {
-    padding-bottom: calc(120px + env(safe-area-inset-bottom, 20px));
+@media (hover: hover) and (pointer: fine) {
+  .dolarCard:hover {
+    background: var(--surface-alt);
+    border-color: rgba(var(--primary-rgb), 0.3);
   }
 
+  .cicloSummaryRow:hover {
+    background: var(--surface-alt);
+    border-color: var(--primary);
+  }
+
+  .cicloSummaryRow:hover .cicloValuePill {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+}
+
+@media (max-width: 767.98px) {
   .cicloTitle,
   .prioridadesTitle {
     white-space: normal;
@@ -659,15 +485,6 @@
   .dirtyStatusText {
     font-size: 0.75rem;
     gap: var(--space-xs);
-  }
-
-  .saveButton {
-    height: 36px;
-    padding: 0 var(--space-md);
-    gap: var(--space-icon);
-    font-size: 0.8125rem;
-    white-space: normal;
-    text-wrap: balance;
   }
 
   .cicloSummaryRow {
@@ -690,12 +507,45 @@
   }
 }
 
+@media (min-width: 768px) {
+  .monedaBlock {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-lg);
+    padding: var(--space-md) var(--space-lg);
+  }
+
+  .monedaControlWrap {
+    width: auto;
+    flex-shrink: 0;
+  }
+
+  .dateMobile {
+    display: none;
+  }
+
+  .dateDesktop {
+    display: inline;
+  }
+}
+
+@media (min-width: 1024px) {
+  .mainGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: var(--space-xl);
+  }
+
+  .comerciosSection {
+    margin-top: var(--space-xl);
+  }
+}
+
 /* ── 7. Reduced Motion ── */
 @media (prefers-reduced-motion: reduce) {
-  .saveButton,
   .dolarCard,
-  .slider,
-  .slider::before,
   .radioIndicator,
   .chevronIcon,
   .cicloSummaryRow,

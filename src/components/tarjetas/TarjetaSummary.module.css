@@ -11,14 +11,14 @@
   flex-direction: column;
   gap: 8px;
   background: var(--surface);
-  border: 1px solid rgba(234, 179, 8, 0.45);
-  border-left: 4px solid #eab308;
+  border: 1px solid var(--warning-border);
+  border-left: 4px solid var(--warning);
   border-radius: 12px;
-  padding: 12px 14px;
+  padding: var(--space-md) var(--space-lg);
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
-  box-shadow: var(--elevation-xs);
+  box-shadow: var(--elevation-none);
   transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
 }
 
@@ -29,9 +29,9 @@
 }
 
 .resumenImpagoIcon {
-  color: #eab308;
+  color: var(--warning-text);
   flex-shrink: 0;
-  margin-top: 1px;
+  margin-top: var(--space-2xs);
 }
 
 .resumenImpagoTexto {
@@ -46,76 +46,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  padding-left: 28px;
-}
-
-.impagoBtnPrimary {
-  position: relative;
-  background: var(--primary);
-  color: #fff;
-  border: none;
-  border-radius: 8px;
-  font-size: 12px;
-  font-weight: 600;
-  padding: 6px 12px;
-  cursor: pointer;
-  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease, filter 0.15s ease;
-}
-
-.impagoBtnPrimary::before,
-.impagoBtnSecondary::before,
-.impagoBtnGhost::before {
-  content: '';
-  position: absolute;
-  inset: -9px -4px;
-}
-
-.impagoBtnPrimary:hover {
-  filter: brightness(1.1);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .impagoBtnPrimary:hover {
-  transform: translateY(-1px);
-  }
-}
-
-.impagoBtnSecondary {
-  position: relative;
-  background: var(--surface-alt);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  font-size: 12px;
-  font-weight: 600;
-  padding: 6px 12px;
-  cursor: pointer;
-  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
-}
-
-.impagoBtnSecondary:hover {
-  background: var(--surface);
-  border-color: var(--primary);
-  color: var(--primary);
-}
-
-.impagoBtnGhost {
-  position: relative;
-  background: transparent;
-  color: var(--text-3);
-  border: none;
-  border-radius: 6px;
-  font-size: 12px;
-  font-weight: 500;
-  padding: 6px 10px;
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  transition: color 0.15s ease;
-}
-
-.impagoBtnGhost:hover {
-  color: var(--text);
+  padding-left: var(--space-2xl);
 }
 
 /* ── Navegación Compacta ── */
@@ -125,51 +56,6 @@
   align-items: center;
   gap: 16px;
   margin-bottom: 2px;
-}
-
-.navBtn {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: var(--surface);
-  border: 1px solid var(--surface-alt);
-  color: var(--text-2);
-  cursor: pointer;
-  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
-  flex-shrink: 0;
-  box-shadow: var(--elevation-xs);
-}
-
-.navBtn::before {
-  content: '';
-  position: absolute;
-  inset: -7px;
-}
-
-.navBtn:hover:not(:disabled) {
-  background: var(--surface-alt);
-  color: var(--primary);
-  border-color: var(--border);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .navBtn:hover:not(:disabled) {
-  transform: scale(1.06);
-  }
-}
-
-.navBtn:active:not(:disabled) {
-  transform: scale(0.94);
-}
-
-.navBtn:disabled {
-  opacity: 0.3;
-  cursor: not-allowed;
-  transform: none;
 }
 
 .navCenter {
@@ -204,40 +90,25 @@
   font-weight: 600;
   color: var(--text-3);
   letter-spacing: 0.02em;
-  line-height: 1.25;
+  line-height: var(--leading-normal);
 }
 
 .textoFechas {
   font-size: 12px;
   color: var(--text-3);
   text-align: center;
-  line-height: 1.25;
+  line-height: var(--leading-normal);
   margin: 0;
   opacity: 0.85;
 }
 
 .cambiarFechasBtn {
-  position: relative;
-  height: auto;
-  min-height: 28px;
-  padding: 4px 10px;
-  font-size: 12px;
-  font-weight: 500;
   color: var(--primary);
   text-decoration: underline;
   text-underline-offset: 2px;
   white-space: nowrap; /* nowrap-ok: botón corto de una línea (regla 2A) */
-  text-align: center;
-  line-height: 1.3;
   margin-top: 2px;
 }
-
-.cambiarFechasBtn::before {
-  content: '';
-  position: absolute;
-  inset: -8px -4px;
-}
-
 
 /* ── Tarjeta de Resumen (Clean FinTech Card) ── */
 .summaryCard {
@@ -245,10 +116,10 @@
   border-radius: 16px;
   box-shadow: var(--elevation-sm);
   border: 1px solid var(--border);
-  padding: 16px 18px;
+  padding: var(--space-lg);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-md);
   transition: transform 0.25s ease, opacity 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
   box-sizing: border-box;
   width: 100%;
@@ -258,16 +129,16 @@
 .itemListContainer {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-sm);
   border-bottom: 1px solid var(--surface-alt);
-  padding-bottom: 14px;
+  padding-bottom: var(--space-md);
 }
 
 .itemsHeaderRow {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 2px;
+  padding: 0;
 }
 
 .itemsHeaderTitle {
@@ -281,7 +152,7 @@
 .itemsCountBadge {
   font-size: 11px;
   font-weight: 700;
-  padding: 2px 7px;
+  padding: var(--space-2xs) var(--space-sm);
   border-radius: 10px;
   background: var(--surface-alt);
   color: var(--text-2);
@@ -290,18 +161,20 @@
 .itemList {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-sm);
 }
 
 .itemRow {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 8px 10px;
+  padding: var(--space-sm);
+  /* r03-ok: sangrado hover negativo para alinear consumos al eje de la card */
+  margin-inline: calc(-1 * var(--space-sm));
   border-radius: 10px;
   background: transparent;
   transition: background 0.15s ease;
-  gap: 8px;
+  gap: var(--space-sm);
 }
 
 .itemRow:hover {
@@ -309,8 +182,8 @@
 }
 
 .itemRowFinanciado {
-  background: color-mix(in srgb, var(--warning, #f59e0b) 8%, transparent);
-  border-left: 3px solid var(--warning, #f59e0b);
+  background: var(--warning-bg);
+  border-left: 3px solid var(--warning);
 }
 
 .itemMain {
@@ -345,7 +218,7 @@
   font-size: 12px;
   color: var(--text-3);
   font-weight: 500;
-  line-height: 1.2;
+  line-height: var(--leading-normal);
 }
 
 .badgeFinanciado {
@@ -353,11 +226,11 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  padding: 1.5px 6px;
+  padding: var(--space-2xs) var(--space-icon);
   border-radius: 4px;
-  background: rgba(245, 158, 11, 0.18);
+  background: var(--warning-bg);
   color: var(--warning-text);
-  border: 1px solid rgba(245, 158, 11, 0.3);
+  border: 1px solid var(--warning-border);
 }
 
 .itemRight {
@@ -392,8 +265,8 @@
 .breakdownList {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 4px 0 6px;
+  gap: var(--space-sm);
+  padding: var(--space-xs) 0 var(--space-icon);
   border-bottom: 1px solid var(--surface-alt);
 }
 
@@ -460,17 +333,13 @@
 
 .minimoTag {
   font-size: 11px;
-  padding: 1px 4px;
-  background: rgba(0, 0, 0, 0.06);
+  padding: var(--space-2xs) var(--space-xs);
+  background: var(--surface-active);
   color: var(--text-3);
   border-radius: 4px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.02em;
-}
-
-:global([data-theme="dark"]) .minimoTag {
-  background: rgba(255, 255, 255, 0.1);
 }
 
 .minimoVal {
@@ -486,7 +355,7 @@
   gap: 8px;
   background: var(--surface-alt);
   border-radius: 12px;
-  padding: 10px 12px;
+  padding: var(--space-md);
 }
 
 .monedaBlock {
@@ -514,7 +383,7 @@
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  padding: 1.5px 6px;
+  padding: var(--space-2xs) var(--space-icon);
   border-radius: 4px;
   background: var(--surface);
   color: var(--text);
@@ -578,6 +447,7 @@
 
 .vencimientoIcon {
   color: var(--text-3);
+  flex-shrink: 0;
 }
 
 .vencimientoLabel {
@@ -597,26 +467,26 @@
 }
 
 .vencimientoUrgent {
-  background: rgba(239, 68, 68, 0.1);
-  color: #dc2626;
-  border: 1px solid rgba(239, 68, 68, 0.2);
+  background: var(--error-bg);
+  color: var(--error);
+  border: 1px solid var(--error-border);
 }
 
 .vencimientoUrgent .vencimientoIcon {
-  color: #dc2626;
+  color: var(--error);
 }
 
 .vencimientoUrgent .vencimientoValue {
-  color: #dc2626;
+  color: var(--error);
 }
 
 .urgentBadge {
   font-size: 11px;
   font-weight: 800;
-  padding: 1px 5px;
+  padding: var(--space-2xs) var(--space-xs);
   border-radius: 4px;
-  background: #dc2626;
-  color: white;
+  background: var(--error-solid);
+  color: var(--primary-contrast);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
@@ -628,87 +498,9 @@
   width: 100%;
 }
 
-.payBtn {
-  position: relative;
-  background: var(--primary, #0D2045);
-  color: white;
-  border: none;
-  border-radius: 10px;
-  padding: 11px 16px;
-  font-size: 12px;
-  font-weight: 800;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  width: 100%;
-  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  box-shadow: var(--elevation-sm);
-}
-
-.payBtn::before,
-.payBtnSecondary::before {
-  content: '';
-  position: absolute;
-  inset: -3px 0;
-}
-
-.payBtn:hover:not(:disabled) {
-  opacity: 0.92;
-  box-shadow: var(--elevation-md);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .payBtn:hover:not(:disabled) {
-  transform: translateY(-1px);
-  }
-}
-
-.payBtn:active:not(:disabled) {
-  transform: translateY(0);
-}
-
-.payBtn:disabled {
-  background: var(--surface-alt);
-  color: var(--text-3);
-  cursor: not-allowed;
-  transform: none;
-  box-shadow: var(--elevation-none);
-}
-
-.payBtnSecondary {
-  position: relative;
-  flex: 1;
-  background: #059669;
-  color: #ffffff;
-  border: none;
-  border-radius: 10px;
-  font-size: 12px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  padding: 11px 14px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
-  box-shadow: var(--elevation-sm);
-}
-
-.payBtnSecondary:hover:not(:disabled) {
-  opacity: 0.92;
-  box-shadow: var(--elevation-md);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .payBtnSecondary:hover:not(:disabled) {
-  transform: translateY(-1px);
-  }
+.payUsdTone {
+  background: var(--success-solid);
+  color: var(--primary-contrast);
 }
 
 .paidBadge {
@@ -716,29 +508,24 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  background: rgba(16, 185, 129, 0.12);
-  color: #059669;
+  background: var(--success-bg);
+  color: var(--success);
   font-weight: 800;
   font-size: 12px;
-  padding: 10px 14px;
+  padding: var(--space-md) var(--space-lg);
   border-radius: 10px;
-  border: 1px solid rgba(16, 185, 129, 0.25);
+  border: 1px solid var(--success-border);
   width: 100%;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   box-sizing: border-box;
 }
 
-:global([data-theme="dark"]) .paidBadge {
-  color: #34d399;
-  border-color: rgba(52, 211, 153, 0.3);
-}
-
 .sinDeudaText {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 10px 14px;
+  padding: var(--space-md) var(--space-lg);
   border-radius: 10px;
   background: var(--surface-alt);
   color: var(--text-3);
@@ -762,7 +549,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 10px 0 4px;
+  padding: var(--space-sm) 0 var(--space-xs);
   width: 100%;
   border-top: 1px solid var(--surface-alt);
   margin-top: 2px;
@@ -780,16 +567,6 @@
 
 .expandBtn:hover {
   color: var(--text);
-}
-
-.loadingSkeleton {
-  height: 200px;
-  width: 100%;
-  max-width: 100%;
-  background: var(--surface-alt);
-  border-radius: 16px;
-  animation: pulse 1.5s infinite;
-  box-sizing: border-box;
 }
 
 @keyframes pulse {
@@ -816,29 +593,11 @@
   font-weight: 600;
 }
 
-.retryBtn {
-  position: relative;
-  background: var(--surface-alt);
-  color: var(--text);
-  border: 1px solid var(--border);
-  padding: 6px 14px;
-  border-radius: 8px;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.retryBtn::before {
-  content: '';
-  position: absolute;
-  inset: -9px 0;
-}
-
 @media (max-width: 767.98px) {
   .summaryCard {
-    padding: clamp(14px, calc(12.5714px + 0.4464vw), 16px) clamp(14px, calc(11.1429px + 0.8929vw), 18px);
+    padding: var(--space-lg);
     border-radius: 14px;
-    gap: 12px;
+    gap: var(--space-md);
   }
 
   .heroTotalValue {
@@ -848,17 +607,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   .resumenImpagoBanner,
-.impagoBtnPrimary,
-.impagoBtnSecondary,
-.impagoBtnGhost,
-.navBtn,
-.summaryCard,
-.itemRow,
-.vencimientoRow,
-.payBtn,
-.payBtnSecondary,
-.expandBtn,
-.loadingSkeleton {
+  .summaryCard,
+  .itemRow,
+  .vencimientoRow,
+  .expandBtn {
     transition: none;
     animation: none;
   }

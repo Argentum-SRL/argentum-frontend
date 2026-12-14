@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Check } from '@/components/ui/icons'
+import { Checkbox } from '@/components/ui'
 import { useAuth } from '@/hooks/useAuth'
 import VinculacionWhatsAppCard from '@/components/whatsapp/VinculacionWhatsAppCard'
 import usuarioService from '@/services/usuario.service'
@@ -18,8 +18,7 @@ export default function StepWhatsApp({ onNext }: Props) {
   const [permiso, setPermiso] = useState(false)
   const [loadingPermiso, setLoadingPermiso] = useState(false)
 
-  const handleTogglePermiso = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const nuevoValor = e.target.checked
+  const handleTogglePermiso = async (nuevoValor: boolean) => {
     setPermiso(nuevoValor)
     setLoadingPermiso(true)
     try {
@@ -77,32 +76,18 @@ export default function StepWhatsApp({ onNext }: Props) {
       </p>
 
       <div className={styles.permisoBox}>
-        <label className={styles.permisoLabel}>
-          <span className={styles.checkboxControl}>
-            <input
-              type="checkbox"
-              className={styles.permisoCheckbox}
-              checked={permiso}
-              onChange={handleTogglePermiso}
-              disabled={loadingPermiso}
-            />
-            <span
-              className={[
-                styles.moduloCheck,
-                permiso ? styles.moduloCheckActive : '',
-                loadingPermiso ? styles.moduloCheckDisabled : '',
-              ]
-                .filter(Boolean)
-                .join(' ')}
-              aria-hidden="true"
-            >
-              {permiso && <Check size={12} strokeWidth={2.5} />}
+        <Checkbox
+          id="onboarding-permiso-mensajes"
+          checked={permiso}
+          onChange={handleTogglePermiso}
+          disabled={loadingPermiso}
+          className={styles.permisoCheckboxControl}
+          label={
+            <span className={styles.permisoTexto}>
+              Permitir que el equipo de Argentum lea mis mensajes con el asistente para mejorarlo.
             </span>
-          </span>
-          <span className={styles.permisoTexto}>
-            Permitir que el equipo de Argentum lea mis mensajes con el asistente para mejorarlo.
-          </span>
-        </label>
+          }
+        />
         <span className={styles.permisoAclaracion}>
           Es opcional y lo podés cambiar cuando quieras en Perfil &gt; Seguridad.
         </span>

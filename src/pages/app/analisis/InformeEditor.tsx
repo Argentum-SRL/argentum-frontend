@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Pencil, Trash2, X } from '@/components/ui/icons'
+import { Pencil, Trash2 } from '@/components/ui/icons'
 import Modal from '@/components/ui/Modal/Modal'
+import { Button, IconButton, ModalFooter } from '@/components/ui'
 import { useViewport } from '@/hooks/useViewport'
 import { useModal } from '@/hooks/useModal'
 import { useBorrador } from '@/hooks/useBorrador'
@@ -258,7 +259,7 @@ export default function InformeEditor({
       <div ref={modalFormRef} className={styles.slidesContainer}>
         {step === 1 && (
           <div className={`${styles.slide} ${animClass}`} data-modal-frame>
-            <form className={styles.formContainer} onSubmit={(e) => { e.preventDefault(); goNext() }}>
+            <form className={styles.formContainer} noValidate onSubmit={(e) => { e.preventDefault(); goNext() }}>
               <div className={styles.formHeader}>
                 <div className={styles.headerLeft}>
                   {isEditingName ? (
@@ -306,9 +307,7 @@ export default function InformeEditor({
                   )}
                 </div>
                 <div className={styles.headerRightActions}>
-                  <button type="button" className={styles.closeBtn} onClick={handleClose} title="Cerrar" aria-label="Cerrar">
-                    <X size={18} strokeWidth={1.75} />
-                  </button>
+                  <IconButton variant="close" size="md" onClick={handleClose} title="Cerrar" aria-label="Cerrar" />
                 </div>
               </div>
 
@@ -336,6 +335,8 @@ export default function InformeEditor({
                         id="inf-desc"
                         name="descripcion"
                         type="text"
+                        enterKeyHint="next"
+                        autoCapitalize="sentences"
                         className={styles.fieldInput}
                         value={formDesc}
                         onChange={(e) => {
@@ -366,9 +367,19 @@ export default function InformeEditor({
                 </div>
               </div>
 
-              <div className={styles.formFooter}>
-                <button type="button" className={styles.cancelBtn} onClick={handleClose}>Cancelar</button>
-                <button type="submit" className={styles.submitBtn}>Continuar</button>
+              <div className={modalStyles.footer}>
+                <ModalFooter
+                  secondary={
+                    <Button type="button" variant="secondary" fullWidth onClick={handleClose}>
+                      Cancelar
+                    </Button>
+                  }
+                  primary={
+                    <Button type="submit" variant="primary" fullWidth>
+                      Continuar
+                    </Button>
+                  }
+                />
               </div>
             </form>
           </div>

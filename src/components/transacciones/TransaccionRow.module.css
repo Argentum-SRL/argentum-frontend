@@ -5,8 +5,8 @@
 .row {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 13px 18px;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
   background: var(--surface);
   position: relative;
   border-bottom: 1px solid var(--border);
@@ -43,13 +43,6 @@
 }
 
 /* Estado pendiente con resplandor sutil */
-.rowPendiente {
-  background: rgba(245, 158, 11, 0.04);
-}
-
-.rowClickable.rowPendiente:hover {
-  background: rgba(245, 158, 11, 0.08);
-}
 
 /* ── 1. Avatar Squircle ─────────────────────────────────────────────── */
 .avatarContainer {
@@ -65,29 +58,13 @@
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .rowClickable:hover .avatarContainer {
-    transform: scale(1.04);
-  }
-}
-
 .avatarEgreso {
-  background: #F8F9FA;
-}
-
-[data-theme="dark"] .avatarEgreso {
-  background: #1C232E;
-  border-color: #273140;
+  background: var(--surface-2);
 }
 
 .avatarIngreso {
-  background: #E8F5E9;
-  border-color: rgba(26, 122, 74, 0.15);
-}
-
-[data-theme="dark"] .avatarIngreso {
-  background: rgba(46, 204, 113, 0.12);
-  border-color: rgba(46, 204, 113, 0.25);
+  background: var(--success-bg);
+  border-color: var(--success-border);
 }
 
 .avatarIcon {
@@ -97,8 +74,8 @@
 }
 
 .avatarApartado {
-  background: var(--primary-subtle, rgba(37, 99, 235, 0.08));
-  border-color: var(--primary, #2563EB);
+  background: var(--primary-subtle);
+  border-color: var(--primary);
 }
 
 .avatarRetiroMeta {
@@ -107,27 +84,7 @@
 }
 
 .avatarIconMeta {
-  color: var(--primary, #2563EB);
-}
-
-.avatarBadge {
-  position: absolute;
-  top: -4px;
-  right: -4px;
-  width: 16px;
-  height: 16px;
-  border-radius: 6px;
-  background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
-  color: #FFFFFF;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: var(--elevation-xs);
-  border: 1.5px solid var(--surface);
-}
-
-.sparkleIcon {
-  color: #FFFFFF;
+  color: var(--primary);
 }
 
 /* ── 2. Information Area ─────────────────────────────────────────────── */
@@ -161,80 +118,16 @@
   letter-spacing: -0.01em;
 }
 
-.badgesWrapper {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
-}
-
 .badge {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  padding: 1.5px 6px;
+  padding: var(--space-2xs) var(--space-icon);
   border-radius: 5px;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.02em;
   text-transform: uppercase;
-}
-
-.badgePendiente {
-  background: #FEF3C7;
-  color: #B45309;
-  border: 1px solid rgba(217, 119, 6, 0.2);
-}
-
-[data-theme="dark"] .badgePendiente {
-  background: rgba(245, 158, 11, 0.15);
-  color: #FBBF24;
-  border-color: rgba(245, 158, 11, 0.3);
-}
-
-.badgeCuota {
-  background: #EEF2FF;
-  color: #4338CA;
-  border: 1px solid rgba(79, 70, 229, 0.18);
-}
-
-[data-theme="dark"] .badgeCuota {
-  background: rgba(99, 102, 241, 0.15);
-  color: #A5B4FC;
-  border-color: rgba(99, 102, 241, 0.3);
-}
-
-.badgeRecurrente {
-  background: #F0FDF4;
-  color: #15803D;
-  border: 1px solid rgba(22, 163, 74, 0.18);
-}
-
-[data-theme="dark"] .badgeRecurrente {
-  background: rgba(34, 197, 94, 0.15);
-  color: #86EFAC;
-  border-color: rgba(34, 197, 94, 0.3);
-}
-
-.badgeApartado {
-  background: var(--primary-subtle, rgba(37, 99, 235, 0.1));
-  color: var(--primary, #2563EB);
-  border: 1px solid var(--border);
-}
-
-.badgeRetiroMeta {
-  background: var(--surface-alt);
-  color: var(--text-2);
-  border: 1px solid var(--border);
-}
-
-.aclaracionText {
-  font-size: 12px;
-  color: var(--text-3);
-  font-weight: 400;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 /* ── Desktop Meta Sub-row ───────────────────────────────────────────── */
@@ -248,8 +141,7 @@
 }
 
 .categoryPath {
-  display: inline-flex;
-  align-items: center;
+  display: block;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -271,16 +163,14 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 1px 6px;
+  padding: var(--space-2xs) var(--space-icon);
   background: var(--surface-alt);
   border-radius: 5px;
   font-size: 11px;
   font-weight: 500;
   color: var(--text-2);
   max-width: 140px;
-  white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
   flex-shrink: 0;
 }
 
@@ -288,7 +178,12 @@
   width: 13px;
   height: 13px;
   object-fit: contain;
-  border-radius: 2px;
+  border-radius: 3px;
+  background: var(--logo-plate-bg);
+  padding: var(--space-2xs);
+  box-sizing: border-box;
+  flex-shrink: 0;
+  display: block;
 }
 
 .walletIcon {
@@ -297,16 +192,11 @@
 }
 
 .walletText {
+  display: block;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.metaTime {
-  font-size: 12px;
-  color: var(--text-3);
-  font-variant-numeric: tabular-nums;
-  flex-shrink: 0;
 }
 
 /* ── Mobile Subtitle (Limpio y sin saturación) ───────────────────────── */
@@ -324,18 +214,12 @@
   font-weight: 700;
   letter-spacing: 0.02em;
   text-transform: uppercase;
-  color: #B45309;
-  background: #FEF3C7;
-  border: 1px solid rgba(217, 119, 6, 0.2);
-  padding: 1px 5px;
+  color: var(--warning-text);
+  background: var(--warning-bg);
+  border: 1px solid var(--warning-border);
+  padding: var(--space-2xs) var(--space-xs);
   border-radius: 4px;
   flex-shrink: 0;
-}
-
-[data-theme="dark"] .mobilePendingBadge {
-  color: #FBBF24;
-  background: rgba(245, 158, 11, 0.15);
-  border-color: rgba(245, 158, 11, 0.3);
 }
 
 .mobileCategoryText {
@@ -384,23 +268,23 @@
 }
 
 .amountIngreso {
-  color: var(--success, #16A34A);
+  color: var(--success);
 }
 
 .amountEgreso {
-  color: var(--error, #C0392B);
+  color: var(--error);
 }
 
 .amountApartado {
-  color: var(--primary, #2563EB);
+  color: var(--primary);
 }
 
 .amountRetiroMeta {
   color: var(--text-2);
 }
 
-.amountNada {
-  color: var(--text-3) !important;
+.amount.amountNada {
+  color: var(--text-3);
 }
 
 .saldoDespues {
@@ -408,7 +292,7 @@
   font-weight: 500;
   color: var(--text-3);
   font-variant-numeric: tabular-nums;
-  margin-top: 1px;
+  margin-top: var(--space-2xs);
 }
 
 .paymentMethod {
@@ -432,48 +316,19 @@
 .actionsArea {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-sm);
   flex-shrink: 0;
-  margin-left: 2px;
+  margin-left: var(--space-2xs);
 }
 
-.deleteBtn {
-  position: relative;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  border: none;
-  background: transparent;
-  color: var(--text-3);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
+/* Aparición suave en hover/foco del IconButton eliminar dentro de la fila */
+.actionsArea .rowDeleteAction {
   opacity: 0;
-  transform: scale(0.9);
-  transition: opacity 0.15s ease, transform 0.15s ease, background-color 0.15s ease, color 0.15s ease;
 }
 
-.deleteBtn::before {
-  content: '';
-  position: absolute;
-  inset: -6px;
-}
-
-.row:hover .deleteBtn {
+.row:hover .rowDeleteAction,
+.actionsArea .rowDeleteAction:focus-visible {
   opacity: 1;
-}
-
-@media (hover: hover) and (pointer: fine) {
-
-  .row:hover .deleteBtn {
-  transform: scale(1);
-  }
-}
-
-.deleteBtn:hover {
-  background: var(--error-bg);
-  color: var(--error);
 }
 
 .chevronAffordance {
@@ -489,34 +344,45 @@
   opacity: 0.9;
 }
 
-@media (hover: hover) and (pointer: fine) {
-
-  .rowClickable:hover .chevronAffordance {
-  transform: translateX(2px);
-  }
-}
-
 /* ── Visibilidad Condicional Desktop vs Mobile ──────────────────────── */
 .desktopOnly {
-  display: flex !important;
+  display: flex;
 }
 
 .mobileOnly {
-  display: none !important;
+  display: none;
+}
+
+.reintegroIconRecibido {
+  color: var(--success);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.reintegroIconPendiente {
+  color: var(--text-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  flex-shrink: 0;
 }
 
 @media (max-width: 767.98px) {
   .desktopOnly {
-    display: none !important;
+    display: none;
   }
 
   .mobileOnly {
-    display: flex !important;
+    display: flex;
   }
 
   .row {
-    padding: 12px 14px;
-    gap: 12px;
+    padding: var(--space-md) var(--space-lg);
+    gap: var(--space-md);
   }
 
   .avatarContainer {
@@ -538,41 +404,27 @@
     font-size: 14.5px;
   }
 
-  .badgeText {
-    display: none;
-  }
-
   .badge {
-    padding: 2.5px 4.5px;
+    padding: var(--space-2xs) var(--space-xs);
     border-radius: 4px;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (hover: hover) and (pointer: fine) {
+  .rowClickable:hover .avatarContainer {
+    transform: scale(1.04);
+  }
 
-  .rowClickable,
-.avatarContainer,
-.deleteBtn,
-.chevronAffordance {
-    transition: none;
-    animation: none;
+  .rowClickable:hover .chevronAffordance {
+    transform: translateX(2px);
   }
 }
 
-.reintegroIconRecibido {
-  color: var(--success);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-  flex-shrink: 0;
-}
-
-.reintegroIconPendiente {
-  color: var(--text-2);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-  flex-shrink: 0;
+@media (prefers-reduced-motion: reduce) {
+  .rowClickable,
+  .avatarContainer,
+  .chevronAffordance {
+    transition: none;
+    animation: none;
+  }
 }

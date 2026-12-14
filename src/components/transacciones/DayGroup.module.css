@@ -3,7 +3,7 @@
    ═══════════════════════════════════════════════════════════════════ */
 
 .dayGroupWrapper {
-  margin-bottom: 22px;
+  margin-bottom: var(--space-2xl);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -72,10 +72,10 @@
   transition: box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
-[data-theme="dark"] .cardContainer {
-  box-shadow: var(--elevation-sm);
+:global([data-theme="dark"]) .cardContainer,
+:global(.dark) .cardContainer {
   background: var(--surface);
-  border-color: rgba(255, 255, 255, 0.06);
+  border-color: var(--border);
 }
 
 @media (max-width: 767.98px) {

@@ -120,7 +120,7 @@ export default function AgregarCuentaModal({
 
   const guardar = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (enVuelo.current || repetido) return
+    if (enviando || enVuelo.current || repetido) return
     const faltan = erroresDeCuenta(campos, hoy)
     setErrores(faltan)
     if (Object.keys(faltan).length > 0) {

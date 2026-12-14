@@ -24,62 +24,13 @@
   padding-bottom: var(--modal-footer-pad-bottom);
 }
 
-.editHeaderBtn,
-.deleteHeaderBtn {
-  position: relative;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: background 120ms ease, color 120ms ease, transform 120ms ease;
-}
-
-.editHeaderBtn {
-  background: var(--surface-alt);
-  color: var(--text-2);
-}
-
-.deleteHeaderBtn {
-  background: rgba(239, 68, 68, 0.08);
-  color: #EF4444;
-}
-
-.editHeaderBtn::before,
-.deleteHeaderBtn::before {
-  content: '';
-  position: absolute;
-  inset: -6px;
-}
-
-.editHeaderBtn:hover {
-  background: var(--border);
-  color: var(--text);
-}
-
-.deleteHeaderBtn:hover {
-  background: rgba(239, 68, 68, 0.16);
-  color: #DC2626;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .editHeaderBtn:hover,
-  .deleteHeaderBtn:hover {
-    transform: scale(1.05);
-  }
-}
-
 /* ── 1. Tarjeta de Identidad (mismo patrón que Metas y Presupuestos) ──── */
 .identityCard {
   display: flex;
   flex-direction: row;
   align-items: center;
   gap: var(--space-md);
-  padding: var(--space-md) 14px;
+  padding: var(--space-md) var(--space-lg);
   background: var(--page);
   border: 1px solid var(--border-subtle);
   border-radius: 14px;
@@ -131,7 +82,7 @@
   font-weight: 600;
   background: var(--surface-alt);
   color: var(--text-2);
-  padding: 2px 7px;
+  padding: var(--space-2xs) var(--space-sm);
   border-radius: 6px;
   line-height: 1.3;
 }
@@ -144,7 +95,7 @@
   font-weight: 600;
   background: var(--error-bg);
   color: var(--error);
-  padding: 2px 7px;
+  padding: var(--space-2xs) var(--space-sm);
   border-radius: 999px;
   line-height: 1.3;
 }
@@ -155,9 +106,9 @@
   gap: 4px;
   font-size: 11px;
   font-weight: 600;
-  background: rgba(26, 122, 74, 0.12);
-  color: var(--success, #16A34A);
-  padding: 2px 7px;
+  background: var(--success-bg);
+  color: var(--success);
+  padding: var(--space-2xs) var(--space-sm);
   border-radius: 999px;
   line-height: 1.3;
 }
@@ -169,7 +120,7 @@
   font-weight: 600;
   background: var(--surface-alt);
   color: var(--text-3);
-  padding: 2px 7px;
+  padding: var(--space-2xs) var(--space-sm);
   border-radius: 999px;
   line-height: 1.3;
 }
@@ -179,7 +130,7 @@
   background: var(--page);
   border: 1px solid var(--border-subtle);
   border-radius: 16px;
-  padding: 14px 16px;
+  padding: var(--space-lg);
   display: flex;
   flex-direction: column;
   gap: var(--modal-option-gap);
@@ -292,7 +243,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-sm);
-  padding: 8px 10px;
+  padding: var(--space-sm) var(--space-md);
   background: var(--surface-alt);
   border-radius: 9px;
   font-size: 12px;
@@ -315,94 +266,13 @@
 }
 
 .statPendingRed {
-  color: var(--error, #E11D48);
+  color: var(--error);
   font-weight: 700;
 }
 
 .statPaidGreen {
-  color: var(--success, #16A34A);
+  color: var(--success);
   font-weight: 700;
-}
-
-/* ── 4. Detail Actions Footer (alineado a DISENO_UNIFICADO.md §7) ─────── */
-.detailFormFooter {
-  display: flex;
-  align-items: center;
-  gap: var(--modal-footer-btn-gap);
-  padding: var(--modal-footer-pad-top) var(--modal-pad-x) var(--modal-footer-pad-bottom);
-  border-top: none;
-  background: var(--surface);
-  flex-shrink: 0;
-}
-
-.detailCancelCuotasBtn {
-  flex: 1;
-  height: var(--control-h);
-  padding: 0 14px;
-  border-radius: var(--control-radius);
-  font-size: 13.5px;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  cursor: pointer;
-  transition: background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out);
-  background: transparent;
-  color: var(--text-2);
-  border: 1px solid var(--border);
-  font-family: 'Figtree', sans-serif;
-  user-select: none;
-}
-
-.detailCancelCuotasBtn:hover {
-  background: rgba(239, 68, 68, 0.08);
-  color: #EF4444;
-  border-color: rgba(239, 68, 68, 0.25);
-}
-
-.detailCancelCuotasBtn:active {
-  transform: scale(0.98);
-}
-
-.detailPrepayActionBtn,
-.detailAdelantarActionBtn {
-  flex: 2;
-  height: var(--control-h);
-  padding: 0 18px;
-  border-radius: var(--control-radius);
-  font-size: 13.5px;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  cursor: pointer;
-  transition: transform 140ms ease, opacity 140ms ease, background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, color 140ms ease;
-  background: var(--primary);
-  color: #ffffff;
-  border: none;
-  font-family: 'Figtree', sans-serif;
-  box-shadow: var(--elevation-xs);
-  user-select: none;
-}
-
-.detailPrepayActionBtn:hover,
-.detailAdelantarActionBtn:hover {
-  opacity: 0.92;
-  box-shadow: var(--elevation-sm);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .detailPrepayActionBtn:hover,
-.detailAdelantarActionBtn:hover {
-  transform: translateY(-1px);
-  }
-}
-
-.detailPrepayActionBtn:active,
-.detailAdelantarActionBtn:active {
-  transform: scale(0.98);
 }
 
 /* ── 5. Solapa Prepagar Cuotas (Slide 2) ───────────────────────────────── */
@@ -410,11 +280,11 @@
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  padding: 16px 18px;
+  padding: var(--space-lg);
   border-radius: 16px;
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.08) 0%, rgba(59, 130, 246, 0.02) 100%);
-  border: 1.5px solid rgba(59, 130, 246, 0.22);
-  box-shadow: var(--elevation-xs);
+  background: linear-gradient(135deg, var(--primary-subtle) 0%, transparent 100%);
+  border: 1.5px solid var(--primary-border);
+  box-shadow: var(--elevation-none);
 }
 
 .prepayHeroIconWrap {
@@ -422,7 +292,7 @@
   height: 42px;
   min-width: 42px;
   border-radius: 12px;
-  background: rgba(59, 130, 246, 0.12);
+  background: var(--primary-subtle);
   color: var(--primary);
   display: flex;
   align-items: center;
@@ -471,7 +341,7 @@
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  padding: 10px 14px;
+  padding: var(--space-md) var(--space-lg);
   border-radius: 12px;
   background: var(--surface-alt);
   border: 1px solid var(--border);
@@ -488,7 +358,7 @@
 .prepayNoticeIcon {
   flex-shrink: 0;
   margin-top: 2px;
-  color: #C9A227;
+  color: var(--warning-text);
 }
 
 /* ── 5. Modal Root & Step Indicator (Estilo TransaccionModal) ──────────────── */
@@ -506,8 +376,8 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 6px;
-  padding: 14px 24px 8px;
+  gap: var(--stepdot-gap);
+  padding: var(--space-lg) var(--modal-pad-x) var(--space-xs);
   flex-shrink: 0;
   background: var(--surface);
   position: relative;
@@ -526,19 +396,6 @@
 }
 
 @media (max-width: 767.98px) {
-  .detailCancelCuotasBtn {
-    flex: 1;
-    padding: 0 12px;
-    font-size: 13px;
-  }
-
-  .detailPrepayActionBtn,
-  .detailAdelantarActionBtn {
-    flex: 1.25;
-    padding: 0 12px;
-    font-size: 13px;
-  }
-
   .mainAmount {
     font-size: 20px;
   }
@@ -550,15 +407,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .detailCancelCuotasBtn,
-  .detailPrepayActionBtn,
-  .detailAdelantarActionBtn,
   .dot {
     transition: none;
     transform: none;
   }
-  .editHeaderBtn,
-  .deleteHeaderBtn,
   .progressBarFill {
     transition: none;
     animation: none;

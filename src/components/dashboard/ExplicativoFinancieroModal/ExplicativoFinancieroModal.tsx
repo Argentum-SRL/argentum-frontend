@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
-import { X, Sparkles, TrendingUp, Activity, Layers, CheckCircle2 } from '@/components/ui/icons'
+import { Sparkles, TrendingUp, Activity, Layers, CheckCircle2 } from '@/components/ui/icons'
 import Modal from '@/components/ui/Modal/Modal'
+import { Button, IconButton, ModalFooter } from '@/components/ui'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import styles from './ExplicativoFinancieroModal.module.css'
 
@@ -18,7 +19,22 @@ export const ExplicativoFinancieroModal: React.FC<ExplicativoFinancieroModalProp
   const [activeTab, setActiveTab] = useState<'perfil' | 'proyeccion'>(initialTab)
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} showHeader={false} noPadding ariaLabel="Guía de tu perfil y tu fin de mes">
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      showHeader={false}
+      noPadding
+      ariaLabel="Guía de tu perfil y tu fin de mes"
+      footer={
+        <ModalFooter
+          primary={
+            <Button type="button" variant="primary" fullWidth onClick={onClose}>
+              Entendido
+            </Button>
+          }
+        />
+      }
+    >
       <div className={styles.modalRoot} data-modal-frame>
         {/* Header con estética Senior Fintech */}
         <div className={styles.header}>
@@ -31,14 +47,12 @@ export const ExplicativoFinancieroModal: React.FC<ExplicativoFinancieroModalProp
               <p className={styles.headerSubtitle}>Cómo leer tu perfil y tu fin de mes</p>
             </div>
           </div>
-          <button
-            type="button"
-            className={styles.closeButton}
+          <IconButton
+            variant="close"
+            size="md"
             onClick={onClose}
             aria-label="Cerrar guía"
-          >
-            <X size={18} />
-          </button>
+          />
         </div>
 
         {/* Selector de pestañas oficial */}
@@ -137,17 +151,6 @@ export const ExplicativoFinancieroModal: React.FC<ExplicativoFinancieroModalProp
               </div>
             </div>
           )}
-        </div>
-
-        {/* Footer con acción clara */}
-        <div className={styles.footer}>
-          <button
-            type="button"
-            className={styles.actionButton}
-            onClick={onClose}
-          >
-            Entendido
-          </button>
         </div>
       </div>
     </Modal>

@@ -10,10 +10,12 @@ import {
 } from '@/components/ui/icons'
 import type { Usuario } from '@/types'
 import { useModal } from '@/hooks/useModal'
+import { useViewport } from '@/hooks/useViewport'
 import { sileo } from 'sileo'
 import usuarioService from '@/services/usuario.service'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { getFotoUrl } from '@/utils/fotoUrl'
+import { Button, IconButton } from '@/components/ui'
 import styles from '../PerfilPage.module.css'
 
 interface ProfileHeroProps {
@@ -29,6 +31,7 @@ export const ProfileHero: React.FC<ProfileHeroProps> = ({
   onOpenCrop,
   onEditDatos,
 }) => {
+  const { esCelular } = useViewport()
   const { confirm } = useModal()
   const [fotoError, setFotoError] = React.useState(false)
 
@@ -146,9 +149,10 @@ export const ProfileHero: React.FC<ProfileHeroProps> = ({
             </div>
 
             {!isGoogle && fotoUrl && (
-              <button
-                type="button"
-                className={styles.deletePhotoBtn}
+              <IconButton
+                variant="danger-ghost"
+                size="sm"
+                className={styles.deletePhotoPos}
                 onClick={(e) => {
                   e.stopPropagation()
                   handleDeletePhoto()
@@ -156,8 +160,8 @@ export const ProfileHero: React.FC<ProfileHeroProps> = ({
                 title="Eliminar foto de perfil"
                 aria-label="Eliminar foto de perfil"
               >
-                <Trash2 size={12} />
-              </button>
+                <Trash2 size={13} aria-hidden="true" />
+              </IconButton>
             )}
           </div>
 
@@ -229,16 +233,28 @@ export const ProfileHero: React.FC<ProfileHeroProps> = ({
 
         {/* Right: Acción directa de edición de datos personales */}
         <div className={styles.heroActionZone}>
-          <button
-            type="button"
-            className={styles.editProfileHeroBtn}
-            onClick={onEditDatos}
-            title="Editar datos personales"
-            aria-label="Editar datos personales"
-          >
-            <Edit3 size={14} />
-            <span className={styles.editProfileHeroBtnText}>Editar perfil</span>
-          </button>
+          {esCelular ? (
+            <IconButton
+              variant="subtle"
+              size="md"
+              onClick={onEditDatos}
+              title="Editar datos personales"
+              aria-label="Editar datos personales"
+            >
+              <Edit3 size={14} aria-hidden="true" />
+            </IconButton>
+          ) : (
+            <Button
+              variant="secondary"
+              size="sm"
+              shape="pill"
+              leftIcon={<Edit3 size={14} />}
+              onClick={onEditDatos}
+              title="Editar datos personales"
+            >
+              Editar perfil
+            </Button>
+          )}
         </div>
       </div>
     </div>

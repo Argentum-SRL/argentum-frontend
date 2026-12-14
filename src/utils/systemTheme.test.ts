@@ -136,15 +136,16 @@ describe('systemTheme — sincronización de barras del sistema en móviles y PW
   it('alinea los colores base de app exactamente con --page en index.css', () => {
     const cssPath = path.resolve(process.cwd(), 'src/index.css')
     const css = fs.readFileSync(cssPath, 'utf-8')
+    const html = fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf-8')
 
     expect(css).toContain(`--page: ${SYSTEM_BAR_COLORS.app.light};`)
     expect(css).toContain(`--page: ${SYSTEM_BAR_COLORS.app.dark};`)
-    expect(css).toContain(`--lunar-bg: ${SYSTEM_BAR_COLORS.loading.light};`)
-    expect(css).toContain(`--lunar-bg: ${SYSTEM_BAR_COLORS.loading.dark};`)
     expect(css).toContain(`--auth-hero-bg: ${SYSTEM_BAR_COLORS.authHero.light};`)
     expect(css).toContain(`--auth-hero-bg: ${SYSTEM_BAR_COLORS.authHero.dark};`)
     expect(css).toContain(`--dashboard-hero-bg: ${SYSTEM_BAR_COLORS.dashboardHero.light};`)
     expect(css).toContain(`--dashboard-hero-bg: ${SYSTEM_BAR_COLORS.dashboardHero.dark};`)
+    expect(html).toContain(SYSTEM_BAR_COLORS.loading.light)
+    expect(html).toContain(SYSTEM_BAR_COLORS.loading.dark)
   })
 
   it('consolida etiquetas meta theme-color, elimina media queries obsoletas y preserva status bar default', () => {
@@ -201,9 +202,9 @@ describe('systemTheme — sincronización de barras del sistema en móviles y PW
     expect(getActiveSystemBarSurface()).toBe('app')
     expect(metas.find((m) => m.attrs.name === 'theme-color')?.attrs.content).toBe('#F5F4F0')
 
-    // Alternar nuevamente a modo oscuro en app -> --page (#0E1117)
+    // Alternar nuevamente a modo oscuro en app -> --page (#0B0F17)
     syncSystemBarsForTheme(true)
-    expect(metas.find((m) => m.attrs.name === 'theme-color')?.attrs.content).toBe('#0E1117')
+    expect(metas.find((m) => m.attrs.name === 'theme-color')?.attrs.content).toBe('#0B0F17')
   })
 
   it('index.html no bloquea colores con !important ni alterna a black-translucent', () => {
@@ -257,11 +258,11 @@ describe('systemTheme — sincronización de barras del sistema en móviles y PW
     expect(sameMeta).toBe(firstMeta)
 
     // Cambio de color: reemplaza el nodo por una instancia nueva en <head>
-    updateSystemBars('#0E1117', true)
+    updateSystemBars('#0B0F17', true)
     const replacedMetas = metas.filter((m) => m.attrs.name === 'theme-color')
     expect(replacedMetas).toHaveLength(1)
     expect(replacedMetas[0]).not.toBe(firstMeta)
-    expect(replacedMetas[0].attrs.content).toBe('#0E1117')
+    expect(replacedMetas[0].attrs.content).toBe('#0B0F17')
     expect(replacedMetas[0].id).toBe('meta-theme-color')
   })
 
@@ -276,7 +277,7 @@ describe('systemTheme — sincronización de barras del sistema en móviles y PW
 
     // Cambio a modo oscuro con 'surface' arriba del stack
     syncSystemBarsForTheme(true)
-    expect(metas.find((m) => m.attrs.name === 'theme-color')?.attrs.content).toBe('#161B24')
+    expect(metas.find((m) => m.attrs.name === 'theme-color')?.attrs.content).toBe('#131924')
 
     // Se monta encima un fondo atmosférico (p. ej. error boundary / overlay fullscreen)
     const unregisterAtmos = registerSystemBarSurface('atmospheric')
@@ -292,7 +293,7 @@ describe('systemTheme — sincronización de barras del sistema en móviles y PW
     // Al desmontar 'atmospheric', regresa al fallback base 'app' (--page oscuro)
     unregisterAtmos()
     expect(getActiveSystemBarSurface()).toBe('app')
-    expect(metas.find((m) => m.attrs.name === 'theme-color')?.attrs.content).toBe('#0E1117')
+    expect(metas.find((m) => m.attrs.name === 'theme-color')?.attrs.content).toBe('#0B0F17')
 
     // Superficie 'authHero' sincroniza con el borde superior del hero marino móvil
     const unregisterAuthHero = registerSystemBarSurface('authHero')
@@ -312,7 +313,7 @@ describe('systemTheme — sincronización de barras del sistema en móviles y PW
     expect(metas.find((m) => m.attrs.name === 'theme-color')?.attrs.content).toBe('#08101E')
     unregisterDashboardHero()
     expect(getActiveSystemBarSurface()).toBe('app')
-    expect(metas.find((m) => m.attrs.name === 'theme-color')?.attrs.content).toBe('#0E1117')
+    expect(metas.find((m) => m.attrs.name === 'theme-color')?.attrs.content).toBe('#0B0F17')
   })
 
   it('sincroniza tokens de index.css, public/manifest.json y reglas sin transición de fondo en raíz', () => {
@@ -327,7 +328,11 @@ describe('systemTheme — sincronización de barras del sistema en móviles y PW
     // Tokens light & dark alineados exactamente con SYSTEM_BAR_COLORS
     expect(css).toContain(`--surface: ${SYSTEM_BAR_COLORS.surface.light};`)
     expect(css).toContain(`--surface: ${SYSTEM_BAR_COLORS.surface.dark};`)
-    expect(css).toContain(`--lunar-bg-deep: ${SYSTEM_BAR_COLORS.atmospheric.dark};`)
+    const atmosCss = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/components/ui/AtmosphericBackground/AtmosphericBackground.module.css'),
+      'utf-8',
+    )
+    expect(atmosCss).toContain(SYSTEM_BAR_COLORS.atmospheric.dark)
 
     // HTML y body leen --system-bar-bg sin animar background-color
     expect(css).toMatch(/html\s*\{[^}]*transition:\s*color\s+/s)
@@ -515,7 +520,8 @@ describe('systemTheme — sincronización de barras del sistema en móviles y PW
     expect(dashCss).toMatch(/@media\s*\(max-width:\s*767\.98px\)\s*\{[^}]*\.header\s*\{[^}]*padding-top:\s*0;/s)
 
     const repiteCss = read('src/pages/app/lo-que-se-repite/LoQueSeRepitePage.module.css')
-    expect(repiteCss).toMatch(/\.root\s*\{[^}]*padding:\s*0\s+0\s+40px;/s)
+    const repiteRootBlock = repiteCss.match(/\.root\s*\{([^}]*)\}/s)?.[1] ?? ''
+    expect(repiteRootBlock).not.toMatch(/padding-top|padding\s*:|env\(safe-area-inset-top/i)
 
     const analisisCss = read('src/pages/app/analisis/AnalisisPage.module.css')
     expect(analisisCss).toMatch(/@media\s*\(max-width:\s*767\.98px\)\s*\{\s*\.page\s*\{\s*padding-top:\s*0;\s*\}/s)

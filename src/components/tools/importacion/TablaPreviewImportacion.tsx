@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react'
-import { LunarLoader } from '@/components/ui'
+import { Checkbox, LunarLoader } from '@/components/ui'
 import SelectInput from '@/components/ui/SelectInput/SelectInput'
 import { CategoriaIcon } from '@/components/ui/CategoriaIcon'
 import { formatFechaCorta, formatMonto } from '@/utils/format'
@@ -150,7 +150,7 @@ export const TablaPreviewImportacion: React.FC<TablaPreviewImportacionProps> = (
   // Si no se cargó el estado local, mostrar spinner lunar
   if (rowStates.length === 0) {
     return (
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, padding: 32, color: 'var(--text-3)' }}>
+      <div className={styles.previewLoading}>
         <LunarLoader size={20} color="var(--primary)" />
         <span>Procesando vista previa...</span>
       </div>
@@ -193,12 +193,10 @@ export const TablaPreviewImportacion: React.FC<TablaPreviewImportacionProps> = (
                   className={`${styles.tr} ${!rowState.incluir ? styles.trDisabled : ''}`}
                 >
                   <td className={styles.tdCheck}>
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       checked={rowState.incluir}
-                      onChange={(e) => handleCheckboxChange(idx, e.target.checked)}
-                      className={styles.checkbox}
-                      aria-label="Incluir transacción"
+                      onChange={(checked) => handleCheckboxChange(idx, checked)}
+                      aria-label={`Incluir ${tx.descripcion}`}
                     />
                   </td>
                   <td className={styles.tdFecha}>{fechaFormateada}</td>
@@ -274,15 +272,12 @@ export const TablaPreviewImportacion: React.FC<TablaPreviewImportacionProps> = (
               {/* Encabezado: Fecha + Incluir */}
               <div className={styles.cardHeader}>
                 <span className={styles.cardFecha}>{fechaFormateada}</span>
-                <label className={styles.cardCheckLabel}>
-                  <input
-                    type="checkbox"
-                    checked={rowState.incluir}
-                    onChange={(e) => handleCheckboxChange(idx, e.target.checked)}
-                    className={styles.checkbox}
-                  />
-                  <span className={styles.cardCheckText}>Incluir</span>
-                </label>
+                <Checkbox
+                  checked={rowState.incluir}
+                  onChange={(checked) => handleCheckboxChange(idx, checked)}
+                  label="Incluir"
+                  aria-label={`Incluir ${tx.descripcion}`}
+                />
               </div>
 
               {/* Cuerpo: Descripción y Titular */}

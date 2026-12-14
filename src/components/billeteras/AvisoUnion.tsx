@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { sileo } from 'sileo'
 import { Wallet } from '@/components/ui/icons'
+import { Button } from '@/components/ui'
 import contenedoresService from '@/services/contenedores.service'
 import type { Contenedor } from '@/types'
 import { getErrorMessage } from '@/utils/errorMessages'
@@ -41,9 +42,10 @@ export default function AvisoUnion({ contenedor, onResuelto }: AvisoUnionProps) 
         <p className={styles.sub}>Tus saldos y tu historial no cambiaron.</p>
       </div>
       <div className={styles.acciones}>
-        <button
+        <Button
           type="button"
-          className={styles.separar}
+          variant="secondary"
+          size="sm"
           disabled={enviando}
           onClick={() =>
             void resolver(async () => {
@@ -53,15 +55,16 @@ export default function AvisoUnion({ contenedor, onResuelto }: AvisoUnionProps) 
           }
         >
           Separar
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
-          className={styles.listo}
+          variant="primary"
+          size="sm"
           disabled={enviando}
           onClick={() => void resolver(() => contenedoresService.avisoVisto(contenedor.id))}
         >
           Está bien
-        </button>
+        </Button>
       </div>
     </div>
   )

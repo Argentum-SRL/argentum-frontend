@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react'
+import { useState, useEffect, useCallback, useMemo, useId } from 'react'
 import {
   ResponsiveContainer,
   BarChart,
@@ -57,6 +57,11 @@ export default function ComparativaCiclosCard({
 }: ComparativaCiclosCardProps) {
   const { theme } = useTheme()
   const isDark = theme === 'dark'
+  const svgIdPrefix = useId().replace(/:/g, '')
+  const cicloAGradId = `${svgIdPrefix}-compCicloAGrad`
+  const cicloBGradId = `${svgIdPrefix}-compCicloBGrad`
+  const barADepthId = `${svgIdPrefix}-compBarADepth`
+  const barBDepthId = `${svgIdPrefix}-compBarBDepth`
   const [activeIndex, setActiveIndex] = useState<number | null>(null)
   const [vistaModoInterno, setVistaModoInterno] = useState<'diferencias' | 'grafico'>('diferencias')
   const vistaModo = vistaModoExterno ?? vistaModoInterno
@@ -279,7 +284,7 @@ export default function ComparativaCiclosCard({
           {mostrarAtajoAnioPasado(data, cicloBKey || data.ciclo_b.clave) && (
             <Button
               variant="secondary"
-              className={styles.anioPasadoBtn}
+              size="sm"
               onClick={() => {
                 const claveAnt = data.ciclo_anio_pasado
                 if (!claveAnt) {
@@ -407,35 +412,34 @@ export default function ComparativaCiclosCard({
                     onMouseLeave={() => setActiveIndex(null)}
                   >
                   <defs>
-                    <linearGradient id="compCicloAGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#FFA07A" />
-                      <stop offset="100%" stopColor="#FF6E40" />
+                    <linearGradient id={cicloAGradId} x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="var(--chart-accent-a-start)" />
+                      <stop offset="100%" stopColor="var(--chart-accent-a-end)" />
                     </linearGradient>
-                    <linearGradient id="compCicloBGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor={isDark ? '#94A3B8' : '#CBD5E1'} />
-                      <stop offset="100%" stopColor={isDark ? '#64748B' : '#94A3B8'} />
+                    <linearGradient id={cicloBGradId} x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="var(--chart-accent-b-start)" />
+                      <stop offset="100%" stopColor="var(--chart-accent-b-end)" />
                     </linearGradient>
-                    <filter id="compBarADepth" x="-30%" y="-20%" width="160%" height="150%">
-                      <feDropShadow dx="0" dy="6" stdDeviation="6" floodColor={isDark ? '#000000' : '#0F172A'} floodOpacity={isDark ? '0.65' : '0.25'} />
-                      <feDropShadow dx="0" dy="2" stdDeviation="4" floodColor="#FF6E40" floodOpacity={isDark ? '0.4' : '0.2'} />
+                    {/* Sombra neutra limpia para barra activa (sin glows decorativos de color) */}
+                    <filter id={barADepthId} x="-30%" y="-20%" width="160%" height="150%">
+                      <feDropShadow dx="0" dy="4" stdDeviation="4" floodColor={isDark ? '#000000' : '#0D192D'} floodOpacity={isDark ? '0.35' : '0.14'} />
                     </filter>
-                    <filter id="compBarBDepth" x="-30%" y="-20%" width="160%" height="150%">
-                      <feDropShadow dx="0" dy="6" stdDeviation="6" floodColor={isDark ? '#000000' : '#0F172A'} floodOpacity={isDark ? '0.65' : '0.25'} />
-                      <feDropShadow dx="0" dy="2" stdDeviation="4" floodColor="#64748B" floodOpacity={isDark ? '0.4' : '0.2'} />
+                    <filter id={barBDepthId} x="-30%" y="-20%" width="160%" height="150%">
+                      <feDropShadow dx="0" dy="4" stdDeviation="4" floodColor={isDark ? '#000000' : '#0D192D'} floodOpacity={isDark ? '0.35' : '0.14'} />
                     </filter>
                   </defs>
 
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--chart-grid)" />
                   <XAxis
                     dataKey="categoria_nombre"
                     tickLine={false}
                     axisLine={false}
-                    tick={{ fill: 'var(--text-2)', fontSize: 11 }}
+                    tick={{ fill: 'var(--chart-axis)', fontSize: 11 }}
                   />
                   <YAxis
                     tickLine={false}
                     axisLine={false}
-                    tick={{ fill: 'var(--text-2)', fontSize: 11 }}
+                    tick={{ fill: 'var(--chart-axis)', fontSize: 11 }}
                     tickFormatter={(val: number) => formatMontoCorto(val, monedaVisual)}
                     width={66}
                   />
@@ -481,10 +485,10 @@ export default function ComparativaCiclosCard({
                       return (
                         <Cell
                           key={`bar-a-${idx}`}
-                          fill="url(#compCicloAGrad)"
+                          fill={`url(#${cicloAGradId})`}
                           style={{
                             opacity: isAnyHovered ? (isHovered ? 1 : 0.38) : 1,
-                            filter: isHovered ? 'url(#compBarADepth)' : undefined,
+                            filter: isHovered ? `url(#${barADepthId})` : undefined,
                             transform: isHovered ? 'translateY(-2px)' : 'none',
                             transformOrigin: 'bottom',
                             transition: prefersReducedMotion ? 'none' : 'opacity 0.2s ease, transform 0.2s ease, filter 0.2s ease',
@@ -506,10 +510,10 @@ export default function ComparativaCiclosCard({
                       return (
                         <Cell
                           key={`bar-b-${idx}`}
-                          fill="url(#compCicloBGrad)"
+                          fill={`url(#${cicloBGradId})`}
                           style={{
                             opacity: isAnyHovered ? (isHovered ? 1 : 0.38) : 1,
-                            filter: isHovered ? 'url(#compBarBDepth)' : undefined,
+                            filter: isHovered ? `url(#${barBDepthId})` : undefined,
                             transform: isHovered ? 'translateY(-2px)' : 'none',
                             transformOrigin: 'bottom',
                             transition: prefersReducedMotion ? 'none' : 'opacity 0.2s ease, transform 0.2s ease, filter 0.2s ease',
@@ -524,11 +528,11 @@ export default function ComparativaCiclosCard({
 
               <div className={styles.legendRow}>
                 <span className={styles.legendItem}>
-                  <span className={styles.dot} style={{ background: '#FF6E40' }} />
+                  <span className={styles.dot} style={{ background: 'var(--chart-accent-a-end)' }} />
                   {etiquetaA}
                 </span>
                 <span className={styles.legendItem}>
-                  <span className={styles.dot} style={{ background: isDark ? '#94A3B8' : '#64748B' }} />
+                  <span className={styles.dot} style={{ background: 'var(--chart-accent-b-end)' }} />
                   {etiquetaB}
                 </span>
               </div>
@@ -593,13 +597,16 @@ export default function ComparativaCiclosCard({
             </div>
           ))}
           {data.categorias.length > 8 && (
-            <button
-              type="button"
-              className={styles.verMasBtn}
-              onClick={() => setMostrarTodas(!mostrarTodas)}
-            >
-              {mostrarTodas ? 'Ver menos' : `Ver todas (${data.categorias.length})`}
-            </button>
+            <div className={styles.verMasWrap}>
+              <Button
+                variant="ghost"
+                size="sm"
+                shape="pill"
+                onClick={() => setMostrarTodas(!mostrarTodas)}
+              >
+                {mostrarTodas ? 'Ver menos' : `Ver todas (${data.categorias.length})`}
+              </Button>
+            </div>
           )}
         </div>
           )}

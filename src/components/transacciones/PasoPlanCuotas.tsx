@@ -10,7 +10,8 @@ interface PasoPlanCuotasProps {
   slideClassName: string
   header: ReactNode
   onContinuar: () => void
-  onAtras: () => void
+  /** Pie del paso (Atrás / Continuar), el mismo de los otros pasos del modal */
+  footer: ReactNode
   calculo: CalculoCuotasResumenProps
 }
 
@@ -18,31 +19,28 @@ export default function PasoPlanCuotas({
   slideClassName,
   header,
   onContinuar,
-  onAtras,
+  footer,
   calculo,
 }: PasoPlanCuotasProps) {
   return (
     <div className={slideClassName} data-modal-frame>
       <form
         className={styles.formContainer}
+        noValidate
         onSubmit={(e) => {
           e.preventDefault()
           onContinuar()
         }}
       >
-        <div
-          className={`${styles.formBody} ${styles.formBodyWithHeader}`}
-          data-modal-block
-        >
+        <div className={`${styles.formBody} ${styles.formBodyWithHeader}`}>
           {header}
 
-          <CalculoCuotasResumen {...calculo} />
+          <div data-modal-block>
+            <CalculoCuotasResumen {...calculo} />
+          </div>
         </div>
 
-        <div className={styles.formFooter}>
-          <button type="button" className={styles.cancelBtn} onClick={onAtras}>Atrás</button>
-          <button type="submit" className={styles.submitBtn}>Continuar</button>
-        </div>
+        {footer}
       </form>
     </div>
   )

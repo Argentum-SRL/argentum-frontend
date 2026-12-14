@@ -14,7 +14,7 @@
   /* Estados semánticos mapeados a la paleta de Argentum */
   --sileo-state-success: var(--success);
   --sileo-state-error: var(--error);
-  --sileo-state-warning: var(--gold);
+  --sileo-state-warning: var(--warning-text);
   --sileo-state-info: var(--primary);
   --sileo-state-action: var(--primary);
   --sileo-state-loading: var(--silver);
@@ -50,16 +50,16 @@ section[data-sileo-viewport][data-position] [data-sileo-toast] {
   min-width: 0;
   height: auto;
   min-height: 44px;
-  padding: 10px 18px 10px 12px;
+  padding: var(--space-md) var(--space-lg);
   box-sizing: border-box;
   border: 1px solid var(--border);
   border-radius: 22px;
-  background: var(--surface);
+  background: var(--surface-3);
   color: var(--text);
   font-family: inherit;
   text-align: center;
   white-space: normal;
-  box-shadow: var(--elevation-lg);
+  box-shadow: var(--elevation-xl);
   filter: none;
   contain: none;
   overflow: visible;
@@ -81,7 +81,7 @@ section[data-sileo-viewport][data-position] [data-sileo-toast]:focus-visible {
 :root[data-theme="dark"] section[data-sileo-viewport][data-position] [data-sileo-toast],
 .dark section[data-sileo-viewport][data-position] [data-sileo-toast],
 [data-theme="dark"] section[data-sileo-viewport][data-position] [data-sileo-toast] {
-  border-color: rgba(255, 255, 255, 0.1);
+  border-color: var(--border);
 }
 
 /* Cabecera en flujo normal (anula posicionamiento absoluto y recorte de sileo) */
@@ -153,7 +153,7 @@ section[data-sileo-viewport][data-position] [data-sileo-toast] [data-sileo-title
   font-family: inherit;
   font-size: 0.8125rem;
   font-weight: 600;
-  line-height: 1.4;
+  line-height: var(--leading-snug);
   letter-spacing: -0.01em;
   text-transform: none;
   text-align: center;
@@ -192,7 +192,7 @@ section[data-sileo-viewport][data-position] [data-sileo-toast] [data-sileo-descr
   margin: 0;
   font-family: inherit;
   font-size: 0.8125rem;
-  line-height: 1.4;
+  line-height: var(--leading-normal);
   color: var(--text-2);
   text-align: center;
   text-wrap: balance;
@@ -209,7 +209,7 @@ section[data-sileo-viewport][data-position] [data-sileo-toast] [data-sileo-butto
   align-items: center;
   justify-content: center;
   margin-top: 8px;
-  padding: 0 14px;
+  padding: 0 var(--control-pad-x);
   min-height: 32px;
   font-family: inherit;
   font-weight: 600;

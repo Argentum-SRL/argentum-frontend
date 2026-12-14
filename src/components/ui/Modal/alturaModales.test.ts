@@ -81,28 +81,22 @@ const EXCEPCIONES: ExcepcionAltura[] = [
     motivo: 'lista desplegable acotada de SelectInput (320px)',
   },
   {
+    archivo: 'src/components/ui/PhoneCountrySelect/PhoneCountrySelect.module.css',
+    selector: '.panel',
+    propiedad: 'max-height',
+    motivo: 'listado desplegable scrolleable de países en desktop (280px, análogo a SelectInput)',
+  },
+  {
     archivo: 'src/components/transacciones/FilterBar.parte1.css',
     selector: '.popoverList',
     propiedad: 'max-height',
     motivo: 'desplegable de escritorio de FilterBar (250px, fuera del modal)',
   },
   {
-    archivo: 'src/components/goals/GoalDetailModal.module.css',
-    selector: '.footer::before',
-    propiedad: 'height',
-    motivo: 'degradado absoluto sobre el borde del pie, no espaciador en flujo',
-  },
-  {
     archivo: 'src/components/suscripciones/SuscripcionModal.module.css',
     selector: '.equivalenteMonto',
     propiedad: 'flex',
     motivo: 'flex-basis horizontal en fila, no fija altura del modal',
-  },
-  {
-    archivo: 'src/components/ui/ConfirmModal/ConfirmModal.module.css',
-    selector: '.confirmBtn',
-    propiedad: 'flex',
-    motivo: 'flex-basis horizontal de botón del pie en fila, no fija altura',
   },
   {
     archivo: 'src/components/transacciones/GruposCuotasTab.parte3.css',
@@ -147,28 +141,10 @@ const EXCEPCIONES: ExcepcionAltura[] = [
     motivo: 'estado vacío de pestaña GruposCuotasTab, fuera de modal',
   },
   {
-    archivo: 'src/pages/app/dashboard/DashboardPage.parte1.css',
-    selector: '.chartCardContent',
-    propiedad: 'min-height',
-    motivo: 'tarjeta de gráfico de pantalla Dashboard, no es un modal',
-  },
-  {
-    archivo: 'src/pages/app/dashboard/DashboardPage.parte2.css',
-    selector: '.emptyState',
-    propiedad: 'padding',
-    motivo: 'estado vacío de pantalla Dashboard, no es un modal',
-  },
-  {
     archivo: 'src/pages/app/dashboard/DashboardPage.parte2.css',
     selector: '.errorState',
     propiedad: 'padding',
     motivo: 'estado de error de pantalla Dashboard, no es un modal',
-  },
-  {
-    archivo: 'src/pages/app/dashboard/DashboardPage.parte3.css',
-    selector: '.root::after',
-    propiedad: 'height',
-    motivo: 'espaciador de pantalla Dashboard, no es un modal',
   },
   {
     archivo: 'src/pages/app/perfil/PerfilPage.parte1.css',

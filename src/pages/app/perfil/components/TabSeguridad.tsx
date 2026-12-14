@@ -28,12 +28,11 @@ import { useModal } from '@/hooks/useModal'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { leerErrorDescarga } from '@/utils/errorDescarga'
 import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
-import fieldStyles from '@/components/ui/Field/Field.module.css'
 import { getPasswordRequirements, validatePassword, validatePasswordConfirmation } from '@/utils/password.utils'
 import { EliminarCuentaModal } from './EliminarCuentaModal'
 import perfilStyles from '../PerfilPage.module.css'
 import localStyles from './TabSeguridad.module.css'
-import { LunarLoader, PerfilSeguridadSkeleton } from '@/components/ui'
+import { Button, Field, IconButton, Switch, PerfilSeguridadSkeleton } from '@/components/ui'
 
 interface TabSeguridadProps {
   usuario: Usuario | null
@@ -62,6 +61,8 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
   const [passwordConfirm, setPasswordConfirm] = useState('')
   const [showPwActual, setShowPwActual] = useState(false)
   const [showPwNueva, setShowPwNueva] = useState(false)
+  const [showPwConfirm, setShowPwConfirm] = useState(false)
+  const [touchedPw, setTouchedPw] = useState<{ actual?: boolean; nueva?: boolean; confirm?: boolean }>({})
   const [isSavingPw, setIsSavingPw] = useState(false)
   const [pwError, setPwError] = useState<string | null>(null)
 
@@ -74,6 +75,10 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
     setPasswordActual('')
     setPasswordNueva('')
     setPasswordConfirm('')
+    setShowPwActual(false)
+    setShowPwNueva(false)
+    setShowPwConfirm(false)
+    setTouchedPw({})
     setPwError(null)
     setFieldErrors({})
   }
@@ -81,8 +86,32 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const pwFormRef = useRef<HTMLFormElement>(null)
 
+  const validarPwActual = (val: string): string | null =>
+    usuario?.password_configurada && !val.trim()
+      ? 'Ingresá tu contraseña actual para confirmar el cambio.'
+      : null
+
+  const validarPwNueva = (val: string): string | null => {
+    if (usuario?.password_configurada && passwordActual && passwordActual === val) {
+      return 'La nueva contraseña no puede ser idéntica a tu contraseña actual.'
+    }
+    return validatePassword(val)
+  }
+
+  const validarPwConfirm = (val: string): string | null =>
+    validatePasswordConfirmation(passwordNueva, val)
+
+  const pwActualError =
+    fieldErrors.password_actual || (touchedPw.actual ? validarPwActual(passwordActual) : null)
+  const pwNuevaError =
+    fieldErrors.password_nueva || (touchedPw.nueva ? validarPwNueva(passwordNueva) : null)
+  const pwConfirmError =
+    fieldErrors.password_nueva_confirmacion ||
+    (touchedPw.confirm ? validarPwConfirm(passwordConfirm) : null)
+
   const handleSavePassword = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (isSavingPw) return
     setPwError(null)
     setFieldErrors({})
 
@@ -191,8 +220,8 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
     })
   }
 
-  const handleTogglePermisoMensajes = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setPermisoMensajes(e.target.checked)
+  const handleTogglePermisoMensajes = (checked: boolean) => {
+    setPermisoMensajes(checked)
   }
 
   const handleSaveAll = async (e?: React.FormEvent) => {
@@ -273,7 +302,7 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
           {/* Card 1: Acceso y Autenticación */}
           <section className={perfilStyles.sectionCard}>
             <div className={perfilStyles.sectionHeader}>
-              <div className={perfilStyles.sectionIconWrap} style={{ color: '#2563eb' }}>
+              <div className={perfilStyles.sectionIconWrap} style={{ color: 'var(--info)' }}>
                 <Shield size={18} />
               </div>
               <div className={perfilStyles.sectionHeaderText}>
@@ -304,24 +333,24 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
 
                 <div className={localStyles.rowActions}>
                   {!usuario?.email_verificado && usuario?.email && (
-                    <button
-                      type="button"
-                      className={localStyles.btnPrimary}
+                    <Button
+                      variant="primary"
+                      size="sm"
                       onClick={onVerificarEmail}
                     >
                       Reenviar código
-                    </button>
+                    </Button>
                   )}
                   {usuario?.auth_provider !== 'google' && (
-                    <button
-                      type="button"
-                      className={localStyles.btnSecondary}
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      leftIcon={<Edit3 size={14} />}
                       onClick={onEditEmail}
                       title="Cambiar correo electrónico"
                     >
-                      <Edit3 size={13} />
-                      <span>Cambiar</span>
-                    </button>
+                      Cambiar
+                    </Button>
                   )}
                 </div>
               </div>
@@ -351,14 +380,14 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
 
                   {!isEditingPassword && (
                     <div className={localStyles.rowActions}>
-                      <button
-                        type="button"
-                        className={localStyles.btnSecondary}
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        leftIcon={<Key size={14} />}
                         onClick={() => setIsEditingPassword(true)}
                       >
-                        <Key size={13} />
-                        <span>{usuario?.password_configurada ? 'Cambiar contraseña' : 'Crear contraseña'}</span>
-                      </button>
+                        {usuario?.password_configurada ? 'Cambiar contraseña' : 'Crear contraseña'}
+                      </Button>
                     </div>
                   )}
                 </div>
@@ -372,141 +401,116 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
                     className={localStyles.passwordExpandPanel}
                   >
                     {pwError && (
-                      <div className={localStyles.alertError}>
-                        <AlertCircle size={14} />
+                      <div className={localStyles.alertError} role="alert">
+                        <AlertCircle size={14} aria-hidden="true" />
                         <span>{pwError}</span>
                       </div>
                     )}
 
                     {usuario?.password_configurada && (
-                      <div className={localStyles.fieldGroup}>
-                        <label htmlFor="pw-actual-input" className={localStyles.fieldLabel}>
-                          Contraseña actual
-                        </label>
-                        <div className={localStyles.inputWrap}>
-                          <input
-                            id="pw-actual-input"
-                            name="current_account_pw"
-                            type={showPwActual ? 'text' : 'password'}
-                            autoComplete="current-password"
-                            className={localStyles.fieldInput}
-                            value={passwordActual}
-                            onChange={(e) => {
-                              setPasswordActual(e.target.value)
-                              if (fieldErrors.password_actual) {
-                                setFieldErrors((p) => ({ ...p, password_actual: '' }))
-                              }
-                            }}
-                            aria-invalid={fieldErrors.password_actual ? true : undefined}
-                            aria-describedby={
-                              fieldErrors.password_actual
-                                ? 'pw-actual-input-error'
-                                : undefined
-                            }
-                            placeholder="Ingresá tu contraseña actual"
-                            required
-                          />
-                          <button
-                            type="button"
-                            className={localStyles.eyeToggleBtn}
-                            onClick={() => setShowPwActual(!showPwActual)}
-                            tabIndex={-1}
+                      <Field
+                        id="pw-actual-input"
+                        name="password_actual"
+                        label="Contraseña actual"
+                        type={showPwActual ? 'text' : 'password'}
+                        autoComplete="current-password"
+                        enterKeyHint="next"
+                        value={passwordActual}
+                        onChange={(val) => {
+                          setPasswordActual(val)
+                          if (fieldErrors.password_actual) {
+                            setFieldErrors((p) => ({ ...p, password_actual: '' }))
+                          }
+                          if (pwError) setPwError(null)
+                        }}
+                        onBlur={() => setTouchedPw((prev) => ({ ...prev, actual: true }))}
+                        error={pwActualError}
+                        placeholder="Ingresá tu contraseña actual"
+                        className={localStyles.pwField}
+                        rightSlot={
+                          <IconButton
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setShowPwActual((v) => !v)}
                             aria-label={showPwActual ? 'Ocultar contraseña actual' : 'Mostrar contraseña actual'}
+                            aria-pressed={showPwActual}
                           >
-                            {showPwActual ? <EyeOff size={15} /> : <Eye size={15} />}
-                          </button>
-                        </div>
-                        {fieldErrors.password_actual && (
-                          <p id="pw-actual-input-error" className={fieldStyles.error}>
-                            {fieldErrors.password_actual}
-                          </p>
-                        )}
-                      </div>
+                            {showPwActual ? <EyeOff size={15} aria-hidden="true" /> : <Eye size={15} aria-hidden="true" />}
+                          </IconButton>
+                        }
+                      />
                     )}
 
-                    <div className={localStyles.fieldGroup}>
-                      <label htmlFor="pw-nueva-input" className={localStyles.fieldLabel}>
-                        Nueva contraseña
-                      </label>
-                      <div className={localStyles.inputWrap}>
-                        <input
-                          id="pw-nueva-input"
-                          name="new_account_pw"
-                          type={showPwNueva ? 'text' : 'password'}
-                          autoComplete="new-password"
-                          className={localStyles.fieldInput}
-                          value={passwordNueva}
-                          onChange={(e) => {
-                            setPasswordNueva(e.target.value)
-                            if (fieldErrors.password_nueva) {
-                              setFieldErrors((p) => ({ ...p, password_nueva: '' }))
-                            }
-                          }}
-                          aria-invalid={fieldErrors.password_nueva ? true : undefined}
-                          aria-describedby={
-                            fieldErrors.password_nueva
-                              ? 'pw-nueva-input-error'
-                              : undefined
-                          }
-                          placeholder="Ingresá tu nueva contraseña"
-                          required
-                        />
-                        <button
-                          type="button"
-                          className={localStyles.eyeToggleBtn}
-                          onClick={() => setShowPwNueva(!showPwNueva)}
-                          tabIndex={-1}
+                    <Field
+                      id="pw-nueva-input"
+                      name="password_nueva"
+                      label="Nueva contraseña"
+                      type={showPwNueva ? 'text' : 'password'}
+                      autoComplete="new-password"
+                      enterKeyHint="next"
+                      value={passwordNueva}
+                      onChange={(val) => {
+                        setPasswordNueva(val)
+                        if (fieldErrors.password_nueva) {
+                          setFieldErrors((p) => ({ ...p, password_nueva: '' }))
+                        }
+                        if (pwError) setPwError(null)
+                      }}
+                      onBlur={() => setTouchedPw((prev) => ({ ...prev, nueva: true }))}
+                      error={pwNuevaError}
+                      placeholder="Ingresá tu nueva contraseña"
+                      className={localStyles.pwField}
+                      rightSlot={
+                        <IconButton
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setShowPwNueva((v) => !v)}
                           aria-label={showPwNueva ? 'Ocultar nueva contraseña' : 'Mostrar nueva contraseña'}
+                          aria-pressed={showPwNueva}
                         >
-                          {showPwNueva ? <EyeOff size={15} /> : <Eye size={15} />}
-                        </button>
-                      </div>
-                      {fieldErrors.password_nueva && (
-                        <p id="pw-nueva-input-error" className={fieldStyles.error}>
-                          {fieldErrors.password_nueva}
-                        </p>
-                      )}
-                    </div>
+                          {showPwNueva ? <EyeOff size={15} aria-hidden="true" /> : <Eye size={15} aria-hidden="true" />}
+                        </IconButton>
+                      }
+                    />
 
-                    <div className={localStyles.fieldGroup}>
-                      <label htmlFor="pw-confirm-input" className={localStyles.fieldLabel}>
-                        Confirmar nueva contraseña
-                      </label>
-                      <div className={localStyles.inputWrap}>
-                        <input
-                          id="pw-confirm-input"
-                          name="confirm_new_account_pw"
-                          type="password"
-                          autoComplete="new-password"
-                          className={localStyles.fieldInput}
-                          value={passwordConfirm}
-                          onChange={(e) => {
-                            setPasswordConfirm(e.target.value)
-                            if (fieldErrors.password_nueva_confirmacion) {
-                              setFieldErrors((p) => ({
-                                ...p,
-                                password_nueva_confirmacion: '',
-                              }))
-                            }
-                          }}
-                          aria-invalid={
-                            fieldErrors.password_nueva_confirmacion ? true : undefined
+                    <Field
+                      id="pw-confirm-input"
+                      name="password_nueva_confirmacion"
+                      label="Confirmar nueva contraseña"
+                      type={showPwConfirm ? 'text' : 'password'}
+                      autoComplete="new-password"
+                      enterKeyHint="done"
+                      value={passwordConfirm}
+                      onChange={(val) => {
+                        setPasswordConfirm(val)
+                        if (fieldErrors.password_nueva_confirmacion) {
+                          setFieldErrors((p) => ({
+                            ...p,
+                            password_nueva_confirmacion: '',
+                          }))
+                        }
+                        if (pwError) setPwError(null)
+                      }}
+                      onBlur={() => setTouchedPw((prev) => ({ ...prev, confirm: true }))}
+                      error={pwConfirmError}
+                      placeholder="Repetí la nueva contraseña"
+                      className={localStyles.pwField}
+                      rightSlot={
+                        <IconButton
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setShowPwConfirm((v) => !v)}
+                          aria-label={
+                            showPwConfirm
+                              ? 'Ocultar confirmación de contraseña'
+                              : 'Mostrar confirmación de contraseña'
                           }
-                          aria-describedby={
-                            fieldErrors.password_nueva_confirmacion
-                              ? 'pw-confirm-input-error'
-                              : undefined
-                          }
-                          placeholder="Repetí la nueva contraseña"
-                          required
-                        />
-                      </div>
-                      {fieldErrors.password_nueva_confirmacion && (
-                        <p id="pw-confirm-input-error" className={fieldStyles.error}>
-                          {fieldErrors.password_nueva_confirmacion}
-                        </p>
-                      )}
-                    </div>
+                          aria-pressed={showPwConfirm}
+                        >
+                          {showPwConfirm ? <EyeOff size={15} aria-hidden="true" /> : <Eye size={15} aria-hidden="true" />}
+                        </IconButton>
+                      }
+                    />
 
                     {/* Requisitos de seguridad */}
                     {(passwordNueva.length > 0 || passwordConfirm.length > 0) && !isPwValid && (
@@ -538,28 +542,26 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
                     )}
 
                     <div className={localStyles.formActions}>
-                      <button
-                        type="button"
-                        className={localStyles.btnSecondary}
+                      <Button
+                        variant="secondary"
+                        size="sm"
                         onClick={handleCancelPassword}
                         disabled={isSavingPw}
                       >
                         Cancelar
-                      </button>
-                      <button
+                      </Button>
+                      <Button
                         type="submit"
-                        disabled={isSavingPw || !isPwValid}
-                        className={localStyles.btnPrimary}
+                        variant="primary"
+                        size="sm"
+                        disabled={!isPwValid}
+                        loading={isSavingPw}
+                        leftIcon={<Save size={14} />}
                       >
-                        <Save size={13} />
-                        <span>
-                          {isSavingPw
-                            ? 'Guardando...'
-                            : usuario?.password_configurada
-                            ? 'Actualizar contraseña'
-                            : 'Crear contraseña'}
-                        </span>
-                      </button>
+                        {usuario?.password_configurada
+                          ? 'Actualizar contraseña'
+                          : 'Crear contraseña'}
+                      </Button>
                     </div>
                   </form>
                 )}
@@ -593,7 +595,7 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
           {/* Card 2: Asistente de WhatsApp y Privacidad */}
           <section className={perfilStyles.sectionCard}>
             <div className={perfilStyles.sectionHeader}>
-              <div className={perfilStyles.sectionIconWrap} style={{ color: '#10b981' }}>
+              <div className={perfilStyles.sectionIconWrap} style={{ color: 'var(--success)' }}>
                 <MessageSquare size={18} />
               </div>
               <div className={perfilStyles.sectionHeaderText}>
@@ -628,34 +630,34 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
 
                 <div className={localStyles.rowActions}>
                   {!usuario?.telefono_verificado ? (
-                    <button
-                      type="button"
-                      className={localStyles.btnPrimary}
+                    <Button
+                      variant="primary"
+                      size="sm"
                       onClick={() => navigate('/auth/verificar-telefono', { state: { from: '/app/perfil?tab=seguridad' } })}
                     >
                       Vincular WhatsApp
-                    </button>
+                    </Button>
                   ) : (
                     <>
-                      <button
-                        type="button"
-                        className={localStyles.btnSecondary}
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        leftIcon={<Edit3 size={14} />}
                         onClick={() => navigate('/auth/verificar-telefono', { state: { from: '/app/perfil?tab=seguridad' } })}
                         title="Cambiar número de teléfono"
                       >
-                        <Edit3 size={13} />
-                        <span>Cambiar</span>
-                      </button>
-                      <button
-                        type="button"
-                        className={localStyles.btnDanger}
+                        Cambiar
+                      </Button>
+                      <Button
+                        variant="danger-ghost"
+                        size="sm"
+                        leftIcon={<Unlink size={14} />}
                         onClick={handleDesvincular}
-                        disabled={isDesvinculando}
+                        loading={isDesvinculando}
                         title="Desvincular WhatsApp"
                       >
-                        <Unlink size={13} />
-                        <span>{isDesvinculando ? 'Desvinculando...' : 'Desvincular'}</span>
-                      </button>
+                        Desvincular
+                      </Button>
                     </>
                   )}
                 </div>
@@ -673,15 +675,11 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
                 </div>
 
                 <div className={localStyles.rowActions}>
-                  <label className={localStyles.switch}>
-                    <input
-                      type="checkbox"
-                      checked={permisoMensajes}
-                      onChange={handleTogglePermisoMensajes}
-                      aria-label="Permitir que el equipo de Argentum lea mis mensajes con el asistente para mejorarlo"
-                    />
-                    <span className={localStyles.slider} />
-                  </label>
+                  <Switch
+                    checked={permisoMensajes}
+                    onChange={handleTogglePermisoMensajes}
+                    aria-label="Permitir que el equipo de Argentum lea mis mensajes con el asistente para mejorarlo"
+                  />
                 </div>
               </div>
             </div>
@@ -691,7 +689,7 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
         {/* ── Card 3: Dispositivos y Cuenta (Ancho Completo Inferior) ───────── */}
         <section className={`${perfilStyles.sectionCard} ${localStyles.bottomSection}`}>
           <div className={perfilStyles.sectionHeader}>
-            <div className={perfilStyles.sectionIconWrap} style={{ color: '#8b5cf6' }}>
+            <div className={perfilStyles.sectionIconWrap} style={{ color: 'var(--purple)' }}>
               <Lock size={18} />
             </div>
             <div className={perfilStyles.sectionHeaderText}>
@@ -712,14 +710,14 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
               </div>
 
               <div className={localStyles.rowActions}>
-                <button
-                  type="button"
+                <Button
+                  variant="danger-ghost"
+                  size="sm"
+                  leftIcon={<LogOut size={14} />}
                   onClick={handleCerrarSesiones}
-                  className={localStyles.btnDanger}
                 >
-                  <LogOut size={13} />
-                  <span>Cerrar sesiones</span>
-                </button>
+                  Cerrar sesiones
+                </Button>
               </div>
             </div>
 
@@ -735,15 +733,15 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
               </div>
 
               <div className={localStyles.rowActions}>
-                <button
-                  type="button"
-                  disabled={isDownloading}
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  leftIcon={<Download size={14} />}
+                  loading={isDownloading}
                   onClick={handleDescargarMisDatos}
-                  className={localStyles.btnSecondary}
                 >
-                  <Download size={13} />
-                  <span>{isDownloading ? 'Generando archivo...' : 'Descargar datos'}</span>
-                </button>
+                  Descargar datos
+                </Button>
               </div>
             </div>
 
@@ -759,14 +757,14 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
               </div>
 
               <div className={localStyles.rowActions}>
-                <button
-                  type="button"
+                <Button
+                  variant="danger-ghost"
+                  size="sm"
+                  leftIcon={<Trash2 size={14} />}
                   onClick={() => setIsEliminarModalOpen(true)}
-                  className={localStyles.btnDanger}
                 >
-                  <Trash2 size={13} />
-                  <span>Eliminar mi cuenta</span>
-                </button>
+                  Eliminar mi cuenta
+                </Button>
               </div>
             </div>
           </div>
@@ -790,24 +788,17 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
             )}
           </div>
 
-          <button
-            type="button"
+          <Button
+            variant={isDirty ? 'primary' : 'secondary'}
+            size="sm"
+            shape="pill"
             onClick={() => handleSaveAll()}
-            disabled={isSavingSecurity || !isDirty}
-            className={`${localStyles.saveButton} ${!isDirty ? localStyles.saveButtonClean : ''}`}
+            disabled={!isDirty}
+            loading={isSavingSecurity}
+            leftIcon={<Save size={15} />}
           >
-            {isSavingSecurity ? (
-              <>
-                <LunarLoader size={16} />
-                <span>Guardando...</span>
-              </>
-            ) : (
-              <>
-                <Save size={16} />
-                <span>Guardar cambios</span>
-              </>
-            )}
-          </button>
+            Guardar cambios
+          </Button>
         </div>
       </div>
     </div>

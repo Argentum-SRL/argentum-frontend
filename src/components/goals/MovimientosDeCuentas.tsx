@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ChevronDown, ChevronUp, Minus, Plus } from '@/components/ui/icons'
+import { Button } from '@/components/ui'
 import movimientoService from '@/services/movimiento.service'
 import type { GoalCuenta } from '@/types/goals'
 import type { MovimientoItem } from '@/types/movimiento'
@@ -99,14 +100,17 @@ export default function MovimientosDeCuentas({ cuentas }: { cuentas: GoalCuenta[
       )}
 
       {filas.length > VISIBLES && (
-        <button
-          type="button"
-          className={styles.toggleMovementsBtn}
+        <Button
+          variant="secondary"
+          size="sm"
+          fullWidth
+          leftIcon={todas ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
           onClick={() => setTodas(v => !v)}
         >
-          {todas ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-          <span>{todas ? 'Mostrar menos' : 'Mostrar más'}</span>
-        </button>
+          {todas
+            ? 'Mostrar menos'
+            : `Mostrar ${filas.length - VISIBLES} ${filas.length - VISIBLES === 1 ? 'movimiento más' : 'movimientos más'}`}
+        </Button>
       )}
     </div>
   )

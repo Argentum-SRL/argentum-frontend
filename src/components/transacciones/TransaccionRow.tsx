@@ -8,6 +8,7 @@ import {
 import { BadgePercent } from 'lucide-react'
 import type { Transaccion, Billetera, Categoria } from '@/types'
 import MovimientoAvatar from '@/components/ui/MovimientoAvatar'
+import { IconButton } from '@/components/ui'
 import MovimientoIconos from './MovimientoIconos'
 import { formatFechaCorta, formatMonto } from '@/utils/format'
 import { getBankById, findBankByNombre, getBankLogoUrl } from '@/lib/utils/billeteras.utils'
@@ -241,9 +242,10 @@ const TransaccionRow = memo(({
       {(onDelete || isClickable) && (
         <div className={`${styles.actionsArea} ${styles.desktopOnly}`}>
           {onDelete && (
-            <button
-              type="button"
-              className={styles.deleteBtn}
+            <IconButton
+              variant="danger-ghost"
+              size="md"
+              className={styles.rowDeleteAction}
               onClick={(e) => {
                 e.stopPropagation()
                 onDelete(transaccion.id)
@@ -251,8 +253,8 @@ const TransaccionRow = memo(({
               aria-label="Eliminar transacción"
               title="Eliminar transacción"
             >
-              <Trash2 size={15} strokeWidth={1.8} />
-            </button>
+              <Trash2 size={15} strokeWidth={1.8} aria-hidden="true" />
+            </IconButton>
           )}
 
           {isClickable && (

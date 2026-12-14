@@ -14,6 +14,7 @@ import {
   type LucideIcon,
 } from '@/components/ui/icons'
 import Modal from '@/components/ui/Modal/Modal'
+import type { ThemeToggleTrigger, ThemeTransitionOrigin } from '@/context/ThemeContext'
 import styles from './MobileMoreSheet.module.css'
 
 interface MobileMoreSheetProps {
@@ -21,7 +22,7 @@ interface MobileMoreSheetProps {
   onClose: () => void
   isAdmin: boolean
   theme: string
-  toggleTheme: () => void
+  toggleTheme: (trigger?: ThemeToggleTrigger) => void
   onLogout: () => void
   currentPath: string
 }
@@ -31,7 +32,7 @@ interface MenuItemConfig {
   label: string
   Icon: LucideIcon | React.ComponentType<{ size?: number; className?: string; strokeWidth?: number; isHovered?: boolean }>
   path?: string
-  action?: () => void
+  action?: (origin?: ThemeTransitionOrigin) => void
   isDanger?: boolean
 }
 
@@ -87,7 +88,16 @@ export const MobileMoreSheet: FC<MobileMoreSheetProps> = ({
     setPressedId(null)
   }
 
-  const handleItemSelect = (item: MenuItemConfig) => {
+  const handleItemSelect = (item: MenuItemConfig, e: React.MouseEvent<HTMLButtonElement>) => {
+    // Capturar centro del botón disparador antes de cerrar la hoja (para View Transitions radiales)
+    const rect = e.currentTarget.getBoundingClientRect()
+    const origin: ThemeTransitionOrigin | undefined =
+      rect.width > 0 || rect.height > 0
+        ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
+        : e.clientX > 0 || e.clientY > 0
+          ? { x: e.clientX, y: e.clientY }
+          : undefined
+
     setPressedId(null)
     onClose()
 
@@ -97,7 +107,7 @@ export const MobileMoreSheet: FC<MobileMoreSheetProps> = ({
           navigate(item.path)
         }
       } else if (item.action) {
-        item.action()
+        item.action(origin)
       }
     }, 120)
   }
@@ -152,7 +162,7 @@ export const MobileMoreSheet: FC<MobileMoreSheetProps> = ({
         onPointerMove={handleItemPointerMove}
         onPointerUp={handleItemPointerUp}
         onPointerCancel={handleItemPointerCancel}
-        onClick={() => handleItemSelect(item)}
+        onClick={(e) => handleItemSelect(item, e)}
         aria-label={item.label}
         aria-current={isCurrentActive ? 'page' : undefined}
       >
@@ -178,17 +188,20 @@ export const MobileMoreSheet: FC<MobileMoreSheetProps> = ({
           <p className={styles.sheetTitle}>Más opciones</p>
         </div>
 
-        {/* Main navigation options */}
-        <div className={styles.itemsList} data-modal-options>
-          {mainItems.map(renderItem)}
-        </div>
+        {/* Contenedor de secciones de navegación y utilidades */}
+        <div data-modal-stack>
+          {/* Main navigation options */}
+          <div className={styles.itemsList} data-modal-options>
+            {mainItems.map(renderItem)}
+          </div>
 
-        {/* Separator */}
-        <div className={styles.separator} />
-
-        {/* Utility / Account options */}
-        <div className={styles.itemsList} data-modal-options>
-          {utilityItems.map(renderItem)}
+          {/* Utility / Account options */}
+          <div data-modal-block>
+            <div className={styles.separator} />
+            <div className={styles.itemsList} data-modal-options>
+              {utilityItems.map(renderItem)}
+            </div>
+          </div>
         </div>
       </div>
     </Modal>

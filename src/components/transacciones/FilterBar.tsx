@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useMemo } from 'react'
+import React, { useState, useRef, useEffect, useLayoutEffect, useMemo } from 'react'
 import { esPunteroFino } from '@/utils/foco'
 import { X, Search, ChevronDown, Filter, Calendar, Wallet, Banknote, DollarSign, Check, Star, TrendingUp } from '@/components/ui/icons'
 import styles from './FilterBar.module.css'
@@ -8,9 +8,10 @@ import { CategoriaIcon } from '@/components/ui/CategoriaIcon'
 import { useModal } from '@/hooks/useModal'
 import { usePeriodoActual } from '@/hooks/usePeriodoActual'
 import { getBankLogoUrl, sortBilleteras, bancoDeCuenta } from '@/lib/utils/billeteras.utils'
-import { DateInput } from '@/components/ui'
+import { DateInput, IconButton } from '@/components/ui'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import { toISODateString } from '@/utils/format'
+import { useViewport } from '@/hooks/useViewport'
 import { nombreCuenta } from '@/lib/utils/cuentas.utils'
 
 interface FilterBarProps {
@@ -21,6 +22,43 @@ interface FilterBarProps {
   categorias: Categoria[]
   hasActiveFilters: boolean
   showMonedaFilter?: boolean
+}
+
+const POPOVER_VIEWPORT_MARGIN = 12
+
+// Acota popovers absolutos al ancho visible para evitar desbordes laterales en tablet (768px)
+function usePopoverViewportClamp(
+  isOpen: boolean,
+  popoverRef: React.RefObject<HTMLDivElement | null>,
+) {
+  useLayoutEffect(() => {
+    if (!isOpen) return
+    const el = popoverRef.current
+    if (!el) return
+
+    const clamp = () => {
+      el.style.left = ''
+      el.style.right = ''
+      const rect = el.getBoundingClientRect()
+      const parentLeft = rect.left - el.offsetLeft
+      const maxRight = window.innerWidth - POPOVER_VIEWPORT_MARGIN
+
+      if (rect.right > maxRight || rect.left < POPOVER_VIEWPORT_MARGIN) {
+        const targetViewportLeft = Math.max(
+          POPOVER_VIEWPORT_MARGIN,
+          Math.min(rect.left, maxRight - rect.width),
+        )
+        el.style.left = `${targetViewportLeft - parentLeft}px`
+        el.style.right = 'auto'
+      }
+    }
+
+    clamp()
+    window.addEventListener('resize', clamp)
+    return () => {
+      window.removeEventListener('resize', clamp)
+    }
+  }, [isOpen, popoverRef])
 }
 
 function useClickOutside(
@@ -54,6 +92,7 @@ export default function FilterBar({
   hasActiveFilters,
   showMonedaFilter = false
 }: FilterBarProps) {
+  const { esCelular } = useViewport()
   const { periodo: periodoActual } = usePeriodoActual()
 
   const [walletPopoverOpen, setWalletPopoverOpen] = useState(false)
@@ -85,6 +124,15 @@ export default function FilterBar({
   const catRef = useRef<HTMLDivElement>(null)
   const dateRef = useRef<HTMLDivElement>(null)
   const monedaRef = useRef<HTMLDivElement>(null)
+  const walletPopoverRef = useRef<HTMLDivElement>(null)
+  const catPopoverRef = useRef<HTMLDivElement>(null)
+  const datePopoverRef = useRef<HTMLDivElement>(null)
+  const monedaPopoverRef = useRef<HTMLDivElement>(null)
+
+  usePopoverViewportClamp(walletPopoverOpen, walletPopoverRef)
+  usePopoverViewportClamp(catPopoverOpen, catPopoverRef)
+  usePopoverViewportClamp(datePopoverOpen, datePopoverRef)
+  usePopoverViewportClamp(monedaPopoverOpen, monedaPopoverRef)
 
   useClickOutside(walletRef, () => setWalletPopoverOpen(false))
   useClickOutside(catRef, () => {
@@ -375,7 +423,9 @@ export default function FilterBar({
         <div className={styles.popoverSearchBox}>
           <Search size={13} className={styles.popoverSearchIcon} />
           <input
-            type="text"
+            type="search"
+            enterKeyHint="search"
+            autoComplete="off"
             className={styles.popoverSearchInput}
             placeholder="Buscar categoría..."
             aria-label="Buscar categoría"
@@ -384,14 +434,14 @@ export default function FilterBar({
             autoFocus={esPunteroFino()}
           />
           {catSearch && (
-            <button
-              type="button"
-              className={styles.popoverSearchClear}
+            <IconButton
+              variant="ghost"
+              size="sm"
               onClick={() => setCatSearch('')}
               aria-label="Limpiar búsqueda de categoría"
             >
-              <X size={12} />
-            </button>
+              <X size={12} aria-hidden="true" />
+            </IconButton>
           )}
         </div>
 
@@ -508,7 +558,7 @@ export default function FilterBar({
         </button>
       </div>
 
-      <form onSubmit={handleDateSubmit} className={styles.dateGroup}>
+      <form onSubmit={handleDateSubmit} noValidate className={styles.dateGroup}>
         <DateInput
           id="filter-desde"
           label="Desde"
@@ -533,68 +583,75 @@ export default function FilterBar({
   return (
     <>
       <div className={styles.filterBar}>
-        {/* Mobile Filter Controls Bar (Visible only on mobile when search is NOT expanded) */}
-        <div className={`${styles.mobileControlsBar} ${mobileSearchOpen ? styles.mobileControlsHidden : ''}`}>
-          <div className={styles.mobileLeftActions}>
-            <button
-              className={styles.mobileFilterBtn}
-              onClick={() => open('transaccionFilters', {
-                data: {
-                  filters,
-                  onFilterChange,
-                  onClear,
-                  billeteras,
-                  categorias,
-                  hasActiveFilters,
-                  showMonedaFilter,
-                },
-              })}
-              aria-label="Abrir filtros"
-            >
-              <Filter size={16} />
-              <span>Filtros</span>
-            </button>
+        {esCelular ? (
+          <>
+            {/* Mobile Filter Controls Bar (Visible only on mobile when search is NOT expanded) */}
+            <div className={`${styles.mobileControlsBar} ${mobileSearchOpen ? styles.mobileControlsHidden : ''}`}>
+              <div className={styles.mobileLeftActions}>
+                <button
+                  type="button"
+                  className={styles.mobileFilterBtn}
+                  onClick={() => open('transaccionFilters', {
+                    data: {
+                      filters,
+                      onFilterChange,
+                      onClear,
+                      billeteras,
+                      categorias,
+                      hasActiveFilters,
+                      showMonedaFilter,
+                    },
+                  })}
+                  aria-label="Abrir filtros"
+                >
+                  <Filter size={16} />
+                  <span>Filtros</span>
+                </button>
 
-            {hasActiveFilters && (
-              <button className={styles.clearBtnMobileInline} onClick={onClear}>
-                Limpiar
-              </button>
-            )}
-          </div>
+                {hasActiveFilters && (
+                  <button type="button" className={styles.clearBtnMobileInline} onClick={onClear}>
+                    Limpiar
+                  </button>
+                )}
+              </div>
 
-          <button
-            className={styles.mobileSearchTriggerBtn}
-            onClick={handleOpenMobileSearch}
-            aria-label="Buscar"
-          >
-            <Search size={16} />
-          </button>
-        </div>
+              <IconButton
+                variant="subtle"
+                size="md"
+                onClick={handleOpenMobileSearch}
+                aria-label="Buscar"
+              >
+                <Search size={16} aria-hidden="true" />
+              </IconButton>
+            </div>
 
-        {/* Mobile Expanded Search Bar */}
-        <div className={`${styles.mobileExpandedSearch} ${mobileSearchOpen ? styles.mobileExpandedSearchActive : ''}`}>
-          <Search size={16} className={styles.mobileExpandedSearchIcon} />
-          <input
-            ref={searchInputRef}
-            type="text"
-            className={styles.mobileExpandedSearchInput}
-            aria-label="Buscar transacciones"
-            placeholder="Buscar transacciones..."
-            value={localSearch}
-            onChange={handleSearchChange}
-          />
-          <button 
-            type="button" 
-            className={styles.mobileExpandedSearchClose} 
-            onClick={handleCloseMobileSearch}
-            aria-label="Cerrar búsqueda"
-          >
-            <X size={16} />
-          </button>
-        </div>
-
-        {/* Desktop-only filters group */}
-        <div className={styles.desktopFilterGroup}>
+            {/* Mobile Expanded Search Bar */}
+            <div className={`${styles.mobileExpandedSearch} ${mobileSearchOpen ? styles.mobileExpandedSearchActive : ''}`}>
+              <Search size={16} className={styles.mobileExpandedSearchIcon} />
+              <input
+                ref={searchInputRef}
+                type="search"
+                enterKeyHint="search"
+                autoComplete="off"
+                className={styles.mobileExpandedSearchInput}
+                aria-label="Buscar transacciones"
+                placeholder="Buscar transacciones..."
+                value={localSearch}
+                onChange={handleSearchChange}
+              />
+              <IconButton
+                variant="close"
+                size="sm"
+                className={styles.mobileExpandedSearchDismissPos}
+                onClick={handleCloseMobileSearch}
+                aria-label="Cerrar búsqueda"
+              />
+            </div>
+          </>
+        ) : (
+          <>
+            {/* Desktop-only filters group */}
+            <div className={styles.desktopFilterGroup}>
           <SegmentedControl<'todos' | 'egreso' | 'ingreso'>
             options={[
               { value: 'todos', label: 'Todos' },
@@ -628,17 +685,18 @@ export default function FilterBar({
               <ChevronDown size={14} className={styles.pillChevron} />
             </button>
             {activeBilletera && (
-              <button 
-                type="button"
-                className={styles.pillRemove} 
-                onClick={(e) => { e.stopPropagation(); handleBilleteraRemove(); }} 
+              <IconButton
+                variant="ghost"
+                size="sm"
+                className={styles.pillRemoveTone}
+                onClick={(e) => { e.stopPropagation(); handleBilleteraRemove(); }}
                 aria-label="Remover filtro de billetera"
               >
-                <X size={13} />
-              </button>
+                <X size={13} aria-hidden="true" />
+              </IconButton>
             )}
             {walletPopoverOpen && (
-              <div className={`${styles.popover} ${styles.popoverDesktopOnly}`}>
+              <div ref={walletPopoverRef} className={`${styles.popover} ${styles.popoverDesktopOnly}`}>
                 <div className={styles.popoverTitle}>Billetera / Cuenta</div>
                 {renderBilleterasList()}
               </div>
@@ -678,20 +736,21 @@ export default function FilterBar({
               <ChevronDown size={14} className={styles.pillChevron} />
             </button>
             {((filters.categoria_ids && filters.categoria_ids.length > 0) || activeCategoria) && (
-              <button 
-                type="button"
-                className={styles.pillRemove} 
-                onClick={(e) => { 
+              <IconButton
+                variant="ghost"
+                size="sm"
+                className={styles.pillRemoveTone}
+                onClick={(e) => {
                   e.stopPropagation()
-                  handleCategoriaSelect(undefined) 
-                }} 
+                  handleCategoriaSelect(undefined)
+                }}
                 aria-label="Remover filtro de categoría"
               >
-                <X size={13} />
-              </button>
+                <X size={13} aria-hidden="true" />
+              </IconButton>
             )}
             {catPopoverOpen && (
-              <div className={`${styles.popover} ${styles.popoverDesktopOnly} ${styles.catPopover}`}>
+              <div ref={catPopoverRef} className={`${styles.popover} ${styles.popoverDesktopOnly} ${styles.catPopover}`}>
                 <div className={styles.popoverTitleRow}>
                   <div className={styles.popoverTitle}>
                     {filters.tipo === 'egreso' ? 'Categorías de gasto' : filters.tipo === 'ingreso' ? 'Categorías de ingreso' : 'Categorías'}
@@ -725,20 +784,21 @@ export default function FilterBar({
               <ChevronDown size={14} className={styles.pillChevron} />
             </button>
             {isCustomDate && (
-              <button 
-                type="button"
-                className={styles.pillRemove} 
-                onClick={(e) => { 
+              <IconButton
+                variant="ghost"
+                size="sm"
+                className={styles.pillRemoveTone}
+                onClick={(e) => {
                   e.stopPropagation()
-                  handleResetDate() 
-                }} 
+                  handleResetDate()
+                }}
                 aria-label="Restablecer período al ciclo actual"
               >
-                <X size={13} />
-              </button>
+                <X size={13} aria-hidden="true" />
+              </IconButton>
             )}
             {datePopoverOpen && (
-              <div className={`${styles.popover} ${styles.popoverDesktopOnly} ${styles.popoverRight}`}>
+              <div ref={datePopoverRef} className={`${styles.popover} ${styles.popoverDesktopOnly} ${styles.popoverRight}`}>
                 <div className={styles.popoverTitle}>Rango de fechas</div>
                 {renderDateForm()}
               </div>
@@ -762,21 +822,22 @@ export default function FilterBar({
                 <ChevronDown size={14} className={styles.pillChevron} />
               </button>
               {filters.moneda && (
-                <button 
-                  type="button"
-                  className={styles.pillRemove} 
-                  onClick={(e) => { 
+                <IconButton
+                  variant="ghost"
+                  size="sm"
+                  className={styles.pillRemoveTone}
+                  onClick={(e) => {
                     e.stopPropagation()
                     onFilterChange({ ...filters, moneda: undefined })
                     setMonedaPopoverOpen(false)
-                  }} 
+                  }}
                   aria-label="Remover filtro de moneda"
                 >
-                  <X size={13} />
-                </button>
+                  <X size={13} aria-hidden="true" />
+                </IconButton>
               )}
               {monedaPopoverOpen && (
-                <div className={`${styles.popover} ${styles.popoverDesktopOnly} ${styles.popoverRight}`}>
+                <div ref={monedaPopoverRef} className={`${styles.popover} ${styles.popoverDesktopOnly} ${styles.popoverRight}`}>
                   <div className={styles.popoverTitle}>Moneda</div>
                   <div className={styles.popoverList}>
                     <button
@@ -809,45 +870,56 @@ export default function FilterBar({
           {filters.estado_verificacion === 'pendiente' && (
             <div className={`${styles.pill} ${styles.pillActive}`}>
               <span className={styles.pillText}>Pendientes IA</span>
-              <button className={styles.pillRemove} onClick={() => onFilterChange({ ...filters, estado_verificacion: undefined })} aria-label="Remover filtro">
-                <X size={14} />
-              </button>
+              <IconButton
+                variant="ghost"
+                size="sm"
+                className={styles.pillRemoveTone}
+                onClick={() => onFilterChange({ ...filters, estado_verificacion: undefined })}
+                aria-label="Remover filtro"
+              >
+                <X size={14} aria-hidden="true" />
+              </IconButton>
             </div>
           )}
 
           {hasActiveFilters && (
-            <button className={`${styles.clearBtn} ${styles.desktopOnlyBtn}`} onClick={onClear}>
+            <button type="button" className={`${styles.clearBtn} ${styles.desktopOnlyBtn}`} onClick={onClear}>
               Limpiar filtros
             </button>
           )}
         </div>
 
-        {/* Search input (Desktop only) */}
-        <div className={styles.searchContainerDesktop} data-has-value={Boolean(localSearch)}>
-          <Search size={14} className={styles.searchIcon} />
-          <input
-            type="text"
-            className={styles.searchInput}
-            placeholder="Buscar..."
-            aria-label="Buscar transacciones"
-            title="Buscar transacción"
-            value={localSearch}
-            onChange={handleSearchChange}
-          />
-          {localSearch && (
-            <button
-              type="button"
-              className={styles.clearSearchBtn}
-              onClick={() => {
-                setLocalSearch('')
-                onFilterChange({ ...filters, busqueda: undefined })
-              }}
-              aria-label="Limpiar búsqueda"
-            >
-              <X size={12} />
-            </button>
-          )}
-        </div>
+            {/* Search input (Desktop only) */}
+            <div className={styles.searchContainerDesktop} data-has-value={Boolean(localSearch)}>
+              <Search size={14} className={styles.searchIcon} />
+              <input
+                type="search"
+                enterKeyHint="search"
+                autoComplete="off"
+                className={styles.searchInput}
+                placeholder="Buscar..."
+                aria-label="Buscar transacciones"
+                title="Buscar transacción"
+                value={localSearch}
+                onChange={handleSearchChange}
+              />
+              {localSearch && (
+                <IconButton
+                  variant="close"
+                  size="sm"
+                  className={styles.clearSearchPos}
+                  onClick={() => {
+                    setLocalSearch('')
+                    onFilterChange({ ...filters, busqueda: undefined })
+                  }}
+                  aria-label="Limpiar búsqueda"
+                >
+                  <X size={12} aria-hidden="true" />
+                </IconButton>
+              )}
+            </div>
+          </>
+        )}
       </div>
     </>
   )

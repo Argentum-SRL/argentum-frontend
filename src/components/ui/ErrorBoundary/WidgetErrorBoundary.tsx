@@ -1,6 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 import { AlertCircle, RefreshCw } from '@/components/ui/icons'
 import { reportarErrorFrontend } from '@/services/reporteError.service'
+import Button from '../Button/Button'
 import styles from './WidgetErrorBoundary.module.css'
 
 interface Props {
@@ -55,10 +56,14 @@ export class WidgetErrorBoundary extends Component<Props, State> {
           <p className={styles.message}>
             {this.props.fallbackMessage || 'Ocurrió un inconveniente al mostrar los datos de esta tarjeta.'}
           </p>
-          <button type="button" className={styles.retryBtn} onClick={this.handleReset}>
-            <RefreshCw size={13} />
-            <span>Reintentar</span>
-          </button>
+          <Button
+            variant="secondary"
+            size="sm"
+            leftIcon={<RefreshCw size={14} />}
+            onClick={this.handleReset}
+          >
+            Reintentar
+          </Button>
         </div>
       )
     }

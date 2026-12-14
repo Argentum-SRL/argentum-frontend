@@ -7,7 +7,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 12px var(--modal-section-title-gap);
+  padding: 0 0 var(--modal-section-title-gap);
 }
 
 .sheetTitle {
@@ -22,7 +22,7 @@
 .itemsList {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-sm);
 }
 
 .item {
@@ -30,7 +30,7 @@
   align-items: center;
   gap: 12px;
   width: 100%;
-  padding: 11px 12px;
+  padding: var(--space-md) 0;
   border-radius:14px;
   text-decoration: none;
   font-size: 15px;
@@ -59,20 +59,20 @@
   outline-offset: -2px;
 }
 
-.itemPressed {
-  background: var(--sb-active-bg) !important;
-  color: var(--sb-active-text) !important;
-  transform: scale(0.978) translateZ(0) !important;
+.item.itemPressed {
+  background: var(--sb-active-bg);
+  color: var(--sb-active-text);
+  transform: scale(0.978) translateZ(0);
   box-shadow: var(--elevation-none);
 }
 
-.itemPressed .iconWrapper {
+.item.itemPressed .iconWrapper {
   transform: scale(1.14);
-  color: var(--sb-active-text) !important;
+  color: var(--sb-active-text);
 }
 
-.itemPressed .itemLabel {
-  color: var(--sb-active-text) !important;
+.item.itemPressed .itemLabel {
+  color: var(--sb-active-text);
   transform: translateX(2px);
 }
 
@@ -125,29 +125,29 @@
 .separator {
   height: 1px;
   background: var(--border);
-  margin: 6px 4px;
+  margin: 0;
 }
 
-.itemDanger {
-  color: var(--error) !important;
+.item.itemDanger {
+  color: var(--error);
 }
 
-.itemDanger .iconWrapper {
-  color: var(--error) !important;
+.item.itemDanger .iconWrapper {
+  color: var(--error);
 }
 
-.itemDanger.itemPressed {
-  background: color-mix(in srgb, var(--error) 15%, transparent) !important;
-  color: var(--error) !important;
+.item.itemDanger.itemPressed {
+  background: color-mix(in srgb, var(--error) 15%, transparent);
+  color: var(--error);
 }
 
-.itemDanger.itemPressed .iconWrapper {
-  color: var(--error) !important;
+.item.itemDanger.itemPressed .iconWrapper {
+  color: var(--error);
   transform: scale(1.14);
 }
 
-.itemDanger.itemPressed .itemLabel {
-  color: var(--error) !important;
+.item.itemDanger.itemPressed .itemLabel {
+  color: var(--error);
   transform: translateX(2px);
 }
 

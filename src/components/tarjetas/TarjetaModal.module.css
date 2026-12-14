@@ -6,8 +6,8 @@
 }
 
 .modalTarjeta :global(.content) {
-  -webkit-mask-image: none !important;
-  mask-image: none !important;
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
 /* ── Slides container & animations ───────────────────────────────────────── */
@@ -49,8 +49,6 @@
   to   { opacity: 1; transform: translateX(0); }
 }
 
-
-
 /* ── Formulario Base ─────────────────────────────────────────────────────── */
 .formContainer {
   display: flex;
@@ -78,34 +76,6 @@
   letter-spacing: -0.2px;
 }
 
-.backBtn, .closeBtn {
-  position: relative;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: none;
-  background: var(--surface-alt);
-  color: var(--text-2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: background 120ms ease;
-}
-
-.backBtn::before,
-.closeBtn::before {
-  content: '';
-  position: absolute;
-  inset: -6px;
-}
-
-.backBtn:hover, .closeBtn:hover {
-  background: var(--border);
-  color: var(--text);
-}
-
 .formBody {
   padding: var(--modal-header-gap) var(--modal-pad-x) var(--modal-footer-gap); /* Separación oficial v3 */
   flex: 1;
@@ -129,9 +99,9 @@
 
 .fieldInput {
   height: 44px;
-  padding: 0 14px;
+  padding: 0 var(--control-pad-x);
   border-radius: 12px;
-  border: 1.5px solid var(--surface-alt);
+  border: 1.5px solid var(--border-control);
   background: var(--page);
   color: var(--text);
   font-size: 15px;
@@ -161,7 +131,7 @@
   grid-template-columns: repeat(auto-fit, minmax(min(72px, 100%), 1fr));
   gap: 8px;
   width: 100%;
-  padding: 8px 2px 14px;
+  padding: var(--space-sm) var(--space-2xs) var(--space-lg);
   overflow: visible;
 }
 
@@ -190,32 +160,24 @@
 }
 
 .redTile:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .redTile[data-active="false"]:hover {
-    transform: translateY(-1px);
-    box-shadow: var(--elevation-xs);
-    background: var(--surface);
-  }
-}
-
-/* Active Tile: Depth, subtle scale, and contextual elevation inside modal */
+/* Active Tile: elevación contenida sin distorsión de escala */
 .redTile[data-active="true"] {
-  transform: translateY(-2.5px) scale(1.025);
+  transform: translateY(-2.5px);
   opacity: 1;
   background: var(--surface);
-  border-color: rgba(72, 120, 184, 0.4);
+  border-color: var(--primary-border);
   z-index: 8;
-  box-shadow: var(--elevation-selection-modal);
+  box-shadow: var(--elevation-selection-carousel);
 }
 
-:global([data-theme="dark"]) .redTile[data-active="true"] {
-  background: #1e293b;
-  border-color: rgba(72, 120, 184, 0.5);
-  box-shadow: var(--elevation-selection-modal);
+:global([data-theme="dark"]) .redTile[data-active="true"],
+:global(.dark) .redTile[data-active="true"] {
+  background: var(--surface-3);
+  border-color: var(--primary-border);
 }
 
 /* Subtle reflection overlay */
@@ -225,7 +187,7 @@
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.15) 0%, transparent 60%);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--primary-contrast) 15%, transparent) 0%, transparent 60%);
   box-shadow: var(--elevation-none);
 }
 
@@ -247,7 +209,7 @@
   max-height: 24px;
   max-width: 44px;
   object-fit: contain;
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.12));
+  filter: var(--drop-shadow-xs);
   transition: transform 200ms ease;
 }
 
@@ -282,12 +244,12 @@
   background: var(--page);
   border: 1.5px solid var(--surface-alt);
   border-radius: 14px;
-  padding: 0 14px;
-  height: 48px;
+  padding: 0 var(--control-pad-x);
+  min-height: 48px;
   width: 100%;
   box-sizing: border-box;
-  flex-wrap: nowrap !important;
-  white-space: nowrap !important; /* nowrap-ok: prefijo e input de 4 dígitos en una fila */
+  flex-wrap: nowrap;
+  white-space: nowrap; /* nowrap-ok: prefijo e input de 4 dígitos en una fila */
   overflow: hidden;
   transition: border-color 150ms ease, background 150ms ease;
 }
@@ -305,7 +267,7 @@
   color: var(--text-3);
   font-family: 'Courier New', monospace;
   user-select: none;
-  white-space: nowrap !important; /* nowrap-ok: máscara fija de tarjeta */
+  white-space: nowrap; /* nowrap-ok: máscara fija de tarjeta */
   flex-shrink: 0;
 }
 
@@ -317,11 +279,12 @@
   outline: none;
   font-size: 18px;
   font-weight: 800;
+  line-height: var(--leading-tight);
   letter-spacing: 0.18em;
   color: var(--text);
   font-family: 'Courier New', monospace;
   padding: 0;
-  white-space: nowrap !important; /* nowrap-ok: input numérico de 4 dígitos */
+  white-space: nowrap; /* nowrap-ok: input numérico de 4 dígitos */
 }
 
 /* El foco visual lo marca .cardDigitsHero:focus-within; sin recuadro interno en el input. */
@@ -341,7 +304,7 @@
   background: var(--page);
   border: 1.5px solid var(--surface-alt);
   border-radius: 16px;
-  padding: 14px 18px;
+  padding: var(--space-lg);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -373,26 +336,13 @@
   white-space: nowrap; /* nowrap-ok: etiqueta corta de columna de ciclo */
 }
 
-.cycleValueRow {
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 4px;
-}
-
-.cycleValuePrefix {
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--text-3);
-  user-select: none;
-}
-
 .cycleValueInput {
   background: transparent;
   border: none;
   outline: none;
   font-size: 24px;
   font-weight: 900;
+  line-height: var(--leading-tight);
   color: var(--text);
   width: 48px;
   text-align: center;
@@ -406,23 +356,6 @@
 .cycleValueInput:focus-visible {
   outline: none;
   box-shadow: none;
-}
-
-.cycleDivider {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 0 4px;
-  color: var(--text-3);
-  opacity: 0.4;
-  flex-shrink: 0;
-}
-
-.cycleDividerLine {
-  width: 1px;
-  height: 38px;
-  background: var(--surface-alt);
 }
 
 .fieldHeader {
@@ -465,7 +398,7 @@
   height: 44px;
   padding: 0 8px;
   border-radius: 12px;
-  border: 1.5px solid var(--surface-alt);
+  border: 1.5px solid var(--border-control);
   background: var(--page);
   color: var(--text);
   font-size: 14.5px;
@@ -531,7 +464,7 @@
 .percepcionSubtitle {
   font-size: 12px;
   color: var(--text-3);
-  line-height: 1.3;
+  line-height: var(--leading-normal);
 }
 
 .percepcionBadgeInput {
@@ -540,17 +473,18 @@
   justify-content: center;
   gap: 2px;
   background: var(--surface);
-  border: 1.5px solid var(--border);
+  border: 1.5px solid var(--border-control);
   border-radius: 12px;
-  padding: 0 10px;
+  padding: 0 var(--space-md);
   height: 38px;
   flex-shrink: 0;
   box-shadow: var(--elevation-none);
 }
 
-:global([data-theme="dark"]) .percepcionBadgeInput {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.12);
+:global([data-theme="dark"]) .percepcionBadgeInput,
+:global(.dark) .percepcionBadgeInput {
+  background: var(--surface-2);
+  border-color: var(--border-control);
 }
 
 .percepcionInputNumber {
@@ -599,34 +533,6 @@
   width: 100%;
 }
 
-.colorArrowLarge {
-  position: relative;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 1.5px solid var(--surface-alt);
-  background: var(--surface);
-  color: var(--text-2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: transform 150ms ease, opacity 150ms ease, background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, color 150ms ease;
-  flex-shrink: 0;
-}
-
-.colorArrowLarge::before {
-  content: '';
-  position: absolute;
-  inset: -6px;
-}
-
-.colorArrowLarge:hover {
-  background: var(--surface-alt);
-  color: var(--text);
-  border-color: var(--border);
-}
-
 /* Realistic physical card representation */
 .realCard {
   width: 100%;
@@ -635,7 +541,7 @@
   border-radius: clamp(10px, 4cqi, 16px);
   position: relative;
   overflow: hidden;
-  padding: clamp(10px, 4.8cqi, 16px) clamp(12px, 5.8cqi, 20px);
+  padding: clamp(12px, 4.8cqi, 16px) clamp(12px, 5.8cqi, 20px);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -701,13 +607,15 @@
 .contactlessSvg {
   width: clamp(13px, 4.8cqi, 18px);
   height: clamp(13px, 4.8cqi, 18px);
+  flex-shrink: 0;
+  display: block;
 }
 
 .cardNumber {
   font-family: 'SF Mono', 'Courier New', monospace;
-  font-size: clamp(12.5px, 4.3cqi, 16.5px);
+  font-size: clamp(12px, 4.1cqi, 16px);
   font-weight: 700;
-  letter-spacing: clamp(0.08em, 0.12cqi, 0.14em);
+  letter-spacing: clamp(0.04em, 0.1cqi, 0.12em);
   margin-bottom: clamp(2px, 1cqi, 4px);
   white-space: nowrap; /* nowrap-ok: número XXXX XXXX XXXX 1234 de maqueta de tarjeta */
   font-variant-numeric: tabular-nums;
@@ -741,7 +649,7 @@
 }
 
 .cardInfoValue {
-  font-size: clamp(12px, 3.2cqi, 12px);
+  font-size: clamp(0.75rem, 3.2cqi, 0.875rem);
   font-weight: 700;
   white-space: nowrap; /* nowrap-ok: fecha dd/mm corta en maqueta de tarjeta */
 }
@@ -757,6 +665,12 @@
   width: auto;
   max-width: clamp(45px, 16cqi, 65px);
   object-fit: contain;
+  display: block;
+  flex-shrink: 0;
+}
+
+.networkLogoAmex {
+  height: clamp(22px, 9.5cqi, 34px);
 }
 
 /* Swatches Grid */
@@ -766,7 +680,7 @@
   justify-content: center;
   gap: 12px;
   flex-wrap: wrap;
-  padding: 8px 4px 14px;
+  padding: var(--space-sm) var(--space-xs) var(--space-lg);
 }
 
 .colorSwatchBtn {
@@ -792,21 +706,13 @@
 }
 
 .colorSwatchBtn:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .colorSwatchBtn[data-active="false"]:hover {
-    transform: translateY(0px) scale(1.0);
-    opacity: 0.85;
-    filter: saturate(0.95) brightness(0.98);
-  }
-}
-
-/* Active Swatch: Popping forward in 3D without outer colored rings */
+/* Active Swatch: elevación contenida sin distorsión de escala */
 .colorSwatchBtn[data-active="true"] {
-  transform: translateY(-2px) scale(1.08);
+  transform: translateY(-2px);
   opacity: 1;
   filter: saturate(1.08) brightness(1.02);
   z-index: 6;
@@ -816,7 +722,7 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  border: 1px solid var(--border-control);
   box-shadow: var(--elevation-none);
   transition: box-shadow 200ms ease, outline 200ms ease;
 }
@@ -824,7 +730,7 @@
 .colorSwatchBtn[data-active="true"] .colorSwatchCircle {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
-  box-shadow: var(--elevation-selection-modal);
+  box-shadow: var(--elevation-selection-carousel);
 }
 
 .colorSwatchLabel {
@@ -872,68 +778,10 @@
   min-width: 0;
 }
 
-/* ── Footer ──────────────────────────────────────────────────────────────── */
-.formFooter {
-  padding: var(--modal-footer-pad-top) var(--modal-pad-x) var(--modal-footer-pad-bottom); /* Espaciado oficial del pie */
-  background: var(--surface);
-  display: flex;
-  gap: var(--modal-footer-btn-gap); /* Separación oficial entre botones del pie */
-  flex-shrink: 0;
-}
-
-.cancelBtn {
-  flex: 1;
-  height: 44px;
-  padding-inline: 16px;
-  border-radius: 12px;
-  border: 1.5px solid var(--surface-alt);
-  background: transparent;
-  color: var(--text-2);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 120ms ease, color 120ms ease;
-  font-family: inherit;
-}
-
-.cancelBtn:hover {
-  background: var(--surface-alt);
-  color: var(--text);
-}
-
-.submitBtn {
-  flex: 2;
-  height: 44px;
-  padding-inline: 16px;
-  border-radius: 12px;
-  border: none;
-  background: var(--primary);
-  color: white;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: opacity 120ms ease;
-  font-family: inherit;
-}
-
-.submitBtn:hover:not(:disabled) {
-  opacity: 0.88;
-}
-
-.submitBtn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
 /* ── Responsive Mobile (<768px) ──────────────────────────────────────────── */
 @media (max-width: 767.98px) {
   .formHeader {
-    padding: 2px var(--modal-pad-x) 6px;
-  }
-
-  .formBody {
-    padding: 4px var(--modal-pad-x) var(--modal-footer-gap); /* Separación lateral y pie oficial */
-    gap: var(--modal-field-gap); /* Separación estándar entre campos */
+    padding: var(--space-xs) var(--modal-pad-x) 0;
   }
 
   .redGrid {
@@ -956,23 +804,8 @@
     max-width: 36px;
   }
 
-  .formFooter {
-    padding: 10px var(--modal-pad-x) var(--modal-footer-pad-bottom); /* Separación lateral oficial */
-    gap: var(--modal-footer-btn-gap); /* Separación oficial entre botones del pie */
-  }
-
-  .cancelBtn {
-    height: 46px;
-    font-size: 14px;
-  }
-
-  .submitBtn {
-    height: 46px;
-    font-size: 14.5px;
-  }
-
   .cardDigitsHero {
-    padding: 0 10px;
+    padding: 0 var(--space-md);
     gap: 6px;
   }
 
@@ -995,14 +828,26 @@
   }
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .redTile[data-active="false"]:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--elevation-xs);
+    background: var(--surface);
+  }
+
+  .colorSwatchBtn[data-active="false"]:hover {
+    transform: translateY(0px) scale(1.0);
+    opacity: 0.85;
+    filter: saturate(0.95) brightness(0.98);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .redTile,
   .networkLogoImg,
   .redTileLabel,
   .colorSwatchBtn,
   .colorSwatchCircle,
-  .cancelBtn,
-  .submitBtn,
   .dateInput,
   .percepcionCard,
   .cycleDualCard {
@@ -1010,15 +855,12 @@
     transform: none;
   }
   .slideForward,
-.slideBack,
-.backBtn,
-.closeBtn,
-.fieldInput,
-.cardDigitsHero,
-.colorArrowLarge,
-.realCard,
-.cardNumber,
-.colorSwatchLabel {
+  .slideBack,
+  .fieldInput,
+  .cardDigitsHero,
+  .realCard,
+  .cardNumber,
+  .colorSwatchLabel {
     transition: none;
     animation: none;
   }

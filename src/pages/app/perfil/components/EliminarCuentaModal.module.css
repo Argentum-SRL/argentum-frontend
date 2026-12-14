@@ -19,15 +19,6 @@
   width: 100%;
 }
 
-@media (min-width: 768px) {
-  .title {
-    white-space: nowrap !important; /* nowrap-ok: título de modal 580px en >=768px */
-    font-size: 1.22rem !important;
-    letter-spacing: -0.015em;
-    margin-bottom: 10px;
-  }
-}
-
 .description {
   max-width: 500px;
   margin-left: auto;
@@ -50,34 +41,9 @@
   margin-bottom: 16px;
 }
 
-.passwordInput {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 12px 16px;
-  background: var(--surface-alt);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  font-family: 'Figtree', sans-serif;
-  font-size: 0.9375rem;
-  color: var(--text);
-  outline: none;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-.passwordInput:focus {
-  border-color: var(--error);
-  box-shadow: var(--elevation-focus-error);
-}
-
-.passwordInput:focus-visible {
-  outline: none;
-  border-color: var(--error);
-  box-shadow: var(--elevation-focus-error);
-}
-
-.passwordInput:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+.passwordField {
+  --field-mb: 0;
+  text-align: left;
 }
 
 .googleWrap {
@@ -110,7 +76,7 @@
   gap: 8px;
   background: var(--error-bg);
   color: var(--error);
-  padding: 10px 14px;
+  padding: var(--space-md) var(--space-lg);
   border-radius: 10px;
   font-size: 0.875rem;
   font-weight: 600;
@@ -120,30 +86,19 @@
   box-sizing: border-box;
 }
 
-.actions {
-  width: 100%;
-}
-
-.cancelBtn::before,
-.confirmBtn::before {
-  content: '';
-  position: absolute;
-  inset: -4px 0;
-}
-
 @media (max-width: 767.98px) {
-  .iconWrap {
-    width: 52px !important;
-    height: 52px !important;
-    margin: 0 auto 12px !important;
+  .modal .iconWrap {
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 12px;
   }
-  .iconAlert {
-    width: 24px !important;
-    height: 24px !important;
+  .modal .iconAlert {
+    width: 24px;
+    height: 24px;
   }
-  .title {
-    white-space: normal !important;
-    font-size: clamp(16.64px, calc(15.3829px + 0.3929vw), 18.4px) !important;
+  .modal .title {
+    white-space: normal;
+    font-size: clamp(16.64px, calc(15.3829px + 0.3929vw), 18.4px);
     letter-spacing: -0.015em;
     text-wrap: balance;
     margin-bottom: 8px;
@@ -163,43 +118,30 @@
     color: var(--error);
   }
   .inputWrap {
-    margin-bottom: 14px;
-  }
-  .passwordInput {
-    padding: 11px 14px;
-    font-size: var(--control-font-mobile);
+    margin-bottom: var(--space-md);
   }
   .googleWrap {
-    margin-bottom: 14px;
-    gap: 8px;
+    margin-bottom: var(--space-md);
+    gap: var(--space-sm);
   }
   .errorAlert {
-    padding: 8px 12px;
+    padding: var(--space-sm) var(--space-md);
     font-size: 0.8125rem;
-    margin-bottom: 14px;
+    margin-bottom: var(--space-md);
   }
-  .cancelBtn {
-    padding: 0 14px !important;
-    font-size: 13px !important;
-  }
-  .cancelBtn::before,
-  .confirmBtn::before {
-    inset: -4px 0;
-  }
-  .confirmBtn {
-    font-size: 12.5px !important;
-    padding: 0 16px !important;
-    white-space: normal !important;
-    text-wrap: balance;
-    line-height: 1.2;
+}
+
+@media (min-width: 768px) {
+  .modal .title {
+    white-space: nowrap; /* nowrap-ok: título de modal 580px en >=768px */
+    font-size: 1.22rem;
+    line-height: var(--leading-snug);
+    letter-spacing: -0.015em;
+    margin-bottom: var(--space-sm);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .passwordInput {
-    transition: none;
-    transform: none;
-  }
   .iconWrap {
     transition: none;
     animation: none;

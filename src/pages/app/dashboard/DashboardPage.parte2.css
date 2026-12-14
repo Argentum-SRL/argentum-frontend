@@ -1,13 +1,16 @@
 .barItem {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 5px 8px;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-sm);
+  /* r03-ok: sangrado hover negativo para alinear texto e iconos al eje de la card */
+  margin-inline: calc(-1 * var(--space-sm));
   min-height: 44px;
   border-radius:10px;
   transition: background-color 0.18s cubic-bezier(0.16, 1, 0.3, 1), transform 0.15s ease;
   box-sizing: border-box;
-  width: 100%;
+  width: auto;
+  flex-shrink: 0;
 }
 
 .barIconWrap {
@@ -32,8 +35,8 @@
 .barHeader {
   display: flex;
   justify-content: space-between;
-  align-items: flex-end;
-  gap: 8px;
+  align-items: center;
+  gap: var(--space-sm);
 }
 
 .barTitleGroup {
@@ -55,7 +58,7 @@
 .proyBadge {
   font-size: 11px;
   font-weight: 600;
-  padding: 1px 5px;
+  padding: var(--space-2xs) var(--space-xs);
   border-radius:4px;
   background: var(--surface-alt);
   color: var(--text-3);
@@ -72,11 +75,6 @@
   flex-shrink: 0;
 }
 
-.barAmountProyectado {
-  color: var(--text-2);
-  font-weight: 600;
-}
-
 .barTrack {
   height: 5px;
   background: var(--surface-alt);
@@ -91,17 +89,13 @@
   transition: width 0.4s ease;
 }
 
-.barFillProyectado {
-  opacity: 0.6;
-}
-
 .barItemMore {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 7px 10px;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
   border-radius:10px;
   background: var(--surface-alt);
   border: 1px dashed var(--border);
@@ -114,6 +108,7 @@
   width: 100%;
   box-sizing: border-box;
   font-family: inherit;
+  flex-shrink: 0;
 }
 
 .barItemMore::before {
@@ -123,16 +118,9 @@
 }
 
 .barItemMore:hover {
-  background: var(--surface-hover, rgba(0, 0, 0, 0.04));
+  background: var(--surface-hover);
   color: var(--text);
   border-color: var(--border-hover, var(--border));
-}
-
-@media (hover: hover) and (pointer: fine) {
-
-  .barItemMore:hover {
-  transform: translateY(-1px);
-  }
 }
 
 .barItemMoreLeft {
@@ -163,12 +151,13 @@
   font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
-  padding: 4px 10px;
+  padding: var(--space-xs) var(--space-md);
   border-radius:6px;
   margin-top: 2px;
   align-self: center;
   transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
   font-family: inherit;
+  flex-shrink: 0;
 }
 
 .barCollapseBtn::before {
@@ -188,7 +177,7 @@
   display: flex;
   flex-direction: column;
   width: 38px;
-  height: 38px;
+  min-height: 38px;
   border-radius:8px;
   overflow: hidden;
   box-shadow: var(--elevation-xs);
@@ -198,13 +187,13 @@
 }
 
 .appleCalendarMonth {
-  background: #ff3b30;
-  color: white;
+  background: var(--error);
+  color: var(--on-dark-text);
   font-size: 0.6875rem;
   font-weight: 700;
   line-height: 1.1;
   text-align: center;
-  padding: 1px 0;
+  padding: var(--space-2xs) 0;
   text-transform: uppercase;
 }
 
@@ -223,26 +212,25 @@
 .list {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-sm);
   min-width: 0;
   width: 100%;
-}
-@media (min-width: 1024px) {
-  .list {
-    flex: 1;
-    overflow-y: auto;
-    min-height: 0;
-    padding-right: 4px;
-  }
 }
 
 .listItem {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 12px;
+  gap: var(--space-lg);
+  padding: var(--space-md) var(--space-sm);
+  /* r03-ok: sangrado hover negativo para alinear texto e iconos al eje de la card */
+  margin-inline: calc(-1 * var(--space-sm));
+  width: auto;
   border-radius:12px;
   transition: background 0.2s ease;
+}
+
+.listItem:not(:last-child) {
+  border-bottom: 1px solid var(--border);
 }
 
 .listItem:hover {
@@ -336,8 +324,8 @@
 .pendingBadge {
   font-size: 0.6875rem;
   font-weight: 700;
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--warning-bg);
+  color: var(--warning-text);
   padding: 2px 6px;
   border-radius:6px;
   margin-top: 4px;
@@ -346,8 +334,8 @@
 
 :global([data-theme="dark"]) .pendingBadge,
 :global(.dark) .pendingBadge {
-  background: rgba(245, 158, 11, 0.18);
-  color: #fbbf24;
+  background: rgba(var(--warning-rgb), 0.18);
+  color: var(--warning-text);
 }
 
 .urgentBadge {
@@ -355,7 +343,7 @@
   font-weight: 700;
   background: var(--error-bg);
   color: var(--error);
-  padding: 2px 7px;
+  padding: var(--space-2xs) var(--space-sm);
   border-radius:6px;
   display: inline-flex;
   align-items: center;
@@ -367,9 +355,9 @@
 .vencidoBadge {
   font-size: 0.6875rem;
   font-weight: 700;
-  background: rgba(239, 68, 68, 0.15);
-  color: #ef4444;
-  padding: 2px 7px;
+  background: var(--error-bg);
+  color: var(--error);
+  padding: var(--space-2xs) var(--space-sm);
   border-radius:6px;
   display: inline-flex;
   align-items: center;
@@ -381,11 +369,19 @@
 .pagoItem {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 8px 10px;
+  gap: var(--space-md);
+  padding: var(--space-sm);
+  /* r03-ok: sangrado hover negativo para alinear texto e iconos al eje de la card */
+  margin-inline: calc(-1 * var(--space-sm));
+  width: auto;
   border-radius:10px;
   transition: background 0.18s ease;
   cursor: pointer;
+  flex-shrink: 0;
+}
+
+.pagoItem:not(:last-child) {
+  border-bottom: 1px solid var(--border);
 }
 
 .pagoItem:hover {
@@ -400,9 +396,10 @@
   justify-content: center;
   text-align: center;
   width: 100%;
-  height: 100%;
   flex: 1;
-  margin: auto 0;
+  min-height: 0;
+  padding: var(--space-lg);
+  box-sizing: border-box;
   gap: 12px;
 }
 
@@ -419,14 +416,14 @@
 }
 
 .alDiaIconWrap {
-  background: rgba(52, 211, 153, 0.14);
-  color: #059669;
+  background: var(--success-bg);
+  color: var(--success);
 }
 
 :global([data-theme="dark"]) .alDiaIconWrap,
 :global(.dark) .alDiaIconWrap {
-  background: rgba(52, 211, 153, 0.18);
-  color: #34D399;
+  background: rgba(var(--success-rgb), 0.18);
+  color: var(--success);
 }
 
 .dashboardEmptyTitle {
@@ -436,21 +433,6 @@
   margin: 0;
   line-height: 1.25;
   letter-spacing: -0.01em;
-}
-
-.emptyState {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 48px 24px;
-  color: var(--text-3);
-  gap: 12px;
-  text-align: center;
-}
-
-.emptyIcon {
-  opacity: 0.3;
 }
 
 /* ── Skeletons ────────────────────────────────────────────────────── */
@@ -485,62 +467,14 @@
   text-align: center;
 }
 
-.retryBtn {
-  min-height: 44px;
-  background: var(--primary);
-  color: white;
-  border: none;
-  padding: 10px 24px;
-  border-radius:10px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: transform 0.2s;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .retryBtn:hover {
-    transform: scale(1.05);
-  }
-}
-
-.confianzaDot {
-  width: 8px;
-  height: 8px;
-  border-radius:50%;
-  flex-shrink: 0;
-}
-
-.confianzaDot.alto { background-color: #86efac; }
-.confianzaDot.medio { background-color: #fcd34d; }
-.confianzaDot.bajo { background-color: #fca5a5; }
-
 .proyeccionSection {
   height: 100%;
   width: 100%;
   min-width: 0;
 }
 
-.goalSection {
-  margin-bottom: 8px;
-}
-
-@media (min-width: 768px) {
-  .goalSection {
-    max-width: 400px;
-  }
-}
-
 .clickable {
   cursor: pointer;
-}
-
-.itemIconTransparent {
-  position: relative;
-  background: transparent !important;
-}
-
-.marginLeft4 {
-  margin-left: 4px;
 }
 
 /* Premium scrollbars */
@@ -577,7 +511,7 @@
   transition: transform 0.15s ease;
 }
 .mobileAvatarBtn:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
@@ -585,10 +519,16 @@
   transform: scale(0.95);
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .barItemMore:hover {
+    transform: translateY(-1px);
+  }
+}
+
 @media (max-width: 767.98px) {
   .listItem {
-    gap: 8px;
-    padding: 10px 4px;
+    gap: var(--space-sm);
+    padding: var(--space-sm);
   }
 
   .listItem .itemIcon {
@@ -597,8 +537,69 @@
   }
 
   .pagoItem {
-    gap: 8px;
-    padding: 10px 8px;
+    gap: var(--space-sm);
+    padding: var(--space-sm);
+  }
+
+  .dashboardEmptyState {
+    flex: none;
+    padding: var(--space-lg);
+  }
+}
+
+@media (min-width: 768px) {
+  .list {
+    flex: 1;
+    min-height: 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  .topRow .list {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    /* r03-ok: sangrado horizontal de lista scrolleable para alojar hover sin recorte */
+    margin-inline: calc(-1 * var(--space-sm));
+    padding: var(--space-2xs) 0;
+    width: auto;
+    box-sizing: border-box;
+    scrollbar-width: thin;
+  }
+
+  .topRow .barChartWrap .barItem,
+  .topRow .list .pagoItem {
+    margin-inline: 0;
+  }
+
+  .topRow .barChartWrap .barItemMore {
+    margin-inline: var(--space-sm);
+    width: auto;
+  }
+
+  /* Guía visual discreta en escritorio entre concepto y monto para eliminar el abismo blanco */
+  .listItem .itemMeta,
+  .pagoItem .itemMeta {
+    order: 1;
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .listItem::after,
+  .pagoItem::after {
+    content: '';
+    order: 2;
+    flex: 1 1 16px;
+    min-width: 16px;
+    height: 1px;
+    border-bottom: 1px dotted var(--border);
+    opacity: 0.85;
+    pointer-events: none;
+  }
+
+  .listItem .itemAmount,
+  .pagoItem .pagoRight {
+    order: 3;
+    flex-shrink: 0;
   }
 }
 
@@ -612,8 +613,6 @@
 .barCollapseBtn,
 .listItem,
 .pagoItem,
-.skeleton,
-.retryBtn,
 .mobileAvatarBtn {
     transition: none;
     animation: none;

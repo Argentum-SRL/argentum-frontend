@@ -6,6 +6,7 @@ import {
   Target,
   CheckCircle2
 } from '@/components/ui/icons'
+import { Button } from '@/components/ui'
 import type { Goal } from '@/types/goals'
 import { EstadoMeta } from '@/types/goals'
 import { formatMonto, formatFechaCorta } from '@/utils/format'
@@ -41,9 +42,9 @@ export default function GoalCard({ goal, onContribute, onDetails }: GoalCardProp
   const avatarStyle = useMemo(() => {
     if (isCompleted) {
       return {
-        backgroundColor: 'rgba(26, 122, 74, 0.12)',
+        backgroundColor: 'rgba(var(--success-rgb), 0.12)',
         color: 'var(--success)',
-        borderColor: 'rgba(26, 122, 74, 0.25)'
+        borderColor: 'rgba(var(--success-rgb), 0.25)'
       }
     }
     return {
@@ -151,23 +152,15 @@ export default function GoalCard({ goal, onContribute, onDetails }: GoalCardProp
 
       {/* ── Card Footer / CTA ──────────────────────────────────── */}
       <div className={styles.cardFooter}>
-        <button 
-          type="button"
-          className={`${styles.primaryBtn} ${isCompleted ? styles.completedBtn : ''}`}
+        <Button
+          variant={isCompleted ? 'secondary' : 'primary'}
+          size="sm"
+          fullWidth
+          leftIcon={isCompleted ? <Trophy size={14} /> : <Plus size={14} strokeWidth={2.5} />}
           onClick={(e) => { e.stopPropagation(); onContribute(); }}
         >
-          {isCompleted ? (
-            <>
-              <Trophy size={14} />
-              <span>Poner o sacar plata</span>
-            </>
-          ) : (
-            <>
-              <Plus size={14} strokeWidth={2.5} />
-              <span>Aportar dinero</span>
-            </>
-          )}
-        </button>
+          {isCompleted ? 'Poner o sacar plata' : 'Aportar dinero'}
+        </Button>
       </div>
     </div>
   )

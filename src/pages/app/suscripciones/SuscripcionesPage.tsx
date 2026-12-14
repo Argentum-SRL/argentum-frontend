@@ -19,6 +19,7 @@ import SuscripcionModal from '@/components/suscripciones/SuscripcionModal'
 import { setCachedSuscripciones, getCachedSuscripcionesSync } from '@/lib/utils/movimientoVisual.utils'
 import styles from './SuscripcionesPage.module.css'
 import { useTituloPagina } from '@/hooks/useTituloPagina'
+import { useViewport } from '@/hooks/useViewport'
 
 interface FloatingItemConfig {
   dt: string
@@ -74,6 +75,7 @@ const FLOATING_ITEMS: FloatingItemConfig[] = [
 
 const SuscripcionesPage: React.FC = () => {
   useTituloPagina('Suscripciones')
+  const { esCelular } = useViewport()
   const { usuario, updateUsuario } = useAuth()
   const [suscripciones, setSuscripciones] = useState<Suscripcion[]>([])
   const [totales, setTotales] = useState<TotalMensualSuscripciones | null>(null)
@@ -309,11 +311,14 @@ const SuscripcionesPage: React.FC = () => {
               proyectar tu gasto fijo mensual y registrar cada cobro automáticamente a su
               vencimiento.
             </p>
-            <Button 
-              onClick={handleCreate} 
-              className={styles.emptyButton}
+            <Button
+              variant="primary"
+              size="lg"
+              shape="pill"
+              fullWidth={esCelular}
+              leftIcon={<Plus size={18} />}
+              onClick={handleCreate}
             >
-              <Plus size={18} />
               Agregar suscripción o débito
             </Button>
           </div>
@@ -347,11 +352,15 @@ const SuscripcionesPage: React.FC = () => {
               Controlá tus servicios, membresías y débitos automáticos.
             </p>
           </div>
-          <button className={styles.nuevaBtn} disabled style={{ opacity: 0.6, cursor: 'default' }}>
-            <Plus size={16} strokeWidth={2.5} />
-            <span className={styles.btnTextMobile}>Nueva</span>
-            <span className={styles.btnTextDesktop}>Agregar suscripción o débito</span>
-          </button>
+          <Button
+            variant="primary"
+            size="sm"
+            shape="pill"
+            leftIcon={<Plus size={15} strokeWidth={2.5} />}
+            disabled
+          >
+            {esCelular ? 'Nueva' : 'Agregar suscripción o débito'}
+          </Button>
         </header>
         <SuscripcionesSkeleton />
       </div>
@@ -378,54 +387,59 @@ const SuscripcionesPage: React.FC = () => {
             Controlá tus servicios, membresías y débitos automáticos.
           </p>
         </div>
-        <button className={styles.nuevaBtn} onClick={handleCreate}>
-          <Plus size={16} strokeWidth={2.5} />
-          <span className={styles.btnTextMobile}>Nueva</span>
-          <span className={styles.btnTextDesktop}>Agregar suscripción o débito</span>
-        </button>
+        <Button
+          variant="primary"
+          size="sm"
+          shape="pill"
+          leftIcon={<Plus size={15} strokeWidth={2.5} />}
+          onClick={handleCreate}
+        >
+          {esCelular ? 'Nueva' : 'Agregar suscripción o débito'}
+        </Button>
       </header>
 
-      {/* ── Mobile Summary Card (Unified Metric Surface) ────────────────── */}
-      {!loading && suscripciones.length > 0 && (
-        <div className={styles.mobileSummaryCard}>
-          <div className={styles.cardTopRow}>
-            <span className={styles.cardLabel}>Gasto fijo mensual</span>
-            <span className={styles.cardBadge}>
-              {suscripcionesActivas.length} activa{suscripcionesActivas.length !== 1 ? 's' : ''}
-            </span>
+      {/* ── Resumen por viewport (sin doble montaje mobile/desktop) ───────── */}
+      {esCelular ? (
+        !loading && suscripciones.length > 0 && (
+          <div className={styles.mobileSummaryCard}>
+            <div className={styles.cardTopRow}>
+              <span className={styles.cardLabel}>Gasto fijo mensual</span>
+              <span className={styles.cardBadge}>
+                {suscripcionesActivas.length} activa{suscripcionesActivas.length !== 1 ? 's' : ''}
+              </span>
+            </div>
+            <span className={styles.cardAmount}>{formatCurrency(totalMensualARS)}</span>
+            <div className={styles.cardSubline}>
+              <span>
+                {totalMensualUSD > 0
+                  ? `+ ${formatMonto(totalMensualUSD, 'USD')} en dólares`
+                  : `${suscripcionesActivas.length} suscripciones registradas`}
+              </span>
+            </div>
           </div>
-          <span className={styles.cardAmount}>{formatCurrency(totalMensualARS)}</span>
-          <div className={styles.cardSubline}>
-            <span>
-              {totalMensualUSD > 0 
-                ? `+ ${formatMonto(totalMensualUSD, 'USD')} en dólares`
-                : `${suscripcionesActivas.length} suscripciones registradas`}
-            </span>
-          </div>
-        </div>
+        )
+      ) : (
+        <PageSummaryBar
+          mobileVariant="none"
+          items={[
+            {
+              label: "Total mensual en Pesos",
+              value: formatCurrency(totalMensualARS),
+              valorCorto: formatMontoCorto(totalMensualARS, 'ARS'),
+              highlight: true,
+            },
+            {
+              label: "Total mensual en Dólares",
+              value: formatMonto(totalMensualUSD, 'USD'),
+              valorCorto: formatMontoCorto(totalMensualUSD, 'USD'),
+            },
+            {
+              label: "Activas",
+              value: String(suscripcionesActivas.length),
+            },
+          ]}
+        />
       )}
-
-      {/* ── Barra de resumen (Desktop) ────────────────────────────────────── */}
-      <PageSummaryBar
-        mobileVariant="none"
-        items={[
-          {
-            label: "Total mensual en Pesos",
-            value: formatCurrency(totalMensualARS),
-            valorCorto: formatMontoCorto(totalMensualARS, 'ARS'),
-            highlight: true,
-          },
-          {
-            label: "Total mensual en Dólares",
-            value: formatMonto(totalMensualUSD, 'USD'),
-            valorCorto: formatMontoCorto(totalMensualUSD, 'USD'),
-          },
-          {
-            label: "Activas",
-            value: String(suscripcionesActivas.length),
-          },
-        ]}
-      />
 
       <div className={styles.sections}>
         {sections.map(section => (

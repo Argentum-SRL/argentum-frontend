@@ -44,25 +44,6 @@
   inset: -13px -6px;
 }
 
-.submitBtn {
-  width: 100%;
-  height: 44px;
-  border-radius: 9999px;
-  font-weight: 600;
-  font-size: 0.9375rem;
-  color: #fff;
-  background: var(--primary);
-  border: none;
-  box-shadow: var(--elevation-xs);
-  cursor: pointer;
-  transition: opacity 0.15s;
-}
-
-.submitBtn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
 /* ── Divider ─────────────────────────────────── */
 .divider {
   display: flex;
@@ -83,42 +64,13 @@
 }
 
 /* ── Alt buttons (phone, apple) ──────────────── */
-.altBtn {
-  width: 100%;
-  max-width: 400px;
-  height: var(--control-h);
-  border-radius: 9999px;
-  border: 1px solid var(--silver);
-  background: transparent;
-  color: var(--text);
-  font-size: 0.875rem;
-  font-weight: 500;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  cursor: pointer;
-  margin: 12px auto 0;
-  text-decoration: none;
-  transition: border-color 0.15s;
-  box-sizing: border-box;
-}
-
-.altBtn:hover {
-  border-color: var(--primary);
-}
-
-.altBtnDisabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
 
 /* ── Footer ──────────────────────────────────── */
 .footer {
   font-size: 0.8125rem;
   color: var(--text-3);
   text-align: center;
-  margin-top: 14px;
+  margin-top: var(--space-lg);
 }
 
 .footerLink {
@@ -133,25 +85,6 @@
   content: '';
   position: absolute;
   inset: -13px -6px;
-}
-
-/* ── Toggle password button ──────────────────── */
-.togglePassword {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-3);
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0;
-}
-
-.togglePassword::before {
-  content: '';
-  position: absolute;
-  inset: -13px;
 }
 
 /* ── Forgot Password Link ────────────────────── */
@@ -187,16 +120,16 @@
 @media (max-width: 767.98px) {
   .successBanner {
     margin-bottom: 12px;
-    padding: 10px 12px;
+    padding: var(--space-md);
     border-radius: 12px;
   }
 
   .errorContainer {
-    padding: 10px 12px;
+    padding: var(--space-md);
     border-radius: 12px;
     background: var(--error-bg);
     border: 1px solid rgba(var(--error-rgb), 0.25);
-    margin-bottom: 10px;
+    margin-bottom: var(--space-md);
   }
 
   .forgotContainer {
@@ -205,19 +138,8 @@
     margin-bottom: 12px;
   }
 
-  .submitBtn {
-    height: 44px;
-    border-radius: 9999px;
-    font-weight: 600;
-    font-size: 0.9375rem;
-    box-shadow: var(--elevation-xs);
-    touch-action: manipulation;
-    -webkit-user-select: none;
-    user-select: none;
-  }
-
   .divider {
-    margin: 10px 0;
+    margin: var(--space-md) 0;
   }
 
   .forgotLink {
@@ -238,10 +160,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-
-  .submitBtn,
-.altBtn,
-.forgotLink {
+  .forgotLink {
     transition: none;
     animation: none;
   }

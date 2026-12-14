@@ -7,7 +7,7 @@ import type { Billetera, Categoria } from '@/types'
 import { usePeriodoActual } from '@/hooks/usePeriodoActual'
 import { getBankLogoUrl, sortBilleteras, bancoDeCuenta } from '@/lib/utils/billeteras.utils'
 import styles from './FilterBar.module.css'
-import { DateInput } from '@/components/ui'
+import { DateInput, Button, IconButton, ModalFooter } from '@/components/ui'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import { toISODateString, formatMonto } from '@/utils/format'
 import { nombreCuenta } from '@/lib/utils/cuentas.utils'
@@ -248,7 +248,36 @@ export default function FilterBarMobileDrawer({
       : `${selectedCategoriesCount} categorías seleccionadas`
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Filtros">
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Filtros"
+      footer={
+        <ModalFooter
+          secondary={
+            <Button
+              type="button"
+              variant="secondary"
+              fullWidth
+              onClick={handleClearAll}
+              disabled={!(hasActiveFilters || hasLocalActive)}
+            >
+              Limpiar
+            </Button>
+          }
+          primary={
+            <Button
+              type="button"
+              variant="primary"
+              fullWidth
+              onClick={handleApply}
+            >
+              Aplicar Filtros
+            </Button>
+          }
+        />
+      }
+    >
       <div className={styles.mobileDrawerContainer} data-modal-frame>
         <div className={styles.mobileDrawerBody} data-modal-stack>
           {/* Active Pill for Pendientes IA */}
@@ -256,13 +285,15 @@ export default function FilterBarMobileDrawer({
           <div className={styles.activePillsRowMobile}>
             <div className={`${styles.pill} ${styles.pillActive}`}>
               Pendientes IA
-              <button 
-                className={styles.pillRemove} 
-                onClick={() => setLocalFilters((prev) => ({ ...prev, estado_verificacion: undefined }))} 
+              <IconButton
+                variant="ghost"
+                size="sm"
+                className={styles.pillRemoveTone}
+                onClick={() => setLocalFilters((prev) => ({ ...prev, estado_verificacion: undefined }))}
                 aria-label="Remover filtro"
               >
-                <X size={14} />
-              </button>
+                <X size={14} aria-hidden="true" />
+              </IconButton>
             </div>
           </div>
         )}
@@ -339,7 +370,7 @@ export default function FilterBarMobileDrawer({
                   </button>
                 </div>
 
-                <div className={styles.accountsList} role="listbox">
+                <div className={styles.accountsList} role="listbox" aria-label="Filtrar por billetera">
                   {safeBilleteras.map((bill) => {
                     if (!bill) return null
                     const isSelected = localFilters.billetera_id === bill.id
@@ -440,7 +471,7 @@ export default function FilterBarMobileDrawer({
                   </button>
                 </div>
 
-                <div className={styles.accountsList} role="listbox">
+                <div className={styles.accountsList} role="listbox" aria-label="Filtrar por categoría">
                   {localFilters.tipo ? (
                     visibleCategorias.map((cat) => {
                       const isSelected = localFilters.categoria_ids?.includes(cat.id) || localFilters.categoria_id === cat.id
@@ -565,25 +596,6 @@ export default function FilterBarMobileDrawer({
             />
           </div>
         </div>
-        </div>
-
-        {/* Action Row */}
-        <div className={styles.drawerActionsRowMobile}>
-          <button
-            type="button"
-            className={`${styles.clearBtnMobileNew} ${!(hasActiveFilters || hasLocalActive) ? styles.clearBtnDisabled : ''}`}
-            onClick={handleClearAll}
-            disabled={!(hasActiveFilters || hasLocalActive)}
-          >
-            Limpiar
-          </button>
-          <button
-            type="button"
-            className={styles.applyBtnMobileNew}
-            onClick={handleApply}
-          >
-            Aplicar Filtros
-          </button>
         </div>
       </div>
     </Modal>

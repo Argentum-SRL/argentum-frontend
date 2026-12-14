@@ -34,9 +34,17 @@ jobs:
       - name: Reglas de diseño
         run: npm run audit:rules
 
+      # Verificacion estricta de elevacion y sombras tokenizadas
+      - name: Elevación y sombras
+        run: npm run audit:elevation
+
       # Verificacion obligatoria de altura adaptativa de modales y hojas
       - name: Altura de modales
         run: npm run audit:modales
+
+      # Verificacion de cartelitos y paridad del catalogo de avisos web
+      - name: Avisos y catálogo web
+        run: npm run audit:avisos
 
       # Ejecucion de pruebas unitarias del frontend
       - name: Pruebas del frontend

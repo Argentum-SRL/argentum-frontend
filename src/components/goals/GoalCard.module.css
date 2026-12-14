@@ -4,7 +4,8 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 18px;
-  padding: 16px 18px;
+  padding: var(--space-lg);
+  box-shadow: var(--elevation-sm);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -20,19 +21,11 @@
 
 .card:hover {
   border-color: rgba(var(--primary-rgb), 0.28);
-  box-shadow: var(--elevation-sm);
 }
 
-@media (hover: hover) and (pointer: fine) {
-
-  .card:hover {
-  transform: translateY(-2px);
-  }
-}
-
-:global([data-theme="dark"]) .card:hover {
-  border-color: rgba(72, 120, 184, 0.38);
-  box-shadow: var(--elevation-sm);
+:global([data-theme="dark"]) .card:hover,
+:global(.dark) .card:hover {
+  border-color: var(--primary-border);
 }
 
 .card:focus-visible {
@@ -82,12 +75,6 @@
   transition: transform 0.2s ease;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .card:hover .goalAvatar {
-    transform: scale(1.05);
-  }
-}
-
 .headerText {
   display: flex;
   flex-direction: column;
@@ -108,6 +95,7 @@
   font-weight: 700;
   color: var(--text);
   margin: 0;
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -119,7 +107,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.03em;
-  padding: 1.5px 5.5px;
+  padding: var(--space-2xs) var(--space-sm);
   border-radius: 5px;
   background: var(--surface-alt);
   color: var(--text-2);
@@ -129,7 +117,7 @@
 .metaRow {
   display: flex;
   align-items: center;
-  gap: 4.4px;
+  gap: var(--space-xs);
   font-size: 12px;
   line-height: 1;
   color: var(--text-3);
@@ -182,8 +170,8 @@
 .metricsSection {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 10px 12px;
+  gap: var(--space-sm);
+  padding: var(--space-md);
   background: var(--page);
   border-radius: 12px;
   border: 1px solid var(--border-subtle);
@@ -201,7 +189,8 @@
 .targetGroup {
   display: flex;
   flex-direction: column;
-  gap: 0px;
+  gap: var(--space-xs);
+  min-width: 0;
 }
 
 .targetGroup {
@@ -240,7 +229,7 @@
   border-radius: 999px;
   overflow: hidden;
   position: relative;
-  margin-top: 1px;
+  margin-top: var(--space-2xs);
 }
 
 .progressFill {
@@ -253,8 +242,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
   font-size: 12px;
-  margin-top: 1px;
+  margin-top: var(--space-2xs);
 }
 
 .percentBadge {
@@ -288,63 +279,22 @@
   width: 100%;
 }
 
-.primaryBtn {
-  position: relative;
-  width: 100%;
-  height: 36px;
-  border-radius: 10px;
-  background: var(--primary);
-  color: #ffffff;
-  border: none;
-  font-size: 12.5px;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  cursor: pointer;
-  transition: opacity 0.15s ease, transform 0.15s ease, background-color 0.15s ease;
-}
-
-.primaryBtn::before {
-  content: '';
-  position: absolute;
-  inset: -4px 0;
-}
-
-.primaryBtn:hover {
-  opacity: 0.9;
-}
-
 @media (hover: hover) and (pointer: fine) {
-
-  .primaryBtn:hover {
-  transform: translateY(-1px);
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--elevation-md);
   }
-}
 
-.primaryBtn:active {
-  transform: scale(0.98);
-}
-
-.completedBtn {
-  background: var(--surface-alt);
-  color: var(--text);
-  border: 1px solid var(--border);
-}
-
-.completedBtn:hover {
-  background: var(--page);
-  border-color: var(--text-3);
-  opacity: 1;
+  .card:hover .goalAvatar {
+    transform: scale(1.05);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
 
   .card,
 .goalAvatar,
-.progressFill,
-.primaryBtn {
+.progressFill {
     transition: none;
     animation: none;
   }

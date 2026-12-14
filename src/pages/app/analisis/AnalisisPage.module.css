@@ -11,18 +11,6 @@
   box-sizing: border-box;
 }
 
-@media (max-width: 767.98px) {
-  .page {
-    padding-top: 0;
-  }
-}
-
-@media (min-width: 768px) {
-  .page {
-    gap: var(--module-gap-desktop, 24px);
-  }
-}
-
 /* ── Encabezado ── */
 .pageHeader {
   display: flex;
@@ -38,38 +26,6 @@
   gap: 12px;
   min-width: 0;
   flex: 1;
-}
-
-.informeBackBtn {
-  position: relative;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: none;
-  background: var(--surface-alt);
-  color: var(--text-2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: background-color 120ms ease, color 120ms ease;
-}
-
-.informeBackBtn::before {
-  content: '';
-  position: absolute;
-  inset: -6px;
-}
-
-.informeBackBtn:hover {
-  background: var(--border);
-  color: var(--text);
-}
-
-.informeBackBtn:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
 }
 
 .titleGroup {
@@ -90,12 +46,6 @@
   overflow-wrap: break-word;
 }
 
-@media (min-width: 768px) {
-  .titleGroup h1 {
-    font-size: 26px;
-  }
-}
-
 .subtitle {
   font-size: 13px;
   font-weight: 500;
@@ -113,26 +63,10 @@
   display: inline;
 }
 
-@media (min-width: 768px) {
-  .subtitleDesktop {
-    display: inline;
-  }
-
-  .subtitleMobile {
-    display: none;
-  }
-}
-
 .headerActions {
   display: flex;
   align-items: center;
   gap: 8px;
-}
-
-@media (max-width: 767.98px) {
-  .headerActions {
-    display: none;
-  }
 }
 
 .btnGhost {
@@ -173,21 +107,6 @@
   flex-shrink: 0;
 }
 
-@media (max-width: 767.98px) {
-  .btnGhost {
-    width: 44px;
-    height: 44px;
-    min-height: 44px;
-    min-width: 44px;
-    padding: 0;
-    justify-content: center;
-  }
-
-  .btnText {
-    display: none;
-  }
-}
-
 /* ── Grilla con Escenario y Panel Lateral ── */
 .layoutGrid {
   display: grid;
@@ -198,29 +117,14 @@
   box-sizing: border-box;
 }
 
-@media (min-width: 768px) {
-  .layoutGrid {
-    gap: var(--module-gap-desktop, 24px);
-  }
-
-  .layoutGridWithSidebar {
-    grid-template-columns: minmax(0, 1fr) 340px;
-  }
-
-  .layoutGridFull {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.layoutGridWithSidebar,
+.layoutGridFull {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 /* ── Selector de pestañas oficial solo para mobile (idéntico a Transacciones) ── */
 .tabsMobileOnly {
   width: 100%;
-}
-
-@media (min-width: 768px) {
-  .tabsMobileOnly {
-    display: none;
-  }
 }
 
 .stageColumn {
@@ -229,12 +133,6 @@
   gap: var(--module-gap-mobile, 16px);
   min-width: 0;
   width: 100%;
-}
-
-@media (min-width: 768px) {
-  .stageColumn {
-    gap: var(--module-gap-desktop, 24px);
-  }
 }
 
 /* ── Resumen y Frase ── */
@@ -248,30 +146,12 @@
   box-sizing: border-box;
 }
 
-.fraseResumen {
-  font-size: 13px;
-  color: var(--text-2);
-  margin: 0;
-  line-height: 1.4;
-  text-align: left;
-}
-
 .fraseDesktop {
   display: none;
 }
 
 .fraseMobile {
   display: block;
-}
-
-@media (min-width: 768px) {
-  .fraseDesktop {
-    display: block;
-  }
-
-  .fraseMobile {
-    display: none;
-  }
 }
 
 /* ── Mobile Controls Bar (Filtros + Descargar, como en Transacciones) ── */
@@ -282,12 +162,6 @@
   width: 100%;
   gap: 8px;
   box-sizing: border-box;
-}
-
-@media (min-width: 768px) {
-  .mobileControlsBar {
-    display: none;
-  }
 }
 
 .mobileLeftActions {
@@ -302,18 +176,18 @@
   align-items: center;
   gap: 6px;
   height: 36px;
-  padding: 0 14px;
-  border-radius: 12px;
+  padding: 0 var(--control-pad-x);
+  border-radius: 9999px;
   color: var(--primary);
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  border: none;
   font-family: inherit;
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
   box-shadow: var(--elevation-xs);
   user-select: none;
-  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  transition: background-color 150ms ease, color 150ms ease;
 }
 
 .mobileFilterBtn::before {
@@ -326,42 +200,89 @@
   transform: scale(0.97);
 }
 
-.mobileActionBtn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 12px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  color: var(--text-2);
-  cursor: pointer;
-  box-shadow: var(--elevation-xs);
-  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
-}
-
-.mobileActionBtn::before {
-  content: '';
-  position: absolute;
-  inset: -5px;
-}
-
-.mobileActionBtn:active {
-  transform: scale(0.95);
-}
-
 /* ── Sección de Tarjeta Activa ── */
 .cardSection {
   width: 100%;
 }
 
+@media (max-width: 767.98px) {
+  .page {
+    padding-top: 0;
+  }
+
+  .headerActions {
+    display: none;
+  }
+
+  .btnGhost {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .btnText {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .page {
+    gap: var(--module-gap-desktop, 24px);
+  }
+
+  .titleGroup h1 {
+    font-size: 26px;
+  }
+
+  .subtitleDesktop {
+    display: inline;
+  }
+
+  .subtitleMobile {
+    display: none;
+  }
+
+  .layoutGrid {
+    gap: var(--module-gap-desktop, 24px);
+  }
+
+  .tabsMobileOnly {
+    display: none;
+  }
+
+  .stageColumn {
+    gap: var(--module-gap-desktop, 24px);
+  }
+
+  .fraseDesktop {
+    display: block;
+  }
+
+  .fraseMobile {
+    display: none;
+  }
+
+  .mobileControlsBar {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .layoutGridWithSidebar {
+    grid-template-columns: minmax(0, 1fr) 340px;
+  }
+
+  .layoutGridFull {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .informeBackBtn,
   .btnGhost,
-  .mobileFilterBtn,
-  .mobileActionBtn {
+  .mobileFilterBtn {
     transition: none;
   }
 }

@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useId } from 'react'
 import styles from './TarjetaModal.module.css'
 import { getCardLogoUrl, findCardBrandByNombre, resolveModernCardBackground } from '@/lib/utils/tarjetas.utils'
 
@@ -42,6 +42,7 @@ export const RealCardPreview: React.FC<RealCardPreviewProps> = ({
   proximoVencimiento,
   className = '',
 }) => {
+  const chipClipId = useId()
   const formatDDMM = (isoDateStr?: string): string | null => {
     if (!isoDateStr) return null
     if (isoDateStr.includes('/') && isoDateStr.length >= 3) return isoDateStr
@@ -173,10 +174,13 @@ export const RealCardPreview: React.FC<RealCardPreviewProps> = ({
                   </>
                 )}
               </linearGradient>
+              <clipPath id={chipClipId}>
+                <rect x="0" y="0" width="100" height="74" rx="10" />
+              </clipPath>
             </defs>
             <rect x="0" y="0" width="100" height="74" rx="10" fill={`url(#${isGoldOrLight ? 'chipGoldGradient' : 'chipSilverGradient'})`} />
             
-            <g stroke="rgba(0,0,0,0.35)" strokeWidth="2" strokeLinecap="round">
+            <g stroke="rgba(0,0,0,0.35)" strokeWidth="2" strokeLinecap="butt" clipPath={`url(#${chipClipId})`}>
               <path d="M 0 25 L 34 25" />
               <path d="M 0 49 L 34 49" />
               <path d="M 66 25 L 100 25" />
@@ -252,9 +256,8 @@ export const RealCardPreview: React.FC<RealCardPreviewProps> = ({
             <img 
               src={logo} 
               alt={red} 
-              className={styles.networkLogo} 
+              className={`${styles.networkLogo}${red === 'amex' ? ` ${styles.networkLogoAmex}` : ''}`} 
               style={{
-                height: red === 'amex' ? '36px' : '26px',
                 filter: shouldInvertNetworkLogo 
                   ? 'invert(1) brightness(2)' 
                   : shouldApplyGrayscaleFilter 

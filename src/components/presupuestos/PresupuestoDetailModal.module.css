@@ -77,51 +77,6 @@
   gap: 8px;
 }
 
-.nextSlideBtn,
-.backBtn,
-.closeBtn {
-  position: relative;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--surface-alt);
-  border: none;
-  color: var(--text-2);
-  cursor: pointer;
-  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
-  flex-shrink: 0;
-}
-
-.backBtn::before {
-  content: '';
-  position: absolute;
-  inset: -6px;
-}
-
-.nextSlideBtn::before,
-.closeBtn::before {
-  content: '';
-  position: absolute;
-  /* toque-ok: limitado horizontalmente a 40px por gap 8px en .headerRightActions */
-  inset: -6px -4px;
-}
-
-.nextSlideBtn:hover,
-.backBtn:hover,
-.closeBtn:hover {
-  background: var(--border);
-  color: var(--text);
-}
-
-.nextSlideBtn:active,
-.backBtn:active,
-.closeBtn:active {
-  transform: scale(0.95);
-}
-
 /* ── Body Content ──────────────────────────────────────────────────────────── */
 .body {
   display: flex;
@@ -195,7 +150,7 @@
   font-weight: 700;
   background: var(--surface-alt);
   color: var(--text-2);
-  padding: 1.5px 5.5px;
+  padding: var(--space-2xs) var(--space-icon);
   border-radius: 5px;
   text-transform: uppercase;
   letter-spacing: 0.02em;
@@ -206,7 +161,7 @@
   font-weight: 600;
   background: var(--surface-alt);
   color: var(--text-2);
-  padding: 1.5px 7px;
+  padding: var(--space-2xs) var(--space-sm);
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
@@ -218,7 +173,7 @@
   font-weight: 600;
   background: var(--error-bg);
   color: var(--error);
-  padding: 1.5px 7px;
+  padding: var(--space-2xs) var(--space-sm);
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
@@ -228,17 +183,18 @@
 .statusPillAlerta {
   font-size: 11px;
   font-weight: 600;
-  background: rgba(201, 162, 39, 0.15);
-  color: #B38600;
-  padding: 1.5px 7px;
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  padding: var(--space-2xs) var(--space-sm);
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
   gap: 2px;
 }
 
-:global([data-theme="dark"]) .statusPillAlerta {
-  color: #F5A623;
+:global([data-theme="dark"]) .statusPillAlerta,
+:global(.dark) .statusPillAlerta {
+  color: var(--warning-text);
 }
 
 .dateMeta {
@@ -276,7 +232,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 3px 8px;
+  padding: var(--space-xs) var(--space-sm);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 7px;
@@ -403,7 +359,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 10px;
+  padding: var(--space-sm) var(--space-md);
   background: var(--surface-alt);
   border-radius: 9px;
   font-size: 12px;
@@ -435,12 +391,6 @@
   background: var(--surface);
   border-color: var(--border);
   box-shadow: var(--elevation-xs);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .movimientosNavCard:hover {
-  transform: translateY(-1px);
-  }
 }
 
 .movimientosNavCard:active {
@@ -493,12 +443,6 @@
   color: var(--text);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .movimientosNavCard:hover .movimientosNavArrow {
-  transform: translateX(2px);
-  }
-}
-
 /* ── Content Section: Transacciones & Historial ────────────────────────────── */
 .contentSection {
   display: flex;
@@ -518,7 +462,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 9px 12px;
+  padding: var(--space-sm) var(--space-md);
   background: var(--surface);
   border: 1px solid var(--border-subtle);
   border-radius: 11px;
@@ -584,10 +528,10 @@
 
 /* ── History Items ─────────────────────────────────────────────────────────── */
 .suggestionBanner {
-  background: rgba(201, 162, 39, 0.1);
-  border: 1px solid rgba(201, 162, 39, 0.25);
+  background: var(--warning-bg);
+  border: 1px solid var(--warning-border);
   border-radius: 12px;
-  padding: 12px 14px;
+  padding: var(--space-md) var(--space-lg);
   display: flex;
   gap: 8px;
   color: var(--text-2);
@@ -597,13 +541,14 @@
 }
 
 .suggestionIcon {
-  color: #B38600;
+  color: var(--warning-text);
   flex-shrink: 0;
-  margin-top: 1px;
+  margin-top: var(--space-2xs);
 }
 
-:global([data-theme="dark"]) .suggestionIcon {
-  color: #F5A623;
+:global([data-theme="dark"]) .suggestionIcon,
+:global(.dark) .suggestionIcon {
+  color: var(--warning-text);
 }
 
 .suggestionContent {
@@ -628,7 +573,7 @@
 }
 
 .historyItem {
-  padding: 11px 13px;
+  padding: var(--space-md);
   border: 1px solid var(--border-subtle);
   border-radius: 12px;
   background: var(--surface);
@@ -653,7 +598,7 @@
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
-  padding: 1.5px 6px;
+  padding: var(--space-2xs) var(--space-icon);
   border-radius: 5px;
 }
 
@@ -703,18 +648,6 @@
   padding: 24px 16px;
 }
 
-/* ── Modal Footer ──────────────────────────────────────────────────────────── */
-.footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--modal-footer-btn-gap); /* Separación oficial entre botones del pie */
-  padding: var(--modal-footer-pad-top) var(--modal-pad-x) var(--modal-footer-pad-bottom); /* Espaciado oficial del pie */
-  background: var(--surface);
-  border-top: none;
-  flex-shrink: 0;
-}
-
 .bodyActionsBlock {
   display: flex;
   flex-direction: column;
@@ -753,67 +686,13 @@
   background: var(--error-bg);
 }
 
-.primaryBtn {
-  flex: 1;
-  height: var(--control-h);
-  border-radius: var(--control-radius);
-  background: var(--primary);
-  color: #ffffff;
-  border: none;
-  font-size: 13.5px;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  cursor: pointer;
-  transition: opacity var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .primaryBtn:hover {
-    opacity: 0.9;
-    transform: translateY(-1px);
-  }
-}
-
-.primaryBtn:active {
-  transform: scale(0.98);
-}
-
-.volverBtn {
-  width: 100%;
-  height: var(--control-h);
-  border-radius: var(--control-radius);
-  background: var(--surface-alt);
-  color: var(--text);
-  border: 1px solid var(--border);
-  font-size: 13.5px;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  cursor: pointer;
-  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
-}
-
-.volverBtn:hover {
-  background: var(--border);
-  color: var(--text);
-}
-
-.volverBtn:active {
-  transform: scale(0.98);
-}
-
 /* ── Banner de Sin Ciclo Activo ────────────────────────── */
 .noPeriodBanner {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--modal-field-gap);
-  padding: 14px 18px;
+  padding: var(--space-lg);
   background: var(--surface-alt);
   border: 1px solid var(--border);
   border-radius: 14px;
@@ -845,10 +724,10 @@
 .renewActionBtn {
   position: relative;
   height: 34px;
-  padding: 0 14px;
+  padding: 0 var(--control-pad-x);
   border-radius: 9px;
-  background: var(--primary);
-  color: #ffffff;
+  background: var(--primary-solid);
+  color: var(--primary-contrast);
   border: none;
   font-size: 12px;
   font-weight: 600;
@@ -871,12 +750,6 @@
   opacity: 0.9;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .renewActionBtn:hover {
-  transform: translateY(-1px);
-  }
-}
-
 .renewActionBtn:active {
   transform: scale(0.98);
 }
@@ -897,7 +770,7 @@
 }
 
 .historySkeletonCard {
-  padding: 14px;
+  padding: var(--space-lg);
   background: var(--surface-alt);
   border-radius: 12px;
   width: 100%;
@@ -912,6 +785,20 @@
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .movimientosNavCard:hover {
+    transform: translateY(-1px);
+  }
+
+  .movimientosNavCard:hover .movimientosNavArrow {
+    transform: translateX(2px);
+  }
+
+  .renewActionBtn:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
 }
 
 @media (max-width: 767.98px) {
@@ -930,8 +817,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .bodyActionBtn,
-  .primaryBtn,
-  .volverBtn,
   .renewActionBtn {
     transition: none;
     transform: none;
@@ -940,15 +825,12 @@
     animation-duration: 3s;
   }
   .slideForward,
-.slideBack,
-.nextSlideBtn,
-.backBtn,
-.closeBtn,
-.progressFill,
-.movimientosNavCard,
-.movimientosNavArrow,
-.txItem,
-.historyBar {
+  .slideBack,
+  .progressFill,
+  .movimientosNavCard,
+  .movimientosNavArrow,
+  .txItem,
+  .historyBar {
     transition: none;
     animation: none;
   }

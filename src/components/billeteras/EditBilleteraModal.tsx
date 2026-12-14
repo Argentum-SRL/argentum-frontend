@@ -1,6 +1,5 @@
-import { useEffect, useReducer, useRef, useState, useMemo } from 'react'
+import { useEffect, useId, useReducer, useRef, useState, useMemo } from 'react'
 import {
-  X,
   Pencil,
   Star,
   Wallet,
@@ -13,7 +12,7 @@ import { getBankById, findBankByNombre, getBankLogoUrl, getInitials } from '@/li
 import type { BankDefinition } from '@/lib/constants/banks'
 import styles from './EditBilleteraModal.module.css'
 import Modal from '@/components/ui/Modal/Modal'
-import { TextoConAyuda, Field, SelectInput, type SelectOption } from '@/components/ui'
+import { TextoConAyuda, Field, SelectInput, Button, IconButton, ModalFooter, Switch, type SelectOption } from '@/components/ui'
 import { AYUDAS } from '@/data/ayudas'
 import billeteraService, { type DatosDeCuenta } from '@/services/billetera.service'
 import { todayLocal } from '@/components/transacciones/pasosTransaccion'
@@ -182,6 +181,9 @@ export default function EditBilleteraModal({
   } = state
 
   const nameInputRef = useRef<HTMLInputElement>(null)
+  const uid = useId()
+  const principalSwitchId = `${uid}-principal`
+  const porDefectoSwitchId = `${uid}-por-defecto`
 
   useEffect(() => {
     if (isOpen && billetera) {
@@ -286,7 +288,8 @@ export default function EditBilleteraModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     const trimmedNombre = nombre.trim() || billetera.nombre
-    if (!trimmedNombre || isSubmitting || nombreTomado) return
+    if (isSubmitting) return
+    if (!trimmedNombre || nombreTomado) return
     // El monto de un plazo fijo ya cargado no se toca; la tasa sí. Si sus fechas no cambian,
     // el plazo de 30 días a 10 años no se controla (VD).
     const faltan = erroresDeCuenta(cuenta, hoy, {
@@ -344,10 +347,40 @@ export default function EditBilleteraModal({
       noPadding
       autoHeight
       ariaLabel="Editar billetera"
+      footer={
+        <ModalFooter
+          secondary={
+            <Button
+              type="button"
+              variant="secondary"
+              fullWidth
+              onClick={onClose}
+              disabled={isSubmitting}
+            >
+              Cancelar
+            </Button>
+          }
+          primary={
+            <Button
+              type="submit"
+              form="edit-billetera-form"
+              variant="primary"
+              fullWidth
+              loading={isSubmitting}
+              disabled={!nombre.trim() || nombreTomado}
+            >
+              Guardar cambios
+            </Button>
+          }
+        />
+      }
     >
       <form
+        id="edit-billetera-form"
         onSubmit={handleSubmit}
+        noValidate
         className={styles.formContainer}
+        data-modal-frame
       >
         {/* Cuerpo scrolleable que incluye el header */}
         <div
@@ -419,14 +452,12 @@ export default function EditBilleteraModal({
               </div>
             </div>
 
-            <button
-              type="button"
-              className={styles.closeBtn}
+            <IconButton
+              variant="close"
+              size="md"
               onClick={onClose}
               aria-label="Cerrar"
-            >
-              <X size={18} strokeWidth={1.75} />
-            </button>
+            />
           </div>
 
           {/* Campos del form agrupados en formFields */}
@@ -467,15 +498,10 @@ export default function EditBilleteraModal({
             <div className={styles.settingsCardsList} data-modal-options>
               {/* Card 1: Marcar como principal (solo cuentas del día a día) */}
               {esDiaADia && (
-              <button
-                type="button"
-                className={`${styles.settingCard} ${styles.settingCardClickable} ${
+              <div
+                className={`${styles.settingCard} ${
                   esPrincipal ? styles.settingCardActiveGold : ''
                 }`}
-                onClick={() => dispatch({ type: 'SET_FIELD', field: 'esPrincipal', value: !esPrincipal })}
-                role="switch"
-                aria-checked={esPrincipal}
-                aria-label="Marcar como billetera principal"
               >
                 <div
                   className={`${styles.settingIconBox} ${
@@ -486,39 +512,29 @@ export default function EditBilleteraModal({
                 </div>
                 <div className={styles.settingInfo}>
                   <div className={styles.settingLabelRow}>
-                    <span className={styles.settingLabel}>Marcar como principal</span>
+                    <label htmlFor={principalSwitchId} className={styles.settingLabel}>Marcar como principal</label>
                     {esPrincipal && <span className={styles.badgePillGold}>Principal</span>}
                   </div>
                   <span className={styles.settingSub}>
                     Usar por defecto en transacciones
                   </span>
                 </div>
-                <div
-                  className={`${styles.customSwitch} ${esPrincipal ? styles.switchActiveGold : ''}`}
-                  aria-hidden="true"
-                >
-                  <div
-                    className={`${styles.customSwitchThumb} ${
-                      esPrincipal ? styles.switchThumbActive : ''
-                    }`}
-                  />
-                </div>
-              </button>
+                <Switch
+                  id={principalSwitchId}
+                  size="sm"
+                  checked={esPrincipal}
+                  onChange={(checked) => dispatch({ type: 'SET_FIELD', field: 'esPrincipal', value: checked })}
+                  aria-label="Marcar como billetera principal"
+                />
+              </div>
               )}
 
               {/* Card 2: cuenta que se usa si se nombra solo la billetera */}
               {muestraPorDefecto && (
-                <button
-                  type="button"
-                  className={`${styles.settingCard} ${styles.settingCardClickable} ${
+                <div
+                  className={`${styles.settingCard} ${
                     porDefecto ? styles.settingCardActiveGreen : ''
                   }`}
-                  onClick={() =>
-                    dispatch({ type: 'SET_FIELD', field: 'porDefecto', value: true })
-                  }
-                  role="switch"
-                  aria-checked={porDefecto}
-                  aria-label="Usar esta cuenta si nombrás solo la billetera"
                 >
                   <div
                     className={`${styles.settingIconBox} ${
@@ -528,24 +544,22 @@ export default function EditBilleteraModal({
                     <Wallet size={18} strokeWidth={2} />
                   </div>
                   <div className={styles.settingInfo}>
-                    <span className={styles.settingLabel}>Usar si no decís la cuenta</span>
+                    <label htmlFor={porDefectoSwitchId} className={styles.settingLabel}>Usar si no decís la cuenta</label>
                     <span className={styles.settingSub}>
                       {porDefecto ? 'Es esta.' : 'Hoy es otra cuenta de la billetera.'}
                     </span>
                   </div>
-                  <div
-                    className={`${styles.customSwitch} ${
-                      porDefecto ? styles.switchActiveGreen : ''
-                    }`}
-                    aria-hidden="true"
-                  >
-                    <div
-                      className={`${styles.customSwitchThumb} ${
-                        porDefecto ? styles.switchThumbActive : ''
-                      }`}
-                    />
-                  </div>
-                </button>
+                  <Switch
+                    id={porDefectoSwitchId}
+                    size="sm"
+                    checked={porDefecto}
+                    onChange={(checked) => {
+                      // Solo se puede elegir esta; para dejar de usarla se elige otra cuenta
+                      if (checked) dispatch({ type: 'SET_FIELD', field: 'porDefecto', value: true })
+                    }}
+                    aria-label="Usar esta cuenta si nombrás solo la billetera"
+                  />
+                </div>
               )}
 
               {/* Card 3: Opciones avanzadas — plegable, solo si no es efectivo */}
@@ -668,19 +682,6 @@ export default function EditBilleteraModal({
           </div>
         </div>
 
-        {/* Footer fijo */}
-        <div className={styles.formFooter}>
-          <button type="button" className={styles.cancelBtn} onClick={onClose}>
-            Cancelar
-          </button>
-          <button
-            type="submit"
-            className={styles.crearBtn}
-            disabled={!nombre.trim() || isSubmitting || nombreTomado}
-          >
-            {isSubmitting ? 'Guardando...' : 'Guardar cambios'}
-          </button>
-        </div>
       </form>
     </Modal>
   )

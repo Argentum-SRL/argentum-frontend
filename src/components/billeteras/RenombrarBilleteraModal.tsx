@@ -2,8 +2,9 @@
 
 import { useState } from 'react'
 import { sileo } from 'sileo'
-import { Pencil, X } from '@/components/ui/icons'
-import { Field } from '@/components/ui'
+import { Pencil } from '@/components/ui/icons'
+import { Button, Field, IconButton, ModalFooter } from '@/components/ui'
+import modalStyles from '@/components/ui/Modal/Modal.module.css'
 import Modal from '@/components/ui/Modal/Modal'
 import contenedoresService from '@/services/contenedores.service'
 import type { Contenedor } from '@/types'
@@ -27,7 +28,8 @@ export default function RenombrarBilleteraModal({
 
   const guardar = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (enviando || !nombre.trim()) return
+    if (enviando) return
+    if (!nombre.trim()) return
     setEnviando(true)
     try {
       await contenedoresService.renombrar(contenedor.id, nombre.trim())
@@ -46,7 +48,7 @@ export default function RenombrarBilleteraModal({
   return (
     <Modal isOpen onClose={onClose} showHeader={false} noPadding autoHeight
       ariaLabel="Cambiar nombre">
-      <form onSubmit={guardar} className={styles.formContainer} data-modal-frame>
+      <form onSubmit={guardar} noValidate className={styles.formContainer} data-modal-frame>
         <div className={`${styles.formBody} ${styles.formBodyWithHeader}`}>
           <div className={styles.formHeader}>
             <div className={`${styles.bankPreview} ${styles.bankPreviewNoMargin}`}>
@@ -58,13 +60,11 @@ export default function RenombrarBilleteraModal({
                 <p className={styles.bankPreviewTipo}>{contenedor.nombre}</p>
               </div>
             </div>
-            <button type="button" className={styles.closeBtn} onClick={onClose}
-              aria-label="Cerrar">
-              <X size={18} strokeWidth={1.75} />
-            </button>
+            <IconButton variant="close" size="md" onClick={onClose} aria-label="Cerrar" />
           </div>
 
           <div className={styles.formFields} data-modal-stack>
+            <div data-modal-block>
             <Field
               id="billetera-nombre"
               label="Nombre de la billetera"
@@ -73,17 +73,23 @@ export default function RenombrarBilleteraModal({
               maxLength={40}
               autoFocus={esPunteroFino()}
             />
+            </div>
           </div>
         </div>
 
-        <div className={styles.formFooter}>
-          <button type="button" className={styles.cancelBtn} onClick={onClose}>
-            Cancelar
-          </button>
-          <button type="submit" className={styles.crearBtn}
-            disabled={enviando || !nombre.trim()}>
-            {enviando ? 'Guardando...' : 'Guardar'}
-          </button>
+        <div className={modalStyles.footer}>
+          <ModalFooter
+            secondary={
+              <Button type="button" variant="secondary" fullWidth onClick={onClose} disabled={enviando}>
+                Cancelar
+              </Button>
+            }
+            primary={
+              <Button type="submit" variant="primary" fullWidth loading={enviando} disabled={!nombre.trim()}>
+                Guardar
+              </Button>
+            }
+          />
         </div>
       </form>
     </Modal>

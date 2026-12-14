@@ -27,11 +27,11 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({
         className,
       ].filter(Boolean).join(' ')}
       style={style}
-      onClick={toggleTheme}
+      onClick={(e) => toggleTheme(e)}
       aria-label={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
       title={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
     >
-      <span className={styles.iconWrap}>
+      <span key={isDark ? 'sun' : 'moon'} className={styles.iconWrap} aria-hidden="true">
         {isDark ? (
           <Sun size={size} strokeWidth={1.8} className={styles.iconSun} />
         ) : (

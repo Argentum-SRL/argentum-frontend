@@ -1,0 +1,177 @@
+/* ==========================================================================
+   IconButton.module.css — Botón circular canónico solo de ícono (Argentum)
+   Siempre circular (50%), sin recuadros y con área táctil >= 44×44px vía ::before.
+   ========================================================================== */
+
+.iconBtn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+  box-sizing: border-box;
+  user-select: none;
+  transition: background-color var(--motion-fast) var(--ease-out),
+              color var(--motion-fast) var(--ease-out),
+              opacity var(--motion-fast) var(--ease-out),
+              filter var(--motion-fast) var(--ease-out),
+              transform var(--motion-fast) var(--ease-out);
+}
+
+.iconBtn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* ── Variantes circulares sin bordes ── */
+.ghost {
+  background: transparent;
+  color: var(--text-2);
+}
+
+.ghost:not(:disabled):not([aria-disabled="true"]):hover {
+  background: var(--surface-alt);
+  color: var(--text);
+}
+
+.subtle {
+  background: var(--surface-alt);
+  color: var(--text-2);
+}
+
+.subtle:not(:disabled):not([aria-disabled="true"]):hover {
+  filter: brightness(0.96);
+  color: var(--text);
+}
+
+:global([data-theme="dark"]) .subtle:not(:disabled):not([aria-disabled="true"]):hover,
+:global(.dark) .subtle:not(:disabled):not([aria-disabled="true"]):hover {
+  filter: brightness(1.12);
+  color: var(--text);
+}
+
+.dangerGhost {
+  background: transparent;
+  color: var(--error);
+}
+
+.dangerGhost:not(:disabled):not([aria-disabled="true"]):hover {
+  background: var(--error-bg);
+}
+
+/* Variante canónica de cierre (R37 / U7): circular 50% con área táctil >= 44px */
+.close {
+  position: relative;
+  border-radius: 50%;
+  background: var(--surface-alt);
+  color: var(--text-2);
+}
+
+.close::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+
+.close:not(:disabled):not([aria-disabled="true"]):hover {
+  background: var(--border);
+  filter: brightness(0.96);
+  color: var(--text);
+}
+
+:global([data-theme="dark"]) .close:not(:disabled):not([aria-disabled="true"]):hover,
+:global(.dark) .close:not(:disabled):not([aria-disabled="true"]):hover {
+  background: var(--border);
+  filter: brightness(1.15);
+  color: var(--text);
+}
+
+/* ── Escala de tamaños con área táctil 44×44px garantizada ── */
+.sizeSm {
+  width: 28px;
+  height: 28px;
+}
+
+.sizeSm::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+
+.sizeMd {
+  width: 32px;
+  height: 32px;
+}
+
+.sizeMd::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+
+.sizeLg {
+  width: 40px;
+  height: 40px;
+}
+
+.sizeLg::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+}
+
+/* ── Estados disabled y loading accesible ── */
+.iconBtn:disabled,
+.iconBtn[aria-disabled="true"]:not([data-loading="true"]) {
+  opacity: var(--control-disabled-opacity);
+  cursor: not-allowed;
+}
+
+.iconBtn[data-loading="true"] {
+  opacity: 1;
+  cursor: wait;
+}
+
+/* ── Retroalimentación táctil ── */
+.iconBtn:not(:disabled):not([aria-disabled="true"]):active {
+  transform: scale(0.94);
+}
+
+.iconBtn svg:not([data-no-animate]) {
+  transition: transform var(--motion-base) var(--ease-out);
+  transform-origin: center center;
+}
+
+.iconBtn:not(:disabled):not([aria-disabled="true"]):active svg:not([data-no-animate]) {
+  transform: scale(0.92);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .iconBtn:not(:disabled):not([aria-disabled="true"]):hover svg:not([data-no-animate]) {
+    transform: scale(1.12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iconBtn,
+  .iconBtn svg:not([data-no-animate]) {
+    transition-duration: 0.01ms;
+  }
+  .iconBtn:not(:disabled):not([aria-disabled="true"]):active,
+  .iconBtn:not(:disabled):not([aria-disabled="true"]):active svg:not([data-no-animate]) {
+    transform: none;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
+  .iconBtn:not(:disabled):not([aria-disabled="true"]):hover,
+  .iconBtn:not(:disabled):not([aria-disabled="true"]):hover svg:not([data-no-animate]) {
+    transform: none;
+  }
+}

@@ -1,8 +1,8 @@
 import {
   TrendingUp, SlidersHorizontal, PieChart, ArrowLeftRight,
-  Calendar, X,
+  Calendar,
 } from '@/components/ui/icons'
-import { SelectInput, type SelectOption } from '@/components/ui'
+import { SelectInput, Button, IconButton, ModalFooter, type SelectOption } from '@/components/ui'
 import SegmentedControl, { type SegmentedControlOption } from '@/components/ui/SegmentedControl'
 import Modal from '@/components/ui/Modal/Modal'
 import { useViewport } from '@/hooks/useViewport'
@@ -59,7 +59,8 @@ export default function FiltrosAnalisis({
   pesosDeHoy = false, onPesosDeHoyChange,
   ...vistaProps
 }: FiltrosAnalisisProps) {
-  const { esCelular: isMobile } = useViewport()
+  const { esEscritorio } = useViewport()
+  const usarHojaFiltros = !esEscritorio
 
   const visibles = filtrosVisibles(vista)
   const billeteraOptions: SelectOption[] = [
@@ -169,35 +170,38 @@ export default function FiltrosAnalisis({
     </>
   )
 
-  // En mobile: se despliega como Modal sheet (idéntico a Transacciones)
-  if (isMobile) {
+  // En celular y tablet: se despliega como Modal sheet para no aplastar el escenario
+  if (usarHojaFiltros) {
     return (
       <Modal
         isOpen={isOpen}
         onClose={onClose}
         title="Filtros"
         variant="sheet"
+        footer={
+          <ModalFooter
+            secondary={
+              <Button
+                type="button"
+                variant="secondary"
+                fullWidth
+                onClick={handleClear}
+                disabled={!hasActiveFilters}
+              >
+                Limpiar
+              </Button>
+            }
+            primary={
+              <Button type="button" variant="primary" fullWidth onClick={onClose}>
+                Aplicar Filtros
+              </Button>
+            }
+          />
+        }
       >
         <div className={styles.mobileDrawerContainer} data-modal-block>
           <div className={styles.mobileDrawerBody}>
             {renderFilterBlocks()}
-          </div>
-          <div className={styles.drawerActionsRowMobile}>
-            <button
-              type="button"
-              className={`${styles.clearBtnMobileNew} ${!hasActiveFilters ? styles.clearBtnDisabled : ''}`}
-              onClick={handleClear}
-              disabled={!hasActiveFilters}
-            >
-              Limpiar
-            </button>
-            <button
-              type="button"
-              className={styles.applyBtnMobileNew}
-              onClick={onClose}
-            >
-              Aplicar Filtros
-            </button>
           </div>
         </div>
       </Modal>
@@ -216,25 +220,24 @@ export default function FiltrosAnalisis({
           <SlidersHorizontal size={15} className={styles.sideMenuIcon} />
           <span className={styles.sideMenuTitle}>Filtros</span>
         </div>
-        <button
-          type="button"
-          className={styles.sideMenuCloseBtn}
+        <IconButton
+          variant="close"
+          size="md"
           onClick={onClose}
           title="Cerrar"
           aria-label="Cerrar panel"
-        >
-          <X size={18} />
-        </button>
+        />
       </div>
       {renderFilterBlocks()}
       {hasActiveFilters && (
-        <button
-          type="button"
-          className={styles.desktopClearBtn}
+        <Button
+          variant="secondary"
+          size="sm"
+          fullWidth
           onClick={handleClear}
         >
           Limpiar filtros
-        </button>
+        </Button>
       )}
     </aside>
   )

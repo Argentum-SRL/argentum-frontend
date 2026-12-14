@@ -1,17 +1,17 @@
 import { useContext } from 'react'
-import { ThemeContext } from '../context/ThemeContext'
+import { ThemeContext, type ThemeContextValue } from '../context/ThemeContext'
 
-export function useTheme() {
+export function useTheme(): ThemeContextValue {
   const ctx = useContext(ThemeContext)
   if (!ctx) {
-    const docTheme =
+    const isDarkDoc =
       typeof document !== 'undefined' &&
-      document.documentElement.getAttribute('data-theme') === 'dark'
-        ? 'dark'
-        : 'light'
+      (document.documentElement.getAttribute('data-theme') === 'dark' ||
+        document.documentElement.classList.contains('dark'))
     return {
-      theme: docTheme as 'light' | 'dark',
+      theme: isDarkDoc ? 'dark' : 'light',
       toggleTheme: () => {},
+      setTheme: () => {},
     }
   }
   return ctx

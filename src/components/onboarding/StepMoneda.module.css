@@ -1,6 +1,7 @@
 .title {
   font-size: 1.25rem;
   font-weight: 700;
+  line-height: var(--leading-snug);
   color: var(--text);
   margin-bottom: 6px;
 }
@@ -36,7 +37,7 @@
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  padding: 18px 12px;
+  padding: var(--space-xl) var(--space-md);
   border-radius: 12px;
   border: 1.5px solid var(--border);
   background: var(--surface);
@@ -48,35 +49,30 @@
   background: var(--surface-alt);
 }
 
-@media (hover: hover) and (pointer: fine) {
-
-  .currencyCard:hover {
-  transform: translateY(-1px);
-  }
-}
-
 .currencyCardActive {
   background: var(--surface-alt);
   box-shadow: var(--elevation-selection);
   transform: translateY(-3px) scale(1.025);
-  border-color: rgba(72, 120, 184, 0.4);
+  border-color: var(--primary-border);
   z-index: 8;
 }
 
-:global([data-theme="dark"]) .currencyCard {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 255, 255, 0.12);
+:global([data-theme="dark"]) .currencyCard,
+:global(.dark) .currencyCard {
+  background: var(--surface-hover);
+  border-color: var(--border);
 }
 
-:global([data-theme="dark"]) .currencyCard:hover {
-  border-color: rgba(255, 255, 255, 0.25);
-  background: rgba(255, 255, 255, 0.08);
+:global([data-theme="dark"]) .currencyCard:hover,
+:global(.dark) .currencyCard:hover {
+  border-color: var(--border-hover);
+  background: var(--surface-active);
 }
 
-:global([data-theme="dark"]) .currencyCardActive {
-  background: rgba(72, 120, 184, 0.18);
-  border-color: rgba(72, 120, 184, 0.5);
-  box-shadow: var(--elevation-selection);
+:global([data-theme="dark"]) .currencyCardActive,
+:global(.dark) .currencyCardActive {
+  background: var(--primary-subtle);
+  border-color: var(--primary-border);
   transform: translateY(-3px) scale(1.025);
   z-index: 8;
 }
@@ -84,6 +80,7 @@
 .currencyCode {
   font-size: 1.25rem;
   font-weight: 800;
+  line-height: var(--leading-tight);
   color: var(--text);
   letter-spacing: -0.5px;
 }
@@ -94,78 +91,19 @@
 }
 
 /* ── Toggle ──────────────────────────────────── */
-.toggleLabel {
-  position: relative;
+.toggleRow {
   display: flex;
   align-items: center;
   gap: 12px;
-  cursor: pointer;
-}
-
-.toggleLabel::before {
-  content: '';
-  position: absolute;
-  inset: -11px 0;
-}
-
-.toggle {
-  width: 40px;
-  height: 22px;
-  border-radius: 11px;
-  background: var(--border);
-  position: relative;
-  flex-shrink: 0;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-
-.toggleOn {
-  background: var(--primary);
-}
-
-.toggleThumb {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: #fff;
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  transition: transform 0.2s;
-  box-shadow: var(--elevation-xs);
-}
-
-.toggleOn .toggleThumb {
-  transform: translateX(18px);
 }
 
 .toggleText {
   font-size: 14px;
   color: var(--text-2);
-}
-
-.checkboxInput {
-  position: absolute;
-  opacity: 0;
-  width: 100%;
-  height: 100%;
-  top: 0;
-  left: 0;
   cursor: pointer;
-  margin: 0;
-  padding: 0;
 }
-
 
 /* ── Cotización cards ────────────────────────── */
-.cotizacionLoading {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  color: var(--text-3);
-  padding: 8px 0;
-}
 
 .cotizacionGrid {
   display: grid;
@@ -184,32 +122,28 @@
   width: 100%;
 }
 
-:global([data-theme="dark"]) .cotizacionCard {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 255, 255, 0.12);
+:global([data-theme="dark"]) .cotizacionCard,
+:global(.dark) .cotizacionCard {
+  background: var(--surface-hover);
+  border-color: var(--border);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .cotizacionCard:hover {
-    transform: translateY(-1px);
-  }
+:global([data-theme="dark"]) .cotizacionCard:hover,
+:global(.dark) .cotizacionCard:hover {
+  border-color: var(--border-hover);
+  background: var(--surface-active);
 }
 
-:global([data-theme="dark"]) .cotizacionCard:hover {
-  border-color: rgba(255, 255, 255, 0.25);
-  background: rgba(255, 255, 255, 0.08);
-}
-
-:global([data-theme="dark"]) .cotizacionCardActive {
-  background: rgba(72, 120, 184, 0.18);
-  border-color: rgba(72, 120, 184, 0.5);
-  box-shadow: var(--elevation-selection);
+:global([data-theme="dark"]) .cotizacionCardActive,
+:global(.dark) .cotizacionCardActive {
+  background: var(--primary-subtle);
+  border-color: var(--primary-border);
   transform: translateY(-2.5px) scale(1.025);
   z-index: 8;
 }
 
 .cotizacionCardActive {
-  border-color: rgba(72, 120, 184, 0.4);
+  border-color: var(--primary-border);
   background: var(--surface-alt);
   box-shadow: var(--elevation-selection);
   transform: translateY(-2.5px) scale(1.025);
@@ -243,36 +177,19 @@
   margin-bottom: 16px;
 }
 
-.submitBtn {
-  width: 100%;
-  height: 48px;
-  border-radius: 10px;
-  font-weight: 600;
-  font-size: 0.9375rem;
-  color: #fff;
-  background: var(--primary);
-  border: none;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  transition: opacity 0.15s;
-  margin-top: 8px;
-}
+@media (hover: hover) and (pointer: fine) {
+  .currencyCard:hover:not(.currencyCardActive) {
+    transform: translateY(-1px);
+  }
 
-.submitBtn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+  .cotizacionCard:hover:not(.cotizacionCardActive) {
+    transform: translateY(-1px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   .currencyCard,
-.toggle,
-.toggleThumb,
-.cotizacionCard,
-.submitBtn {
+  .cotizacionCard {
     transition: none;
     animation: none;
   }

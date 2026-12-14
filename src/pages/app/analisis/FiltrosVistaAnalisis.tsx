@@ -1,5 +1,5 @@
 import { Sparkles } from '@/components/ui/icons'
-import { AyudaBoton } from '@/components/ui'
+import { AyudaBoton, Button } from '@/components/ui'
 import { AYUDAS } from '@/data/ayudas'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import type { VistaActivaAnalisis } from './filtrosAnalisis'
@@ -96,23 +96,25 @@ export default function FiltrosVistaAnalisis({
               />
             )}
           {onOpenEditorSeries && (
-            <button
-              type="button"
-              className={styles.sidebarSeriesBtn}
+            <Button
+              variant="secondary"
+              size="sm"
+              fullWidth
+              leftIcon={<Sparkles size={14} />}
               onClick={onOpenEditorSeries}
             >
-              <Sparkles size={14} />
-              <span>{esModoPersonalizado ? 'Editar series' : 'Elegir categorías'}</span>
-            </button>
+              {esModoPersonalizado ? 'Editar series' : 'Elegir categorías'}
+            </Button>
           )}
           {esModoPersonalizado && onResetSeries && (
-            <button
-              type="button"
-              className={styles.sidebarResetSeriesBtn}
+            <Button
+              variant="ghost"
+              size="sm"
+              fullWidth
               onClick={onResetSeries}
             >
               Ver general
-            </button>
+            </Button>
           )}
         </div>
       )}

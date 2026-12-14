@@ -6,6 +6,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { sileo } from 'sileo'
 import { useModal } from '@/hooks/useModal'
 import { useNotificaciones } from '@/hooks/useNotificaciones'
+import { useViewport } from '@/hooks/useViewport'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { sortBilleteras } from '@/lib/utils/billeteras.utils'
 import { formatMonto, formatMontoCorto } from '@/utils/format'
@@ -26,7 +27,7 @@ import type {
   TotalesBilleterasResponse,
 } from '@/types'
 import styles from './BilleterasPage.module.css'
-import { EmptyState, MontoFit, PageSummaryBar, CardsGridSkeleton } from '@/components/ui'
+import { EmptyState, MontoFit, PageSummaryBar, CardsGridSkeleton, Button } from '@/components/ui'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import { TransferenciaModal, TransferenciasTab } from '@/components/transferencias'
 import transferenciaService from '@/services/transferencia.service'
@@ -56,6 +57,7 @@ EstadoVacio.displayName = 'EstadoVacio'
 export default function BilleterasPage() {
   useTituloPagina('Billeteras')
   const { usuario } = useAuth()
+  const { esCelular } = useViewport()
   const { open, confirm } = useModal()
   const { lastDataUpdate } = useNotificaciones()
   const [billeteras, setBilleteras] = useState<Billetera[]>([])
@@ -395,101 +397,107 @@ export default function BilleterasPage() {
           </p>
         </div>
         <div className={styles.headerActions}>
-          <button 
-            className={`${styles.btnGhost} ${activeTab === 'transferencias' ? styles.btnTabActive : ''} ${styles.desktopOnly}`} 
-            onClick={() => setActiveTab(prev => prev === 'billeteras' ? 'transferencias' : 'billeteras')}
-          >
-            {activeTab === 'transferencias' ? (
-              <>
-                <ArrowLeft size={16} />
-                Volver a mis billeteras
-              </>
-            ) : (
-              <>
-                <ArrowRightLeft size={16} />
-                Transferir entre cuentas
-              </>
-            )}
-          </button>
-          <button
-            className={styles.nuevaBtn}
+          {!esCelular && (
+            <Button
+              variant={activeTab === 'transferencias' ? 'secondary' : 'ghost'}
+              size="sm"
+              leftIcon={
+                activeTab === 'transferencias' ? (
+                  <ArrowLeft size={15} />
+                ) : (
+                  <ArrowRightLeft size={15} />
+                )
+              }
+              onClick={() => setActiveTab(prev => prev === 'billeteras' ? 'transferencias' : 'billeteras')}
+            >
+              {activeTab === 'transferencias'
+                ? 'Volver a mis billeteras'
+                : 'Transferir entre cuentas'}
+            </Button>
+          )}
+          <Button
+            variant="primary"
+            size="sm"
+            shape="pill"
+            leftIcon={
+              activeTab === 'billeteras' ? (
+                <Plus size={15} strokeWidth={2.5} />
+              ) : (
+                <ArrowRightLeft size={15} strokeWidth={2.5} />
+              )
+            }
             onClick={activeTab === 'billeteras' ? openCrearModal : () => setIsTransferModalOpen(true)}
             aria-label={activeTab === 'billeteras' ? 'Agregar nueva billetera' : 'Transferir'}
           >
             {activeTab === 'billeteras' ? (
-              <>
-                <Plus size={16} strokeWidth={2.5} />
-                Nueva<span className={styles.btnSuffix}> billetera</span>
-              </>
+              <span>Nueva<span className={styles.btnSuffix}> billetera</span></span>
             ) : (
-              <>
-                <ArrowRightLeft size={16} strokeWidth={2.5} />
-                Transferir
-              </>
+              'Transferir'
             )}
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Selector de pestañas oficial solo para mobile */}
-      <SegmentedControl<'billeteras' | 'transferencias'>
-        options={[
-          { value: 'billeteras', label: 'Mis Billeteras' },
-          { value: 'transferencias', label: 'Transferencias' },
-        ]}
-        value={activeTab}
-        onChange={setActiveTab}
-        fullWidth
-        ariaLabel="Secciones de billeteras"
-        size="md"
-        className={styles.tabsMobileOnly}
-      />
+      {esCelular && (
+        <SegmentedControl<'billeteras' | 'transferencias'>
+          options={[
+            { value: 'billeteras', label: 'Mis Billeteras' },
+            { value: 'transferencias', label: 'Transferencias' },
+          ]}
+          value={activeTab}
+          onChange={setActiveTab}
+          fullWidth
+          ariaLabel="Secciones de billeteras"
+          size="md"
+          className={styles.tabsMobileOnly}
+        />
+      )}
 
       {activeTab === 'billeteras' ? (
         <>
-          {/* ── Mobile Summary Card (Unified Metric Surface) ────────────────── */}
+          {/* ── Resumen móvil o barra desktop sin doble montaje ────────────────── */}
           {!isLoading && billeterasActivas.length > 0 && (
-            <div className={styles.mobileSummaryCard}>
-              <div className={styles.cardTopRow}>
-                <span className={styles.cardLabel}>Todo lo que tenés</span>
-                <span className={styles.cardBadge}>
-                  {billeterasActivas.length} {billeterasActivas.length === 1 ? 'cuenta' : 'cuentas'}
+            esCelular ? (
+              <div className={styles.mobileSummaryCard}>
+                <div className={styles.cardTopRow}>
+                  <span className={styles.cardLabel}>Todo lo que tenés</span>
+                  <span className={styles.cardBadge}>
+                    {billeterasActivas.length} {billeterasActivas.length === 1 ? 'cuenta' : 'cuentas'}
+                  </span>
+                </div>
+                <span className={styles.cardAmount}>
+                  <MontoFit
+                    completo={formatCurrency(totalARS)}
+                    corto={formatMontoCorto(totalARS, 'ARS')}
+                  />
                 </span>
+                <div className={styles.cardSubline}>
+                  <span>≈ {formatMonto(totalUSD, 'USD')}</span>
+                </div>
               </div>
-              <span className={styles.cardAmount}>
-                <MontoFit
-                  completo={formatCurrency(totalARS)}
-                  corto={formatMontoCorto(totalARS, 'ARS')}
-                />
-              </span>
-              <div className={styles.cardSubline}>
-                <span>≈ {formatMonto(totalUSD, 'USD')}</span>
-              </div>
-            </div>
-          )}
-
-          {/* ── Barra de resumen (Desktop) ───────────────────────────────────────── */}
-          {!isLoading && billeterasActivas.length > 0 && (
-            <PageSummaryBar
-              mobileVariant="none"
-              items={[
-                {
-                  label: "Total en Pesos",
-                  value: formatCurrency(totalARS),
-                  valorCorto: formatMontoCorto(totalARS, 'ARS'),
-                  highlight: true,
-                },
-                {
-                  label: "Total en Dólares",
-                  value: formatMonto(totalUSD, 'USD'),
-                  valorCorto: formatMontoCorto(totalUSD, 'USD'),
-                },
-                {
-                  label: "Billeteras activas",
-                  value: String(tarjetas.length),
-                },
-              ]}
-            />
+            ) : (
+              <PageSummaryBar
+                mobileVariant="none"
+                items={[
+                  {
+                    label: "Total en Pesos",
+                    value: formatCurrency(totalARS),
+                    valorCorto: formatMontoCorto(totalARS, 'ARS'),
+                    highlight: true,
+                  },
+                  {
+                    label: "Total en Dólares",
+                    value: formatMonto(totalUSD, 'USD'),
+                    valorCorto: formatMontoCorto(totalUSD, 'USD'),
+                  },
+                  {
+                    label: "Billeteras activas",
+                    value: String(tarjetas.length),
+                  },
+                ]}
+              />
+            )
           )}
 
           {!isLoading &&
@@ -531,16 +539,14 @@ export default function BilleterasPage() {
                 <h2 className={styles.archivedTitle}>
                   Cuentas archivadas ({billeterasArchivadas.length})
                 </h2>
-                <button 
-                  className={styles.showArchivedBtn}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  leftIcon={showArchived ? <EyeOff size={15} /> : <Eye size={15} />}
                   onClick={toggleShowArchived}
                 >
-                  {showArchived ? (
-                    <><EyeOff size={16} /> Ocultar</>
-                  ) : (
-                    <><Eye size={16} /> Ver todas</>
-                  )}
-                </button>
+                  {showArchived ? 'Ocultar' : 'Ver todas'}
+                </Button>
               </div>
 
               {showArchived && (

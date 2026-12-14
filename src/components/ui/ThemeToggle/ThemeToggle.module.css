@@ -1,21 +1,36 @@
+@keyframes themeIconSwap {
+  from {
+    opacity: 0;
+    transform: rotate(-24deg) scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+}
+
 .toggleBtn {
   position: relative;
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  border: 1px solid var(--border);
-  background: var(--surface);
+  border: none;
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
   color: var(--text-2);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background-color var(--motion-base) var(--ease-out), color var(--motion-base) var(--ease-out), transform var(--motion-base) var(--ease-out), box-shadow var(--motion-base) var(--ease-out), border-color var(--motion-base) var(--ease-out);
+  transition: background-color var(--motion-base) var(--ease-out),
+              color var(--motion-base) var(--ease-out),
+              transform var(--motion-base) var(--ease-out),
+              box-shadow var(--motion-base) var(--ease-out);
   box-shadow: var(--elevation-sm);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
 }
 
+/* Extiende área táctil a 46×46px (>= 44×44px) sin alterar el diámetro visual de 40px */
 .toggleBtn::before {
   content: '';
   position: absolute;
@@ -23,8 +38,8 @@
 }
 
 .toggleBtn:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 .toggleBtn:hover {
@@ -33,14 +48,8 @@
   box-shadow: var(--elevation-md);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .toggleBtn:hover {
-    transform: scale(1.05);
-  }
-}
-
 .toggleBtn:active {
-  transform: scale(0.95);
+  transform: scale(0.94);
 }
 
 .floating {
@@ -50,6 +59,32 @@
   );
   right: calc(env(safe-area-inset-right, 0px) + 20px);
   z-index: 50;
+}
+
+.inline {
+  position: relative;
+}
+
+.iconWrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: themeIconSwap var(--motion-base) var(--ease-out);
+  transition: transform var(--motion-base) var(--ease-out);
+}
+
+.iconSun {
+  color: var(--warning-text);
+  transition: color var(--motion-base) var(--ease-out), filter var(--motion-base) var(--ease-out);
+}
+
+.toggleBtn:hover .iconSun {
+  filter: brightness(1.1);
+}
+
+.iconMoon {
+  color: var(--primary);
+  transition: color var(--motion-base) var(--ease-out);
 }
 
 @media (max-width: 767.98px) {
@@ -62,62 +97,33 @@
   }
 }
 
-.inline {
-  position: relative;
-}
-
-.iconWrap {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform var(--motion-base) var(--ease-out);
-}
-
 @media (hover: hover) and (pointer: fine) {
+  .toggleBtn:hover {
+    transform: scale(1.06);
+  }
+
   .toggleBtn:hover .iconWrap {
     transform: rotate(15deg);
   }
 }
 
-.iconSun {
-  color: #FAF7F2;
-  transition: color var(--motion-base) var(--ease-out);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .toggleBtn,
   .iconWrap,
-  .iconSun {
+  .iconSun,
+  .iconMoon {
     transition: none;
+    animation: none;
+  }
+
+  .toggleBtn:active {
+    transform: none;
   }
 }
 
-:global([data-theme="dark"]) .iconSun,
-:global(.dark) .iconSun {
-  color: #FAF7F2;
-}
-
-.toggleBtn:hover .iconSun {
-  color: #FFFFFF;
-}
-
-.iconMoon {
-  color: var(--primary);
-}
-
-:global([data-theme="dark"]) .iconMoon,
-:global(.dark) .iconMoon {
-  color: var(--silver, #cbd5e1);
-}
-
-:global([data-theme="dark"]) .toggleBtn,
-:global(.dark) .toggleBtn {
-  background: rgba(22, 27, 36, 0.85);
-  border-color: rgba(255, 255, 255, 0.12);
-}
-
-:global([data-theme="dark"]) .toggleBtn:hover,
-:global(.dark) .toggleBtn:hover {
-  background: rgba(30, 37, 48, 0.95);
-  border-color: rgba(255, 255, 255, 0.2);
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
+  .toggleBtn:hover,
+  .toggleBtn:hover .iconWrap {
+    transform: none;
+  }
 }

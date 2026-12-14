@@ -15,7 +15,7 @@ import { REGLA_MAP } from '@/lib/utils/ciclo'
 import { formatFechaCorta } from '@/utils/format'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import ComerciosRecordados from './ComerciosRecordados'
-import { TextoConAyuda, Skeleton, LunarLoader, CollapseToggle } from '@/components/ui'
+import { TextoConAyuda, Skeleton, Button, CollapseToggle, Switch } from '@/components/ui'
 import { AYUDAS } from '@/data/ayudas'
 import perfilStyles from '../PerfilPage.module.css'
 import localStyles from './TabFinanzas.module.css'
@@ -311,13 +311,13 @@ export const TabFinanzas: React.FC<TabFinanzasProps> = ({ usuario, updateUsuario
 
   return (
     <div className={localStyles.tabContainer}>
-      <form ref={formRef} onSubmit={handleSaveAll} className={localStyles.tabForm}>
+      <form ref={formRef} onSubmit={handleSaveAll} noValidate className={localStyles.tabForm}>
         {/* ── SECCIONES PRINCIPALES (2 cols en desktop / 1 col optimizada en mobile) ── */}
         <div className={localStyles.mainGrid}>
           {/* Card 1: Moneda & Mercado Cambiario */}
           <section className={perfilStyles.sectionCard}>
             <div className={perfilStyles.sectionHeader}>
-              <div className={perfilStyles.sectionIconWrap} style={{ color: '#2563eb' }}>
+              <div className={perfilStyles.sectionIconWrap} style={{ color: 'var(--info)' }}>
                 <Coins size={18} />
               </div>
               <div className={perfilStyles.sectionHeaderText}>
@@ -344,21 +344,16 @@ export const TabFinanzas: React.FC<TabFinanzasProps> = ({ usuario, updateUsuario
               {/* Fila Operar en Dólares (Conciso y sin wrap en mobile) */}
               <div className={localStyles.settingRow}>
                 <span className={localStyles.settingLabel}>Operar también en dólares</span>
-                <label className={localStyles.switch}>
-                  <input
-                    type="checkbox"
-                    checked={monedaSecundariaActiva}
-                    onChange={(e) => {
-                      const checked = e.target.checked
-                      setMonedaSecundariaActiva(checked)
-                      if (checked) {
-                        setTipoDolar('oficial')
-                      }
-                    }}
-                    aria-label="Operar también en dólares"
-                  />
-                  <span className={localStyles.slider} />
-                </label>
+                <Switch
+                  checked={monedaSecundariaActiva}
+                  onChange={(checked) => {
+                    setMonedaSecundariaActiva(checked)
+                    if (checked) {
+                      setTipoDolar('oficial')
+                    }
+                  }}
+                  aria-label="Operar también en dólares"
+                />
               </div>
 
               {/* Grid 2x2 Compacto de Cotizaciones (Cero scroll excesivo en mobile) */}
@@ -429,7 +424,7 @@ export const TabFinanzas: React.FC<TabFinanzasProps> = ({ usuario, updateUsuario
               aria-label="Alternar visibilidad de ciclo de ingresos y cobro"
             >
               <div className={localStyles.cicloHeaderInner}>
-                <div className={perfilStyles.sectionIconWrap} style={{ color: '#10b981' }}>
+                <div className={perfilStyles.sectionIconWrap} style={{ color: 'var(--success)' }}>
                   <Calendar size={18} />
                 </div>
                 <div className={localStyles.cicloHeaderText}>
@@ -546,7 +541,7 @@ export const TabFinanzas: React.FC<TabFinanzasProps> = ({ usuario, updateUsuario
         {/* ── PRIORIDADES DE CONSEJOS (¿Qué es lo más importante para vos?) ── */}
         <section className={`${perfilStyles.sectionCard} ${localStyles.comerciosSection}`}>
           <div className={perfilStyles.sectionHeader}>
-            <div className={perfilStyles.sectionIconWrap} style={{ color: '#2563eb' }}>
+            <div className={perfilStyles.sectionIconWrap} style={{ color: 'var(--info)' }}>
               <Target size={18} />
             </div>
             <div className={perfilStyles.sectionHeaderText}>
@@ -594,23 +589,17 @@ export const TabFinanzas: React.FC<TabFinanzasProps> = ({ usuario, updateUsuario
             )}
           </div>
 
-          <button
+          <Button
             type="submit"
-            disabled={isSaving || !isDirty}
-            className={`${localStyles.saveButton} ${!isDirty ? localStyles.saveButtonClean : ''}`}
+            variant={isDirty ? 'primary' : 'secondary'}
+            size="sm"
+            shape="pill"
+            disabled={!isDirty}
+            loading={isSaving}
+            leftIcon={<Save size={15} />}
           >
-            {isSaving ? (
-              <>
-                <LunarLoader size={16} />
-                <span>Guardando...</span>
-              </>
-            ) : (
-              <>
-                <Save size={16} />
-                <span>Guardar cambios</span>
-              </>
-            )}
-          </button>
+            Guardar cambios
+          </Button>
         </div>
       </form>
 
@@ -631,7 +620,7 @@ export const TabFinanzas: React.FC<TabFinanzasProps> = ({ usuario, updateUsuario
           aria-label="Alternar visibilidad de comercios recordados"
         >
           <div className={perfilStyles.sectionHeader}>
-            <div className={perfilStyles.sectionIconWrap} style={{ color: '#8b5cf6' }}>
+            <div className={perfilStyles.sectionIconWrap} style={{ color: 'var(--purple)' }}>
               <Receipt size={18} />
             </div>
             <div className={perfilStyles.sectionHeaderText}>

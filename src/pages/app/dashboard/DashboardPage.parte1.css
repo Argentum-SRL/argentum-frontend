@@ -5,12 +5,6 @@
   min-height: 100%;
 }
 
-@media (min-width: 768px) {
-  .root {
-    gap: 24px;
-  }
-}
-
 /* ── Header ────────────────────────────────────────────────────────── */
 
 .header {
@@ -22,10 +16,6 @@
 .desktopGreeting {
   display: flex;
   flex-direction: column;
-}
-
-.mobileGreetingHeader {
-  display: none;
 }
 
 .headerLeft {
@@ -52,154 +42,9 @@
   font-weight: 400;
 }
 
-.headerInfo {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 8px;
-  flex-wrap: wrap;
-}
-
-.cycleDates {
-  position: relative;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--text-2);
-  background: var(--surface-alt);
-  padding: 4px 12px;
-  border-radius: 20px;
-  display: inline-block;
-  cursor: pointer;
-  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
-}
-
-.cycleDates::before {
-  content: '';
-  position: absolute;
-  inset: -9px 0;
-}
-
-.cycleDates:hover {
-  background: var(--border-subtle);
-  color: var(--primary);
-}
-
-.cycleNavigation {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.navBtn {
-  position: relative;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text-3);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
-  padding: 0;
-}
-
-.navBtn::before {
-  content: '';
-  position: absolute;
-  inset: -9px;
-}
-
-.navBtn:hover:not(:disabled) {
-  background: var(--surface-alt);
-  color: var(--primary);
-  border-color: var(--primary-light);
-}
-
-.navBtn:disabled {
-  opacity: 0.3;
-  cursor: not-allowed;
-}
-
-.dateSelectorWrap {
-  position: relative;
-}
-
-.datePickerPopover {
-  position: absolute;
-  top: calc(100% + 12px);
-  left: 50%;
-  transform: translateX(-50%);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 20px;
-  box-shadow: var(--elevation-md);
-  z-index: var(--z-dropdown);
-  min-width: min(260px, 100%);
-  animation: fadeInDown 0.2s ease-out;
-}
-
 @keyframes fadeInDown {
   from { opacity: 0; transform: translate(-50%, -10px); }
   to { opacity: 1; transform: translate(-50%, 0); }
-}
-
-.popoverField {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-bottom: 16px;
-}
-
-.popoverField label {
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--text-3);
-}
-
-.popoverField input {
-  padding: 8px 12px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: var(--surface-alt);
-  color: var(--text);
-  font-family: inherit;
-  font-size: 0.875rem;
-}
-
-.popoverActions {
-  display: flex;
-  gap: 12px;
-  margin-top: 20px;
-}
-
-.popoverReset {
-  flex: 1;
-  min-height: 44px;
-  background: transparent;
-  border: 1px solid var(--border);
-  color: var(--text-2);
-  padding: 8px;
-  border-radius: 8px;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.popoverApply {
-  flex: 1;
-  min-height: 44px;
-  background: var(--primary);
-  color: white;
-  border: none;
-  padding: 8px;
-  border-radius: 8px;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  cursor: pointer;
 }
 
 .cotizacion {
@@ -213,47 +58,6 @@
   border-radius: 20px;
   background: var(--surface-alt);
 }
-
-.cotLabel {
-  opacity: 0.7;
-}
-
-.cotValue {
-  color: var(--success);
-}
-
-.headerActions {
-  display: flex;
-  gap: 8px;
-}
-
-.actionBtn {
-  position: relative;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text-2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
-}
-
-.actionBtn::before {
-  content: '';
-  position: absolute;
-  inset: -3px;
-}
-
-.actionBtn:hover {
-  background: var(--surface-alt);
-  color: var(--primary);
-  border-color: var(--primary-light);
-}
-
 
 .mobileGreetingWrap {
   display: flex;
@@ -302,7 +106,7 @@
 }
 
 .mobileAvatarBtn:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
@@ -310,8 +114,8 @@
   width: 46px;
   height: 46px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--primary) 0%, #1e40af 100%);
-  color: white;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+  color: var(--on-dark-text);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -340,31 +144,13 @@
   flex-shrink: 0;
 }
 
-.mobileBellBtn {
+/* Superficie elevada del IconButton de notificaciones en saludo móvil estándar */
+.mobileGreetingActions .mobileBellSurface {
   width: 46px;
   height: 46px;
-  border-radius: 50%;
   background: var(--surface);
-  border: 2px solid var(--border);
   box-shadow: var(--elevation-xs);
   color: var(--text-2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  padding: 0;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: transform 0.15s ease;
-}
-
-.mobileBellBtn:active {
-  transform: scale(0.94);
-}
-
-.mobileBellBtn:focus-visible {
-  outline: 2px solid var(--focus-ring, var(--primary));
-  outline-offset: 2px;
 }
 
 .mobileBellDot {
@@ -395,11 +181,11 @@
   height: calc(env(safe-area-inset-top, 0px) + var(--mobile-top-clearance, 48px));
   background: linear-gradient(
     to bottom,
-    #0C1728 0%,
-    #0C1728 env(safe-area-inset-top, 0px),
-    rgba(12, 23, 40, 0.90) calc(env(safe-area-inset-top, 0px) + 14px),
-    rgba(12, 23, 40, 0.42) calc(env(safe-area-inset-top, 0px) + 30px),
-    rgba(12, 23, 40, 0) 100%
+    var(--dashboard-hero-bg) 0%,
+    var(--dashboard-hero-bg) env(safe-area-inset-top, 0px),
+    rgba(var(--dashboard-hero-rgb), 0.9) calc(env(safe-area-inset-top, 0px) + 14px),
+    rgba(var(--dashboard-hero-rgb), 0.42) calc(env(safe-area-inset-top, 0px) + 30px),
+    rgba(var(--dashboard-hero-rgb), 0) 100%
   );
   pointer-events: none;
   transition: none;
@@ -413,7 +199,7 @@
   left: 0;
   right: 0;
   height: max(2px, env(safe-area-inset-top, 0px));
-  background-color: var(--dashboard-hero-bg, #0C1728);
+  background-color: var(--dashboard-hero-bg);
   transition: none;
 }
 
@@ -421,27 +207,27 @@
 :global(.dark) .mobileHeroTopBlend {
   background: linear-gradient(
     to bottom,
-    #08101E 0%,
-    #08101E env(safe-area-inset-top, 0px),
-    rgba(8, 16, 30, 0.90) calc(env(safe-area-inset-top, 0px) + 14px),
-    rgba(8, 16, 30, 0.42) calc(env(safe-area-inset-top, 0px) + 30px),
-    rgba(8, 16, 30, 0) 100%
+    var(--dashboard-hero-bg) 0%,
+    var(--dashboard-hero-bg) env(safe-area-inset-top, 0px),
+    rgba(var(--dashboard-hero-rgb), 0.9) calc(env(safe-area-inset-top, 0px) + 14px),
+    rgba(var(--dashboard-hero-rgb), 0.42) calc(env(safe-area-inset-top, 0px) + 30px),
+    rgba(var(--dashboard-hero-rgb), 0) 100%
   );
 }
 
 :global([data-theme="dark"]) .mobileHeroTopBlend::before,
 :global(.dark) .mobileHeroTopBlend::before {
-  background-color: var(--dashboard-hero-bg, #08101E);
+  background-color: var(--dashboard-hero-bg);
 }
 
 .mobileHeroTopBlendScrolled {
   background: linear-gradient(
     to bottom,
-    #F5F4F0 0%,
-    #F5F4F0 env(safe-area-inset-top, 0px),
-    rgba(245, 244, 240, 0.90) calc(env(safe-area-inset-top, 0px) + 14px),
-    rgba(245, 244, 240, 0.44) calc(env(safe-area-inset-top, 0px) + 30px),
-    rgba(245, 244, 240, 0) 100%
+    var(--page) 0%,
+    var(--page) env(safe-area-inset-top, 0px),
+    rgba(var(--page-rgb), 0.9) calc(env(safe-area-inset-top, 0px) + 14px),
+    rgba(var(--page-rgb), 0.44) calc(env(safe-area-inset-top, 0px) + 30px),
+    rgba(var(--page-rgb), 0) 100%
   );
 }
 
@@ -453,11 +239,11 @@
 :global(.dark) .mobileHeroTopBlendScrolled {
   background: linear-gradient(
     to bottom,
-    #0E1117 0%,
-    #0E1117 env(safe-area-inset-top, 0px),
-    rgba(14, 17, 23, 0.90) calc(env(safe-area-inset-top, 0px) + 14px),
-    rgba(14, 17, 23, 0.44) calc(env(safe-area-inset-top, 0px) + 30px),
-    rgba(14, 17, 23, 0) 100%
+    var(--page) 0%,
+    var(--page) env(safe-area-inset-top, 0px),
+    rgba(var(--page-rgb), 0.9) calc(env(safe-area-inset-top, 0px) + 14px),
+    rgba(var(--page-rgb), 0.44) calc(env(safe-area-inset-top, 0px) + 30px),
+    rgba(var(--page-rgb), 0) 100%
   );
 }
 
@@ -475,9 +261,9 @@
   margin-left: calc(-1 * max(var(--container-px-mobile, 20px), env(safe-area-inset-left, 0px)));
   /* r03-ok: sangrado derecho full-bleed compensando padding lateral de AppLayout */
   margin-right: calc(-1 * max(var(--container-px-mobile, 20px), env(safe-area-inset-right, 0px)));
-  background-color: var(--dashboard-hero-bg, #0C1728);
-  background-image: linear-gradient(165deg, #0C1728 0%, #11223B 58%, #0E1B2E 100%);
-  color: #ffffff;
+  background-color: var(--dashboard-hero-bg);
+  background-image: var(--dashboard-hero-gradient);
+  color: var(--on-dark-text);
   border-radius: 0 0 28px 28px;
   box-shadow: var(--elevation-md);
   box-sizing: border-box;
@@ -492,21 +278,21 @@
   left: 0;
   right: 0;
   bottom: 100%;
-  background-color: var(--dashboard-hero-bg, #0C1728);
+  background-color: var(--dashboard-hero-bg);
   pointer-events: none;
   transition: none;
 }
 
 :global([data-theme="dark"]) .mobileHero,
 :global(.dark) .mobileHero {
-  background-color: var(--dashboard-hero-bg, #08101E);
-  background-image: linear-gradient(165deg, #08101E 0%, #0C1A2E 58%, #091322 100%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background-color: var(--dashboard-hero-bg);
+  background-image: var(--dashboard-hero-gradient);
+  border-bottom: 1px solid var(--on-dark-border);
 }
 
 :global([data-theme="dark"]) .mobileHero::before,
 :global(.dark) .mobileHero::before {
-  background-color: var(--dashboard-hero-bg, #08101E);
+  background-color: var(--dashboard-hero-bg);
 }
 
 .mobileHeroInner {
@@ -530,51 +316,43 @@
 .mobileGreetingWrapHero .mobileGreetingSubtitle {
   font-size: 0.75rem;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.68);
+  color: var(--on-dark-muted);
   letter-spacing: 0.06em;
 }
 
 .mobileGreetingWrapHero .mobileGreetingName {
   font-size: clamp(1.25rem, calc(1.25rem + 4 * (100% - 240px) / 400), 1.5rem);
   font-weight: 750;
-  color: #ffffff;
+  color: var(--on-dark-text);
   letter-spacing: -0.025em;
   line-height: 1.15;
 }
 
-.mobileGreetingWrapHero .mobileBellBtn {
+.mobileGreetingWrapHero .mobileBellHero {
   width: 44px;
   height: 44px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.10);
-  border: none;
-  box-shadow: none;
-  color: #ffffff;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  -webkit-user-select: none;
-  user-select: none;
+  background: var(--on-dark-surface);
+  color: var(--on-dark-text);
 }
 
-.mobileGreetingWrapHero .mobileBellBtn:active {
-  background: rgba(255, 255, 255, 0.18);
-  transform: scale(0.94);
+.mobileGreetingWrapHero .mobileBellHero:active {
+  background: var(--on-dark-surface-hover);
 }
 
-.mobileGreetingWrapHero .mobileBellBtn:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.85);
+.mobileGreetingWrapHero .mobileBellHero:focus-visible {
+  outline: 2px solid var(--on-dark-text);
   outline-offset: 2px;
 }
 
 .mobileGreetingWrapHero .mobileBellDot {
   top: 9px;
   right: 9px;
-  border-color: var(--dashboard-hero-bg, #0C1728);
+  border-color: var(--dashboard-hero-bg);
 }
 
 :global([data-theme="dark"]) .mobileGreetingWrapHero .mobileBellDot,
 :global(.dark) .mobileGreetingWrapHero .mobileBellDot {
-  border-color: var(--dashboard-hero-bg, #08101E);
+  border-color: var(--dashboard-hero-bg);
 }
 
 .mobileGreetingWrapHero .mobileAvatar {
@@ -582,7 +360,7 @@
   height: 44px;
   border: none;
   box-shadow: none;
-  background: linear-gradient(135deg, #1E3A6E 0%, #32588A 100%);
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
 }
 
 .mobileHeroBalanceSlot {
@@ -618,9 +396,9 @@
   border-radius: 0;
   box-shadow: none;
   padding: 0;
-  --surface: rgba(255, 255, 255, 0.08);
-  --surface-alt: rgba(255, 255, 255, 0.14);
-  --border: rgba(255, 255, 255, 0.10);
+  --surface: var(--on-dark-surface);
+  --surface-alt: var(--on-dark-surface-hover);
+  --border: var(--on-dark-border);
 }
 
 .mobileHeroBanners {
@@ -642,54 +420,11 @@
   align-items: start;
 }
 
-@media (min-width: 1024px) {
-  .topRow {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: minmax(230px, auto);
-    align-items: stretch;
-  }
-
-  .topRowCompact,
-  .topRowExpanded {
-    height: auto;
-    max-height: none;
-  }
-
-  .topRowCompact .balanceCardTopRow,
-  .topRowExpanded .balanceCardTopRow {
-    height: auto;
-    min-height: 100%;
-    max-height: none;
-    overflow: hidden;
-    transition: background 0.25s ease, border-color 0.25s ease;
-  }
-
-  .topRowCompact .balanceCardSkeletonWrap,
-  .topRowExpanded .balanceCardSkeletonWrap {
-    height: auto;
-    min-height: 100%;
-    max-height: none;
-    overflow: hidden;
-  }
-
-  .topRowCompact .card,
-  .topRowExpanded .card {
-    contain: size;
-    width: 100%;
-    height: 100%;
-    min-height: 0;
-    max-height: 100%;
-    overflow: hidden;
-  }
-
-  .topRowCompact .chartCardContent,
-  .topRowCompact .cardContent,
-  .topRowExpanded .chartCardContent,
-  .topRowExpanded .cardContent {
-    overflow: hidden;
-    min-height: 0;
-    flex: 1;
-  }
+.neighborCardSlot {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
 }
 
 .insightsRow {
@@ -698,19 +433,11 @@
   gap: var(--space-2xl);
   width: 100%;
   min-width: 0;
+  align-items: start;
 }
 
 .insightsRow:empty {
   display: none;
-}
-
-@media (min-width: 1024px) {
-  .insightsRow {
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
-    align-items: stretch;
-  }
 }
 
 .bottomRow {
@@ -732,32 +459,28 @@
   background: var(--surface);
   border-radius: 20px;
   border: 1px solid var(--border);
+  box-shadow: var(--elevation-sm);
   display: flex;
   flex-direction: column;
   width: 100%;
   min-width: 0;
+  box-sizing: border-box;
   overflow: hidden;
-}
-@media (min-width: 1024px) {
-  .card {
-    height: 100%;
-    min-height: 0;
-  }
 }
 
 .cardHeader {
-  padding: 16px 20px 6px;
+  padding: var(--space-xl) var(--space-xl) var(--space-xs);
   box-sizing: border-box;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-sm);
   flex-shrink: 0;
   /* border-bottom: 1px solid var(--border-subtle); */
 }
 
 .cardHeaderWithToggle {
-  padding: 16px 20px 6px;
+  padding: var(--space-xl) var(--space-xl) var(--space-xs);
   box-sizing: border-box;
   flex-shrink: 0;
 }
@@ -776,7 +499,7 @@
   position: relative;
   background: transparent;
   border: none;
-  padding: 3px 10px;
+  padding: var(--space-xs) var(--space-sm);
   font-size: 12px;
   font-weight: 500;
   color: var(--text-2);
@@ -815,23 +538,23 @@
 
 :global([data-theme="dark"]) .currencyToggle,
 :global(.dark) .currencyToggle {
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--surface-alt);
 }
 
 :global([data-theme="dark"]) .currencyBtn,
 :global(.dark) .currencyBtn {
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--text-3);
 }
 
 :global([data-theme="dark"]) .currencyBtn:hover:not(.currencyBtnActive),
 :global(.dark) .currencyBtn:hover:not(.currencyBtnActive) {
-  color: #ffffff;
+  color: var(--text);
 }
 
 :global([data-theme="dark"]) .currencyBtnActive,
 :global(.dark) .currencyBtnActive {
-  background: #ffffff;
-  color: #08101E;
+  background: var(--text);
+  color: var(--page);
 }
 
 .cardTitle {
@@ -850,54 +573,22 @@
   flex-shrink: 0;
 }
 
-.seeAll {
-  position: relative;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--primary);
-  text-decoration: none;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
-}
-
-.seeAll::before {
-  content: '';
-  position: absolute;
-  inset: -14px -8px;
-}
-
-.seeAll:hover {
-  text-decoration: underline;
-}
-
 .cardContent {
-  padding: 4px 20px 16px;
+  padding: var(--space-xs) var(--space-xl) var(--space-xl);
   flex: 1;
   display: flex;
   flex-direction: column;
   min-width: 0;
   box-sizing: border-box;
-}
-@media (min-width: 1024px) {
-  .cardContent {
-    min-height: 0;
-  }
 }
 
 .chartCardContent {
-  padding: 4px 20px 16px;
+  padding: var(--space-xs) var(--space-xl) var(--space-xl);
   flex: 1;
   display: flex;
   flex-direction: column;
   min-width: 0;
   box-sizing: border-box;
-}
-@media (min-width: 1024px) {
-  .chartCardContent {
-    min-height: 0;
-  }
 }
 
 /* ── Chart ────────────────────────────────────────────────────────── */
@@ -905,16 +596,8 @@
 .barChartWrap {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-sm);
   padding: 0;
-}
-@media (min-width: 1024px) {
-  .barChartWrap {
-    flex: 1;
-    overflow-y: auto;
-    min-height: 0;
-    padding-right: 4px;
-  }
 }
 
 @media (max-width: 767.98px) {
@@ -931,13 +614,18 @@
     display: none;
   }
 
-  .mobileGreetingHeader {
-    display: block;
-    width: 100%;
+  .cardHeader,
+  .cardHeaderWithToggle {
+    padding: var(--space-lg) var(--space-lg) var(--space-xs);
+  }
+
+  .cardContent {
+    padding: var(--space-xs) var(--space-lg) var(--space-lg);
   }
 
   .chartCardContent {
-    min-height: 175px;
+    padding: var(--space-xs) var(--space-lg) var(--space-lg);
+    min-height: auto;
   }
 
   .topRow,
@@ -953,16 +641,135 @@
     overflow: hidden;
   }
 }
+
+@media (min-width: 768px) {
+  .root {
+    gap: 24px;
+  }
+}
+
+/* Diseño intermedio explícito para Tablet: BalanceCard arriba a lo ancho y 2 columnas debajo */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .topRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+
+  .topRow .balanceCardTopRow,
+  .topRow .balanceCardSkeletonWrap {
+    grid-column: 1 / -1;
+  }
+
+  .topRow .card {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .topRow .barChartWrap {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .insightsRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+@media (min-width: 1024px) {
+  .topRow {
+    grid-template-columns: minmax(320px, 1.15fr) repeat(2, minmax(0, 1fr));
+    grid-template-rows: minmax(230px, auto);
+    align-items: stretch;
+  }
+
+  .topRowCompact,
+  .topRowExpanded {
+    height: auto;
+    max-height: none;
+  }
+
+  .topRowCompact .balanceCardTopRow,
+  .topRowExpanded .balanceCardTopRow {
+    height: auto;
+    min-height: 100%;
+    max-height: none;
+    overflow: hidden;
+    transition: background 0.25s ease, border-color 0.25s ease;
+  }
+
+  .topRowCompact .balanceCardSkeletonWrap,
+  .topRowExpanded .balanceCardSkeletonWrap {
+    height: auto;
+    min-height: 100%;
+    max-height: none;
+    overflow: hidden;
+  }
+
+  /* Las cards vecinas se anclan al alto real que define BalanceCard sin estirar la fila */
+  .neighborCardSlot {
+    position: relative;
+    min-height: 0;
+    align-self: stretch;
+  }
+
+  .neighborCardSlot > * {
+    position: absolute;
+    inset: 0;
+  }
+
+  .topRowCompact .card,
+  .topRowExpanded .card {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+  }
+
+  .topRowCompact .chartCardContent,
+  .topRowCompact .cardContent,
+  .topRowExpanded .chartCardContent,
+  .topRowExpanded .cardContent {
+    min-height: 0;
+    flex: 1;
+  }
+
+  .insightsRow {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .card {
+    height: auto;
+    min-height: 0;
+  }
+
+  .cardContent,
+  .chartCardContent {
+    min-height: 0;
+  }
+
+  .barChartWrap {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .topRow .barChartWrap {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    /* r03-ok: sangrado horizontal del contenedor scrolleable para alojar el hover sin recorte */
+    margin-inline: calc(-1 * var(--space-sm));
+    padding: var(--space-2xs) 0;
+    box-sizing: border-box;
+    scrollbar-width: thin;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .currencyBtn,
   .headerLeft,
-  .cycleDates,
-  .navBtn,
-  .datePickerPopover,
-  .actionBtn,
   .mobileHero,
   .mobileAvatar,
-  .mobileBellBtn,
   .topRow,
   .topRowCompact .card,
   .topRowExpanded .card,
@@ -972,5 +779,4 @@
     animation: none;
   }
 }
-
 

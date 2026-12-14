@@ -1,16 +1,15 @@
-import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react'
+import React, { useState, useMemo, useEffect, useRef, useCallback, useId } from 'react'
 import { esPunteroFino } from '@/utils/foco'
 import {
   ArrowRightLeft,
   ArrowUpRight,
   ArrowDownLeft,
   ChevronLeft,
-  X,
   AlertCircle,
 } from '@/components/ui/icons'
 import Modal from '@/components/ui/Modal/Modal'
 import MontoInput from '@/components/ui/MontoInput/MontoInput'
-import { DateInput } from '@/components/ui'
+import { DateInput, Button, IconButton, ModalFooter } from '@/components/ui'
 import SelectableSurface from '@/components/ui/SelectableSurface'
 import BilleteraCard from '@/components/billeteras/BilleteraCard'
 import type { Billetera, CotizacionDolar, CotizacionesDolarResponse } from '@/types'
@@ -51,6 +50,10 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
   billeteras,
   cotizacionOficial,
 }) => {
+  const origenLabelId = useId()
+  const destinoLabelId = useId()
+  const tipoCambioLabelId = useId()
+
   // Cuentas activas ordenadas (principal primero, agrupadas por moneda, mayor a menor saldo)
   const activeWallets = useMemo(() => {
     return sortBilleteras(billeteras.filter(b => b.estado === 'activa'))
@@ -476,6 +479,7 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
           <div className={`${styles.slide} ${animClass}`} data-modal-frame>
             <form
               className={styles.formContainer}
+              noValidate
               onSubmit={(e) => {
                 e.preventDefault()
                 goNext()
@@ -483,12 +487,11 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
             >
               <div className={styles.formHeader}>
                 <h2 className={styles.headerTitle}>Transferir y Cambiar</h2>
-                <button type="button" className={styles.closeBtn} onClick={onClose} title="Cerrar">
-                  <X size={16} />
-                </button>
+                <IconButton variant="close" size="md" onClick={onClose} title="Cerrar" aria-label="Cerrar" />
               </div>
 
-              <div className={`${styles.formBody} ${styles.formBodyStep1}`} data-modal-stack>
+              <div className={styles.formBody} data-modal-stack>
+                {/* Bloque 1: Operación y monto */}
                 <div data-modal-block>
                   {/* Selector de Operación (SegmentedControl cápsula oficial) */}
                   <SegmentedControl<'entre_cuentas' | 'compra' | 'venta'>
@@ -546,16 +549,23 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
                     autoFocus={esPunteroFino()}
                     allowDecimals
                   />
+                </div>
 
-                  {/* Cuenta de Origen con Carrusel idéntico a TransaccionModal */}
-                  <div className={styles.formField} data-modal-field>
-                    <label className={styles.fieldLabel}>
+                {/* Bloque 2: Cuenta de origen con carrusel */}
+                <div data-modal-block>
+                  <div
+                    className={styles.formField}
+                    data-modal-field
+                    role="group"
+                    aria-labelledby={origenLabelId}
+                  >
+                    <span id={origenLabelId} className={styles.fieldLabel}>
                       {tipoOperacion === 'fx'
                         ? fxDirection === 'compra'
                           ? '¿De qué cuenta salen los pesos?'
                           : '¿De qué cuenta salen los dólares?'
                         : '¿De qué cuenta sale el dinero?'}
-                    </label>
+                    </span>
 
                     {billeterasOrigenDisponibles.length === 0 ? (
                       <p className={styles.noWalletsText}>
@@ -596,24 +606,32 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
                       </p>
                     )}
                   </div>
+                </div>
 
-                  {/* Alerta de saldo insuficiente */}
-                  {isOverdraft && (
+                {/* Bloque 3: Alerta de saldo insuficiente */}
+                {isOverdraft && (
+                  <div data-modal-block>
                     <div className={styles.overdraftWarning}>
                       <AlertCircle size={15} />
                       El monto supera el saldo disponible ({formatMonto(saldoOrigenActual, effectiveMoneda)})
                     </div>
-                  )}
-                </div>
+                  </div>
+                )}
               </div>
 
-              <div className={styles.formFooter}>
-                <button type="button" className={styles.cancelBtn} onClick={onClose}>
-                  Cancelar
-                </button>
-                <button type="submit" className={styles.submitBtn}>
-                  Continuar
-                </button>
+              <div className={modalStyles.footer}>
+                <ModalFooter
+                  secondary={
+                    <Button type="button" variant="secondary" fullWidth onClick={onClose}>
+                      Cancelar
+                    </Button>
+                  }
+                  primary={
+                    <Button type="submit" variant="primary" fullWidth>
+                      Continuar
+                    </Button>
+                  }
+                />
               </div>
             </form>
           </div>
@@ -624,78 +642,90 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
           <div className={`${styles.slide} ${animClass}`} data-modal-frame>
             <form
               className={styles.formContainer}
+              noValidate
               onSubmit={(e) => {
                 e.preventDefault()
                 goNext()
               }}
             >
               <div className={styles.formHeader}>
-                <button type="button" className={styles.backBtn} onClick={goBack} title="Atrás">
-                  <ChevronLeft size={20} />
-                </button>
+                <IconButton variant="subtle" size="md" onClick={goBack} title="Atrás" aria-label="Atrás">
+                  <ChevronLeft size={20} aria-hidden="true" />
+                </IconButton>
                 <h2 className={styles.headerTitle}>Cuenta de destino</h2>
-                <button type="button" className={styles.closeBtn} onClick={onClose} title="Cerrar">
-                  <X size={16} />
-                </button>
+                <IconButton variant="close" size="md" onClick={onClose} title="Cerrar" aria-label="Cerrar" />
               </div>
 
               <div className={styles.formBody} data-modal-stack>
                 {/* Selector de Billetera de Destino (Carrusel) */}
-                <div className={styles.formField}>
-                  <label className={styles.fieldLabel}>
-                    {tipoOperacion === 'fx'
-                      ? fxDirection === 'compra'
-                        ? '¿A qué cuenta ingresan los dólares?'
-                        : '¿A qué cuenta ingresan los pesos?'
-                      : '¿A qué cuenta ingresa el dinero?'}
-                  </label>
+                <div data-modal-block>
+                  <div
+                    className={styles.formField}
+                    data-modal-field
+                    role="group"
+                    aria-labelledby={destinoLabelId}
+                  >
+                    <span id={destinoLabelId} className={styles.fieldLabel}>
+                      {tipoOperacion === 'fx'
+                        ? fxDirection === 'compra'
+                          ? '¿A qué cuenta ingresan los dólares?'
+                          : '¿A qué cuenta ingresan los pesos?'
+                        : '¿A qué cuenta ingresa el dinero?'}
+                    </span>
 
-                  {billeterasDestinoDisponibles.length === 0 ? (
-                    <p className={styles.noWalletsText}>No tenés otras cuentas disponibles para este destino.</p>
-                  ) : (
-                    <div data-modal-carousel>
-                      <div data-modal-carousel-track ref={carouselDestinoRef}>
-                        {billeterasDestinoDisponibles.map(b => (
-                          <SelectableSurface
-                            key={b.id}
-                            selected={billeteraDestinoId === b.id}
-                            context="modal"
-                            onClick={() => setSelectedDestinoId(b.id)}
-                            ref={(el) => {
-                              if (el) cardRefs.current.set(b.id, el)
-                              else cardRefs.current.delete(b.id)
-                            }}
-                            title={`Seleccionar ${nombreCuenta(b)}`}
-                            aria-label={`Seleccionar ${nombreCuenta(b)}`}
-                          >
-                            <BilleteraCard
-                              billetera={b}
-                              variant="select"
-                            />
-                          </SelectableSurface>
-                        ))}
+                    {billeterasDestinoDisponibles.length === 0 ? (
+                      <p className={styles.noWalletsText}>No tenés otras cuentas disponibles para este destino.</p>
+                    ) : (
+                      <div data-modal-carousel>
+                        <div data-modal-carousel-track ref={carouselDestinoRef}>
+                          {billeterasDestinoDisponibles.map(b => (
+                            <SelectableSurface
+                              key={b.id}
+                              selected={billeteraDestinoId === b.id}
+                              context="modal"
+                              onClick={() => setSelectedDestinoId(b.id)}
+                              ref={(el) => {
+                                if (el) cardRefs.current.set(b.id, el)
+                                else cardRefs.current.delete(b.id)
+                              }}
+                              title={`Seleccionar ${nombreCuenta(b)}`}
+                              aria-label={`Seleccionar ${nombreCuenta(b)}`}
+                            >
+                              <BilleteraCard
+                                billetera={b}
+                                variant="select"
+                              />
+                            </SelectableSurface>
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                  )}
-                  {fieldErrors.billetera_destino_id && (
-                    <p
-                      id="transferencia-destino-error"
-                      data-field="billetera_destino_id"
-                      className={fieldStyles.error}
-                    >
-                      {fieldErrors.billetera_destino_id}
-                    </p>
-                  )}
+                    )}
+                    {fieldErrors.billetera_destino_id && (
+                      <p
+                        id="transferencia-destino-error"
+                        data-field="billetera_destino_id"
+                        className={fieldStyles.error}
+                      >
+                        {fieldErrors.billetera_destino_id}
+                      </p>
+                    )}
+                  </div>
                 </div>
               </div>
 
-              <div className={styles.formFooter}>
-                <button type="button" className={styles.cancelBtn} onClick={goBack}>
-                  Atrás
-                </button>
-                <button type="submit" className={styles.submitBtn} disabled={isSubmitting}>
-                  Continuar
-                </button>
+              <div className={modalStyles.footer}>
+                <ModalFooter
+                  secondary={
+                    <Button type="button" variant="secondary" fullWidth onClick={goBack} disabled={isSubmitting}>
+                      Atrás
+                    </Button>
+                  }
+                  primary={
+                    <Button type="submit" variant="primary" fullWidth disabled={isSubmitting}>
+                      Continuar
+                    </Button>
+                  }
+                />
               </div>
             </form>
           </div>
@@ -706,26 +736,30 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
           <div className={`${styles.slide} ${animClass}`} data-modal-frame>
             <form
               className={styles.formContainer}
+              noValidate
               onSubmit={(e) => {
                 e.preventDefault()
                 goNext()
               }}
             >
               <div className={styles.formHeader}>
-                <button type="button" className={styles.backBtn} onClick={goBack} title="Atrás">
-                  <ChevronLeft size={20} />
-                </button>
+                <IconButton variant="subtle" size="md" onClick={goBack} title="Atrás" aria-label="Atrás">
+                  <ChevronLeft size={20} aria-hidden="true" />
+                </IconButton>
                 <h2 className={styles.headerTitle}>Tipo de cambio y Cotización</h2>
-                <button type="button" className={styles.closeBtn} onClick={onClose} title="Cerrar">
-                  <X size={16} />
-                </button>
+                <IconButton variant="close" size="md" onClick={onClose} title="Cerrar" aria-label="Cerrar" />
               </div>
 
               <div className={styles.formBody} data-modal-stack>
                 <div data-modal-block>
                   {/* Selector de Tipos de Cambio para Dólares (FX) */}
-                  <div className={styles.formField} data-modal-field>
-                    <label className={styles.fieldLabel}>Tipo de cambio de referencia</label>
+                  <div
+                    className={styles.formField}
+                    data-modal-field
+                    role="group"
+                    aria-labelledby={tipoCambioLabelId}
+                  >
+                    <span id={tipoCambioLabelId} className={styles.fieldLabel}>Tipo de cambio de referencia</span>
                     <SegmentedControl<'oficial' | 'mep' | 'blue' | 'manual'>
                       ariaLabel="Tipo de cambio de referencia"
                       fullWidth
@@ -760,7 +794,7 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
 
                   {/* Input de Cotización con diseño Hero MontoInput */}
                   <div className={styles.formField} data-modal-field>
-                    <label className={styles.fieldLabel}>Cotización aplicada (1 Dólar = $)</label>
+                    <label htmlFor="transferencia-cotizacion" className={styles.fieldLabel}>Cotización aplicada (1 Dólar = $)</label>
                     <MontoInput
                       id="transferencia-cotizacion"
                       name="cotizacion"
@@ -781,7 +815,7 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
                   <div className={styles.summaryBox}>
                     <div className={styles.summaryRow}>
                       <span className={styles.summaryLbl}>Recibís en destino:</span>
-                      <span className={styles.summaryVal} style={{ color: '#16a34a', fontSize: 16 }}>
+                      <span className={styles.summaryVal} style={{ color: 'var(--success)', fontSize: 16 }}>
                         {simularTransferenciaData?.monto_destino != null
                           ? formatMonto(simularTransferenciaData.monto_destino, fxDirection === 'compra' ? 'USD' : 'ARS')
                           : 'Calculando…'}
@@ -791,13 +825,19 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
                 </div>
               </div>
 
-              <div className={styles.formFooter}>
-                <button type="button" className={styles.cancelBtn} onClick={goBack}>
-                  Atrás
-                </button>
-                <button type="submit" className={styles.submitBtn} disabled={isSubmitting}>
-                  Continuar
-                </button>
+              <div className={modalStyles.footer}>
+                <ModalFooter
+                  secondary={
+                    <Button type="button" variant="secondary" fullWidth onClick={goBack} disabled={isSubmitting}>
+                      Atrás
+                    </Button>
+                  }
+                  primary={
+                    <Button type="submit" variant="primary" fullWidth disabled={isSubmitting}>
+                      Continuar
+                    </Button>
+                  }
+                />
               </div>
             </form>
           </div>
@@ -808,19 +848,18 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
           <div className={`${styles.slide} ${animClass}`} data-modal-frame>
             <form
               className={styles.formContainer}
+              noValidate
               onSubmit={(e) => {
                 e.preventDefault()
                 handleSubmit()
               }}
             >
               <div className={styles.formHeader}>
-                <button type="button" className={styles.backBtn} onClick={goBack} title="Atrás">
-                  <ChevronLeft size={20} />
-                </button>
+                <IconButton variant="subtle" size="md" onClick={goBack} title="Atrás" aria-label="Atrás">
+                  <ChevronLeft size={20} aria-hidden="true" />
+                </IconButton>
                 <h2 className={styles.headerTitle}>Detalles y Confirmación</h2>
-                <button type="button" className={styles.closeBtn} onClick={onClose} title="Cerrar">
-                  <X size={16} />
-                </button>
+                <IconButton variant="close" size="md" onClick={onClose} title="Cerrar" aria-label="Cerrar" />
               </div>
 
               <div className={styles.formBody} data-modal-stack>
@@ -833,6 +872,8 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
                         id="tx-nota"
                         name="notas"
                         type="text"
+                        enterKeyHint="done"
+                        autoCapitalize="sentences"
                         className={styles.fieldInput}
                         value={notas}
                         onChange={(e) => {
@@ -905,7 +946,7 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
                       </div>
                       <div className={`${styles.summaryCol} ${styles.summaryColRight}`}>
                         <span className={styles.summaryLbl}>Importe a debitar</span>
-                        <span className={styles.summaryVal} style={{ color: '#ef4444' }}>
+                        <span className={styles.summaryVal} style={{ color: 'var(--error)' }}>
                           - {formatMonto(monto || 0, billeteraOrigen?.moneda || effectiveMoneda)}
                         </span>
                       </div>
@@ -922,7 +963,7 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
                       </div>
                       <div className={`${styles.summaryCol} ${styles.summaryColRight}`}>
                         <span className={styles.summaryLbl}>Importe a acreditar</span>
-                        <span className={styles.summaryVal} style={{ color: '#16a34a' }}>
+                        <span className={styles.summaryVal} style={{ color: 'var(--success)' }}>
                           {tipoOperacion === 'fx' ? (
                             cargandoSimulacion ? (
                               'Calculando…'
@@ -949,17 +990,25 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
                 </div>
               </div>
 
-              <div className={styles.formFooter}>
-                <button type="button" className={styles.cancelBtn} onClick={goBack}>
-                  Atrás
-                </button>
-                <button
-                  type="submit"
-                  className={styles.submitBtn}
-                  disabled={isSubmitting || (tipoOperacion === 'fx' && !simularTransferenciaData)}
-                >
-                  {isSubmitting ? 'Procesando...' : submitTitle}
-                </button>
+              <div className={modalStyles.footer}>
+                <ModalFooter
+                  secondary={
+                    <Button type="button" variant="secondary" fullWidth onClick={goBack} disabled={isSubmitting}>
+                      Atrás
+                    </Button>
+                  }
+                  primary={
+                    <Button
+                      type="submit"
+                      variant="primary"
+                      fullWidth
+                      loading={isSubmitting}
+                      disabled={tipoOperacion === 'fx' && !simularTransferenciaData}
+                    >
+                      {submitTitle}
+                    </Button>
+                  }
+                />
               </div>
             </form>
           </div>

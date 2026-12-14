@@ -29,7 +29,7 @@
   border-radius: 16px;
   border: 1px solid var(--border);
   box-shadow: var(--elevation-sm);
-  padding: 16px 18px;
+  padding: var(--space-lg);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -63,7 +63,7 @@
 }
 
 .headerIcon {
-  color: var(--primary, #2563EB);
+  color: var(--primary);
   flex-shrink: 0;
 }
 
@@ -174,7 +174,7 @@
 
 .barFill {
   height: 100%;
-  background: linear-gradient(90deg, var(--primary, #2563EB) 0%, #3B82F6 100%);
+  background: linear-gradient(90deg, var(--primary) 0%, var(--info) 100%);
   border-radius: 9999px;
   transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -200,8 +200,8 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 14px 16px;
-  box-shadow: var(--elevation-xs);
+  padding: var(--space-lg);
+  box-shadow: var(--elevation-none);
 }
 
 .emptyIconCircle {
@@ -242,7 +242,7 @@
   background: var(--surface);
   border-radius: 16px;
   border: 1px solid var(--border);
-  padding: 16px 18px;
+  padding: var(--space-lg);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -302,7 +302,7 @@
 
 @media (max-width: 767.98px) {
   .card {
-    padding: clamp(14px, calc(12.5714px + 0.4464vw), 16px) clamp(14px, calc(11.1429px + 0.8929vw), 18px);
+    padding: var(--space-lg);
   }
   .cardHeader {
     flex-direction: column;

@@ -7,18 +7,6 @@
 
 /* Media query container styles removed to allow scrolling */
 
-.loadingContainer {
-  display: flex;
-  justify-content: center;
-  padding-top: 100px;
-}
-
-.tabLoading {
-  display: flex;
-  justify-content: center;
-  padding: 40px;
-}
-
 /* ── Header Card — adaptativo y sin desbordes ───────────────────────────── */
 .headerCard {
   position: relative;
@@ -36,7 +24,7 @@
   inset: 0;
   border-radius: inherit;
   overflow: hidden;
-  background: var(--bdh-bg, #0D2045);
+  background: var(--bdh-bg, var(--primary));
 }
 
 .decoA {
@@ -51,7 +39,7 @@
 .headerInner {
   position: relative;
   z-index: 1;
-  padding: 14px 16px;
+  padding: var(--space-md) var(--space-lg);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -69,43 +57,16 @@
 }
 
 /* ── Header Top — back button + logo ───────────────────────────────────── */
-.headerTop {
-  display: none;
+
+/* ── Back Button (superficie translúcida sobre color del banco) ──────────── */
+.headerLeftCol .headerBackSurface {
+  background: var(--on-dark-surface);
+  color: var(--on-dark-text);
 }
 
-/* ── Back Button ─────────────────────────────────────────────────────────── */
-.backBtn {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(255, 255, 255, 0.14);
-  border: none;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  color: rgba(255, 255, 255, 0.9);
-  cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
-  flex-shrink: 0;
-}
-
-.backBtn::before {
-  content: '';
-  position: absolute;
-  inset: -5px;
-}
-
-.backBtn:hover {
-  background: rgba(255, 255, 255, 0.24);
-  color: white;
-}
-
-@media (hover: hover) and (pointer: fine) {
-
-  .backBtn:hover {
-  transform: scale(1.04);
-  }
+.headerLeftCol .headerBackSurface:hover {
+  background: var(--on-dark-surface-hover);
+  color: var(--on-dark-text);
 }
 
 /* ── Header Logo circular ────────────────────────────────────────────────── */
@@ -115,23 +76,28 @@
   border-radius: 50%;
   overflow: hidden;
   flex-shrink: 0;
-  background: rgba(255, 255, 255, 0.15);
+  background: var(--on-dark-surface);
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  border: 1.5px solid var(--on-dark-border);
 }
 
 .headerLogo img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  padding: 2px;
+  border-radius: 50%;
+  background: var(--logo-plate-bg);
+  box-sizing: border-box;
+  display: block;
 }
 
 .logoFallback {
   font-size: 13px;
   font-weight: 800;
-  color: white;
+  color: var(--on-dark-text);
   letter-spacing: -0.3px;
 }
 
@@ -161,15 +127,15 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  margin-top: 1.5px;
+  margin-top: var(--space-2xs);
 }
 
 .starLight {
-  color: #FCD34D;
+  color: var(--on-dark-warning);
 }
 
 .starDark {
-  color: #D97706;
+  color: var(--on-light-warning);
 }
 
 .inversionBadge {
@@ -177,22 +143,22 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  margin-top: 1.5px;
+  margin-top: var(--space-2xs);
 }
 
 .inversionLight {
-  color: #34D399;
+  color: var(--on-dark-success);
 }
 
 .inversionDark {
-  color: #059669;
+  color: var(--on-light-success);
 }
 
 .principal {
   display: inline-flex;
   align-items: center;
-  padding: 3px 7px;
-  background: rgba(255, 255, 255, 0.18);
+  padding: var(--space-xs) var(--space-sm);
+  background: var(--on-dark-surface-hover);
   border-radius: 6px;
   font-size: 11px;
   font-weight: 700;
@@ -206,7 +172,7 @@
 .headerActions {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-sm);
   flex-shrink: 0;
   margin-left: auto;
 }
@@ -219,7 +185,7 @@
   justify-content: space-between;
   width: 100%;
   padding-top: 8px;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 1px solid var(--on-dark-border);
   flex-shrink: 0;
   gap: 8px;
 }
@@ -254,22 +220,16 @@
   display: grid;
   grid-template-columns: 1fr;
   gap: 32px;
-  align-items: stretch;
-}
-
-@media (min-width: 1024px) {
-  .contentGrid {
-    grid-template-columns: 1fr 1fr;
-    align-items: stretch;
-  }
+  align-items: start;
 }
 
 /* ── Section Titles ──────────────────────────────────────────────────────── */
 .sectionTitle {
   font-size: 18px;
   font-weight: 700;
+  line-height: var(--leading-snug);
   color: var(--text);
-  margin: 0 0 20px 0;
+  margin: 0 0 var(--space-xl) 0;
 }
 
 /* ── Carousel Container ──────────────────────────────────────────────────── */
@@ -290,51 +250,24 @@
   transform-origin: top center;
   height: 135px;
   /* r03-ok: alineacion optica vertical de carrusel compactado */
-  margin-bottom: -5px;
+  margin-bottom: calc(-1 * var(--space-xs));
 }
 
-.carouselBtn {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
+/* Superficie elevada del IconButton de carrusel */
+.carouselContainer .carouselSurface {
   background: var(--surface);
-  border: 1px solid var(--surface-alt);
-  color: var(--text-3);
-  cursor: pointer;
-  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
-  flex-shrink: 0;
   box-shadow: var(--elevation-xs);
+  color: var(--text-3);
 }
 
-.carouselBtn::before {
-  content: '';
-  position: absolute;
-  inset: -6px;
-}
-
-.carouselContainerShrunk .carouselBtn::before {
+.carouselContainerShrunk .carouselSurface::before {
   /* toque-ok: compensa scale(0.65) de .carouselContainerShrunk para alcanzar 44px reales */
   inset: -17px;
 }
 
-.carouselBtn:hover {
+.carouselContainer .carouselSurface:hover {
   background: var(--surface-alt);
   color: var(--primary);
-}
-
-@media (hover: hover) and (pointer: fine) {
-
-  .carouselBtn:hover {
-  transform: scale(1.08);
-  }
-}
-
-.carouselBtn:active {
-  transform: scale(0.92);
 }
 
 /* ── Carousel Preview ────────────────────────────────────────────────────── */
@@ -369,13 +302,6 @@
   background: var(--surface-alt);
 }
 
-@media (hover: hover) and (pointer: fine) {
-
-  .nuevaTarjetaGhost:hover {
-  transform: translateY(-4px);
-  }
-}
-
 .ghostInner {
   display: flex;
   flex-direction: column;
@@ -396,8 +322,8 @@
   justify-content: center;
   align-items: center;
   gap: 6px;
-  margin-top: 4px;
-  margin-bottom: 14px;
+  margin-top: var(--space-xs);
+  margin-bottom: var(--space-md);
 }
 
 .indicator {
@@ -432,16 +358,16 @@
 
 /* ── Tarjeta Summary ─────────────────────────────────────────────────────── */
 .tarjetaSummary {
-  margin-bottom: 14px;
+  margin-bottom: var(--space-md);
 }
 
 /* ── Text colors ─────────────────────────────────────────────────────────── */
 .textLight {
-  color: white;
+  color: var(--on-dark-text);
 }
 
 .textDark {
-  color: rgba(0, 0, 0, 0.85);
+  color: var(--on-light-text);
 }
 
 .sectionHeader {
@@ -455,43 +381,6 @@
 .sectionHeader h2 {
   display: block;
   margin: 0;
-}
-
-.cardsGrid {
-  display: none;
-}
-
-.emptyState {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 64px 32px;
-  text-align: center;
-  background: var(--surface);
-  border-radius: 20px;
-  border: 1px dashed var(--surface-alt);
-  flex: 1;
-}
-
-.emptyIcon {
-  color: var(--text-3);
-  margin-bottom: 16px;
-}
-
-.emptyTitle {
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--text);
-  margin-bottom: 8px;
-}
-
-.emptyText {
-  font-size: 14px;
-  color: var(--text-3);
-  max-width: 320px;
-  margin-bottom: 24px;
-  line-height: 1.5;
 }
 
 .movimientosList {
@@ -519,33 +408,12 @@
   background: var(--border);
 }
 
-@media (min-width: 1024px) {
-  .movimientosList {
-    padding-right: 8px;
-  }
-}
-
 .movimientosSection,
 .tarjetasSection {
   min-width: 0;
   width: 100%;
   display: flex;
   flex-direction: column;
-  height: 100%;
-}
-
-/* ── Section Sizing for Desktop ── */
-@media (min-width: 1024px) {
-  .movimientosSection {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .tarjetasSection {
-    display: flex;
-    flex-direction: column;
-    padding-right: 8px;
-  }
 }
 
 /* Premium scrollbars */
@@ -575,52 +443,15 @@
   background: var(--text-3);
 }
 
-.container::after {
-  content: '';
-  display: block;
-  height: 32px;
-  flex-shrink: 0;
-  width: 100%;
+/* ── Botón Editar en Header (superficie translúcida sobre color del banco) ─ */
+.headerActions .headerEditSurface {
+  background: var(--on-dark-surface);
+  color: var(--on-dark-text);
 }
 
-/* ── Botón Editar en Header ─────────────────────────────────────────────── */
-.headerEditBtn {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(255, 255, 255, 0.12);
-  border: none;
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  color: rgba(255, 255, 255, 0.85);
-  cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
-  flex-shrink: 0;
-}
-
-.headerEditBtn::before {
-  content: '';
-  position: absolute;
-  /* toque-ok: limitado horizontalmente por gap 6px en .headerActions */
-  inset: -8px -3px;
-}
-
-.headerEditBtn:hover {
-  background: rgba(255, 255, 255, 0.24);
-  color: white;
-}
-
-@media (hover: hover) and (pointer: fine) {
-
-  .headerEditBtn:hover {
-  transform: scale(1.05);
-  }
-}
-
-.headerEditBtn:active {
-  transform: scale(0.95);
+.headerActions .headerEditSurface:hover {
+  background: var(--on-dark-surface-hover);
+  color: var(--on-dark-text);
 }
 
 /* ── Rendimiento Estimado Banner / Card ─────────────────────────────────── */
@@ -632,8 +463,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 12px 14px;
+  gap: var(--space-md);
+  padding: var(--space-lg);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 14px;
@@ -653,8 +484,8 @@
   width: 32px;
   height: 32px;
   border-radius: 9px;
-  background: rgba(16, 185, 129, 0.12);
-  color: #10B981;
+  background: var(--success-bg);
+  color: var(--success);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -688,10 +519,10 @@
 .rendimientoTnaTag {
   font-size: 11px;
   font-weight: 700;
-  padding: 1.5px 6px;
+  padding: var(--space-2xs) var(--space-icon);
   border-radius: 5px;
-  background: rgba(16, 185, 129, 0.12);
-  color: #10B981;
+  background: var(--success-bg);
+  color: var(--success);
   white-space: nowrap; /* nowrap-ok: etiqueta numérica corta ("TNA XX%") */
 }
 
@@ -705,7 +536,7 @@
 .rendimientoMonto {
   font-size: 17px;
   font-weight: 800;
-  color: #10B981;
+  color: var(--success);
   letter-spacing: -0.4px;
   line-height: 1.2;
   min-width: 0;
@@ -720,10 +551,10 @@
 }
 
 .rendimientoDisclaimer {
-  margin: 2px 0 0 0;
+  margin: var(--space-2xs) 0 0 0;
   font-size: 12px;
   color: var(--text-3);
-  line-height: 1.25;
+  line-height: var(--leading-normal);
 }
 
 .rendimientoManualRow {
@@ -762,55 +593,12 @@
   flex-shrink: 0;
 }
 
-.registrarRendimientoBtn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 10px;
-  border-radius: 8px;
-  background: var(--surface-alt);
-  color: var(--text);
-  border: 1px solid var(--border);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
-  white-space: nowrap; /* nowrap-ok: etiqueta corta de botón en tarjeta */
-}
-
-.registrarRendimientoBtn::before {
-  content: '';
-  position: absolute;
-  inset: -7px 0;
-}
-
 .btnTextLong {
   display: none;
 }
 
 .btnTextShort {
   display: inline;
-}
-
-.registrarRendimientoBtn:hover {
-  background: var(--primary);
-  color: white;
-  border-color: var(--primary);
-  box-shadow: var(--elevation-sm);
-}
-
-@media (hover: hover) and (pointer: fine) {
-
-  .registrarRendimientoBtn:hover {
-  transform: translateY(-1px);
-  }
-}
-
-.registrarRendimientoBtn:active {
-  transform: translateY(0);
 }
 
 /* ── Botón Actualizar Saldo en Header ─────────────────────────────────────── */
@@ -824,8 +612,8 @@
   padding: 0;
   border-radius: 8px;
   border: none;
-  background: rgba(255, 255, 255, 0.14);
-  color: rgba(255, 255, 255, 0.95);
+  background: var(--on-dark-surface);
+  color: var(--on-dark-text);
   cursor: pointer;
   transition: background 0.15s ease, transform 0.15s ease, color 0.15s ease;
   flex-shrink: 0;
@@ -843,15 +631,8 @@
 }
 
 .headerActualizarBtn:hover {
-  background: rgba(255, 255, 255, 0.24);
-  color: white;
-}
-
-@media (hover: hover) and (pointer: fine) {
-
-  .headerActualizarBtn:hover {
-  transform: scale(1.02);
-  }
+  background: var(--on-dark-surface-hover);
+  color: var(--on-dark-text);
 }
 
 /* ── Sección Controles de Saldo ───────────────────────────────────────────── */
@@ -888,7 +669,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 14px;
+  padding: var(--space-md) var(--space-lg);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -913,77 +694,25 @@
   color: var(--text-2);
 }
 
-.deleteControlBtn {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  border: none;
-  background: transparent;
-  color: var(--text-3);
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.deleteControlBtn::before {
-  content: '';
-  position: absolute;
-  inset: -7px;
-}
-
-.deleteControlBtn:hover {
-  background: rgba(239, 68, 68, 0.1);
-  color: #EF4444;
-}
-
 .verMasContainer {
   display: flex;
   justify-content: center;
   padding: 16px 0 8px;
 }
 
-.verMasBtn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 8px 20px;
-  border-radius: 10px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--primary);
-  background: var(--surface-alt);
-  border: 1px solid var(--border);
-  cursor: pointer;
-  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
-}
+@media (hover: hover) and (pointer: fine) {
+  .nuevaTarjetaGhost:hover {
+    transform: translateY(-4px);
+  }
 
-.verMasBtn::before {
-  content: '';
-  position: absolute;
-  inset: -6px 0;
-}
-
-.verMasBtn:hover {
-  background: var(--surface);
-  border-color: var(--primary);
-}
-
-.verMasBtn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+  .headerActualizarBtn:hover {
+    transform: scale(1.02);
+  }
 }
 
 @media (max-width: 767.98px) {
-  .hiddenMobile {
-    display: none !important;
-  }
-
   .headerInner {
-    padding: clamp(12px, calc(9.1429px + 0.8929vw), 16px) clamp(14px, calc(6.8571px + 2.2321vw), 24px);
+    padding: var(--space-md) var(--space-lg);
   }
 
   .headerLeftCol {
@@ -1021,7 +750,7 @@
 
   .headerInner {
     height: 100%;
-    padding: 0 28px;
+    padding: 0 var(--space-2xl);
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
@@ -1064,23 +793,17 @@
 
   .sectionTitle {
     font-size: 20px;
+    line-height: var(--leading-snug);
   }
 
   .rendimientoCard {
-    padding: 14px 18px;
+    padding: var(--space-lg);
     border-radius: 16px;
-    gap: 16px;
+    gap: var(--space-lg);
   }
 
   .rendimientoMonto {
     font-size: 19px;
-  }
-
-  .registrarRendimientoBtn {
-    height: 36px;
-    padding: 0 14px;
-    font-size: 13px;
-    gap: 6px;
   }
 
   .btnTextLong {
@@ -1093,7 +816,7 @@
 
   .headerActualizarBtn {
     width: auto;
-    padding: 0 10px;
+    padding: 0 var(--space-md);
     gap: 6px;
     font-size: 12.5px;
     font-weight: 600;
@@ -1104,26 +827,38 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (min-width: 1024px) {
+  .contentGrid {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
 
-  .backBtn,
-.headerEditBtn,
-.carouselContainer,
-.carouselBtn,
-.nuevaTarjetaGhost,
-.indicator,
-.rendimientoCard,
-.usarAutomaticaBtn,
-.registrarRendimientoBtn,
-.headerActualizarBtn,
-.controlRow,
-.deleteControlBtn,
-.verMasBtn {
+  .movimientosList {
+    padding-right: 8px;
+  }
+
+  .movimientosSection {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tarjetasSection {
+    display: flex;
+    flex-direction: column;
+    padding-right: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carouselContainer,
+  .nuevaTarjetaGhost,
+  .indicator,
+  .rendimientoCard,
+  .usarAutomaticaBtn,
+  .headerActualizarBtn,
+  .controlRow {
     transition: none;
     animation: none;
   }
 }
-
-
-
 

@@ -2,7 +2,7 @@
 .wrapper {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--modal-label-gap);
   position: relative;
   width: 100%;
 }
@@ -21,7 +21,7 @@
   height: var(--control-h);
   padding: 0 var(--control-pad-x);
   background: var(--surface-alt);
-  border: 1.5px solid transparent;
+  border: 1px solid var(--border-control);
   border-radius: var(--control-radius);
   cursor: pointer;
   font-family: inherit;
@@ -33,9 +33,15 @@
   width: 100%;
 }
 
+:global([data-theme="dark"]) .trigger,
+:global(.dark) .trigger {
+  background: var(--surface-2);
+  border-color: var(--border-control);
+}
+
 .trigger:hover {
   background: var(--surface);
-  border-color: var(--border);
+  border-color: var(--border-hover);
 }
 
 .trigger:focus,
@@ -47,17 +53,8 @@
   box-shadow: var(--focus-ring);
 }
 
-.trigger:focus,
-.trigger:focus-visible,
-.triggerOpen:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
-  outline-offset: 2px;
-}
-
-.trigger:focus,
-.trigger:focus-visible,
-.triggerOpen:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
+.trigger:focus-visible {
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
@@ -65,7 +62,7 @@
   width: 22px;
   height: 22px;
   border-radius:6px;
-  border: 2px solid #fff;
+  border: 2px solid var(--surface);
   box-shadow: var(--elevation-xs);
   flex-shrink: 0;
 }
@@ -82,19 +79,20 @@
 /* ─── DESKTOP POPOVER ─────────────────────────────── */
 .panel {
   position: fixed;
-  z-index: var(--z-modal);
+  z-index: var(--z-popover-top);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius:16px;
   box-shadow: var(--elevation-md);
-  overflow: hidden;
+  /* Permite alojar la elevación y anillo de foco de los botones de color sin recortes */
+  overflow: visible;
   animation: popoverFadeIn 160ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 :global([data-theme="dark"]) .panel,
 :global(.dark) .panel {
-  background: var(--surface);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--surface-3);
+  border: 1px solid var(--border-control);
 }
 
 .panelInner {
@@ -114,21 +112,15 @@
   display: grid;
   grid-template-columns: repeat(8, 1fr);
   gap: 8px;
-  padding: 12px 0 14px;
-}
-
-@media (min-width: 768px) {
-  .presetGrid {
-    padding: 14px 14px 10px;
-    gap: 6px;
-  }
+  padding: var(--space-md) var(--space-icon) var(--space-lg);
+  overflow: visible;
 }
 
 .presetBtn {
   width: 100%;
   aspect-ratio: 1;
   border-radius:8px;
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--border);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -163,8 +155,8 @@
 }
 
 .checkIcon {
-  color: #fff;
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+  color: var(--primary-contrast);
+  filter: var(--drop-shadow-xs);
 }
 
 /* ─── HEX ROW ─────────────────────────────────────── */
@@ -174,41 +166,20 @@
   margin: 0;
 }
 
-@media (min-width: 768px) {
-  .separator {
-    margin: 0 14px;
-  }
-}
-
 .hexRow {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 14px 0;
-}
-
-@media (min-width: 768px) {
-  .hexRow {
-    padding: 10px 14px;
-    gap: 8px;
-  }
+  padding: var(--space-lg) 0;
 }
 
 .hexPreview {
   width: 36px;
   height: 36px;
-  border-radius:10px;
-  border: 2px solid #fff;
+  border-radius: 10px;
+  border: 2px solid var(--surface);
   box-shadow: var(--elevation-xs);
   flex-shrink: 0;
-}
-
-@media (min-width: 768px) {
-  .hexPreview {
-    width: 26px;
-    height: 26px;
-    border-radius:8px;
-  }
 }
 
 .hexInput {
@@ -217,8 +188,8 @@
   height: 42px;
   padding: 0 12px;
   background: var(--surface-alt);
-  border: 1px solid transparent;
-  border-radius:12px;
+  border: 1px solid var(--border-control);
+  border-radius: 12px;
   font-family: 'JetBrains Mono', 'Fira Mono', monospace;
   font-size: 14px;
   font-weight: 600;
@@ -226,16 +197,17 @@
   outline: none;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
 }
 
-@media (min-width: 768px) {
-  .hexInput {
-    height: 34px;
-    padding: 0 10px;
-    font-size: 13px;
-    border-radius:8px;
-  }
+:global([data-theme="dark"]) .hexInput,
+:global(.dark) .hexInput {
+  background: var(--surface-2);
+  border-color: var(--border-control);
+}
+
+.hexInput:hover:not(:focus) {
+  border-color: var(--border-hover);
 }
 
 .hexInput:focus {
@@ -250,18 +222,6 @@
   background: var(--surface);
 }
 
-@media (max-width: 767.98px) {
-  .hexInput {
-    font-size: var(--control-font-mobile);
-    height: var(--control-h);
-  }
-  .presetBtn::before {
-    content: '';
-    position: absolute;
-    inset: -6px;
-  }
-}
-
 /* ─── DONE BUTTON ─────────────────────────────────── */
 .doneBtn {
   display: flex;
@@ -270,10 +230,10 @@
   width: 100%;
   height: 44px;
   margin: 4px 0 0;
-  border-radius:12px;
+  border-radius: 12px;
   border: none;
-  background: var(--primary);
-  color: #fff;
+  background: var(--primary-solid);
+  color: var(--primary-contrast);
   font-family: inherit;
   font-size: 14px;
   font-weight: 600;
@@ -281,14 +241,49 @@
   transition: opacity 0.12s ease, transform 0.1s ease;
 }
 
+.doneBtn:hover {
+  opacity: 0.92;
+}
+
+.doneBtn:active {
+  transform: scale(0.98);
+}
+
 @media (min-width: 768px) {
+  .presetGrid {
+    padding: var(--space-lg);
+    gap: var(--space-sm);
+  }
+
+  .separator {
+    margin: 0 var(--space-lg);
+  }
+
+  .hexRow {
+    padding: var(--space-md) var(--space-lg);
+    gap: 8px;
+  }
+
+  .hexPreview {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+  }
+
+  .hexInput {
+    height: 34px;
+    padding: 0 var(--space-md);
+    font-size: 13px;
+    border-radius: 8px;
+  }
+
   .doneBtn {
     position: relative;
-    width: calc(100% - 28px);
-    margin: 4px 14px 12px;
+    width: calc(100% - 32px);
+    margin: var(--space-xs) var(--space-lg) var(--space-md);
     height: 34px;
     font-size: 13px;
-    border-radius:8px;
+    border-radius: 8px;
   }
 
   .doneBtn::before {
@@ -298,12 +293,17 @@
   }
 }
 
-.doneBtn:hover {
-  opacity: 0.92;
-}
+@media (max-width: 767.98px) {
+  .hexInput {
+    font-size: var(--control-font-mobile);
+    height: var(--control-h);
+  }
 
-.doneBtn:active {
-  transform: scale(0.98);
+  .presetBtn::before {
+    content: '';
+    position: absolute;
+    inset: -6px;
+  }
 }
 
 /* ─── ANIMATIONS ──────────────────────────────────── */
@@ -335,10 +335,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bottomSheetOverlay,
-  .bottomSheet,
   .panel {
-    animation: none !important;
+    animation: none;
   }
   .trigger,
   .doneBtn,

@@ -3,8 +3,6 @@
   flex-direction: column;
   gap: 24px;
   width: 100%;
-  max-width: var(--content-max-w, 1600px);
-  margin: 0 auto;
   padding: 24px 20px 48px;
   box-sizing: border-box;
 }
@@ -62,8 +60,8 @@
   align-items: center;
   gap: 6px;
   padding: 4px 12px;
-  background: rgba(26, 122, 74, 0.1);
-  border: 1px solid rgba(26, 122, 74, 0.25);
+  background: var(--success-bg);
+  border: 1px solid rgba(var(--success-rgb), 0.25);
   border-radius: 9999px;
   font-size: 11px;
   font-weight: 600;
@@ -98,13 +96,15 @@
   flex-shrink: 0;
 }
 
-[data-theme="dark"] .titleIcon {
+:global([data-theme="dark"]) .titleIcon,
+:global(.dark) .titleIcon {
   color: var(--gold);
 }
 
 .title {
   font-size: 24px;
   font-weight: 700;
+  line-height: var(--leading-tight);
   color: var(--text);
   letter-spacing: -0.02em;
   margin: 0 0 4px;
@@ -122,52 +122,6 @@
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-}
-
-.actionBtn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 16px;
-  border-radius: var(--control-radius);
-  font-size: 13px;
-  font-weight: 600;
-  font-family: inherit;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
-  text-decoration: none;
-  cursor: pointer;
-  transition: background-color var(--motion-fast) var(--ease-out),
-    opacity var(--motion-fast) var(--ease-out);
-}
-
-.actionBtn:hover {
-  background: var(--surface-alt);
-}
-
-.actionBtn:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.actionBtn:disabled {
-  opacity: var(--control-disabled-opacity);
-  cursor: not-allowed;
-}
-
-.primaryBtn {
-  background: var(--primary);
-  color: #ffffff;
-  border-color: var(--primary);
-  box-shadow: var(--elevation-xs);
-}
-
-.primaryBtn:hover {
-  background: var(--primary-light);
 }
 
 .card {
@@ -200,7 +154,7 @@
   padding: 0 var(--control-pad-x);
   border-radius: var(--control-radius);
   border: 1px solid var(--border);
-  background: var(--bg);
+  background: var(--page);
   color: var(--text);
   font-size: var(--control-font);
   font-family: inherit;
@@ -249,10 +203,10 @@
 .searchInput {
   width: 100%;
   height: var(--control-h);
-  padding: 0 var(--control-pad-x) 0 36px;
+  padding: 0 var(--control-pad-x) 0 var(--space-4xl);
   border-radius: var(--control-radius);
   border: 1px solid var(--search-border);
-  background: var(--bg);
+  background: var(--page);
   color: var(--text);
   font-size: var(--control-font);
   font-family: inherit;
@@ -271,6 +225,7 @@
   gap: 12px;
   overflow-y: auto;
   min-height: 0;
+  padding: 4px;
 }
 
 .emptyMsg {
@@ -448,13 +403,15 @@
 .phoneScroll {
   max-width: 100%;
   overflow-x: auto;
+  padding: var(--space-sm) var(--space-md) var(--space-md);
+  scroll-padding-inline: 12px;
 }
 
 .phoneFrame {
   border-radius: 20px;
   border: 2px solid var(--border);
   overflow: hidden;
-  background: var(--bg);
+  background: var(--page);
   box-shadow: var(--elevation-sm);
 }
 
@@ -471,7 +428,7 @@
   overflow: hidden;
   border-radius: 16px;
   border: 1px solid var(--border);
-  background: var(--bg);
+  background: var(--page);
   box-shadow: var(--elevation-sm);
 }
 
@@ -480,7 +437,7 @@
   top: 0;
   left: 0;
   width: 1280px;
-  height: 720px;
+  height: clamp(480px, 68dvh, 760px);
   border: 0;
   transform-origin: top left;
 }
@@ -501,27 +458,6 @@
   margin: 0;
 }
 
-.sortBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 0 12px;
-  border-radius: var(--control-radius);
-  border: 1px solid var(--border);
-  background: var(--surface-alt);
-  color: var(--text);
-  font-size: 12px;
-  font-weight: 600;
-  font-family: inherit;
-  cursor: pointer;
-}
-
-.sortBtn:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
 .tableWrap {
   width: 100%;
   overflow-x: auto;
@@ -536,7 +472,7 @@
 .table th,
 .table td {
   text-align: left;
-  padding: 10px 12px;
+  padding: var(--space-md);
   border-bottom: 1px solid var(--border);
   vertical-align: top;
 }
@@ -606,7 +542,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .actionBtn,
   .catalogItem {
     transition: none;
   }

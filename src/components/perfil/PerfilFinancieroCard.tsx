@@ -145,7 +145,7 @@ export const PerfilFinancieroCard: React.FC<PerfilFinancieroCardProps> = ({ data
                 <div className={styles.pfRowAction}>
                   <Button
                     variant="secondary"
-                    className={styles.actionBtn}
+                    size="sm"
                     onClick={() => handleAbrirMeta(fila.sugerenciaMeta!)}
                   >
                     {fila.textoBoton}

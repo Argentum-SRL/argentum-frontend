@@ -1,0 +1,134 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--modal-label-gap);
+  width: 100%;
+}
+
+.label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-2);
+  display: block;
+}
+
+.textarea {
+  display: block;
+  width: 100%;
+  min-height: 88px;
+  padding: var(--space-md) var(--control-pad-x);
+  border-radius: var(--control-radius);
+  border: 1px solid var(--border-control);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--control-font);
+  line-height: var(--leading-normal);
+  resize: vertical;
+  box-sizing: border-box;
+  outline: none;
+  transition: border-color var(--motion-fast) var(--ease-out),
+              background-color var(--motion-fast) var(--ease-out),
+              box-shadow var(--motion-fast) var(--ease-out);
+}
+
+.textarea::placeholder {
+  color: var(--text-3);
+}
+
+:global([data-theme="dark"]) .textarea,
+:global(.dark) .textarea {
+  background: var(--surface-2);
+  border-color: var(--border-control);
+}
+
+.textarea:hover:not(:disabled):not(:focus):not(.textareaError) {
+  border-color: var(--border-hover);
+}
+
+.textarea:focus,
+.textarea:focus-visible {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: var(--focus-ring);
+}
+
+.textarea:read-only {
+  background: var(--surface-alt);
+  cursor: default;
+}
+
+:global([data-theme="dark"]) .textarea:read-only,
+:global(.dark) .textarea:read-only {
+  background: var(--surface-alt);
+}
+
+.textarea:disabled {
+  opacity: var(--control-disabled-opacity);
+  cursor: not-allowed;
+}
+
+.textarea.textareaError,
+:global([data-theme="dark"]) .textarea.textareaError,
+:global(.dark) .textarea.textareaError {
+  border-color: var(--error);
+}
+
+.textarea.textareaError:focus,
+.textarea.textareaError:focus-visible,
+:global([data-theme="dark"]) .textarea.textareaError:focus,
+:global(.dark) .textarea.textareaError:focus,
+:global([data-theme="dark"]) .textarea.textareaError:focus-visible,
+:global(.dark) .textarea.textareaError:focus-visible {
+  border-color: var(--error);
+  box-shadow: var(--elevation-focus-error);
+}
+
+/* Ranura estable para error/ayuda: minimiza saltos bruscos de layout (CLS) */
+.feedbackSlot {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--motion-fast) var(--ease-out);
+}
+
+.feedbackSlotVisible {
+  grid-template-rows: 1fr;
+}
+
+.feedbackInner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-xs);
+  font-size: 0.8125rem;
+  line-height: var(--leading-normal);
+  color: var(--error);
+}
+
+.errorIcon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.hint {
+  font-size: 0.75rem;
+  line-height: var(--leading-normal);
+  color: var(--text-3);
+}
+
+@media (max-width: 767.98px) {
+  .textarea {
+    font-size: var(--control-font-mobile);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .textarea,
+  .feedbackSlot {
+    transition: none;
+  }
+}

@@ -4,7 +4,8 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 18px;
-  padding: 16px 18px;
+  padding: var(--space-lg);
+  box-shadow: var(--elevation-sm);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -20,19 +21,11 @@
 
 .card:hover {
   border-color: rgba(var(--primary-rgb), 0.28);
-  box-shadow: var(--elevation-sm);
 }
 
-@media (hover: hover) and (pointer: fine) {
-
-  .card:hover {
-  transform: translateY(-2px);
-  }
-}
-
-:global([data-theme="dark"]) .card:hover {
-  border-color: rgba(72, 120, 184, 0.38);
-  box-shadow: var(--elevation-sm);
+:global([data-theme="dark"]) .card:hover,
+:global(.dark) .card:hover {
+  border-color: rgba(var(--primary-rgb), 0.38);
 }
 
 .card:focus-visible {
@@ -51,11 +44,12 @@
 }
 
 .cardSuperado {
-  border-color: rgba(192, 57, 43, 0.25);
+  border-color: rgba(var(--error-rgb), 0.25);
 }
 
-:global([data-theme="dark"]) .cardSuperado {
-  border-color: rgba(239, 68, 68, 0.25);
+:global([data-theme="dark"]) .cardSuperado,
+:global(.dark) .cardSuperado {
+  border-color: rgba(var(--error-rgb), 0.3);
 }
 
 /* ── Card Header ───────────────────────────────────────────────────────────── */
@@ -86,12 +80,6 @@
   transition: transform 0.2s ease;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .card:hover .budgetAvatar {
-    transform: scale(1.05);
-  }
-}
-
 .headerText {
   display: flex;
   flex-direction: column;
@@ -112,6 +100,7 @@
   font-weight: 700;
   color: var(--text);
   margin: 0;
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -124,7 +113,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.03em;
-  padding: 1.5px 5.5px;
+  padding: var(--space-2xs) var(--space-sm);
   border-radius: 5px;
   background: var(--surface-alt);
   color: var(--text-2);
@@ -185,19 +174,20 @@
   font-weight: 600;
   padding: 2px 8px;
   border-radius: 999px;
-  background: rgba(201, 162, 39, 0.15);
-  color: #B38600;
+  background: var(--warning-bg);
+  color: var(--warning-text);
 }
 
-:global([data-theme="dark"]) .statusPillAlerta {
-  color: #F5A623;
+:global([data-theme="dark"]) .statusPillAlerta,
+:global(.dark) .statusPillAlerta {
+  color: var(--warning-text);
 }
 
 /* ── Chips de Categorías (Micro-chips) ─────────────────────────────────────── */
 .categoryChips {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-sm);
   flex-wrap: wrap;
   /* r03-ok: alineacion optica vertical de chips de categoria en tarjeta */
   margin-top: -2px;
@@ -218,6 +208,7 @@
 }
 
 .chipText {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -236,8 +227,8 @@
 .metricsSection {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 10px 12px;
+  gap: var(--space-sm);
+  padding: var(--space-md);
   background: var(--page);
   border-radius: 12px;
   border: 1px solid var(--border-subtle);
@@ -248,13 +239,15 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
+  flex-wrap: wrap;
 }
 
 .spentGroup,
 .limitGroup {
   display: flex;
   flex-direction: column;
-  gap: 0px;
+  gap: var(--space-xs);
+  min-width: 0;
 }
 
 .limitGroup {
@@ -293,7 +286,7 @@
   border-radius: 999px;
   overflow: hidden;
   position: relative;
-  margin-top: 1px;
+  margin-top: var(--space-2xs);
 }
 
 .progressFill {
@@ -306,8 +299,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
   font-size: 12px;
-  margin-top: 1px;
+  margin-top: var(--space-2xs);
 }
 
 .percentBadge {
@@ -360,9 +355,9 @@
   justify-content: space-between;
   gap: 8px;
   flex-wrap: wrap;
-  padding: 6px 9px;
+  padding: var(--space-icon) var(--space-sm);
   margin-top: 2px;
-  background: var(--surface-card, rgba(255, 255, 255, 0.03));
+  background: var(--surface-alt);
   border: 1px solid var(--border-subtle);
   border-radius: 8px;
 }
@@ -381,69 +376,29 @@
 .sugerenciaIcon {
   color: var(--primary);
   flex-shrink: 0;
-  margin-top: 1.5px;
+  margin-top: var(--space-2xs);
 }
 
 .sugerenciaTexto {
   flex: 1;
 }
 
-.sugerenciaBtn {
-  position: relative;
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 24px;
-  padding: 0 8px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--primary);
-  background: color-mix(in srgb, var(--primary) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--primary) 28%, transparent);
-  border-radius: 6px;
-  cursor: pointer;
-  white-space: nowrap; /* nowrap-ok: botón corto de sugerencia en tarjeta de escritorio */
-  flex-shrink: 0;
-  transition: color var(--motion-fast) var(--ease-out),
-              background-color var(--motion-fast) var(--ease-out),
-              border-color var(--motion-fast) var(--ease-out),
-              transform var(--motion-fast) var(--ease-out);
-}
-
-.sugerenciaBtn::before {
-  content: '';
-  position: absolute;
-  inset: -11px 0;
-}
-
-.sugerenciaBtn:hover {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: #fff;
-}
-
 @media (hover: hover) and (pointer: fine) {
-  .sugerenciaBtn:hover {
-    transform: translateY(-0.5px);
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--elevation-md);
   }
-}
 
-.sugerenciaBtn:active {
-  transform: translateY(0);
-}
-
-.sugerenciaBtn:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
+  .card:hover .budgetAvatar {
+    transform: scale(1.05);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
 
   .card,
 .budgetAvatar,
-.progressFill,
-.sugerenciaBtn {
+.progressFill {
     transition: none;
     animation: none;
   }

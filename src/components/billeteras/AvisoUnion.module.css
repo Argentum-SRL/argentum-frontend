@@ -3,7 +3,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-  padding: 10px 12px;
+  padding: 12px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-left: 3px solid var(--primary);
@@ -48,28 +48,3 @@
   margin-left: auto;
 }
 
-.separar,
-.listo {
-  min-height: 40px;
-  padding: 0 14px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.listo {
-  border-color: transparent;
-  background: var(--primary);
-  color: white;
-}
-
-.separar:disabled,
-.listo:disabled {
-  opacity: 0.6;
-  cursor: default;
-}

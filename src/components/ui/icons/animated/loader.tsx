@@ -16,7 +16,11 @@ export const Loader2 = forwardRef<HTMLSpanElement, IconProps>(
         size={size}
         className={className}
         color={typeof color === 'string' ? color : undefined}
-        style={style as unknown as CSSProperties | undefined}
+        style={{
+          overflow: 'visible',
+          flexShrink: 0,
+          ...(style as unknown as CSSProperties | undefined),
+        }}
         aria-label={title || 'Cargando...'}
         {...(props as unknown as HTMLAttributes<HTMLSpanElement>)}
       />

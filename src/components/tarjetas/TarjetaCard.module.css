@@ -11,40 +11,19 @@
   gap: 0;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .card:hover:not(.cardShrunk) {
-    transform: translateY(-4px);
-  }
-}
-
 .cardShrunk {
   pointer-events: none;
 }
 
-.cardShrunk .actions {
-  display: none !important;
+.card.cardShrunk .actions {
+  display: none;
 }
-
-.cardPreviewContainer {
-  display: flex;
-  justify-content: center;
-  width: 100%;
-}
-
 
 .header {
   display: flex;
   align-items: flex-start;
   gap: 12px;
   margin-bottom: 12px;
-}
-
-.iconWrapper {
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .info {
@@ -74,23 +53,10 @@
   margin-top: 4px;
 }
 
-
 .dates {
   display: flex;
   flex-direction: column;
   gap: 8px;
-}
-
-.dateRow {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 13px;
-  color: var(--text-2);
-}
-
-.dateLabel {
-  color: var(--text-3);
 }
 
 .limite {
@@ -102,7 +68,6 @@
   display: flex;
   justify-content: space-between;
 }
-
 
 /* Contenedor de la escena */
 .cardScene {
@@ -124,42 +89,6 @@
   height: 100%;
   border-radius: 14px;
   container-type: inline-size;
-}
-
-/* ESTADO 1: FRONT EN REPOSO (100% 2D NATIVO - CERO 3D, CERO BLUR) */
-.isFrontFlat {
-  transform: none !important;
-}
-
-.isFrontFlat .cardFront {
-  display: block !important;
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  transform: none !important;
-}
-
-.isFrontFlat .cardBack {
-  display: none !important;
-}
-
-/* ESTADO 2: BACK EN REPOSO (100% 2D NATIVO - CERO 3D, CERO BLUR) */
-.isFlippedFlat {
-  transform: none !important;
-}
-
-.isFlippedFlat .cardFront {
-  display: none !important;
-}
-
-.isFlippedFlat .cardBack {
-  display: flex !important;
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  transform: none !important;
 }
 
 /* ESTADO 3: ANIMANDO EN 3D FLIP */
@@ -240,12 +169,12 @@
 }
 
 /* Asegurar que RealCardPreview llene cardFront exactamente sin desbordes ni dobles sombras */
-.cardFront > div {
-  width: 100% !important;
-  max-width: 100% !important;
-  height: 100% !important;
+.cardScene .cardFront > div {
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
   box-shadow: none;
-  border-radius: inherit !important;
+  border-radius: inherit;
 }
 
 .cardBack {
@@ -253,13 +182,49 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: clamp(10px, 4.5cqi, 16px) clamp(12px, 5.5cqi, 20px);
+  padding: clamp(12px, 4.5cqi, 16px) clamp(12px, 5.5cqi, 20px);
   box-sizing: border-box;
+}
+
+/* ESTADO 1: FRONT EN REPOSO (100% 2D NATIVO - CERO 3D, CERO BLUR) */
+.cardInner.isFrontFlat {
+  transform: none;
+}
+
+.cardInner.isFrontFlat .cardFront {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: none;
+}
+
+.cardInner.isFrontFlat .cardBack {
+  display: none;
+}
+
+/* ESTADO 2: BACK EN REPOSO (100% 2D NATIVO - CERO 3D, CERO BLUR) */
+.cardInner.isFlippedFlat {
+  transform: none;
+}
+
+.cardInner.isFlippedFlat .cardFront {
+  display: none;
+}
+
+.cardInner.isFlippedFlat .cardBack {
+  display: flex;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: none;
 }
 
 /* Elementos realistas del dorso de la tarjeta */
 .magneticStripe {
-  background: #0f172a;
+  background: var(--card-preview-dark-bg);
   height: clamp(22px, 9cqi, 32px);
   /* r03-ok: sangrado a los bordes laterales para banda magnetica completa */
   margin-left: clamp(-20px, -5.5cqi, -12px);
@@ -267,7 +232,7 @@
   margin-right: clamp(-20px, -5.5cqi, -12px);
   /* r03-ok: alineacion optica superior de banda magnetica en tarjeta */
   margin-top: clamp(-6px, -2cqi, -2px);
-  box-shadow: var(--elevation-xs);
+  box-shadow: var(--elevation-none);
 }
 
 .signatureStripRow {
@@ -278,7 +243,7 @@
 }
 
 .signatureStrip {
-  background: #f8fafc;
+  background: var(--card-preview-light-bg);
   height: clamp(20px, 8cqi, 28px);
   flex: 1;
   min-width: 0;
@@ -287,14 +252,14 @@
   padding-left: clamp(8px, 3cqi, 12px);
   padding-right: 6px;
   border-radius: 4px;
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--on-light-border);
   box-shadow: var(--elevation-none);
 }
 
 .signatureText {
   font-family: 'Courier New', Courier, monospace;
   font-size: clamp(12px, 3.6cqi, 13px);
-  color: #1e293b;
+  color: var(--card-preview-light-text);
   font-weight: 700;
   letter-spacing: 0.1em;
   overflow: hidden;
@@ -303,7 +268,7 @@
 }
 
 .cvvBox {
-  background: #ffffff;
+  background: var(--on-dark-text);
   height: clamp(24px, 9cqi, 30px);
   width: clamp(40px, 14cqi, 50px);
   display: flex;
@@ -311,7 +276,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 4px;
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--on-light-border);
   box-shadow: var(--elevation-none);
   flex-shrink: 0;
 }
@@ -319,10 +284,10 @@
 .cvvLabel {
   font-size: 11px;
   font-weight: 800;
-  color: #64748b;
+  color: var(--card-preview-light-muted);
   text-transform: uppercase;
   line-height: 1;
-  margin-bottom: 1px;
+  margin-bottom: var(--space-2xs);
   letter-spacing: 0.04em;
 }
 
@@ -330,7 +295,7 @@
   font-family: 'Courier New', Courier, monospace;
   font-size: 11px;
   font-weight: 800;
-  color: #0f172a;
+  color: var(--card-preview-dark-bg);
   letter-spacing: 1.5px;
   line-height: 1;
 }
@@ -351,12 +316,12 @@
   align-items: center;
   justify-content: center;
   gap: 4px;
-  padding: clamp(5px, 2cqi, 8px) clamp(8px, 3.2cqi, 14px);
+  padding: clamp(6px, 2cqi, 8px) clamp(8px, 3.2cqi, 12px);
   border-radius: 8px;
-  border: 1.5px solid var(--btn-border, rgba(255, 255, 255, 0.3));
-  background: var(--btn-bg, rgba(255, 255, 255, 0.18));
-  color: var(--card-text, white);
-  font-size: clamp(12px, 3.4cqi, 12px);
+  border: 1.5px solid var(--btn-border, var(--on-dark-border));
+  background: var(--btn-bg, var(--on-dark-surface));
+  color: var(--card-text, var(--on-dark-text));
+  font-size: clamp(0.75rem, 3.4cqi, 0.875rem);
   font-weight: 700;
   cursor: pointer;
   transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
@@ -372,7 +337,7 @@
 }
 
 .backActionBtn:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
@@ -381,26 +346,19 @@
   height: clamp(12px, 3.8cqi, 14px);
 }
 
-.backActionBtn:hover {
-  background: var(--btn-hover-bg, rgba(255, 255, 255, 0.32)) !important;
-  border-color: var(--btn-hover-border, rgba(255, 255, 255, 0.5)) !important;
-}
-
-@media (hover: hover) and (pointer: fine) {
-
-  .backActionBtn:hover {
-  transform: translateY(-2px);
-  }
+.backActions .backActionBtn:hover {
+  background: var(--btn-hover-bg, var(--on-dark-surface-hover));
+  border-color: var(--btn-hover-border, var(--on-dark-border));
 }
 
 .backActionBtn:active {
   transform: translateY(0);
 }
 
-.backActionBtnDelete:hover {
-  background: rgba(220, 38, 38, 0.9) !important;
-  border-color: rgba(220, 38, 38, 1) !important;
-  color: white !important;
+.backActions .backActionBtnDelete:hover {
+  background: var(--error-solid);
+  border-color: var(--error-solid);
+  color: var(--primary-contrast);
 }
 
 .flipBackHint {
@@ -411,6 +369,16 @@
   letter-spacing: 0.06em;
   pointer-events: none;
   font-weight: 700;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:hover:not(.cardShrunk) {
+    transform: translateY(-4px);
+  }
+
+  .backActionBtn:hover {
+    transform: translateY(-2px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

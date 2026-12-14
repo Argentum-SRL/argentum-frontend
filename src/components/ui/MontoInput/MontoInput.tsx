@@ -1,5 +1,7 @@
-import { useRef, useCallback, useState, memo } from 'react'
+import { useRef, useCallback, useState, useId, memo, type FocusEventHandler } from 'react'
+import { AlertCircle } from '@/components/ui/icons'
 import { formatMonto } from '@/utils/format'
+import { parsearMontoPegado } from './parsearMontoPegado'
 import styles from './MontoInput.module.css'
 
 export const BanderaArgentina: React.FC<{ className?: string }> = ({ className }) => (
@@ -48,15 +50,18 @@ export const BanderaUSA: React.FC<{ className?: string }> = ({ className }) => (
   </svg>
 )
 
-interface MontoInputProps {
+export interface MontoInputProps {
   id?: string
   name?: string
   value: number | null
   onChange: (value: number | null) => void
+  onBlur?: FocusEventHandler<HTMLInputElement>
   moneda?: 'ARS' | 'USD'
   onMonedaChange?: (moneda: 'ARS' | 'USD') => void
   placeholder?: string
   disabled?: boolean
+  readOnly?: boolean
+  enterKeyHint?: 'enter' | 'done' | 'go' | 'next' | 'previous' | 'search' | 'send'
   error?: string | null
   label?: string
   autoFocus?: boolean
@@ -86,10 +91,13 @@ const MontoInput = memo(({
   name,
   value,
   onChange,
+  onBlur,
   moneda = 'ARS',
   onMonedaChange,
   placeholder = '0',
   disabled = false,
+  readOnly = false,
+  enterKeyHint = 'done',
   error = null,
   label,
   autoFocus = false,
@@ -101,6 +109,9 @@ const MontoInput = memo(({
   variant = 'hero',
   size = 'md',
 }: MontoInputProps) => {
+  const generatedId = useId()
+  const inputId = id ?? generatedId
+  const errorId = `${inputId}-error`
   const inputRef = useRef<HTMLInputElement>(null)
   const [isExceedingMax, setIsExceedingMax] = useState(false)
   const [internalError, setInternalError] = useState<string | null>(null)
@@ -138,13 +149,30 @@ const MontoInput = memo(({
       onChange(null)
       return
     }
-    // Normalizar punto como decimal → coma (estilo argentino)
-    if (raw.endsWith('.') && !raw.includes(',')) raw = raw.slice(0, -1) + ','
-    // Siempre permitir coma (separador decimal argentino) y punto (separador de miles)
-    let cleaned = raw.replace(/[^0-9.,]/g, '')
-    // Solo una coma permitida
-    const parts = cleaned.split(',')
-    if (parts.length > 2) cleaned = parts[0] + ',' + parts.slice(1).join('')
+    let cleaned: string
+    if (!allowDecimals) {
+      // Sin decimales: eliminar cualquier separador decimal o de miles y conservar solo dígitos
+      cleaned = raw.replace(/[^0-9]/g, '')
+    } else {
+      // Normalizar punto como decimal → coma (estilo argentino)
+      if (raw.endsWith('.') && !raw.includes(',')) raw = raw.slice(0, -1) + ','
+      cleaned = raw.replace(/[^0-9.,]/g, '')
+      // Solo una coma permitida
+      const parts = cleaned.split(',')
+      if (parts.length > 2) cleaned = parts[0] + ',' + parts.slice(1).join('')
+      // Limitar a máximo 2 dígitos decimales tras la coma
+      const [intPart, decPart] = cleaned.split(',')
+      if (decPart !== undefined) {
+        cleaned = `${intPart},${decPart.replace(/\./g, '').slice(0, 2)}`
+      }
+    }
+    if (!cleaned) {
+      setInputValue('')
+      setIsExceedingMax(false)
+      setInternalError(null)
+      onChange(null)
+      return
+    }
     const formatted = formatearParaMostrar(cleaned)
     const start = e.target.selectionStart || 0
     const oldLen = e.target.value.length
@@ -182,22 +210,23 @@ const MontoInput = memo(({
   const handleKeyDown = useCallback((e: React.KeyboardEvent<HTMLInputElement>) => {
     const navKeys = ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab', 'Enter', 'Home', 'End']
     if (navKeys.includes(e.key) || e.ctrlKey || e.metaKey) return
-    // Aceptar coma y punto como separador decimal siempre (handleChange lo sanitiza)
     if (e.key === ',' || e.key === '.') {
-      if (inputValue.includes(',')) e.preventDefault()
+      if (!allowDecimals || inputValue.includes(',')) e.preventDefault()
       return
     }
     if (!/[0-9]/.test(e.key)) e.preventDefault()
-  }, [inputValue])
+  }, [inputValue, allowDecimals])
 
   const handlePaste = useCallback((e: React.ClipboardEvent<HTMLInputElement>) => {
     e.preventDefault()
     const text = e.clipboardData.getData('text')
-    let cleaned = text.replace(allowDecimals ? /[^0-9,.]/g : /[^0-9]/g, '')
-    if (allowDecimals) {
-      cleaned = cleaned.replace('.', ',')
-      const parts = cleaned.split(',')
-      if (parts.length > 2) cleaned = parts[0] + ',' + parts.slice(1).join('')
+    const cleaned = parsearMontoPegado(text, allowDecimals)
+    if (!cleaned) {
+      setInputValue('')
+      setIsExceedingMax(false)
+      setInternalError(null)
+      onChange(null)
+      return
     }
     const formatted = formatearParaMostrar(cleaned)
     setInputValue(formatted)
@@ -221,7 +250,7 @@ const MontoInput = memo(({
   return (
     <div className={[styles.wrap, className].filter(Boolean).join(' ')}>
       {label && (
-        <label className={styles.label} htmlFor={id}>
+        <label className={styles.label} htmlFor={inputId}>
           {label}
         </label>
       )}
@@ -231,7 +260,8 @@ const MontoInput = memo(({
         variant === 'outlined' && size === 'lg' ? styles.montoOutlinedLg : '',
         compact ? styles.montoHeroCompact : '',
         effectiveError ? styles.montoHeroError : '',
-        disabled ? styles.montoHeroDisabled : ''
+        disabled ? styles.montoHeroDisabled : '',
+        readOnly ? styles.montoHeroReadOnly : '',
       ].filter(Boolean).join(' ')}>
         {/* Chip de moneda — bandera nacional y etiqueta legible, accesible */}
         {!hideCurrency && (
@@ -239,8 +269,8 @@ const MontoInput = memo(({
             <button
               type="button"
               className={styles.monedaToggleChip}
-              onClick={() => onMonedaChange && !disabled && onMonedaChange(moneda === 'ARS' ? 'USD' : 'ARS')}
-              disabled={disabled || !onMonedaChange}
+              onClick={() => onMonedaChange && !disabled && !readOnly && onMonedaChange(moneda === 'ARS' ? 'USD' : 'ARS')}
+              disabled={disabled || readOnly || !onMonedaChange}
               aria-label={
                 onMonedaChange
                   ? `Moneda actual: ${moneda === 'ARS' ? 'Pesos' : 'Dólares'}. Click para cambiar.`
@@ -261,21 +291,24 @@ const MontoInput = memo(({
         <div className={styles.montoHeroInput}>
           <span className={styles.montoHeroPrefix}>{moneda === 'USD' ? 'US$' : '$'}</span>
           <input
-            id={id}
+            id={inputId}
             name={name}
             ref={inputRef}
             type="text"
-            inputMode="decimal"
+            inputMode={allowDecimals ? 'decimal' : 'numeric'}
+            enterKeyHint={enterKeyHint}
             value={inputValue}
             onChange={handleChange}
+            onBlur={onBlur}
             onKeyDown={handleKeyDown}
             onPaste={handlePaste}
             placeholder={placeholder}
             disabled={disabled}
+            readOnly={readOnly}
             autoFocus={autoFocus}
             className={styles.montoHeroField}
             aria-invalid={effectiveError ? true : undefined}
-            aria-describedby={effectiveError && id ? `${id}-error` : undefined}
+            aria-describedby={effectiveError ? errorId : undefined}
             autoComplete="off"
             autoCorrect="off"
             spellCheck={false}
@@ -283,8 +316,9 @@ const MontoInput = memo(({
         </div>
       </div>
       {effectiveError && (
-        <p id={id ? `${id}-error` : undefined} className={styles.error}>
-          {effectiveError}
+        <p id={errorId} role="alert" className={styles.error}>
+          <AlertCircle size={14} aria-hidden="true" className={styles.errorIcon} />
+          <span>{effectiveError}</span>
         </p>
       )}
     </div>

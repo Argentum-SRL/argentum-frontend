@@ -4,7 +4,7 @@
   align-items: center;
   gap: 12px;
   width: 100%;
-  padding: 14px 16px;
+  padding: var(--space-md) var(--space-lg);
   border: none;
   background: var(--surface-alt);
   color: var(--text);
@@ -31,62 +31,6 @@
 .profileSheetItemDanger {
   color: var(--error);
   background: var(--error-bg);
-}
-
-.progressDivider {
-  display: none;
-}
-
-.progressSection {
-  display: none;
-}
-
-.progressLabelRow { display: none; }
-.progressLabelLeft { display: none; }
-.progressLabelRight { display: none; }
-.progressLabelMuted { display: none; }
-.progressTrack { display: none; }
-.progressFill { display: none; }
-.progressFull { display: none; }
-.progressOk { display: none; }
-.progressWarn { display: none; }
-.progressDanger { display: none; }
-.progressContext { display: none; }
-
-.root::after {
-  content: '';
-  display: block;
-  height: 32px;
-  flex-shrink: 0;
-  width: 100%;
-}
-
-.pagoIconContainer {
-  width: 44px;
-  height: 44px;
-  border-radius:12px;
-  background: var(--surface-alt);
-  color: var(--primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  position: relative;
-}
-
-:global([data-theme="dark"]) .pagoIconContainer,
-:global(.dark) .pagoIconContainer,
-[data-theme="dark"] .pagoIconContainer {
-  background: var(--surface-alt);
-  color: var(--primary);
-}
-
-.colorIndicator {
-  position: absolute;
-  bottom: -2px;
-  right: -2px;
-  width: 12px;
-  height: 12px;
 }
 
 .itemTypeBadge {
@@ -136,13 +80,6 @@
   color: var(--primary);
 }
 
-@media (hover: hover) and (pointer: fine) {
-
-  .backBtn:hover {
-  transform: translateX(-2px);
-  }
-}
-
 .backBtn .cardTitle {
   color: var(--text);
 }
@@ -174,56 +111,6 @@
 
 /* ── Balance Footer ────────────────────────────────────────────── */
 
-.balanceMain {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  height: 100%;
-  gap: 8px;
-  animation: slideUpFadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
-}
-
-.balanceFooter {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.balanceTrends {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-}
-
-.balanceTrendItem {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.trendUp {
-  color: #4ade80;
-  flex-shrink: 0;
-}
-
-.trendDown {
-  color: #f87171;
-  flex-shrink: 0;
-}
-
-.trendAmount {
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.72);
-  font-variant-numeric: tabular-nums;
-}
-
-.balanceFooterDivider {
-  border: none;
-  border-top: none;
-  margin: 0;
-}
-
 .disponibleReal {
   display: flex;
   flex-direction: column;
@@ -234,98 +121,12 @@
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.07em;
-  color: rgba(255, 255, 255, 0.40);
+  color: var(--on-dark-subtle);
   text-transform: uppercase;
   margin: 0 0 4px 0;
 }
 
-.disponibleRealAmount {
-  font-size: 1rem;
-  font-weight: 700;
-  color: rgba(255, 255, 255, 0.85);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.3px;
-  line-height: 1.2;
-  margin: 0;
-}
-
-.disponibleRealNegative {
-  color: #fca5a5;
-}
-
-.disponibleRealSub {
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.28);
-  margin: 3px 0 0 0;
-}
-
 /* ── Multi-currency Balance & Subcategories layouts ── */
-.balanceTopMulti {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  width: 100%;
-}
-
-.balanceFooterMulti {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  width: 100%;
-}
-
-.balanceCol {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-}
-
-.balanceColDivider {
-  width: 1px;
-  background: rgba(255, 255, 255, 0.12);
-  align-self: stretch;
-}
-
-.subcategoriasSplit {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 20px;
-  width: 100%;
-}
-
-.subcategoriasCol {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.subcategoriasColDivider {
-  height: 1px;
-  width: 100%;
-  background: var(--border);
-}
-
-.subcategoriaMonedaTitle {
-  font-size: 0.8125rem;
-  font-weight: 700;
-  color: var(--text-2);
-  margin-bottom: 8px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-@media (min-width: 768px) {
-  .subcategoriasSplit {
-    grid-template-columns: 1fr 1px 1fr;
-    gap: 16px;
-  }
-  .subcategoriasColDivider {
-    width: 1px;
-    height: auto;
-    align-self: stretch;
-  }
-}
 
 /* ── Top Banners Stack ────────────────────────────────────────────────────── */
 .topBannersStack {
@@ -349,17 +150,17 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 6px 8px 6px 12px;
-  background: var(--surface-card, rgba(255, 255, 255, 0.04));
-  border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
-  border-left: 3px solid var(--primary, #00bb7d);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--primary);
   border-radius:12px;
   margin-bottom: 0;
   transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .whatsappBanner:hover {
-  border-color: var(--border-hover, rgba(0, 187, 125, 0.3));
+  border-color: var(--border-hover);
 }
 
 .whatsappBannerMainLink {
@@ -387,8 +188,8 @@
   width: 32px;
   height: 32px;
   border-radius:8px;
-  background: rgba(0, 187, 125, 0.12);
-  color: var(--primary, #00bb7d);
+  background: var(--primary-subtle);
+  color: var(--primary);
   flex-shrink: 0;
 }
 
@@ -412,7 +213,7 @@
 .whatsappBannerTitle {
   font-size: 0.875rem;
   font-weight: 600;
-  color: var(--text, #fff);
+  color: var(--text);
   line-height: 1.25;
 }
 
@@ -421,15 +222,15 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  padding: 1px 6px;
+  padding: var(--space-2xs) var(--space-icon);
   border-radius:4px;
-  background: rgba(0, 187, 125, 0.16);
-  color: var(--primary, #00bb7d);
+  background: var(--primary-subtle);
+  color: var(--primary);
 }
 
 .whatsappBannerSubtitle {
   font-size: 0.8125rem;
-  color: var(--text-2, rgba(255, 255, 255, 0.6));
+  color: var(--text-2);
   margin: 0;
   line-height: 1.35;
 }
@@ -445,84 +246,32 @@
   flex-shrink: 0;
 }
 
-.whatsappBannerBtn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 14px;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: #fff;
-  background: var(--primary, #00bb7d);
-  border: none;
-  border-radius:8px;
-  text-decoration: none;
-  cursor: pointer;
-  transition: opacity 0.15s ease, transform 0.15s ease;
-}
-
-.whatsappBannerBtn::before {
-  content: '';
-  position: absolute;
-  inset: -7px 0;
-}
-
-.whatsappBannerBtn:hover {
-  opacity: 0.9;
-}
-
-@media (hover: hover) and (pointer: fine) {
-
-  .whatsappBannerBtn:hover {
-  transform: translateY(-1px);
-  }
-}
-
-.whatsappBannerCloseBtn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius:50%;
+.whatsappBanner .whatsappBannerDismiss {
   background: transparent;
-  border: none;
-  color: var(--text-3, rgba(255, 255, 255, 0.4));
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: color 0.15s ease, background-color 0.15s ease;
+  color: var(--text-3);
 }
 
-.whatsappBannerCloseBtn::before {
-  content: '';
-  position: absolute;
-  /* toque-ok: separación 12px con .whatsappBannerActionsDesktop */
-  inset: -8px -6px;
-}
-
-.whatsappBannerCloseBtn:hover {
-  color: var(--text, #fff);
-  background: rgba(255, 255, 255, 0.08);
+.whatsappBanner .whatsappBannerDismiss:hover {
+  color: var(--text);
+  background: var(--surface-alt);
 }
 
 /* ── Variante Hero Móvil del banner de WhatsApp (tirita compacta sobre fondo marino del Hero) ── */
 .whatsappBannerHero {
-  padding: 6px 8px 6px 10px;
+  padding: var(--space-sm) var(--space-md);
   gap: 8px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-left: 3px solid #5B8FD9;
+  background: var(--on-dark-surface);
+  border: 1px solid var(--on-dark-border);
+  border-left: 3px solid var(--primary-light);
   border-radius: 10px;
   box-shadow: none;
 }
 
 :global([data-theme="dark"]) .whatsappBannerHero,
 :global(.dark) .whatsappBannerHero {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 255, 255, 0.08);
-  border-left-color: #6B9BD8;
+  background: var(--on-dark-surface);
+  border-color: var(--on-dark-border);
+  border-left-color: var(--primary-light);
   box-shadow: none;
 }
 
@@ -530,14 +279,14 @@
   width: 26px;
   height: 26px;
   border-radius: 6px;
-  background: rgba(107, 155, 216, 0.16);
-  color: #6B9BD8;
+  background: rgba(var(--primary-rgb), 0.18);
+  color: var(--primary-light);
 }
 
 .whatsappBannerHero .whatsappBannerTitle {
   font-size: 0.8125rem;
   font-weight: 600;
-  color: #F8FAFC;
+  color: var(--on-dark-text);
 }
 
 .whatsappBannerHero .whatsappBannerSubtitle {
@@ -545,60 +294,40 @@
 }
 
 .whatsappBannerHero .whatsappBannerActionMobile {
-  color: #6B9BD8;
+  color: var(--primary-light);
 }
 
 .whatsappBannerHero .whatsappBannerArrow {
-  color: #6B9BD8;
+  color: var(--primary-light);
 }
 
-.whatsappBannerHero .whatsappBannerCloseBtn {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
+.whatsappBannerHero .whatsappBannerDismissHero {
   background: transparent;
-  color: rgba(255, 255, 255, 0.45);
+  color: var(--on-dark-subtle);
 }
 
-.whatsappBannerHero .whatsappBannerCloseBtn::before {
-  content: '';
-  position: absolute;
-  /* toque-ok: gap 8px con .whatsappBannerMainLink en banner compacto del hero */
-  inset: -9px -4px;
-}
-
-.whatsappBannerHero .whatsappBannerCloseBtn:hover,
-.whatsappBannerHero .whatsappBannerCloseBtn:active {
-  color: #F8FAFC;
-  background: rgba(255, 255, 255, 0.08);
+.whatsappBannerHero .whatsappBannerDismissHero:hover,
+.whatsappBannerHero .whatsappBannerDismissHero:active {
+  color: var(--on-dark-text);
+  background: var(--on-dark-surface-hover);
 }
 
 @media (max-width: 767.98px) {
-  .balanceTopMulti, .balanceFooterMulti {
-    grid-template-columns: 1fr;
-    gap: 20px;
-  }
-
-  .balanceColDivider {
-    height: 1px;
-    width: 100%;
-    background: rgba(255, 255, 255, 0.12);
-  }
 
   .topBannersStack:has(> *) {
     margin-bottom: var(--space-md);
   }
 
   .whatsappBanner {
-    padding: 6px 8px 6px 10px;
-    gap: 8px;
+    padding: var(--space-sm) var(--space-md);
+    gap: var(--space-sm);
     margin-bottom: 0;
     border-radius:10px;
   }
 
   .whatsappBannerHero {
-    padding: 6px 8px 6px 10px;
-    gap: 8px;
+    padding: var(--space-sm) var(--space-md);
+    gap: var(--space-sm);
     border-radius: 10px;
   }
 
@@ -646,41 +375,27 @@
     gap: 2px;
     font-size: 0.75rem;
     font-weight: 600;
-    color: var(--primary, #00bb7d);
+    color: var(--primary);
     flex-shrink: 0;
     margin-left: auto;
   }
 
   .whatsappBannerHero .whatsappBannerActionMobile {
-    color: #6B9BD8;
+    color: var(--primary-light);
   }
 
   .whatsappBannerArrow {
-    color: var(--primary, #00bb7d);
+    color: var(--primary);
   }
 
   .whatsappBannerHero .whatsappBannerArrow {
-    color: #6B9BD8;
+    color: var(--primary-light);
   }
+}
 
-  .whatsappBannerCloseBtn {
-    width: 26px;
-    height: 26px;
-  }
-
-  .whatsappBannerCloseBtn::before {
-    /* toque-ok: gap 8px con .whatsappBannerMainLink en celular */
-    inset: -9px -4px;
-  }
-
-  .whatsappBannerHero .whatsappBannerCloseBtn {
-    width: 26px;
-    height: 26px;
-  }
-
-  .whatsappBannerHero .whatsappBannerCloseBtn::before {
-    /* toque-ok: gap 8px con .whatsappBannerMainLink en celular */
-    inset: -9px -4px;
+@media (hover: hover) and (pointer: fine) {
+  .backBtn:hover {
+    transform: translateX(-2px);
   }
 }
 
@@ -688,15 +403,10 @@
 
   .profileSheetItem,
   .backBtn,
-  .balanceMain,
   .whatsappBanner,
-  .whatsappBannerHero,
-  .whatsappBannerBtn,
-  .whatsappBannerCloseBtn {
+  .whatsappBannerHero {
     transition: none;
     animation: none;
   }
 }
-
-
 

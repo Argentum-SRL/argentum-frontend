@@ -15,13 +15,15 @@ import { useModal } from '@/hooks/useModal'
 import { getErrorMessage } from '@/utils/errorMessages'
 import GoalCard from '@/components/goals/GoalCard'
 import GoalsBarChart from './GoalsBarChart'
-import { EmptyState, PageSummaryBar, GoalsSkeleton } from '@/components/ui'
+import { EmptyState, PageSummaryBar, GoalsSkeleton, Button } from '@/components/ui'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import { useTituloPagina } from '@/hooks/useTituloPagina'
 import { textoMetaConPlata } from '@/lib/utils/metas.utils'
+import { useViewport } from '@/hooks/useViewport'
 
 export default function MetasPage() {
   useTituloPagina('Metas')
+  const { esCelular } = useViewport()
   const { open, confirm } = useModal()
 
   const [activeTab, setActiveTab] = useState<'activa' | 'completada' | 'pausada'>('activa')
@@ -207,10 +209,15 @@ export default function MetasPage() {
           <p className={styles.subtitle}>Planificá tu futuro y ahorrá con propósito</p>
         </div>
         <div className={styles.actions}>
-          <button className={styles.nuevaBtn} onClick={handleCreate}>
-            <Plus size={16} strokeWidth={2.5} />
-            Nueva<span className={styles.btnSuffix}> meta</span>
-          </button>
+          <Button
+            variant="primary"
+            size="sm"
+            shape="pill"
+            leftIcon={<Plus size={15} strokeWidth={2.5} />}
+            onClick={handleCreate}
+          >
+            <span>Nueva<span className={styles.btnSuffix}> meta</span></span>
+          </Button>
         </div>
       </div>
 
@@ -283,35 +290,31 @@ export default function MetasPage() {
             actionLabel={activeTab === 'activa' ? 'Crear mi primera meta' : undefined}
             onActionClick={handleCreate}
           />
+        ) : esCelular ? (
+          <div className={styles.mobileChartContainer}>
+            <GoalsBarChart 
+              goals={filteredGoals}
+              onEdit={handleEdit}
+              onContribute={handleContribute}
+              onDetails={(id) => {
+                const found = goals.find(g => g.id === id)
+                if (found) handleDetails(found)
+              }}
+              onToggleStatus={handleToggleStatus}
+              onDelete={handleDelete}
+            />
+          </div>
         ) : (
-          <>
-            {/* Mobile Comparative Bar Chart (< 768px) */}
-            <div className={styles.mobileChartContainer}>
-              <GoalsBarChart 
-                goals={filteredGoals}
-                onEdit={handleEdit}
-                onContribute={handleContribute}
-                onDetails={(id) => {
-                  const found = goals.find(g => g.id === id)
-                  if (found) handleDetails(found)
-                }}
-                onToggleStatus={handleToggleStatus}
-                onDelete={handleDelete}
+          <div className={styles.desktopGrid}>
+            {filteredGoals.map(g => (
+              <GoalCard 
+                key={g.id} 
+                goal={g} 
+                onContribute={() => handleContribute(g)}
+                onDetails={() => handleDetails(g)}
               />
-            </div>
-
-            {/* Desktop View (>= 768px) - Siempre Tarjetas */}
-            <div className={styles.desktopGrid}>
-              {filteredGoals.map(g => (
-                <GoalCard 
-                  key={g.id} 
-                  goal={g} 
-                  onContribute={() => handleContribute(g)}
-                  onDetails={() => handleDetails(g)}
-                />
-              ))}
-            </div>
-          </>
+            ))}
+          </div>
         )}
       </div>
     </div>

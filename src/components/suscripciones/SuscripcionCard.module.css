@@ -4,23 +4,13 @@
   flex-direction: column;
   justify-content: space-between;
   min-height: 140px;
-  padding: 16px;
+  padding: var(--space-lg);
   border-radius: 20px;
   background: var(--surface);
+  box-shadow: var(--elevation-sm);
   transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
   overflow: hidden;
   border: 1px solid var(--border-subtle);
-}
-
-.card:hover {
-  box-shadow: var(--elevation-sm);
-}
-
-@media (hover: hover) and (pointer: fine) {
-
-  .card:hover {
-  transform: translateY(-2px);
-  }
 }
 
 .cardPausada {
@@ -32,26 +22,26 @@
 }
 
 .estadoBadge {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  padding: 4px 10px;
-  border-radius: 8px;
+  padding: var(--space-2xs) var(--space-sm);
+  border-radius: 6px;
   font-size: 11px;
   font-weight: 700;
+  line-height: var(--leading-none);
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  z-index: 2;
+  flex-shrink: 0;
 }
 
 .badgePausada {
-  background: #f59e0b;
-  color: white;
+  background: var(--surface-3);
+  color: var(--warning-text);
+  border: 1px solid var(--warning-border);
 }
 
 .badgeCancelada {
-  background: #ef4444;
-  color: white;
+  background: var(--surface-3);
+  color: var(--error);
+  border: 1px solid var(--error-border);
 }
 
 /* ── Header ─────────────────────────────────────────────────────────────── */
@@ -76,7 +66,11 @@
   height: 40px;
   object-fit: contain;
   border-radius: 10px;
-  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.12));
+  padding: var(--space-xs);
+  box-sizing: border-box;
+  background: var(--logo-plate-bg);
+  border: 1px solid var(--logo-plate-border);
+  filter: var(--drop-shadow-sm);
 }
 
 .logoFallback {
@@ -88,6 +82,7 @@
   justify-content: center;
   font-size: 18px;
   font-weight: 700;
+  line-height: var(--leading-none);
   background: var(--surface-alt);
   color: var(--text-2);
 }
@@ -101,8 +96,15 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 2px;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-2xs);
+}
+
+.nameBadges {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-icon);
+  flex-shrink: 0;
 }
 
 .name {
@@ -121,7 +123,7 @@
   text-transform: uppercase;
   letter-spacing: 0.5px;
   padding: 2px 8px;
-  background: rgba(0, 0, 0, 0.05);
+  background: var(--surface-hover);
   border-radius: 6px;
   flex-shrink: 0;
 }
@@ -143,8 +145,8 @@
   margin-left: 4px;
 }
 
-.chipRojo { background: #fee2e2; color: #ef4444; }
-.chipNaranja { background: #ffedd5; color: #f59e0b; }
+.chipRojo { background: var(--error-bg); color: var(--error); }
+.chipNaranja { background: var(--warning-bg); color: var(--warning-text); }
 
 /* ── Footer ─────────────────────────────────────────────────────────────── */
 .footer {
@@ -167,6 +169,7 @@
 .montoReal {
   font-size: 20px;
   font-weight: 800;
+  line-height: var(--leading-tight);
   letter-spacing: -0.5px;
 }
 
@@ -194,58 +197,32 @@
 .actions {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   flex-shrink: 0;
   margin-left: auto;
 }
 
-.actionBtn {
-  position: relative;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.15);
-  border: none;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+/* Superficie translúcida del IconButton sobre el color de marca de la card */
+.actions .cardActionSurface {
+  background: var(--on-dark-surface);
   color: inherit;
 }
 
-.actionBtn::before {
-  content: '';
-  position: absolute;
-  /* toque-ok: limitado horizontalmente por gap 6px entre botones vecinos en .actions */
-  inset: -6px -3px;
+.actions .cardActionSurface:hover:not(:disabled) {
+  background: var(--on-dark-surface-hover);
+  color: inherit;
 }
 
-.actionBtn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.25);
+.actions .cardActionDanger:hover:not(:disabled) {
+  background: var(--error-solid);
+  color: var(--primary-contrast);
 }
 
 @media (hover: hover) and (pointer: fine) {
-
-  .actionBtn:hover:not(:disabled) {
-  transform: translateY(-1px);
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--elevation-md);
   }
-}
-
-.actionBtn:disabled {
-  opacity: 0.3;
-  cursor: not-allowed;
-}
-
-.actionBtn svg {
-  stroke: currentColor;
-  width: 15px;
-  height: 15px;
-}
-
-.actionBtnDelete:hover {
-  background: #ef4444 !important;
-  color: white !important;
 }
 
 @media (max-width: 767.98px) {
@@ -260,9 +237,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-
-  .card,
-.actionBtn {
+  .card {
     transition: none;
     animation: none;
   }

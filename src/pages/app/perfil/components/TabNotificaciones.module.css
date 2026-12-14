@@ -21,16 +21,17 @@
   align-items: flex-start;
   gap: var(--space-md);
   padding: var(--space-md) var(--space-lg);
-  background: rgba(37, 99, 235, 0.04);
-  border: 1px solid rgba(37, 99, 235, 0.16);
+  background: rgba(var(--info-rgb), 0.05);
+  border: 1px solid rgba(var(--info-rgb), 0.18);
   border-radius: var(--radius-control);
   box-sizing: border-box;
   width: 100%;
 }
 
-:global([data-theme="dark"]) .noticeCard {
-  background: rgba(59, 130, 246, 0.06);
-  border-color: rgba(59, 130, 246, 0.2);
+:global([data-theme="dark"]) .noticeCard,
+:global(.dark) .noticeCard {
+  background: rgba(var(--info-rgb), 0.08);
+  border-color: rgba(var(--info-rgb), 0.22);
 }
 
 .noticeIconBox {
@@ -40,15 +41,16 @@
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: rgba(37, 99, 235, 0.1);
+  background: var(--info-bg);
   color: var(--primary);
   flex-shrink: 0;
-  margin-top: 1px;
+  margin-top: var(--space-2xs);
 }
 
-:global([data-theme="dark"]) .noticeIconBox {
-  background: rgba(59, 130, 246, 0.16);
-  color: #60a5fa;
+:global([data-theme="dark"]) .noticeIconBox,
+:global(.dark) .noticeIconBox {
+  background: var(--info-bg);
+  color: var(--info);
 }
 
 .noticeContent {
@@ -64,7 +66,7 @@
   font-size: 0.875rem;
   font-weight: 600;
   color: var(--text);
-  line-height: 1.35;
+  line-height: var(--leading-snug);
 }
 
 .noticeDescription {
@@ -74,6 +76,7 @@
   line-height: 1.45;
   word-break: normal;
   overflow-wrap: break-word;
+  max-width: 68ch;
 }
 
 /* ── 2. Grid Principal Superior (2 Columnas Desktop, 1 Mobile) ───────────── */
@@ -157,6 +160,7 @@
   line-height: 1.45;
   word-break: normal;
   overflow-wrap: break-word;
+  max-width: 68ch;
 }
 
 .subtitleMobile {
@@ -205,49 +209,12 @@
 .stepper {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-sm);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-selector-pill);
-  padding: 2px 4px;
+  padding: var(--space-2xs) var(--space-xs);
   box-sizing: border-box;
-}
-
-.stepperBtn {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: none;
-  background: transparent;
-  color: var(--text-2);
-  cursor: pointer;
-  outline: none;
-  transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.stepperBtn::before {
-  content: '';
-  position: absolute;
-  inset: -9px;
-}
-
-.stepperBtn:hover:not(:disabled) {
-  background: var(--surface-alt);
-  color: var(--text);
-}
-
-.stepperBtn:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 1px;
-}
-
-.stepperBtn:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
 }
 
 .stepperValue {
@@ -258,67 +225,6 @@
   white-space: nowrap; /* nowrap-ok: valor numerico corto de dias */
   min-width: 80px;
   text-align: center;
-}
-
-/* ── 5. Switch iOS-Style Canónico ────────────────────────────────────────── */
-.switch {
-  position: relative;
-  display: inline-block;
-  width: 48px;
-  height: 28px;
-  flex-shrink: 0;
-}
-
-.switch::before {
-  content: '';
-  position: absolute;
-  inset: -8px 0;
-}
-
-.switch input {
-  opacity: 0;
-  width: 0;
-  height: 0;
-  position: absolute;
-}
-
-.slider {
-  position: absolute;
-  cursor: pointer;
-  inset: 0;
-  background-color: var(--border);
-  border-radius: 28px;
-  transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.slider::before {
-  position: absolute;
-  content: "";
-  height: 22px;
-  width: 22px;
-  left: 3px;
-  bottom: 3px;
-  background-color: #ffffff;
-  border-radius: 50%;
-  box-shadow: var(--elevation-xs);
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.switch input:checked + .slider {
-  background-color: var(--primary);
-}
-
-:global([data-theme="dark"]) .switch input:checked + .slider {
-  background-color: #2563eb;
-}
-
-.switch input:focus-visible + .slider {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
-.switch input:checked + .slider::before {
-  transform: translateX(20px);
 }
 
 /* ── 6. Sección de WhatsApp (Ancho Completo Inferior) ─────────────────────── */
@@ -335,15 +241,16 @@
   border-radius: var(--radius-selector-pill);
   font-size: 0.6875rem;
   font-weight: 700;
-  background: rgba(22, 163, 74, 0.1);
-  color: #16a34a;
-  border: 1px solid rgba(22, 163, 74, 0.25);
+  background: var(--success-bg);
+  color: var(--success);
+  border: 1px solid rgba(var(--success-rgb), 0.25);
 }
 
-:global([data-theme="dark"]) .badgeHighlight {
-  background: rgba(34, 197, 94, 0.15);
-  color: #4ade80;
-  border-color: rgba(34, 197, 94, 0.3);
+:global([data-theme="dark"]) .badgeHighlight,
+:global(.dark) .badgeHighlight {
+  background: rgba(var(--success-rgb), 0.16);
+  color: var(--success);
+  border-color: rgba(var(--success-rgb), 0.3);
 }
 
 .timeScheduleBody {
@@ -388,72 +295,11 @@
   width: var(--space-sm);
   height: var(--space-sm);
   border-radius: 50%;
-  background: #f59e0b;
-}
-
-.saveButton {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-sm);
-  height: 38px;
-  padding: 0 var(--space-lg);
-  border-radius: var(--radius-selector-pill);
-  border: 1px solid var(--primary);
-  background: var(--primary);
-  color: #ffffff;
-  font-size: 0.875rem;
-  font-weight: 600;
-  cursor: pointer;
-  outline: none;
-  white-space: nowrap; /* nowrap-ok: boton guardar preferencias */
-  flex-shrink: 0;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-.saveButton::before {
-  content: '';
-  position: absolute;
-  inset: -5px 0;
-}
-
-.saveButton:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .saveButton:hover:not(:disabled) {
-    background: var(--primary-light);
-    transform: translateY(-1px);
-    box-shadow: var(--elevation-sm);
-  }
-}
-
-.saveButton:active:not(:disabled) {
-  transform: scale(0.97);
-}
-
-.saveButton:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.saveButtonClean {
-  background: var(--surface);
-  color: var(--text-2);
-  border-color: var(--border);
+  background: var(--warning);
 }
 
 /* ── 8. Adaptación Móvil Responsiva (<= 767.98px) ────────────────────────── */
 @media (max-width: 767.98px) {
-  .tabContainer {
-    padding-bottom: calc(80px + env(safe-area-inset-bottom, 20px));
-  }
-
   .unifiedActionBar {
     flex-wrap: wrap;
     padding: var(--space-sm) var(--space-md);
@@ -465,17 +311,8 @@
     gap: var(--space-xs);
   }
 
-  .saveButton {
-    height: 36px;
-    padding: 0 var(--space-md);
-    gap: var(--space-icon);
-    font-size: 0.8125rem;
-    white-space: normal;
-    text-wrap: balance;
-  }
-
   .noticeCard {
-    padding: 10px 14px;
+    padding: var(--space-md) var(--space-lg);
     gap: var(--space-sm);
     align-items: center;
   }
@@ -496,8 +333,8 @@
   }
 
   .settingRow {
-    padding: 10px 14px;
-    gap: 8px;
+    padding: var(--space-md) var(--space-lg);
+    gap: var(--space-sm);
   }
 
   .settingLabel {
@@ -532,13 +369,8 @@
 
   .stepper {
     width: auto;
-    gap: 2px;
-    padding: 2px 4px;
-  }
-
-  .stepperBtn {
-    width: 26px;
-    height: 26px;
+    gap: var(--space-sm);
+    padding: var(--space-2xs) var(--space-xs);
   }
 
   .stepperValue {
@@ -568,10 +400,6 @@
 /* ── 9. Accesibilidad y Reducción de Movimiento ──────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   .settingRow,
-  .stepperBtn,
-  .slider,
-  .slider::before,
-  .saveButton,
   .subPanel {
     transition: none;
     animation: none;

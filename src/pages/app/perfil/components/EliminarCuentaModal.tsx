@@ -1,13 +1,14 @@
-import React, { useState, useCallback } from 'react'
+import React, { useRef, useState, useCallback } from 'react'
 import { esPunteroFino } from '@/utils/foco'
-import { AlertTriangle, AlertCircle } from '@/components/ui/icons'
+import { AlertTriangle, AlertCircle, Eye, EyeOff } from '@/components/ui/icons'
 import Modal from '@/components/ui/Modal/Modal'
-import { LunarLoader } from '@/components/ui/LunarLoader'
+import { Button, Field, IconButton, ModalFooter } from '@/components/ui'
 import GoogleLoginButton from '@/components/ui/GoogleLoginButton/GoogleLoginButton'
 import { useAuth } from '@/hooks/useAuth'
 import usuarioService from '@/services/usuario.service'
 import { sileo } from 'sileo'
 import { getErrorMessage } from '@/utils/errorMessages'
+import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
 import confirmStyles from '@/components/ui/ConfirmModal/ConfirmModal.module.css'
 import styles from './EliminarCuentaModal.module.css'
 
@@ -22,14 +23,29 @@ export const EliminarCuentaModal: React.FC<EliminarCuentaModalProps> = ({
 }) => {
   const { usuario, logout } = useAuth()
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [touched, setTouched] = useState(false)
+  const [hasSubmitted, setHasSubmitted] = useState(false)
+  const [serverErrors, setServerErrors] = useState<Record<string, string>>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
+  const formRef = useRef<HTMLFormElement>(null)
 
   const tienePassword = Boolean(usuario?.password_configurada)
+
+  const passwordError =
+    serverErrors.password ||
+    ((hasSubmitted || touched) && !password.trim()
+      ? 'Ingresá tu contraseña actual.'
+      : null)
 
   const handleClose = useCallback(() => {
     if (isSubmitting) return
     setPassword('')
+    setShowPassword(false)
+    setTouched(false)
+    setHasSubmitted(false)
+    setServerErrors({})
     setErrorMsg(null)
     onClose()
   }, [isSubmitting, onClose])
@@ -37,6 +53,7 @@ export const EliminarCuentaModal: React.FC<EliminarCuentaModalProps> = ({
   const ejecutarEliminacion = async (payload: { password?: string; google_token?: string }) => {
     setIsSubmitting(true)
     setErrorMsg(null)
+    setServerErrors({})
     try {
       await usuarioService.eliminarCuenta(payload)
       sileo.success({ title: 'Tu cuenta de Argentum se eliminó.' })
@@ -44,6 +61,12 @@ export const EliminarCuentaModal: React.FC<EliminarCuentaModalProps> = ({
       await logout()
     } catch (err) {
       console.error('Error al eliminar la cuenta:', err)
+      const porCampo = erroresPorCampo(err)
+      if (Object.keys(porCampo).length > 0) {
+        setServerErrors(porCampo)
+        enfocarPrimerError(formRef.current, Object.keys(porCampo))
+        return
+      }
       const msg = getErrorMessage(err, 'No se pudo eliminar la cuenta.')
       setErrorMsg(msg)
     } finally {
@@ -53,9 +76,14 @@ export const EliminarCuentaModal: React.FC<EliminarCuentaModalProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
+    if (isSubmitting) return
     if (!tienePassword) return
+    setHasSubmitted(true)
     const passLimpia = password.trim()
-    if (!passLimpia || isSubmitting) return
+    if (!passLimpia) {
+      enfocarPrimerError(formRef.current, ['password'])
+      return
+    }
     ejecutarEliminacion({ password: passLimpia })
   }
 
@@ -77,7 +105,13 @@ export const EliminarCuentaModal: React.FC<EliminarCuentaModalProps> = ({
       autoHeight
       className={styles.modal}
     >
-      <form className={confirmStyles.modalContent} onSubmit={handleSubmit} data-modal-frame>
+      <form
+        ref={formRef}
+        className={confirmStyles.modalContent}
+        onSubmit={handleSubmit}
+        noValidate
+        data-modal-frame
+      >
         <div className={confirmStyles.modalHeader}>
           <div className={[confirmStyles.iconWrap, confirmStyles.iconWrapDanger, styles.iconWrap].join(' ')}>
             <AlertTriangle className={styles.iconAlert} size={32} />
@@ -101,19 +135,37 @@ export const EliminarCuentaModal: React.FC<EliminarCuentaModalProps> = ({
           <div data-modal-block>
           {tienePassword ? (
             <div className={styles.inputWrap} data-modal-field>
-              <input
-                type="password"
+              <Field
+                id="eliminar-cuenta-password"
+                name="password"
+                label="Contraseña actual"
+                type={showPassword ? 'text' : 'password'}
                 autoComplete="current-password"
-                aria-label="Tu contraseña"
-                placeholder="Tu contraseña"
-                className={styles.passwordInput}
+                enterKeyHint="done"
+                placeholder="Ingresá tu contraseña"
                 value={password}
-                onChange={(e) => {
-                  setPassword(e.target.value)
+                onChange={(val) => {
+                  setPassword(val)
+                  if (serverErrors.password) setServerErrors((prev) => ({ ...prev, password: '' }))
                   if (errorMsg) setErrorMsg(null)
                 }}
+                onBlur={() => setTouched(true)}
+                error={passwordError}
                 disabled={isSubmitting}
                 autoFocus={esPunteroFino()}
+                className={styles.passwordField}
+                rightSlot={
+                  <IconButton
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                    aria-pressed={showPassword}
+                    disabled={isSubmitting}
+                  >
+                    {showPassword ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
+                  </IconButton>
+                }
               />
             </div>
           ) : (
@@ -130,34 +182,54 @@ export const EliminarCuentaModal: React.FC<EliminarCuentaModalProps> = ({
           </div>
 
           {errorMsg && (
-            <div className={styles.errorAlert}>
-              <AlertCircle size={15} />
+            <div className={styles.errorAlert} role="alert">
+              <AlertCircle size={15} aria-hidden="true" />
               <span>{errorMsg}</span>
             </div>
           )}
         </div>
 
-        <div className={[confirmStyles.actions, styles.actions].join(' ')}>
-          <button
-            type="button"
-            className={[confirmStyles.cancelBtn, styles.cancelBtn].join(' ')}
-            onClick={handleClose}
-            disabled={isSubmitting}
-          >
-            Cancelar
-          </button>
-          {tienePassword && (
-            <button
-              type="submit"
-              className={[confirmStyles.confirmBtn, confirmStyles.confirmBtnDanger, styles.confirmBtn].join(' ')}
-              disabled={!password.trim() || isSubmitting}
-              data-modal-delete
-            >
-              {isSubmitting && <LunarLoader size={16} />}
-              Eliminar cuenta definitivamente
-            </button>
-          )}
-        </div>
+        {tienePassword ? (
+          <ModalFooter
+            secondary={
+              <Button
+                type="button"
+                variant="secondary"
+                fullWidth
+                onClick={handleClose}
+                disabled={isSubmitting}
+              >
+                Cancelar
+              </Button>
+            }
+            primary={
+              <Button
+                type="submit"
+                variant="danger"
+                fullWidth
+                loading={isSubmitting}
+                disabled={!password.trim()}
+                data-modal-delete
+              >
+                Eliminar cuenta definitivamente
+              </Button>
+            }
+          />
+        ) : (
+          <ModalFooter
+            primary={
+              <Button
+                type="button"
+                variant="secondary"
+                fullWidth
+                onClick={handleClose}
+                disabled={isSubmitting}
+              >
+                Cancelar
+              </Button>
+            }
+          />
+        )}
       </form>
     </Modal>
   )

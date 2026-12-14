@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { ShieldAlert, ArrowRight } from '@/components/ui/icons'
+import { ButtonLink } from '@/components/ui'
 import AuthLayout from '@/components/auth/AuthLayout/AuthLayout'
 import WppChatMockup from '@/components/mock/WppChatMockup/WppChatMockup'
 import styles from './PhoneLoginPage.module.css'
@@ -33,14 +34,15 @@ export default function PhoneLoginPage() {
           Una vez iniciada la sesión, podés vincular tu WhatsApp directamente desde la sección Perfil.
         </p>
 
-        <Link
+        <ButtonLink
           to="/login"
-          className={styles.submitBtn}
-          style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
+          variant="primary"
+          shape="pill"
+          fullWidth
+          rightIcon={<ArrowRight size={18} />}
         >
-          <span>Ingresar con mail y contraseña</span>
-          <ArrowRight size={18} />
-        </Link>
+          Ingresar con mail y contraseña
+        </ButtonLink>
 
         <div className={styles.divider}>
           <div className={styles.dividerLine} />

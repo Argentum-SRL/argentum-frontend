@@ -1,7 +1,7 @@
 .wrapper {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--modal-label-gap);
   position: relative;
 }
 
@@ -25,9 +25,9 @@
   width: 100%;
   min-width: 0;
   height: var(--control-h);
-  padding: 0 36px 0 var(--control-pad-x);
+  padding: 0 var(--space-4xl) 0 var(--control-pad-x);
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   border-radius: var(--control-radius);
   font-family: inherit;
   font-size: var(--control-font);
@@ -51,16 +51,14 @@
   text-overflow: ellipsis;
 }
 
-@media (max-width: 767.98px) {
-  .trigger {
-    font-size: var(--control-font-mobile);
-  }
-}
-
 :global([data-theme="dark"]) .trigger,
 :global(.dark) .trigger {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.12);
+  background: var(--surface-2);
+  border-color: var(--border-control);
+}
+
+.trigger:hover:not(:disabled):not(:focus):not(.triggerError) {
+  border-color: var(--border-hover);
 }
 
 .trigger:focus,
@@ -70,25 +68,25 @@
   box-shadow: var(--focus-ring);
 }
 
-.trigger:focus,
-.trigger:focus-visible:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
-  outline-offset: 2px;
-}
-
-.trigger:focus,
-.trigger:focus-visible:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
-  outline-offset: 2px;
-}
-
 .triggerPlaceholder {
   color: var(--text-3);
   font-weight: 400;
 }
 
-.triggerError {
-  border-color: var(--error) !important;
+.triggerWrap .triggerError,
+:global([data-theme="dark"]) .triggerWrap .triggerError,
+:global(.dark) .triggerWrap .triggerError {
+  border-color: var(--error);
+}
+
+.triggerWrap .triggerError:focus,
+.triggerWrap .triggerError:focus-visible,
+:global([data-theme="dark"]) .triggerWrap .triggerError:focus,
+:global(.dark) .triggerWrap .triggerError:focus,
+:global([data-theme="dark"]) .triggerWrap .triggerError:focus-visible,
+:global(.dark) .triggerWrap .triggerError:focus-visible {
+  border-color: var(--error);
+  box-shadow: var(--elevation-focus-error);
 }
 
 .triggerDisabled {
@@ -117,16 +115,22 @@
 
 .errorMsg {
   font-size: 12px;
+  line-height: var(--leading-normal);
   color: var(--error);
   display: flex;
-  align-items: center;
-  gap: 4px;
+  align-items: flex-start;
+  gap: var(--space-xs);
   min-width: 0;
+}
+
+.errorIcon {
+  flex-shrink: 0;
+  margin-top: 2px;
 }
 
 .sm .trigger {
   height: 36px;
-  padding: 0 30px 0 10px;
+  padding: 0 var(--space-3xl) 0 var(--space-md);
   font-size: 13px;
   border-radius: 10px;
 }
@@ -145,8 +149,8 @@
 
 .panel {
   position: fixed;
-  z-index: var(--z-modal);
-  background: var(--surface);
+  z-index: var(--z-popover-top);
+  background: var(--surface-3);
   border: 1px solid var(--border);
   border-radius: 12px;
   box-shadow: var(--elevation-md);
@@ -156,12 +160,6 @@
   overflow: hidden;
   padding: 4px;
   box-sizing: border-box;
-}
-
-:global([data-theme="dark"]) .panel,
-:global(.dark) .panel {
-  background: var(--surface);
-  border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 /* ─── BUSCADOR INLINE (Misma estética que CategoriaBuscador) ── */
@@ -201,7 +199,7 @@
   width: 100%;
   min-width: 0;
   height: 32px;
-  padding: 0 32px 0 30px;
+  padding: 0 var(--space-3xl);
   border-radius: 9px;
   border: 1px solid var(--search-border);
   background: var(--surface);
@@ -225,48 +223,15 @@
   outline-offset: 0;
 }
 
-.inlineSearchClear {
+/* Posicionamiento absoluto del IconButton para limpiar búsqueda */
+.inlineSearchWrap .inlineSearchClearPos {
   position: absolute;
-  right: 5px;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  border: none;
-  background: var(--surface-alt);
-  color: var(--text-2);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  padding: 0;
-  touch-action: manipulation;
-  user-select: none;
-  -webkit-user-select: none;
-  transition: background-color var(--motion-fast) var(--ease-out),
-              color var(--motion-fast) var(--ease-out);
-}
-
-.inlineSearchClear::before {
-  content: '';
-  position: absolute;
-  inset: -11px;
-}
-
-.inlineSearchClear:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
-  outline-offset: 2px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .inlineSearchClear:hover {
-    background: var(--border);
-    color: var(--text);
-  }
+  right: 2px;
 }
 
 .searchEmpty {
   margin: 0;
-  padding: 12px 14px;
+  padding: var(--space-md) var(--space-lg);
   font-size: 13px;
   font-weight: 500;
   color: var(--text-3);
@@ -287,7 +252,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 14px;
+  padding: var(--space-md) var(--control-pad-x);
   font-family: inherit;
   font-size: 14px;
   font-weight: 500;
@@ -301,23 +266,21 @@
   border-radius:8px;
 }
 
-.option:hover {
-  background: var(--surface-alt);
+.option:hover,
+.optionActive {
+  background: var(--surface-hover);
+}
+
+.option:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+  background: var(--surface-hover);
 }
 
 .optionSelected {
   color: var(--primary);
-  background: color-mix(in srgb, var(--primary) 8%, transparent);
+  background: var(--primary-subtle);
   font-weight: 600;
-}
-
-:global([data-theme="dark"]) .option:hover {
-  background: rgba(255, 255, 255, 0.07);
-}
-
-:global([data-theme="dark"]) .optionSelected {
-  color: #60a5fa;
-  background: rgba(96, 165, 250, 0.12);
 }
 
 .optionIcon {
@@ -344,11 +307,12 @@
   margin-left: auto;
 }
 
-:global([data-theme="dark"]) .optionCheck {
-  color: #60a5fa;
-}
-
 @media (max-width: 767.98px) {
+  .trigger,
+  .sm .trigger {
+    font-size: var(--control-font-mobile);
+  }
+
   .option {
     min-height: var(--control-h);
   }
@@ -359,18 +323,11 @@
   }
 }
 
-.mobileBottomSheet .option {
-  padding: 13px 14px;
-  font-size: 15px;
-  border-radius:12px;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .trigger,
   .chevron,
   .option,
-  .inlineSearchInput,
-  .inlineSearchClear {
+  .inlineSearchInput {
     transition: none;
   }
 }

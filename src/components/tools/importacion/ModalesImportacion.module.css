@@ -14,7 +14,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px var(--modal-pad-x) 10px; /* Separación lateral oficial */
+  padding: var(--modal-pad-x) var(--modal-pad-x) 0; /* Sin bottom para respetar --modal-header-gap */
   flex-shrink: 0;
 }
 
@@ -28,40 +28,7 @@
 }
 
 .formBody {
-  padding: 16px var(--modal-pad-x) var(--modal-footer-gap); /* Separación lateral y pie oficial */
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-}
-
-.formBody::-webkit-scrollbar {
-  width: 4px;
-}
-
-.formBody::-webkit-scrollbar-thumb {
-  background: var(--surface-alt);
-  border-radius: 4px;
-}
-
-.formHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px var(--modal-pad-x) 10px; /* Separación lateral oficial */
-  flex-shrink: 0;
-}
-
-.headerTitle {
-  font-size: var(--modal-title-size);
-  font-weight: 700;
-  color: var(--text);
-  margin: 0;
-  line-height: 1.2;
-  letter-spacing: -0.2px;
-}
-
-.formBody {
-  padding: 16px var(--modal-pad-x) var(--modal-footer-gap); /* Separación lateral y pie oficial */
+  padding: var(--modal-header-gap) var(--modal-pad-x) var(--modal-footer-gap); /* Separación header, lateral y pie oficial */
   display: flex;
   flex-direction: column;
   gap: var(--modal-field-gap); /* Separación estándar entre campos */
@@ -79,8 +46,6 @@
   border-radius: 4px;
 }
 
-
-
 /* ── Botones y Footer ─────────────────────────────────────────────────────── */
 .formFooter {
   padding: var(--modal-footer-pad-top) var(--modal-pad-x) var(--modal-footer-pad-bottom); /* Espaciado oficial del pie */
@@ -90,89 +55,6 @@
   flex-direction: column;
   gap: var(--modal-footer-btn-gap); /* Separación oficial entre botones del pie */
   flex-shrink: 0;
-}
-
-.actionRow {
-  display: flex;
-  gap: var(--modal-footer-btn-gap);
-  width: 100%;
-}
-
-.cancelBtn {
-  flex: 1;
-  height: 44px;
-  border-radius: 12px;
-  border: 1.5px solid var(--surface-alt);
-  background: transparent;
-  color: var(--text-2);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 120ms ease, color 120ms ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.cancelBtn:hover {
-  background: var(--surface-alt);
-  color: var(--text);
-}
-
-.submitBtn {
-  flex: 2;
-  height: 44px;
-  border-radius: 12px;
-  border: none;
-  background: var(--primary);
-  color: white;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: opacity 120ms ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.submitBtn:hover:not(:disabled) {
-  opacity: 0.88;
-}
-
-.submitBtn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-/* Cancelar importación completa */
-.cancelImportBtn {
-  position: relative;
-  width: 100%;
-  height: 38px;
-  border-radius: 10px;
-  border: 1px dashed rgba(220, 38, 38, 0.3);
-  background: transparent;
-  color: #DC2626;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 120ms ease, border-style 120ms ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  margin-top: 4px;
-}
-
-.cancelImportBtn::before {
-  content: '';
-  position: absolute;
-  inset: -4px 0;
-}
-
-.cancelImportBtn:hover {
-  background: rgba(220, 38, 38, 0.05);
-  border-style: solid;
 }
 
 /* ── Checkbox Group (Titulares) ──────────────────────────────────────────── */
@@ -187,7 +69,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px 14px;
+  padding: var(--space-md) var(--space-lg);
   border-radius: 12px;
   border: 1.5px solid var(--surface-alt);
   background: var(--page);
@@ -205,12 +87,43 @@
 }
 
 .checkboxInput {
+  position: relative;
   width: 18px;
   height: 18px;
   border-radius: 4px;
-  border: 1.5px solid var(--text-3);
+  border: 1.5px solid var(--border-control);
   accent-color: var(--primary);
   cursor: pointer;
+}
+
+.checkboxInput::before {
+  content: '';
+  position: absolute;
+  inset: -15px;
+}
+
+.checkboxFullRow {
+  width: 100%;
+}
+
+.fieldsetReset {
+  border: none;
+  padding: 0;
+  margin: 0;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--modal-label-gap);
+}
+
+.fieldLabel {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  padding: 0;
+  margin: 0 0 8px;
 }
 
 .checkboxLabel {
@@ -226,7 +139,7 @@
 }
 
 .walletDropdownSelectContainer {
-  margin-top: 10px;
+  margin-top: var(--space-md);
 }
 
 .selectAllBtn {
@@ -253,36 +166,6 @@
   background: var(--surface-alt);
 }
 
-/* ── Select Dropdown premium (Billetera USD) ───────────────────────────────── */
-.selectField {
-  appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238E9198' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 14px center;
-  padding-right: 40px;
-  height: 44px;
-  padding-left: 14px;
-  border-radius: 12px;
-  border: 1.5px solid var(--surface-alt);
-  background-color: var(--page);
-  color: var(--text);
-  font-size: 14px;
-  font-weight: 500;
-  outline: none;
-  transition: border-color 150ms ease;
-  width: 100%;
-}
-
-.selectField:focus {
-  border-color: var(--primary);
-}
-
-.selectField:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-  border-color: var(--primary);
-}
-
 /* ── Radio Pills (Cargos / Billetera USD) ────────────────────────────────── */
 .radioGroup {
   display: flex;
@@ -290,64 +173,12 @@
   gap: 8px;
 }
 
-.radioRow {
-  display: flex;
-  gap: 8px;
-  background: var(--surface-alt);
-  padding: 4px;
-  border-radius: 12px;
-  border: 1px solid var(--border);
-}
-
-.radioPill {
-  position: relative;
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 38px;
-  border: 1px solid transparent;
-  background: transparent;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-2);
-  cursor: pointer;
-  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
-}
-
-.radioPill::before {
-  content: '';
-  position: absolute;
-  inset: -4px;
-}
-
-.pillActiveEgreso {
-  background: #fee2e2 !important;
-  color: #dc2626 !important;
-  border-color: #fecaca !important;
-}
-
-.pillActiveIngreso {
-  background: #dcfce7 !important;
-  color: #16a34a !important;
-  border-color: #bbf7d0 !important;
-}
-
-.pillActiveNeutral {
-  background: var(--surface) !important;
-  color: var(--text) !important;
-  border-color: var(--border) !important;
-  box-shadow: var(--elevation-xs);
-}
-
 /* ── Alertas e Información ────────────────────────────────────────────────── */
 .alertBox {
-  background: rgba(217, 119, 6, 0.08);
-  border: 1px solid rgba(217, 119, 6, 0.25);
+  background: var(--warning-bg);
+  border: 1px solid var(--warning-border);
   border-radius: 12px;
-  padding: 14px 16px;
+  padding: var(--space-lg);
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -356,7 +187,7 @@
 .alertTitle {
   font-size: 13px;
   font-weight: 700;
-  color: #D97706;
+  color: var(--warning-text);
   display: flex;
   align-items: center;
   gap: 6px;
@@ -386,25 +217,14 @@
 }
 
 @media (max-width: 767.98px) {
-  .selectField {
-    font-size: var(--control-font-mobile);
-  }
-}
-
-/* En mobile, Modal .content ya aporta --modal-footer-pad-bottom; evitamos doble margen */
-@media (max-width: 767.98px) {
+  /* En mobile, Modal .content ya aporta --modal-footer-pad-bottom; evitamos doble margen */
   .formFooter {
     padding-bottom: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cancelBtn,
-  .submitBtn,
-  .cancelImportBtn,
-  .checkboxItem,
-  .radioPill,
-  .selectField {
+  .checkboxItem {
     transition: none;
     transform: none;
   }

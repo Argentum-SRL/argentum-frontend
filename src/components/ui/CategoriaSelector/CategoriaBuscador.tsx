@@ -1,8 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useId, useRef, useState } from 'react'
 import { CategoriaIcon } from '@/components/ui/CategoriaIcon'
 import { SubcategoriaIcon } from '@/components/ui/SubcategoriaIcon'
 import { Search, X } from '@/components/ui/icons'
 import categoriaService from '@/services/categoria.service'
+import { IconButton } from '../IconButton/IconButton'
 import { Skeleton } from '../Skeleton'
 import {
   combinarResultados,
@@ -37,6 +38,7 @@ export const CategoriaBuscador: React.FC<CategoriaBuscadorProps> = ({
   onSelectResultado,
   children,
 }) => {
+  const searchInputId = useId()
   const [abierto, setAbierto] = useState(false)
   const [texto, setTexto] = useState('')
   const [busqueda, setBusqueda] = useState<EstadoEndpoint>(ESTADO_VACIO)
@@ -141,17 +143,23 @@ export const CategoriaBuscador: React.FC<CategoriaBuscadorProps> = ({
   return (
     <>
       <div className={styles.categoriaHeaderRow}>
-        <label className={styles.fieldLabel} htmlFor={abierto ? 'cat-search-input' : undefined}>
-          {label}
-        </label>
+        {abierto ? (
+          <label className={styles.fieldLabel} htmlFor={searchInputId}>
+            {label}
+          </label>
+        ) : (
+          <span className={styles.fieldLabel}>{label}</span>
+        )}
 
         {abierto ? (
           <div className={styles.inlineSearchWrap}>
             <Search size={14} strokeWidth={1.9} className={styles.inlineSearchIcon} aria-hidden="true" />
             <input
               ref={inputRef}
-              id="cat-search-input"
-              type="text"
+              id={searchInputId}
+              type="search"
+              enterKeyHint="search"
+              autoComplete="off"
               className={styles.inlineSearchInput}
               value={texto}
               onChange={(e) => setTexto(e.target.value)}
@@ -164,26 +172,27 @@ export const CategoriaBuscador: React.FC<CategoriaBuscadorProps> = ({
               placeholder="Buscar categoría"
               aria-label="Buscar categoría"
             />
-            <button
-              type="button"
-              className={styles.inlineSearchClear}
+            <IconButton
+              variant="close"
+              size="sm"
+              className={styles.inlineSearchClearPos}
               onClick={handleCerrar}
               aria-label="Cerrar búsqueda de categoría"
               title="Cerrar búsqueda"
             >
-              <X size={13} strokeWidth={2.2} />
-            </button>
+              <X size={13} strokeWidth={2.2} aria-hidden="true" />
+            </IconButton>
           </div>
         ) : (
-          <button
-            type="button"
-            className={styles.searchTriggerBtn}
+          <IconButton
+            variant="subtle"
+            size="sm"
             onClick={handleAbrir}
             aria-label="Buscar categoría"
             title="Buscar categoría"
           >
-            <Search size={14} strokeWidth={2} />
-          </button>
+            <Search size={14} strokeWidth={2} aria-hidden="true" />
+          </IconButton>
         )}
       </div>
 

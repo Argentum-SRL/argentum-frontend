@@ -23,11 +23,12 @@
 }
 
 .tituloAhorros {
-  color: #ea580c;
+  color: var(--warning-text);
 }
 
-[data-theme="dark"] .tituloAhorros {
-  color: #fb923c;
+:global([data-theme="dark"]) .tituloAhorros,
+:global(.dark) .tituloAhorros {
+  color: var(--warning-text);
 }
 
 .tituloNoAlcanza {
@@ -49,7 +50,7 @@
   background: var(--surface-alt);
   border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 14px 16px;
+  padding: var(--space-lg);
 }
 
 .lineaPlan {
@@ -66,7 +67,7 @@
   background: var(--surface-alt);
   border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 14px 16px;
+  padding: var(--space-lg);
 }
 
 .filaAhorro {
@@ -123,7 +124,6 @@
   line-height: 1.4;
 }
 
-
 .btnResetContent {
   display: inline-flex;
   align-items: center;
@@ -131,15 +131,3 @@
 }
 
 /* ── Link a Gasto Fijo Responsive (1 renglón) ── */
-.btnLinkGastoFijo {
-  padding: 0 8px;
-  font-size: 13px;
-  max-width: 100%;
-}
-
-@media (max-width: 767.98px) {
-  .btnLinkGastoFijo {
-    font-size: 12px;
-    padding: 0 4px;
-  }
-}

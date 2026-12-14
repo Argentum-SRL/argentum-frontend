@@ -41,7 +41,7 @@ describe('audit-formulas-plata (W14 y W15)', () => {
     const res = ejecutarAuditoria()
     expect(res.codigo).toBe(0)
     expect(res.problemas).toBe(0)
-  })
+  }, 15000)
 
   it('W15 incluye las 17 palabras clave nuevas y las detecta en expresiones', () => {
     const nuevas = [

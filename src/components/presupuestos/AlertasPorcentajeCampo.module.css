@@ -160,33 +160,6 @@
   line-height: 1.35;
 }
 
-.quitarBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: transparent;
-  border: none;
-  color: var(--text-3);
-  padding: 0;
-  width: var(--control-h);
-  height: var(--control-h);
-  border-radius: var(--control-radius);
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: color var(--motion-fast) var(--ease-out),
-    background-color var(--motion-fast) var(--ease-out);
-}
-
-.quitarBtn:hover {
-  color: var(--error);
-  background: rgba(239, 68, 68, 0.1);
-}
-
-.quitarBtn:focus-visible {
-  outline: 2px solid var(--focus-ring, var(--primary));
-  outline-offset: -2px;
-}
-
 .agregarBtn {
   position: relative;
   align-self: flex-start;
@@ -218,13 +191,12 @@
 }
 
 .agregarBtn:focus-visible {
-  outline: 2px solid var(--focus-ring, var(--primary));
+  outline: 2px solid var(--primary);
   outline-offset: -2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .inputBox,
-  .quitarBtn,
   .agregarBtn {
     transition: none;
   }

@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useReducer, useRef } from 'react'
+import { useState, useMemo, useEffect, useReducer, useRef, useId } from 'react'
 import { esPunteroFino } from '@/utils/foco'
 import { X, ChevronLeft, Search, Check, Pencil, TrendingUp, Star, Landmark, AlertTriangle } from '@/components/ui/icons'
 import { BANKS, BANK_SECTIONS, CUSTOM_COLORS } from '@/lib/constants/banks'
@@ -8,10 +8,12 @@ import { getBankLogoUrl, getInitials } from '@/lib/utils/billeteras.utils'
 import styles from './BankPickerModal.module.css'
 import MontoInput from '@/components/ui/MontoInput/MontoInput'
 import Modal from '@/components/ui/Modal/Modal'
-import { TextoConAyuda } from '@/components/ui'
+import modalStyles from '@/components/ui/Modal/Modal.module.css'
+import { TextoConAyuda, Button, IconButton, ModalFooter, Input, Switch } from '@/components/ui'
 import { AYUDAS } from '@/data/ayudas'
 import billeteraService from '@/services/billetera.service'
 import { formatFechaCorta, formatMonto } from '@/utils/format'
+import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
 import { nombreCuenta } from '@/lib/utils/cuentas.utils'
 
 export interface CreatePayload {
@@ -231,7 +233,12 @@ export default function BankPickerModal({
   } = state
 
   const [categoriaFiltro, setCategoriaFiltro] = useState<BankDefinition['tipo'] | null>(null)
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const nameInputRef = useRef<HTMLInputElement>(null)
+  const formRef = useRef<HTMLFormElement>(null)
+  const colorLabelId = useId()
+  const principalSwitchId = `${colorLabelId}-principal`
+  const inversionSwitchId = `${colorLabelId}-inversion`
   const isCustom = bankSeleccionado?.id === 'custom'
 
   const [prevIsOpen, setPrevIsOpen] = useState(isOpen)
@@ -241,6 +248,7 @@ export default function BankPickerModal({
       dispatch({ type: 'RESET', monedaPrincipal: monedaPrincipalUsuario })
       setEstimacion(null)
       setCategoriaFiltro(null)
+      setFieldErrors({})
     }
   }
 
@@ -333,8 +341,10 @@ export default function BankPickerModal({
   // Submit
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (isSubmitting) return
+    setFieldErrors({})
     const finalNombre = nombre.trim() || (!isCustom ? (bankSeleccionado?.nombre || '') : '')
-    if (!bankSeleccionado || !finalNombre || isSubmitting) {
+    if (!bankSeleccionado || !finalNombre) {
       if (!finalNombre) {
         dispatch({ type: 'SET_FIELD', field: 'isEditingName', value: true })
       }
@@ -351,6 +361,19 @@ export default function BankPickerModal({
         bank_id: bankSeleccionado.id === 'custom' ? null : bankSeleccionado.id,
       })
       onClose()
+    } catch (err) {
+      const porCampo = erroresPorCampo(err)
+      if (Object.keys(porCampo).length > 0) {
+        setFieldErrors(porCampo)
+        if (porCampo.nombre) {
+          dispatch({ type: 'SET_FIELD', field: 'isEditingName', value: true })
+        }
+        requestAnimationFrame(() => {
+          enfocarPrimerError(formRef.current, Object.keys(porCampo))
+        })
+        return
+      }
+      throw err
     } finally {
       dispatch({ type: 'SET_FIELD', field: 'isSubmitting', value: false })
     }
@@ -397,39 +420,38 @@ export default function BankPickerModal({
             <div className={styles.pickerHeader}>
               <div className={styles.headerTopRow}>
                 <h2 className={styles.pickerTitle}>¿Dónde tenés tu plata?</h2>
-                <button
-                  type="button"
-                  className={styles.closeBtn}
+                <IconButton
+                  variant="close"
+                  size="md"
                   onClick={onClose}
                   aria-label="Cerrar"
-                >
-                  <X size={18} strokeWidth={1.75} />
-                </button>
+                />
               </div>
 
               {/* Búsqueda */}
-              <div className={styles.searchWrap}>
-                <Search size={15} className={styles.searchIcon} strokeWidth={1.75} />
-                <input
-                  type="text"
-                  className={styles.searchInput}
-                  aria-label="Buscar banco o billetera"
-                  placeholder="Buscar banco o billetera..."
-                  value={searchQuery}
-                  onChange={(e) => dispatch({ type: 'SET_SEARCH', query: e.target.value })}
-                  autoFocus={esPunteroFino()}
-                />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    className={styles.searchClear}
-                    onClick={() => dispatch({ type: 'SET_SEARCH', query: '' })}
-                    aria-label="Limpiar búsqueda"
-                  >
-                    <X size={13} />
-                  </button>
-                )}
-              </div>
+              <Input
+                type="search"
+                enterKeyHint="search"
+                autoComplete="off"
+                icon={<Search size={15} strokeWidth={1.75} aria-hidden="true" />}
+                aria-label="Buscar banco o billetera"
+                placeholder="Buscar banco o billetera..."
+                value={searchQuery}
+                onChange={(e) => dispatch({ type: 'SET_SEARCH', query: e.target.value })}
+                autoFocus={esPunteroFino()}
+                rightSlot={
+                  searchQuery ? (
+                    <IconButton
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => dispatch({ type: 'SET_SEARCH', query: '' })}
+                      aria-label="Limpiar búsqueda"
+                    >
+                      <X size={13} aria-hidden="true" />
+                    </IconButton>
+                  ) : undefined
+                }
+              />
 
               {/* Filtro rápido por categoría (Chips) */}
               <div
@@ -529,7 +551,7 @@ export default function BankPickerModal({
           data-modal-frame
         >
           {bankSeleccionado && (
-            <form onSubmit={handleSubmit} className={styles.formContainer} data-modal-frame>
+            <form ref={formRef} onSubmit={handleSubmit} noValidate className={styles.formContainer} data-modal-frame>
               {/* Cuerpo scrolleable que incluye el header */}
               <div
 
@@ -537,14 +559,14 @@ export default function BankPickerModal({
               >
                 {/* Header del form */}
                 <div className={styles.formHeader}>
-                <button
-                  type="button"
-                  className={styles.backBtn}
+                <IconButton
+                  variant="subtle"
+                  size="md"
                   onClick={handleBack}
                   aria-label="Volver al picker"
                 >
-                  <ChevronLeft size={20} strokeWidth={1.75} />
-                </button>
+                  <ChevronLeft size={20} strokeWidth={1.75} aria-hidden="true" />
+                </IconButton>
 
                 {/* Preview del banco */}
                 <div className={styles.bankPreview}>
@@ -566,6 +588,7 @@ export default function BankPickerModal({
                         <div className={styles.inlineNameWrap}>
                           <input
                             ref={nameInputRef}
+                            name="nombre"
                             type="text"
                             aria-label="Nombre de la billetera"
                             className={styles.inlineNameInput}
@@ -615,14 +638,12 @@ export default function BankPickerModal({
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  className={styles.closeBtn}
+                <IconButton
+                  variant="close"
+                  size="md"
                   onClick={onClose}
                   aria-label="Cerrar"
-                >
-                  <X size={18} strokeWidth={1.75} />
-                </button>
+                />
               </div>
 
               {/* Campos del form */}
@@ -631,13 +652,18 @@ export default function BankPickerModal({
                 <div className={styles.montoHeroField} data-modal-block>
                   <div data-modal-field>
                     <MontoInput
+                      name="saldo_inicial"
                       value={saldo}
-                      onChange={(v) => dispatch({ type: 'SET_FIELD', field: 'saldo', value: v })}
+                      onChange={(v) => {
+                        dispatch({ type: 'SET_FIELD', field: 'saldo', value: v })
+                        if (fieldErrors.saldo_inicial) setFieldErrors((prev) => ({ ...prev, saldo_inicial: '' }))
+                      }}
                       moneda={moneda}
                       onMonedaChange={(m) => dispatch({ type: 'SET_FIELD', field: 'moneda', value: m })}
                       placeholder="0"
                       allowDecimals
                       autoFocus={esPunteroFino()}
+                      error={fieldErrors.saldo_inicial}
                     />
 
                     {(!saldo || saldo <= 0) ? (
@@ -709,15 +735,10 @@ export default function BankPickerModal({
 
 
                   {/* Card 2: Marcar como principal */}
-                  <button
-                    type="button"
-                    className={`${styles.settingCard} ${styles.settingCardClickable} ${
+                  <div
+                    className={`${styles.settingCard} ${
                       esPrincipal ? styles.settingCardActiveGold : ''
                     }`}
-                    onClick={() => dispatch({ type: 'SET_FIELD', field: 'esPrincipal', value: !esPrincipal })}
-                    role="switch"
-                    aria-checked={esPrincipal}
-                    aria-label="Marcar como billetera principal"
                   >
                     <div
                       className={`${styles.settingIconBox} ${
@@ -728,47 +749,27 @@ export default function BankPickerModal({
                     </div>
                     <div className={styles.settingInfo}>
                       <div className={styles.settingLabelRow}>
-                        <span className={styles.settingLabel}>Marcar como principal</span>
+                        <label htmlFor={principalSwitchId} className={styles.settingLabel}>Marcar como principal</label>
                         {esPrincipal && <span className={styles.badgePillGold}>Principal</span>}
                       </div>
                       <span className={styles.settingSub}>
                         Usar por defecto en transacciones
                       </span>
                     </div>
-                    <div
-                      className={`${styles.customSwitch} ${esPrincipal ? styles.switchActiveGold : ''}`}
-                      aria-hidden="true"
-                    >
-                      <div
-                        className={`${styles.customSwitchThumb} ${
-                          esPrincipal ? styles.switchThumbActive : ''
-                        }`}
-                      />
-                    </div>
-                  </button>
+                    <Switch
+                      id={principalSwitchId}
+                      size="sm"
+                      checked={esPrincipal}
+                      onChange={(checked) => dispatch({ type: 'SET_FIELD', field: 'esPrincipal', value: checked })}
+                      aria-label="Marcar como billetera principal"
+                    />
+                  </div>
 
                   {/* Card 3: Cuenta de inversión */}
                   <div
-                    className={`${styles.settingCard} ${styles.settingCardClickable} ${
+                    className={`${styles.settingCard} ${
                       esInversion ? styles.settingCardActiveGreen : ''
                     }`}
-                    onClick={() =>
-                      dispatch({ type: 'SET_FIELD', field: 'esInversion', value: !esInversion })
-                    }
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault()
-                        dispatch({
-                          type: 'SET_FIELD',
-                          field: 'esInversion',
-                          value: !esInversion,
-                        })
-                      }
-                    }}
-                    tabIndex={0}
-                    role="switch"
-                    aria-checked={esInversion}
-                    aria-label="Marcar como cuenta de inversión"
                   >
                     <div
                       className={`${styles.settingIconBox} ${
@@ -779,7 +780,7 @@ export default function BankPickerModal({
                     </div>
                     <div className={styles.settingInfo}>
                       <div className={styles.settingLabelRow}>
-                        <span className={styles.settingLabel}>Cuenta de inversión</span>
+                        <label htmlFor={inversionSwitchId} className={styles.settingLabel}>Cuenta de inversión</label>
                         {esInversion && <span className={styles.badgePillGreen}>Inversión</span>}
                       </div>
                       <span className={styles.settingSub}>
@@ -789,23 +790,20 @@ export default function BankPickerModal({
                         />
                       </span>
                     </div>
-                    <div
-                      className={`${styles.customSwitch} ${esInversion ? styles.switchActiveGreen : ''}`}
-                      aria-hidden="true"
-                    >
-                      <div
-                        className={`${styles.customSwitchThumb} ${
-                          esInversion ? styles.switchThumbActive : ''
-                        }`}
-                      />
-                    </div>
+                    <Switch
+                      id={inversionSwitchId}
+                      size="sm"
+                      checked={esInversion}
+                      onChange={(checked) => dispatch({ type: 'SET_FIELD', field: 'esInversion', value: checked })}
+                      aria-label="Marcar como cuenta de inversión"
+                    />
                   </div>
                 </div>
 
                 {/* Color — solo para billetera personalizada */}
                 {isCustom && (
-                  <div className={styles.formField}>
-                    <label className={styles.fieldLabel}>Color</label>
+                  <div className={styles.formField} role="group" aria-labelledby={colorLabelId}>
+                    <span id={colorLabelId} className={styles.fieldLabel}>Color</span>
                     <div className={styles.colorPicker}>
                       {CUSTOM_COLORS.map((color) => (
                         <button
@@ -817,7 +815,7 @@ export default function BankPickerModal({
                           aria-label={`Color ${color}`}
                         >
                           {colorCustom === color && (
-                            <Check size={12} strokeWidth={2.5} color="white" />
+                            <Check size={12} strokeWidth={2.5} color="var(--primary-contrast)" />
                           )}
                         </button>
                       ))}
@@ -841,17 +839,31 @@ export default function BankPickerModal({
             </div>
 
               {/* Footer fijo */}
-              <div className={styles.formFooter}>
-                <button type="button" className={styles.cancelBtn} onClick={onClose}>
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  className={styles.crearBtn}
-                  disabled={(!nombre.trim() && isCustom) || isSubmitting}
-                >
-                  {isSubmitting ? 'Creando...' : 'Crear billetera'}
-                </button>
+              <div className={modalStyles.footer}>
+                <ModalFooter
+                  secondary={
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      fullWidth
+                      onClick={onClose}
+                      disabled={isSubmitting}
+                    >
+                      Cancelar
+                    </Button>
+                  }
+                  primary={
+                    <Button
+                      type="submit"
+                      variant="primary"
+                      fullWidth
+                      loading={isSubmitting}
+                      disabled={!nombre.trim() && isCustom}
+                    >
+                      Crear billetera
+                    </Button>
+                  }
+                />
               </div>
             </form>
           )}

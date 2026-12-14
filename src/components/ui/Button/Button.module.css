@@ -1,29 +1,269 @@
 .btn {
+  position: relative;
   width: fit-content;
-  min-width: 120px;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
   height: var(--control-h);
-  padding: 0 24px;
+  padding: 0 16px;
   border-radius: var(--control-radius);
   font-weight: 600;
   font-size: var(--control-font);
-  display: flex;
+  line-height: 1;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--space-icon, 6px);
   cursor: pointer;
   border: none;
-  outline: none;
+  text-decoration: none;
+  user-select: none;
   transition: background-color var(--motion-fast) var(--ease-out),
               border-color var(--motion-fast) var(--ease-out),
               color var(--motion-fast) var(--ease-out),
               opacity var(--motion-fast) var(--ease-out),
-              transform var(--motion-fast) var(--ease-out),
-              box-shadow var(--motion-fast) var(--ease-out);
+              filter var(--motion-fast) var(--ease-out),
+              transform var(--motion-fast) var(--ease-out);
   white-space: nowrap; /* nowrap-ok: un renglón en escritorio; en celular pasa a normal */
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* ── Formas (rounded / pill) ── */
+.shapeRounded {
+  border-radius: var(--control-radius);
+}
+
+.shapePill {
+  border-radius: 9999px;
+}
+
+/* ── Escala de tamaños (sm / md / lg) ── */
+.sizeSm {
+  height: var(--control-h-sm);
+  font-size: 13px;
+  padding: 0 var(--control-pad-x);
+  gap: var(--space-icon, 6px);
+}
+
+/* Extiende área táctil vertical de 36px a 44px en móvil sin alterar el alto visual */
+.sizeSm::before {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+
+.sizeMd {
+  height: var(--control-h);
+  font-size: var(--control-font);
+  padding: 0 16px;
+  gap: var(--space-icon, 6px);
+}
+
+.sizeLg {
+  height: 48px;
+  font-size: 15.5px;
+  padding: 0 var(--space-2xl);
+  gap: var(--space-icon, 6px);
+}
+
+/* Compensación óptica horizontal (-2px) para el margen interno del viewBox de íconos SVG */
+.sizeSm.hasLeftIcon {
+  padding-left: 12px;
+}
+
+.sizeSm.hasRightIcon {
+  padding-right: 12px;
+}
+
+.sizeMd.hasLeftIcon {
+  padding-left: var(--control-pad-x);
+}
+
+.sizeMd.hasRightIcon {
+  padding-right: var(--control-pad-x);
+}
+
+.sizeLg.hasLeftIcon {
+  padding-left: 20px;
+}
+
+.sizeLg.hasRightIcon {
+  padding-right: 20px;
+}
+
+.fullWidth {
+  width: 100%;
+}
+
+/* ── Contenido interno y superposición de carga estable ── */
+.content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: inherit;
+  min-width: 0;
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.label {
+  display: block;
+  min-width: 0;
+  line-height: inherit;
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+}
+
+.loaderOverlay {
+  position: absolute;
+  inset: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+/* Normalización de íconos hijos por tamaño (excluyendo LunarLoader) */
+.sizeSm svg:not([data-no-animate]) {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.sizeMd svg:not([data-no-animate]) {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.sizeLg svg:not([data-no-animate]) {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+/* ── Estados disabled y loading accesible ── */
+.btn:disabled,
+.btn[aria-disabled="true"]:not([data-loading="true"]) {
+  opacity: var(--control-disabled-opacity);
+  cursor: not-allowed;
+}
+
+.btn[data-loading="true"] {
+  opacity: 1;
+  cursor: wait;
+}
+
+.btn[data-loading="true"] .content {
+  opacity: 0;
+}
+
+/* ── Variantes semánticas (sin recuadros salvo outline legacy) ── */
+.primary {
+  background: var(--primary-solid);
+  color: var(--primary-contrast);
+  border: none;
+}
+
+.primary:not(:disabled):not([aria-disabled="true"]):hover {
+  background: var(--primary-solid-hover);
+}
+
+.secondary {
+  background: var(--surface-alt);
+  color: var(--text);
+  border: none;
+}
+
+.secondary:not(:disabled):not([aria-disabled="true"]):hover {
+  filter: brightness(0.96);
+}
+
+:global([data-theme="dark"]) .secondary:not(:disabled):not([aria-disabled="true"]):hover,
+:global(.dark) .secondary:not(:disabled):not([aria-disabled="true"]):hover {
+  filter: brightness(1.12);
+}
+
+.outline {
+  background: transparent;
+  border: 1px solid var(--border-control);
+  color: var(--text);
+}
+
+.outline:not(:disabled):not([aria-disabled="true"]):hover {
+  background: var(--surface-alt);
+  border-color: var(--primary);
+  color: var(--text);
+}
+
+.ghost {
+  background: transparent;
+  color: var(--text-2);
+  border: none;
+}
+
+.ghost:not(:disabled):not([aria-disabled="true"]):hover {
+  background: var(--surface-alt);
+  color: var(--text);
+}
+
+.danger {
+  background: var(--error-solid);
+  color: var(--primary-contrast);
+  border: none;
+}
+
+.danger:not(:disabled):not([aria-disabled="true"]):hover {
+  background: var(--error-solid-hover);
+}
+
+.dangerGhost {
+  background: transparent;
+  color: var(--error);
+  border: none;
+}
+
+.dangerGhost:not(:disabled):not([aria-disabled="true"]):hover {
+  background: var(--error-bg);
+}
+
+/* ── Retroalimentación táctil y de íconos ── */
+.btn:not(:disabled):not([aria-disabled="true"]):active {
+  transform: scale(0.98);
+}
+
+.btn svg:not([data-no-animate]) {
+  transition: transform var(--motion-base) var(--ease-out);
+  transform-origin: center center;
+}
+
+.btn:not(:disabled):not([aria-disabled="true"]):active svg:not([data-no-animate]) {
+  transform: scale(0.92);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .primary:not(:disabled):not([aria-disabled="true"]):hover {
+    transform: translateY(-1px);
+  }
+
+  .btn:not(:disabled):not([aria-disabled="true"]):hover svg:not([data-no-animate]) {
+    transform: scale(1.12);
+  }
 }
 
 @media (max-width: 767.98px) {
   .btn {
+    min-width: 0;
+    padding-inline: 16px;
     white-space: normal;
     text-wrap: balance;
     line-height: 1.2;
@@ -31,115 +271,57 @@
     min-height: var(--control-h);
     padding-block: 8px;
   }
-}
 
-.btn:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.fullWidth {
-  width: 100%;
-}
-
-.btn:disabled:not([data-loading="true"]) {
-  opacity: var(--control-disabled-opacity);
-  cursor: not-allowed;
-}
-
-.btn[data-loading="true"] {
-  opacity: 1 !important;
-  cursor: wait;
-  pointer-events: none;
-}
-
-.btnText {
-  display: inline-flex;
-  align-items: center;
-  min-width: 0;
-}
-
-.btn[data-loading="true"] .btnText {
-  opacity: 0.92;
-}
-
-.btn:not(:disabled):active {
-  transform: scale(0.98);
-}
-
-.primary {
-  background: var(--primary);
-  color: #fff;
-  transition: opacity var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-out);
-}
-
-.primary:not(:disabled):hover {
-  opacity: 0.88;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .primary:not(:disabled):hover {
-    transform: translateY(-1px);
+  .btn.sizeSm {
+    min-height: var(--control-h-sm);
+    padding: var(--space-icon) var(--control-pad-x);
   }
 
-  .btn:not(:disabled):hover svg {
-    transform: scale(1.18);
+  .btn.sizeLg {
+    min-height: 48px;
+    padding: var(--space-md) var(--space-2xl);
   }
-}
 
-.secondary {
-  background: var(--surface-alt);
-  color: var(--text);
-}
+  .btn.sizeSm.hasLeftIcon {
+    padding-left: 12px;
+  }
 
-.outline {
-  background: transparent;
-  border: 1px solid var(--border);
-  color: var(--text);
-}
+  .btn.sizeSm.hasRightIcon {
+    padding-right: 12px;
+  }
 
-.outline:not(:disabled):hover {
-  border-color: var(--primary);
-  color: var(--primary);
-}
+  .btn.sizeMd.hasLeftIcon {
+    padding-left: var(--control-pad-x);
+  }
 
-.ghost {
-  background: transparent;
-  color: var(--text-2);
-  min-width: unset;
-}
+  .btn.sizeMd.hasRightIcon {
+    padding-right: var(--control-pad-x);
+  }
 
-.ghost:not(:disabled):hover {
-  background: var(--surface-alt);
-  color: var(--text);
-}
+  .btn.sizeLg.hasLeftIcon {
+    padding-left: 20px;
+  }
 
-.danger {
-  background: var(--error);
-  color: #fff;
-}
-
-.danger:not(:disabled):hover {
-  background: #b91c1c;
-}
-
-.btn svg {
-  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-  transform-origin: center center;
-}
-
-.btn:not(:disabled):active svg {
-  transform: scale(0.92);
+  .btn.sizeLg.hasRightIcon {
+    padding-right: 20px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .btn,
-  .primary,
-  .btn svg {
+  .btn svg:not([data-no-animate]) {
     transition-duration: 0.01ms;
   }
-  .btn:not(:disabled):active,
-  .btn:not(:disabled):active svg {
+  .btn:not(:disabled):not([aria-disabled="true"]):active,
+  .btn:not(:disabled):not([aria-disabled="true"]):active svg:not([data-no-animate]) {
+    transform: none;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
+  .btn:not(:disabled):not([aria-disabled="true"]):hover,
+  .primary:not(:disabled):not([aria-disabled="true"]):hover,
+  .btn:not(:disabled):not([aria-disabled="true"]):hover svg:not([data-no-animate]) {
     transform: none;
   }
 }

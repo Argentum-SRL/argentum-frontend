@@ -943,6 +943,7 @@ export type TipoNotificacion =
   | 'INACTIVIDAD'
   | 'FACTURA_VENCE'
   | 'PROYECCION_NEGATIVA'
+  | 'AVISO_CUENTA'
 
 export interface Notificacion {
   id: string

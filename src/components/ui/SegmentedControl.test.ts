@@ -2,6 +2,15 @@ import { describe, it, expect } from 'vitest'
 import fs from 'fs'
 import path from 'path'
 import type { SegmentedControlSize, SegmentedControlProps } from './SegmentedControl'
+import {
+  SEGMENTED_DRAG_THRESHOLD_PX,
+  SEGMENTED_RUBBER_MAX_PX,
+  aplicarResistenciaElastica,
+  calcularPosicionArrastre,
+  encontrarIndiceMasCercano,
+  resolverSeleccionAlSoltar,
+  type SegmentRect,
+} from './segmentedControlDrag'
 
 const UI_DIR = path.resolve(__dirname)
 const SRC_DIR = path.resolve(__dirname, '../..')
@@ -225,5 +234,171 @@ describe('FS1 / FS1B / FS1C: Verificación estática de SegmentedControl y sus t
     const periodoTag = tags.find((t) => /ariaLabel="Periodo de tiempo"/.test(t))
     expect(periodoTag, 'Debe existir SegmentedControl de Periodo de tiempo').toBeDefined()
     expect(periodoTag).toMatch(/\bocultarIconosEnCelular\b/)
+  })
+})
+
+describe('Tanda C: SegmentedControl riel sin borde y arrastre elástico estilo iOS', () => {
+  const rectsTresOpciones: SegmentRect[] = [
+    { left: 4, top: 4, width: 100, height: 32 },
+    { left: 110, top: 4, width: 100, height: 32 },
+    { left: 216, top: 4, width: 100, height: 32 },
+  ]
+
+  it('TC.1: riel sin borde (border: none), fondo suave en Light/Dark y sin infracciones R14', () => {
+    const css = fs.readFileSync(path.join(UI_DIR, 'SegmentedControl.module.css'), 'utf-8')
+    const limpio = css.replace(/\/\*[\s\S]*?\*\//g, '')
+    const trackBlock = limpio.match(/\.track\s*\{([^{}]*)\}/)?.[1] ?? ''
+    expect(trackBlock).toMatch(/border\s*:\s*none/)
+    expect(trackBlock).toMatch(/background\s*:\s*rgba\(\s*10,\s*13,\s*18,\s*0\.04\s*\)/)
+    expect(trackBlock).toMatch(/border-radius\s*:\s*9999px/)
+
+    expect(limpio).toMatch(/:global\(\[data-theme="dark"\]\)\s*\.track/)
+    expect(limpio).toMatch(/:global\(\.dark\)\s*\.track/)
+    expect(limpio).toMatch(/rgba\(\s*255,\s*255,\s*255,\s*0\.04\s*\)/)
+
+    // Cumplimiento estricto R14
+    expect(limpio).not.toMatch(/(?:^|[;\s])transform\s*:/i)
+    expect(limpio).not.toMatch(/(?:^|[;\s])z-index\s*:/i)
+    expect(limpio).not.toMatch(/!important/i)
+    expect(limpio).toMatch(/cubic-bezier\(\s*0\.2,\s*0\.8,\s*0\.2,\s*1\s*\)/)
+  })
+
+  it('TC.2: SegmentedControl.tsx expone handlers de arrastre y captura de puntero', () => {
+    const tsx = fs.readFileSync(path.join(UI_DIR, 'SegmentedControl.tsx'), 'utf-8')
+    expect(tsx).toContain('onPointerDown=')
+    expect(tsx).toContain('onPointerMove=')
+    expect(tsx).toContain('onPointerUp=')
+    expect(tsx).toContain('onPointerCancel=')
+    expect(tsx).toContain('setPointerCapture')
+  })
+
+  it('TC.3: respeta el umbral mínimo de arrastre para no interferir con clics rápidos', () => {
+    const debajo = calcularPosicionArrastre({
+      startClientX: 100,
+      currentClientX: 100 + SEGMENTED_DRAG_THRESHOLD_PX - 1,
+      wasDragging: false,
+      baseLeft: 4,
+      thumbWidth: 100,
+      rects: rectsTresOpciones,
+    })
+    expect(debajo.isDragging).toBe(false)
+    expect(debajo.left).toBe(4)
+
+    const encima = calcularPosicionArrastre({
+      startClientX: 100,
+      currentClientX: 100 + SEGMENTED_DRAG_THRESHOLD_PX,
+      wasDragging: false,
+      baseLeft: 4,
+      thumbWidth: 100,
+      rects: rectsTresOpciones,
+    })
+    expect(encima.isDragging).toBe(true)
+    expect(encima.left).toBe(4 + SEGMENTED_DRAG_THRESHOLD_PX)
+  })
+
+  it('TC.4: aplica resistencia elástica amortiguada en extremos izquierdo y derecho con tope máximo', () => {
+    // Dentro del rango: sin amortiguación
+    expect(aplicarResistenciaElastica(110, 4, 216)).toBe(110)
+
+    // Exceso izquierdo (menor que min = 4)
+    const izqLeve = aplicarResistenciaElastica(-16, 4, 216)
+    const izqFuerte = aplicarResistenciaElastica(-500, 4, 216)
+    expect(izqLeve).toBeLessThan(4)
+    expect(izqLeve).toBeGreaterThan(4 - SEGMENTED_RUBBER_MAX_PX)
+    expect(izqFuerte).toBeLessThan(izqLeve)
+    expect(izqFuerte).toBeGreaterThan(4 - SEGMENTED_RUBBER_MAX_PX)
+
+    // Exceso derecho (mayor que max = 216)
+    const derLeve = aplicarResistenciaElastica(240, 4, 216)
+    const derFuerte = aplicarResistenciaElastica(900, 4, 216)
+    expect(derLeve).toBeGreaterThan(216)
+    expect(derLeve).toBeLessThan(216 + SEGMENTED_RUBBER_MAX_PX)
+    expect(derFuerte).toBeGreaterThan(derLeve)
+    expect(derFuerte).toBeLessThan(216 + SEGMENTED_RUBBER_MAX_PX)
+
+    // Integrado en calcularPosicionArrastre al arrastrar pasado el extremo izquierdo y derecho
+    const dragIzq = calcularPosicionArrastre({
+      startClientX: 50,
+      currentClientX: -150,
+      wasDragging: true,
+      baseLeft: 4,
+      thumbWidth: 100,
+      rects: rectsTresOpciones,
+    })
+    expect(dragIzq.left).toBeLessThan(4)
+    expect(dragIzq.left).toBeGreaterThan(4 - SEGMENTED_RUBBER_MAX_PX)
+    expect(dragIzq.nearestIndex).toBe(0)
+
+    const dragDer = calcularPosicionArrastre({
+      startClientX: 250,
+      currentClientX: 550,
+      wasDragging: true,
+      baseLeft: 216,
+      thumbWidth: 100,
+      rects: rectsTresOpciones,
+    })
+    expect(dragDer.left).toBeGreaterThan(216)
+    expect(dragDer.left).toBeLessThan(216 + SEGMENTED_RUBBER_MAX_PX)
+    expect(dragDer.nearestIndex).toBe(2)
+  })
+
+  it('TC.5: encaja en la opción habilitada más cercana al soltar y omite opciones deshabilitadas o cancelación', () => {
+    const rectsConDisabled: SegmentRect[] = [
+      { left: 4, top: 4, width: 100, height: 32 },
+      { left: 110, top: 4, width: 100, height: 32, disabled: true },
+      { left: 216, top: 4, width: 100, height: 32 },
+    ]
+    // Centro sobre la opción 1 (disabled) debe resolver hacia la habilitada más cercana
+    expect(encontrarIndiceMasCercano(rectsConDisabled, 175)).toBe(2)
+    expect(encontrarIndiceMasCercano(rectsConDisabled, 145)).toBe(0)
+
+    const opciones = [
+      { value: 'a' },
+      { value: 'b', disabled: true },
+      { value: 'c' },
+    ]
+    // Arrastre válido a opción habilitada distinta -> dispara nuevo valor
+    expect(
+      resolverSeleccionAlSoltar({
+        isDragging: true,
+        cancelled: false,
+        currentIndex: 0,
+        nearestIndex: 2,
+        options: opciones,
+      }),
+    ).toBe('c')
+
+    // Soltar en el mismo índice -> null (sin onChange redundante)
+    expect(
+      resolverSeleccionAlSoltar({
+        isDragging: true,
+        cancelled: false,
+        currentIndex: 0,
+        nearestIndex: 0,
+        options: opciones,
+      }),
+    ).toBeNull()
+
+    // Cancelado (onPointerCancel) -> null
+    expect(
+      resolverSeleccionAlSoltar({
+        isDragging: true,
+        cancelled: true,
+        currentIndex: 0,
+        nearestIndex: 2,
+        options: opciones,
+      }),
+    ).toBeNull()
+
+    // Opción destino deshabilitada -> null
+    expect(
+      resolverSeleccionAlSoltar({
+        isDragging: true,
+        cancelled: false,
+        currentIndex: 0,
+        nearestIndex: 1,
+        options: opciones,
+      }),
+    ).toBeNull()
   })
 })

@@ -108,11 +108,11 @@
 
 /* Resplandor contenido en modo hero (loading) */
 .heroLineGlow {
-  filter: drop-shadow(0 0 1.5px rgba(203, 213, 225, 0.35));
+  filter: var(--drop-shadow-xs);
 }
 
 :global([data-theme="light"]) .heroLineGlow {
-  filter: drop-shadow(0 0 1px rgba(13, 32, 69, 0.20));
+  filter: var(--drop-shadow-xs);
 }
 
 /* ── Estrella Guía (Puntero de Alta Relojería) ───────────────────────────── */

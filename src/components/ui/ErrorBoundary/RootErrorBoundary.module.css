@@ -5,9 +5,9 @@
   width: 60px;
   height: 60px;
   border-radius: 50%;
-  background: rgba(239, 68, 68, 0.12);
-  border: 1px solid rgba(239, 68, 68, 0.22);
-  color: #F87171;
+  background: var(--error-bg);
+  border: 1px solid var(--error-border);
+  color: var(--error);
   margin-bottom: 1.25rem;
 }
 
@@ -25,52 +25,4 @@
   color: var(--text-2);
   margin: 0 0 1.75rem 0;
   line-height: 1.55;
-}
-
-.reloadBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.75rem 1.4rem;
-  min-height: var(--control-h);
-  border-radius: var(--control-radius);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: opacity var(--motion-base) var(--ease-out), transform var(--motion-base) var(--ease-out), box-shadow var(--motion-base) var(--ease-out);
-  font-family: inherit;
-  width: 100%;
-  box-sizing: border-box;
-  background: var(--primary);
-  border: none;
-  color: #ffffff;
-  box-shadow: var(--elevation-none);
-}
-
-.reloadBtn:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.reloadBtn:hover {
-  opacity: 0.92;
-  box-shadow: var(--elevation-xs);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .reloadBtn:hover {
-    transform: translateY(-1px);
-  }
-}
-
-.reloadBtn:active {
-  transform: translateY(0);
-  box-shadow: var(--elevation-none);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .reloadBtn {
-    transition: none;
-  }
 }

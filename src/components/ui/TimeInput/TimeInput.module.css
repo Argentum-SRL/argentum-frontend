@@ -1,7 +1,7 @@
 .wrapper {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--modal-label-gap);
   position: relative;
 }
 
@@ -21,9 +21,9 @@
 .input {
   width: 100%;
   height: var(--control-h);
-  padding: 0 36px 0 var(--control-pad-x);
+  padding: 0 var(--space-4xl) 0 var(--control-pad-x);
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   border-radius: var(--control-radius);
   font-family: inherit;
   font-size: var(--control-font);
@@ -38,14 +38,14 @@
   box-sizing: border-box;
 }
 
-@media (max-width: 767.98px) {
-  .input {
-    font-size: var(--control-font-mobile);
-  }
+:global([data-theme="dark"]) .input,
+:global(.dark) .input {
+  background: var(--surface-2);
+  border-color: var(--border-control);
 }
 
-.input:hover {
-  border-color: var(--text-3);
+.input:hover:not(:disabled):not(:focus):not(.inputError) {
+  border-color: var(--border-hover);
   background: var(--surface-alt);
 }
 
@@ -56,13 +56,40 @@
   box-shadow: var(--focus-ring);
 }
 
-.inputError {
-  border-color: var(--error) !important;
+.input.inputError,
+:global([data-theme="dark"]) .input.inputError,
+:global(.dark) .input.inputError {
+  border-color: var(--error);
+}
+
+.input.inputError:focus,
+.input.inputError:focus-visible,
+:global([data-theme="dark"]) .input.inputError:focus,
+:global(.dark) .input.inputError:focus,
+:global([data-theme="dark"]) .input.inputError:focus-visible,
+:global(.dark) .input.inputError:focus-visible {
+  border-color: var(--error);
+  box-shadow: var(--elevation-focus-error);
 }
 
 .inputDisabled {
   opacity: var(--control-disabled-opacity);
   cursor: not-allowed;
+}
+
+.errorMsg {
+  font-size: 12px;
+  line-height: var(--leading-normal);
+  color: var(--error);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.errorIcon {
+  flex-shrink: 0;
+  margin-top: 2px;
 }
 
 .icon {
@@ -78,14 +105,12 @@
 
 .popover {
   position: fixed;
-  z-index: var(--z-modal);
+  z-index: var(--z-popover-top);
   background: var(--surface);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   border-radius: 20px;
   box-shadow: var(--elevation-md);
-  padding: 14px 16px 12px;
+  padding: var(--space-lg) var(--space-lg) var(--space-md);
   width: min(240px, 100%);
   display: flex;
   flex-direction: column;
@@ -96,8 +121,8 @@
 
 :global([data-theme="dark"]) .popover,
 :global(.dark) .popover {
-  background: var(--surface);
-  border-color: rgba(255, 255, 255, 0.12);
+  background: var(--surface-3);
+  border-color: var(--border-control);
 }
 
 /* ─── CONTENIDO DE HOJA INFERIOR ────────────────────────── */
@@ -139,8 +164,8 @@
 }
 
 .wheelWrapper {
-  display: flex !important;
-  width: 100% !important;
+  display: flex;
+  width: 100%;
   gap: 12px;
   align-items: stretch;
   justify-content: space-between;
@@ -164,7 +189,7 @@
 .wheelHighlightWrapper {
   background: var(--surface-alt);
   border-radius: 12px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   box-shadow: var(--elevation-xs);
 }
 
@@ -188,8 +213,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 10px;
-  padding-top: 10px;
+  margin-top: var(--space-md);
+  padding-top: var(--space-md);
   border-top: none;
   gap: 8px;
 }
@@ -227,12 +252,18 @@
   color: var(--text);
 }
 
+.nowBtn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  box-shadow: var(--focus-ring);
+}
+
 .doneBtn {
   position: relative;
   font-size: 12px;
   font-weight: 700;
-  color: #ffffff;
-  background: var(--primary);
+  color: var(--primary-contrast);
+  background: var(--primary-solid);
   border: none;
   cursor: pointer;
   padding: 6px 16px;
@@ -248,6 +279,18 @@
 
 .doneBtn:hover {
   opacity: 0.9;
+}
+
+.doneBtn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  box-shadow: var(--focus-ring);
+}
+
+@media (max-width: 767.98px) {
+  .input {
+    font-size: var(--control-font-mobile);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

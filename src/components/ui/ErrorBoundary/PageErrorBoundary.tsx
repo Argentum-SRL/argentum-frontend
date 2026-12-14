@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { useRouteError, useNavigate, useLocation } from 'react-router-dom'
 import { AlertCircle, RefreshCw, Home } from '@/components/ui/icons'
 import { reportarErrorFrontend } from '@/services/reporteError.service'
-import { AtmosphericBackground, AtmosphericCard } from '@/components/ui'
+import { AtmosphericBackground, AtmosphericCard, Button } from '@/components/ui'
 import styles from './PageErrorBoundary.module.css'
 
 function isChunkLoadError(err: unknown): boolean {
@@ -74,14 +74,24 @@ export function PageErrorBoundary() {
             : 'Ocurrió un error inesperado al renderizar el contenido. Podés intentar recargarla o volver al inicio.'}
         </p>
         <div className={styles.actions}>
-          <button type="button" className={styles.retryBtn} onClick={handleRetry}>
-            <RefreshCw size={16} />
-            <span>{isChunkError ? 'Actualizar aplicación' : 'Reintentar'}</span>
-          </button>
-          <button type="button" className={styles.homeBtn} onClick={handleGoHome}>
-            <Home size={16} />
-            <span>Ir al inicio</span>
-          </button>
+          <Button
+            variant="primary"
+            size="md"
+            fullWidth
+            leftIcon={<RefreshCw size={16} />}
+            onClick={handleRetry}
+          >
+            {isChunkError ? 'Actualizar aplicación' : 'Reintentar'}
+          </Button>
+          <Button
+            variant="secondary"
+            size="md"
+            fullWidth
+            leftIcon={<Home size={16} />}
+            onClick={handleGoHome}
+          >
+            Ir al inicio
+          </Button>
         </div>
       </AtmosphericCard>
     </AtmosphericBackground>

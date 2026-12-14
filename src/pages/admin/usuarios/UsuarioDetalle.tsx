@@ -1,8 +1,8 @@
 import React, { useState } from 'react'
 import { sileo } from 'sileo'
-import { Activity, ArrowLeft, ShieldCheck, Wallet, X } from '@/components/ui/icons'
+import { Activity, ArrowLeft, ShieldCheck, Wallet } from '@/components/ui/icons'
 import { ConfirmModal } from '@/components/ui/ConfirmModal/ConfirmModal'
-import { AdminUsuarioDetalleSkeleton, EmptyState, TextoConAyuda } from '@/components/ui'
+import { AdminUsuarioDetalleSkeleton, Button, EmptyState, IconButton, TextoConAyuda } from '@/components/ui'
 import { useAuth } from '@/hooks/useAuth'
 import adminService from '@/services/adminService'
 import { getErrorMessage } from '@/utils/errorMessages'
@@ -87,10 +87,9 @@ export const UsuarioDetalle: React.FC<UsuarioDetalleProps> = ({
   if (loading) {
     return (
       <div className={styles.detailStack}>
-        <button type="button" className={styles.backMobileBtn} onClick={onBackMobile}>
-          <ArrowLeft size={16} />
-          <span>Usuarios</span>
-        </button>
+        <Button variant="secondary" size="sm" shape="pill" leftIcon={<ArrowLeft size={16} />} className={styles.backMobileWrap} onClick={onBackMobile}>
+          Usuarios
+        </Button>
         <AdminUsuarioDetalleSkeleton />
       </div>
     )
@@ -99,10 +98,9 @@ export const UsuarioDetalle: React.FC<UsuarioDetalleProps> = ({
   if (error || !usuario) {
     return (
       <div className={styles.detailStack}>
-        <button type="button" className={styles.backMobileBtn} onClick={onBackMobile}>
-          <ArrowLeft size={16} />
-          <span>Usuarios</span>
-        </button>
+        <Button variant="secondary" size="sm" shape="pill" leftIcon={<ArrowLeft size={16} />} className={styles.backMobileWrap} onClick={onBackMobile}>
+          Usuarios
+        </Button>
         <div className={styles.sectionCard}>
           <EmptyState
             variant="compact"
@@ -219,10 +217,9 @@ export const UsuarioDetalle: React.FC<UsuarioDetalleProps> = ({
 
   return (
     <div className={styles.detailStack}>
-      <button type="button" className={styles.backMobileBtn} onClick={onBackMobile}>
-        <ArrowLeft size={16} />
-        <span>Usuarios</span>
-      </button>
+      <Button variant="secondary" size="sm" shape="pill" leftIcon={<ArrowLeft size={16} />} className={styles.backMobileWrap} onClick={onBackMobile}>
+        Usuarios
+      </Button>
 
       <section className={styles.sectionCard}>
         <div className={styles.detailHeader}>
@@ -240,14 +237,13 @@ export const UsuarioDetalle: React.FC<UsuarioDetalleProps> = ({
             </div>
           </div>
 
-          <button
-            type="button"
-            className={styles.closeBtn}
+          <IconButton
+            variant="close"
+            size="md"
+            className={styles.desktopPanelDismiss}
             onClick={onCloseDesktop}
             aria-label="Cerrar panel de usuario"
-          >
-            <X size={16} />
-          </button>
+          />
         </div>
 
         <div className={styles.detailMetaLine}>
@@ -369,14 +365,14 @@ export const UsuarioDetalle: React.FC<UsuarioDetalleProps> = ({
             </div>
             {usuario.tiene_contrasena && (
               <div className={styles.rowActions}>
-                <button
-                  type="button"
-                  className={styles.btnSecondary}
-                  disabled={accionDirecta === 'reset'}
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  loading={accionDirecta === 'reset'}
                   onClick={() => void handleMandarMail()}
                 >
-                  {accionDirecta === 'reset' ? 'Enviando...' : 'Mandar mail'}
-                </button>
+                  Mandar mail
+                </Button>
               </div>
             )}
           </div>
@@ -389,15 +385,15 @@ export const UsuarioDetalle: React.FC<UsuarioDetalleProps> = ({
               </span>
             </div>
             <div className={styles.rowActions}>
-              <button
-                type="button"
-                className={styles.btnSecondary}
+              <Button
+                variant="secondary"
+                size="sm"
                 disabled={esMismoAdmin}
                 title={esMismoAdmin ? 'Para cerrar tu sesión usá Salir' : undefined}
                 onClick={() => setConfirmTipo('sesiones')}
               >
                 Cerrar sesiones
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -410,13 +406,13 @@ export const UsuarioDetalle: React.FC<UsuarioDetalleProps> = ({
                 </span>
               </div>
               <div className={styles.rowActions}>
-                <button
-                  type="button"
-                  className={styles.btnSecondary}
+                <Button
+                  variant="secondary"
+                  size="sm"
                   onClick={() => setConfirmTipo('wpp')}
                 >
                   Desconectar
-                </button>
+                </Button>
               </div>
             </div>
           )}
@@ -431,9 +427,9 @@ export const UsuarioDetalle: React.FC<UsuarioDetalleProps> = ({
               </span>
             </div>
             <div className={styles.rowActions}>
-              <button
-                type="button"
-                className={styles.btnSecondary}
+              <Button
+                variant="secondary"
+                size="sm"
                 disabled={esMismoAdmin && usuario.is_admin}
                 onClick={() => {
                   setIdentidadError(null)
@@ -441,7 +437,7 @@ export const UsuarioDetalle: React.FC<UsuarioDetalleProps> = ({
                 }}
               >
                 {usuario.is_admin ? 'Quitar admin' : 'Hacer admin'}
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -458,23 +454,24 @@ export const UsuarioDetalle: React.FC<UsuarioDetalleProps> = ({
             </div>
             <div className={styles.rowActions}>
               {estaSuspendida ? (
-                <button
-                  type="button"
-                  className={styles.btnSecondary}
-                  disabled={esMismoAdmin || accionDirecta === 'reactivar'}
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={esMismoAdmin}
+                  loading={accionDirecta === 'reactivar'}
                   onClick={() => void handleReactivar()}
                 >
-                  {accionDirecta === 'reactivar' ? 'Reactivando...' : 'Reactivar'}
-                </button>
+                  Reactivar
+                </Button>
               ) : (
-                <button
-                  type="button"
-                  className={styles.btnDanger}
+                <Button
+                  variant="danger-ghost"
+                  size="sm"
                   disabled={esMismoAdmin}
                   onClick={() => setConfirmTipo('suspender')}
                 >
                   Suspender
-                </button>
+                </Button>
               )}
             </div>
           </div>
@@ -488,9 +485,9 @@ export const UsuarioDetalle: React.FC<UsuarioDetalleProps> = ({
                 </span>
               </div>
               <div className={styles.rowActions}>
-                <button
-                  type="button"
-                  className={styles.btnDanger}
+                <Button
+                  variant="danger-ghost"
+                  size="sm"
                   disabled={esMismoAdmin}
                   onClick={() => {
                     setIdentidadError(null)
@@ -498,7 +495,7 @@ export const UsuarioDetalle: React.FC<UsuarioDetalleProps> = ({
                   }}
                 >
                   Eliminar
-                </button>
+                </Button>
               </div>
             </div>
           </div>

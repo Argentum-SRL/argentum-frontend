@@ -2,7 +2,7 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-modal, 20px);
-  padding: 16px 20px;
+  padding: var(--space-xl);
   position: relative;
   box-shadow: var(--elevation-sm);
   display: flex;
@@ -60,8 +60,8 @@
   display: flex;
   align-items: flex-start;
   gap: var(--space-sm);
-  background: rgba(201, 162, 39, 0.1);
-  border: 1px solid rgba(201, 162, 39, 0.25);
+  background: var(--warning-bg);
+  border: 1px solid var(--warning-border);
   border-radius: var(--control-radius, 12px);
   padding: var(--space-sm) var(--space-md);
   font-size: 13px;
@@ -98,12 +98,12 @@
 
 .pfIconGood {
   color: var(--success);
-  margin-top: 1px;
+  margin-top: var(--space-2xs);
 }
 
 .pfIconWarn {
   color: var(--warning-text);
-  margin-top: 1px;
+  margin-top: var(--space-2xs);
 }
 
 .pfIconEmpty {
@@ -124,7 +124,7 @@
   font-weight: 600;
   color: var(--text);
   margin: 0;
-  line-height: 1.35;
+  line-height: var(--leading-snug);
 }
 
 .pfRowText {
@@ -146,42 +146,18 @@
   display: flex;
 }
 
-.pfCard .actionBtn {
-  position: relative;
-  flex-shrink: 0;
-  height: var(--control-h-sm, 36px);
-  min-width: unset;
-  padding: 0 var(--space-md);
-  font-size: 13px;
-  font-weight: 600;
-  border-radius: var(--control-radius, 12px);
-}
-
-.pfCard .actionBtn::before {
-  content: '';
-  position: absolute;
-  inset: -4px 0;
-}
-
 @media (max-width: 767.98px) {
   .pfCard {
-    padding: 14px var(--space-lg);
+    padding: var(--space-lg);
   }
 
-  .pfCard .actionBtn {
+  .pfRowAction > button {
     width: 100%;
-    height: auto;
-    min-height: var(--control-h, 44px);
-    padding-block: 8px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .pfCard {
     animation: none;
-  }
-
-  .pfInfoBtn {
-    transition: none;
   }
 }

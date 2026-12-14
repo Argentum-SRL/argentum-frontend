@@ -118,7 +118,7 @@
   align-items: center;
   justify-content: center;
   height: 36px;
-  padding: 0 10px;
+  padding: 0 var(--space-sm);
   font-size: 12px;
   font-weight: 800;
   color: var(--text-3);
@@ -126,21 +126,8 @@
   flex-shrink: 0;
 }
 
-.anioPasadoBtn {
-  position: relative;
-  height: var(--control-h-sm);
-  min-width: unset;
-  padding: 0 14px;
-  font-size: 13px;
-  background: var(--surface);
-  border: 1px solid var(--border);
+.selectorBar > button {
   flex-shrink: 0;
-}
-
-.anioPasadoBtn::before {
-  content: '';
-  position: absolute;
-  inset: -4px 0;
 }
 
 .inflacionBlock {
@@ -170,7 +157,7 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 12px 14px;
+  padding: var(--space-md) var(--space-lg);
   border-radius: 14px;
   border: 1px solid var(--border);
   background: var(--surface);
@@ -193,7 +180,7 @@
 
 .summaryCaption {
   font-size: 12px;
-  line-height: 1.3;
+  line-height: var(--leading-normal);
   overflow-wrap: break-word;
   color: var(--text-2);
 }
@@ -240,18 +227,18 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 10px;
+  padding: var(--space-icon) var(--space-md);
   border-radius: 10px;
   font-size: 12px;
 }
 
 .highlightBoxGood {
-  background: rgba(16, 185, 129, 0.12);
+  background: var(--success-bg);
   color: var(--success);
 }
 
 .highlightBoxBad {
-  background: rgba(239, 68, 68, 0.12);
+  background: var(--error-bg);
   color: var(--error);
 }
 
@@ -274,7 +261,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 10px 14px;
+  padding: var(--space-md) var(--space-lg);
   border-radius: 14px;
   background: var(--surface-alt);
   border: 1px solid transparent;
@@ -337,13 +324,13 @@
 .barFillA {
   height: 100%;
   border-radius: 999px;
-  background: #FF8A65;
+  background: var(--chart-accent-a-end);
 }
 
 .barFillB {
   height: 100%;
   border-radius: 999px;
-  background: #94a3b8;
+  background: var(--chart-muted-bar);
 }
 
 .deltaRight {
@@ -363,7 +350,7 @@
 .amountPrimary {
   font-size: 13px;
   font-weight: 700;
-  color: #FF8A65;
+  color: var(--text);
   font-variant-numeric: tabular-nums;
   white-space: nowrap; /* nowrap-ok: monto principal de categoría en comparativa */
 }
@@ -388,12 +375,12 @@
 }
 
 .badgeGood {
-  background: rgba(16, 185, 129, 0.12);
+  background: var(--success-bg);
   color: var(--success);
 }
 
 .badgeBad {
-  background: rgba(239, 68, 68, 0.12);
+  background: var(--error-bg);
   color: var(--error);
 }
 
@@ -405,7 +392,7 @@
 .chartWrap {
   width: 100%;
   min-width: 0;
-  height: 280px;
+  height: clamp(260px, 34dvh, 400px);
 }
 
 .legendRow {
@@ -434,7 +421,7 @@
 }
 
 .tooltipCard {
-  background: var(--surface);
+  background: var(--surface-3);
   border: 1px solid var(--border);
   border-radius: 14px;
   padding: 12px;
@@ -443,7 +430,6 @@
   flex-direction: column;
   gap: 6px;
   min-width: 190px;
-  backdrop-filter: blur(12px);
   pointer-events: none;
 }
 
@@ -469,7 +455,7 @@
 }
 
 .emptyWrap {
-  min-height: 220px;
+  padding: 32px 20px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -484,35 +470,10 @@
   margin: 0;
 }
 
-.verMasBtn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
+.verMasWrap {
+  display: flex;
   justify-content: center;
-  padding: 0 14px;
-  min-height: 36px;
-  border-radius: 10px;
-  border: none;
-  background: transparent;
-  color: var(--text-2);
-  font-family: inherit;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  cursor: pointer;
-  align-self: center;
   margin-top: 8px;
-  transition: color 140ms ease, background-color 140ms ease;
-}
-
-.verMasBtn::before {
-  content: '';
-  position: absolute;
-  inset: -4px 0;
-}
-
-.verMasBtn:hover {
-  color: var(--text);
-  background: var(--surface-alt);
 }
 
 @media (max-width: 767.98px) {
@@ -544,7 +505,7 @@
   .subtitle {
     font-size: 12px;
     letter-spacing: -0.01em;
-    line-height: 1.25;
+    line-height: var(--leading-normal);
     overflow-wrap: break-word;
   }
 
@@ -571,8 +532,8 @@
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: flex-end;
-    gap: 8px;
-    padding: 10px 12px;
+    gap: var(--space-sm);
+    padding: var(--space-md);
     border-radius: 12px;
   }
 
@@ -608,11 +569,9 @@
     border: none;
   }
 
-  .anioPasadoBtn {
+  .selectorBar > button {
     grid-column: 1 / -1;
     width: 100%;
-    height: auto;
-    min-height: 44px;
   }
 
   .inflacionBlock {
@@ -687,8 +646,8 @@
   .deltaRow {
     flex-direction: column;
     align-items: stretch;
-    gap: 8px;
-    padding: 10px 12px;
+    gap: var(--space-sm);
+    padding: var(--space-md);
     border-radius: 12px;
   }
 
@@ -724,11 +683,6 @@
   .badgeNeutral {
     margin-left: auto;
   }
-
-  .verMasBtn {
-    min-height: 44px;
-    height: 44px;
-  }
 }
 
 @media (min-width: 768px) {
@@ -741,13 +695,6 @@
   }
 
   .chartWrap {
-    height: clamp(280px, 42dvh, 460px);
-    min-height: 280px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .verMasBtn {
-    transition: none;
+    height: clamp(260px, 34dvh, 400px);
   }
 }

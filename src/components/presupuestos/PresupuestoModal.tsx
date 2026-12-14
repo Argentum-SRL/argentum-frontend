@@ -1,4 +1,4 @@
-import { useMemo, useEffect, useReducer, useState, useCallback, useRef } from 'react'
+import { useMemo, useEffect, useReducer, useState, useCallback, useRef, useId } from 'react'
 import { esPunteroFino } from '@/utils/foco'
 import {
   Target,
@@ -14,6 +14,7 @@ import {
   Trash2,
 } from '@/components/ui/icons'
 import Modal from '@/components/ui/Modal/Modal'
+import { Button, IconButton, ModalFooter, Input } from '@/components/ui'
 import type { Presupuesto, Categoria, Subcategoria, SugerenciaPresupuesto } from '@/types'
 import presupuestoService from '@/services/presupuesto.service'
 import categoriaService from '@/services/categoria.service'
@@ -135,6 +136,7 @@ export default function PresupuestoModal({
   const [alertasExpanded, setAlertasExpanded] = useState(false)
   const [alertasSubmitAttempted, setAlertasSubmitAttempted] = useState(false)
   const alertasTocadasRef = useRef(false)
+  const periodoLabelId = useId()
 
   const {
     step, nombre, monto, moneda, periodo, renovacion, selectedCategorias, alertasPorcentajes, searchQuery, localError, isSubmitting
@@ -496,6 +498,7 @@ export default function PresupuestoModal({
   }
 
   const handleSubmit = async () => {
+    if (isSubmitting) return
     const trimmed = nombre.trim()
     if (!trimmed) {
       dispatch({ type: 'SET_FIELD', field: 'localError', value: 'Ingresá un nombre para el presupuesto' })
@@ -620,8 +623,9 @@ export default function PresupuestoModal({
         {/* ──── STEP 1: Nombre y Monto Límite ──── */}
         {step === 1 && (
           <div className={`${styles.slide} ${animClass}`} data-modal-frame>
-            <form 
+            <form
               className={styles.formContainer}
+              noValidate
               onSubmit={(e) => {
                 e.preventDefault()
                 goNext()
@@ -632,9 +636,7 @@ export default function PresupuestoModal({
                   <h2 className={styles.headerTitle}>{isEdit ? 'Editar presupuesto' : 'Nuevo presupuesto'}</h2>
                 </div>
                 <div className={styles.headerRightActions}>
-                  <button type="button" className={styles.closeBtn} onClick={onClose} title="Cerrar" aria-label="Cerrar">
-                    <X size={18} strokeWidth={1.75} />
-                  </button>
+                  <IconButton variant="close" size="md" onClick={onClose} title="Cerrar" aria-label="Cerrar" />
                 </div>
               </div>
 
@@ -660,65 +662,71 @@ export default function PresupuestoModal({
                   </div>
                 )}
 
+                {/* Bloque 1: Nombre del presupuesto */}
                 <div data-modal-block>
-                <div className={styles.formField} data-modal-field>
-                  <label htmlFor="presupuesto-nombre" className={styles.fieldLabel}>
-                    Nombre del presupuesto
-                  </label>
-                  <input
-                    id="presupuesto-nombre"
-                    name="nombre"
-                    type="text"
-                    className={styles.fieldInput}
-                    value={nombre}
-                    onChange={(e) => {
-                      setField('nombre', e.target.value)
-                      if (fieldErrors.nombre) {
-                        setFieldErrors((p) => ({ ...p, nombre: '' }))
+                  <div className={styles.formField} data-modal-field>
+                    <label htmlFor="presupuesto-nombre" className={styles.fieldLabel}>
+                      Nombre del presupuesto
+                    </label>
+                    <input
+                      id="presupuesto-nombre"
+                      name="nombre"
+                      type="text"
+                      enterKeyHint="next"
+                      autoCapitalize="sentences"
+                      className={styles.fieldInput}
+                      value={nombre}
+                      onChange={(e) => {
+                        setField('nombre', e.target.value)
+                        if (fieldErrors.nombre) {
+                          setFieldErrors((p) => ({ ...p, nombre: '' }))
+                        }
+                      }}
+                      aria-invalid={fieldErrors.nombre ? true : undefined}
+                      aria-describedby={
+                        fieldErrors.nombre ? 'presupuesto-nombre-error' : undefined
                       }
-                    }}
-                    aria-invalid={fieldErrors.nombre ? true : undefined}
-                    aria-describedby={
-                      fieldErrors.nombre ? 'presupuesto-nombre-error' : undefined
-                    }
-                    placeholder="Ej. Supermercado, Salidas, Transporte"
-                    maxLength={100}
-                    autoFocus={esPunteroFino()}
-                  />
-                  {fieldErrors.nombre && (
-                    <p id="presupuesto-nombre-error" className={fieldStyles.error}>
-                      {fieldErrors.nombre}
-                    </p>
-                  )}
+                      placeholder="Ej. Supermercado, Salidas, Transporte"
+                      maxLength={100}
+                      autoFocus={esPunteroFino()}
+                    />
+                    {fieldErrors.nombre && (
+                      <p id="presupuesto-nombre-error" className={fieldStyles.error}>
+                        {fieldErrors.nombre}
+                      </p>
+                    )}
+                  </div>
                 </div>
 
-                <div className={styles.formField} data-modal-field>
-                  <MontoInput
-                    id="presupuesto-monto"
-                    name="monto"
-                    value={monto}
-                    onChange={(v) => {
-                      setField('monto', v)
-                      if (fieldErrors.monto) {
-                        setFieldErrors((p) => ({ ...p, monto: '' }))
-                      }
-                    }}
-                    error={fieldErrors.monto || null}
-                    moneda={moneda}
-                    onMonedaChange={m => setField('moneda', m)}
-                    allowDecimals={true}
-                    max={999999999999.99}
-                    label="Monto límite"
-                  />
-                  <p className={styles.fieldHint}>
-                    <span className={styles.hintDesktop}>
-                      Este será el límite máximo de gasto para el periodo seleccionado.
-                    </span>
-                    <span className={styles.hintMobile}>
-                      Límite máximo de gasto del período.
-                    </span>
-                  </p>
-                </div>
+                {/* Bloque 2: Monto límite */}
+                <div data-modal-block>
+                  <div className={styles.formField} data-modal-field>
+                    <MontoInput
+                      id="presupuesto-monto"
+                      name="monto"
+                      value={monto}
+                      onChange={(v) => {
+                        setField('monto', v)
+                        if (fieldErrors.monto) {
+                          setFieldErrors((p) => ({ ...p, monto: '' }))
+                        }
+                      }}
+                      error={fieldErrors.monto || null}
+                      moneda={moneda}
+                      onMonedaChange={m => setField('moneda', m)}
+                      allowDecimals={true}
+                      max={999999999999.99}
+                      label="Monto límite"
+                    />
+                    <p className={styles.fieldHint}>
+                      <span className={styles.hintDesktop}>
+                        Este será el límite máximo de gasto para el periodo seleccionado.
+                      </span>
+                      <span className={styles.hintMobile}>
+                        Límite máximo de gasto del período.
+                      </span>
+                    </p>
+                  </div>
                 </div>
 
                 {isEdit && (
@@ -736,13 +744,19 @@ export default function PresupuestoModal({
                 )}
               </div>
 
-              <div className={styles.formFooter}>
-                <button type="button" className={styles.cancelBtn} onClick={onClose}>
-                  Cancelar
-                </button>
-                <button type="submit" className={styles.submitBtn}>
-                  Continuar
-                </button>
+              <div className={modalStyles.footer}>
+                <ModalFooter
+                  secondary={
+                    <Button type="button" variant="secondary" fullWidth onClick={onClose}>
+                      Cancelar
+                    </Button>
+                  }
+                  primary={
+                    <Button type="submit" variant="primary" fullWidth>
+                      Continuar
+                    </Button>
+                  }
+                />
               </div>
             </form>
           </div>
@@ -751,8 +765,9 @@ export default function PresupuestoModal({
         {/* ──── STEP 2: Selección de Categorías de Egreso ──── */}
         {step === 2 && (
           <div className={`${styles.slide} ${animClass}`} data-modal-frame>
-            <form 
+            <form
               className={styles.formContainer}
+              noValidate
               onSubmit={(e) => {
                 e.preventDefault()
                 goNext()
@@ -760,15 +775,13 @@ export default function PresupuestoModal({
             >
               <div className={styles.formHeader}>
                 <div className={styles.headerLeft}>
-                  <button type="button" className={styles.backBtn} onClick={goBack} title="Atrás" aria-label="Atrás">
-                    <ChevronLeft size={18} strokeWidth={2} />
-                  </button>
+                  <IconButton variant="subtle" size="md" onClick={goBack} title="Atrás" aria-label="Atrás">
+                    <ChevronLeft size={18} strokeWidth={2} aria-hidden="true" />
+                  </IconButton>
                   <h2 className={styles.headerTitle}>¿Qué incluye?</h2>
                 </div>
                 <div className={styles.headerRightActions}>
-                  <button type="button" className={styles.closeBtn} onClick={onClose} title="Cerrar" aria-label="Cerrar">
-                    <X size={18} strokeWidth={1.75} />
-                  </button>
+                  <IconButton variant="close" size="md" onClick={onClose} title="Cerrar" aria-label="Cerrar" />
                 </div>
               </div>
 
@@ -782,28 +795,29 @@ export default function PresupuestoModal({
 
                 {/* Buscador Superior + Atajos Rápidos */}
                 <div data-modal-block>
-                  <div className={styles.catSearchContainer}>
-                    <Search size={16} className={styles.searchIcon} strokeWidth={2} />
-                    <input
-                      type="text"
-                      className={styles.catSearchInput}
-                      aria-label="Buscar categorías o subcategorías"
-                      placeholder="Buscar categorías o subcategorías..."
-                      value={searchQuery}
-                      onChange={e => setField('searchQuery', e.target.value)}
-                    />
-                    {searchQuery && (
-                      <button
-                        type="button"
-                        className={styles.clearSearchBtn}
-                        onClick={() => setField('searchQuery', '')}
-                        title="Limpiar búsqueda"
-                        aria-label="Limpiar búsqueda"
-                      >
-                        <X size={13} />
-                      </button>
-                    )}
-                  </div>
+                  <Input
+                    type="search"
+                    enterKeyHint="search"
+                    autoComplete="off"
+                    icon={<Search size={16} strokeWidth={2} aria-hidden="true" />}
+                    aria-label="Buscar categorías o subcategorías"
+                    placeholder="Buscar categorías o subcategorías..."
+                    value={searchQuery}
+                    onChange={e => setField('searchQuery', e.target.value)}
+                    rightSlot={
+                      searchQuery ? (
+                        <IconButton
+                          variant="close"
+                          size="sm"
+                          onClick={() => setField('searchQuery', '')}
+                          title="Limpiar búsqueda"
+                          aria-label="Limpiar búsqueda"
+                        >
+                          <X size={13} aria-hidden="true" />
+                        </IconButton>
+                      ) : undefined
+                    }
+                  />
 
                   {/* Atajos Rápidos de Selección en 1 toque (Presets) */}
                   <div className={styles.presetsBar} role="toolbar" aria-label="Atajos de categorías">
@@ -842,7 +856,8 @@ export default function PresupuestoModal({
                 </div>
 
                 {/* Lista Espaciosa de Categorías */}
-                <div className={styles.catList}>
+                <div data-modal-block>
+                  <div className={styles.catList}>
                   {filteredCategorias.length === 0 ? (
                     <div className={styles.emptyCatList}>
                       <span>No se encontraron categorías de egreso</span>
@@ -863,11 +878,12 @@ export default function PresupuestoModal({
                           className={`${styles.catCard} ${hasAnySelection ? styles.catCardSelected : ''} ${isExpanded ? styles.catCardExpanded : ''}`}
                         >
                           {/* Área Principal de Toque (Toggle Rápido de Categoría) */}
-                          <div 
+                          <div
                             className={styles.catCardTop}
                             onClick={() => toggleSelection(cat.id, null)}
                             role="checkbox"
                             aria-checked={isFull}
+                            aria-label={`Seleccionar categoría ${cat.nombre}`}
                             tabIndex={0}
                             onKeyDown={(e) => {
                               if (e.key === ' ' || e.key === 'Enter') {
@@ -969,21 +985,26 @@ export default function PresupuestoModal({
                       )
                     })
                   )}
+                  </div>
                 </div>
               </div>
 
-              <div className={`${styles.formFooter} ${styles.formFooterStep2}`}>
+              <div className={`${modalStyles.footer} ${styles.formFooterStep2}`}>
                 <div className={styles.selectedCount}>
                   <span>{selectedSummary}</span>
                 </div>
-                <div className={styles.footerButtonsGroup}>
-                  <button type="button" className={styles.cancelBtn} onClick={goBack}>
-                    Atrás
-                  </button>
-                  <button type="submit" className={styles.submitBtn}>
-                    Continuar
-                  </button>
-                </div>
+                <ModalFooter
+                  secondary={
+                    <Button type="button" variant="secondary" fullWidth onClick={goBack}>
+                      Atrás
+                    </Button>
+                  }
+                  primary={
+                    <Button type="submit" variant="primary" fullWidth>
+                      Continuar
+                    </Button>
+                  }
+                />
               </div>
             </form>
           </div>
@@ -992,8 +1013,9 @@ export default function PresupuestoModal({
         {/* ──── STEP 3: Frecuencia y Renovación ──── */}
         {step === 3 && (
           <div className={`${styles.slide} ${animClass}`} data-modal-frame>
-            <form 
+            <form
               className={styles.formContainer}
+              noValidate
               onSubmit={(e) => {
                 e.preventDefault()
                 handleSubmit()
@@ -1001,15 +1023,13 @@ export default function PresupuestoModal({
             >
               <div className={styles.formHeader}>
                 <div className={styles.headerLeft}>
-                  <button type="button" className={styles.backBtn} onClick={goBack} title="Atrás" aria-label="Atrás">
-                    <ChevronLeft size={18} strokeWidth={2} />
-                  </button>
+                  <IconButton variant="subtle" size="md" onClick={goBack} title="Atrás" aria-label="Atrás">
+                    <ChevronLeft size={18} strokeWidth={2} aria-hidden="true" />
+                  </IconButton>
                   <h2 className={styles.headerTitle}>Frecuencia</h2>
                 </div>
                 <div className={styles.headerRightActions}>
-                  <button type="button" className={styles.closeBtn} onClick={onClose} title="Cerrar" aria-label="Cerrar">
-                    <X size={18} strokeWidth={1.75} />
-                  </button>
+                  <IconButton variant="close" size="md" onClick={onClose} title="Cerrar" aria-label="Cerrar" />
                 </div>
               </div>
 
@@ -1021,82 +1041,86 @@ export default function PresupuestoModal({
                   </div>
                 )}
 
+                {/* Bloque 1: Periodo de tiempo */}
                 <div data-modal-block>
-                <div className={styles.formField} data-modal-field>
-                  <label className={styles.fieldLabel}>Periodo de tiempo</label>
-                  <SegmentedControl<'semanal' | 'quincenal' | 'mensual'>
-                    options={[
-                      { value: 'semanal', label: etiquetaPeriodoPresupuesto('semanal'), icon: <Calendar size={15} /> },
-                      { value: 'quincenal', label: etiquetaPeriodoPresupuesto('quincenal'), icon: <Calendar size={15} /> },
-                      { value: 'mensual', label: etiquetaPeriodoPresupuesto('mensual'), icon: <Calendar size={15} /> },
-                    ]}
-                    value={periodo}
-                    onChange={(v) => setField('periodo', v)}
-                    ariaLabel="Periodo de tiempo"
-                    fullWidth
-                    ocultarIconosEnCelular
-                    size="lg"
-                  />
-                </div>
-
-                <div className={styles.formField} data-modal-field>
-                  <label className={styles.fieldLabel}>Renovación</label>
-                  <div className={styles.renewalOptions} role="radiogroup" aria-label="Tipo de renovación" data-modal-options>
-                    <button
-                      type="button"
-                      role="radio"
-                      aria-checked={renovacion === 'automatica'}
-                      className={`${styles.renewalCard} ${renovacion === 'automatica' ? styles.renewalCardActive : ''}`}
-                      onClick={() => setField('renovacion', 'automatica')}
-                      onKeyDown={(e) => {
-                        if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
-                          e.preventDefault()
-                          setField('renovacion', 'manual')
-                        }
-                      }}
-                    >
-                      <div className={styles.renewalLeft}>
-                        <div className={styles.renewalIconWrap}>
-                          <Settings size={18} strokeWidth={1.75} />
-                        </div>
-                        <div className={styles.renewalInfo}>
-                          <span className={styles.renewalTitle}>Automática</span>
-                          <span className={styles.renewalDesc}>Se reinicia solo cada periodo</span>
-                        </div>
-                      </div>
-                      <div className={`${styles.radioCircle} ${renovacion === 'automatica' ? styles.radioCircleActive : ''}`} aria-hidden="true">
-                        {renovacion === 'automatica' && <div className={styles.radioDot} />}
-                      </div>
-                    </button>
-
-                    <button
-                      type="button"
-                      role="radio"
-                      aria-checked={renovacion === 'manual'}
-                      className={`${styles.renewalCard} ${renovacion === 'manual' ? styles.renewalCardActive : ''}`}
-                      onClick={() => setField('renovacion', 'manual')}
-                      onKeyDown={(e) => {
-                        if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
-                          e.preventDefault()
-                          setField('renovacion', 'automatica')
-                        }
-                      }}
-                    >
-                      <div className={styles.renewalLeft}>
-                        <div className={styles.renewalIconWrap}>
-                          <Target size={18} strokeWidth={1.75} />
-                        </div>
-                        <div className={styles.renewalInfo}>
-                          <span className={styles.renewalTitle}>Manual</span>
-                          <span className={styles.renewalDesc}>Cerrás o renovás cuando decidas</span>
-                        </div>
-                      </div>
-                      <div className={`${styles.radioCircle} ${renovacion === 'manual' ? styles.radioCircleActive : ''}`} aria-hidden="true">
-                        {renovacion === 'manual' && <div className={styles.radioDot} />}
-                      </div>
-                    </button>
+                  <div className={styles.formField} data-modal-field role="group" aria-labelledby={periodoLabelId}>
+                    <span id={periodoLabelId} className={styles.fieldLabel}>Periodo de tiempo</span>
+                    <SegmentedControl<'semanal' | 'quincenal' | 'mensual'>
+                      options={[
+                        { value: 'semanal', label: etiquetaPeriodoPresupuesto('semanal'), icon: <Calendar size={15} /> },
+                        { value: 'quincenal', label: etiquetaPeriodoPresupuesto('quincenal'), icon: <Calendar size={15} /> },
+                        { value: 'mensual', label: etiquetaPeriodoPresupuesto('mensual'), icon: <Calendar size={15} /> },
+                      ]}
+                      value={periodo}
+                      onChange={(v) => setField('periodo', v)}
+                      ariaLabel="Periodo de tiempo"
+                      fullWidth
+                      ocultarIconosEnCelular
+                      size="lg"
+                    />
                   </div>
                 </div>
+
+                {/* Bloque 2: Renovación */}
+                <div data-modal-block>
+                  <fieldset className={styles.fieldsetReset} data-modal-field>
+                    <legend className={styles.fieldLabel}>Renovación</legend>
+                    <div className={styles.renewalOptions} role="radiogroup" aria-label="Tipo de renovación" data-modal-options>
+                      <button
+                        type="button"
+                        role="radio"
+                        aria-checked={renovacion === 'automatica'}
+                        className={`${styles.renewalCard} ${renovacion === 'automatica' ? styles.renewalCardActive : ''}`}
+                        onClick={() => setField('renovacion', 'automatica')}
+                        onKeyDown={(e) => {
+                          if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+                            e.preventDefault()
+                            setField('renovacion', 'manual')
+                          }
+                        }}
+                      >
+                        <div className={styles.renewalLeft}>
+                          <div className={styles.renewalIconWrap}>
+                            <Settings size={18} strokeWidth={1.75} />
+                          </div>
+                          <div className={styles.renewalInfo}>
+                            <span className={styles.renewalTitle}>Automática</span>
+                            <span className={styles.renewalDesc}>Se reinicia solo cada periodo</span>
+                          </div>
+                        </div>
+                        <div className={`${styles.radioCircle} ${renovacion === 'automatica' ? styles.radioCircleActive : ''}`} aria-hidden="true">
+                          {renovacion === 'automatica' && <div className={styles.radioDot} />}
+                        </div>
+                      </button>
+
+                      <button
+                        type="button"
+                        role="radio"
+                        aria-checked={renovacion === 'manual'}
+                        className={`${styles.renewalCard} ${renovacion === 'manual' ? styles.renewalCardActive : ''}`}
+                        onClick={() => setField('renovacion', 'manual')}
+                        onKeyDown={(e) => {
+                          if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+                            e.preventDefault()
+                            setField('renovacion', 'automatica')
+                          }
+                        }}
+                      >
+                        <div className={styles.renewalLeft}>
+                          <div className={styles.renewalIconWrap}>
+                            <Target size={18} strokeWidth={1.75} />
+                          </div>
+                          <div className={styles.renewalInfo}>
+                            <span className={styles.renewalTitle}>Manual</span>
+                            <span className={styles.renewalDesc}>Cerrás o renovás cuando decidas</span>
+                          </div>
+                        </div>
+                        <div className={`${styles.radioCircle} ${renovacion === 'manual' ? styles.radioCircleActive : ''}`} aria-hidden="true">
+                          {renovacion === 'manual' && <div className={styles.radioDot} />}
+                        </div>
+                      </button>
+                    </div>
+                  </fieldset>
                 </div>
 
                 <AlertasPorcentajeCampo
@@ -1109,13 +1133,30 @@ export default function PresupuestoModal({
                 />
               </div>
 
-              <div className={styles.formFooter}>
-                <button type="button" className={styles.cancelBtn} onClick={goBack} disabled={isSubmitting}>
-                  Atrás
-                </button>
-                <button type="submit" className={styles.submitBtn} disabled={isSubmitting}>
-                  {isSubmitting ? 'Guardando...' : isEdit ? 'Guardar cambios' : 'Crear presupuesto'}
-                </button>
+              <div className={modalStyles.footer}>
+                <ModalFooter
+                  secondary={
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      fullWidth
+                      onClick={goBack}
+                      disabled={isSubmitting}
+                    >
+                      Atrás
+                    </Button>
+                  }
+                  primary={
+                    <Button
+                      type="submit"
+                      variant="primary"
+                      fullWidth
+                      loading={isSubmitting}
+                    >
+                      {isEdit ? 'Guardar cambios' : 'Crear presupuesto'}
+                    </Button>
+                  }
+                />
               </div>
             </form>
           </div>

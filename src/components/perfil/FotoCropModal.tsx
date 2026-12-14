@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
-import { Camera, X } from '@/components/ui/icons'
+import { Camera } from '@/components/ui/icons'
 import Modal from '@/components/ui/Modal/Modal'
+import { Button, IconButton, ModalFooter } from '@/components/ui'
 import usuarioService from '@/services/usuario.service'
 import { useAuth } from '@/hooks/useAuth'
 import { sileo } from 'sileo'
@@ -177,12 +178,51 @@ export default function FotoCropModal({ open, onClose, onSuccess }: FotoCropModa
   }
 
   return (
-    <Modal isOpen={open} onClose={handleClose} showHeader={false} noPadding ariaLabel="Ajustar foto de perfil">
+    <Modal
+      isOpen={open}
+      onClose={handleClose}
+      showHeader={false}
+      noPadding
+      ariaLabel="Ajustar foto de perfil"
+      footer={
+        <ModalFooter
+          secondary={
+            <Button
+              type="button"
+              variant="secondary"
+              fullWidth
+              onClick={handleClose}
+              disabled={isSaving}
+            >
+              Cancelar
+            </Button>
+          }
+          primary={
+            <Button
+              type="button"
+              variant="primary"
+              fullWidth
+              onClick={handleSave}
+              loading={isSaving}
+              disabled={!imageSrc}
+            >
+              Guardar foto
+            </Button>
+          }
+        />
+      }
+    >
       <div className={styles.slidesContainer} data-modal-frame>
         <div className={styles.formContainer}>
           <div className={styles.formHeader}>
             <h2 className={styles.headerTitle}>Ajustar foto de perfil</h2>
-            <button type="button" className={styles.closeBtn} onClick={handleClose} title="Cerrar"><X size={16} /></button>
+            <IconButton
+              variant="close"
+              size="md"
+              onClick={handleClose}
+              title="Cerrar"
+              aria-label="Cerrar"
+            />
           </div>
 
           <div ref={formRef} className={styles.formBody} data-modal-stack>
@@ -259,9 +299,10 @@ export default function FotoCropModal({ open, onClose, onSuccess }: FotoCropModa
                   <span className={styles.zoomValue}>{Math.round(scale * 100)}%</span>
                 </div>
 
-                <button 
-                  type="button" 
-                  className={styles.changeFotoBtn}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  shape="pill"
                   onClick={() => {
                     imageObj.current = null
                     setImageSrc(null)
@@ -270,21 +311,9 @@ export default function FotoCropModal({ open, onClose, onSuccess }: FotoCropModa
                   }}
                 >
                   Cambiar foto
-                </button>
+                </Button>
               </div>
             )}
-          </div>
-
-          <div className={styles.formFooter}>
-            <button type="button" className={styles.cancelBtn} onClick={handleClose}>Cancelar</button>
-            <button 
-              type="button" 
-              className={styles.submitBtn} 
-              onClick={handleSave}
-              disabled={!imageSrc || isSaving}
-            >
-              {isSaving ? 'Guardando...' : 'Guardar foto'}
-            </button>
           </div>
         </div>
       </div>

@@ -120,23 +120,23 @@ function DoubleCheckIcon() {
   return (
     <svg
       width="16"
-      height="11"
-      viewBox="0 0 16 11"
+      height="10"
+      viewBox="0 0 16 10"
       fill="none"
       className={styles.readTicks}
       aria-hidden="true"
     >
       <path
-        d="M1.2 5.9L4.1 8.8L10.3 2.1"
+        d="M1.1 5.4L3.9 8.2L9.8 1.8"
         stroke="currentColor"
-        strokeWidth="1.5"
+        strokeWidth="1.45"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       <path
-        d="M5.6 5.9L8.5 8.8L14.7 2.1"
+        d="M5.5 5.4L8.3 8.2L14.2 1.8"
         stroke="currentColor"
-        strokeWidth="1.5"
+        strokeWidth="1.45"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -149,16 +149,19 @@ function VerifiedBadge() {
     <svg
       width="14"
       height="14"
-      viewBox="0 0 16 16"
+      viewBox="0 0 18 18"
       fill="none"
       className={styles.verifiedBadge}
       aria-hidden="true"
     >
-      <circle cx="8" cy="8" r="7" fill="currentColor" />
       <path
-        d="M5 8.2L7 10.2L11.2 6"
+        d="M9 1.3L11.05 2.85L13.6 2.65L14.4 5.1L16.55 6.55L15.85 9L16.55 11.45L14.4 12.9L13.6 15.35L11.05 15.15L9 16.7L6.95 15.15L4.4 15.35L3.6 12.9L1.45 11.45L2.15 9L1.45 6.55L3.6 5.1L4.4 2.65L6.95 2.85L9 1.3Z"
+        fill="currentColor"
+      />
+      <path
+        d="M6.1 9.15L8.05 11.1L12.1 7.05"
         stroke="#FFFFFF"
-        strokeWidth="1.6"
+        strokeWidth="1.75"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -166,12 +169,81 @@ function VerifiedBadge() {
   )
 }
 
+function BackChevronIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M15 18l-6-6 6-6" />
+    </svg>
+  )
+}
+
+function VideoCallIcon() {
+  return (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="2.5" y="6" width="13.5" height="12" rx="3" />
+      <path d="M16 10.2l4.8-2.8a.8.8 0 0 1 1.2.7v7.8a.8.8 0 0 1-1.2.7L16 13.8" />
+    </svg>
+  )
+}
+
+function VoiceCallIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M21 16.4v2.8a1.9 1.9 0 0 1-2.1 1.9 18.8 18.8 0 0 1-8.2-2.9 18.5 18.5 0 0 1-5.7-5.7A18.8 18.8 0 0 1 2.1 4.2 1.9 1.9 0 0 1 4 2.1h2.8a1.9 1.9 0 0 1 1.9 1.6c.1.9.3 1.8.6 2.6a1.9 1.9 0 0 1-.4 2l-1.2 1.2a15.2 15.2 0 0 0 5.7 5.7l1.2-1.2a1.9 1.9 0 0 1 2-.4c.8.3 1.7.5 2.6.6a1.9 1.9 0 0 1 1.8 2.2z" />
+    </svg>
+  )
+}
+
+function PlusIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" aria-hidden="true">
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  )
+}
+
+function StickerIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M15.5 3H8.5C5.5 3 3 5.5 3 8.5v7C3 18.5 5.5 21 8.5 21h4.6a2.4 2.4 0 0 0 1.7-.7l5.5-5.5a2.4 2.4 0 0 0 .7-1.7V8.5C21 5.5 18.5 3 15.5 3z" />
+      <path d="M14 20.8v-4.3A2.5 2.5 0 0 1 16.5 14h4.3" />
+    </svg>
+  )
+}
+
+function CameraIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.3-1.8a1.5 1.5 0 0 1 1.2-.6h2.8a1.5 1.5 0 0 1 1.2.6L15.9 6h1.6A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5v-8z" />
+      <circle cx="12" cy="12.5" r="3.2" />
+    </svg>
+  )
+}
+
 function MicIcon() {
   return (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="9" y="2" width="6" height="11" rx="3" />
-      <path d="M5 10a7 7 0 0 0 14 0" />
-      <line x1="12" y1="17" x2="12" y2="21" />
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="9" y="2.5" width="6" height="11.5" rx="3" fill="currentColor" />
+      <path d="M5.5 11a6.5 6.5 0 0 0 13 0" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" />
+      <path d="M12 17.5v3.2M9.2 20.7h5.6" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function BubbleTail({ side }: { side: 'user' | 'bot' }) {
+  return (
+    <svg
+      width="11"
+      height="15"
+      viewBox="0 0 12 15"
+      fill="none"
+      className={side === 'user' ? styles.tailUser : styles.tailBot}
+      aria-hidden="true"
+    >
+      <path
+        d="M0 0H3C3 7.6 5.5 11.9 11.6 14.3C7.2 14.7 3.1 13.7 0 11.6V0Z"
+        fill="currentColor"
+      />
     </svg>
   )
 }
@@ -187,6 +259,7 @@ function TypingIndicator() {
             style={{ '--delay': `${delay}ms` } as React.CSSProperties}
           />
         ))}
+        <BubbleTail side="bot" />
       </div>
     </div>
   )
@@ -241,14 +314,16 @@ function ChatBubble({ msg }: { msg: Msg }) {
               <DoubleCheckIcon />
             </span>
           </div>
+          <BubbleTail side="user" />
         </div>
       ) : (
         <div className={`${styles.bubbleText} ${isUser ? styles.bubbleTextUser : ''}`}>
-          <p className={styles.textMain}>{msg.text}</p>
+          <span className={styles.textMain}>{msg.text}</span>
           <span className={`${styles.metaStamp} ${styles.textStamp}`}>
             <span>{msg.time}</span>
             {isUser && <DoubleCheckIcon />}
           </span>
+          <BubbleTail side={isUser ? 'user' : 'bot'} />
         </div>
       )}
     </div>
@@ -308,28 +383,39 @@ export default function WppChatMockup() {
       <div className={styles.chatArea}>
         <div className={styles.chatFrame}>
           <div className={styles.chatCard}>
-            {/* Cabecera WhatsApp real */}
+            {/* Cabecera flotante estilo WhatsApp actual (Liquid Glass) */}
             <div className={styles.waHeader}>
-              <div className={styles.waAvatarWrap}>
-                <img
-                  src="/argentum-app-icon.svg"
-                  alt=""
-                  aria-hidden="true"
-                  className={styles.waAvatarImg}
-                />
-              </div>
-              <div className={styles.waIdentity}>
-                <div className={styles.waNameRow}>
-                  <p className={styles.waName}>Argentum</p>
-                  <VerifiedBadge />
+              <span className={styles.waBackBtn} aria-hidden="true">
+                <BackChevronIcon />
+              </span>
+
+              <div className={styles.waContact}>
+                <div className={styles.waAvatarWrap}>
+                  <img
+                    src="/argentum-app-icon.svg"
+                    alt=""
+                    aria-hidden="true"
+                    className={styles.waAvatarImg}
+                  />
                 </div>
-                <p className={styles.waStatus}>
-                  {isTyping ? 'escribiendo…' : 'en línea'}
-                </p>
+                <div className={styles.waIdentity}>
+                  <div className={styles.waNameRow}>
+                    <p className={styles.waName}>Argentum</p>
+                    <VerifiedBadge />
+                  </div>
+                  <p className={styles.waStatus}>
+                    {isTyping ? 'escribiendo…' : 'en línea'}
+                  </p>
+                </div>
+              </div>
+
+              <div className={styles.waCallPill} aria-hidden="true">
+                <VideoCallIcon />
+                <VoiceCallIcon />
               </div>
             </div>
 
-            {/* Lienzo de conversación con fondo WhatsApp (claro y oscuro reales) */}
+            {/* Lienzo de conversación con fondo WhatsApp a sangre */}
             <div className={styles.chatBody}>
               <div
                 ref={messagesListRef}
@@ -357,11 +443,20 @@ export default function WppChatMockup() {
               </div>
             </div>
 
-            {/* Barra inferior de mensaje de WhatsApp */}
+            {/* Barra inferior flotante estilo WhatsApp actual (Liquid Glass) */}
             <div className={styles.waComposer} aria-hidden="true">
+              <span className={styles.waGlassCircle}>
+                <PlusIcon />
+              </span>
               <div className={styles.waComposerInput}>
-                <span>Mensaje</span>
+                <span className={styles.waComposerPlaceholder}>Mensaje</span>
+                <span className={styles.waStickerIcon}>
+                  <StickerIcon />
+                </span>
               </div>
+              <span className={styles.waGlassCircle}>
+                <CameraIcon />
+              </span>
               <span className={styles.waMicBtn}>
                 <MicIcon />
               </span>

@@ -106,6 +106,7 @@ export const IdentidadModal: React.FC<IdentidadModalProps> = ({
 
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault()
+    if (loading) return
     if (tienePassword) {
       void enviarConPassword()
     }
@@ -163,7 +164,7 @@ export const IdentidadModal: React.FC<IdentidadModalProps> = ({
         )
       }
     >
-      <form ref={formRef} onSubmit={handleFormSubmit} data-modal-stack="">
+      <form ref={formRef} noValidate onSubmit={handleFormSubmit} data-modal-stack="">
         <p className={styles.introText} data-modal-block="">
           {textoAccion}
         </p>

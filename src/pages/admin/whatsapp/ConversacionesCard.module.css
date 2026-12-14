@@ -13,7 +13,7 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 18px;
-  padding: 22px;
+  padding: var(--space-xl);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -50,8 +50,9 @@
   flex-shrink: 0;
 }
 
-[data-theme="dark"] .sectionIconWrap {
-  color: #60a5fa;
+:global([data-theme="dark"]) .sectionIconWrap,
+:global(.dark) .sectionIconWrap {
+  color: var(--primary);
 }
 
 .sectionHeaderText h3 {

@@ -21,20 +21,13 @@
   padding-bottom: var(--modal-footer-gap);
 }
 
-
 .iconWrapDanger {
   background: var(--error-bg);
   color: var(--error);
 }
 
 .iconWrapWarning {
-  background: #FEF3C7;
-  color: #D97706;
-}
-
-:global([data-theme="dark"]) .iconWrapWarning,
-:global(.dark) .iconWrapWarning {
-  background: rgba(192, 162, 101, 0.18);
+  background: var(--warning-bg);
   color: var(--warning-text);
 }
 
@@ -96,154 +89,8 @@
 }
 
 .requireInput:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.requireInput:focus-visible:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--modal-footer-btn-gap);
-  align-items: center;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.actions > :only-child {
-  flex: 1 1 100%;
-  width: 100%;
-  max-width: none;
-}
-
-.cancelBtn {
-  position: relative;
-  flex: 1 1 90px;
-  max-width: 130px;
-  height: var(--control-h);
-  border-radius: var(--control-radius);
-  border: 1.5px solid var(--surface-alt);
-  background: transparent;
-  color: var(--text-2);
-  font-size: var(--control-font);
-  font-weight: 600;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 16px;
-  box-sizing: border-box;
-  transition: background 120ms ease, color 120ms ease, border-color 120ms ease, transform 120ms ease;
-  white-space: nowrap; /* nowrap-ok: un renglón en escritorio; en celular pasa a normal */
-}
-
-.cancelBtn:hover:not(:disabled) {
-  background: var(--surface-alt);
-  color: var(--text);
-}
-
-.cancelBtn:active:not(:disabled) {
-  transform: scale(0.985);
-}
-
-.cancelBtn:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.cancelBtn:focus-visible:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
-  outline-offset: 2px;
-}
-
-.cancelBtn:disabled {
-  opacity: var(--control-disabled-opacity);
-  cursor: not-allowed;
-}
-
-.confirmBtn {
-  position: relative;
-  flex: 2 1 140px;
-  height: var(--control-h);
-  border-radius: var(--control-radius);
-  border: none;
-  font-size: var(--control-font);
-  font-weight: 700;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 0 16px;
-  box-sizing: border-box;
-  transition: opacity 120ms ease, transform 120ms ease;
-  white-space: nowrap; /* nowrap-ok: un renglón en escritorio; en celular pasa a normal */
-}
-
-.confirmBtn:hover:not(:disabled) {
-  opacity: 0.88;
-}
-
-.confirmBtn:active:not(:disabled) {
-  transform: scale(0.985);
-}
-
-.confirmBtn:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.confirmBtnDanger { 
-  background: var(--error); 
-  color: #fff; 
-}
-
-.confirmBtnDanger:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.confirmBtnDanger:focus-visible:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
-  outline-offset: 2px;
-}
-
-.confirmBtnDefault { 
-  background: var(--primary); 
-  color: #fff; 
-}
-
-.confirmBtnWarning {
-  background: #D97706;
-  color: #fff;
-}
-
-:global([data-theme="dark"]) .confirmBtnWarning,
-:global(.dark) .confirmBtnWarning {
-  background: var(--gold);
-  color: #0E1117;
-}
-
-.confirmBtn:disabled { 
-  opacity: var(--control-disabled-opacity); 
-  cursor: not-allowed; 
-}
-
-.spinner {
-  width: 18px;
-  height: 18px;
-  border: 2px solid rgba(255,255,255,0.3);
-  border-top-color: #fff;
-  border-radius: 50%;
-  animation: spin 0.6s linear infinite;
-}
-
-@keyframes spin { 
-  to { transform: rotate(360deg); } 
 }
 
 /* ── Responsive Behavior ─────────────────────────────────────────────────── */
@@ -264,92 +111,5 @@
     font-size: 0.875rem;
     line-height: 1.45;
     margin-bottom: 16px;
-  }
-
-  .actions {
-    gap: var(--modal-footer-btn-gap);
-  }
-
-  .cancelBtn {
-    height: auto;
-    min-height: 40px;
-    font-size: 13px;
-    max-width: 105px;
-    padding: 6px 12px;
-    line-height: 1.2;
-    white-space: normal;
-    text-wrap: balance;
-  }
-
-  .confirmBtn {
-    height: auto;
-    min-height: 40px;
-    font-size: 12.5px;
-    padding: 6px 12px;
-    line-height: 1.2;
-    white-space: normal;
-    text-wrap: balance;
-  }
-
-  .cancelBtn::before,
-  .confirmBtn::before {
-    content: '';
-    position: absolute;
-    inset: -4px 0;
-  }
-}
-
-@media (max-height: 720px) {
-  .iconWrap {
-    width: 52px;
-    height: 52px;
-    margin: 0 auto 12px;
-  }
-
-  .title {
-    font-size: var(--modal-title-size);
-    margin-bottom: 6px;
-    line-height: 1.25;
-  }
-
-  .description {
-    font-size: 0.875rem;
-    line-height: 1.45;
-    margin-bottom: 16px;
-  }
-
-  .actions {
-    gap: var(--modal-footer-btn-gap);
-  }
-
-  .cancelBtn {
-    height: 40px;
-    font-size: 13px;
-    max-width: 105px;
-    padding: 0 12px;
-  }
-
-  .confirmBtn {
-    height: 40px;
-    font-size: 12.5px;
-    padding: 0 12px;
-  }
-
-  .cancelBtn::before,
-  .confirmBtn::before {
-    content: '';
-    position: absolute;
-    inset: -4px 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cancelBtn,
-  .confirmBtn {
-    transition: none;
-  }
-  .spinner {
-    animation-duration: 1.5s;
-    opacity: 0.8;
   }
 }

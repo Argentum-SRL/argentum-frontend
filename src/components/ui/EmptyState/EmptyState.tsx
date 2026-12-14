@@ -1,4 +1,5 @@
 import { type ReactNode, type ComponentType } from 'react'
+import Button from '../Button/Button'
 import styles from './EmptyState.module.css'
 
 interface EmptyStateProps {
@@ -43,22 +44,22 @@ export default function EmptyState({
       {(actionLabel || secondaryActionLabel) && (
         <div className={styles.actions}>
           {secondaryActionLabel && onSecondaryActionClick && (
-            <button
-              type="button"
-              className={`${styles.btn} ${styles.btnSecondary}`}
+            <Button
+              variant="secondary"
+              size="sm"
               onClick={onSecondaryActionClick}
             >
               {secondaryActionLabel}
-            </button>
+            </Button>
           )}
           {actionLabel && onActionClick && (
-            <button
-              type="button"
-              className={`${styles.btn} ${styles.btnPrimary}`}
+            <Button
+              variant="primary"
+              size="sm"
               onClick={onActionClick}
             >
               {actionLabel}
-            </button>
+            </Button>
           )}
         </div>
       )}

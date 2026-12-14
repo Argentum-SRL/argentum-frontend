@@ -39,7 +39,9 @@ export type ClaveAyuda =
   | 'rendimientoPorAno'
   | 'tiposDeCuenta'
   | 'cuentaSiSoloNombras'
-  | 'metaConCuentas';
+  | 'metaConCuentas'
+  | 'plazoFijoVencido'
+  | 'avisosCuenta';
 
 export const AYUDAS: Record<ClaveAyuda, AyudaContenido> = {
   montosAnalisis: {
@@ -73,8 +75,10 @@ export const AYUDAS: Record<ClaveAyuda, AyudaContenido> = {
       'Parte de la plata que tenés hoy en tus cuentas, le suma lo que ' +
       'todavía vas a cobrar en este ciclo y le resta lo que ya sabés que ' +
       'vas a pagar: resúmenes de tarjeta, cuotas, suscripciones y tus ' +
-      'gastos de todos los días según cómo venís gastando. No cuenta las ' +
-      'cuentas de inversión ni la plata apartada en metas.',
+      'gastos de todos los días según cómo venís gastando. Solo cuenta la ' +
+      'plata para gastar: las cuentas del día a día y los apartados de los ' +
+      'que salen gastos. No cuenta inversiones, como un plazo fijo, ni lo ' +
+      'que apartaste para ahorrar o para una meta.',
     ejemplo:
       'Tenés **$300.000**, te vence la tarjeta por **$180.000** y en lo que ' +
       'queda del ciclo solés gastar **$90.000**: a fin de mes te quedan ' +
@@ -287,6 +291,9 @@ export const AYUDAS: Record<ClaveAyuda, AyudaContenido> = {
       'verdad lo anotás vos.',
     ejemplo:
       '**$1.000.000** al **30%** por año rinde unos **$25.000** por mes.',
+    nota:
+      'Si la cuenta tiene un tope, lo que pasa del tope no rinde. Cuando la ' +
+      'tasa sale sola de tu banco o billetera, la app usa la de cada día.',
   },
   tiposDeCuenta: {
     titulo: 'Tipos de cuenta',
@@ -334,6 +341,37 @@ export const AYUDAS: Record<ClaveAyuda, AyudaContenido> = {
       'la meta muestra esos **$200.000** como juntados.',
     nota:
       'Lo que juntaste fuera de esas cuentas, como efectivo en tu casa, se ' +
-      'sigue sumando aparte.',
+      'sigue sumando aparte. Si un plazo fijo de la meta vence y lo ' +
+      'renovás, sigue en la meta; si vuelve a tu cuenta, la app te pregunta ' +
+      'si sigue siendo para la meta.',
+  },
+  plazoFijoVencido: {
+    titulo: 'Plazo fijo vencido',
+    intro:
+      'Cuando vence, el banco te paga lo que pusiste más el interés. Si lo ' +
+      'renovaste, sigue con el total por los días que elijas, a la tasa de ' +
+      'hoy de tu banco. Si volvió a tu cuenta, el total pasa a tu cuenta del ' +
+      'día a día de esa billetera.',
+    ejemplo:
+      'Pusiste **$1.000.000** a 30 días y vence con **$1.025.000**: si lo ' +
+      'renovás, el nuevo plazo fijo arranca con **$1.025.000**.',
+    nota:
+      'Si era para una meta y volvió a tu cuenta, decí si la plata sigue ' +
+      'siendo para la meta: así queda apartada para ella y la meta no pierde ' +
+      'lo que juntaste.',
+  },
+  avisosCuenta: {
+    titulo: 'Avisos de la cuenta',
+    intro:
+      'La app te avisa cuando tu plata podría rendir más: si una cuenta en pesos ' +
+      'no rinde nada, si pasaste el tope hasta donde rinde, si rinde menos ' +
+      'que la inflación que se espera o si el banco te cobra comisiones ' +
+      'todos los meses.',
+    ejemplo:
+      'Tenés **$900.000** en una caja de ahorro que no rinde y gastás unos ' +
+      '**$600.000** por mes: los **$300.000** que sobran podrían rendir.',
+    nota:
+      'En una cuenta del día a día solo cuenta lo que pasa de lo que gastás ' +
+      'en un mes. En la campanita te llega como mucho un aviso por mes.',
   },
 };

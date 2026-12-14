@@ -10,17 +10,6 @@
   box-sizing: border-box;
 }
 
-@media (min-width: 768px) {
-  .filterBar {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px 12px;
-  }
-}
-
-/* ── Mobile Filter Controls Bar (Visible only on mobile when search is NOT expanded) ── */
 .mobileControlsBar {
   display: flex;
   align-items: center;
@@ -30,14 +19,8 @@
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
-.mobileControlsHidden {
-  display: none !important;
-}
-
-@media (min-width: 768px) {
-  .mobileControlsBar {
-    display: none !important;
-  }
+.mobileControlsBar.mobileControlsHidden {
+  display: none;
 }
 
 .mobileLeftActions {
@@ -52,16 +35,16 @@
   align-items: center;
   gap: 6px;
   height: 36px;
-  padding: 0 14px;
-  border-radius: 12px;
+  padding: 0 var(--control-pad-x);
+  border-radius: 9999px;
   color: var(--primary);
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  border: none;
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
   box-shadow: var(--elevation-xs);
-  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
   user-select: none;
 }
 
@@ -102,36 +85,6 @@
   color: var(--text);
 }
 
-.mobileSearchTriggerBtn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 12px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  color: var(--text-2);
-  cursor: pointer;
-  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
-}
-
-.mobileSearchTriggerBtn::before {
-  content: '';
-  position: absolute;
-  inset: -5px;
-}
-
-.mobileSearchTriggerBtn:hover {
-  background: var(--surface-alt);
-  color: var(--text);
-}
-
-.mobileSearchTriggerBtn:active {
-  transform: scale(0.95);
-}
-
 /* ── Mobile Expanded Search Bar ── */
 .mobileExpandedSearch {
   display: none;
@@ -152,14 +105,8 @@
   }
 }
 
-.mobileExpandedSearchActive {
-  display: flex !important;
-}
-
-@media (min-width: 768px) {
-  .mobileExpandedSearch {
-    display: none !important;
-  }
+.mobileExpandedSearch.mobileExpandedSearchActive {
+  display: flex;
 }
 
 .mobileExpandedSearchIcon {
@@ -174,10 +121,10 @@
 
 .mobileExpandedSearchInput {
   width: 100%;
-  height: 38px;
-  padding: 0 38px 0 36px;
+  height: var(--control-h);
+  padding: 0 var(--space-4xl);
   border-radius: 12px;
-  border: 1px solid var(--search-border);
+  border: 1px solid var(--border-control);
   background: var(--surface);
   color: var(--text);
   font-size: 13.5px;
@@ -195,7 +142,8 @@
   outline-offset: 0;
 }
 
-:global([data-theme="dark"]) .mobileExpandedSearchInput {
+:global([data-theme="dark"]) .mobileExpandedSearchInput,
+:global(.dark) .mobileExpandedSearchInput {
   box-shadow: var(--elevation-none);
 }
 
@@ -203,35 +151,10 @@
   color: var(--text-3);
 }
 
-.mobileExpandedSearchClose {
+/* Posicionamiento absoluto del IconButton para cerrar búsqueda móvil */
+.mobileExpandedSearch .mobileExpandedSearchDismissPos {
   position: absolute;
-  right: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--surface-alt);
-  color: var(--text-2);
-  border: none;
-  cursor: pointer;
-  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
-}
-
-.mobileExpandedSearchClose::before {
-  content: '';
-  position: absolute;
-  inset: -9px;
-}
-
-.mobileExpandedSearchClose:hover {
-  background: var(--border);
-  color: var(--text);
-}
-
-.mobileExpandedSearchClose:active {
-  transform: scale(0.92);
+  right: 5px;
 }
 
 /* ── Desktop Controls Group (Hidden on Mobile) ── */
@@ -239,22 +162,12 @@
   display: none;
 }
 
-@media (min-width: 768px) {
-  .desktopFilterGroup {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
-    min-width: 0;
-  }
-}
-
 /* ── Desktop Filter Pills ─────────────────────────────── */
 .pill {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 0 10px;
+  padding: 0 var(--space-md);
   height: 34px;
   font-size: 12.5px;
   font-weight: 600;
@@ -282,14 +195,14 @@
 }
 
 .pillActive {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: #ffffff;
+  background: var(--primary-solid);
+  border-color: var(--primary-solid);
+  color: var(--primary-contrast);
   box-shadow: var(--elevation-xs);
 }
 
 .pillRelative {
-  position: relative !important;
+  position: relative;
 }
 
 .pillIconFlex {
@@ -317,7 +230,7 @@
 }
 
 .pillIconFlex:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
   border-radius: 8px;
 }
@@ -345,43 +258,24 @@
   opacity: 1;
 }
 
-.pillRemove {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-left: 3px;
+/* Ajuste compacto y contraste blanco del IconButton dentro del chip activo */
+.pill .pillRemoveTone {
+  width: 20px;
+  height: 20px;
+  margin-left: var(--space-xs);
   /* r03-ok: alineacion optica del boton quitar dentro del chip de filtro */
   margin-right: -4px;
-  padding: 2px;
-  border-radius: 50%;
-  border: none;
-  background: rgba(255, 255, 255, 0.2);
-  color: #ffffff;
-  cursor: pointer;
-  transition: background 0.15s ease, transform 0.15s ease;
-  flex-shrink: 0;
+  background: var(--on-dark-surface);
+  color: var(--primary-contrast);
 }
 
-.pillRemove::before {
-  content: '';
-  position: absolute;
-  inset: -14px -2px;
+.pill .pillRemoveTone::before {
+  inset: -12px;
 }
 
-.pillRemove:hover {
-  background: rgba(255, 255, 255, 0.35);
-}
-
-@media (hover: hover) and (pointer: fine) {
-
-  .pillRemove:hover {
-  transform: scale(1.1);
-  }
-}
-
-.pillRemove:active {
-  transform: scale(0.9);
+.pill .pillRemoveTone:hover {
+  background: var(--on-dark-surface-hover);
+  color: var(--primary-contrast);
 }
 
 /* ── Clear Filters Button ─────────────────────────────── */
@@ -389,11 +283,11 @@
   position: relative;
   font-size: 12.5px;
   font-weight: 600;
-  color: #F59E0B;
+  color: var(--warning-text);
   background: transparent;
   border: none;
   cursor: pointer;
-  padding: 6px 10px;
+  padding: var(--space-icon) var(--space-md);
   white-space: nowrap; /* nowrap-ok: botón limpiar filtros en escritorio */
   border-radius: 8px;
   transition: background 0.15s ease, color 0.15s ease;
@@ -406,7 +300,7 @@
 }
 
 .clearBtn:hover {
-  background: rgba(245, 158, 11, 0.08);
+  background: var(--warning-bg);
   text-decoration: underline;
 }
 
@@ -414,32 +308,9 @@
   display: none;
 }
 
-@media (min-width: 768px) {
-  .desktopOnlyBtn {
-    display: inline-block;
-  }
-}
-
 /* ── Search Container (Desktop) ──────────────────────── */
 .searchContainerDesktop {
   display: none;
-}
-
-@media (min-width: 768px) {
-  .searchContainerDesktop {
-    position: relative;
-    display: flex;
-    align-items: center;
-    width: 130px;
-    flex-shrink: 0;
-    transition: width 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-    margin-left: auto;
-  }
-
-  .searchContainerDesktop:focus-within,
-  .searchContainerDesktop[data-has-value="true"] {
-    width: 195px;
-  }
 }
 
 .searchIcon {
@@ -456,10 +327,10 @@
 
 .searchInput {
   width: 100%;
-  height: 34px;
-  padding: 0 26px 0 30px;
+  height: var(--control-h-sm);
+  padding: 0 var(--space-3xl);
   border-radius: 11px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   background: var(--surface);
   font-size: 12.5px;
   font-weight: 500;
@@ -478,7 +349,8 @@
   box-shadow: var(--elevation-none);
 }
 
-:global([data-theme="dark"]) .searchInput:focus {
+:global([data-theme="dark"]) .searchInput:focus,
+:global(.dark) .searchInput:focus {
   box-shadow: var(--elevation-none);
 }
 
@@ -487,38 +359,10 @@
   font-size: 12.5px;
 }
 
-.clearSearchBtn {
+/* Posicionamiento absoluto del IconButton para limpiar búsqueda desktop */
+.searchContainerDesktop .clearSearchPos {
   position: absolute;
-  right: 7px;
-  top: 50%;
-  transform: translateY(-50%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  border: none;
-  background: var(--surface-alt);
-  color: var(--text-3);
-  cursor: pointer;
-  padding: 0;
-  transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
-}
-
-.clearSearchBtn::before {
-  content: '';
-  position: absolute;
-  inset: -13px;
-}
-
-.clearSearchBtn:hover {
-  background: var(--border);
-  color: var(--text);
-}
-
-.clearSearchBtn:active {
-  transform: translateY(-50%) scale(0.92);
+  right: 4px;
 }
 
 /* ── Popovers (Dropdowns) ─────────────────────────────── */
@@ -526,7 +370,7 @@
   position: absolute;
   top: calc(100% + 8px);
   left: 0;
-  background: var(--surface);
+  background: var(--surface-elevated);
   border-radius: 14px;
   box-shadow: var(--elevation-md);
   border: 1px solid var(--border);
@@ -549,19 +393,13 @@
   }
 }
 
-.popoverRight {
-  left: auto !important;
-  right: 0 !important;
+.popover.popoverRight {
+  left: auto;
+  right: 0;
 }
 
 .popoverDesktopOnly {
-  display: none !important;
-}
-
-@media (min-width: 768px) {
-  .popoverDesktopOnly {
-    display: block !important;
-  }
+  display: none;
 }
 
 .popoverTitleRow {
@@ -616,9 +454,9 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 10px;
+  padding: var(--space-icon) var(--space-md);
   background: var(--surface-alt);
-  border: 1px solid var(--search-border);
+  border: 1px solid var(--border-control);
   border-radius: 8px;
   position: relative;
 }
@@ -656,35 +494,59 @@
   color: var(--text-3);
 }
 
-.popoverSearchClear {
-  position: relative;
-  background: transparent;
-  border: none;
-  color: var(--text-3);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2px;
-}
-
-.popoverSearchClear::before {
-  content: '';
-  position: absolute;
-  inset: -13px;
-}
-
-.popoverSearchClear:hover {
-  color: var(--text);
-}
-
 .popoverList {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-sm);
   max-height: 250px;
   overflow-y: auto;
   padding-right: 2px;
+}
+
+@media (min-width: 768px) {
+  .filterBar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px 12px;
+  }
+
+  .mobileControlsBar,
+  .mobileExpandedSearch {
+    display: none;
+  }
+
+  .desktopFilterGroup {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+
+  .desktopOnlyBtn {
+    display: inline-block;
+  }
+
+  .searchContainerDesktop {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 130px;
+    flex-shrink: 0;
+    transition: width 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    margin-left: auto;
+  }
+
+  .searchContainerDesktop:focus-within,
+  .searchContainerDesktop[data-has-value="true"] {
+    width: 195px;
+  }
+
+  .popoverDesktopOnly {
+    display: block;
+  }
 }
 
 @media (min-width: 1024px) {
@@ -699,7 +561,7 @@
   }
 
   .pill {
-    padding: 0 14px;
+    padding: 0 var(--control-pad-x);
     height: 38px;
     font-size: 13px;
     gap: 6px;
@@ -732,26 +594,21 @@
     height: 38px;
     font-size: 13px;
     border-radius: 12px;
-    padding: 0 28px 0 34px;
+    padding: 0 var(--space-3xl);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   .mobileControlsBar,
-.mobileFilterBtn,
-.clearBtnMobileInline,
-.mobileSearchTriggerBtn,
-.mobileExpandedSearch,
-.mobileExpandedSearchClose,
-.pill,
-.pillChevron,
-.pillRemove,
-.clearBtn,
-.searchContainerDesktop,
-.searchInput,
-.clearSearchBtn,
-.popover {
+  .mobileFilterBtn,
+  .clearBtnMobileInline,
+  .mobileExpandedSearch,
+  .pill,
+  .pillChevron,
+  .clearBtn,
+  .searchContainerDesktop,
+  .searchInput,
+  .popover {
     transition: none;
     animation: none;
   }

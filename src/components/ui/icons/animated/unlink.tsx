@@ -1,6 +1,6 @@
 import { forwardRef } from 'react';
 import { motion, type Variants } from 'motion/react';
-import { useParentHover, mergeRefs } from '../core/use-parent-hover';
+import { useParentHover, mergeRefs, buildIconSvgStyle } from '../core/use-parent-hover';
 import type { IconProps } from '../core/types';
 import { EASINGS } from '../motion/easings';
 
@@ -47,6 +47,8 @@ export const Unlink = forwardRef<SVGSVGElement, IconProps>(
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
         {...props}
+        overflow={props.overflow ?? 'visible'}
+        style={buildIconSvgStyle(props.style)}
       >
         <motion.path d="m18.84 12.25 1.72-1.71a4.83 4.83 0 0 0 0-6.83 4.83 4.83 0 0 0-6.83 0l-1.72 1.71" animate={controls} variants={rightLink} />
         <motion.path d="m5.17 11.75-1.71 1.71a4.83 4.83 0 0 0 0 6.83 4.83 4.83 0 0 0 6.83 0l1.71-1.71" animate={controls} variants={leftLink} />
@@ -82,6 +84,8 @@ export const Link = forwardRef<SVGSVGElement, IconProps>(
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
         {...props}
+        overflow={props.overflow ?? 'visible'}
+        style={buildIconSvgStyle(props.style)}
       >
         <motion.path
           d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"

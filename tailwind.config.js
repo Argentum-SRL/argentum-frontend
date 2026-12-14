@@ -24,11 +24,8 @@ export default {
         'text-3': 'var(--text-3)',
       },
       screens: {
-        'xs': '375px',
-        'sm': '640px',
         'md': '768px',
         'lg': '1024px',
-        'xl': '1280px',
       },
       fontSize: {
         'hero': ['40px', { fontWeight: '700' }],
@@ -46,12 +43,14 @@ export default {
         '3xl':  ['30px', { lineHeight: '36px' }],
       },
       boxShadow: {
+        'DEFAULT': 'var(--elevation-sm)',
         'none': 'var(--elevation-none)',
         'xs': 'var(--elevation-xs)',
         'sm': 'var(--elevation-sm)',
         'md': 'var(--elevation-md)',
         'lg': 'var(--elevation-lg)',
         'xl': 'var(--elevation-xl)',
+        'sheet': 'var(--elevation-sheet)',
         'selection': 'var(--elevation-selection)',
         'selection-modal': 'var(--elevation-selection-modal)',
       },

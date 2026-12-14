@@ -1,0 +1,28 @@
+/* Plazo fijo vencido (V6): mismas medidas que CamposDeCuenta y el resto del modal. */
+.etiqueta {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.sufijo {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-3);
+}
+
+.destino {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: var(--leading-normal);
+  color: var(--text-2);
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--danger);
+}

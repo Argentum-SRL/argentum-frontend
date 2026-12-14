@@ -26,14 +26,8 @@
   gap: 8px;
 }
 
-.mobileControlsHidden {
-  display: none !important;
-}
-
-@media (min-width: 768px) {
-  .mobileControlsBar {
-    display: none !important;
-  }
+.mobileControlsBar.mobileControlsHidden {
+  display: none;
 }
 
 .filterTabsWrapperMobile {
@@ -43,33 +37,6 @@
 }
 
 
-
-.mobileSearchTriggerBtn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 12px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  color: var(--text-2);
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
-}
-
-.mobileSearchTriggerBtn::before {
-  content: '';
-  position: absolute;
-  inset: -5px;
-}
-
-.mobileSearchTriggerBtn:hover {
-  background: var(--surface-alt);
-  color: var(--text);
-}
 
 /* Mobile Expanded Search Bar with Animation */
 .mobileExpandedSearch {
@@ -91,14 +58,8 @@
   }
 }
 
-.mobileExpandedSearchActive {
-  display: flex !important;
-}
-
-@media (min-width: 768px) {
-  .mobileExpandedSearch {
-    display: none !important;
-  }
+.mobileExpandedSearch.mobileExpandedSearchActive {
+  display: flex;
 }
 
 .mobileExpandedSearchIcon {
@@ -110,10 +71,10 @@
 
 .mobileExpandedSearchInput {
   width: 100%;
-  height: 38px;
-  padding: 0 38px 0 36px;
+  height: var(--control-h);
+  padding: 0 var(--space-4xl);
   border-radius: 12px;
-  border: 1px solid var(--search-border);
+  border: 1px solid var(--border-control);
   background: var(--surface);
   color: var(--text);
   font-size: 13.5px;
@@ -130,72 +91,15 @@
   outline-offset: 0;
 }
 
-.mobileExpandedSearchClose {
+/* Posicionamiento absoluto del IconButton para cerrar búsqueda móvil */
+.mobileExpandedSearch .mobileExpandedSearchDismissPos {
   position: absolute;
-  right: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--surface-alt);
-  color: var(--text-2);
-  border: none;
-  cursor: pointer;
-}
-
-.mobileExpandedSearchClose::before {
-  content: '';
-  position: absolute;
-  inset: -9px;
+  right: 5px;
 }
 
 /* Desktop Controls */
 .desktopControlsContainer {
   display: none;
-}
-
-@media (min-width: 768px) {
-  .desktopControlsContainer {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    width: 100%;
-  }
-
-  .searchBoxDesktop {
-    position: relative;
-    display: flex;
-    align-items: center;
-    width: 260px;
-  }
-
-  .searchIcon {
-    position: absolute;
-    left: 10px;
-    color: var(--text-3);
-    pointer-events: none;
-  }
-
-  .searchInput {
-    width: 100%;
-    height: 34px;
-    padding: 0 10px 0 32px;
-    border-radius: 10px;
-    border: 1px solid var(--search-border);
-    background: var(--surface);
-    color: var(--text);
-    font-size: 12.5px;
-    font-weight: 500;
-  }
-
-  .searchInput:focus,
-  .searchInput:focus-visible {
-    border-color: var(--search-border-focus);
-    outline: 2px solid var(--search-focus-outline);
-    outline-offset: 0;
-  }
 }
 
 /* ── 3. Listado de Cuotas (Mini-bloques individuales) ─────────────── */
@@ -207,12 +111,6 @@
   border: none;
   box-shadow: none;
   overflow: visible;
-}
-
-@media (min-width: 768px) {
-  .listContainer {
-    gap: 8px;
-  }
 }
 
 .row {
@@ -236,24 +134,17 @@
   box-shadow: var(--elevation-sm);
 }
 
-@media (hover: hover) and (pointer: fine) {
-
-  .row:hover {
-  transform: translateY(-1.5px);
-  }
-}
-
 :global([data-theme="dark"]) .row,
 :global(.dark) .row {
   background: var(--surface);
-  border-color: rgba(255, 255, 255, 0.07);
+  border-color: var(--border);
   box-shadow: var(--elevation-xs);
 }
 
 :global([data-theme="dark"]) .row:hover,
 :global(.dark) .row:hover {
   background: var(--surface-alt);
-  border-color: rgba(255, 255, 255, 0.14);
+  border-color: var(--border-hover);
   box-shadow: var(--elevation-sm);
 }
 
@@ -262,7 +153,7 @@
 }
 
 .row:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
@@ -285,16 +176,10 @@
   transition: transform 0.2s ease;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .row:hover .rowAvatar {
-    transform: scale(1.05);
-  }
-}
-
 :global([data-theme="dark"]) .rowAvatar,
 :global(.dark) .rowAvatar {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 255, 255, 0.1);
+  background: var(--surface-hover);
+  border-color: var(--border);
 }
 
 .rowAvatarIcon {
@@ -321,6 +206,7 @@
   font-size: 14px;
   font-weight: 700;
   color: var(--text);
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -330,7 +216,7 @@
 .cardTag {
   font-size: 11px;
   font-weight: 700;
-  padding: 1.5px 6px;
+  padding: var(--space-2xs) var(--space-icon);
   border-radius: 5px;
   background: var(--surface-alt);
   color: var(--text-2);
@@ -344,20 +230,20 @@
 .badgeCompleted {
   font-size: 11px;
   font-weight: 700;
-  padding: 1.5px 5px;
+  padding: var(--space-2xs) var(--space-icon);
   border-radius: 4px;
-  background: rgba(22, 163, 74, 0.1);
-  color: #16A34A;
+  background: var(--success-bg);
+  color: var(--success);
   text-transform: uppercase;
 }
 
 .badgeCancelled {
   font-size: 11px;
   font-weight: 700;
-  padding: 1.5px 5px;
+  padding: var(--space-2xs) var(--space-icon);
   border-radius: 4px;
-  background: rgba(239, 68, 68, 0.1);
-  color: #EF4444;
+  background: var(--error-bg);
+  color: var(--error);
   text-transform: uppercase;
 }
 
@@ -367,12 +253,15 @@
   gap: 4px;
   font-size: 12px;
   color: var(--text-3);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  min-width: 0;
 }
 
 .metaCard {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 12px;
   font-weight: 600;
   color: var(--text-3);
@@ -383,6 +272,8 @@
 .metaCuotas {
   color: var(--text-2);
   font-weight: 500;
+  flex-shrink: 0;
+  white-space: nowrap; /* nowrap-ok: contador breve de cuotas */
 }
 
 .metaCuotas strong {
@@ -394,9 +285,15 @@
   font-size: 12px;
   line-height: 1;
   opacity: 0.45;
+  flex-shrink: 0;
 }
 
 .metaVencimiento {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--text-3);
   font-variant-numeric: tabular-nums;
 }
@@ -476,7 +373,7 @@
 .rowMobileStatusCompleted {
   font-size: 12px;
   font-weight: 600;
-  color: var(--success, #16A34A);
+  color: var(--success);
   line-height: 1.25;
   white-space: nowrap; /* nowrap-ok: estado corto de cuota finalizada ("Listo") */
 }
@@ -484,7 +381,7 @@
 .rowMobileStatusCancelled {
   font-size: 12px;
   font-weight: 600;
-  color: var(--error, #EF4444);
+  color: var(--error);
   line-height: 1.25;
   white-space: nowrap; /* nowrap-ok: estado corto de cuota cancelada ("Cancelada") */
 }
@@ -497,21 +394,8 @@
   transition: opacity 0.15s ease, transform 0.15s ease;
 }
 
-@media (min-width: 768px) {
-  .rowChevron {
-    display: block;
-  }
-}
-
 .row:hover .rowChevron {
   opacity: 0.9;
-}
-
-@media (hover: hover) and (pointer: fine) {
-
-  .row:hover .rowChevron {
-  transform: translateX(2px);
-  }
 }
 
 .emptyFilterState {
@@ -525,9 +409,78 @@
   border: 1px dashed var(--border);
 }
 
+@media (min-width: 768px) {
+  .mobileControlsBar,
+  .mobileExpandedSearch {
+    display: none;
+  }
+
+  .desktopControlsContainer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+  }
+
+  .searchBoxDesktop {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 260px;
+  }
+
+  .searchIcon {
+    position: absolute;
+    left: 10px;
+    color: var(--text-3);
+    pointer-events: none;
+  }
+
+  .searchInput {
+    width: 100%;
+    height: var(--control-h-sm);
+    padding: 0 var(--space-md) 0 var(--space-3xl);
+    border-radius: 10px;
+    border: 1px solid var(--border-control);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 500;
+  }
+
+  .searchInput:focus,
+  .searchInput:focus-visible {
+    border-color: var(--search-border-focus);
+    outline: 2px solid var(--search-focus-outline);
+    outline-offset: 0;
+  }
+
+  .listContainer {
+    gap: 8px;
+  }
+
+  .rowChevron {
+    display: block;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .row:hover {
+    transform: translateY(-1.5px);
+  }
+
+  .row:hover .rowAvatar {
+    transform: scale(1.05);
+  }
+
+  .row:hover .rowChevron {
+    transform: translateX(2px);
+  }
+}
+
 @media (max-width: 767.98px) {
   .row {
-    padding: 12px 14px;
+    padding: var(--space-md) var(--space-lg);
     gap: 12px;
     border-radius: 14px;
     min-height: 56px;
@@ -562,13 +515,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-
-  .mobileSearchTriggerBtn,
-.mobileExpandedSearch,
-.row,
-.rowAvatar,
-.miniProgressFill,
-.rowChevron {
+  .mobileExpandedSearch,
+  .row,
+  .rowAvatar,
+  .miniProgressFill,
+  .rowChevron {
     transition: none;
     animation: none;
   }

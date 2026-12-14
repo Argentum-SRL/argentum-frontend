@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react'
-import { AlertTriangle, ShieldAlert } from '@/components/ui/icons'
-import { LunarLoader, ImportacionResumenSkeleton, TableSkeleton } from '@/components/ui'
+import { AlertTriangle, ChevronLeft, ShieldAlert } from '@/components/ui/icons'
+import { IconButton, LunarLoader, ImportacionResumenSkeleton, TableSkeleton } from '@/components/ui'
 import { useAuth } from '@/hooks/useAuth'
 import { sileo } from 'sileo'
 import { getErrorMessage } from '@/utils/errorMessages'
@@ -349,14 +349,16 @@ export const ImportacionResumenSection: React.FC = () => {
 
           <div className={styles.formHeader}>
             {step === 2 && (
-              <button
-                type="button"
-                className={styles.backBtn}
+              <IconButton
+                variant="subtle"
+                size="md"
+                className={styles.headerBackGap}
                 onClick={() => setStep(1)}
                 title="Atrás"
+                aria-label="Atrás"
               >
-                &larr;
-              </button>
+                <ChevronLeft size={18} strokeWidth={2} aria-hidden="true" />
+              </IconButton>
             )}
             <h2 className={styles.headerTitle}>
               {step === 1 && 'Subir resumen de tarjeta'}
@@ -431,54 +433,54 @@ export const ImportacionResumenSection: React.FC = () => {
           <div className={styles.formFooter}>
             {step === 1 && (
               <>
-                <button
-                  type="button"
-                  className={styles.cancelBtn}
+                <Button
+                  variant="ghost"
+                  size="md"
                   onClick={() => setSelectedFile(null)}
                   disabled={!selectedFile}
                 >
                   Limpiar
-                </button>
-                <button
-                  type="button"
-                  className={styles.submitBtn}
+                </Button>
+                <Button
+                  variant="primary"
+                  size="md"
                   onClick={handleProcesarResumen}
                   disabled={!selectedFile}
                 >
                   Leer el resumen
-                </button>
+                </Button>
               </>
             )}
 
             {step === 2 && (
               <>
-                <button
-                  type="button"
-                  className={styles.cancelBtn}
+                <Button
+                  variant="ghost"
+                  size="md"
                   onClick={() => setStep(1)}
                 >
                   Atrás
-                </button>
-                <button
-                  type="button"
-                  className={styles.submitBtn}
+                </Button>
+                <Button
+                  variant="primary"
+                  size="md"
                   onClick={handleContinuarFlujo}
                 >
                   Continuar
-                </button>
+                </Button>
               </>
             )}
 
             {step === 3 && (
               <div className={styles.actionGroup}>
-                <button
-                  type="button"
-                  className={styles.cancelBtn}
+                <Button
+                  variant="ghost"
+                  size="md"
                   onClick={handleConfirmarCancelacion}
                   disabled={isConfirming}
                 >
                   Cancelar
-                </button>
+                </Button>
                 <Button
                   onClick={handleConfirmarImportacion}
                   loading={isConfirming}

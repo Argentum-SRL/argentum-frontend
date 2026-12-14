@@ -132,27 +132,30 @@ const TarjetaCard: React.FC<TarjetaCardProps> = ({ tarjeta, billetera, onEdit, o
 
             {/* Botones de acción elegantes */}
             <div className={styles.backActions}>
-              <button 
+              <button
+                type="button"
                 className={styles.backActionBtn}
-                onClick={(e) => { e.stopPropagation(); onEdit(tarjeta) }} 
+                onClick={(e) => { e.stopPropagation(); onEdit(tarjeta) }}
                 title="Editar"
               >
                 <Edit2 size={14} />
                 <span>Editar</span>
               </button>
-              
-              <button 
+
+              <button
+                type="button"
                 className={styles.backActionBtn}
-                onClick={(e) => { e.stopPropagation(); onArchive(tarjeta) }} 
+                onClick={(e) => { e.stopPropagation(); onArchive(tarjeta) }}
                 title="Archivar"
               >
                 <Archive size={14} />
                 <span>Archivar</span>
               </button>
-              
-              <button 
+
+              <button
+                type="button"
                 className={`${styles.backActionBtn} ${styles.backActionBtnDelete}`}
-                onClick={(e) => { e.stopPropagation(); onDelete(tarjeta) }} 
+                onClick={(e) => { e.stopPropagation(); onDelete(tarjeta) }}
                 title="Eliminar"
               >
                 <Trash2 size={14} />

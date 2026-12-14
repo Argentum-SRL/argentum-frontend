@@ -1,15 +1,16 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { esPunteroFino } from '@/utils/foco'
 import { 
   Search, Moon, Sun, User, LogOut, Wallet, Target, 
   PieChart, RefreshCw, LayoutDashboard, ArrowUpDown, 
-  Plus, X, Calculator, Shield, Activity, Repeat
+  Plus, Calculator, Shield, Activity, Repeat
 } from '@/components/ui/icons'
 import { useAuth } from '@/hooks/useAuth'
 import { useTheme } from '@/hooks/useTheme'
 import { useModal } from '@/hooks/useModal'
 import Modal from '@/components/ui/Modal/Modal'
-import { EmptyState, Skeleton } from '@/components/ui'
+import { EmptyState, IconButton, Skeleton } from '@/components/ui'
 import transaccionService from '@/services/transaccion.service'
 import billeteraService from '@/services/billetera.service'
 import goalsService from '@/services/goals.service'
@@ -66,9 +67,10 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
 
   const inputRef = useRef<HTMLInputElement>(null)
 
-  // Auto-focus input on open and clean state on close
+  // Auto-focus input on open (solo puntero fino) and clean state on close
   useEffect(() => {
     if (isOpen) {
+      if (!esPunteroFino()) return
       const timer = setTimeout(() => {
         inputRef.current?.focus()
       }, 50)
@@ -382,7 +384,9 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
             <Search size={18} className={styles.searchIcon} />
             <input
               ref={inputRef}
-              type="text"
+              type="search"
+              enterKeyHint="search"
+              autoComplete="off"
               className={styles.input}
               aria-label="Buscar en Argentum"
               placeholder="Buscar transacciones, billeteras, metas o acciones..."
@@ -401,15 +405,13 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
             />
           </div>
           <div className={styles.headerActions}>
-            <button
-              type="button"
-              className={styles.closeBtn}
+            <IconButton
+              variant="close"
+              size="md"
               onClick={onClose}
               title="Cerrar"
               aria-label="Cerrar buscador"
-            >
-              <X size={16} />
-            </button>
+            />
           </div>
         </div>
 

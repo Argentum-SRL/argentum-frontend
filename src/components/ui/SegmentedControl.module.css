@@ -1,6 +1,6 @@
 /* ==========================================================================
    SegmentedControl.module.css — Selector Cápsula Oficial de Argentum
-   Diseño sin pista contenedora (sin card ni fondo detrás de los botones):
+   Diseño con riel sin borde (borderless recessed track) y pastilla deslizante:
    - Columnas del mismo ancho medidas por la etiqueta más larga (grid con
      grid-auto-flow: column y grid-auto-columns: 1fr), gap var(--selector-gap).
    - En desktop (>= 768px) una línea (white-space: nowrap) con columnas iguales.
@@ -8,30 +8,67 @@
      display: flex con flex-wrap: wrap y cada botón flex: 1 1 auto / min-width:
      min(max-content, 100%) para pasar a la fila siguiente cuando no entra.
    - Alturas visuales iguales en mouse y táctil: sm 28px (pad 3px 10px), md 32px
-     (pad 4px 12px), lg 36px (pad 5px 14px), stacked 44px; letra 13px, radio 8px.
+     (pad 4px 12px), lg 36px (pad 5px 14px), stacked 44px; letra 13px, radio cápsula.
    - Zona de toque de 44px por fuera mediante .pill::before con inset negativo
      (sin cambiar la altura visual bajo pointer: coarse ni invadir botones vecinos).
-   - Píldora inactiva: transparente, sin borde, color var(--text-2), 13px, peso 600,
-     min-height var(--pill-h), radio var(--radius-selector-pill).
-   - Píldora activa: background var(--selector-pill-bg-active), color var(--selector-pill-text-active),
-     peso 700 y box-shadow var(--elevation-pill).
-   - Badge opcional para contadores (.badge) con contraste adaptativo al estado activo.
-   - Hover solo cambia el color del texto a var(--text) (sin fondo de hover).
+   - Píldora activa / indicador deslizante (.thumb): fondo limpio elevado con
+     box-shadow var(--elevation-pill) y arrastre interactivo con resistencia elástica.
    - Permitido en este archivo: inset negativos en .pill::before para zona de toque.
    - Prohibido en este archivo: transform, directivas important, márgenes negativos,
      z-index y sombras que no sean var(--elevation-pill).
    ========================================================================== */
 
 .track {
+  position: relative;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
   gap: var(--selector-gap);
   width: max-content;
   max-width: 100%;
+  padding: 4px;
+  border: none;
+  border-radius: 9999px;
+  background: rgba(10, 13, 18, 0.04);
   box-sizing: border-box;
   margin: 0;
   overflow: visible;
+  touch-action: pan-y;
+}
+
+:global([data-theme="dark"]) .track,
+:global(.dark) .track {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.thumb {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 9999px;
+  background: var(--surface);
+  box-shadow: var(--elevation-pill);
+  pointer-events: none;
+  box-sizing: border-box;
+  transition:
+    left 240ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    top 240ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    width 240ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    height 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.hasThumb .thumb {
+  display: block;
+}
+
+:global([data-theme="dark"]) .thumb,
+:global(.dark) .thumb {
+  background: color-mix(in srgb, var(--primary) 22%, var(--surface-alt));
+}
+
+.thumbDragging {
+  transition: none;
 }
 
 .pill {
@@ -39,7 +76,7 @@
   --pill-h: var(--selector-pill-h);
   min-height: var(--pill-h);
   border: 0;
-  border-radius: var(--radius-selector-pill);
+  border-radius: 9999px;
   background: transparent;
   color: var(--text-2);
   /* Se declaran propiedades individuales porque el atajo 'font' exige una familia tipográfica específica y descarta 'inherit' */
@@ -100,6 +137,13 @@
 .trackWrap {
   display: flex;
   flex-wrap: wrap;
+  /* Concentricidad exacta con padding 4px: 12px interno + 4px = 16px externo */
+  border-radius: 16px;
+}
+
+.trackWrap .pill,
+.trackWrap .thumb {
+  border-radius: 12px;
 }
 
 .trackWrap .pill {
@@ -147,11 +191,18 @@
   .track:where(:not(.trackWrap):not(:has(.pillStacked))) {
     display: flex;
     flex-wrap: wrap;
+    /* Concentricidad exacta cuando envuelve en varias filas: 12px + 4px = 16px */
+    border-radius: 16px;
   }
 
   :where(.track:not(.trackWrap):not(:has(.pillStacked))) > .pill:where(:not(.pillStacked)) {
     flex: 1 1 auto;
     min-width: min(max-content, 100%);
+    border-radius: 12px;
+  }
+
+  :where(.track:not(.trackWrap):not(:has(.pillStacked))) > .thumb {
+    border-radius: 12px;
   }
 
   .fullWidth:where(:not(.trackWrap):not(:has(.pillStacked))) > .pill {
@@ -187,15 +238,32 @@
 }
 
 .pillActive {
-  background: var(--selector-pill-bg-active);
-  color: var(--selector-pill-text-active);
+  background: var(--surface);
+  color: var(--text);
   font-weight: 700;
   box-shadow: var(--elevation-pill);
 }
 
+:global([data-theme="dark"]) .pillActive,
+:global(.dark) .pillActive {
+  background: color-mix(in srgb, var(--primary) 22%, var(--surface-alt));
+  color: var(--text);
+}
+
+.track.hasThumb .pillActive {
+  background: transparent;
+  box-shadow: none;
+}
+
 .pillActive .badge {
-  background: color-mix(in srgb, var(--selector-pill-text-active) 20%, transparent);
-  color: var(--selector-pill-text-active);
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+  color: var(--primary);
+}
+
+:global([data-theme="dark"]) .pillActive .badge,
+:global(.dark) .pillActive .badge {
+  background: color-mix(in srgb, var(--primary-light) 22%, transparent);
+  color: var(--text);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -206,7 +274,7 @@
 
 .pill:focus-visible {
   outline: 2px solid var(--primary);
-  outline-offset: -2px;
+  outline-offset: 2px;
 }
 
 .pillDisabled {
@@ -214,8 +282,17 @@
   pointer-events: none;
 }
 
+.trackDragging {
+  cursor: grabbing;
+}
+
+.trackDragging .pill {
+  cursor: grabbing;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .pill {
+  .pill,
+  .thumb {
     transition: none;
   }
 }

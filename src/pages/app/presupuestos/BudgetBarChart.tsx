@@ -5,15 +5,15 @@ import {
   PauseCircle, 
   PlayCircle, 
   Trash2,
-  X,
   ChevronRight,
   TrendingUp
 } from '@/components/ui/icons'
-import { MontoFit } from '@/components/ui'
+import { Button, IconButton, MontoFit } from '@/components/ui'
 import Modal from '@/components/ui/Modal/Modal'
 import type { Presupuesto } from '@/types'
 import { formatMonto, formatMontoCorto, formatFechaCorta } from '@/utils/format'
 import { useViewport } from '@/hooks/useViewport'
+import { useTheme } from '@/hooks/useTheme'
 import { useColumnasConAsomo } from '@/hooks/useColumnasConAsomo'
 import { SubcategoriaIcon } from '@/components/ui/SubcategoriaIcon'
 import styles from './BudgetBarChart.module.css'
@@ -32,13 +32,13 @@ interface BudgetBarChartProps {
  * Curated soft pastel palette matching the TikTok viral comparative bar chart reference.
  */
 const PASTEL_PALETTE = [
-  { bg: '#FED7AA', border: 'rgba(249, 115, 22, 0.45)', accent: '#EA580C', text: '#431407', darkBg: '#7C2D12', darkText: '#FFEDD5' }, // Peach / Orange
-  { bg: '#FBCFE8', border: 'rgba(236, 72, 153, 0.45)', accent: '#DB2777', text: '#500724', darkBg: '#831843', darkText: '#FCE7F3' }, // Pink
-  { bg: '#FDA4AF', border: 'rgba(244, 63, 94, 0.45)',  accent: '#E11D48', text: '#4C0519', darkBg: '#881337', darkText: '#FFE4E6' }, // Coral / Salmon
-  { bg: '#BAE6FD', border: 'rgba(14, 165, 233, 0.45)', accent: '#0284C7', text: '#082F49', darkBg: '#0C4A6E', darkText: '#E0F2FE' }, // Sky Blue
-  { bg: '#A7F3D0', border: 'rgba(16, 185, 129, 0.45)', accent: '#059669', text: '#022C22', darkBg: '#064E3B', darkText: '#D1FAE5' }, // Mint / Green
-  { bg: '#DDD6FE', border: 'rgba(139, 92, 246, 0.45)', accent: '#7C3AED', text: '#2E1065', darkBg: '#4C1D95', darkText: '#EDE9FE' }, // Lavender / Violet
-  { bg: '#FEF08A', border: 'rgba(234, 179, 8, 0.45)',  accent: '#CA8A04', text: '#422006', darkBg: '#713F12', darkText: '#FEF9C3' }, // Butter / Yellow
+  { bg: '#FED7AA', border: 'rgba(249, 115, 22, 0.45)', accent: '#EA580C', text: '#431407', darkBg: '#7C2D12', darkBorder: 'rgba(251, 146, 60, 0.55)', darkText: '#FFEDD5' }, // Peach / Orange
+  { bg: '#FBCFE8', border: 'rgba(236, 72, 153, 0.45)', accent: '#DB2777', text: '#500724', darkBg: '#831843', darkBorder: 'rgba(244, 114, 182, 0.55)', darkText: '#FCE7F3' }, // Pink
+  { bg: '#FDA4AF', border: 'rgba(244, 63, 94, 0.45)',  accent: '#E11D48', text: '#4C0519', darkBg: '#881337', darkBorder: 'rgba(251, 113, 133, 0.55)', darkText: '#FFE4E6' }, // Coral / Salmon
+  { bg: '#BAE6FD', border: 'rgba(14, 165, 233, 0.45)', accent: '#0284C7', text: '#082F49', darkBg: '#0C4A6E', darkBorder: 'rgba(56, 189, 248, 0.55)', darkText: '#E0F2FE' }, // Sky Blue
+  { bg: '#A7F3D0', border: 'rgba(16, 185, 129, 0.45)', accent: '#059669', text: '#022C22', darkBg: '#064E3B', darkBorder: 'rgba(52, 211, 153, 0.55)', darkText: '#D1FAE5' }, // Mint / Green
+  { bg: '#DDD6FE', border: 'rgba(139, 92, 246, 0.45)', accent: '#7C3AED', text: '#2E1065', darkBg: '#4C1D95', darkBorder: 'rgba(167, 139, 250, 0.55)', darkText: '#EDE9FE' }, // Lavender / Violet
+  { bg: '#FEF08A', border: 'rgba(234, 179, 8, 0.45)',  accent: '#CA8A04', text: '#422006', darkBg: '#713F12', darkBorder: 'rgba(250, 204, 21, 0.55)', darkText: '#FEF9C3' }, // Butter / Yellow
 ]
 
 /**
@@ -57,6 +57,8 @@ export default function BudgetBarChart({
   const containerRef = useRef<HTMLDivElement>(null)
   const [activePresupuesto, setActivePresupuesto] = useState<Presupuesto | null>(null)
   const { esCelular } = useViewport()
+  const { theme } = useTheme()
+  const isDark = theme === 'dark'
 
   const validPresupuestos = presupuestos.filter(p => p.periodo_actual !== null)
   const { ancho: columnaAncho } = useColumnasConAsomo(
@@ -74,7 +76,7 @@ export default function BudgetBarChart({
           <span className={styles.chartTitle}>Presupuestos del ciclo</span>
           <span className={styles.chartSubtitle}>Sin periodos activos</span>
         </div>
-        <p style={{ padding: '32px 16px', textAlign: 'center', color: 'var(--text-muted, #888)', fontSize: '0.9rem' }}>
+        <p style={{ padding: '32px 16px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.9rem' }}>
           No hay presupuestos con periodos activos para mostrar en la gráfica comparativa.
         </p>
       </div>
@@ -124,8 +126,11 @@ export default function BudgetBarChart({
           const visualFillHeight = Math.min(rawFillHeight, maxAllowedFillHeight)
           const isCappedOverflow = rawFillHeight > maxAllowedFillHeight
 
-          // Assign pastel palette by index
+          // Paleta calibrada por tema (contraste >= 8:1 entre texto y barra/pista)
           const palette = PASTEL_PALETTE[idx % PASTEL_PALETTE.length]
+          const fillBg = isDark ? palette.darkBg : palette.bg
+          const frameBorder = isDark ? palette.darkBorder : palette.border
+          const contentColor = isDark ? palette.darkText : palette.text
           const firstCat = p.categorias?.[0]
 
           return (
@@ -153,8 +158,8 @@ export default function BudgetBarChart({
                   className={`${styles.dashedFrame} ${isOverLimit ? styles.dashedFrameUnder : ''}`}
                   style={{ 
                     height: `${frameHeight}px`,
-                    borderColor: palette.border
-                  }}
+                    '--dashed-frame-border': frameBorder,
+                  } as CSSProperties}
                 />
 
                 {/* 2. Solid Pastel Fill Bar (wrapped in fillTrack for capsule clipping) */}
@@ -168,14 +173,17 @@ export default function BudgetBarChart({
                     className={`${styles.solidFill} ${isOverLimit ? styles.solidFillOverflow : ''}`}
                     style={{
                       height: `${visualFillHeight}px`,
-                      backgroundColor: palette.bg,
+                      backgroundColor: fillBg,
                       opacity: porcentaje <= 0 ? 0 : 1
                     }}
                   />
                 </div>
 
                 {/* 3. Stacked Content Inside Bottom of the Column: Icon, Amount, % */}
-                <div className={styles.barContent}>
+                <div
+                  className={styles.barContent}
+                  style={{ '--bar-content-color': contentColor } as CSSProperties}
+                >
                   <div className={styles.iconWrapper}>
                     <SubcategoriaIcon
                       nombre={firstCat?.es_subcategoria ? firstCat.nombre : null}
@@ -230,13 +238,13 @@ export default function BudgetBarChart({
                   <span className={styles.sheetBadge}>{activePresupuesto.periodo}</span>
                 </div>
               </div>
-              <button 
-                className={styles.sheetCloseBtn} 
+              <IconButton
+                variant="close"
+                size="md"
                 onClick={() => setActivePresupuesto(null)}
                 title="Cerrar"
-              >
-                <X size={18} />
-              </button>
+                aria-label="Cerrar opciones"
+              />
             </div>
 
             <div className={styles.sheetBody} data-modal-stack>
@@ -258,10 +266,10 @@ export default function BudgetBarChart({
                     style={{
                       width: `${Math.min(activePresupuesto.periodo_actual.porcentaje_usado, 100)}%`,
                       backgroundColor: activePresupuesto.periodo_actual.porcentaje_usado >= 100 
-                        ? 'var(--error, #EF4444)' 
+                        ? 'var(--error)' 
                         : activePresupuesto.periodo_actual.porcentaje_usado >= 80 
-                        ? '#F59E0B' 
-                        : 'var(--success, #22C55E)'
+                        ? 'var(--warning)' 
+                        : 'var(--success)'
                     }}
                   />
                 </div>
@@ -280,9 +288,10 @@ export default function BudgetBarChart({
                     <p className={styles.sugerenciaTexto}>
                       {activePresupuesto.sugerencia_limite.texto}
                     </p>
-                    <button
-                      type="button"
-                      className={styles.sugerenciaBtn}
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      shape="pill"
                       onClick={() => {
                         const p = activePresupuesto
                         setActivePresupuesto(null)
@@ -290,7 +299,7 @@ export default function BudgetBarChart({
                       }}
                     >
                       {activePresupuesto.sugerencia_limite.boton}
-                    </button>
+                    </Button>
                   </div>
                 )}
               </div>
@@ -298,7 +307,8 @@ export default function BudgetBarChart({
 
             {/* Action Items List */}
             <div className={styles.sheetActionsList} data-modal-options>
-              <button 
+              <button
+                type="button"
                 className={styles.sheetActionItem}
                 onClick={() => {
                   const p = activePresupuesto
@@ -316,7 +326,8 @@ export default function BudgetBarChart({
                 <ChevronRight size={16} className={styles.sheetChevron} />
               </button>
 
-              <button 
+              <button
+                type="button"
                 className={styles.sheetActionItem}
                 onClick={() => {
                   const p = activePresupuesto
@@ -335,7 +346,8 @@ export default function BudgetBarChart({
               </button>
 
               {activePresupuesto.estado === 'activo' ? (
-                <button 
+                <button
+                  type="button"
                   className={styles.sheetActionItem}
                   onClick={() => {
                     const p = activePresupuesto
@@ -353,7 +365,8 @@ export default function BudgetBarChart({
                   <ChevronRight size={16} className={styles.sheetChevron} />
                 </button>
               ) : activePresupuesto.estado === 'pausado' ? (
-                <button 
+                <button
+                  type="button"
                   className={styles.sheetActionItem}
                   onClick={() => {
                     const id = activePresupuesto.id
@@ -372,7 +385,8 @@ export default function BudgetBarChart({
                 </button>
               ) : null}
 
-              <button 
+              <button
+                type="button"
                 className={`${styles.sheetActionItem} ${styles.sheetActionDanger}`}
                 onClick={() => {
                   const p = activePresupuesto

@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useReducer, useRef, useCallback } from 'react'
+import { useState, useMemo, useEffect, useReducer, useRef, useCallback, useId } from 'react'
 import { esPunteroFino } from '@/utils/foco'
 import {
   ArrowUpRight,
@@ -8,7 +8,6 @@ import {
   Layers,
   Banknote,
   ChevronLeft,
-  X,
   Trash2,
   Wallet,
 } from '@/components/ui/icons'
@@ -27,7 +26,7 @@ import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
 import { useBorrador } from '@/hooks/useBorrador'
 import modalStyles from '@/components/ui/Modal/Modal.module.css'
 import fieldStyles from '@/components/ui/Field/Field.module.css'
-import { DateInput, SelectableSurface } from '@/components/ui'
+import { DateInput, SelectableSurface, Button, IconButton, ModalFooter } from '@/components/ui'
 import BilleteraCard from '@/components/billeteras/BilleteraCard'
 import RealCardPreview from '@/components/tarjetas/RealCardPreview'
 import { RED_LABEL } from '@/lib/utils/tarjeta.utils'
@@ -69,6 +68,8 @@ export interface TransaccionModalProps {
 export default function TransaccionModal({
   open, onClose: onCloseProp, transaccion, billeteraInicialId, tipoInicial, billeteras, categorias, tarjetas, onSuccess,
 }: TransaccionModalProps) {
+  const metodoPagoLabelId = useId()
+  const origenLabelId = useId()
   const [precioContado, setPrecioContado] = useState<number | null>(null)
   const onClose = useCallback(() => {
     setPrecioContado(null)
@@ -714,26 +715,33 @@ export default function TransaccionModal({
   const renderStepHeader = (titulo: string) => (
     <div className={styles.formHeader}>
       <div className={styles.headerLeft}>
-        <button
-          type="button"
-          className={styles.backBtn}
+        <IconButton
+          variant="subtle"
+          size="md"
           onClick={goBack}
           aria-label="Atrás"
         >
-          <ChevronLeft size={18} strokeWidth={2} />
-        </button>
+          <ChevronLeft size={18} strokeWidth={2} aria-hidden="true" />
+        </IconButton>
         <h2 className={styles.headerTitle}>{titulo}</h2>
       </div>
       <div className={styles.headerRightActions}>
-        <button
-          type="button"
-          className={styles.closeBtn}
+        <IconButton
+          variant="close"
+          size="md"
           onClick={handleClose}
           aria-label="Cerrar"
-        >
-          <X size={18} strokeWidth={1.75} />
-        </button>
+        />
       </div>
+    </div>
+  )
+
+  const renderStepFooter = (secLabel: string, onSec: () => void, priLabel: string, busy = false) => (
+    <div className={modalStyles.footer}>
+      <ModalFooter
+        secondary={<Button type="button" variant="secondary" fullWidth onClick={onSec} disabled={busy}>{secLabel}</Button>}
+        primary={<Button type="submit" variant="primary" fullWidth loading={busy}>{priLabel}</Button>}
+      />
     </div>
   )
 
@@ -794,6 +802,7 @@ export default function TransaccionModal({
           <div className={getSlideCls(1)} data-modal-frame>
             <form 
               className={styles.formContainer}
+              noValidate
               onSubmit={(e) => {
                 e.preventDefault()
                 goNext()
@@ -809,9 +818,7 @@ export default function TransaccionModal({
                     </div>
                   </div>
                   <div className={styles.headerRightActions}>
-                    <button type="button" className={styles.closeBtn} onClick={onClose} title="Cerrar" aria-label="Cerrar">
-                      <X size={18} strokeWidth={1.75} />
-                    </button>
+                    <IconButton variant="close" size="md" onClick={onClose} title="Cerrar" aria-label="Cerrar" />
                   </div>
                 </div>
 
@@ -883,8 +890,12 @@ export default function TransaccionModal({
                   {/* Bloque 2: Método de Pago (se oculta automáticamente si solo hay 1 método disponible) */}
                   {availableMethods.length > 1 && (
                     <div data-modal-block>
-                      <div data-modal-field>
-                        <label className={styles.fieldLabel}>{tipo === 'ingreso' ? '¿Cómo recibiste?' : '¿Cómo pagaste?'}</label>
+                      <div
+                        data-modal-field
+                        role="group"
+                        aria-labelledby={metodoPagoLabelId}
+                      >
+                        <span id={metodoPagoLabelId} className={styles.fieldLabel}>{tipo === 'ingreso' ? '¿Cómo recibiste?' : '¿Cómo pagaste?'}</span>
                         <SegmentedControl<'debito' | 'transferencia' | 'credito' | 'efectivo'>
                           layout="stacked"
                           fullWidth
@@ -915,14 +926,18 @@ export default function TransaccionModal({
 
                   {/* Bloque 3: Origen Dinámico */}
                   <div data-modal-block>
-                    <div data-modal-field>
-                      <label className={styles.fieldLabel}>
+                    <div
+                      data-modal-field
+                      role="group"
+                      aria-labelledby={origenLabelId}
+                    >
+                      <span id={origenLabelId} className={styles.fieldLabel}>
                         {metodoPago === 'credito'
                           ? 'Seleccioná tu tarjeta'
                           : esSinTarjeta
                             ? '¿De qué cuenta salen las cuotas?'
                             : (tipo === 'ingreso' ? '¿A qué billetera?' : '¿De qué billetera?')}
-                      </label>
+                      </span>
 
                       {metodoPago === 'credito' ? (
                         tarjetasCarousel.length === 0 ? (
@@ -1018,12 +1033,7 @@ export default function TransaccionModal({
                 </div>
               </div>
 
-              <div className={styles.formFooter}>
-                <button type="button" className={styles.cancelBtn} onClick={handleClose}>
-                  Cancelar
-                </button>
-                <button type="submit" className={styles.submitBtn}>Continuar</button>
-              </div>
+              {renderStepFooter('Cancelar', handleClose, 'Continuar')}
             </form>
           </div>
 
@@ -1033,7 +1043,7 @@ export default function TransaccionModal({
               slideClassName={getSlideCls(2)}
               header={renderStepHeader('Plan de cuotas')}
               onContinuar={goNext}
-              onAtras={goBack}
+              footer={renderStepFooter('Atrás', goBack, 'Continuar')}
               calculo={{
                 cantidadCuotas,
                 cuotaInicial,
@@ -1073,6 +1083,7 @@ export default function TransaccionModal({
           <div className={getSlideCls(3)} data-modal-frame>
             <form
               className={styles.formContainer}
+              noValidate
               onSubmit={(e) => {
                 e.preventDefault()
                 if (isStep3Last) handleSubmit()
@@ -1086,7 +1097,7 @@ export default function TransaccionModal({
 
                 <div className={styles.formFields} data-modal-stack>
                   {/* Descripción + Fecha y aviso de saldo */}
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', width: '100%' }}>
+                  <div data-modal-block>
                     <div className={styles.descFechaRow}>
                       <div className={`${styles.formField} ${styles.descCol}`}>
                         <label className={styles.fieldLabel} htmlFor="tx-desc">Descripción</label>
@@ -1094,6 +1105,8 @@ export default function TransaccionModal({
                           id="tx-desc"
                           name="descripcion"
                           type="text"
+                          enterKeyHint="next"
+                          autoCapitalize="sentences"
                           className={styles.fieldInput}
                           value={descripcion}
                           onChange={(e) => {
@@ -1187,12 +1200,7 @@ export default function TransaccionModal({
                 </div>
               </div>
 
-              <div className={styles.formFooter}>
-                <button type="button" className={styles.cancelBtn} onClick={goBack}>Atrás</button>
-                <button type="submit" className={styles.submitBtn} disabled={isSubmitting}>
-                  {!isStep3Last ? 'Continuar' : submitLabel}
-                </button>
-              </div>
+              {renderStepFooter('Atrás', goBack, !isStep3Last ? 'Continuar' : submitLabel, isStep3Last && isSubmitting)}
             </form>
           </div>
 
@@ -1224,6 +1232,7 @@ export default function TransaccionModal({
               {(step === 5 || step === 4) && (
                 <form 
                   className={styles.formContainer}
+                  noValidate
                   onSubmit={(e) => {
                     e.preventDefault()
                     handleSubmit()
@@ -1248,12 +1257,7 @@ export default function TransaccionModal({
                     </div>
                   </div>
 
-                  <div className={styles.formFooter}>
-                    <button type="button" className={styles.cancelBtn} onClick={goBack}>Atrás</button>
-                    <button type="submit" className={styles.submitBtn} disabled={isSubmitting}>
-                      {submitLabel}
-                    </button>
-                  </div>
+                  {renderStepFooter('Atrás', goBack, submitLabel, isSubmitting)}
                 </form>
               )}
             </div>

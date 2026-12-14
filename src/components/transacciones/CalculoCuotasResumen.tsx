@@ -1,8 +1,7 @@
-import { memo, useState, useMemo } from 'react'
+import { memo, useState, useMemo, useId } from 'react'
 import { SlidersHorizontal, Plus, Minus, History } from '@/components/ui/icons'
 import { formatMonto, formatMontoCorto } from '@/utils/format'
-import MontoFit from '@/components/ui/MontoFit/MontoFit'
-import { DateInput } from '@/components/ui/DateInput/DateInput'
+import { DateInput, IconButton, MontoFit } from '@/components/ui'
 import type { ResumenDeCompraResponse, PlanCuotas } from '@/types'
 import { useSimularCuotas } from '@/hooks/useSimularCuotas'
 import ResumenDeCompraInfo from './ResumenDeCompraInfo'
@@ -76,6 +75,7 @@ export const CalculoCuotasResumen = memo(function CalculoCuotasResumen({
   const [showAdvanced, setShowAdvanced] = useState(false)
   const [isCustomOverride, setIsCustomOverride] = useState(false)
   const [cuotaDraft, setCuotaDraft] = useState<string | null>(null)
+  const cuotasLabelId = useId()
 
   const isCustomCuotas = isCustomOverride || ![1, 3, 6, 12].includes(cantidadCuotas)
   const esCompraAnterior = cantidadCuotas > 1 && cuotaInicial > 1
@@ -142,8 +142,8 @@ export const CalculoCuotasResumen = memo(function CalculoCuotasResumen({
   return (
     <div className={`${styles.formFields} ${styles.financiacionContainer}`}>
       {/* 1. Selector de Cantidad de Cuotas (Presets primarios + Otra) */}
-      <div className={styles.planSelectorSection}>
-        <label className={styles.fieldLabel}>¿En cuántas cuotas?</label>
+      <div className={styles.planSelectorSection} role="group" aria-labelledby={cuotasLabelId}>
+        <span id={cuotasLabelId} className={styles.fieldLabel}>¿En cuántas cuotas?</span>
         <div className={styles.planGrid}>
           {[1, 3, 6, 12].map((n) => {
             const isSelected = !isCustomCuotas && cantidadCuotas === n
@@ -197,9 +197,9 @@ export const CalculoCuotasResumen = memo(function CalculoCuotasResumen({
         {/* Stepper inline al elegir cantidad personalizada */}
         {isCustomCuotas && (
           <div className={styles.customStepperRow}>
-            <button
-              type="button"
-              className={styles.stepperBtn}
+            <IconButton
+              variant="subtle"
+              size="md"
               onClick={() => {
                 const val = Math.max(1, cantidadCuotas - 1)
                 setCuotaDraft(null)
@@ -212,14 +212,14 @@ export const CalculoCuotasResumen = memo(function CalculoCuotasResumen({
               disabled={cantidadCuotas <= 1}
               aria-label="Menos cuotas"
             >
-              <Minus size={14} />
-            </button>
+              <Minus size={14} aria-hidden="true" />
+            </IconButton>
             <span className={styles.stepperValue}>
               {cantidadCuotas} {cantidadCuotas === 1 ? 'pago' : 'cuotas'}
             </span>
-            <button
-              type="button"
-              className={styles.stepperBtn}
+            <IconButton
+              variant="subtle"
+              size="md"
               onClick={() => {
                 const val = Math.min(120, cantidadCuotas + 1)
                 onFieldChange('cantidadCuotas', val)
@@ -227,8 +227,8 @@ export const CalculoCuotasResumen = memo(function CalculoCuotasResumen({
               disabled={cantidadCuotas >= 120}
               aria-label="Más cuotas"
             >
-              <Plus size={14} />
-            </button>
+              <Plus size={14} aria-hidden="true" />
+            </IconButton>
           </div>
         )}
       </div>
@@ -282,15 +282,15 @@ export const CalculoCuotasResumen = memo(function CalculoCuotasResumen({
               </label>
 
               <div className={styles.cuotaActualStepperRow}>
-                <button
-                  type="button"
-                  className={styles.stepperBtn}
+                <IconButton
+                  variant="subtle"
+                  size="md"
                   onClick={() => handleStepCuota(-1)}
                   disabled={cuotaInicial <= 2}
                   aria-label="Cuota anterior"
                 >
-                  <Minus size={14} />
-                </button>
+                  <Minus size={14} aria-hidden="true" />
+                </IconButton>
 
                 <div className={styles.cuotaActualInputWrap}>
                   <input
@@ -307,15 +307,15 @@ export const CalculoCuotasResumen = memo(function CalculoCuotasResumen({
                   <span className={styles.cuotaActualDe}>de {cantidadCuotas}</span>
                 </div>
 
-                <button
-                  type="button"
-                  className={styles.stepperBtn}
+                <IconButton
+                  variant="subtle"
+                  size="md"
                   onClick={() => handleStepCuota(1)}
                   disabled={cuotaInicial >= cantidadCuotas}
                   aria-label="Cuota siguiente"
                 >
-                  <Plus size={14} />
-                </button>
+                  <Plus size={14} aria-hidden="true" />
+                </IconButton>
               </div>
 
               <p className={styles.compraAnteriorHint}>
@@ -460,6 +460,7 @@ export const CalculoCuotasResumen = memo(function CalculoCuotasResumen({
                 <input
                   id="cuota-interes-anual"
                   type="number"
+                  inputMode="decimal"
                   step="0.1"
                   min={0}
                   max={3000}
@@ -469,6 +470,7 @@ export const CalculoCuotasResumen = memo(function CalculoCuotasResumen({
                     const val = e.target.value === '' ? 0 : parseFloat(e.target.value) || 0
                     onFieldChange('tasaInteres', val)
                   }}
+                  onWheel={(e) => e.currentTarget.blur()}
                   className={styles.advInput}
                 />
               </div>

@@ -12,7 +12,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 14px;
+  padding: var(--space-md) var(--space-lg);
   border-radius: 12px;
   background: var(--surface-alt);
   border: 1px solid var(--border-subtle);
@@ -24,9 +24,10 @@
   transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
 }
 
-[data-theme="dark"] .settingCard {
+:global([data-theme="dark"]) .settingCard,
+:global(.dark) .settingCard {
   background: var(--surface-2);
-  border-color: rgba(255, 255, 255, 0.06);
+  border-color: var(--border);
 }
 
 .settingCardClickable {
@@ -37,7 +38,7 @@
 }
 
 .settingCardClickable:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
@@ -46,9 +47,10 @@
   border-color: rgba(var(--primary-rgb), 0.2);
 }
 
-[data-theme="dark"] .settingCardClickable:hover {
-  background: rgba(255, 255, 255, 0.04);
-  border-color: rgba(255, 255, 255, 0.12);
+:global([data-theme="dark"]) .settingCardClickable:hover,
+:global(.dark) .settingCardClickable:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-hover);
 }
 
 .settingCardClickable:active {
@@ -56,23 +58,25 @@
 }
 
 .settingCard.settingCardActiveGreen {
-  border-color: rgba(46, 204, 113, 0.45);
-  background: rgba(46, 204, 113, 0.05);
+  border-color: var(--success-border);
+  background: var(--success-bg);
 }
 
 .settingCardClickable.settingCardActiveGreen:hover {
-  background: rgba(46, 204, 113, 0.08);
-  border-color: rgba(46, 204, 113, 0.55);
+  background: var(--success-bg);
+  border-color: var(--success);
 }
 
-[data-theme="dark"] .settingCard.settingCardActiveGreen {
-  border-color: rgba(46, 204, 113, 0.4);
-  background: rgba(46, 204, 113, 0.08);
+:global([data-theme="dark"]) .settingCard.settingCardActiveGreen,
+:global(.dark) .settingCard.settingCardActiveGreen {
+  border-color: var(--success-border);
+  background: var(--success-bg);
 }
 
-[data-theme="dark"] .settingCardClickable.settingCardActiveGreen:hover {
-  background: rgba(46, 204, 113, 0.12);
-  border-color: rgba(46, 204, 113, 0.5);
+:global([data-theme="dark"]) .settingCardClickable.settingCardActiveGreen:hover,
+:global(.dark) .settingCardClickable.settingCardActiveGreen:hover {
+  background: var(--success-bg);
+  border-color: var(--success);
 }
 
 /* Icon Box */
@@ -96,16 +100,17 @@
   border: 1px solid var(--border-subtle);
 }
 
-[data-theme="dark"] .iconBoxDefault {
+:global([data-theme="dark"]) .iconBoxDefault,
+:global(.dark) .iconBoxDefault {
   background: var(--surface-3);
   color: var(--text-3);
-  border-color: rgba(255, 255, 255, 0.06);
+  border-color: var(--border);
 }
 
 .iconBoxGreen {
-  background: rgba(46, 204, 113, 0.18);
-  color: var(--success, #2ECC71);
-  border: 1px solid rgba(46, 204, 113, 0.35);
+  background: var(--success-bg);
+  color: var(--success);
+  border: 1px solid var(--success-border);
 }
 
 /* Info de texto */
@@ -137,7 +142,7 @@
 .settingSub {
   font-size: 12px;
   color: var(--text-2);
-  line-height: 1.25;
+  line-height: var(--leading-normal);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -147,10 +152,10 @@
 .badgePillGreen {
   font-size: 11px;
   font-weight: 600;
-  padding: 1px 6px;
+  padding: var(--space-2xs) var(--space-icon);
   border-radius: 5px;
-  background: rgba(46, 204, 113, 0.2);
-  color: var(--success, #2ECC71);
+  background: var(--success-bg);
+  color: var(--success);
 }
 
 /* Switch Deslizable iOS */
@@ -159,7 +164,7 @@
   width: 36px;
   height: 20px;
   border-radius: 9999px;
-  background: rgba(15, 23, 42, 0.18);
+  background: var(--switch-track);
   flex-shrink: 0;
   transition: background-color 200ms cubic-bezier(0.16, 1, 0.3, 1);
   display: flex;
@@ -168,24 +173,31 @@
   box-sizing: border-box;
 }
 
+.customSwitch::before {
+  content: '';
+  position: absolute;
+  inset: -12px -4px;
+}
+
 :global([data-theme="dark"]) .customSwitch,
-[data-theme="dark"] .customSwitch {
-  background: rgba(255, 255, 255, 0.22);
+:global(.dark) .customSwitch {
+  background: var(--switch-track);
 }
 
 .customSwitch.switchActiveGreen {
-  background: var(--success, #2ECC71);
+  background: var(--success);
 }
 
-[data-theme="dark"] .customSwitch.switchActiveGreen {
-  background: var(--success, #2ECC71);
+:global([data-theme="dark"]) .customSwitch.switchActiveGreen,
+:global(.dark) .customSwitch.switchActiveGreen {
+  background: var(--success);
 }
 
 .customSwitchThumb {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: #ffffff;
+  background: var(--switch-thumb);
   box-shadow: var(--elevation-xs);
   transform: translateX(0);
   transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -215,12 +227,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .bloqueCampos {
-    animation: none;
-  }
-}
-
 .preguntaGrupo {
   display: flex;
   flex-direction: column;
@@ -242,7 +248,7 @@
 .porcentajeInput {
   height: var(--control-h, 40px);
   border-radius: var(--control-radius, 10px);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   background: var(--surface);
   color: var(--text);
   padding: 0 var(--control-pad-x, 12px);
@@ -250,17 +256,6 @@
   font-family: inherit;
   width: 100%;
   box-sizing: border-box;
-}
-
-@media (max-width: 767.98px) {
-  .settingCard {
-    padding: 10px 12px;
-    gap: 8px;
-  }
-
-  .porcentajeInput {
-    font-size: 16px;
-  }
 }
 
 .porcentajeInput:focus-visible {
@@ -299,11 +294,11 @@
   background: none;
   border: none;
   padding: 4px 8px;
-  color: var(--danger, #EF4444);
+  color: var(--error);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  border-radius: var(--radius-sm, 6px);
+  border-radius: var(--radius-selector-pill);
   transition: opacity var(--motion-fast, 150ms) var(--ease-out, ease-out);
 }
 
@@ -318,7 +313,7 @@
 }
 
 .quitarBtn:focus-visible {
-  outline: 2px solid var(--danger, #EF4444);
+  outline: 2px solid var(--error);
   outline-offset: 2px;
 }
 
@@ -327,7 +322,22 @@
   cursor: not-allowed;
 }
 
+@media (max-width: 767.98px) {
+  .settingCard {
+    padding: var(--space-md);
+    gap: 8px;
+  }
+
+  .porcentajeInput {
+    font-size: 16px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .bloqueCampos {
+    animation: none;
+  }
+
   .settingCard,
   .settingIconBox,
   .settingSub,

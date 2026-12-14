@@ -166,9 +166,9 @@ export const AdminPage: React.FC = () => {
             variant="secondary"
             disabled={reloading}
             onClick={handleRefresh}
+            leftIcon={<RefreshCw size={16} className={reloading ? styles.spinIcon : undefined} />}
           >
-            <RefreshCw size={16} className={reloading ? styles.spinIcon : undefined} />
-            <span>Actualizar</span>
+            Actualizar
           </Button>
         </div>
       </header>

@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { Download, SlidersHorizontal, FileSpreadsheet, ChevronLeft } from '@/components/ui/icons'
+import { IconButton } from '@/components/ui'
 import SegmentedControl, { type SegmentedControlOption } from '@/components/ui/SegmentedControl'
 import NumerosPrincipales from './NumerosPrincipales'
 import FiltrosAnalisis from './FiltrosAnalisis.tsx'
@@ -31,9 +32,9 @@ const OPCIONES_TABS_MOBILE: SegmentedControlOption<'analisis' | 'informes'>[] = 
 
 export default function AnalisisPage() {
   useTituloPagina('Análisis')
-  const { esCelular } = useViewport()
+  const { esCelular, esEscritorio } = useViewport()
   const [vistaActiva, setVistaActiva] = useState<VistaActivaAnalisis>('evolucion')
-  const [sidebarOpen, setSidebarOpen] = useState<boolean>(() => !esCelular)
+  const [sidebarOpen, setSidebarOpen] = useState<boolean>(() => esEscritorio)
 
   // Filtros de datos
   const [monedaModo, setMonedaModo] = useState<MonedaModoAnalisis>('solo_ars')
@@ -192,15 +193,15 @@ export default function AnalisisPage() {
       <header className={styles.pageHeader}>
         {headerInforme ? (
           <div className={styles.informeHeaderGroup}>
-            <button
-              type="button"
-              className={styles.informeBackBtn}
+            <IconButton
+              variant="subtle"
+              size="md"
               onClick={headerInforme.onVolver}
               title="Atrás"
               aria-label="Atrás"
             >
-              <ChevronLeft size={18} />
-            </button>
+              <ChevronLeft size={18} aria-hidden="true" />
+            </IconButton>
             <div className={styles.titleGroup}>
               <h1 title={headerInforme.nombre}>{headerInforme.nombre}</h1>
             </div>
@@ -272,15 +273,17 @@ export default function AnalisisPage() {
       >
         <main className={styles.stageColumn}>
           {/* Selector de pestañas oficial solo para mobile (idéntico a Transacciones) */}
-          <SegmentedControl<'analisis' | 'informes'>
-            options={OPCIONES_TABS_MOBILE}
-            value={vistaActiva === 'informes' ? 'informes' : 'analisis'}
-            onChange={(val) => setVistaActiva(val === 'informes' ? 'informes' : 'evolucion')}
-            fullWidth
-            ariaLabel="Secciones de análisis"
-            size="md"
-            className={styles.tabsMobileOnly}
-          />
+          {esCelular && (
+            <SegmentedControl<'analisis' | 'informes'>
+              options={OPCIONES_TABS_MOBILE}
+              value={vistaActiva === 'informes' ? 'informes' : 'analisis'}
+              onChange={(val) => setVistaActiva(val === 'informes' ? 'informes' : 'evolucion')}
+              fullWidth
+              ariaLabel="Secciones de análisis"
+              size="md"
+              className={styles.tabsMobileOnly}
+            />
+          )}
 
           {/* Números de arriba (solo en Evolución y Categorías cuando no está en informes) */}
           {vistaActiva !== 'informes' && (vistaActiva === 'evolucion' || vistaActiva === 'categorias') && (
@@ -306,15 +309,9 @@ export default function AnalisisPage() {
                 </button>
               </div>
               {pedidoDescarga !== null && (
-                <button
-                  type="button"
-                  className={styles.mobileActionBtn}
-                  onClick={() => setDescargarModalOpen(true)}
-                  aria-label="Descargar análisis"
-                  title="Descargar"
-                >
-                  <Download size={16} />
-                </button>
+                <IconButton variant="subtle" size="md" onClick={() => setDescargarModalOpen(true)} aria-label="Descargar análisis" title="Descargar">
+                  <Download size={16} aria-hidden="true" />
+                </IconButton>
               )}
             </div>
           )}
@@ -400,9 +397,9 @@ export default function AnalisisPage() {
                 mobileActionsSlot={pedidoDescarga !== null ? (
                   <div className={styles.mobileControlsBar}>
                     <div className={styles.mobileLeftActions} />
-                    <button type="button" className={styles.mobileActionBtn} onClick={() => setDescargarModalOpen(true)} aria-label="Descargar análisis" title="Descargar">
-                      <Download size={16} />
-                    </button>
+                    <IconButton variant="subtle" size="md" onClick={() => setDescargarModalOpen(true)} aria-label="Descargar análisis" title="Descargar">
+                      <Download size={16} aria-hidden="true" />
+                    </IconButton>
                   </div>
                 ) : null}
               />

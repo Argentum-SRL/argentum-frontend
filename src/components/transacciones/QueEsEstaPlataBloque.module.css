@@ -1,14 +1,14 @@
 .container {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-sm, 8px);
-  margin-top: var(--spacing-md, 16px);
+  gap: var(--space-sm);
+  margin-top: var(--space-lg);
 }
 
 .titulo {
   font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--text-2, #6b7280);
+  color: var(--text-2);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   margin: 0;
@@ -18,33 +18,33 @@
 .gastosSeccion {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-xs, 6px);
-  margin-top: var(--spacing-sm, 8px);
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
 }
 
 .gastosLabel {
   font-size: 0.875rem;
   font-weight: 500;
-  color: var(--text-1, #111827);
+  color: var(--text-1);
   margin: 0;
 }
 
 .estadoTexto {
   font-size: 0.875rem;
-  color: var(--text-2, #6b7280);
-  padding: var(--spacing-sm, 8px) 0;
+  color: var(--text-2);
+  padding: var(--space-sm) 0;
   font-style: italic;
 }
 
 .gastosLista {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-xs, 6px);
+  gap: var(--space-sm);
 }
 
 .gastoItem {
-  padding: var(--spacing-sm, 10px) var(--spacing-md, 14px);
-  border-radius: var(--radius-md, 10px);
+  padding: var(--space-md);
+  border-radius: var(--radius-control);
   cursor: pointer;
 }
 
@@ -52,14 +52,14 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: var(--spacing-sm, 12px);
+  gap: var(--space-md);
   width: 100%;
 }
 
 .gastoPrincipal {
   display: flex;
   align-items: center;
-  gap: var(--spacing-sm, 12px);
+  gap: var(--space-md);
   min-width: 0;
   flex: 1;
 }
@@ -72,13 +72,14 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  border: 1px solid var(--border, rgba(0, 0, 0, 0.08));
-  background: #F8F9FA;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
 }
 
-[data-theme="dark"] .avatarContainer {
-  background: #1C232E;
-  border-color: #273140;
+:global([data-theme="dark"]) .avatarContainer,
+:global(.dark) .avatarContainer {
+  background: var(--surface-2);
+  border-color: var(--border);
 }
 
 .avatarIcon {
@@ -88,7 +89,7 @@
 .gastoTitulo {
   font-size: 0.875rem;
   font-weight: 500;
-  color: var(--text-1, #111827);
+  color: var(--text-1);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap; /* nowrap-ok: fecha y monto corto de gasto */
@@ -96,7 +97,7 @@
 
 .gastoDetalle {
   font-size: 0.8125rem;
-  color: var(--text-2, #6b7280);
+  color: var(--text-2);
   white-space: nowrap; /* nowrap-ok: fecha y monto corto de gasto */
   flex-shrink: 0;
 }
@@ -133,14 +134,14 @@
 .modalBody {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-md, 16px);
-  padding: 4px 0;
+  gap: var(--space-lg);
+  padding: var(--space-xs) 0;
 }
 
 .modalTexto {
   margin: 0;
   font-size: 0.9375rem;
-  color: var(--text-1, #111827);
+  color: var(--text-1);
   line-height: 1.5;
 }
 

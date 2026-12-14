@@ -1,7 +1,7 @@
 .wrapper {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--modal-label-gap);
   position: relative;
 }
 
@@ -22,9 +22,9 @@
   width: 100%;
   min-width: 0;
   height: var(--control-h);
-  padding: 0 42px 0 var(--control-pad-x);
+  padding: 0 var(--space-4xl) 0 var(--control-pad-x);
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   border-radius: var(--control-radius);
   font-family: inherit;
   font-size: var(--control-font);
@@ -45,24 +45,19 @@
 }
 
 :global([data-theme="dark"]) .input,
-:global(.dark) .input,
-[data-theme="dark"] .input {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.12);
-}
-
-@media (max-width: 767.98px) {
-  .input {
-    font-size: var(--control-font-mobile);
-    padding: 0 40px 0 var(--control-pad-x);
-    cursor: pointer;
-  }
+:global(.dark) .input {
+  background: var(--surface-2);
+  border-color: var(--border-control);
 }
 
 .input::placeholder {
   color: var(--text-3);
   font-weight: 400;
   letter-spacing: 0.02em;
+}
+
+.input:hover:not(:disabled):not(:focus):not(.inputError) {
+  border-color: var(--border-hover);
 }
 
 .input:focus,
@@ -73,31 +68,51 @@
   box-shadow: var(--focus-ring);
 }
 
-.input:focus,
-.inputFocused,
-.input:focus-visible:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
-  outline-offset: 2px;
-}
-
-.input:focus,
-.inputFocused,
-.input:focus-visible:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
-  outline-offset: 2px;
-}
-
 :global([data-theme="dark"]) .input:focus,
 :global(.dark) .input:focus,
 :global([data-theme="dark"]) .inputFocused,
-:global(.dark) .inputFocused,
-[data-theme="dark"] .input:focus,
-[data-theme="dark"] .inputFocused {
+:global(.dark) .inputFocused {
   box-shadow: var(--focus-ring);
 }
 
-.inputError {
-  border-color: var(--error) !important;
+.input.inputError,
+:global([data-theme="dark"]) .input.inputError,
+:global(.dark) .input.inputError {
+  border-color: var(--error);
+}
+
+.input.inputError:focus,
+.input.inputError:focus-visible,
+.input.inputError.inputFocused,
+:global([data-theme="dark"]) .input.inputError:focus,
+:global(.dark) .input.inputError:focus,
+:global([data-theme="dark"]) .input.inputError:focus-visible,
+:global(.dark) .input.inputError:focus-visible,
+:global([data-theme="dark"]) .input.inputError.inputFocused,
+:global(.dark) .input.inputError.inputFocused {
+  border-color: var(--error);
+  box-shadow: var(--elevation-focus-error);
+}
+
+.mobileTrigger {
+  text-align: left;
+  cursor: pointer;
+}
+
+.mobilePlaceholder {
+  color: var(--text-3);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+.mobileCalendarIcon {
+  position: absolute;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-3);
+  pointer-events: none;
 }
 
 .inputDisabled {
@@ -105,42 +120,19 @@
   cursor: not-allowed;
 }
 
-.calendarBtn {
+/* Posicionamiento absoluto del IconButton de calendario dentro del input */
+.inputWrap .calendarTriggerPos {
   position: absolute;
   right: 2px;
-  width: 40px;
-  height: 40px;
-  min-width: 40px;
-  min-height: 40px;
-  border-radius: 8px;
-  border: none;
-  background: transparent;
   color: var(--text-3);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
-  padding: 0;
 }
 
-.calendarBtn::before {
-  content: '';
-  position: absolute;
-  inset: -2px;
-}
-
-.calendarBtn:hover:not(:disabled) {
+.inputWrap .calendarTriggerActive {
   background: var(--surface-alt);
   color: var(--primary);
 }
 
-.calendarBtnActive {
-  background: var(--surface-alt);
-  color: var(--primary);
-}
-
-.calendarBtnError {
+.inputWrap .calendarTriggerError {
   color: var(--error);
 }
 
@@ -157,7 +149,7 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 6px;
-  padding: 2px 7px;
+  padding: var(--space-2xs) var(--space-sm);
   box-shadow: var(--elevation-sm);
   pointer-events: none;
   z-index: var(--z-dropdown);
@@ -166,9 +158,10 @@
   white-space: nowrap; /* nowrap-ok: texto fijo corto DD/MM/AAAA */
 }
 
-[data-theme="dark"] .formatHintBadge {
+:global([data-theme="dark"]) .formatHintBadge,
+:global(.dark) .formatHintBadge {
   background: var(--surface-alt);
-  border-color: rgba(255, 255, 255, 0.08);
+  border-color: var(--border);
   box-shadow: var(--elevation-sm);
 }
 
@@ -191,11 +184,17 @@
 
 .errorMsg {
   font-size: 12px;
+  line-height: var(--leading-normal);
   color: var(--error);
   display: flex;
-  align-items: center;
-  gap: 4px;
+  align-items: flex-start;
+  gap: var(--space-xs);
   min-width: 0;
+}
+
+.errorIcon {
+  flex-shrink: 0;
+  margin-top: 2px;
 }
 
 /* ─── COMPACT VARIANT ─────────────────────────────── */
@@ -213,7 +212,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 10px;
+  padding: var(--space-sm) var(--space-md);
   border-radius: 10px;
   background: transparent;
   cursor: pointer;
@@ -282,14 +281,12 @@
 
 .popover {
   position: fixed;
-  z-index: var(--z-modal);
+  z-index: var(--z-popover-top);
   background: var(--surface);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
   border: 1px solid var(--border);
   border-radius: 20px;
   box-shadow: var(--elevation-md);
-  padding: 12px 14px 10px;
+  padding: var(--space-md) var(--space-lg);
   min-width: min(290px, 100%);
   width: min(290px, 100%);
   display: flex;
@@ -301,8 +298,8 @@
 
 :global([data-theme="dark"]) .popover,
 :global(.dark) .popover {
-  background: var(--surface);
-  border-color: rgba(255, 255, 255, 0.12);
+  background: var(--surface-3);
+  border-color: var(--border-control);
 }
 
 /* ─── CONTENIDO DE HOJA INFERIOR ────────────────────────── */
@@ -344,8 +341,8 @@
 }
 
 .wheelWrapper {
-  display: flex !important;
-  width: 100% !important;
+  display: flex;
+  width: 100%;
   gap: 8px;
   align-items: stretch;
   justify-content: space-between;
@@ -393,7 +390,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 10px 4px 4px;
+  padding: var(--space-md) var(--space-xs) var(--space-xs);
   border-top: none;
   margin-top: 6px;
   gap: 8px;
@@ -430,15 +427,15 @@
 .clearBtn {
   position: relative;
   background: none;
-  border: 1px solid rgba(239, 68, 68, 0.25);
+  border: none;
   cursor: pointer;
   font-family: inherit;
   font-size: 12px;
   font-weight: 600;
   color: var(--error);
-  padding: 5px 12px;
-  border-radius: 8px;
-  transition: background-color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out);
+  padding: var(--space-icon) var(--space-md);
+  border-radius: 9999px;
+  transition: background-color var(--motion-fast) var(--ease-out);
 }
 
 .clearBtn::before {
@@ -448,31 +445,26 @@
 }
 
 .clearBtn:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.clearBtn:focus-visible:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
+  box-shadow: var(--focus-ring);
 }
 
 .clearBtn:hover {
   background: var(--error-bg);
-  border-color: var(--error);
 }
 
 .todayBtn {
   position: relative;
   background: var(--surface-alt);
-  border: 1px solid var(--border);
+  border: none;
   cursor: pointer;
   font-family: inherit;
   font-size: 12px;
   font-weight: 600;
   color: var(--text-2, var(--primary));
-  padding: 5px 12px;
-  border-radius: 8px;
+  padding: var(--space-icon) var(--space-md);
+  border-radius: 9999px;
   transition: background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-out);
 }
 
@@ -483,13 +475,9 @@
 }
 
 .todayBtn:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.todayBtn:focus-visible:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
+  box-shadow: var(--focus-ring);
 }
 
 .todayBtn:hover {
@@ -497,23 +485,17 @@
   color: var(--text, var(--primary));
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .todayBtn:hover {
-    transform: translateY(-1px);
-  }
-}
-
 .confirmBtn {
   position: relative;
-  background: var(--primary);
-  border: 1px solid transparent;
+  background: var(--primary-solid);
+  border: none;
   cursor: pointer;
   font-family: inherit;
   font-size: 12px;
   font-weight: 600;
-  color: #fff;
-  padding: 5px 14px;
-  border-radius: 8px;
+  color: var(--primary-contrast);
+  padding: var(--space-icon) var(--control-pad-x);
+  border-radius: 9999px;
   transition: filter var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-out);
 }
 
@@ -524,23 +506,13 @@
 }
 
 .confirmBtn:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.confirmBtn:focus-visible:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
+  box-shadow: var(--focus-ring);
 }
 
 .confirmBtn:hover {
   filter: brightness(1.1);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .confirmBtn:hover {
-    transform: translateY(-1px);
-  }
 }
 
 .confirmBtn:active {
@@ -549,29 +521,44 @@
 
 /* ─── INTEGRACION CON CONTENEDORES EXTERNOS ───────── */
 
-.wrapper[class*="fieldInput"] {
-  padding: 0 !important;
+.wrapper.wrapper[class*="fieldInput"] {
+  padding: 0;
 }
 
-.wrapper[class*="fieldInput"] .input {
-  border: none !important;
-  background: transparent !important;
+.wrapper.wrapper[class*="fieldInput"] .input {
+  border: none;
+  background: transparent;
   box-shadow: none;
   height: 44px;
 }
 
-@media (max-width: 1023.98px) {
-  .wrapper[class*="fieldInput"] .input {
-    font-size: 16px !important;
+.wrapper.wrapper[class*="fieldInput"]:focus-within {
+  border-color: var(--primary);
+}
+
+.wrapper.wrapper[class*="fieldInput"]:has(.inputError) {
+  border-color: var(--error);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .todayBtn:hover,
+  .confirmBtn:hover {
+    transform: translateY(-1px);
   }
 }
 
-.wrapper[class*="fieldInput"]:focus-within {
-  border-color: var(--primary) !important;
+@media (max-width: 1023.98px) {
+  .wrapper.wrapper[class*="fieldInput"] .input {
+    font-size: 16px;
+  }
 }
 
-.wrapper[class*="fieldInput"]:has(.inputError) {
-  border-color: var(--error) !important;
+@media (max-width: 767.98px) {
+  .input {
+    font-size: var(--control-font-mobile);
+    padding: 0 40px 0 var(--control-pad-x);
+    cursor: pointer;
+  }
 }
 
 @keyframes slideUpSheet {
@@ -581,7 +568,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .input,
-  .calendarBtn,
   .clearBtn,
   .todayBtn,
   .confirmBtn,

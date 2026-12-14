@@ -5,9 +5,9 @@
   width: 60px;
   height: 60px;
   border-radius: 50%;
-  background: rgba(239, 68, 68, 0.12);
-  border: 1px solid rgba(239, 68, 68, 0.22);
-  color: #F87171;
+  background: var(--error-bg);
+  border: 1px solid rgba(var(--error-rgb), 0.24);
+  color: var(--error);
   margin-bottom: 1rem;
 }
 
@@ -43,89 +43,4 @@
   align-items: stretch;
   gap: 0.75rem;
   width: 100%;
-}
-
-.primaryButton,
-.secondaryButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-height: var(--control-h);
-  padding: 0.75rem 1.4rem;
-  border-radius: 12px;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  font-family: inherit;
-  width: 100%;
-  box-sizing: border-box;
-  text-decoration: none;
-}
-
-.primaryButton {
-  background: var(--primary);
-  border: none;
-  color: #ffffff;
-  box-shadow: var(--elevation-xs);
-}
-
-.primaryButton:hover {
-  opacity: 0.92;
-  box-shadow: var(--elevation-sm);
-}
-
-@media (hover: hover) and (pointer: fine) {
-
-  .primaryButton:hover {
-  transform: translateY(-1px);
-  }
-}
-
-.primaryButton:active {
-  transform: scale(0.98);
-}
-
-.secondaryButton {
-  background: var(--surface-alt);
-  border: 1px solid var(--border);
-  color: var(--text);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-}
-
-:global([data-theme="dark"]) .secondaryButton {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.14);
-  color: #ffffff;
-}
-
-.secondaryButton:hover {
-  background: var(--border);
-}
-
-@media (hover: hover) and (pointer: fine) {
-
-  .secondaryButton:hover {
-  transform: translateY(-1px);
-  }
-}
-
-:global([data-theme="dark"]) .secondaryButton:hover {
-  background: rgba(255, 255, 255, 0.15);
-  border-color: rgba(255, 255, 255, 0.25);
-}
-
-.secondaryButton:active {
-  transform: scale(0.98);
-}
-
-@media (prefers-reduced-motion: reduce) {
-
-  .primaryButton,
-.secondaryButton {
-    transition: none;
-    animation: none;
-  }
 }

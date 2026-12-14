@@ -2,6 +2,7 @@
   position: relative;
   display: flex;
   align-items: center;
+  /* thumb-ok: separacion interna entre etiqueta y chevron dentro del mismo boton */
   gap: var(--space-xs);
   flex-shrink: 0;
   background: transparent;
@@ -35,17 +36,12 @@
   font-weight: 600;
   line-height: 1;
   color: var(--primary);
-  background: rgba(var(--primary-rgb), 0.1);
+  background: var(--primary-subtle);
   padding: 0 var(--space-sm);
   height: 20px;
   border-radius: var(--radius-selector-pill);
   box-sizing: border-box;
   white-space: nowrap; /* nowrap-ok: texto fijo corto de acción o contador */
-}
-
-:global([data-theme="dark"]) .comerciosBadge {
-  color: #93c5fd;
-  background: rgba(147, 197, 253, 0.15);
 }
 
 .chevronIcon {

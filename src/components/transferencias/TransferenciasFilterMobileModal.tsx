@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { Check, Wallet, Banknote, ChevronDown, Star, TrendingUp } from '@/components/ui/icons'
 import Modal from '@/components/ui/Modal/Modal'
+import { Button, ModalFooter } from '@/components/ui'
 import type { Billetera } from '@/types'
 import { getBankLogoUrl, sortBilleteras, bancoDeCuenta } from '@/lib/utils/billeteras.utils'
 import { formatMonto } from '@/utils/format'
@@ -79,7 +80,36 @@ export const TransferenciasFilterMobileModal: React.FC<TransferenciasFilterMobil
     localPeriodoPreset !== 'ciclo'
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Filtros">
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Filtros"
+      footer={
+        <ModalFooter
+          secondary={
+            <Button
+              type="button"
+              variant="secondary"
+              fullWidth
+              onClick={handleClearAll}
+              disabled={!canClear}
+            >
+              Limpiar
+            </Button>
+          }
+          primary={
+            <Button
+              type="button"
+              variant="primary"
+              fullWidth
+              onClick={handleApply}
+            >
+              Aplicar Filtros
+            </Button>
+          }
+        />
+      }
+    >
       <div className={styles.mobileDrawerContainer} data-modal-frame>
         <div className={styles.mobileDrawerBody} data-modal-stack>
           {/* ── Período ── */}
@@ -159,7 +189,7 @@ export const TransferenciasFilterMobileModal: React.FC<TransferenciasFilterMobil
                   </button>
                 </div>
 
-                <div className={styles.accountsList} role="listbox">
+                <div className={styles.accountsList} role="listbox" aria-label="Filtrar por billetera">
                   {activeWallets.map((b) => {
                     const isSelected = localBilleteraId === b.id
                     const bank = bancoDeCuenta(b)
@@ -210,25 +240,6 @@ export const TransferenciasFilterMobileModal: React.FC<TransferenciasFilterMobil
             )}
           </div>
         </div>
-        </div>
-
-        {/* ── Action Row ── */}
-        <div className={styles.drawerActionsRowMobile}>
-          <button
-            type="button"
-            className={`${styles.clearBtnMobileNew} ${!canClear ? styles.clearBtnDisabled : ''}`}
-            onClick={handleClearAll}
-            disabled={!canClear}
-          >
-            Limpiar
-          </button>
-          <button
-            type="button"
-            className={styles.applyBtnMobileNew}
-            onClick={handleApply}
-          >
-            Aplicar Filtros
-          </button>
         </div>
       </div>
     </Modal>

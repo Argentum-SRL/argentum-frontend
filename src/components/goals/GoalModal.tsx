@@ -1,7 +1,6 @@
-import { useEffect, useReducer, useState, useCallback } from 'react'
+import { useEffect, useReducer, useState, useCallback, useRef, useId } from 'react'
 import { esPunteroFino } from '@/utils/foco'
 import {
-  X,
   ChevronLeft,
   AlertCircle
 } from '@/components/ui/icons'
@@ -13,11 +12,13 @@ import goalsService from '@/services/goals.service'
 import styles from './GoalModal.module.css'
 import MontoInput from '@/components/ui/MontoInput/MontoInput'
 import { sileo } from 'sileo'
-import { DateInput, ColorPicker } from '@/components/ui'
+import { DateInput, ColorPicker, Button, IconButton, ModalFooter, Textarea } from '@/components/ui'
 import { getErrorMessage } from '@/utils/errorMessages'
+import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
 import { useAuth } from '@/hooks/useAuth'
 import { useBorrador } from '@/hooks/useBorrador'
 import modalStyles from '@/components/ui/Modal/Modal.module.css'
+import fieldStyles from '@/components/ui/Field/Field.module.css'
 
 interface GoalModalProps {
   open: boolean
@@ -103,6 +104,12 @@ export default function GoalModal({
   const isEdit = !!goal
   const [state, dispatch] = useReducer(formReducer, initialState)
   const [animClass, setAnimClass] = useState('')
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+  const slidesRef = useRef<HTMLDivElement>(null)
+  const uid = useId()
+  const fechaLimiteId = `${uid}-fecha-limite`
+  const colorId = `${uid}-color`
+  const estadoLabelId = `${uid}-estado-label`
 
   const {
     step, nombre, monto_objetivo, moneda, fecha_limite, color, nota, estado, localError, isSubmitting
@@ -117,6 +124,7 @@ export default function GoalModal({
     if (open) {
       const defaultMoneda = (usuario?.moneda_principal as 'ARS' | 'USD') || 'ARS'
       const timer = setTimeout(() => {
+        setFieldErrors({})
         dispatch({ type: 'RESET', goal: goal || null, defaultMoneda, sugerencia })
         setAnimClass('')
       }, 0)
@@ -180,6 +188,8 @@ export default function GoalModal({
   }
 
   const handleSubmit = async () => {
+    if (isSubmitting) return
+    setFieldErrors({})
     const trimmedNombre = nombre.trim()
     if (!trimmedNombre) {
       dispatch({ type: 'SET_FIELD', field: 'localError', value: 'Escribí un nombre para la meta' })
@@ -226,6 +236,16 @@ export default function GoalModal({
       onSuccess()
       onClose()
     } catch (err: unknown) {
+      const porCampo = erroresPorCampo(err)
+      if (Object.keys(porCampo).length > 0) {
+        setFieldErrors(porCampo)
+        if (porCampo.nombre || porCampo.monto_objetivo) {
+          dispatch({ type: 'SET_STEP', step: 1, direction: 'back' })
+        }
+        requestAnimationFrame(() => {
+          enfocarPrimerError(slidesRef.current, Object.keys(porCampo))
+        })
+      }
       const msg = getErrorMessage(err, 'No se pudo guardar la meta. Probá de nuevo.')
       dispatch({ type: 'SET_FIELD', field: 'localError', value: msg })
     } finally {
@@ -245,13 +265,15 @@ export default function GoalModal({
       stepDots={{ total: 2, current: step - 1 }}
     >
       <div
+        ref={slidesRef}
         className={styles.slidesContainer}
       >
         {/* ──── STEP 1: Nombre y Monto Objetivo ──── */}
         {step === 1 && (
           <div className={`${styles.slide} ${animClass}`} data-modal-frame>
-            <form 
+            <form
               className={styles.formContainer}
+              noValidate
               onSubmit={(e) => {
                 e.preventDefault()
                 goNext()
@@ -262,9 +284,7 @@ export default function GoalModal({
                   <h2 className={styles.headerTitle}>{isEdit ? 'Editar meta' : 'Nueva meta'}</h2>
                 </div>
                 <div className={styles.headerRightActions}>
-                  <button type="button" className={styles.closeBtn} onClick={onClose} title="Cerrar" aria-label="Cerrar">
-                    <X size={18} strokeWidth={1.75} />
-                  </button>
+                  <IconButton variant="close" size="md" onClick={onClose} title="Cerrar" aria-label="Cerrar" />
                 </div>
               </div>
 
@@ -290,50 +310,79 @@ export default function GoalModal({
                   </div>
                 )}
 
+                {/* Bloque 1: Nombre de la meta */}
                 <div data-modal-block>
-                <div className={styles.formField} data-modal-field>
-                  <label htmlFor="goal-nombre" className={styles.fieldLabel}>
-                    Nombre de la meta
-                  </label>
-                  <input
-                    id="goal-nombre"
-                    type="text"
-                    className={styles.fieldInput}
-                    value={nombre}
-                    onChange={e => setField('nombre', e.target.value)}
-                    placeholder="Ej: Nueva Notebook, Fondo de Emergencia..."
-                    maxLength={100}
-                    autoFocus={esPunteroFino()}
-                  />
+                  <div className={styles.formField} data-modal-field>
+                    <label htmlFor="goal-nombre" className={styles.fieldLabel}>
+                      Nombre de la meta
+                    </label>
+                    <input
+                      id="goal-nombre"
+                      name="nombre"
+                      type="text"
+                      enterKeyHint="next"
+                      autoCapitalize="sentences"
+                      className={styles.fieldInput}
+                      value={nombre}
+                      onChange={e => {
+                        setField('nombre', e.target.value)
+                        if (fieldErrors.nombre) setFieldErrors((prev) => ({ ...prev, nombre: '' }))
+                      }}
+                      placeholder="Ej: Nueva Notebook, Fondo de Emergencia..."
+                      maxLength={100}
+                      autoFocus={esPunteroFino()}
+                      aria-invalid={fieldErrors.nombre ? true : undefined}
+                      aria-describedby={fieldErrors.nombre ? 'goal-nombre-error' : undefined}
+                    />
+                    {fieldErrors.nombre && (
+                      <p id="goal-nombre-error" role="alert" className={fieldStyles.error}>
+                        <AlertCircle size={14} aria-hidden="true" className={fieldStyles.errorIcon} />
+                        <span>{fieldErrors.nombre}</span>
+                      </p>
+                    )}
+                  </div>
                 </div>
 
-                <div className={styles.formField} data-modal-field>
-                  <MontoInput
-                    value={monto_objetivo}
-                    onChange={v => setField('monto_objetivo', v)}
-                    moneda={moneda}
-                    onMonedaChange={m => setField('moneda', m)}
-                    disabled={isEdit && (goal?.movimientos?.length ?? 0) > 0}
-                    allowDecimals={true}
-                    max={9999999999999.99}
-                    label="¿Cuánto necesitás?"
-                  />
-                  {isEdit && (goal?.movimientos?.length ?? 0) > 0 && (
-                    <p className={`${styles.fieldHint} ${styles.warning}`}>
-                      No podés cambiar la moneda porque ya hay movimientos registrados.
-                    </p>
-                  )}
-                </div>
+                {/* Bloque 2: Monto objetivo */}
+                <div data-modal-block>
+                  <div className={styles.formField} data-modal-field>
+                    <MontoInput
+                      name="monto_objetivo"
+                      value={monto_objetivo}
+                      onChange={v => {
+                        setField('monto_objetivo', v)
+                        if (fieldErrors.monto_objetivo) setFieldErrors((prev) => ({ ...prev, monto_objetivo: '' }))
+                      }}
+                      moneda={moneda}
+                      onMonedaChange={m => setField('moneda', m)}
+                      disabled={isEdit && (goal?.movimientos?.length ?? 0) > 0}
+                      allowDecimals={true}
+                      max={9999999999999.99}
+                      label="¿Cuánto necesitás?"
+                      error={fieldErrors.monto_objetivo}
+                    />
+                    {isEdit && (goal?.movimientos?.length ?? 0) > 0 && (
+                      <p className={`${styles.fieldHint} ${styles.warning}`}>
+                        No podés cambiar la moneda porque ya hay movimientos registrados.
+                      </p>
+                    )}
+                  </div>
                 </div>
               </div>
 
-              <div className={styles.formFooter}>
-                <button type="button" className={styles.cancelBtn} onClick={onClose}>
-                  Cancelar
-                </button>
-                <button type="submit" className={styles.submitBtn}>
-                  Continuar
-                </button>
+              <div className={modalStyles.footer}>
+                <ModalFooter
+                  secondary={
+                    <Button type="button" variant="secondary" fullWidth onClick={onClose}>
+                      Cancelar
+                    </Button>
+                  }
+                  primary={
+                    <Button type="submit" variant="primary" fullWidth>
+                      Continuar
+                    </Button>
+                  }
+                />
               </div>
             </form>
           </div>
@@ -342,8 +391,9 @@ export default function GoalModal({
         {/* ──── STEP 2: Detalles Finales ──── */}
         {step === 2 && (
           <div className={`${styles.slide} ${animClass}`} data-modal-frame>
-            <form 
+            <form
               className={styles.formContainer}
+              noValidate
               onSubmit={(e) => {
                 e.preventDefault()
                 handleSubmit()
@@ -351,15 +401,13 @@ export default function GoalModal({
             >
               <div className={styles.formHeader}>
                 <div className={styles.headerLeft}>
-                  <button type="button" className={styles.backBtn} onClick={goBack} title="Atrás" aria-label="Atrás">
-                    <ChevronLeft size={18} strokeWidth={2} />
-                  </button>
+                  <IconButton variant="subtle" size="md" onClick={goBack} title="Atrás" aria-label="Atrás">
+                    <ChevronLeft size={18} strokeWidth={2} aria-hidden="true" />
+                  </IconButton>
                   <h2 className={styles.headerTitle}>Detalles finales</h2>
                 </div>
                 <div className={styles.headerRightActions}>
-                  <button type="button" className={styles.closeBtn} onClick={onClose} title="Cerrar" aria-label="Cerrar">
-                    <X size={18} strokeWidth={1.75} />
-                  </button>
+                  <IconButton variant="close" size="md" onClick={onClose} title="Cerrar" aria-label="Cerrar" />
                 </div>
               </div>
 
@@ -371,71 +419,104 @@ export default function GoalModal({
                   </div>
                 )}
 
+                {/* Bloque 1: Datos principales (Fecha límite y color) */}
                 <div data-modal-block>
-                <div className={styles.row}>
-                  <div className={styles.formField} data-modal-field>
-                    <label className={styles.fieldLabel}>Fecha límite</label>
-                    <DateInput
-                      value={fecha_limite}
-                      onChange={val => setField('fecha_limite', val)}
-                    />
+                  <div className={styles.row}>
+                    <div className={styles.formField} data-modal-field>
+                      <label htmlFor={fechaLimiteId} className={styles.fieldLabel}>Fecha límite</label>
+                      <DateInput
+                        id={fechaLimiteId}
+                        name="fecha_limite"
+                        value={fecha_limite}
+                        onChange={val => {
+                          setField('fecha_limite', val)
+                          if (fieldErrors.fecha_limite) setFieldErrors((prev) => ({ ...prev, fecha_limite: '' }))
+                        }}
+                        error={fieldErrors.fecha_limite}
+                      />
+                    </div>
+                    <div className={styles.formField} data-modal-field>
+                      <label htmlFor={colorId} className={styles.fieldLabel}>Color distintivo</label>
+                      <ColorPicker
+                        id={colorId}
+                        value={color}
+                        onChange={val => setField('color', val)}
+                      />
+                    </div>
                   </div>
+                </div>
+
+                {/* Bloque 2: Notas o motivación */}
+                <div data-modal-block>
                   <div className={styles.formField} data-modal-field>
-                    <label className={styles.fieldLabel}>Color distintivo</label>
-                    <ColorPicker
-                      value={color}
-                      onChange={val => setField('color', val)}
+                    <Textarea
+                      id="goal-nota"
+                      name="nota"
+                      label="Notas o motivación"
+                      value={nota}
+                      onChange={e => {
+                        setField('nota', e.target.value)
+                        if (fieldErrors.nota) setFieldErrors((prev) => ({ ...prev, nota: '' }))
+                      }}
+                      placeholder="¿Por qué es importante esta meta? ¿Algún detalle extra?"
+                      maxLength={1000}
+                      rows={2}
+                      error={fieldErrors.nota}
                     />
                   </div>
                 </div>
 
-                <div className={styles.formField} data-modal-field>
-                  <label htmlFor="goal-nota" className={styles.fieldLabel}>
-                    Notas o motivación
-                  </label>
-                  <textarea
-                    id="goal-nota"
-                    className={styles.textarea}
-                    value={nota}
-                    onChange={e => setField('nota', e.target.value)}
-                    placeholder="¿Por qué es importante esta meta? ¿Algún detalle extra?"
-                    maxLength={1000}
-                    rows={1}
-                  />
-                </div>
-
+                {/* Bloque 3: Estado de la meta */}
                 {isEdit && (
-                  <div className={styles.formField} data-modal-field>
-                    <label className={styles.fieldLabel}>Estado de la meta</label>
-                    <SegmentedControl<EstadoMeta>
-                      options={[
-                        { value: EstadoMeta.ACTIVA, label: 'Activa', disabled: estado === EstadoMeta.COMPLETADA },
-                        { value: EstadoMeta.PAUSADA, label: 'Pausada', disabled: estado === EstadoMeta.COMPLETADA },
-                      ]}
-                      value={estado}
-                      onChange={s => setField('estado', s)}
-                      fullWidth
-                      size="lg"
-                      ariaLabel="Estado de la meta"
-                    />
-                    {estado === EstadoMeta.COMPLETADA && (
-                      <p className={styles.fieldHint}>Esta meta ya fue completada y no puede pausarse.</p>
-                    )}
-                    <p className={styles.fieldHint}>
-                      El estado "Completada" se asigna automáticamente cuando alcances tu objetivo.
-                    </p>
+                  <div data-modal-block>
+                    <div className={styles.formField} data-modal-field role="group" aria-labelledby={estadoLabelId}>
+                      <span id={estadoLabelId} className={styles.fieldLabel}>Estado de la meta</span>
+                      <SegmentedControl<EstadoMeta>
+                        options={[
+                          { value: EstadoMeta.ACTIVA, label: 'Activa', disabled: estado === EstadoMeta.COMPLETADA },
+                          { value: EstadoMeta.PAUSADA, label: 'Pausada', disabled: estado === EstadoMeta.COMPLETADA },
+                        ]}
+                        value={estado}
+                        onChange={s => setField('estado', s)}
+                        fullWidth
+                        size="lg"
+                        ariaLabel="Estado de la meta"
+                      />
+                      {estado === EstadoMeta.COMPLETADA && (
+                        <p className={styles.fieldHint}>Esta meta ya fue completada y no puede pausarse.</p>
+                      )}
+                      <p className={styles.fieldHint}>
+                        El estado "Completada" se asigna automáticamente cuando alcances tu objetivo.
+                      </p>
+                    </div>
                   </div>
                 )}
-                </div>
               </div>
 
-              <div className={styles.formFooter}>
-                <button type="button" className={styles.cancelBtn} onClick={goBack} disabled={isSubmitting}>
-                  Atrás
-                </button>
-                <button type="submit" className={styles.submitBtn} disabled={isSubmitting}>
-                  {isSubmitting ? 'Guardando...' : isEdit ? 'Guardar cambios' : 'Crear meta'}
-                </button>
+              <div className={modalStyles.footer}>
+                <ModalFooter
+                  secondary={
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      fullWidth
+                      onClick={goBack}
+                      disabled={isSubmitting}
+                    >
+                      Atrás
+                    </Button>
+                  }
+                  primary={
+                    <Button
+                      type="submit"
+                      variant="primary"
+                      fullWidth
+                      loading={isSubmitting}
+                    >
+                      {isEdit ? 'Guardar cambios' : 'Crear meta'}
+                    </Button>
+                  }
+                />
               </div>
             </form>
           </div>

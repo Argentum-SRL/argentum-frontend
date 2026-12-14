@@ -16,9 +16,11 @@ import {
   Bell, Search, Sun, Moon, LogOut, ChevronDown, User,
   Calculator, Shield
 } from '@/components/ui/icons'
+import { IconButton } from '@/components/ui'
 import { useAuth } from '@/hooks/useAuth'
 import { useTheme } from '@/hooks/useTheme'
 import { useNotificaciones } from '@/hooks/useNotificaciones'
+import { useViewport } from '@/hooks/useViewport'
 import { PanelNotificacionesContext } from '@/context/PanelNotificacionesContext'
 import NotificacionesDrawer from '@/components/notificaciones/NotificacionesDrawer'
 import SearchModal from './SearchModal'
@@ -38,7 +40,7 @@ function rubberbandDesktop(overshoot: number, dimension: number, constant = 0.35
   return (overshoot * dimension * constant) / (dimension + constant * Math.abs(overshoot))
 }
 
-function MoonIcon({ size = 28, color = 'rgba(255,255,255,0.85)' }: { size?: number, color?: string } = {}) {
+function MoonIcon({ size = 28, color = 'currentColor' }: { size?: number, color?: string } = {}) {
   const maskId = `moon-${useId().replace(/[^a-z0-9]/gi, '')}`
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true">
@@ -80,6 +82,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
     }
   }, [usuario?.id])
   const { theme, toggleTheme } = useTheme()
+  const { esCelular } = useViewport()
   const { unreadCount } = useNotificaciones()
   const [isDrawerOpen, setIsDrawerOpen] = useState(false)
   const abrirPanelNotificaciones = useCallback(() => setIsDrawerOpen(true), [])
@@ -194,11 +197,12 @@ export default function AppLayout({ children }: AppLayoutProps) {
   }, [])
 
   useLayoutEffect(() => {
-    if (isDesktopScrubbing) return
+    if (esCelular || isDesktopScrubbing) return
     syncDesktopIndicator(desktopActiveIndex)
-  }, [desktopActiveIndex, desktopNavItems.length, isDesktopScrubbing, syncDesktopIndicator])
+  }, [esCelular, desktopActiveIndex, desktopNavItems.length, isDesktopScrubbing, syncDesktopIndicator])
 
   useEffect(() => {
+    if (esCelular) return
     const track = desktopTrackRef.current
     if (!track) return
     const handleSync = () => {
@@ -213,7 +217,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
     }
     window.addEventListener('resize', handleSync)
     return () => window.removeEventListener('resize', handleSync)
-  }, [desktopActiveIndex, syncDesktopIndicator])
+  }, [esCelular, desktopActiveIndex, syncDesktopIndicator])
 
   const getDesktopClosestSlot = useCallback((clientX: number): { slot: number; indicatorX: number } => {
     const track = desktopTrackRef.current
@@ -345,6 +349,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
     <div className={styles.root}>
 
       {/* ── Top Header Desktop & Tablet ─────────────────── */}
+      {!esCelular && (
       <header className={styles.desktopHeader}>
         {/* Left: Brand Logo */}
         <div className={styles.headerLeft}>
@@ -420,29 +425,38 @@ export default function AppLayout({ children }: AppLayoutProps) {
         <div className={styles.headerRight}>
           {/* Pill 1: Controls */}
           <div className={styles.actionPill}>
-            <button
-              className={styles.topBarBtn}
+            <IconButton
+              variant="ghost"
+              size="md"
+              className={styles.topBarIcon}
               onClick={() => setIsSearchOpen(true)}
               title="Buscar"
+              aria-label="Buscar"
               onMouseEnter={() => setHoveredBtn('search')}
               onMouseLeave={() => setHoveredBtn(null)}
             >
               <Search size={18} strokeWidth={1.75} isHovered={hoveredBtn === 'search'} />
-            </button>
-            <button
-              className={styles.topBarBtn}
+            </IconButton>
+            <IconButton
+              variant="ghost"
+              size="md"
+              className={styles.topBarIcon}
               onClick={() => setIsDrawerOpen(true)}
               title="Notificaciones"
+              aria-label={unreadCount > 0 ? `Notificaciones (${unreadCount} sin leer)` : 'Notificaciones'}
               onMouseEnter={() => setHoveredBtn('bell')}
               onMouseLeave={() => setHoveredBtn(null)}
             >
               <Bell size={18} strokeWidth={1.75} isHovered={hoveredBtn === 'bell'} />
               {unreadCount > 0 && <span className={styles.notifDot} />}
-            </button>
-            <button
-              className={styles.topBarBtn}
-              onClick={toggleTheme}
+            </IconButton>
+            <IconButton
+              variant="ghost"
+              size="md"
+              className={styles.topBarIcon}
+              onClick={(e) => toggleTheme(e)}
               title={theme === 'dark' ? 'Modo claro' : 'Modo oscuro'}
+              aria-label={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
               onMouseEnter={() => setHoveredBtn('theme')}
               onMouseLeave={() => setHoveredBtn(null)}
             >
@@ -451,12 +465,13 @@ export default function AppLayout({ children }: AppLayoutProps) {
               ) : (
                 <Moon size={18} strokeWidth={1.75} isHovered={hoveredBtn === 'theme'} />
               )}
-            </button>
+            </IconButton>
           </div>
 
           {/* Pill 2: User Profile */}
           <div className={styles.profileWrapper} ref={profileRef}>
             <button
+              type="button"
               className={styles.profilePill}
               onClick={() => setIsProfileOpen(!isProfileOpen)}
               title={usuario?.nombre ? `${usuario.nombre} (${usuario.email || ''})` : 'Perfil'}
@@ -489,7 +504,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
                   <User size={16} />
                   <span>Mi perfil</span>
                 </Link>
-                <button className={styles.dropdownItem} onClick={() => { setIsProfileOpen(false); void logout(); }}>
+                <button type="button" className={styles.dropdownItem} onClick={() => { setIsProfileOpen(false); void logout(); }}>
                   <LogOut size={16} />
                   <span>Cerrar sesión</span>
                 </button>
@@ -498,20 +513,23 @@ export default function AppLayout({ children }: AppLayoutProps) {
           </div>
         </div>
       </header>
+      )}
 
-      {/* ── Mobile bottom nav ────────────────────── */}
-      <MobileBottomNav isMoreOpen={isMoreOpen} onToggleMore={() => setIsMoreOpen((v) => !v)} />
-
-      {/* ── Mobile More Options Sheet ─────────────── */}
-      <MobileMoreSheet
-        isOpen={isMoreOpen}
-        onClose={() => setIsMoreOpen(false)}
-        isAdmin={!!is_admin}
-        theme={theme}
-        toggleTheme={toggleTheme}
-        onLogout={() => void logout()}
-        currentPath={location.pathname}
-      />
+      {/* ── Mobile bottom nav y hoja Más (solo en celular) ── */}
+      {esCelular && (
+        <>
+          <MobileBottomNav isMoreOpen={isMoreOpen} onToggleMore={() => setIsMoreOpen((v) => !v)} />
+          <MobileMoreSheet
+            isOpen={isMoreOpen}
+            onClose={() => setIsMoreOpen(false)}
+            isAdmin={!!is_admin}
+            theme={theme}
+            toggleTheme={toggleTheme}
+            onLogout={() => void logout()}
+            currentPath={location.pathname}
+          />
+        </>
+      )}
 
       {/* ── Main content ─────────────────────────── */}
       <main className={styles.main}>

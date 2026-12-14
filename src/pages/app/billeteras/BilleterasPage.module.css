@@ -7,12 +7,6 @@
   gap: 20px;
 }
 
-@media (min-width: 768px) {
-  .root {
-    gap: 24px;
-  }
-}
-
 /* ── Header ────────────────────────────────────────────────────────────────── */
 .pageHeader {
   display: flex;
@@ -37,76 +31,17 @@
   line-height: 1.1;
 }
 
-@media (min-width: 768px) {
-  .titleGroup h1 { font-size: 26px; }
-}
-
 .subtitle {
   display: none;
   font-size: 12.5px;
   font-weight: 500;
   color: var(--text-2);
   margin: 0;
-  line-height: 1.3;
-}
-
-@media (min-width: 768px) {
-  .subtitle {
-    display: block;
-  }
-}
-
-
-
-/* Botón "Nueva" — visible en mobile Y desktop */
-.nuevaBtn {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 14px;
-  height: 38px;
-  border-radius: 12px;
-  background: var(--primary);
-  color: white;
-  font-size: 13px;
-  font-weight: 700;
-  border: none;
-  cursor: pointer;
-  white-space: nowrap; /* nowrap-ok: botón primario corto en cabecera ("Nueva") */
-  flex-shrink: 0;
-  transition: opacity 120ms ease, transform 120ms ease;
-}
-
-.nuevaBtn::before {
-  content: '';
-  position: absolute;
-  inset: -3px 0;
-}
-
-.nuevaBtn:hover {
-  opacity: 0.88;
-}
-
-@media (hover: hover) and (pointer: fine) {
-
-  .nuevaBtn:hover {
-  transform: translateY(-1px);
-  }
+  line-height: var(--leading-normal);
 }
 
 /* " billetera" — oculto en mobile, visible en desktop */
 .btnSuffix { display: none; }
-
-@media (min-width: 768px) {
-  .nuevaBtn { 
-    padding: 0 18px; 
-    height: 40px; 
-  }
-  .btnSuffix { display: inline; }
-}
-
-
 
 /* ── Grid de billeteras ────────────────────────────────────────────────────── */
 /* Mobile: columna única con solapamiento */
@@ -118,86 +53,10 @@
   position: relative; /* Clave para el boton flotante de agregar */
 }
 
-@media (max-width: 767.98px) {
-  .grid > *:not(button) {
-    /* r03-ok: solapamiento intencional para pila de tarjetas tipo billetera real */
-    margin-bottom: -100px;
-    position: relative;
-    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1), margin 0.4s cubic-bezier(0.175, 0.885, 0.32, 1);
-  }
-}
-
-/* Desktop: 3 columnas */
-@media (min-width: 768px) {
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    align-items: start;
-    padding-bottom: 0;
-  }
-  .grid > * {
-    margin-bottom: 0;
-  }
-}
-
-/* Computadora: 3 columnas (en 768 no entran los totales de una billetera) */
-@media (min-width: 1024px) {
-  .grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
 /* ── Skeleton ──────────────────────────────────────────────────────────────── */
 /* skeletonCard unificado en CardsGridSkeleton */
 
 /* ── Estado vacío ──────────────────────────────────────────────────────────── */
-.emptyState {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  gap: 12px;
-  flex: 1;
-  padding: 48px 16px;
-}
-
-.emptyIcon { margin-bottom: 4px; }
-
-.emptyTitle {
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--text);
-  margin: 0;
-}
-
-.emptySubtitle {
-  font-size: 14px;
-  color: var(--text-2);
-  margin: 0;
-  max-width: 300px;
-  line-height: 1.5;
-}
-
-.emptyBtn {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 8px;
-  padding: 0 22px;
-  height: 44px;
-  border-radius: 12px;
-  background: var(--primary);
-  color: white;
-  font-size: 14px;
-  font-weight: 700;
-  border: none;
-  cursor: pointer;
-  transition: opacity 120ms ease;
-}
-
-.emptyBtn:hover { opacity: 0.88; }
 
 /* ── Sección de archivadas ─────────────────────────────────────────────────── */
 .archivedSection {
@@ -234,56 +93,12 @@
   margin: 0;
 }
 
-.showArchivedBtn {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: none;
-  border: none;
-  color: var(--primary);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  padding: 6px 12px;
-  border-radius: 8px;
-  transition: background 0.2s ease;
-}
-
-.showArchivedBtn::before {
-  content: '';
-  position: absolute;
-  inset: -8px 0;
-}
-
-.showArchivedBtn:hover {
-  background: rgba(13, 32, 69, 0.05);
-}
-
-[data-theme="dark"] .showArchivedBtn:hover {
-  background: rgba(72, 120, 184, 0.1);
-}
-
-.root::after {
-  content: '';
-  display: none;
-}
-
-@media (min-width: 768px) {
-  .root::after {
-    display: block;
-    height: 32px;
-    flex-shrink: 0;
-    width: 100%;
-  }
-}
-
 /* ── Mobile Summary Card (Unified Metric Surface) ── */
 .mobileSummaryCard {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 20px;
-  padding: 16px 18px;
+  padding: var(--space-lg);
   display: flex;
   flex-direction: column;
   box-shadow: var(--elevation-sm);
@@ -328,21 +143,9 @@
   color: var(--text-2);
 }
 
-@media (min-width: 768px) {
-  .mobileSummaryCard {
-    display: none;
-  }
-}
-
 /* ── Selector de pestañas oficial solo para mobile ── */
 .tabsMobileOnly {
   margin-bottom: var(--space-sm);
-}
-
-@media (min-width: 768px) {
-  .tabsMobileOnly {
-    display: none;
-  }
 }
 
 /* ── Header Actions ── */
@@ -350,61 +153,68 @@
   display: flex;
   align-items: center;
   gap: 12px;
+  flex-shrink: 0;
 }
 
-.btnGhost {
-  position: relative;
-  background: transparent;
-  color: var(--text-2);
-  border: none;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  padding: 8px 12px;
-  border-radius: 8px;
-  transition: background 0.2s;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.btnGhost::before {
-  content: '';
-  position: absolute;
-  inset: -6px 0;
-}
-
-.btnGhost:hover {
-  background: var(--surface-alt);
-}
-
-.btnTabActive {
-  background: var(--surface-alt) !important;
-}
-
-.desktopOnly {
-  display: none !important;
+@media (max-width: 767.98px) {
+  .grid > *:not(button) {
+    /* r03-ok: solapamiento intencional para pila de tarjetas tipo billetera real */
+    margin-bottom: -100px; /* space-ok: solapamiento geometrico de pila de tarjetas movil */
+    position: relative;
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1), margin 0.4s cubic-bezier(0.175, 0.885, 0.32, 1);
+  }
 }
 
 @media (min-width: 768px) {
-  .desktopOnly {
-    display: inline-flex !important;
+  .root {
+    gap: 24px;
+  }
+
+  .titleGroup h1 {
+    font-size: 26px;
+  }
+
+  .subtitle {
+    display: block;
+  }
+
+  .btnSuffix {
+    display: inline;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    align-items: start;
+    padding-bottom: 0;
+  }
+
+  .grid > * {
+    margin-bottom: 0;
+  }
+}
+
+/* Tablet: 2 columnas fluidas para evitar tarjetas aplastadas */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Desktop: 3 columnas */
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
 /* ── Reduced motion ────────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-  .skeletonCard { animation: none; background: var(--surface-alt); }
-  .nuevaBtn, .showArchivedBtn { transition: none; }
   .grid > *:not(button),
-.emptyBtn,
-.card,
-.btnGhost {
+  .card {
     transition: none;
     animation: none;
   }
 }
-
-
-
 

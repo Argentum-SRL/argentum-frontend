@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react'
 import { 
-  X, 
   Calendar, 
   Plus, 
   Minus,
@@ -17,6 +16,7 @@ import {
   ChevronUp
 } from '@/components/ui/icons'
 import Modal from '@/components/ui/Modal/Modal'
+import { Button, IconButton, ModalFooter } from '@/components/ui'
 import goalsService from '@/services/goals.service'
 import type { Goal, GoalMovement } from '@/types/goals'
 import { EstadoMeta } from '@/types/goals'
@@ -235,6 +235,34 @@ export default function GoalDetailModal({
       autoHeight
       ariaLabel={`Detalle de ${goal.nombre}`}
       className={styles.modalDialog}
+      footer={
+        <ModalFooter
+          secondary={
+            <Button
+              type="button"
+              variant="secondary"
+              fullWidth
+              leftIcon={<Pencil size={14} />}
+              onClick={handleEdit}
+            >
+              Editar
+            </Button>
+          }
+          primary={
+            <Button
+              type="button"
+              variant="primary"
+              fullWidth
+              leftIcon={
+                isCompleted ? <Trophy size={15} /> : <Plus size={15} strokeWidth={2.5} />
+              }
+              onClick={handleContribute}
+            >
+              {isCompleted ? 'Poner o sacar plata' : 'Aportar dinero'}
+            </Button>
+          }
+        />
+      }
     >
       <div 
         className={styles.modalContainer}
@@ -246,15 +274,13 @@ export default function GoalDetailModal({
             <h2 className={styles.headerTitle}>Detalle de meta</h2>
           </div>
           <div className={styles.headerRightActions}>
-            <button 
-              type="button" 
-              className={styles.closeBtn} 
+            <IconButton
+              variant="close"
+              size="md"
               onClick={onClose}
               aria-label="Cerrar"
               title="Cerrar"
-            >
-              <X size={18} strokeWidth={1.75} />
-            </button>
+            />
           </div>
         </div>
 
@@ -266,11 +292,11 @@ export default function GoalDetailModal({
               className={styles.goalAvatar}
               style={{
                 backgroundColor: isCompleted 
-                  ? 'rgba(26, 122, 74, 0.12)' 
+                  ? 'rgba(var(--success-rgb), 0.12)' 
                   : (goal.color ? `${goal.color}15` : 'var(--surface-alt)'),
                 color: isCompleted ? 'var(--success)' : (goal.color || 'var(--primary)'),
                 borderColor: isCompleted 
-                  ? 'rgba(26, 122, 74, 0.25)' 
+                  ? 'rgba(var(--success-rgb), 0.25)' 
                   : (goal.color ? `${goal.color}30` : 'var(--border)')
               }}
             >
@@ -435,15 +461,15 @@ export default function GoalDetailModal({
                           <span className={`${styles.movAmount} ${isAporte ? styles.amountPositive : styles.amountNegative}`}>
                             {isAporte ? '+' : '-'}{formatMonto(m.monto, (m.moneda_movimiento || goal.moneda) as 'ARS' | 'USD')}
                           </span>
-                          <button 
-                            type="button" 
-                            className={styles.deleteMovBtn} 
+                          <IconButton
+                            variant="danger-ghost"
+                            size="sm"
                             onClick={() => handleDeleteMovement(m.id)}
                             title="Eliminar movimiento"
                             aria-label="Eliminar movimiento"
                           >
-                            <Trash2 size={13} />
-                          </button>
+                            <Trash2 size={13} aria-hidden="true" />
+                          </IconButton>
                         </div>
                       </div>
                     )
@@ -451,25 +477,17 @@ export default function GoalDetailModal({
                 </div>
 
                 {sortedMovements.length > 5 && (
-                  <button
-                    type="button"
-                    className={styles.toggleMovementsBtn}
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    fullWidth
+                    leftIcon={showAllMovements ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
                     onClick={() => setShowAllMovements(prev => !prev)}
                   >
-                    {showAllMovements ? (
-                      <>
-                        <ChevronUp size={14} />
-                        <span>Mostrar menos</span>
-                      </>
-                    ) : (
-                      <>
-                        <ChevronDown size={14} />
-                        <span>
-                          Mostrar {remainingMovementsCount} {remainingMovementsCount === 1 ? 'movimiento más' : 'movimientos más'}
-                        </span>
-                      </>
-                    )}
-                  </button>
+                    {showAllMovements
+                      ? 'Mostrar menos'
+                      : `Mostrar ${remainingMovementsCount} ${remainingMovementsCount === 1 ? 'movimiento más' : 'movimientos más'}`}
+                  </Button>
                 )}
               </>
             ) : (
@@ -510,37 +528,6 @@ export default function GoalDetailModal({
           </div>
 
         </div>
-
-        {/* ── Modal Footer (Actions) ──────────────────────────────────── */}
-        <div className={styles.footer}>
-          <button
-            type="button"
-            className={styles.secondaryBtn}
-            onClick={handleEdit}
-          >
-            <Pencil size={14} />
-            <span>Editar</span>
-          </button>
-
-          <button 
-            type="button"
-            className={`${styles.primaryBtn} ${isCompleted ? styles.completedBtn : ''}`}
-            onClick={handleContribute}
-          >
-            {isCompleted ? (
-              <>
-                <Trophy size={15} />
-                <span>Poner o sacar plata</span>
-              </>
-            ) : (
-              <>
-                <Plus size={15} strokeWidth={2.5} />
-                <span>Aportar dinero</span>
-              </>
-            )}
-          </button>
-        </div>
-
       </div>
     </Modal>
   )

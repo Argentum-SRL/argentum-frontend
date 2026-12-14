@@ -6,6 +6,7 @@ import { formatMonto, formatFechaCorta } from '@/utils/format'
 import { SubcategoriaIcon } from '@/components/ui/SubcategoriaIcon'
 import { getSubcategoriaVisual, getCategoriaVisual } from '@/lib/utils/categoria.utils'
 import { sugerirCategoriaNombre } from '@/lib/utils/sugerirCategoriaSuscripcion'
+import { IconButton } from '@/components/ui'
 import styles from './SuscripcionCard.module.css'
 import { nombreCuenta } from '@/lib/utils/cuentas.utils'
 
@@ -138,12 +139,6 @@ const SuscripcionCard: React.FC<SuscripcionCardProps> = ({
         }
       }}
     >
-      {suscripcion.estado !== 'activa' && (
-        <span className={`${styles.estadoBadge} ${suscripcion.estado === 'pausada' ? styles.badgePausada : styles.badgeCancelada}`}>
-          {suscripcion.estado}
-        </span>
-      )}
-
       {/* ZONA TOP: Logo, Nombre y Frecuencia */}
       <div className={styles.header}>
         <div className={styles.logoWrapper}>
@@ -158,8 +153,8 @@ const SuscripcionCard: React.FC<SuscripcionCardProps> = ({
             <div 
               className={styles.logoFallback}
               style={{
-                backgroundColor: isBrand ? 'rgba(255, 255, 255, 0.2)' : 'var(--surface-alt)',
-                color: isBrand ? 'white' : 'var(--text-2)'
+                backgroundColor: isBrand ? 'var(--on-dark-surface-hover)' : 'var(--surface-alt)',
+                color: isBrand ? 'var(--on-dark-text)' : 'var(--text-2)'
               }}
             >
               {hasCategoryIcon && !iconError ? (
@@ -179,16 +174,23 @@ const SuscripcionCard: React.FC<SuscripcionCardProps> = ({
         <div className={styles.info}>
           <div className={styles.nameRow}>
             <h3 className={styles.name} title={suscripcion.nombre}>{suscripcion.nombre}</h3>
-            <span 
-              className={styles.frecuencia} 
-              ref={el => {
-                if (el) {
-                  el.style.backgroundColor = isBrand ? 'rgba(0,0,0,0.1)' : 'var(--surface-alt)'
-                }
-              }}
-            >
-              {suscripcion.frecuencia}
-            </span>
+            <div className={styles.nameBadges}>
+              {suscripcion.estado !== 'activa' && (
+                <span className={`${styles.estadoBadge} ${suscripcion.estado === 'pausada' ? styles.badgePausada : styles.badgeCancelada}`}>
+                  {suscripcion.estado}
+                </span>
+              )}
+              <span 
+                className={styles.frecuencia} 
+                ref={el => {
+                  if (el) {
+                    el.style.backgroundColor = isBrand ? 'rgba(var(--ink-rgb), 0.14)' : 'var(--surface-alt)'
+                  }
+                }}
+              >
+                {suscripcion.frecuencia}
+              </span>
+            </div>
           </div>
           <div 
             className={styles.proximoCobro} 
@@ -245,27 +247,47 @@ const SuscripcionCard: React.FC<SuscripcionCardProps> = ({
         </div>
 
         <div className={styles.actions}>
-          <button className={styles.actionBtn} onClick={() => onEdit(suscripcion)} title="Editar">
-            <Edit2 size={14} />
-          </button>
-          <button className={styles.actionBtn} onClick={() => onUpdatePrecio(suscripcion)} title="Actualizar precio">
-            <TrendingUp size={14} />
-          </button>
-          <button 
-            className={styles.actionBtn} 
-            onClick={() => onToggleEstado(suscripcion)} 
+          <IconButton
+            variant="ghost"
+            size="md"
+            className={styles.cardActionSurface}
+            onClick={() => onEdit(suscripcion)}
+            title="Editar"
+            aria-label={`Editar ${suscripcion.nombre}`}
+          >
+            <Edit2 size={14} aria-hidden="true" />
+          </IconButton>
+          <IconButton
+            variant="ghost"
+            size="md"
+            className={styles.cardActionSurface}
+            onClick={() => onUpdatePrecio(suscripcion)}
+            title="Actualizar precio"
+            aria-label={`Actualizar precio de ${suscripcion.nombre}`}
+          >
+            <TrendingUp size={14} aria-hidden="true" />
+          </IconButton>
+          <IconButton
+            variant="ghost"
+            size="md"
+            className={styles.cardActionSurface}
+            onClick={() => onToggleEstado(suscripcion)}
             title={suscripcion.estado === 'activa' ? 'Pausar' : 'Reactivar'}
+            aria-label={suscripcion.estado === 'activa' ? `Pausar ${suscripcion.nombre}` : `Reactivar ${suscripcion.nombre}`}
             disabled={suscripcion.estado === 'cancelada'}
           >
-            {suscripcion.estado === 'activa' ? <Pause size={14} /> : <Play size={14} />}
-          </button>
-          <button 
-            className={`${styles.actionBtn} ${styles.actionBtnDelete}`} 
-            onClick={() => onDelete(suscripcion)} 
+            {suscripcion.estado === 'activa' ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
+          </IconButton>
+          <IconButton
+            variant="danger-ghost"
+            size="md"
+            className={`${styles.cardActionSurface} ${styles.cardActionDanger}`}
+            onClick={() => onDelete(suscripcion)}
             title="Eliminar"
+            aria-label={`Eliminar ${suscripcion.nombre}`}
           >
-            <Trash2 size={14} />
-          </button>
+            <Trash2 size={14} aria-hidden="true" />
+          </IconButton>
         </div>
       </div>
     </div>

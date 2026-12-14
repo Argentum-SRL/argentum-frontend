@@ -1,7 +1,7 @@
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { Home, ArrowLeft, AlertCircle } from '@/components/ui/icons'
 import { useAuth } from '@/hooks/useAuth'
-import { AtmosphericBackground, AtmosphericCard } from '@/components/ui'
+import { AtmosphericBackground, AtmosphericCard, Button, ButtonLink } from '@/components/ui'
 import styles from './NotFoundPage.module.css'
 import { useTituloPagina } from '@/hooks/useTituloPagina'
 
@@ -24,14 +24,12 @@ export default function NotFoundPage() {
           La dirección a la que querés entrar no está disponible, se movió o nunca existió.
         </p>
         <div className={styles.actions}>
-          <Link to={destination} className={styles.primaryButton}>
-            <Home size={16} />
-            <span>Volver al inicio</span>
-          </Link>
-          <button type="button" onClick={() => navigate(-1)} className={styles.secondaryButton}>
-            <ArrowLeft size={16} />
-            <span>Volver atrás</span>
-          </button>
+          <ButtonLink to={destination} variant="primary" fullWidth leftIcon={<Home size={16} />}>
+            Volver al inicio
+          </ButtonLink>
+          <Button variant="secondary" fullWidth leftIcon={<ArrowLeft size={16} />} onClick={() => navigate(-1)}>
+            Volver atrás
+          </Button>
         </div>
       </AtmosphericCard>
     </AtmosphericBackground>

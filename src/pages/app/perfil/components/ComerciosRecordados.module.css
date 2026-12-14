@@ -10,48 +10,6 @@
   box-sizing: border-box;
 }
 
-.searchWrapper {
-  position: relative;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.searchIcon {
-  position: absolute;
-  left: var(--space-md);
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--text-3);
-  pointer-events: none;
-}
-
-.searchInput {
-  width: 100%;
-  height: 38px;
-  padding: 0 var(--space-md) 0 36px;
-  border-radius: var(--radius-control);
-  border: 1px solid var(--border);
-  background: var(--surface-2);
-  color: var(--text);
-  font-size: 0.875rem;
-  outline: none;
-  box-sizing: border-box;
-  transition: border-color 0.15s ease;
-}
-
-@media (max-width: 767.98px) {
-  .searchInput {
-    font-size: 16px;
-  }
-}
-
-.searchInput:focus,
-.searchInput:focus-visible {
-  border-color: var(--search-border-focus);
-  outline: 2px solid var(--search-focus-outline);
-  outline-offset: 0;
-}
-
 .listWrapper {
   display: flex;
   flex-direction: column;
@@ -80,12 +38,6 @@
   border-top: 1px solid var(--border-subtle);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .merchantRow:hover {
-    background: var(--surface-alt);
-  }
-}
-
 .merchantLeft {
   display: flex;
   align-items: center;
@@ -106,9 +58,10 @@
   flex-shrink: 0;
 }
 
-:global([data-theme="dark"]) .merchantAvatar {
-  background: rgba(255, 255, 255, 0.08);
-  color: #93c5fd;
+:global([data-theme="dark"]) .merchantAvatar,
+:global(.dark) .merchantAvatar {
+  background: var(--primary-subtle);
+  color: var(--primary);
 }
 
 .merchantInfo {
@@ -133,46 +86,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.deleteBtn {
-  position: relative;
-  width: 34px;
-  height: 34px;
-  border-radius: var(--radius-selector-pill);
-  border: none;
-  background: transparent;
-  color: var(--text-3);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  outline: none;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  transition: color 0.15s ease, background-color 0.15s ease;
-}
-
-.deleteBtn::before {
-  content: '';
-  position: absolute;
-  inset: -5px;
-}
-
-.deleteBtn:focus-visible {
-  outline: 2px solid var(--error);
-  outline-offset: 1px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .deleteBtn:hover {
-    color: var(--error);
-    background: var(--error-bg);
-  }
-}
-
-.deleteBtn:active {
-  transform: scale(0.92);
 }
 
 /* Empty State */
@@ -217,10 +130,14 @@
   line-height: 1.4;
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .merchantRow:hover {
+    background: var(--surface-alt);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .searchInput,
-  .merchantRow,
-  .deleteBtn {
-    transition: none !important;
+  .merchantRow {
+    transition: none;
   }
 }

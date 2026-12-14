@@ -1,10 +1,12 @@
-import React, { useState, useRef, useEffect, useCallback, useLayoutEffect } from 'react'
+import React, { useState, useRef, useEffect, useCallback, useLayoutEffect, useId } from 'react'
 import { createPortal } from 'react-dom'
 import { Check } from '@/components/ui/icons'
 import Modal from '@/components/ui/Modal/Modal'
 import { useDevolverFoco } from '@/hooks/useDevolverFoco'
 import { useViewport } from '@/hooks/useViewport'
 import styles from './ColorPicker.module.css'
+
+const VIEWPORT_MARGIN = 8
 
 const PRESET_COLORS = [
   '#EF4444', '#F97316', '#EAB308', '#22C55E',
@@ -28,6 +30,8 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
   className,
   id,
 }) => {
+  const generatedId = useId()
+  const triggerId = id ?? generatedId
   const [open, setOpen] = useState(false)
   useDevolverFoco(open)
   const { esCelular: isMobile } = useViewport()
@@ -42,31 +46,25 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
     setHexInput(value)
   }
 
-  // Lock body scroll on mobile bottom sheet open
-  useEffect(() => {
-    if (open && isMobile) {
-      const origOverflow = document.body.style.overflow
-      document.body.style.overflow = 'hidden'
-      return () => {
-        document.body.style.overflow = origOverflow
-      }
-    }
-  }, [open, isMobile])
-
-  // Calculate desktop popover position
+  // Calcular posición del popover en escritorio acotada al viewport
   const calcPosition = useCallback(() => {
     if (isMobile || !wrapperRef.current) return
     const rect = wrapperRef.current.getBoundingClientRect()
-    const panelHeight = 220
-    const spaceBelow = window.innerHeight - rect.bottom
-    const spaceAbove = rect.top
-    const top = spaceBelow >= panelHeight || spaceBelow >= spaceAbove
+    const panelRect = panelRef.current?.getBoundingClientRect()
+    const panelHeight = panelRect?.height || 220
+    const panelWidth = 240
+    const spaceBelow = window.innerHeight - rect.bottom - VIEWPORT_MARGIN
+    const spaceAbove = rect.top - VIEWPORT_MARGIN
+    const rawTop = spaceBelow >= panelHeight || spaceBelow >= spaceAbove
       ? rect.bottom + 4
       : rect.top - panelHeight - 4
+    const maxTop = Math.max(VIEWPORT_MARGIN, window.innerHeight - VIEWPORT_MARGIN - panelHeight)
+    const top = Math.max(VIEWPORT_MARGIN, Math.min(rawTop, maxTop))
     let left = rect.left
-    const panelWidth = 240
-    if (left + panelWidth > window.innerWidth - 8) left = window.innerWidth - panelWidth - 8
-    if (left < 8) left = 8
+    if (left + panelWidth > window.innerWidth - VIEWPORT_MARGIN) {
+      left = window.innerWidth - panelWidth - VIEWPORT_MARGIN
+    }
+    if (left < VIEWPORT_MARGIN) left = VIEWPORT_MARGIN
     setPanelStyle({ top, left, width: panelWidth })
   }, [isMobile])
 
@@ -150,6 +148,7 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
                   size={size === 'mobile' ? 14 : 12}
                   strokeWidth={3}
                   className={styles.checkIcon}
+                  aria-hidden="true"
                 />
               )}
             </button>
@@ -170,6 +169,7 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
           value={hexInput}
           onChange={handleHexChange}
           maxLength={7}
+          autoComplete="off"
           spellCheck={false}
           placeholder="#000000"
           aria-label="Código hexadecimal"
@@ -191,10 +191,10 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
       className={[styles.wrapper, className].filter(Boolean).join(' ')}
       ref={wrapperRef}
     >
-      {label && <label htmlFor={id} className={styles.label}>{label}</label>}
+      {label && <label htmlFor={triggerId} className={styles.label}>{label}</label>}
       
       <button
-        id={id}
+        id={triggerId}
         type="button"
         className={[styles.trigger, open ? styles.triggerOpen : ''].filter(Boolean).join(' ')}
         onClick={() => setOpen(prev => !prev)}

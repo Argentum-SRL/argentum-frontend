@@ -160,6 +160,7 @@ const Modal: React.FC<ModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label={ariaLabel}
+        data-elevation-context="modal"
         tabIndex={-1}
       >
         {/* Handle superior unificado para hojas inferiores (variant="sheet") */}
@@ -197,6 +198,7 @@ const Modal: React.FC<ModalProps> = ({
           <div className={styles.header}>
             <div className={styles.title}>{title}</div>
             <button 
+              type="button"
               className={styles.closeButton} 
               onClick={onClose}
               aria-label="Cerrar modal"

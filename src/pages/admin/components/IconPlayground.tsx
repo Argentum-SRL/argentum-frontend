@@ -90,6 +90,7 @@ import {
 } from '@/components/ui/icons';
 import type { MotionSignature } from '@/components/ui/icons/core/types';
 import { MOTION_SIGNATURES } from '@/components/ui/icons/motion/signatures';
+import styles from './IconPlayground.module.css';
 
 interface IconCatalogItem {
   id: string;
@@ -229,50 +230,46 @@ export function IconPlayground() {
 
   return (
     <div
-      className="w-full max-h-[85vh] overflow-y-auto px-6 pb-8 pt-[calc(env(safe-area-inset-top,0px)+var(--mobile-top-clearance,48px))] md:pt-8 bg-background text-foreground"
+      className={`${styles.root} pt-[calc(env(safe-area-inset-top,0px)+var(--mobile-top-clearance,48px))] md:pt-8`}
       data-reduced-motion={forceReducedMotion ? 'true' : undefined}
     >
       {/* ── Coherence & Quality Assurance Banner ────────────────────────────── */}
-      <div className="mb-8 p-6 rounded-2xl bg-gradient-to-r from-silver-900/30 via-silver-800/20 to-silver-900/30 border border-silver-400/20 backdrop-blur-md">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className={styles.banner}>
+        <div className={styles.bannerTop}>
           <div>
-            <div className="flex items-center gap-2 mb-2">
-              <span className="px-2.5 py-1 text-xs font-semibold uppercase tracking-wider bg-primary/20 text-primary border border-primary/30 rounded-full">
+            <div className={styles.badgeRow}>
+              <span className={`${styles.badge} ${styles.badgePrimary}`}>
                 Argentum Icon System · Calidad Animate UI
               </span>
-              <span className="px-2.5 py-1 text-xs font-semibold uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 rounded-full">
+              <span className={`${styles.badge} ${styles.badgeSuccess}`}>
                 100% SVG Vectorial
               </span>
-              <span className="px-2.5 py-1 text-xs font-semibold uppercase tracking-wider bg-blue-500/15 text-blue-400 border border-blue-500/30 rounded-full">
+              <span className={`${styles.badge} ${styles.badgeInfo}`}>
                 Cero Scale/Pop en Wrapper
               </span>
             </div>
-            <h1 className="text-2xl font-bold tracking-tight text-white mb-1">
+            <h1 className={styles.title}>
               Catálogo de Iconografía Animada e Inspección de Movimiento
             </h1>
-            <p className="text-sm text-silver-400 max-w-3xl">
+            <p className={styles.description}>
               Cada icono posee geometría Lucide normalizada (viewBox 24x24, stroke 2px, stroke-linecap round),
               animaciones internas a nivel de path/group/stroke con Motion y detección automática de hover en
               botones contenedores sin depender de estado local ni transformaciones genéricas.
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className={styles.bannerActions}>
             <button
               type="button"
               onClick={() => setReplayTrigger((prev) => prev + 1)}
-              className="px-4 py-2 text-xs font-semibold rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition shadow-lg shadow-primary/20"
+              className={styles.replayBtn}
             >
               Replay Global (Disparar Todos)
             </button>
             <button
               type="button"
               onClick={() => setForceReducedMotion((prev) => !prev)}
-              className={`px-4 py-2 text-xs font-semibold rounded-xl border transition ${
-                forceReducedMotion
-                  ? 'bg-amber-500/20 border-amber-500 text-amber-300'
-                  : 'bg-silver-800/40 border-silver-600/30 text-silver-300 hover:bg-silver-800/70'
-              }`}
+              className={`${styles.motionToggleBtn} ${forceReducedMotion ? styles.motionToggleBtnActive : ''}`}
             >
               {forceReducedMotion ? 'Reduced Motion: ON' : 'Reduced Motion: OFF'}
             </button>
@@ -280,81 +277,75 @@ export function IconPlayground() {
         </div>
 
         {/* ── Visual System Consistency Metrics ── */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6 pt-6 border-t border-silver-700/30 text-xs">
+        <div className={styles.metricsGrid}>
           <div>
-            <div className="text-silver-400">Total en Catálogo</div>
-            <div className="text-lg font-bold text-white">{CATALOG.length} Iconos Especializados</div>
+            <div className={styles.metricLabel}>Total en Catálogo</div>
+            <div className={styles.metricValue}>{CATALOG.length} Iconos Especializados</div>
           </div>
           <div>
-            <div className="text-silver-400">Geometría Normalizada</div>
-            <div className="text-lg font-bold text-white">24 × 24 · viewBox Uniforme</div>
+            <div className={styles.metricLabel}>Geometría Normalizada</div>
+            <div className={styles.metricValue}>24 × 24 · viewBox Uniforme</div>
           </div>
           <div>
-            <div className="text-silver-400">Herencia de Color</div>
-            <div className="text-lg font-bold text-emerald-400">currentColor (CSS Compatible)</div>
+            <div className={styles.metricLabel}>Herencia de Color</div>
+            <div className={`${styles.metricValue} ${styles.metricValueSuccess}`}>currentColor (CSS Compatible)</div>
           </div>
           <div>
-            <div className="text-silver-400">Detección de Contenedor</div>
-            <div className="text-lg font-bold text-blue-400">Parent-Hover Automático</div>
+            <div className={styles.metricLabel}>Detección de Contenedor</div>
+            <div className={`${styles.metricValue} ${styles.metricValueInfo}`}>Parent-Hover Automático</div>
           </div>
         </div>
       </div>
 
       {/* ── Filters & Controls Toolbar ────────────────────────────────────── */}
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className={styles.toolbar}>
+        <div className={styles.categoriesWrap}>
           {categories.map((cat) => (
             <button
               key={cat}
               type="button"
               onClick={() => setSelectedCategory(cat)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-lg transition ${
-                selectedCategory === cat
-                  ? 'bg-white text-black font-semibold shadow'
-                  : 'bg-silver-900/60 text-silver-400 hover:bg-silver-850 hover:text-white border border-silver-800'
-              }`}
+              className={`${styles.categoryBtn} ${selectedCategory === cat ? styles.categoryBtnActive : ''}`}
             >
               {cat}
             </button>
           ))}
         </div>
 
-        <div className="flex items-center gap-4">
+        <div className={styles.controlsWrap}>
           <input
-            type="text"
+            type="search"
+            enterKeyHint="search"
+            autoComplete="off"
             aria-label="Buscar íconos"
             placeholder="Buscar por nombre, concepto o motion signature..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="px-3.5 py-1.5 text-xs rounded-xl bg-silver-900/80 border border-silver-700/40 text-white placeholder-silver-500 focus:outline-none focus:border-primary w-64"
+            className={styles.searchInput}
           />
 
-          <div className="flex items-center gap-1.5 text-xs text-silver-400 bg-silver-900/60 px-3 py-1.5 rounded-xl border border-silver-800">
+          <div className={styles.pillGroup}>
             <span>Tamaño:</span>
             {[20, 24, 32].map((s) => (
               <button
                 key={s}
                 type="button"
                 onClick={() => setIconSize(s)}
-                className={`px-2 py-0.5 rounded text-[11px] ${
-                  iconSize === s ? 'bg-primary text-white font-bold' : 'hover:text-white'
-                }`}
+                className={`${styles.pillOption} ${iconSize === s ? styles.pillOptionActive : ''}`}
               >
                 {s}px
               </button>
             ))}
           </div>
 
-          <div className="flex items-center gap-1.5 text-xs text-silver-400 bg-silver-900/60 px-3 py-1.5 rounded-xl border border-silver-800">
+          <div className={styles.pillGroup}>
             <span>Stroke:</span>
             {[1.5, 2, 2.5].map((w) => (
               <button
                 key={w}
                 type="button"
                 onClick={() => setIconStroke(w)}
-                className={`px-2 py-0.5 rounded text-[11px] ${
-                  iconStroke === w ? 'bg-primary text-white font-bold' : 'hover:text-white'
-                }`}
+                className={`${styles.pillOption} ${iconStroke === w ? styles.pillOptionActive : ''}`}
               >
                 {w}
               </button>
@@ -364,50 +355,39 @@ export function IconPlayground() {
       </div>
 
       {/* ── Icon Cards Grid ────────────────────────────────────────────────── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+      <div className={styles.cardsGrid}>
         {filteredItems.map((item) => {
           const signatureMeta = MOTION_SIGNATURES[item.signature];
           const IconComp = item.Component;
 
           return (
-            <div
-              key={`${item.id}-${replayTrigger}`}
-              className="p-4 rounded-xl bg-silver-900/40 border border-silver-800/60 hover:border-silver-600/40 transition duration-200 flex flex-col justify-between"
-            >
+            <div key={`${item.id}-${replayTrigger}`} className={styles.iconCard}>
               <div>
-                <div className="flex items-start justify-between gap-2 mb-3">
-                  <div className="flex flex-col">
-                    <span className="text-xs font-semibold text-white tracking-wide">{item.name}</span>
-                    <span className="text-[11px] text-silver-400 line-clamp-1">{item.concept}</span>
+                <div className={styles.cardHeader}>
+                  <div className={styles.cardTitleGroup}>
+                    <span className={styles.cardName}>{item.name}</span>
+                    <span className={styles.cardConcept}>{item.concept}</span>
                   </div>
-                  <span className="px-2 py-0.5 text-[11px] font-medium rounded-full bg-silver-800/80 text-silver-300 border border-silver-700/40 shrink-0">
-                    {item.category}
-                  </span>
+                  <span className={styles.categoryChip}>{item.category}</span>
                 </div>
 
                 {/* Icon stage center with isolated hover testing */}
-                <div className="h-24 rounded-lg bg-black/30 border border-silver-800/40 flex items-center justify-center mb-3 group/stage relative">
-                  <div className="p-3 rounded-lg hover:bg-white/5 transition flex items-center justify-center cursor-pointer">
-                    <IconComp
-                      size={iconSize}
-                      strokeWidth={iconStroke}
-                      className="text-silver-200 transition-colors group-hover/stage:text-white"
-                    />
+                <div className={styles.stage}>
+                  <div className={styles.stageTrigger}>
+                    <IconComp size={iconSize} strokeWidth={iconStroke} />
                   </div>
-                  <span className="absolute bottom-1 right-2 text-[11px] text-silver-500 font-mono">
-                    hover me
-                  </span>
+                  <span className={styles.stageHint}>hover me</span>
                 </div>
               </div>
 
               <div>
                 {/* Motion Signature & Description */}
-                <div className="p-2 rounded-lg bg-silver-950/60 border border-silver-800/40 mb-3 text-[11px]">
-                  <div className="flex items-center justify-between text-silver-400 mb-0.5">
-                    <span className="font-mono text-primary text-[11px]">{item.signature}</span>
-                    <span className="text-[11px] text-silver-400">{signatureMeta?.category || 'Custom'}</span>
+                <div className={styles.signatureBox}>
+                  <div className={styles.signatureHead}>
+                    <span className={styles.signatureName}>{item.signature}</span>
+                    <span className={styles.signatureCat}>{signatureMeta?.category || 'Custom'}</span>
                   </div>
-                  <p className="text-[11px] text-silver-400 leading-tight">
+                  <p className={styles.signatureDesc}>
                     {signatureMeta?.description || 'Animación SVG interna'}
                   </p>
                 </div>
@@ -415,10 +395,10 @@ export function IconPlayground() {
                 {/* Parent Hover Live Test Button */}
                 <button
                   type="button"
-                  className="w-full group/btn flex items-center justify-center gap-2 py-2 px-3 rounded-lg bg-silver-800/50 hover:bg-primary/20 border border-silver-700/40 hover:border-primary/40 text-silver-300 hover:text-white text-xs font-medium transition cursor-pointer"
+                  className={styles.testBtn}
                   title="Hover sobre todo este botón dispara la animación del icono automáticamente sin hooks locales"
                 >
-                  <IconComp size={16} strokeWidth={iconStroke} className="text-silver-400 group-hover/btn:text-primary transition" />
+                  <IconComp size={16} strokeWidth={iconStroke} className={styles.testBtnIcon} />
                   <span>Probar en Botón (Parent Hover)</span>
                 </button>
               </div>
@@ -428,9 +408,9 @@ export function IconPlayground() {
       </div>
 
       {filteredItems.length === 0 && (
-        <div className="py-16 text-center text-silver-400">
-          <p className="text-base font-medium mb-1">No se encontraron iconos que coincidan con la búsqueda</p>
-          <p className="text-xs text-silver-500">Probá con otro término o seleccioná la categoría "Todas"</p>
+        <div className={styles.emptyState}>
+          <p className={styles.emptyTitle}>No se encontraron iconos que coincidan con la búsqueda</p>
+          <p className={styles.emptySubtitle}>Probá con otro término o seleccioná la categoría &quot;Todas&quot;</p>
         </div>
       )}
     </div>

@@ -23,14 +23,41 @@ La escala de espaciado de Argentum está calibrada para ofrecer ritmo vertical a
 | `--space-2xs` | `2px` | Ajustes sub-pixel, bordes internos, microalineación. |
 | `--space-xs` | `4px` | Padding interno de controles compactos. |
 | `--space-icon` | `6px` | Separación exclusiva entre ícono y texto; separación interna de controles. |
-| `--space-sm` | `8px` | Gap entre etiqueta y campo (`--modal-label-gap`), grupos de opciones (`--modal-option-gap`). |
+| `--space-sm` | `8px` | Gap entre etiqueta y campo (`--modal-label-gap`), grupos de opciones (`--modal-option-gap`), subtítulo de bloque (`--modal-section-title-gap`). |
 | `--space-md` | `12px` | Separación entre campos (`--modal-field-gap`), gap entre botones de footer (`--modal-footer-btn-gap`). |
-| `--space-lg` | `16px` | Valor base en 360px de `--modal-block-gap` (fluido de 15.61px a 20px), padding de tarjetas. |
-| `--space-xl` | `20px` | Valor `>= 768px` de `--modal-block-gap`, header a contenido (`--modal-header-gap`), padding lateral (`--modal-pad-x`). |
-| `--space-2xl` | `24px` | Separación vertical de último contenido a footer (`--modal-footer-gap`). |
-| `--space-3xl` | `32px` | Separación entre módulos o secciones mayores. |
+| `--space-lg` | `16px` | Padding de tarjetas y ritmo vertical móvil (`--module-gap-mobile`). |
+| `--space-xl` | `20px` | Header a contenido (`--modal-header-gap`), padding lateral (`--modal-pad-x`, `--container-px-mobile`). |
+| `--space-2xl` | `24px` | Valor desktop de `--modal-block-gap` (fluido de 18px a 24px), último contenido a footer (`--modal-footer-gap`), ritmo desktop (`--module-gap-desktop`). |
+| `--space-3xl` | `32px` | Separación entre módulos o secciones mayores y margen lateral tablet (`--container-px-tablet`). |
 | `--space-4xl` | `40px` | Márgenes estructurales y descansos visuales amplios. |
-| `--space-5xl` | `48px` | Separación máxima entre macrosecciones de layout. |
+| `--space-5xl` | `48px` | Separación máxima entre macrosecciones de layout y margen lateral desktop (`--container-px-desktop`). |
+
+### 2.1 Escala Tipográfica Canónica y Contenedor Máximo (`tokens.css`)
+
+| Token | Valor | Uso Normativo |
+| :--- | :--- | :--- |
+| `--text-xs` | `0.75rem` (12px) | Etiquetas secundarias, metadatos y badges legibles (piso global absoluto: 11px). |
+| `--text-sm` | `0.8125rem` (13px) | Textos auxiliares, subtítulos secundarios, ayudas y controles compactos. |
+| `--text-base` | `0.9375rem` (15px) | Texto estándar de interfaz, filas de listas, controles desktop y botones. |
+| `--text-md` | `1rem` (16px) | Lectura principal, títulos de tarjeta y controles móviles (anti-zoom iOS). |
+| `--text-lg` | `1.125rem` (18px) | Subtítulos de sección, títulos de tarjetas destacados y encabezados internos. |
+| `--text-xl` | `1.25rem` (20px) | Encabezados secundarios mayores y cifras destacadas. |
+| `--page-title-size` | `clamp(1.375rem, 1.15rem + 0.6vw, 1.75rem)` | Título principal de página (`h1`), fluido de 22px en celular a 28px en escritorio. |
+| `--content-max-w` | `1440px` (`1600px` en `>= 1920px`, `1760px` en `>= 2560px`) | Ancho máximo centrado del contenedor `.content` de `AppLayout` (`margin-inline: auto`). |
+
+En monitores amplios, `tokens.css` escala la raíz `html` (`16.75px` desde `1920px` y `17.5px` desde `2560px`) junto con `--screen-scale` (`1`, `1.1`, `1.2`), manteniendo proporciones legibles en pantallas Full HD, QHD y 4K sin crear cortes ad-hoc en componentes.
+
+### 2.2 Escala Oficial de Interlineado (`--leading-*`, `tokens.css`)
+
+| Token | Valor | Uso Normativo |
+| :--- | :--- | :--- |
+| `--leading-none` | `1` | Cifras de una línea, badges compactos, íconos/avatares y step dots. |
+| `--leading-tight` | `1.15` | Títulos de página (`h1`), montos hero (`>= 20px`) y KPIs destacados. |
+| `--leading-snug` | `1.25` | Títulos de modal, títulos de tarjetas (`h2`/`h3`) y etiquetas de controles. |
+| `--leading-normal` | `1.45` | Cuerpo de texto, subtítulos, descripciones, alertas, ayudas y listas. |
+| `--leading-relaxed` | `1.6` | Párrafos largos de lectura (`TermsPage`, estados vacíos, onboarding narrativo). |
+
+> **Blindaje automático (`R08` y `R43 = 0`):** La escala rítmica estricta en `gap`/`padding*`/`margin*`, los principios de Proximidad Gestalt, *One Margin*, *Equal Padding*, interlineado `--leading-*` y aire táctil *Thumb Room >= 8px* están normados en **§27** y custodiados por `scripts/audit-design-rules.mjs` + `src/styles/espaciadoTipografia.test.ts`.
 
 ---
 
@@ -47,15 +74,23 @@ Para sombras compuestas por múltiples capas, rige el valor máximo entre capas.
 
 | Nivel Semántico | Token de Sombra | Alcance Light | Alcance Dark | Token de Alcance Máximo |
 | :--- | :--- | :--- | :--- | :--- |
-| Píldora Activa | `--elevation-pill` | 6px | 8px | `--elevation-reach-pill`: `8px` |
-| Nivel 1 (Micro) | `--elevation-xs` | 4px | 4px | `--elevation-reach-xs`: `4px` |
-| Nivel 2 (Baja) | `--elevation-sm` | 16px | 18px | `--elevation-reach-sm`: `18px` |
-| Nivel 3 (Media) | `--elevation-md` | 20px | 20px | `--elevation-reach-md`: `20px` |
-| Nivel 4 (Alta) | `--elevation-lg` | 44px | 46px | `--elevation-reach-lg`: `46px` |
-| Nivel 5 (Máxima) | `--elevation-xl` | 60px | 60px | `--elevation-reach-xl`: `60px` |
+| Píldora Activa | `--elevation-pill` | 8px | 10px | `--elevation-reach-pill`: `10px` |
+| Nivel 1 (Micro) | `--elevation-xs` | 3px | 3px | `--elevation-reach-xs`: `3px` |
+| Nivel 2 (Baja) | `--elevation-sm` | 8px | 8px | `--elevation-reach-sm`: `8px` |
+| Nivel 3 (Media) | `--elevation-md` | 22px | 22px | `--elevation-reach-md`: `22px` |
+| Nivel 4 (Alta) | `--elevation-lg` | 46px | 46px | `--elevation-reach-lg`: `46px` |
+| Nivel 4 (Sheet móvil) | `--elevation-sheet` | 34px | 34px | `--elevation-reach-sheet`: `34px` |
+| Nivel 5 (Máxima) | `--elevation-xl` | 66px | 66px | `--elevation-reach-xl`: `66px` |
 | Selección Tarjeta | `--elevation-selection` | 34px | 38px | `--elevation-reach-selection`: `38px` |
 | Selección en Modal | `--elevation-selection-modal` | 38px | 44px | `--elevation-reach-selection-modal`: `44px` |
 | Selección en Carrusel | `--elevation-selection-carousel` | 18px | 20px | `--elevation-reach-selection-carousel`: `20px` |
+| Foco de Error | `--elevation-focus-error` | 3px | 3px | `--elevation-reach-focus-error`: `3px` |
+| Navegación Flotante | `--elevation-floating-nav` | 44px | 60px | `--elevation-reach-floating-nav`: `60px` |
+| Píldora Flotante | `--elevation-floating-pill` | 10px | 12px | `--elevation-reach-floating-pill`: `12px` |
+| Píldora Flotante (Arrastre) | `--elevation-floating-pill-dragging` | 22px | 28px | `--elevation-reach-floating-pill-dragging`: `28px` |
+| Panel Atmosférico | `--elevation-atmospheric` | 84px | 100px | `--elevation-reach-atmospheric`: `100px` |
+
+Para filtros SVG/PNG sobre superficies coloreadas, rigen exclusivamente los tokens `--drop-shadow-xs`, `--drop-shadow-sm`, `--drop-shadow-md` y `--drop-shadow-lg` definidos en `src/styles/elevation.css` (prohibidos `filter: drop-shadow(...)` y `text-shadow` literales). El componente `Modal.tsx` emite automáticamente `data-elevation-context="modal"` para resolver `--elevation-selection-modal` en sus hijos `SelectableSurface`.
 
 ### Regla Fundamental de Contención
 Un contenedor con `overflow: hidden`, `overflow: auto` o `overflow: clip` **debe tener un padding mayor o igual al alcance de la sombra mayor de sus hijos en ese eje**.  
@@ -191,21 +226,44 @@ export function FiltroTipo() {
 
 ---
 
-## 6. Botones de Acción (`ui/Button`)
+## 6. Sistema Unificado de Botones y Controles (`ui/Button`, `ui/ButtonLink`, `ui/IconButton`)
 
-El componente canónico `ui/Button` estandariza las interacciones principales en modales y páginas:
+Todos los disparadores de acción, enlaces con apariencia de botón y botones solo de ícono del producto se construyen sobre la tríada canónica exportada desde `@/components/ui`, **sin bordes ni recuadros** (`border: none`) por defecto:
 
-- **Variantes soportadas:**
-  - `primary`: Botón principal de confirmación / guardado.
-  - `secondary`: Acción secundaria neutral.
-  - `outline`: Acción bordeada de soporte.
-  - `ghost`: Botón sin fondo para acciones contextuales discretas.
-  - `danger`: Acción destructiva explícita (e.g. eliminar).
-- **Regla del Footer de Modales:**
-  El footer de todo modal debe contener exactamente **dos botones**, sin línea divisoria superior:
-  - Botón "Cancelar" o secundario: `flex: 1`
-  - Botón "Confirmar" / principal: `flex: 2`
-  - Gap entre botones: `--modal-footer-btn-gap` (`12px`).
+### 6.1 `<Button>` (`src/components/ui/Button/Button.tsx`)
+- **Variantes semánticas WCAG 2.2 AA (Light y Dark Mode):**
+  - `primary`: Acción principal (`var(--primary)`, texto `#FFFFFF`, sin borde).
+  - `secondary`: Acción secundaria neutral con relleno suave (`var(--surface-alt)`, texto `var(--text)`, sin borde).
+  - `ghost`: Acción discreta o contextual (fondo transparente, sin borde, hover en `var(--surface-alt)`).
+  - `danger`: Acción destructiva sólida (`var(--error-solid)`, texto `#FFFFFF`, contraste ≥ 4.5:1 en Light y Dark).
+  - `danger-ghost`: Acción destructiva sutil / terciaria (fondo transparente, texto `var(--error)`, sin borde).
+  - `outline`: Variante heredada acotada únicamente a `Button.module.css` (no usar como default; preferir `secondary` o `ghost`).
+- **Escala de tamaños (`size`) con área táctil ≥ 44px:**
+  - `sm`: `36px` (`--control-h-sm`, área táctil extendida a `44px` vía `::before`, ícono `14px`).
+  - `md` (default): `44px` (`--control-h`, ícono `16px`).
+  - `lg`: `48px` (ícono `18px`).
+- **Formas (`shape`):**
+  - `rounded` (default): `var(--control-radius)` (`12px`) — pies de modal, formularios y botones de ancho completo en cards.
+  - `pill`: `9999px` — cabeceras de página, acciones inline compactas, banners y CTAs de autenticación.
+- **Props y accesibilidad:** extiende `ButtonHTMLAttributes<HTMLButtonElement>` con `forwardRef`, `type="button"` por defecto, `leftIcon` / `rightIcon` con compensación óptica horizontal (`-2px`), `fullWidth`, y `loading` accesible (`aria-busy="true"` + `aria-disabled="true"` con ancho estable sin expulsar el foco del teclado).
+
+### 6.2 `<ButtonLink>` (`src/components/ui/Button/ButtonLink.tsx`)
+- Comparte exactamente `Button.module.css` (`variant`, `size`, `shape`, `fullWidth`, `leftIcon`, `rightIcon`) sobre `<Link to={...}>` de React Router o `<a href={...}>` externo/descarga, eliminando clases duplicadas de enlaces-botón (`.primaryButton`, `.submitBtn`, `.whatsappBannerBtn`, `.seeAll`, `.actionBtn`).
+
+### 6.3 `<IconButton>` (`src/components/ui/IconButton/IconButton.tsx`)
+- **100% circular (`border-radius: 50%`), sin bordes (`border: none`)** y con área táctil garantizada ≥ 44×44px mediante `::before`.
+- **Etiqueta accesible obligatoria:** `aria-label` es requerido por contrato TypeScript (custodiado además por `AC.10`).
+- **Variantes:** `ghost` (default), `subtle` (fondo `var(--surface-alt)`), `danger-ghost` (`var(--error)`) y `close` (botón canónico de cierre con `X` automática, cumple R37/U7).
+- **Tamaños:** `sm` (`28px`), `md` (`32px`, default) y `lg` (`40px`).
+
+### 6.4 `<ModalFooter>` y `SegmentedControl`
+- **Pie de modal (`<ModalFooter>`):** exactamente 1 o 2 botones con `shape="rounded"` (`12px`) y sin línea divisoria superior (`R07 = 0`). Con dos botones: secundario (`flex: 1`) + principal (`flex: 2`), `gap: var(--modal-footer-btn-gap)` (`12px`, `R33 = 0`) y `padding-bottom: var(--modal-footer-pad-bottom)`.
+- **Selector segmentado (`SegmentedControl`):** riel sin borde (`border: none`), indicador deslizable con arrastre elástico tipo iOS y área táctil extendida de `44px`.
+
+### 6.5 Candados Automáticos Anti-Regresión (`R39`, `R40`, `AC.10`)
+- **`R39` (`scripts/audit-design-rules.mjs`):** prohíbe `border-radius` distinto de `50%`/`9999px` en `IconButton` o botones icon-only, y prohíbe `border` distinto de `none`/`0` en clases de botones estándar fuera de `Button.module.css` (`.outline`), `SegmentedControl`, `SelectInput` y controles de input/selección especializados (`R39 = 0`).
+- **`R40` (`scripts/audit-design-rules.mjs`):** prohíbe `<button>` nativos sin atributo `type` explícito (`"button"`, `"submit"` o `"reset"`) en todo `src/**/*.tsx` (`R40 = 0`).
+- **`AC.10` (`src/styles/accesibilidad.test.ts`):** exige que todo `<button>` nativo o `<IconButton>` sin texto visible directo (icon-only / solo SVG) declare `aria-label` o `aria-labelledby`.
 
 ---
 
@@ -229,24 +287,24 @@ El sistema de espaciado para formularios, modales y hojas inferiores de Argentum
 | `--modal-label-gap` | `8px` | Separación vertical entre etiqueta, texto de ayuda o mensaje de error y su control. El texto de ayuda va adentro del campo. |
 | `--modal-option-gap` | `8px` | Separación entre ítems de una misma pregunta: filas de opciones/toggles, radios, chips, tarjetas de lista corta, pestañas (`[data-modal-options]`). |
 | `--modal-field-gap` | `12px` | Separación vertical entre campos consecutivos dentro del mismo bloque temático (misma pregunta o tema). |
-| `--modal-block-gap` | `clamp(15.61px, calc(12.4706px + 0.9804vw), 20px)` (`15.61px` en 320px, `16px` en 360px, `20px` desde 768px) | Separación vertical fluida entre bloques temáticos independientes (preguntas distintas). Se reduce progresivamente en celulares sin cortes fijos. |
-| `--modal-section-title-gap` | `10px` | Separación vertical entre el subtítulo de un bloque y su primer elemento. |
+| `--modal-block-gap` | `clamp(18px, calc(15.6471px + 0.7353vw), 24px)` (`18px` en 320px hasta `24px` en escritorio) | Separación vertical fluida entre bloques temáticos independientes (preguntas distintas). Garantiza razón Gestalt `>= 2:1` respecto a `--modal-label-gap` (`8px`). |
+| `--modal-section-title-gap` | `var(--space-sm)` (`8px`) | Separación vertical entre el subtítulo de un bloque y su primer elemento. |
 | `--modal-header-gap` | `20px` | Separación vertical entre el encabezado del modal y el primer bloque de contenido. |
 | `--modal-footer-gap` | `24px` | Separación vertical entre el último bloque de contenido y la botonera del pie (footer). |
 | `--modal-footer-btn-gap` | `12px` | Separación (gap) horizontal o vertical entre los botones de acción del footer. |
 | `--modal-footer-pad-bottom` | `max(24px, calc(env(safe-area-inset-bottom, 0px) + 16px))` (`< 768px` / `max-width: 767.98px`); `20px` (`--space-xl`, `>= 768px`) | Margen inferior del pie de modales y hojas hacia el borde. En móvil suma 16px al área segura (mínimo 24px) para despejar vidrios templados, fundas y el borde inferior donde el toque es menos preciso. |
 | `--modal-pad-x` | `20px` | Relleno lateral uniforme en el cuerpo y pie del modal. |
 
-Regla de Gestalt: ninguna distancia entre campos (`12px`) puede ser mayor o igual que la distancia entre bloques (`15.61px–20px`). Los grupos de opciones (`8px`) y las etiquetas/ayudas (`8px`) se mantienen cohesionados con su control.
+Regla de Gestalt: ninguna distancia entre campos (`12px`) puede ser mayor o igual que la distancia entre bloques (`18px–24px`), y la distancia entre bloques mantiene razón `>= 2:1` frente a `--modal-label-gap` (`8px`). Los grupos de opciones (`8px`) y las etiquetas/ayudas (`8px`) se mantienen cohesionados con su control.
 
 ### Mecanismo Único por Atributos de Marcado
 Para evitar CSS duplicado o ad-hoc en cada modal, el espaciado se gobierna centralizadamente desde `Modal.module.css` mediante atributos HTML semánticos:
 - `[data-modal-frame]`: Contenedores estructurales (slide, `modalContainer`, `formContainer`, `slidesContainer`, `mobileDrawerContainer`, etc.). Aplica `display: flex; flex-direction: column; gap: 0; width: 100%; min-height: 0;`. Header, cuerpo y footer se separan exclusivamente por sus tokens normativos, nunca por gap del frame estructural.
-- `[data-modal-stack]`: SOLO el contenedor del CUERPO del modal (el área de contenido scrolleable o editable). Gap = `--modal-block-gap` (fluido 15.61px–20px). NUNCA en contenedores estructurales ni en elementos que contengan directamente header o footer (R26 = 0).
+- `[data-modal-stack]`: SOLO el contenedor del CUERPO del modal (el área de contenido scrolleable o editable). Gap = `--modal-block-gap` (fluido 18px–24px). NUNCA en contenedores estructurales ni en elementos que contengan directamente header o footer (R26 = 0).
 - `[data-modal-block]`: Contenedor de un grupo de elementos de UNA sola pregunta o tema con gap `--modal-field-gap` (12px). Un aviso/alerta que comenta al grupo va dentro del mismo bloque a 12px.
 - `[data-modal-field]`: Contenedor de control + su etiqueta/ayuda/error con gap `--modal-label-gap` (8px). El texto de ayuda vive DENTRO del campo, debajo del control, sin márgenes propios inline.
 - `[data-modal-options]`: Contenedor de lista de ítems de una misma pregunta (toggles, tarjetas de opción, radios, chips) con gap `--modal-option-gap` (8px).
-- `[data-modal-section-title]`: Subtítulo o encabezado de bloque; aplica `margin-bottom: var(--modal-section-title-gap)` (10px).
+- `[data-modal-section-title]`: Subtítulo o encabezado de bloque; aplica `margin-bottom: var(--modal-section-title-gap)` (`8px`).
 - `[data-modal-delete]`: Identifica la acción destructiva de eliminar la entidad del modal (regla **F2**); se ubica exclusivamente como último elemento del contenido (último bloque), nunca en el encabezado ni en el pie.
 - **Prohibición de estilos inline en modales (R27):** Queda terminantemente prohibido usar estilos inline con `margin` o `padding` vertical para forzar separaciones dentro de modales; el ritmo visual se gobierna exclusivamente por los tokens y atributos del sistema.
 
@@ -337,9 +395,9 @@ Todos los carruseles horizontales de tarjetas de billeteras o crédito dentro de
 - **Scroller (`[data-modal-carousel]`):**
   - Desplazamiento horizontal con `overflow-x: auto; overflow-y: hidden;`.
   - Sangrado lateral *full-bleed*: `margin-inline: calc(-1 * var(--modal-pad-x))` con comentario `r03-ok`, compensado exactamente con `padding-inline: var(--modal-pad-x)` y `scroll-padding-inline: var(--modal-pad-x)`. La primera card queda perfectamente alineada al contenido (a 20px) y al deslizar se ve continua hasta el borde del modal.
-  - Alojamiento vertical de sombras: `padding-top: var(--carousel-reach-top)` (3px) y `padding-bottom: var(--carousel-reach-bottom)` (15px), correspondientes al alcance real de `--elevation-selection-carousel`.
+  - Alojamiento vertical de sombras: `padding-top: var(--carousel-reach-top)` (10px) y `padding-bottom: var(--carousel-reach-bottom)` (20px), correspondientes al alcance real y levantamiento de `--elevation-selection-carousel` en Light y Dark Mode.
   - Compensación vertical sin agrandar el layout: `margin-top: calc(-1 * var(--carousel-reach-top))` y `margin-bottom: calc(-1 * var(--carousel-reach-bottom))` con el comentario normativo de patrón (4): `/* r03-ok: compensa el padding que aloja la sombra de selección para que el carrusel mida lo mismo que sus cards */`.
-  - Resultado: la distancia visible de la etiqueta a la card es exactamente `--modal-label-gap` (8px) y de la card al siguiente bloque es `--modal-block-gap` (fluido 15.61px–20px; 16px en 360px y 20px desde 768px) o `--modal-footer-gap` (24px), sin holguras sobrantes.
+  - Resultado: la distancia visible de la etiqueta a la card es exactamente `--modal-label-gap` (8px) y de la card al siguiente bloque es `--modal-block-gap` (fluido 18px–24px) o `--modal-footer-gap` (24px), sin holguras sobrantes.
 - **Pista (`[data-modal-carousel-track]`):**
   - Flexbox en fila con `gap: 12px` y `scroll-snap-type: x mandatory`.
   - Centrado automático cuando hay una sola card (`carouselCenter`) y alineación al inicio (`carouselStart`) cuando hay varias.
@@ -403,7 +461,13 @@ El componente `Modal` soporta la prop `variant?: 'dialog' | 'sheet'` (por defect
   Cada margen negativo válido debe contar obligatoriamente en la línea inmediatamente anterior con un comentario estructurado:
   `/* r03-ok: <motivo concreto en español, mínimo 15 caracteres, redactado analizando el componente> */`.
   Cualquier margen negativo sin esta anotación es computado como violación estricta por el auditor (R03).
-- **Focos Seguros:** Todo `focus-visible` debe usar un `outline-offset: -2px` hacia adentro para evitar ser recortado por contenedores con `overflow: hidden`.
+- **Focos Seguros:** Todo `focus-visible` en ítems de grilla o dentro de contenedores scrolleables con `overflow: hidden` debe usar `outline-offset: -2px` hacia adentro para evitar cortes por teclado (`SearchModal`, `CategoriaSelector`). En cards compuestas con `<MontoInput>` interno (`DebitoEnDolares`), el anillo `var(--focus-ring)` se aplica en el contenedor externo (`:focus-within`) anulando la sombra interna.
+- **Aire en Scrollers Horizontales (`R41.2`):** Queda prohibido combinar `overflow-x: auto | scroll | hidden` con `overflow-y: visible` en el mismo bloque CSS (trampa CSS Overflow L3 que fuerza `overflow-y: auto`). Todo scroller horizontal (`overflow-x: auto | scroll`) fuera de tablas (`*table*`) y `[data-modal-carousel]` debe declarar `padding-inline >= 6px` y `scroll-padding-inline` explícito (salvo comentario documentado `/* scroll-pad-ok: <motivo >= 15 chars> */`) para alojar sombras, foco y zona táctil del primer y último ítem.
+- **Prohibición de `flex + ellipsis` (`R41.1`):** Queda terminantemente prohibido combinar `display: flex` o `display: inline-flex` con `text-overflow: ellipsis` en el mismo bloque CSS (corte abrupto sin `…`). El truncamiento se aplica siempre al nodo de texto interno (`display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;` con atributo `title`).
+- **Portales en Popovers y Desplegables (`R41.3`):** Queda prohibido renderizar popovers, dropdowns o menús `position: absolute` dentro de un ancestro del mismo módulo con `overflow: hidden | clip | auto | scroll` o `contain: paint | strict | content`. Todo componente UI con `.panel` o `.popover` en `position: fixed` (`SelectInput`, `DateInput`, `TimeInput`, `ColorPicker`, `PhoneCountrySelect`) debe montar vía `createPortal(..., document.body)`, usar `z-index: var(--z-popover-top)` y acotar sus coordenadas al viewport (`Math.max(8, ...)`).
+- **Íconos SVG Animados y Avatares Canónicos (`R41.4`):** Todos los íconos de `src/components/ui/icons/animated/*.tsx` deben declarar `overflow="visible"` / `overflow: 'visible'` (para no recortar trazos animados contra el `viewBox`) y `flexShrink: 0` (vía `buildIconSvgStyle` en `core/use-parent-hover.ts`). `SubcategoriaIcon`, `CategoriaIcon`, `TransferenciaDualAvatar` y todas las ramas de `MovimientoAvatar` deben conservar `flex-shrink: 0` para no aplastarse en filas flex estrechas (`320px`/`375px`).
+- **Alturas y Anchos Flexibles (320px–2560px):** Las cajas de input/calendario con `overflow: hidden` usan `min-height` en lugar de `height` fijo para absorber el escalado raíz en `1920px`/`2560px`, y los contenedores anchos usan `width: min(Npx, 100%)`.
+- **Controles Automáticos Anti-Recorte (`R21`, `R41` y `contencionRecortes.test.ts`):** `R21` evalúa `overflow` y `contain: paint | strict | content` cruzando también clases planas de CSS Modules vía AST TSX; `R41` (`R41.1`–`R41.4`, línea base `0`) y `src/styles/contencionRecortes.test.ts` bloquean regresiones en `npm run lint`, `npm test` y `pre-push`.
 - **Política de Borrado por Terminal:** Queda terminantemente prohibido borrar archivos desde la terminal o scripts salvo autorización explícita de Sebastián en el prompt del paso, cumpliendo rigurosamente las 4 pruebas de orfandad (sin imports estáticos/dinámicos, sin referencias en configs/json, sin menciones en código y tsc idéntico antes/después).
 
 ---
@@ -421,7 +485,7 @@ El componente `Modal` soporta la prop `variant?: 'dialog' | 'sheet'` (por defect
 1. ❌ Usar `z-index` con literales $\ge 100$ o negativos fuera de `var(--z-*)` (los valores 0 a 99 son válidos exclusivamente para orden local dentro de un componente).
 2. ❌ Usar `border-radius: 24px` (el radio estándar es `--radius-modal: 20px` o `--radius-control: 12px`).
 3. ❌ Márgenes negativos en cualquier propiedad `margin` sin comentario `/* r03-ok: ... */` que documente su patrón legítimo.
-4. ❌ Sombras hardcodeadas que no usen `var(--elevation-*)`.
+4. ❌ Sombras hardcodeadas fuera de `var(--elevation-*)` / `var(--focus-ring)`, `text-shadow` distinto de `none`, `filter: drop-shadow(...)` literal fuera de `var(--drop-shadow-*)`, o clases Tailwind de sombra no tokenizadas (controlado por R04 y `npm run audit:elevation`).
 5. ❌ Sombras con `!important`.
 6. ❌ Curvas `cubic-bezier` con valores de aceleración $> 1.0$.
 7. ❌ Líneas divisorias (`border-top`) en selectores de clase `footer`.
@@ -436,6 +500,11 @@ El componente `Modal` soporta la prop `variant?: 'dialog' | 'sheet'` (por defect
 16. ❌ Elementos `<select>` nativos de HTML en módulos de la app (`pages/app/**`) (R34 = 0). Todo dropdown o selector de opciones debe utilizar `SelectInput` (`@/components/ui/SelectInput`) o superficies de selección unificadas.
 17. ❌ Márgenes perimetrales redundantes en raíces de páginas/módulos (`pages/app/**`) (R35 = 0): prohibido declarar `padding-inline` propio, `max-width` artificial centrado con `margin: 0 auto`, o `padding-bottom` que duplique el despeje de la barra de navegación móvil gestionado por `AppLayout`.
 18. ❌ Textos o etiquetas visibles al usuario con siglas "ARS" o "USD" (R36 = 0). La interfaz debe presentar exclusivamente "Pesos" (en vez de "ARS") y "Dólares" (en vez de "USD"), formateando billeteras con `formatMoneda(moneda)` y montos con `formatMonto(monto, moneda)`.
+19. ❌ Agregar `!important` fuera de casos indispensables de navegador/accesibilidad (anti-zoom iOS 16px, `prefers-reduced-motion`, overrides de terceros; regla `R10`). Todo conflicto propio de estilos se resuelve con orden de cascada o especificidad.
+20. ❌ Botones icon-only con `border-radius` distinto de `50%`/`9999px` o botones de acción estándar con `border` distinto de `none`/`0` fuera de `Button.module.css` (`.outline`) y controles especializados (`R39 = 0`).
+21. ❌ Elementos `<button>` nativos sin atributo `type` explícito (`"button"`, `"submit"` o `"reset"`) en `src/**/*.tsx` (`R40 = 0`), o botones icon-only / `<IconButton>` sin `aria-label`/`aria-labelledby` (`AC.10`).
+22. ❌ Combinar `display: flex|inline-flex` con `text-overflow: ellipsis` (`R41.1`), combinar `overflow-x: auto|scroll|hidden` con `overflow-y: visible` u omitir `padding-inline >= 6px` + `scroll-padding-inline` en scrollers horizontales no-tabla (`R41.2`), montar popovers `position: absolute` dentro de ancestros con `overflow` o paneles `position: fixed` en `components/ui` sin `createPortal` y `z-index: var(--z-popover-top)` (`R41.3`), u omitir `overflow="visible"` / `flex-shrink: 0` en íconos SVG animados y avatares canónicos (`R41.4`) (`R41 = 0`).
+23. ❌ Declarar bloques CSS con `[data-theme="dark"]` sin emparejar `.dark` (o viceversa) (`R42.1`), o usar colores UI literales (`#hex`, `rgb()`/`rgba()` numéricos, `hsl()`/`hsla()`, `white`/`black`) o clases Tailwind de color hardcodeadas (`bg-white`, `text-white`, `text-gray-*`, `bg-emerald-*`, etc.) fuera de tokens semánticos (`R42.2`) (`R42 = 0`).
 
 ---
 
@@ -444,18 +513,21 @@ El componente `Modal` soporta la prop `variant?: 'dialog' | 'sheet'` (por defect
 Antes de registrar cualquier cambio en el repositorio, deben ejecutarse:
 
 ```bash
-# 1. Chequeo de sintaxis, reglas de diseño y tipos
+# 1. Chequeo de sintaxis, reglas de diseño y elevación (eslint + audit:rules + audit:elevation)
 npm run lint
 
 # 2. Auditoría estricta de reglas de diseño contra la línea base
 npm run audit:rules
 
-# 3. Compilación completa de producción (Vite + TypeScript)
+# 3. Auditoría estricta de sombras y elevación (0 hallazgos; exit code 1 ante cualquier literal)
+npm run audit:elevation
+
+# 4. Compilación completa de producción (Vite + TypeScript)
 npm run build
 ```
 
 ### Candado antes de subir cambios
-Al correr npm install o npm run dev se instala un control que corre npm run audit:rules en cada git push y lo corta si se rompen las reglas.
+Al correr `npm install` o `npm run dev` se instala un control (`scripts/install-hooks.mjs`) que corre `npm run audit:rules`, `npm run audit:elevation` y `npm run audit:modales` en cada `git push` y lo corta si se rompen las reglas.
 El CI de GitHub repite este mismo control en cada integración remota.
 La línea base solo se baja con node scripts/audit-design-rules.mjs --update-baseline, nunca a mano.
 Si el control corta el push, hay que corregir las reglas señaladas antes de reintentar.
@@ -477,8 +549,11 @@ La arquitectura responsive de Argentum usa tres rangos oficiales, idénticos en 
 | `768px - 1023,98px` | Tablet | `@media (min-width: 768px) and (max-width: 1023.98px)` | Modales flotantes centrados |
 | `>= 1024px` | Escritorio | `@media (min-width: 1024px)` | Layout de escritorio completo |
 
-- **Escala de pantallas grandes:** `min-width: 1440px`, `1920px` y `2560px` se permiten **solo** en `src/styles/tokens.css` para el factor `--screen-scale` (`1`, `1.1`, `1.2`).
-- **Legado congelado:** Todo otro punto de corte existente (ej. `639`, `640`, `480`, `479`, `420`, `360`, `600`, `920`, `1100`, etc.) queda congelado en `src/styles/puntosDeCorte.test.ts` (solo puede bajar; las fases por área lo reemplazan por diseño fluido o corte justificado por contenido).
+- **Escala de pantallas grandes:** `min-width: 1440px`, `1920px` y `2560px` se permiten **solo** en `src/styles/tokens.css` para el factor `--screen-scale` (`1`, `1.1`, `1.2`), el ancho máximo centrado `--content-max-w` (`1440px` / `1600px` / `1760px`) y el escalado raíz en `html` (`16.75px` desde `1920px`, `17.5px` desde `2560px`).
+- **Tailwind restringido a cortes oficiales (`T-A7`):** `tailwind.config.js` solo declara `md: '768px'` y `lg: '1024px'`. Quedan prohibidos `xs:`, `sm:`, `xl:` y `2xl:` en todo `src/**/*.tsx`.
+- **Bloques `@media` consolidados (`R8`):** cada archivo `.css` físico contiene como máximo un bloque `@media` por condición normalizada, siempre después de las reglas base (`cascadaMedia.test.ts` cubre también descendientes/modificadores base posteriores a `@media (max-width: 767.98px)`).
+- **Foco accesible válido (`AC.9`):** `--focus-ring` es un valor de `box-shadow` y **nunca** debe usarse como color dentro de `outline` (usar `outline: 2px solid var(--primary); outline-offset: 2px;` o `box-shadow: var(--focus-ring);`), y se prohíbe el selector duplicado `:focus-visible:focus-visible`.
+- **Legado en cero:** `src/styles/puntosDeCorte.test.ts` fija `LEGADO = {}` y `TOPE_LEGADO = 0`.
 - **Lectura de ancho en JS:** El ancho en JS se lee solo con `useViewport` (`src/hooks/useViewport.ts`); prohibido `window.innerWidth` para decidir celular/tablet/escritorio y `matchMedia` de ancho fuera del hook.
 - **Montos que no entran:** `MontoFit` (`src/components/ui/MontoFit`) muestra completo o corto (`formatMontoCorto`), nunca `'…'` ni achicando la letra. `PageSummaryBar`: todo ítem con monto lleva `valorCorto`.
 - **Gráficos de barras (Presupuestos y Metas):** columna mínima 86px; asoma media barra si no entran todas; nombre hasta 2 renglones.
@@ -517,16 +592,18 @@ Toda verificación o certificación responsive debe comprobar el correcto render
 | Pestañas y selectores pendientes (Perfil: animación hover en íconos; Administración: AdminPage, AnimacionPreviewPage, MonitorWppPanel; Dashboard: switch $/%; PresupuestoModal: presets multiselección; PagarResumenModal: quickChips; tarjetas de elección: onboarding, CicloFinancieroSelector, StepMoneda, SuscripcionModal catálogo; BalanceCard: botones de moneda) | Pendiente | Tandas siguientes |
 | Espaciado modales: saltadas (SuscripcionModal, ProyeccionModal) | Pendiente | Estructura |
 | Altura adaptativa: resto de modales | Hecho | Tanda 3l |
-| Transacciones | Pendiente | Fases Futuras |
-| Transferencias | Pendiente | Fases Futuras |
-| Tarjetas | Pendiente | Fases Futuras |
-| Metas | Pendiente | Fases Futuras |
-| Presupuestos | Pendiente | Fases Futuras |
-| Billeteras | Pendiente | Fases Futuras |
-| Suscripciones | Pendiente | Fases Futuras |
-| Dashboard | Pendiente | Fases Futuras |
-| Perfil | Pendiente | Fases Futuras |
-| Herramientas / Admin | Completado | Rediseñado en fase_j3b_panel_admin |
+| Transacciones | Completado | fase_responsive_front_total |
+| Transferencias | Completado | fase_responsive_front_total |
+| Tarjetas | Completado | fase_responsive_front_total |
+| Metas | Completado | fase_responsive_front_total |
+| Presupuestos | Completado | fase_responsive_front_total |
+| Billeteras | Completado | fase_responsive_front_total |
+| Suscripciones | Completado | fase_responsive_front_total |
+| Lo que se repite | Completado | fase_responsive_front_total |
+| Análisis | Completado | fase_responsive_front_total |
+| Dashboard | Completado | fase_responsive_front_total |
+| Perfil | Completado | fase_responsive_front_total |
+| Herramientas / Admin | Completado | Rediseñado en fase_j3b_panel_admin y unificado en fase_responsive_front_total |
 
 ---
 
@@ -678,19 +755,19 @@ Toda superficie de borde en la aplicación corresponde exclusivamente a una de l
 
 | Superficie (`SystemBarSurface`) | Token CSS Vinculado (`src/index.css`) | Light Hex | Dark Hex | Dónde aplica |
 | :--- | :--- | :--- | :--- | :--- |
-| `'app'` (default fallback) | `--page` | `#F5F4F0` | `#0E1117` | Shell principal (`AppLayout.main`), pantallas `/app/*`, columna derecha/móvil de `AuthLayout` |
+| `'app'` (default fallback) | `--page` | `#F5F4F0` | `#0B0F17` | Shell principal (`AppLayout.main`), pantallas `/app/*`, columna derecha/móvil de `AuthLayout` |
 | `'loading'` | `--lunar-bg` | `#FAF7F2` | `#060B14` | `LunarLoading` / `AtmosphericLoading` fullscreen (`fullScreen={true}`), `AnimacionPreviewPage` |
 | `'atmospheric'` | top/bottom de `AtmosphericBackground` + `--lunar-bg-deep` en oscuro | `#FAF4EC` | `#020408` | `AtmosphericBackground` montado en `OnboardingPage`, `CrearPasswordBloqueo`, `NotFoundPage`, `RootErrorBoundary`, `PageErrorBoundary`, preview `ambient` |
-| `'surface'` | `--surface` | `#FFFFFF` | `#161B24` | Pantallas independientes con cabecera `sticky`/`fixed` flush en `top: 0` usando `--surface` (ej. `TermsPage`) |
+| `'surface'` | `--surface` | `#FFFFFF` | `#131924` | Pantallas independientes con cabecera `sticky`/`fixed` flush en `top: 0` usando `--surface` (ej. `TermsPage`) |
 | `'authHero'` | `--auth-hero-bg` | `#0A1938` | `#060D1D` | Borde superior del hero nocturno de `AuthLayout` móvil |
 | `'dashboardHero'` | `--dashboard-hero-bg` | `#0C1728` | `#08101E` | Hero inmersivo full-bleed de saldos en `DashboardPage` móvil (conmuta a `'app'` al scrollear fuera del hero) |
 
 ---
 
 ### 16.3 Reglas Críticas Anti-Desfasaje y Protección de Safe Areas
-1. **Regla anti-lag frente al wildcard `*` de `src/index.css`:**
-   - `src/index.css` define globalmente `*, *::before, *::after { transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease; }`.
-   - Mientras tanto, `updateSystemBars()` cambia `html`, `body` y `<meta name="theme-color">` de forma **instantánea (0ms)** al alternar el tema.
+1. **Regla anti-lag en cambio de tema (sin wildcard global `*`):**
+   - `src/index.css` **no** declara `transition: background-color` en `*` (eliminado en favor de la transición radial GPU vía View Transitions API en `ThemeProvider.tsx`, ver §26).
+   - `updateSystemBars()` cambia `html`, `body` y `<meta name="theme-color">` de forma **instantánea (0ms)** al alternar el tema.
    - **OBLIGATORIO:** Todo contenedor raíz de página, overlay fullscreen, cabecera `sticky`/`fixed` en `top: 0` o bloque full-bleed con margen negativo que toque los bordes superior/inferior DEBE declarar un `transition:` explícito que excluya `background` y `background-color` (ejemplo: `transition: color 0.2s ease;` o `transition: border-color 0.2s ease, color 0.2s ease;`) e incluirse dentro de `@media (prefers-reduced-motion: reduce)` en el mismo archivo CSS (Regla **R30**).
    - **Prohibido** usar `transition: background ...` o `transition: background-color ...` en `.container`, `.main`, `.root`, `.pageRoot`, `.header`, `.footer`, `.topSafeBlend`, `.bottomSafeBlend`, `.topVignette`, `.bottomVignette` ni `.emptyState` fullscreen.
 2. **Prohibido pisar `background-color` en gradientes de raíz:**
@@ -737,7 +814,7 @@ Antes de crear cualquier página o vista nueva, elegir **exactamente uno** de es
   - Si se usa clase wrapper (`className={styles.pageRoot}`), NO asignar `background`/`background-color` propio encima ni agregar `transition: background-color`.
 
 - **Caso C — Página independiente con cabecera sticky/fixed en `top: 0` (tipo `TermsPage`):**
-  1. Si la cabecera en `top: 0` usa `--surface` (`#FFFFFF` / `#161B24`), registrar en TSX:
+  1. Si la cabecera en `top: 0` usa `--surface` (`#FFFFFF` / `#131924`), registrar en TSX:
      ```tsx
      useLayoutEffect(() => {
        return registerSystemBarSurface('surface')
@@ -862,6 +939,8 @@ Para garantizar alineación matemática perfecta y ausencia de saltos o desaline
    - **Margen superior en escritorio (Eje Y Top en Desktop):**
      - El encabezado desktop unificado es flotante (`56px` + `12px` top) y `AppLayout.module.css` aplica `padding-top: 68px` en `.main` y `padding: 40px ...` en `.content`.
      - *Prohibición:* Las páginas hijas inician inmediatamente con su encabezado a `padding: 0`. Prohibido añadir `padding-top: 24px` propio en desktop (como el previo en `LoQueSeRepitePage`), que hacía descender el título respecto a las demás pantallas.
+   - **Contenedor centrado en monitores amplios (`AppLayout`):** `.content` limita su ancho con `max-width: var(--content-max-w)` (`1440px` base, `1600px` en `>= 1920px`, `1760px` en `>= 2560px`) y se centra mediante `margin-inline: auto`.
+   - **Alcance ampliado de R35:** La regla `R35` en `scripts/audit-design-rules.mjs` audita **todos** los archivos CSS bajo `src/pages/app/**` (incluyendo subcomponentes como `Tab*.module.css`), prohibiendo `padding-bottom` con `env(safe-area-inset-bottom)` en flujos normales de página y espaciadores `::after` con `height >= 16px` o `safe-area-inset-bottom` en contenedores de página.
 
 ### 17.2 Tokens Canónicos de Ritmo Vertical entre Bloques
 Los contenedores principales de página (`.page`, `.root`, `.container`) se estructuran como columnas flexibles con la escala canónica:
@@ -942,7 +1021,7 @@ Para garantizar consistencia visual absoluta en todas las ventanas, modales, pan
 3. **Tokens de Color y Estados de Interacción:**
    - **Reposo:** `background: var(--surface-alt); color: var(--text-2);`.
    - **Hover / Active:** `background: var(--border); color: var(--text);`.
-   - **Focus visible:** `outline: 2px solid var(--focus-ring, var(--primary)); outline-offset: 2px;`.
+   - **Focus visible:** `outline: 2px solid var(--primary); outline-offset: 2px;` (o `box-shadow: var(--focus-ring);`; prohibido pasar `var(--focus-ring)` dentro de `outline`).
    - **Transición suave:** `transition: background-color 120ms ease, color 120ms ease;` con cobertura `prefers-reduced-motion: reduce`.
 4. **Candado Pre-Push (R37):** La regla automática **R37** en `scripts/audit-design-rules.mjs` verifica que ningún archivo CSS de vistas (`pages/app/**`) o componentes (`components/**`) declare botones de cierre con `border-radius` no circular. Cualquier transgresión aborta inmediatamente el `git push`.
 
@@ -1018,3 +1097,112 @@ Para todas las tarjetas, secciones o bloques de informe que admitan plegado o de
 - **Control automático:** Custodiado por `AC.7` en `src/styles/accesibilidad.test.ts` (en coexistencia con `AC.4`, que valida `:focus-within` en el archivo CSS).
 - **Badge de moneda en `ActualizarSaldoModal`:** No incluir `.monedaBadge` en el header porque la moneda ya aparece en `MontoInput`.
 - **Pregunta de saldo en Dashboard (`AvisosConfianza`):** Nunca se muestra ni solicita para billeteras de efectivo (`es_efectivo === true`), únicamente para el resto de billeteras operativas.
+
+---
+
+## 26. Sistema de Color, Modo Claro y Modo Oscuro (*Midnight Slate* — 12/12/2026)
+
+### 26.1 Arquitectura de Tokens Semánticos Unificados
+- **Fuente única de verdad:** `src/index.css` define todos los tokens cromáticos Light (`:root`) y Dark (`:root.dark, .dark, [data-theme="dark"]`), y `src/styles/tokens.css` declara los tokens estructurales, de control y spacing. Ningún componente ni página puede declarar colores UI literales (`#hex`, `rgb()`/`rgba()` numéricos, `hsl()`, `white`/`black`) ni clases Tailwind de color hardcodeadas (`bg-white`, `text-white`, `text-gray-*`, `bg-emerald-*`, etc.).
+- **Escala Dark Mode *Midnight Slate* (sin negro puro `#000000`):**
+  - `--page`: `#0B0F17` (base del lienzo)
+  - `--surface`: `#131924` (tarjetas y paneles primarios)
+  - `--surface-2`: `#192130` (sub-superficies y filas agrupadas)
+  - `--surface-elevated`: `#1D2535` (popovers, menús flotantes, dropdowns, tooltips)
+  - `--surface-alt`: `#20293A` (controles secundarios, chips, pills)
+  - `--surface-3`: `#263145` (superficie terciaria / estado activo elevado)
+- **Canales RGB componibles:** `--primary-rgb`, `--success-rgb`, `--warning-rgb`, `--error-rgb`, `--info-rgb`, `--white-rgb`, `--ink-rgb`, `--surface-rgb`, `--page-rgb`, `--auth-hero-rgb`, `--dashboard-hero-rgb` permiten construir fondos y bordes translúcidos adaptativos mediante `rgba(var(--*-rgb), <alpha>)`.
+- **Tokens sobre superficies de color fijo:** `--on-dark-*` (`text`, `muted`, `subtle`, `notice`, `surface`, `surface-hover`, `border`, `success`, `warning`, `error`) y `--on-light-*` para headers bancarios, héroes nocturnos (`AuthLayout`, `DashboardPage`), tarjetas y badges sobre color de entidad.
+- **Placas de contraste para logos externos:** Todo logo de banco, marca de tarjeta o servicio externo con trazos oscuros o fondo transparente renderiza sobre `--logo-plate-bg` y `--logo-plate-border` (`#FFFFFF` en modo claro; placa clara controlada en modo oscuro) para mantener legibilidad garantizada sin inversión destructiva.
+
+### 26.2 Paridad Dual de Selectores Dark (`.dark` + `[data-theme="dark"]`)
+- `ThemeProvider.tsx` sincroniza simultáneamente la clase `.dark` y el atributo `data-theme="dark"` sobre `document.documentElement` y `document.body`.
+- Todo bloque CSS con overrides de modo oscuro debe emparejar ambos selectores en la misma regla (`:global([data-theme="dark"]) .clase, :global(.dark) .clase` en CSS Modules; `[data-theme="dark"], .dark` en CSS global). Excepciones permanentes: `BalanceCard.module.css` y `WppChatMockup.module.css`.
+
+### 26.3 Transición Radial de Tema con View Transitions API
+- El cambio entre Modo Claro y Modo Oscuro utiliza `document.startViewTransition` con `flushSync` en `ThemeProvider.tsx` para revelar el nuevo tema en un barrido circular GPU (`clip-path: circle(...)`) desde el origen del botón presionado, eliminando el repintado asincrónico por wildcard `* { transition: background-color }`.
+- En navegadores sin `startViewTransition` o con `prefers-reduced-motion: reduce`, el cambio aplica en forma instantánea (0 ms) sin animación.
+
+### 26.4 Contraste WCAG 2.2 AA y Candado Automático `R42 = 0`
+- **Validación WCAG 2.2 AA (`AC.11` y `AC.12` en `src/styles/accesibilidad.test.ts`):** Verifica matemáticamente en cada corrida de `npm test` que todos los pares de texto/superficie alcanzan `>= 4.5:1` y todos los bordes/anillos de control alcanzan `>= 3.0:1` tanto en Modo Claro como en Modo Oscuro.
+- **Regla anti-regresión `R42` (`scripts/audit-design-rules.mjs`, línea base `0`, verificada por `AC.13`):**
+  - `R42.1`: bloquea cualquier regla CSS con `[data-theme="dark"]` sin `.dark` o viceversa.
+  - `R42.2`: bloquea colores literales UI en CSS (fuera de `index.css`, `tokens.css`, `elevation.css`, escenas atmosféricas/lunares verificadas por `systemTheme.test.ts`, `SegmentedControl.module.css`, `BalanceCard.module.css`, `WppChatMockup.module.css` y selectores de entidad `[data-bank]`/`[data-color-hex]`) y clases Tailwind de color hardcodeadas en `.tsx`.
+  - **Catálogos de dominio preservados:** `categoriaColores.ts`, `banks.ts`, `tarjetas.utils.ts`, `ColorPicker.tsx`, `cards.ts`, gradientes de tarjetas, paletas de series en gráficos y banderas de `MontoInput.tsx` mantienen sus colores de identidad de dominio intactos.
+
+---
+
+## 27. Agrupación Gestalt, Escala Rítmica, *One Margin*, *Equal Padding*, *Thumb Room* y Regla `R43` (13/12/2026)
+
+### 27.1 Escala Rítmica Única y Cero Valores Arbitrarios (`R08` y `R43.1`)
+- **Escala oficial única (`tokens.css`):** Toda separación (`gap`, `row-gap`, `column-gap`, `padding*` y `margin*`) deriva de los tokens `--space-*` o pertenece estrictamente al conjunto `{0, 2, 4, 6, 8, 12, 16, 20, 24, 32, 40, 48}` (incluyendo `--space-5xl: 48px` y `--container-px-*` centralizados en `tokens.css`).
+- **Endurecimiento de `R08`:** Captura tanto enteros como decimales (`(\d+(?:\.\d+)?)px`) en `gap`, `row-gap` y `column-gap`, impidiendo escapes como `4.4px` o `3.4px`.
+- **Prohibición en `padding*` y `margin*` (`R43.1`):** Ningún CSS bajo `src/` (excluyendo `tokens.css`, `elevation.css`, `sileo.css`, `SegmentedControl.module.css`, `BalanceCard.module.css` y `WppChatMockup.module.css`) puede declarar literales `px` fuera de la escala permitida (fuera de fallbacks dentro de `var(...)`), salvo que la declaración o regla justifique la compensación geométrica con `/* space-ok: <motivo de al menos 15 caracteres> */`.
+- **Cero variables fantasma:** Queda prohibido referenciar custom properties inexistentes (`--spacing-xs`, `--spacing-sm`, `--spacing-md`, `--radius-sm`, `--radius-md`, `--radius`); custodiado por `ET.2` en `src/styles/espaciadoTipografia.test.ts`.
+
+### 27.2 Proximidad Gestalt y Refuerzo en Modales (`R43.3`)
+- **Ley de Proximidad (razón `>= 2:1`):** La distancia entre bloques/preguntas independientes (`--modal-block-gap`: `18px–24px` fluido) debe ser al menos el doble que la distancia intra-grupo etiqueta-control (`--modal-label-gap`: `8px`) y claramente superior a la distancia entre campos hermanos (`--modal-field-gap`: `12px`).
+- **Separación estricta de bloques (`R43.3`):** En archivos `.tsx` con `<Modal`, queda prohibido:
+  1. Mezclar `.formField` y `data-modal-block` en el mismo elemento JSX (evita la colisión de especificidad entre `--modal-label-gap` y `--modal-field-gap`).
+  2. Envolver simultáneamente dentro de un mismo `data-modal-block` dos secciones interactivas independientes (por ejemplo, `<SegmentedControl` + `[data-modal-carousel]`, o `>= 2` `[data-modal-carousel]` activos a la vez).
+
+### 27.3 Alineación en Eje Único (*One Margin*) y Relleno Simétrico (*Equal Padding*)
+- **One Margin:** Dentro de modales (`--modal-pad-x: 20px`), drawers y tarjetas hermanas de una misma vista (`DashboardPage`, `PageSummaryBar`, `TarjetaSummary`, `NotificacionesDrawer`, `MobileMoreSheet`, `PresupuestoModal`), encabezados, listas y controles comparten un único eje vertical de inicio sin paddings laterales anidados que desplacen los ítems hacia adentro.
+- **Equal Padding:** Las tarjetas y contenedores principales aplican rellenos simétricos en escala (`var(--space-lg)` = `16px` o `var(--space-xl)` = `20px`), evitando asimetrías arbitrarias (`16px 18px`, `14px 16px`, `10px 14px`) y dobles cajas con padding redundante. En filas de ancho completo de escritorio, se preserva la conexión visual entre concepto y monto mediante separación controlada y divisores sutiles.
+
+### 27.4 Interlineado Jerárquico (`--leading-*` y `R43.2`)
+- **Prohibición de `line-height` en `px` fijos (`R43.2`):** Ningún selector de `src/**/*.css` puede declarar `line-height` en píxeles (`15px`, `56px`, etc.), ya que rompe el escalado `rem` en `1920px`/`2560px` y el zoom de accesibilidad del navegador.
+- **Títulos y cifras grandes (`font-size >= 18px` / `1.125rem`):** Todo selector de texto con `font-size >= 18px` (salvo íconos, flechas, cierres, puntos o spinners) debe declarar un `line-height` explícito (`var(--leading-none)`, `var(--leading-tight)` o `var(--leading-snug)`), evitando heredar `1.5` de `body`.
+- **Legibilidad de párrafos, avisos y bajadas:** Los selectores descriptivos (`*Desc`, `*Subtitle`, `*Notice`, `*Hint`, `*Disclaimer`, `*Explanation`, excluyendo títulos y labels) requieren `line-height >= 1.35` (`var(--leading-normal)` = `1.45` o `var(--leading-relaxed)` = `1.6`).
+
+### 27.5 Aire Táctil (*Thumb Room >= 8px* — `R43.4`)
+- **Separación mínima entre controles interactivos:** Todo contenedor de controles clicables o táctiles consecutivos (`*Actions`, `*Chips*`, `*Presets*`, `*FilterGroup`, `*Stepper*`, `*ItemsList`, `*AccountsList`, `*PlanGrid`, `*MobileMenu`, `*CatList`, `*MovsList`, `*SheetActionsList`, `*HeaderActions`, `*TopNavTrack`) debe mantener `gap`, `row-gap` y `column-gap >= 8px` (`var(--space-sm)` o superior) para prevenir toques accidentales en móvil y tablet.
+- **Excepciones:** `SegmentedControl.module.css`, `BalanceCard.module.css`, `WppChatMockup.module.css` y reglas justificadas con comentario explícito `/* thumb-ok: <motivo de al menos 15 caracteres> */` (por ejemplo, separación interna ícono-texto dentro de un mismo botón).
+
+### 27.6 Candados Automáticos y Hook `pre-push`
+- **Regla `R43 = 0` y `R08 = 0`:** Registrados con línea base `0` en `scripts/design-rules-baseline.json` y validados en cada corrida de `npm run audit:rules` / `npm run lint`.
+- **Suite unitaria `src/styles/espaciadoTipografia.test.ts` (`ET.1`–`ET.4`):** Valida `--space-5xl` + los 5 tokens `--leading-*`, ausencia total de variables fantasma, presencia de los 4 candados en `scripts/install-hooks.mjs` y cumplimiento de `R43 === 0` y `R08 === 0`.
+- **Cuatro candados bloqueantes en `pre-push` (`scripts/install-hooks.mjs`):** `npm run audit:rules`, `npm run audit:elevation`, `npm run audit:modales` y `npm run audit:avisos`.
+
+---
+
+## 28. Sistema Unificado de Formularios, Inputs y Validación (Regla `R44` — 13/12/2026)
+
+### 28.1 Primitivas Canónicas de Entrada (`@/components/ui`)
+- **Familia completa unificada:** Todo campo, selector, interruptor o área de texto en producción utiliza las primitivas canónicas de `src/components/ui/`:
+  - `Field` (campo etiquetado completo con `useId()`, `forwardRef`, `onBlur`, `aria-invalid`, `aria-describedby`, `role="alert"` + `<AlertCircle aria-hidden="true" />` y slot de feedback estable anti-CLS).
+  - `Input` (control de texto/búsqueda reutilizable con `useId()`, `forwardRef`, `icon`, `rightSlot`, `error`, `size="sm" | "md"`).
+  - `MontoInput` (entrada monetaria con `useId()`, `parsearMontoPegado` compatible con formato argentino `"1.234,56"` e inglés `"1234.56"`, restricción estricta de `allowDecimals={false}`, tope de 2 decimales y `role="alert"`).
+  - `SelectInput` y `PhoneCountrySelect` (selectores portaleados con `useId()`, `aria-haspopup="listbox"`, `aria-expanded`, `role="listbox"`, `role="option"`, `aria-selected`, teclado completo `ArrowUp`/`ArrowDown`/`Home`/`End`/`Escape` y prohibición universal de `<select>` nativo vía `R34 = 0` en todo `src/**/*.tsx` fuera de `pages/admin/diseno/**`).
+  - `DateInput`, `TimeInput`, `ColorPicker` y `CategoriaBuscador` (todos vinculados automáticamente por `useId()`, sin controles interactivos anidados dentro de `role="button"`).
+  - `Switch` (`role="switch"`, área táctil `>= 44×44px` vía `::before`), `Checkbox` (input nativo vinculado por `useId()` con área táctil `>= 44×44px` vía `::before`) y `Textarea` (`useId()`, `aria-invalid`, `aria-describedby` y `role="alert"`).
+- **Excepciones permanentes intocables:** `BalanceCard.*` y `SegmentedControl.*` conservan su diseño y marcado intactos.
+
+### 28.2 Tokens Obligatorios y Contraste WCAG 2.2 AA (1.4.11 `>= 3.0:1`)
+- **Geometría unificada (`src/styles/tokens.css`):** `--control-h` (`44px`, `--control-h-sm: 36px`), `--control-radius` (`12px`), `--control-pad-x` (`14px`), `--control-font` (`15px`, `--control-font-mobile: 16px` para evitar auto-zoom iOS), `--modal-label-gap` (`8px`).
+- **Bordes y estados con contraste verificado (`AC.11` en `src/styles/accesibilidad.test.ts`):**
+  - `--border-control` (`>= 3.0:1` Light y Dark sobre `--surface`, `--surface-2`, `--surface-alt` y `--page`): obligatorio en reposo para todo input, textarea, campo o trigger. Prohibido rebajarlo a `var(--border)` o `var(--surface-alt)` (salvo comentario `/* border-ok: <motivo >= 15 chars> */`) y prohibido sobreescribir `border-color` sobre `input[data-field-input]` en layouts (`AuthLayout.module.css`).
+  - `--elevation-focus-error` (`>= 3.0:1` sobre `--surface` y `--surface-2` en Light y Dark): anillo de foco en estado de error.
+  - `--switch-track` (`>= 3.0:1` sobre `--surface` y `--surface-2` en Light y Dark): pista de `Switch` en reposo apagado.
+  - Placeholders en `--text-3` (`>= 4.5:1` WCAG 1.4.3, incluido `MontoInput`).
+  - Prohibido referenciar variables CSS fantasma sin fallback como `--border-strong`.
+
+### 28.3 Contratos de Accesibilidad WCAG 2.2 AA y Autenticación (3.3.8)
+- **Etiquetas y nombres accesibles (`R44.1`):** Todo `<label>` declara `htmlFor` o envuelve exactamente un único control etiquetable (`<input>`, `<textarea>`, `<select>`); prohibido envolver múltiples controles interactivos o compuestos (como `CategoriaSelector`) dentro de `<label>`. Todo `<input>` (salvo `hidden`/`file`) y `<textarea>` tiene nombre accesible explícito (`<label htmlFor>`, `<label>` envolvente, `aria-label` o `aria-labelledby`). Para grupos de opciones sin control único se usa `<fieldset><legend>` o `role="group" aria-labelledby`.
+- **Errores, ARIA y contraseñas (`R44.2`):**
+  - **WCAG 3.3.8 (Autenticación accesible):** Prohibido `onPaste` con `preventDefault()` en campos de contraseña; todo `<input type="password">` o `<Field>` de contraseña declara `autoComplete="current-password"` o `"new-password"`.
+  - **WCAG 2.1.1 (Teclado):** Prohibido `tabIndex={-1}` en botones de visibilidad de contraseña o acciones de campo dentro de formularios.
+  - **Errores vinculados:** Todo `<input>` / `<textarea>` con `aria-invalid` declara `aria-describedby` hacia el mensaje con `role="alert"` e ícono `<AlertCircle aria-hidden="true" />` (nunca solo color).
+  - **Sin anidamiento interactivo:** Prohibido anidar `<input>` dentro de cualquier `role="button"`, y prohibido `<button>`/`<IconButton>` dentro de `role="button"` en formularios o controles de `components/ui/**`.
+  - **Roles ARIA nombrados:** Todo `role="switch"`, `role="checkbox"`, `role="listbox"` o `role="radiogroup"` sin texto interno directo declara `aria-label` o `aria-labelledby` (única exención permanente: `BalanceCard.tsx` por norma).
+
+### 28.4 Teclados Móviles, `noValidate`, Doble Envío y `erroresPorCampo()`
+- **Teclados adaptativos (`R44.3`):** Todo `<input type="number">` declara `inputMode="decimal"` o `"numeric"`; todo buscador (`type="search"` o `placeholder`/`aria-label` con `/buscar|search/i`) declara `enterKeyHint="search"` y `autoComplete="off"`; campos de datos usan `autoComplete` semántico (`given-name`, `family-name`, `email`, `one-time-code`, `current-password`/`new-password`) y `enterKeyHint` (`next`/`done`).
+- **Validación unificada (`noValidate` + *reward early, punish late*):** Todo `<form>` que contenga descendientes con `required`, `min`, `max`, `pattern`, `type="email"` o `type="number"` declara `noValidate` para evitar tooltips nativos del navegador fuera de `REGLAS_TEXTOS_WEB.md`. La validación valida al salir del campo (`onBlur`) y revalida/limpia en `onChange` una vez mostrado el error.
+- **Guarda anti-doble envío (`R44.4`):** Dado que `<Button loading>` preserva el foco manteniendo `disabled={false}`, todo `<form onSubmit={handler}>` en archivos con estado de carga (`loading`, `isSubmitting`, `isSaving`, `saving`, `reenvioLoading`) incluye una guarda temprana `if (...loading...) return` en el handler o en `onSubmit` (salvo `/* submit-ok: <motivo >= 15 chars> */`).
+- **Errores de servidor por campo:** Los formularios conectados al backend mapean respuestas 422 mediante `erroresPorCampo()` y mueven el foco con `enfocarPrimerError()` (`src/utils/erroresCampo.ts`).
+
+### 28.5 Candados Automáticos (`R44 = 0`, `R34 = 0`, `formulariosInputs.test.ts` y `AC.11`)
+- **Reglas `R44 = 0` y `R34 = 0`:** Implementadas en `scripts/audit-design-rules.mjs` (AST TypeScript + Parser CSS) con línea base `0` en `scripts/design-rules-baseline.json`, bloqueantes en `npm run lint` y en el hook `pre-push`.
+- **Suite unitaria `src/styles/formulariosInputs.test.ts` (`FI.1`–`FI.6`):** Verifica `useId()` en los 7 controles `ui/`, contrato ARIA de `Field.tsx`, contrato `listbox`/`option` de `SelectInput.tsx` y `PhoneCountrySelect.tsx`, casos unitarios de `parsearMontoPegado`, integridad de `AuthLayout.module.css` sobre `input[data-field-input]` y cumplimiento de `R44 === 0` y `R34 === 0`.
+- **Contraste WCAG 1.4.11 (`AC.11` en `src/styles/accesibilidad.test.ts`):** Valida matemáticamente `>= 3.0:1` de `--border-control`, `--focus-ring`, `--elevation-focus-error` y `--switch-track` en Light y Dark Mode.

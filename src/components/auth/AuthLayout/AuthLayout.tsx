@@ -1,6 +1,6 @@
 import { useLayoutEffect, type ReactNode } from 'react'
 import { Link, useInRouterContext } from 'react-router-dom'
-import { ThemeToggle } from '@/components/ui'
+import { IconButton, ThemeToggle } from '@/components/ui'
 import { ArrowLeft } from '@/components/ui/icons'
 import { useViewport } from '@/hooks/useViewport'
 import { registerSystemBarSurface } from '@/utils/systemTheme'
@@ -132,14 +132,15 @@ function AuthLayoutView({
                   <ArrowLeft size={18} />
                 </Link>
               ) : onMobileBack ? (
-                <button
-                  type="button"
+                <IconButton
+                  variant="ghost"
+                  size="lg"
                   onClick={onMobileBack}
                   className={styles.mobileBackBtn}
                   aria-label={mobileBackLabel}
                 >
-                  <ArrowLeft size={18} />
-                </button>
+                  <ArrowLeft size={18} aria-hidden="true" />
+                </IconButton>
               ) : (
                 <span className={styles.mobileTopSpacer} aria-hidden="true" />
               )}

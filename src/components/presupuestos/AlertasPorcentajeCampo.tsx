@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { CollapseToggle } from '@/components/ui'
+import { CollapseToggle, IconButton } from '@/components/ui'
 import { Plus, Trash2 } from '@/components/ui/icons'
 import {
   MAX_AVISOS_PRESUPUESTO,
@@ -159,6 +159,7 @@ export default function AlertasPorcentajeCampo({
                         className={styles.porcentajeField}
                         aria-label={`Porcentaje del aviso ${indice + 1}`}
                         aria-invalid={errorFila ? true : undefined}
+                        aria-describedby={errorFila ? `presupuesto-alerta-error-${indice}` : undefined}
                         autoComplete="off"
                         autoCorrect="off"
                         spellCheck={false}
@@ -176,19 +177,27 @@ export default function AlertasPorcentajeCampo({
                     </div>
 
                     {alertas.length > 1 && (
-                      <button
-                        type="button"
-                        className={styles.quitarBtn}
+                      <IconButton
+                        variant="danger-ghost"
+                        size="lg"
                         onClick={() => quitarIndice(indice)}
                         title={`Quitar aviso ${indice + 1}`}
                         aria-label={`Quitar aviso ${indice + 1}`}
                       >
-                        <Trash2 size={16} />
-                      </button>
+                        <Trash2 size={16} aria-hidden="true" />
+                      </IconButton>
                     )}
                   </div>
 
-                  {errorFila && <p className={styles.errorText}>{errorFila}</p>}
+                  {errorFila && (
+                    <p
+                      id={`presupuesto-alerta-error-${indice}`}
+                      role="alert"
+                      className={styles.errorText}
+                    >
+                      {errorFila}
+                    </p>
+                  )}
                 </div>
               )
             })}

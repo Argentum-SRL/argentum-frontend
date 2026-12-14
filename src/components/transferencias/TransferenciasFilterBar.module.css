@@ -10,16 +10,6 @@
   z-index: var(--z-dropdown);
 }
 
-@media (min-width: 768px) {
-  .filterBar {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
-    margin-bottom: 20px;
-  }
-}
-
 /* ── Mobile Filter Controls Bar (Visible only on mobile when search is NOT expanded) ── */
 .mobileControlsBar {
   display: flex;
@@ -30,14 +20,8 @@
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
-.mobileControlsHidden {
-  display: none !important;
-}
-
-@media (min-width: 768px) {
-  .mobileControlsBar {
-    display: none !important;
-  }
+.mobileControlsBar.mobileControlsHidden {
+  display: none;
 }
 
 .mobileLeftActions {
@@ -52,16 +36,16 @@
   align-items: center;
   gap: 6px;
   height: 36px;
-  padding: 0 14px;
-  border-radius: 12px;
+  padding: 0 var(--control-pad-x);
+  border-radius: 9999px;
   color: var(--primary);
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  border: none;
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
   box-shadow: var(--elevation-xs);
-  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
   user-select: none;
 }
 
@@ -80,12 +64,13 @@
 }
 
 .mobileFilterBtnActive {
-  background: rgba(37, 99, 235, 0.08);
+  background: var(--primary-subtle);
   border-color: var(--primary);
 }
 
-:global([data-theme="dark"]) .mobileFilterBtnActive {
-  background: rgba(72, 120, 184, 0.15);
+:global([data-theme="dark"]) .mobileFilterBtnActive,
+:global(.dark) .mobileFilterBtnActive {
+  background: var(--primary-subtle);
 }
 
 .filterBadgeDot {
@@ -119,36 +104,6 @@
   color: var(--text);
 }
 
-.mobileSearchTriggerBtn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 12px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  color: var(--text-2);
-  cursor: pointer;
-  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
-}
-
-.mobileSearchTriggerBtn::before {
-  content: '';
-  position: absolute;
-  inset: -5px;
-}
-
-.mobileSearchTriggerBtn:hover {
-  background: var(--surface-alt);
-  color: var(--text);
-}
-
-.mobileSearchTriggerBtn:active {
-  transform: scale(0.95);
-}
-
 /* ── Mobile Expanded Search Bar ── */
 .mobileExpandedSearch {
   display: none;
@@ -169,14 +124,8 @@
   }
 }
 
-.mobileExpandedSearchActive {
-  display: flex !important;
-}
-
-@media (min-width: 768px) {
-  .mobileExpandedSearch {
-    display: none !important;
-  }
+.mobileExpandedSearch.mobileExpandedSearchActive {
+  display: flex;
 }
 
 .mobileExpandedSearchIcon {
@@ -191,10 +140,10 @@
 
 .mobileExpandedSearchInput {
   width: 100%;
-  height: 38px;
-  padding: 0 38px 0 36px;
+  height: var(--control-h);
+  padding: 0 var(--space-4xl);
   border-radius: 12px;
-  border: 1px solid var(--search-border);
+  border: 1px solid var(--border-control);
   background: var(--surface);
   color: var(--text);
   font-size: 13.5px;
@@ -212,7 +161,8 @@
   outline-offset: 0;
 }
 
-:global([data-theme="dark"]) .mobileExpandedSearchInput {
+:global([data-theme="dark"]) .mobileExpandedSearchInput,
+:global(.dark) .mobileExpandedSearchInput {
   box-shadow: var(--elevation-none);
 }
 
@@ -220,35 +170,10 @@
   color: var(--text-3);
 }
 
-.mobileExpandedSearchClose {
+/* Posicionamiento absoluto del IconButton para cerrar búsqueda móvil */
+.mobileExpandedSearch .mobileExpandedSearchDismissPos {
   position: absolute;
-  right: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--surface-alt);
-  color: var(--text-2);
-  border: none;
-  cursor: pointer;
-  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
-}
-
-.mobileExpandedSearchClose::before {
-  content: '';
-  position: absolute;
-  inset: -9px;
-}
-
-.mobileExpandedSearchClose:hover {
-  background: var(--border);
-  color: var(--text);
-}
-
-.mobileExpandedSearchClose:active {
-  transform: scale(0.92);
+  right: 5px;
 }
 
 /* ── Desktop Controls Group (Hidden on Mobile) ── */
@@ -256,30 +181,12 @@
   display: none;
 }
 
-@media (min-width: 768px) {
-  .desktopFilterGroup {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    max-width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-
-  .desktopFilterGroup::-webkit-scrollbar {
-    display: none;
-  }
-}
-
-
-
 /* ── Desktop Filter Pills (matching Transacciones FilterBar) ── */
 .pill {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 0 10px;
+  padding: 0 var(--space-md);
   height: 34px;
   font-size: 12.5px;
   font-weight: 600;
@@ -307,14 +214,10 @@
 }
 
 .pillActive {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: #ffffff;
+  background: var(--primary-solid);
+  border-color: var(--primary-solid);
+  color: var(--primary-contrast);
   box-shadow: var(--elevation-xs);
-}
-
-.pillRelative {
-  position: relative !important;
 }
 
 .pillIconFlex {
@@ -354,58 +257,37 @@
   opacity: 1;
 }
 
-.pillRemove {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-left: 3px;
+/* Ajuste compacto y contraste blanco del IconButton dentro del chip activo */
+.pill .pillRemoveTone {
+  width: 20px;
+  height: 20px;
+  margin-left: var(--space-xs);
   /* r03-ok: alineacion optica del boton quitar dentro del chip de filtro */
   margin-right: -4px;
-  padding: 2px;
-  border-radius: 50%;
-  border: none;
-  background: rgba(255, 255, 255, 0.2);
-  color: #ffffff;
-  cursor: pointer;
-  transition: background 0.15s ease, transform 0.15s ease;
-  flex-shrink: 0;
+  background: var(--on-dark-surface);
+  color: var(--primary-contrast);
 }
 
-.pillRemove::before {
-  content: '';
-  position: absolute;
-  inset: -14px -2px;
+.pill .pillRemoveTone::before {
+  inset: -12px;
 }
 
-.pillRemove:hover {
-  background: rgba(255, 255, 255, 0.35);
+.pill .pillRemoveTone:hover {
+  background: var(--on-dark-surface-hover);
+  color: var(--primary-contrast);
 }
 
-@media (hover: hover) and (pointer: fine) {
-
-  .pillRemove:hover {
-  transform: scale(1.1);
-  }
-}
-
-.pillRemove:active {
-  transform: scale(0.9);
-}
-
-/* ── Popovers (Dropdowns matching Transacciones) ─────────── */
+/* ── Popovers (Dropdowns portalizados a document.body) ── */
 .popover {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 0;
-  background: var(--surface);
+  position: fixed;
+  background: var(--surface-elevated);
   border-radius: 14px;
   box-shadow: var(--elevation-md);
   border: 1px solid var(--border);
   padding: 12px;
-  z-index: var(--z-raised);
+  z-index: var(--z-popover-top);
   min-width: min(220px, 100%);
-  max-width: 340px;
+  max-width: min(340px, calc(100% - 16px));
   animation: popoverFadeIn 0.15s cubic-bezier(0.16, 1, 0.3, 1);
   box-sizing: border-box;
 }
@@ -418,16 +300,6 @@
   to {
     opacity: 1;
     transform: translateY(0);
-  }
-}
-
-.popoverDesktopOnly {
-  display: none !important;
-}
-
-@media (min-width: 768px) {
-  .popoverDesktopOnly {
-    display: block !important;
   }
 }
 
@@ -447,20 +319,20 @@
 .desktopPresetsRow {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 6px;
+  gap: var(--space-sm);
 }
 
 .desktopPresetBtn {
   position: relative;
-  padding: 7px 10px;
+  padding: var(--space-sm) var(--space-md);
   border-radius: 8px;
   background: var(--surface-alt);
-  border: 1px solid transparent;
+  border: none;
   color: var(--text-2);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
   text-align: center;
   font-family: inherit;
 }
@@ -472,36 +344,18 @@
 }
 
 .desktopPresetBtn:hover {
-  background: var(--surface);
-  border-color: var(--border);
+  background: var(--border);
   color: var(--text);
 }
 
-.desktopPresetBtnActive {
-  background: var(--primary) !important;
-  color: #ffffff !important;
-  border-color: var(--primary) !important;
+.desktopPresetBtn.desktopPresetBtnActive {
+  background: var(--primary-solid);
+  color: var(--primary-contrast);
 }
 
 /* ── Search Container (Desktop) ──────── */
 .searchContainerDesktop {
   display: none;
-}
-
-@media (min-width: 768px) {
-  .searchContainerDesktop {
-    position: relative;
-    display: flex;
-    align-items: center;
-    width: 105px;
-    flex-shrink: 0;
-    transition: width 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .searchContainerDesktop:focus-within,
-  .searchContainerDesktop[data-has-value="true"] {
-    width: 175px;
-  }
 }
 
 .searchIcon {
@@ -518,10 +372,10 @@
 
 .searchInput {
   width: 100%;
-  height: 34px;
-  padding: 0 24px 0 28px;
+  height: var(--control-h-sm);
+  padding: 0 var(--space-3xl);
   border-radius: 9px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   background: var(--surface);
   font-size: 12.5px;
   font-weight: 500;
@@ -539,7 +393,8 @@
   box-shadow: var(--elevation-none);
 }
 
-:global([data-theme="dark"]) .searchInput:focus {
+:global([data-theme="dark"]) .searchInput:focus,
+:global(.dark) .searchInput:focus {
   box-shadow: var(--elevation-none);
 }
 
@@ -547,38 +402,10 @@
   color: var(--text-3);
 }
 
-.clearSearchBtn {
+/* Posicionamiento absoluto del IconButton para limpiar búsqueda desktop */
+.searchContainerDesktop .clearSearchPos {
   position: absolute;
-  right: 7px;
-  top: 50%;
-  transform: translateY(-50%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  border: none;
-  background: var(--surface-alt);
-  color: var(--text-3);
-  cursor: pointer;
-  padding: 0;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.clearSearchBtn::before {
-  content: '';
-  position: absolute;
-  inset: -13px;
-}
-
-.clearSearchBtn:hover {
-  background: var(--border);
-  color: var(--text);
-}
-
-.clearSearchBtn:active {
-  transform: translateY(-50%) scale(0.92);
+  right: 4px;
 }
 
 /* ── Mobile Modal Drawer Content Styles ── */
@@ -615,7 +442,7 @@
   background: var(--surface-alt);
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 10px 14px;
+  padding: var(--space-md) var(--control-pad-x);
   cursor: pointer;
   width: 100%;
   transition: transform 0.18s ease, opacity 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
@@ -624,7 +451,7 @@
 }
 
 .accountsTrigger:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
@@ -656,7 +483,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #10B981;
+  background: var(--success);
   flex-shrink: 0;
 }
 
@@ -683,7 +510,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 10px 12px;
+  padding: var(--space-md);
   border-radius: 12px;
   border: 1px solid var(--border);
   background: var(--surface-alt);
@@ -720,14 +547,14 @@
 .resetBtn {
   position: relative;
   background: transparent;
-  border: 1px solid transparent;
+  border: none;
   padding: 2px 8px;
   font-size: 12px;
   font-weight: 600;
   color: var(--text-3);
   cursor: pointer;
   border-radius: 6px;
-  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
   font-family: inherit;
 }
 
@@ -743,15 +570,15 @@
 }
 
 .resetBtnActive {
-  background: var(--primary);
-  color: #ffffff;
+  background: var(--primary-solid);
+  color: var(--primary-contrast);
   font-weight: 700;
 }
 
 .accountsList {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-sm);
   padding-right: 2px;
 }
 
@@ -760,7 +587,7 @@
   align-items: center;
   justify-content: space-between;
   min-height: 44px;
-  padding: 8px 10px;
+  padding: var(--space-sm) var(--space-md);
   border-radius: 8px;
   background: transparent;
   border: none;
@@ -778,12 +605,13 @@
 }
 
 .rowSelected {
-  background: rgba(37, 99, 235, 0.08);
+  background: var(--primary-subtle);
   font-weight: 600;
 }
 
-:global([data-theme="dark"]) .rowSelected {
-  background: rgba(72, 120, 184, 0.15);
+:global([data-theme="dark"]) .rowSelected,
+:global(.dark) .rowSelected {
+  background: var(--primary-subtle);
 }
 
 .rowLeft {
@@ -804,14 +632,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #ffffff;
+  color: var(--primary-contrast);
   flex-shrink: 0;
   transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
 }
 
 .checkboxChecked {
-  background: #10B981;
-  border-color: #10B981;
+  background: var(--success-solid);
+  border-color: var(--success-solid);
 }
 
 .bankIconMini {
@@ -833,13 +661,13 @@
 }
 
 .starIcon {
-  color: #F59E0B;
+  color: var(--warning-text);
   flex-shrink: 0;
   margin-left: 2px;
 }
 
 .inversionIcon {
-  color: #10B981;
+  color: var(--success);
   flex-shrink: 0;
   margin-left: 2px;
 }
@@ -853,62 +681,47 @@
   margin-left: 8px;
 }
 
-.drawerActionsRowMobile {
-  display: flex;
-  gap: 12px;
-  margin-top: 10px;
-  width: 100%;
-}
+@media (min-width: 768px) {
+  .filterBar {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
 
-.clearBtnMobileNew {
-  flex: 1;
-  background: var(--surface-alt);
-  color: var(--text-2);
-  border-radius: 12px;
-  padding: 14px;
-  border: 1px solid var(--border);
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-  text-align: center;
-  transition: background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
-  font-family: inherit;
-}
+  .mobileControlsBar,
+  .mobileExpandedSearch {
+    display: none;
+  }
 
-.clearBtnMobileNew:active {
-  background: var(--border);
-}
+  .desktopFilterGroup {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    min-width: 0;
+    max-width: 100%;
+  }
 
-.applyBtnMobileNew {
-  flex: 2;
-  background: var(--primary);
-  color: #ffffff;
-  border-radius: 12px;
-  padding: 14px;
-  border: none;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-  text-align: center;
-  transition: opacity var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-out);
-  box-shadow: var(--elevation-sm);
-  font-family: inherit;
-}
+  .searchContainerDesktop {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 105px;
+    flex-shrink: 0;
+    transition: width 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  }
 
-.applyBtnMobileNew:active {
-  opacity: 0.9;
-  transform: scale(0.98);
-}
-
-.clearBtnDisabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-  pointer-events: none;
+  .searchContainerDesktop:focus-within,
+  .searchContainerDesktop[data-has-value="true"] {
+    width: 175px;
+  }
 }
 
 @media (min-width: 1024px) {
   .pill {
-    padding: 0 14px;
+    padding: 0 var(--control-pad-x);
     height: 38px;
     font-size: 13px;
     gap: 6px;
@@ -933,30 +746,24 @@
 @media (prefers-reduced-motion: reduce) {
   .mobileControlsBar,
   .mobileFilterBtn,
-  .mobileExpandedSearchClose,
   .pill,
   .desktopPresetBtn,
   .chevron,
   .accountsDropdown,
   .resetBtn,
-  .accountRow,
-  .clearBtnMobileNew,
-  .applyBtnMobileNew {
+  .accountRow {
     transition: none;
     transform: none;
     animation: none;
   }
   .clearBtnMobileInline,
-.mobileSearchTriggerBtn,
-.mobileExpandedSearch,
-.pillChevron,
-.pillRemove,
-.popover,
-.searchContainerDesktop,
-.searchInput,
-.clearSearchBtn,
-.accountsTrigger,
-.checkbox {
+  .mobileExpandedSearch,
+  .pillChevron,
+  .popover,
+  .searchContainerDesktop,
+  .searchInput,
+  .accountsTrigger,
+  .checkbox {
     transition: none;
     animation: none;
   }

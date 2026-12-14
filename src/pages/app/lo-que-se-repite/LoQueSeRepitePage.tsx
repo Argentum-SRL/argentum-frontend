@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { sileo } from 'sileo'
 import { AlertCircle, RefreshCw, ChevronDown } from '@/components/ui/icons'
-import { Skeleton } from '@/components/ui'
+import { Skeleton, Button } from '@/components/ui'
 import { Inbox } from 'lucide-react'
 import { getErrorMessage } from '@/utils/errorMessages'
 import patronesService from '@/services/patrones.service'
@@ -232,9 +232,9 @@ export const LoQueSeRepitePage: React.FC = () => {
         <div className={styles.sections}>
           {[1, 2, 3, 4].map((i) => (
             <div key={i} className={styles.section}>
-              <div className={styles.skeletonGrid}>
+              <div className={styles.grid}>
                 {[1, 2].map((j) => (
-                  <div key={j} className={styles.skeletonCard} />
+                  <Skeleton key={j} variant="rounded" width="100%" height={124} borderRadius={14} />
                 ))}
               </div>
             </div>
@@ -255,10 +255,14 @@ export const LoQueSeRepitePage: React.FC = () => {
           <AlertCircle size={40} className={styles.errorIcon} />
           <h2 className={styles.errorTitle}>No se pudieron cargar los patrones</h2>
           <p className={styles.errorMessage}>{error || TEXTOS.AVISOS.ERROR_DEFAULT}</p>
-          <button type="button" className={styles.retryBtn} onClick={() => void loadData()}>
-            <RefreshCw size={16} />
-            <span>Reintentar</span>
-          </button>
+          <Button
+            variant="secondary"
+            size="sm"
+            leftIcon={<RefreshCw size={15} />}
+            onClick={() => void loadData()}
+          >
+            Reintentar
+          </Button>
         </div>
       </div>
     )
@@ -289,13 +293,14 @@ export const LoQueSeRepitePage: React.FC = () => {
       {descarteReciente && (
         <div className={styles.undoBanner} role="status">
           <span>{TEXTOS.AVISOS.DESCARTADO}</span>
-          <button
-            type="button"
-            className={styles.undoBtn}
+          <Button
+            variant="secondary"
+            size="sm"
+            shape="pill"
             onClick={() => void handleDeshacer(descarteReciente.clave_item)}
           >
             {TEXTOS.BOTONES.DESHACER}
-          </button>
+          </Button>
         </div>
       )}
 
@@ -350,32 +355,35 @@ export const LoQueSeRepitePage: React.FC = () => {
                         <div className={styles.cardActions}>
                           {item.estado === 'sugerido' ? (
                             <>
-                              <button
-                                type="button"
-                                className={`${styles.actionBtn} ${styles.btnConfirmar}`}
+                              <Button
+                                variant="primary"
+                                size="sm"
+                                shape="pill"
                                 disabled={isBusy}
                                 onClick={() => void handleConfirmar(item.clave_item)}
                               >
                                 {TEXTOS.BOTONES.CONFIRMAR}
-                              </button>
-                              <button
-                                type="button"
-                                className={`${styles.actionBtn} ${styles.btnDescartar}`}
+                              </Button>
+                              <Button
+                                variant="danger-ghost"
+                                size="sm"
+                                shape="pill"
                                 disabled={isBusy}
                                 onClick={() => void handleDescartar(item.clave_item, item.nombre)}
                               >
                                 {TEXTOS.BOTONES.DESCARTAR}
-                              </button>
+                              </Button>
                             </>
                           ) : (
-                            <button
-                              type="button"
-                              className={`${styles.actionBtn} ${styles.btnDeshacer}`}
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              shape="pill"
                               disabled={isBusy}
                               onClick={() => void handleDeshacer(item.clave_item)}
                             >
                               {TEXTOS.BOTONES.DESHACER}
-                            </button>
+                            </Button>
                           )}
                         </div>
                       )}
@@ -440,37 +448,40 @@ export const LoQueSeRepitePage: React.FC = () => {
                       <div className={styles.cardActions}>
                         {item.estado === 'sugerido' ? (
                           <>
-                            <button
-                              type="button"
-                              className={`${styles.actionBtn} ${styles.btnConfirmar}`}
+                            <Button
+                              variant="primary"
+                              size="sm"
+                              shape="pill"
                               disabled={isBusy}
                               onClick={() => void handleConfirmar(item.clave_item)}
                             >
                               {TEXTOS.BOTONES.CONFIRMAR}
-                            </button>
-                            <button
-                              type="button"
-                              className={`${styles.actionBtn} ${styles.btnDescartar}`}
+                            </Button>
+                            <Button
+                              variant="danger-ghost"
+                              size="sm"
+                              shape="pill"
                               disabled={isBusy}
                               onClick={() => void handleDescartar(item.clave_item, item.nombre)}
                             >
                               {TEXTOS.BOTONES.DESCARTAR}
-                            </button>
+                            </Button>
 
                             <div className={styles.moverWrapper}>
-                              <button
-                                type="button"
-                                className={styles.actionBtn}
+                              <Button
+                                variant="secondary"
+                                size="sm"
+                                shape="pill"
                                 disabled={isBusy}
+                                rightIcon={<ChevronDown size={14} />}
                                 onClick={() =>
                                   setMenuMoverAbierto((prev) =>
                                     prev === item.clave_item ? null : item.clave_item
                                   )
                                 }
                               >
-                                <span>{TEXTOS.BOTONES.MOVER}</span>
-                                <ChevronDown size={14} />
-                              </button>
+                                {TEXTOS.BOTONES.MOVER}
+                              </Button>
 
                               {menuMoverAbierto === item.clave_item && (
                                 <div className={styles.moverPopover} role="menu">
@@ -490,14 +501,15 @@ export const LoQueSeRepitePage: React.FC = () => {
                             </div>
                           </>
                         ) : (
-                          <button
-                            type="button"
-                            className={`${styles.actionBtn} ${styles.btnDeshacer}`}
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            shape="pill"
                             disabled={isBusy}
                             onClick={() => void handleDeshacer(item.clave_item)}
                           >
                             {TEXTOS.BOTONES.DESHACER}
-                          </button>
+                          </Button>
                         )}
                       </div>
                     </article>
@@ -555,37 +567,40 @@ export const LoQueSeRepitePage: React.FC = () => {
                       <div className={styles.cardActions}>
                         {item.estado === 'sugerido' ? (
                           <>
-                            <button
-                              type="button"
-                              className={`${styles.actionBtn} ${styles.btnConfirmar}`}
+                            <Button
+                              variant="primary"
+                              size="sm"
+                              shape="pill"
                               disabled={isBusy}
                               onClick={() => void handleConfirmar(item.clave_item)}
                             >
                               {TEXTOS.BOTONES.CONFIRMAR}
-                            </button>
-                            <button
-                              type="button"
-                              className={`${styles.actionBtn} ${styles.btnDescartar}`}
+                            </Button>
+                            <Button
+                              variant="danger-ghost"
+                              size="sm"
+                              shape="pill"
                               disabled={isBusy}
                               onClick={() => void handleDescartar(item.clave_item, item.nombre)}
                             >
                               {TEXTOS.BOTONES.DESCARTAR}
-                            </button>
+                            </Button>
 
                             <div className={styles.moverWrapper}>
-                              <button
-                                type="button"
-                                className={styles.actionBtn}
+                              <Button
+                                variant="secondary"
+                                size="sm"
+                                shape="pill"
                                 disabled={isBusy}
+                                rightIcon={<ChevronDown size={14} />}
                                 onClick={() =>
                                   setMenuMoverAbierto((prev) =>
                                     prev === item.clave_item ? null : item.clave_item
                                   )
                                 }
                               >
-                                <span>{TEXTOS.BOTONES.MOVER}</span>
-                                <ChevronDown size={14} />
-                              </button>
+                                {TEXTOS.BOTONES.MOVER}
+                              </Button>
 
                               {menuMoverAbierto === item.clave_item && (
                                 <div className={styles.moverPopover} role="menu">
@@ -605,14 +620,15 @@ export const LoQueSeRepitePage: React.FC = () => {
                             </div>
                           </>
                         ) : (
-                          <button
-                            type="button"
-                            className={`${styles.actionBtn} ${styles.btnDeshacer}`}
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            shape="pill"
                             disabled={isBusy}
                             onClick={() => void handleDeshacer(item.clave_item)}
                           >
                             {TEXTOS.BOTONES.DESHACER}
-                          </button>
+                          </Button>
                         )}
                       </div>
                     </article>
@@ -670,37 +686,40 @@ export const LoQueSeRepitePage: React.FC = () => {
                       <div className={styles.cardActions}>
                         {item.estado === 'sugerido' ? (
                           <>
-                            <button
-                              type="button"
-                              className={`${styles.actionBtn} ${styles.btnConfirmar}`}
+                            <Button
+                              variant="primary"
+                              size="sm"
+                              shape="pill"
                               disabled={isBusy}
                               onClick={() => void handleConfirmar(item.clave_item)}
                             >
                               {TEXTOS.BOTONES.CONFIRMAR}
-                            </button>
-                            <button
-                              type="button"
-                              className={`${styles.actionBtn} ${styles.btnDescartar}`}
+                            </Button>
+                            <Button
+                              variant="danger-ghost"
+                              size="sm"
+                              shape="pill"
                               disabled={isBusy}
                               onClick={() => void handleDescartar(item.clave_item, item.nombre)}
                             >
                               {TEXTOS.BOTONES.DESCARTAR}
-                            </button>
+                            </Button>
 
                             <div className={styles.moverWrapper}>
-                              <button
-                                type="button"
-                                className={styles.actionBtn}
+                              <Button
+                                variant="secondary"
+                                size="sm"
+                                shape="pill"
                                 disabled={isBusy}
+                                rightIcon={<ChevronDown size={14} />}
                                 onClick={() =>
                                   setMenuMoverAbierto((prev) =>
                                     prev === item.clave_item ? null : item.clave_item
                                   )
                                 }
                               >
-                                <span>{TEXTOS.BOTONES.MOVER}</span>
-                                <ChevronDown size={14} />
-                              </button>
+                                {TEXTOS.BOTONES.MOVER}
+                              </Button>
 
                               {menuMoverAbierto === item.clave_item && (
                                 <div className={styles.moverPopover} role="menu">
@@ -720,14 +739,15 @@ export const LoQueSeRepitePage: React.FC = () => {
                             </div>
                           </>
                         ) : (
-                          <button
-                            type="button"
-                            className={`${styles.actionBtn} ${styles.btnDeshacer}`}
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            shape="pill"
                             disabled={isBusy}
                             onClick={() => void handleDeshacer(item.clave_item)}
                           >
                             {TEXTOS.BOTONES.DESHACER}
-                          </button>
+                          </Button>
                         )}
                       </div>
                     </article>

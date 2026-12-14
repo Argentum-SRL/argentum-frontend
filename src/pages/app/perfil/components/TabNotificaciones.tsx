@@ -11,7 +11,13 @@ import {
 import { useNotificaciones } from '@/hooks/useNotificaciones'
 import { useSonidoAvisos } from '@/hooks/useSonidoAvisos'
 import type { ConfiguracionNotificacion } from '@/types'
-import { TimeInput, LunarLoader, PerfilNotificacionesSkeleton } from '@/components/ui'
+import {
+  TimeInput,
+  Button,
+  IconButton,
+  Switch as UiSwitch,
+  PerfilNotificacionesSkeleton,
+} from '@/components/ui'
 import { sileo } from 'sileo'
 import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
 import fieldStyles from '@/components/ui/Field/Field.module.css'
@@ -137,25 +143,25 @@ const Stepper: React.FC<StepperProps> = ({
 }) => {
   return (
     <div className={localStyles.stepper} role="group" aria-label={ariaLabel}>
-      <button
-        type="button"
-        className={localStyles.stepperBtn}
+      <IconButton
+        variant="ghost"
+        size="sm"
         onClick={() => onChange(Math.max(min, value - step))}
         disabled={value <= min}
         aria-label={`Disminuir ${ariaLabel}`}
       >
-        <Minus size={14} />
-      </button>
+        <Minus size={14} aria-hidden="true" />
+      </IconButton>
       <span className={localStyles.stepperValue}>{formatLabel(value)}</span>
-      <button
-        type="button"
-        className={localStyles.stepperBtn}
+      <IconButton
+        variant="ghost"
+        size="sm"
         onClick={() => onChange(Math.min(max, value + step))}
         disabled={value >= max}
         aria-label={`Aumentar ${ariaLabel}`}
       >
-        <Plus size={14} />
-      </button>
+        <Plus size={14} aria-hidden="true" />
+      </IconButton>
     </div>
   )
 }
@@ -167,20 +173,14 @@ interface SwitchProps {
   disabled?: boolean
 }
 
-const Switch: React.FC<SwitchProps> = ({ checked, onChange, ariaLabel, disabled = false }) => {
-  return (
-    <label className={localStyles.switch}>
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={onChange}
-        disabled={disabled}
-        aria-label={ariaLabel}
-      />
-      <span className={localStyles.slider} />
-    </label>
-  )
-}
+const Switch: React.FC<SwitchProps> = ({ checked, onChange, ariaLabel, disabled = false }) => (
+  <UiSwitch
+    checked={checked}
+    onChange={() => onChange()}
+    disabled={disabled}
+    aria-label={ariaLabel}
+  />
+)
 
 interface NotificacionesFormProps {
   initialConfig: ConfiguracionNotificacion | null
@@ -258,6 +258,7 @@ const NotificacionesForm: React.FC<NotificacionesFormProps> = ({ initialConfig, 
     <form
       ref={formRef}
       onSubmit={handleSubmit}
+      noValidate
       className={localStyles.tabContainer}
     >
       <div className={localStyles.tabForm}>
@@ -284,7 +285,7 @@ const NotificacionesForm: React.FC<NotificacionesFormProps> = ({ initialConfig, 
         {/* ── Sonido en este dispositivo (Ancho Completo) ─────────────────── */}
         <section className={perfilStyles.sectionCard}>
           <div className={perfilStyles.sectionHeader}>
-            <div className={perfilStyles.sectionIconWrap} style={{ color: '#2563eb' }}>
+            <div className={perfilStyles.sectionIconWrap} style={{ color: 'var(--info)' }}>
               <Bell size={18} />
             </div>
             <div className={perfilStyles.sectionHeaderText}>
@@ -325,7 +326,7 @@ const NotificacionesForm: React.FC<NotificacionesFormProps> = ({ initialConfig, 
           {/* Columna 1: Pagos y Presupuestos */}
           <section className={perfilStyles.sectionCard}>
             <div className={perfilStyles.sectionHeader}>
-              <div className={perfilStyles.sectionIconWrap} style={{ color: '#2563eb' }}>
+              <div className={perfilStyles.sectionIconWrap} style={{ color: 'var(--info)' }}>
                 <CreditCard size={18} />
               </div>
               <div className={perfilStyles.sectionHeaderText}>
@@ -533,7 +534,7 @@ const NotificacionesForm: React.FC<NotificacionesFormProps> = ({ initialConfig, 
           {/* Columna 2: Hábitos y Monitoreo */}
           <section className={perfilStyles.sectionCard}>
             <div className={perfilStyles.sectionHeader}>
-              <div className={perfilStyles.sectionIconWrap} style={{ color: '#10b981' }}>
+              <div className={perfilStyles.sectionIconWrap} style={{ color: 'var(--success)' }}>
                 <Activity size={18} />
               </div>
               <div className={perfilStyles.sectionHeaderText}>
@@ -689,7 +690,7 @@ const NotificacionesForm: React.FC<NotificacionesFormProps> = ({ initialConfig, 
         {/* ── Card 3: Reporte Mensual y Alertas de WhatsApp (Ancho Completo) ── */}
         <section className={`${perfilStyles.sectionCard} ${localStyles.bottomSection}`}>
           <div className={perfilStyles.sectionHeader}>
-            <div className={perfilStyles.sectionIconWrap} style={{ color: '#16a34a' }}>
+            <div className={perfilStyles.sectionIconWrap} style={{ color: 'var(--success)' }}>
               <MessageSquare size={18} />
             </div>
             <div className={perfilStyles.sectionHeaderText}>
@@ -758,23 +759,17 @@ const NotificacionesForm: React.FC<NotificacionesFormProps> = ({ initialConfig, 
             )}
           </div>
 
-          <button
+          <Button
             type="submit"
-            disabled={isSaving || !isDirty}
-            className={`${localStyles.saveButton} ${!isDirty ? localStyles.saveButtonClean : ''}`}
+            variant={isDirty ? 'primary' : 'secondary'}
+            size="sm"
+            shape="pill"
+            disabled={!isDirty}
+            loading={isSaving}
+            leftIcon={<Save size={15} />}
           >
-            {isSaving ? (
-              <>
-                <LunarLoader size={16} />
-                <span>Guardando...</span>
-              </>
-            ) : (
-              <>
-                <Save size={16} />
-                <span>Guardar cambios</span>
-              </>
-            )}
-          </button>
+            Guardar cambios
+          </Button>
         </div>
       </div>
     </form>

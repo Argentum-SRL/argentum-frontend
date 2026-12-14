@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { useRouteError } from 'react-router-dom'
 import { AlertCircle, RotateCcw } from '@/components/ui/icons'
 import { reportarErrorFrontend } from '@/services/reporteError.service'
-import { AtmosphericBackground, AtmosphericCard } from '@/components/ui'
+import { AtmosphericBackground, AtmosphericCard, Button } from '@/components/ui'
 import styles from './RootErrorBoundary.module.css'
 
 function isChunkLoadError(err: unknown): boolean {
@@ -67,10 +67,15 @@ export function RootErrorBoundary() {
               'Recargá la aplicación para continuar con la versión más reciente.'
             : 'Ocurrió un error inesperado al inicializar la pantalla. Recargá la aplicación.'}
         </p>
-        <button type="button" className={styles.reloadBtn} onClick={handleReload}>
-          <RotateCcw size={16} />
-          <span>{isChunkError ? 'Actualizar aplicación' : 'Recargar aplicación'}</span>
-        </button>
+        <Button
+          variant="primary"
+          size="md"
+          fullWidth
+          leftIcon={<RotateCcw size={16} />}
+          onClick={handleReload}
+        >
+          {isChunkError ? 'Actualizar aplicación' : 'Recargar aplicación'}
+        </Button>
       </AtmosphericCard>
     </AtmosphericBackground>
   )

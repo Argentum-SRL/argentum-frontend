@@ -12,7 +12,8 @@ import ActualizarSaldoModal from '@/components/billeteras/ActualizarSaldoModal'
 import billeteraService from '@/services/billetera.service'
 import categoriaService from '@/services/categoria.service'
 import tarjetaService from '@/services/tarjeta.service'
-import { AlertCircle, ChevronRight, Wallet, X } from '@/components/ui/icons'
+import { AlertCircle, ChevronRight, Wallet } from '@/components/ui/icons'
+import { IconButton } from '@/components/ui'
 import styles from './AvisosConfianza.module.css'
 import { nombreCuenta } from '@/lib/utils/cuentas.utils'
 
@@ -117,15 +118,14 @@ export default function AvisosConfianza({ frescura, onActualizado, variant = 'de
           </div>
           {isHero && <ChevronRight size={14} className={styles.heroChevron} aria-hidden="true" />}
         </button>
-        <button
-          type="button"
-          className={styles.closeBtn}
+        <IconButton
+          variant="close"
+          size="sm"
+          className={isHero ? styles.heroDismiss : styles.bannerDismiss}
           onClick={() => setOculta(true)}
           aria-label="Cerrar aviso"
           title="Cerrar aviso"
-        >
-          <X size={15} />
-        </button>
+        />
       </div>
     )
   }
@@ -153,15 +153,14 @@ export default function AvisosConfianza({ frescura, onActualizado, variant = 'de
             </div>
             {isHero && <ChevronRight size={14} className={styles.heroChevron} aria-hidden="true" />}
           </button>
-          <button
-            type="button"
-            className={styles.closeBtn}
+          <IconButton
+            variant="close"
+            size="sm"
+            className={isHero ? styles.heroDismiss : styles.bannerDismiss}
             onClick={() => void handleSaltear()}
             aria-label="Cerrar aviso"
             title="Cerrar aviso"
-          >
-            <X size={15} />
-          </button>
+          />
         </div>
 
         {modalOpen && (

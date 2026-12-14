@@ -7,7 +7,7 @@
   font-weight: 500;
   color: var(--text-2);
   display: block;
-  margin-bottom: var(--field-label-mb, 6px);
+  margin-bottom: var(--field-label-mb, var(--modal-label-gap));
 }
 
 .inputWrap {
@@ -20,7 +20,7 @@
   height: var(--control-h);
   padding: 0 var(--control-pad-x);
   border-radius: var(--control-radius);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   background: var(--surface);
   color: var(--text);
   font-size: var(--control-font);
@@ -31,16 +31,14 @@
               box-shadow var(--motion-fast) var(--ease-out);
 }
 
-@media (max-width: 767.98px) {
-  .input {
-    font-size: var(--control-font-mobile);
-  }
-}
-
 :global([data-theme="dark"]) .input,
 :global(.dark) .input {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.12);
+  background: var(--surface-2);
+  border-color: var(--border-control);
+}
+
+.input:hover:not(:disabled):not(:focus):not(.inputError) {
+  border-color: var(--border-hover);
 }
 
 .input:focus,
@@ -50,13 +48,35 @@
   box-shadow: var(--focus-ring);
 }
 
+.input:read-only {
+  background: var(--surface-alt);
+  cursor: default;
+}
+
+:global([data-theme="dark"]) .input:read-only,
+:global(.dark) .input:read-only {
+  background: var(--surface-alt);
+}
+
 .input:disabled {
   opacity: var(--control-disabled-opacity);
   cursor: not-allowed;
 }
 
-.inputError {
-  border-color: var(--error) !important;
+.input.inputError,
+:global([data-theme="dark"]) .input.inputError,
+:global(.dark) .input.inputError {
+  border-color: var(--error);
+}
+
+.input.inputError:focus,
+.input.inputError:focus-visible,
+:global([data-theme="dark"]) .input.inputError:focus,
+:global(.dark) .input.inputError:focus,
+:global([data-theme="dark"]) .input.inputError:focus-visible,
+:global(.dark) .input.inputError:focus-visible {
+  border-color: var(--error);
+  box-shadow: var(--elevation-focus-error);
 }
 
 .inputWithSlot {
@@ -73,20 +93,53 @@
   justify-content: center;
 }
 
+/* Ranura estable para error/ayuda: minimiza saltos bruscos de layout (CLS) */
+.feedbackSlot {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--motion-fast) var(--ease-out);
+}
+
+.feedbackSlotVisible {
+  grid-template-rows: 1fr;
+}
+
+.feedbackInner {
+  overflow: hidden;
+  min-height: 0;
+}
+
 .error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-xs);
   font-size: 0.8125rem;
+  line-height: var(--leading-normal);
   color: var(--error);
-  margin-top: 4px;
+  margin-top: var(--space-xs);
+}
+
+.errorIcon {
+  flex-shrink: 0;
+  margin-top: 2px;
 }
 
 .hint {
   font-size: 0.75rem;
+  line-height: var(--leading-normal);
   color: var(--text-3);
-  margin-top: 4px;
+  margin-top: var(--space-xs);
+}
+
+@media (max-width: 767.98px) {
+  .input {
+    font-size: var(--control-font-mobile);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .input {
+  .input,
+  .feedbackSlot {
     transition: none;
   }
 }

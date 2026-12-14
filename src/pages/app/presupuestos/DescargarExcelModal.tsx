@@ -70,7 +70,7 @@ export default function DescargarExcelModal({ isOpen, onClose }: DescargarExcelM
         <ModalFooter
           secondary={
             <Button
-              variant="outline"
+              variant="secondary"
               fullWidth
               onClick={handleClose}
               disabled={descargando}
@@ -83,9 +83,9 @@ export default function DescargarExcelModal({ isOpen, onClose }: DescargarExcelM
               variant="primary"
               fullWidth
               onClick={handleDescargar}
-              disabled={descargando}
+              loading={descargando}
             >
-              {descargando ? 'Armando el Excel…' : 'Descargar'}
+              Descargar
             </Button>
           }
         />

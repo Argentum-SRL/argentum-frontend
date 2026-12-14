@@ -1,11 +1,10 @@
 import { useEffect, useRef } from 'react'
 import { 
-  X, 
   History, 
   AlertCircle 
 } from '@/components/ui/icons'
 import Modal from '@/components/ui/Modal/Modal'
-import { Button, EmptyState, Skeleton } from '@/components/ui'
+import { Button, EmptyState, IconButton, Skeleton } from '@/components/ui'
 import type { Presupuesto, PeriodoPresupuesto } from '@/types'
 import { formatMonto, formatFechaCorta } from '@/utils/format'
 import styles from './BudgetHistoryModal.module.css'
@@ -40,9 +39,13 @@ export default function BudgetHistoryModal({
       <div className={styles.modalContent} data-modal-frame>
         <div className={styles.header}>
           <h2 className={styles.headerTitle}>Historial</h2>
-          <button className={styles.closeBtn} onClick={onClose} title="Cerrar">
-            <X size={20} />
-          </button>
+          <IconButton
+            variant="close"
+            size="md"
+            onClick={onClose}
+            title="Cerrar"
+            aria-label="Cerrar historial"
+          />
         </div>
 
         <div className={styles.historyBody} data-modal-stack>
@@ -99,7 +102,7 @@ export default function BudgetHistoryModal({
 function HistoryItem({ h, moneda }: { h: PeriodoPresupuesto, moneda: 'ARS' | 'USD' }) {
   const barRef = useRef<HTMLDivElement>(null)
   const isOverLimit = h.porcentaje_usado >= 100
-  const color = isOverLimit ? '#EF4444' : '#22C55E'
+  const color = isOverLimit ? 'var(--error)' : 'var(--success)'
 
   useEffect(() => {
     if (barRef.current) {

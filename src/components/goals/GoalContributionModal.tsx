@@ -1,6 +1,5 @@
-import { useMemo, useEffect, useReducer, useRef, useState, useCallback } from 'react'
+import { useMemo, useEffect, useReducer, useRef, useState, useCallback, useId } from 'react'
 import {
-  X,
   Plus,
   Minus,
   AlertCircle,
@@ -22,9 +21,10 @@ import SegmentedControl from '@/components/ui/SegmentedControl'
 import styles from './GoalContributionModal.module.css'
 import MontoInput from '@/components/ui/MontoInput/MontoInput'
 import { sileo } from 'sileo'
-import { TextoConAyuda, DateInput } from '@/components/ui'
+import { TextoConAyuda, DateInput, Button, IconButton, ModalFooter } from '@/components/ui'
 import { AYUDAS } from '@/data/ayudas'
 import { getErrorMessage } from '@/utils/errorMessages'
+import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
 import { nuevaClaveOperacion } from '@/services/api'
 import { useBorrador } from '@/hooks/useBorrador'
 import modalStyles from '@/components/ui/Modal/Modal.module.css'
@@ -124,8 +124,14 @@ function AporteORetiroModal({
 }: GoalContributionModalProps) {
   const [state, dispatch] = useReducer(formReducer, initialState)
   const [animClass, setAnimClass] = useState('')
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+  const formStep2Ref = useRef<HTMLFormElement>(null)
   const cardRefs = useRef<Map<string, HTMLDivElement>>(new Map())
   const claveOperacionRef = useRef<string>('')
+  const uid = useId()
+  const walletLabelId = `${uid}-wallet-label`
+  const fechaInputId = `${uid}-fecha`
+  const cotizacionInputId = `${uid}-cotizacion`
 
   const {
     step, tipo, monto, moneda, billetera_id, fecha, cotizacion_usada, isSubmitting, localError
@@ -211,6 +217,7 @@ function AporteORetiroModal({
       claveOperacionRef.current = nuevaClaveOperacion()
       const timer = setTimeout(() => {
         setSimulacion(null)
+        setFieldErrors({})
         dispatch({ type: 'RESET', goal, billeteras })
         setAnimClass('')
       }, 0)
@@ -318,6 +325,8 @@ function AporteORetiroModal({
   }
 
   const handleSubmit = async () => {
+    if (isSubmitting) return
+    setFieldErrors({})
     const hoyStr = getTodayString()
     if (fecha > hoyStr) {
       dispatch({ type: 'SET_FIELD', field: 'localError', value: 'La fecha no puede ser futura' })
@@ -339,13 +348,18 @@ function AporteORetiroModal({
         cotizacion_usada: needsExchangeRate ? cotizacion_usada : null
       }, claveOperacionRef.current)
       claveOperacionRef.current = nuevaClaveOperacion()
-            sileo.success({
+      sileo.success({
         title: tipo === 'aporte' ? 'Aporte guardado.' : 'Retiro guardado.',
       })
       limpiar()
       onSuccess()
       onClose()
     } catch (err: unknown) {
+      const porCampo = erroresPorCampo(err)
+      if (Object.keys(porCampo).length > 0) {
+        setFieldErrors(porCampo)
+        enfocarPrimerError(formStep2Ref.current, Object.keys(porCampo))
+      }
       const msg = getErrorMessage(err, 'No se pudo guardar el movimiento.')
       dispatch({ type: 'SET_FIELD', field: 'localError', value: msg })
     } finally {
@@ -370,8 +384,9 @@ function AporteORetiroModal({
         {/* ──── PASO 1: Monto, Tipo y Billetera ──── */}
         {step === 1 && (
           <div className={`${styles.slide} ${animClass}`} data-modal-frame>
-            <form 
+            <form
               className={styles.formContainer}
+              noValidate
               onSubmit={(e) => {
                 e.preventDefault()
                 goNext()
@@ -390,9 +405,7 @@ function AporteORetiroModal({
                   </h2>
                 </div>
                 <div className={styles.headerRightActions}>
-                  <button type="button" className={styles.closeBtn} onClick={onClose} title="Cerrar" aria-label="Cerrar">
-                    <X size={18} strokeWidth={1.75} />
-                  </button>
+                  <IconButton variant="close" size="md" onClick={onClose} title="Cerrar" aria-label="Cerrar" />
                 </div>
               </div>
 
@@ -418,97 +431,106 @@ function AporteORetiroModal({
                   </div>
                 )}
 
+                {/* Bloque 1: Operación y monto */}
                 <div data-modal-block>
-                {/* Operation Bar (SegmentedControl) */}
-                {!soloRetiro && (
-                <SegmentedControl<TipoMovimientoMeta>
-                  options={[
-                    {
-                      value: TipoMovimientoMeta.APORTE,
-                      label: 'Aportar',
-                      icon: <Plus size={15} strokeWidth={2.2} />,
-                    },
-                    {
-                      value: TipoMovimientoMeta.RETIRO,
-                      label: 'Retirar',
-                      icon: <Minus size={15} strokeWidth={2.2} />,
-                    },
-                  ]}
-                  value={tipo}
-                  onChange={value => dispatch({ type: 'SET_FIELD', field: 'tipo', value })}
-                  fullWidth
-                  size="lg"
-                  ariaLabel="Tipo de movimiento"
-                />
-                )}
-
-                {/* Monto Hero */}
-                <div className={styles.formField} data-modal-field>
-                  <MontoInput
-                    value={monto}
-                    onChange={v => setField('monto', v)}
-                    moneda={moneda}
-                    onMonedaChange={m => {
-                      setField('moneda', m)
-                      const sorted = getSortedWalletsForCurrency(billeteras, m)
-                      if (sorted.length > 0) {
-                        setField('billetera_id', sorted[0].id)
-                      }
-                    }}
-                    allowDecimals={true}
-                    max={9999999999999.99}
-                    label="¿Cuánto querés operar?"
+                  {/* Operation Bar (SegmentedControl) */}
+                  {!soloRetiro && (
+                  <SegmentedControl<TipoMovimientoMeta>
+                    options={[
+                      {
+                        value: TipoMovimientoMeta.APORTE,
+                        label: 'Aportar',
+                        icon: <Plus size={15} strokeWidth={2.2} />,
+                      },
+                      {
+                        value: TipoMovimientoMeta.RETIRO,
+                        label: 'Retirar',
+                        icon: <Minus size={15} strokeWidth={2.2} />,
+                      },
+                    ]}
+                    value={tipo}
+                    onChange={value => dispatch({ type: 'SET_FIELD', field: 'tipo', value })}
+                    fullWidth
+                    size="lg"
+                    ariaLabel="Tipo de movimiento"
                   />
+                  )}
+
+                  {/* Monto Hero */}
+                  <div className={styles.formField} data-modal-field>
+                    <MontoInput
+                      value={monto}
+                      onChange={v => setField('monto', v)}
+                      moneda={moneda}
+                      onMonedaChange={m => {
+                        setField('moneda', m)
+                        const sorted = getSortedWalletsForCurrency(billeteras, m)
+                        if (sorted.length > 0) {
+                          setField('billetera_id', sorted[0].id)
+                        }
+                      }}
+                      allowDecimals={true}
+                      max={9999999999999.99}
+                      label="¿Cuánto querés operar?"
+                    />
+                  </div>
                 </div>
 
-                {/* Selector de Billetera */}
-                <div className={styles.formField} data-modal-field>
-                  <div className={styles.labelWithBalance}>
-                    <label className={styles.fieldLabel}>
-                      {tipo === 'aporte' ? '¿De dónde sale la plata?' : '¿A dónde va la plata?'}
-                    </label>
-                    {selectedBilletera && (
-                      <span className={styles.balanceInfo}>
-                        Disponible: {formatMonto(selectedBilletera.saldo_actual, selectedBilletera.moneda as 'ARS' | 'USD')}
+                {/* Bloque 2: Selector de Billetera */}
+                <div data-modal-block>
+                  <div className={styles.formField} data-modal-field role="group" aria-labelledby={walletLabelId}>
+                    <div className={styles.labelWithBalance}>
+                      <span id={walletLabelId} className={styles.fieldLabel}>
+                        {tipo === 'aporte' ? '¿De dónde sale la plata?' : '¿A dónde va la plata?'}
                       </span>
-                    )}
-                  </div>
-                  <div data-modal-carousel>
-                    <div data-modal-carousel-track>
-                      {filteredBilleteras.length === 0 ? (
-                        <div className={`${styles.localErrorAlert} ${styles.fullWidth}`}>
-                          <AlertCircle size={16} />
-                          <span>No tenés billeteras activas en {moneda === 'ARS' ? 'pesos' : 'dólares'}</span>
-                        </div>
-                      ) : filteredBilleteras.map(b => (
-                        <SelectableSurface
-                          key={b.id}
-                          selected={billetera_id === b.id}
-                          context="modal"
-                          onClick={() => setField('billetera_id', b.id)}
-                          ref={el => { if (el) cardRefs.current.set(b.id, el as HTMLDivElement) }}
-                          title={`Seleccionar billetera ${nombreCuenta(b)}`}
-                          aria-label={`Seleccionar billetera ${nombreCuenta(b)}`}
-                        >
-                          <BilleteraCard 
-                            billetera={b} 
-                            variant="select"
-                          />
-                        </SelectableSurface>
-                      ))}
+                      {selectedBilletera && (
+                        <span className={styles.balanceInfo}>
+                          Disponible: {formatMonto(selectedBilletera.saldo_actual, selectedBilletera.moneda as 'ARS' | 'USD')}
+                        </span>
+                      )}
+                    </div>
+                    <div data-modal-carousel>
+                      <div data-modal-carousel-track>
+                        {filteredBilleteras.length === 0 ? (
+                          <div className={`${styles.localErrorAlert} ${styles.fullWidth}`}>
+                            <AlertCircle size={16} />
+                            <span>No tenés billeteras activas en {moneda === 'ARS' ? 'pesos' : 'dólares'}</span>
+                          </div>
+                        ) : filteredBilleteras.map(b => (
+                          <SelectableSurface
+                            key={b.id}
+                            selected={billetera_id === b.id}
+                            context="modal"
+                            onClick={() => setField('billetera_id', b.id)}
+                            ref={el => { if (el) cardRefs.current.set(b.id, el as HTMLDivElement) }}
+                            title={`Seleccionar billetera ${nombreCuenta(b)}`}
+                            aria-label={`Seleccionar billetera ${nombreCuenta(b)}`}
+                          >
+                            <BilleteraCard 
+                              billetera={b} 
+                              variant="select"
+                            />
+                          </SelectableSurface>
+                        ))}
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
-              </div>
 
-              <div className={styles.formFooter}>
-                <button type="button" className={styles.cancelBtn} onClick={onClose}>
-                  Cancelar
-                </button>
-                <button type="submit" className={styles.submitBtn}>
-                  Continuar
-                </button>
+              <div className={modalStyles.footer}>
+                <ModalFooter
+                  secondary={
+                    <Button type="button" variant="secondary" fullWidth onClick={onClose}>
+                      Cancelar
+                    </Button>
+                  }
+                  primary={
+                    <Button type="submit" variant="primary" fullWidth>
+                      Continuar
+                    </Button>
+                  }
+                />
               </div>
             </form>
           </div>
@@ -517,8 +539,10 @@ function AporteORetiroModal({
         {/* ──── PASO 2: Confirmación, Fecha y Conversión ──── */}
         {step === 2 && (
           <div className={`${styles.slide} ${animClass}`} data-modal-frame>
-            <form 
+            <form
+              ref={formStep2Ref}
               className={styles.formContainer}
+              noValidate
               onSubmit={(e) => {
                 e.preventDefault()
                 handleSubmit()
@@ -526,17 +550,15 @@ function AporteORetiroModal({
             >
               <div className={styles.formHeader}>
                 <div className={styles.headerLeft}>
-                  <button type="button" className={styles.backBtn} onClick={goBack} title="Atrás" aria-label="Atrás">
-                    <ChevronLeft size={18} strokeWidth={2} />
-                  </button>
+                  <IconButton variant="subtle" size="md" onClick={goBack} title="Atrás" aria-label="Atrás">
+                    <ChevronLeft size={18} strokeWidth={2} aria-hidden="true" />
+                  </IconButton>
                   <h2 className={styles.headerTitle}>
                     Confirmar {tipo === 'aporte' ? 'aporte' : 'retiro'}
                   </h2>
                 </div>
                 <div className={styles.headerRightActions}>
-                  <button type="button" className={styles.closeBtn} onClick={onClose} title="Cerrar" aria-label="Cerrar">
-                    <X size={18} strokeWidth={1.75} />
-                  </button>
+                  <IconButton variant="close" size="md" onClick={onClose} title="Cerrar" aria-label="Cerrar" />
                 </div>
               </div>
 
@@ -548,113 +570,135 @@ function AporteORetiroModal({
                   </div>
                 )}
 
+                {/* Bloque 1: Tarjeta Resumen de Impacto en la Meta */}
                 <div data-modal-block>
-
-                {/* Tarjeta Resumen de Impacto en la Meta */}
-                <div className={styles.summaryCard}>
-                  <div className={styles.summaryHeader}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 }}>
-                      <Target size={16} color="var(--primary)" />
-                      <span className={styles.summaryGoalTitle}>{goal.nombre}</span>
-                    </div>
-                    <span className={`${styles.summaryBadge} ${tipo === 'aporte' ? styles.badgeAporte : styles.badgeRetiro}`}>
-                      {tipo === 'aporte' ? '+ Aporte' : '- Retiro'}
-                    </span>
-                  </div>
-
-                  <div className={styles.summaryStatsGrid}>
-                    <div className={styles.summaryStatBox}>
-                      <span className={styles.summaryStatLabel}>Importe a operar</span>
-                      <span className={`${styles.summaryStatValue} ${tipo === 'aporte' ? styles.statGreen : styles.statRed}`}>
-                        {tipo === 'aporte' ? '+' : '-'} {formatMonto(monto || 0, moneda)}
+                  <div className={styles.summaryCard}>
+                    <div className={styles.summaryHeader}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 }}>
+                        <Target size={16} color="var(--primary)" />
+                        <span className={styles.summaryGoalTitle}>{goal.nombre}</span>
+                      </div>
+                      <span className={`${styles.summaryBadge} ${tipo === 'aporte' ? styles.badgeAporte : styles.badgeRetiro}`}>
+                        {tipo === 'aporte' ? '+ Aporte' : '- Retiro'}
                       </span>
                     </div>
-                    <div className={styles.summaryStatBox}>
-                      <span className={styles.summaryStatLabel}>Nuevo acumulado</span>
-                      <span className={styles.summaryStatValue}>
-                        {formatMonto(nuevoMontoActual, goal.moneda as 'ARS' | 'USD')}
-                      </span>
-                    </div>
-                  </div>
 
-                  {goal.monto_objetivo > 0 && (
-                    <div className={styles.summaryProgressContainer}>
-                      <div className={styles.summaryProgressHeader}>
-                        <span>Progreso hacia el objetivo</span>
-                        <span>{porcentajeProyectado}%</span>
+                    <div className={styles.summaryStatsGrid}>
+                      <div className={styles.summaryStatBox}>
+                        <span className={styles.summaryStatLabel}>Importe a operar</span>
+                        <span className={`${styles.summaryStatValue} ${tipo === 'aporte' ? styles.statGreen : styles.statRed}`}>
+                          {tipo === 'aporte' ? '+' : '-'} {formatMonto(monto || 0, moneda)}
+                        </span>
                       </div>
-                      <div className={styles.summaryProgressBar}>
-                        <div 
-                          className={styles.summaryProgressFill} 
-                          style={{ width: `${porcentajeProyectado}%` }} 
-                        />
+                      <div className={styles.summaryStatBox}>
+                        <span className={styles.summaryStatLabel}>Nuevo acumulado</span>
+                        <span className={styles.summaryStatValue}>
+                          {formatMonto(nuevoMontoActual, goal.moneda as 'ARS' | 'USD')}
+                        </span>
                       </div>
                     </div>
-                  )}
+
+                    {goal.monto_objetivo > 0 && (
+                      <div className={styles.summaryProgressContainer}>
+                        <div className={styles.summaryProgressHeader}>
+                          <span>Progreso hacia el objetivo</span>
+                          <span>{porcentajeProyectado}%</span>
+                        </div>
+                        <div className={styles.summaryProgressBar}>
+                          <div 
+                            className={styles.summaryProgressFill} 
+                            style={{ width: `${porcentajeProyectado}%` }} 
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
 
-                {/* Conversión de Moneda (si la moneda difiere de la de la meta) */}
+                {/* Bloque 2: Conversión de Moneda (si la moneda difiere de la de la meta) */}
                 {needsExchangeRate && (
-                  <div className={styles.exchangeBox}>
-                    <div className={styles.exchangeHeader}>
-                      <TrendingUp size={15} />
-                      <span>Conversión de moneda</span>
-                    </div>
-                    <div className={styles.exchangeGrid}>
-                      <div className={styles.rateInputWrap}>
-                        <span className={styles.rateUnitLabel}>1 {moneda === 'ARS' ? 'peso' : 'dólar'} =</span>
-                        <input
-                          type="number"
-                          aria-label="Cotización de conversión"
-                          step="any"
-                          min="0.0001"
-                          max="9999999"
-                          className={styles.rateInput}
-                          value={cotizacion_usada || ''}
-                          onChange={(e) => {
-                            const v = parseFloat(e.target.value) || 0
-                            cotizacionManualRef.current = true
-                            setField('cotizacion_usada', v)
-                          }}
-                          title="Cotización de la moneda"
-                        />
-                        <span className={styles.rateUnitLabel}>{goal.moneda === 'ARS' ? 'pesos' : 'dólares'}</span>
+                  <div data-modal-block>
+                    <div className={styles.exchangeBox}>
+                      <div className={styles.exchangeHeader}>
+                        <TrendingUp size={15} aria-hidden="true" />
+                        <span>Conversión de moneda (1 {moneda === 'ARS' ? 'peso' : 'dólar'} en {goal.moneda === 'ARS' ? 'pesos' : 'dólares'})</span>
                       </div>
-                      <ArrowRight size={15} color="var(--primary)" />
-                      <div className={styles.resultInfo}>
-                        Impacto en meta: <br />
-                        <span className={styles.bold}>{formatMonto(resultInGoalCurrency, goal.moneda as 'ARS' | 'USD')}</span>
+                      <div className={styles.exchangeGrid}>
+                        <div className={styles.rateInputWrap}>
+                          <MontoInput
+                            id={cotizacionInputId}
+                            name="cotizacion_usada"
+                            label="Cotización de conversión"
+                            allowDecimals={true}
+                            moneda={goal.moneda as 'ARS' | 'USD'}
+                            variant="outlined"
+                            compact
+                            hideCurrency
+                            enterKeyHint="done"
+                            max={9999999}
+                            value={cotizacion_usada > 0 ? cotizacion_usada : null}
+                            onChange={(v) => {
+                              cotizacionManualRef.current = true
+                              setField('cotizacion_usada', v ?? 0)
+                              if (fieldErrors.cotizacion_usada) {
+                                setFieldErrors((prev) => ({ ...prev, cotizacion_usada: '' }))
+                              }
+                            }}
+                            error={fieldErrors.cotizacion_usada}
+                          />
+                        </div>
+                        <ArrowRight size={15} color="var(--primary)" aria-hidden="true" />
+                        <div className={styles.resultInfo}>
+                          Impacto en meta: <br />
+                          <span className={styles.bold}>{formatMonto(resultInGoalCurrency, goal.moneda as 'ARS' | 'USD')}</span>
+                        </div>
                       </div>
                     </div>
                   </div>
                 )}
 
-                {/* Fecha */}
-                <div className={styles.formField} data-modal-field>
-                  <label className={styles.fieldLabel}>Fecha</label>
-                  <DateInput
-                    value={fecha}
-                    onChange={val => setField('fecha', val)}
-                  />
+                {/* Bloque 3: Fecha */}
+                <div data-modal-block>
+                  <div className={styles.formField} data-modal-field>
+                    <label htmlFor={fechaInputId} className={styles.fieldLabel}>Fecha</label>
+                    <DateInput
+                      id={fechaInputId}
+                      name="fecha"
+                      value={fecha}
+                      onChange={val => {
+                        setField('fecha', val)
+                        if (fieldErrors.fecha) setFieldErrors((prev) => ({ ...prev, fecha: '' }))
+                      }}
+                      error={fieldErrors.fecha}
+                    />
+                  </div>
                 </div>
               </div>
-              </div>
 
-              <div className={styles.formFooter}>
-                <button type="button" className={styles.cancelBtn} onClick={goBack} disabled={isSubmitting}>
-                  Atrás
-                </button>
-                <button 
-                  type="submit" 
-                  className={styles.submitBtn} 
-                  disabled={isSubmitting}
-                >
-                  {isSubmitting 
-                    ? 'Procesando...' 
-                    : tipo === 'aporte' 
-                    ? 'Confirmar Aporte' 
-                    : 'Confirmar Retiro'}
-                </button>
+              <div className={modalStyles.footer}>
+                <ModalFooter
+                  secondary={
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      fullWidth
+                      onClick={goBack}
+                      disabled={isSubmitting}
+                    >
+                      Atrás
+                    </Button>
+                  }
+                  primary={
+                    <Button
+                      type="submit"
+                      variant="primary"
+                      fullWidth
+                      loading={isSubmitting}
+                    >
+                      {tipo === 'aporte' ? 'Confirmar Aporte' : 'Confirmar Retiro'}
+                    </Button>
+                  }
+                />
               </div>
             </form>
           </div>

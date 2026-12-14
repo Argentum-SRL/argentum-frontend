@@ -6,25 +6,18 @@
   font-family: 'Figtree', sans-serif;
 }
 
-.loadingWrap {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 36px 0;
-  color: var(--text-secondary);
-}
-
 .headerMeta {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding-bottom: 14px;
+  padding-bottom: var(--space-lg);
   border-bottom: 1px solid var(--border);
 }
 
 .monto {
   font-size: 1.5rem;
   font-weight: 700;
+  line-height: var(--leading-tight);
   color: var(--text);
   letter-spacing: -0.02em;
 }
@@ -112,7 +105,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 12px;
+  padding: var(--space-md);
   border-radius: 8px;
   background: var(--error-bg);
   color: var(--error);
@@ -125,7 +118,7 @@
   font-weight: 700;
   background: var(--success-bg);
   color: var(--success);
-  padding: 2px 7px;
+  padding: var(--space-2xs) var(--space-sm);
   border-radius: 6px;
   display: inline-flex;
   align-items: center;

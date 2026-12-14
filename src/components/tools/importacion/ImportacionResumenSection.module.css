@@ -35,15 +35,8 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 18px 20px 0;
+  padding: var(--space-lg) var(--space-xl) 0;
   flex-shrink: 0;
-}
-
-.sectionStepDot {
-  height: 5px;
-  border-radius: 99px;
-  transition: transform 280ms cubic-bezier(0.4, 0, 0.2, 1), opacity 280ms cubic-bezier(0.4, 0, 0.2, 1), background-color 280ms cubic-bezier(0.4, 0, 0.2, 1), border-color 280ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 280ms cubic-bezier(0.4, 0, 0.2, 1), color 280ms cubic-bezier(0.4, 0, 0.2, 1);
-  background: var(--surface-alt);
 }
 
 .sectionStepDotActive {
@@ -75,32 +68,8 @@
   min-width: 0;
 }
 
-.backBtn {
-  position: relative;
-  flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: none;
-  background: var(--surface-alt);
-  color: var(--text-2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
+.headerBackGap {
   margin-right: 12px;
-  transition: background 120ms ease, color 120ms ease;
-}
-
-.backBtn::before {
-  content: '';
-  position: absolute;
-  inset: -6px;
-}
-
-.backBtn:hover {
-  background: var(--border);
-  color: var(--text);
 }
 
 .formBody {
@@ -121,62 +90,6 @@
   border-top: none;
 }
 
-/* ── Buttons ── */
-.cancelBtn {
-  position: relative;
-  padding: 10px 18px;
-  border-radius: 12px;
-  border: none;
-  background: transparent;
-  color: var(--text-2);
-  font-size: 13.5px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 120ms ease, color 120ms ease;
-}
-
-.cancelBtn::before {
-  content: '';
-  position: absolute;
-  inset: -2px 0;
-}
-
-.cancelBtn:hover {
-  background: var(--surface-alt);
-  color: var(--text);
-}
-
-.submitBtn {
-  position: relative;
-  padding: 10px 20px;
-  border-radius: 12px;
-  border: none;
-  background: var(--primary);
-  color: white;
-  font-size: 13.5px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: opacity 120ms ease;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.submitBtn::before {
-  content: '';
-  position: absolute;
-  inset: -2px 0;
-}
-
-.submitBtn:hover:not(:disabled) {
-  opacity: 0.9;
-}
-
-.submitBtn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
 /* ── Drag & Drop Area ── */
 .dropzone {
   border: 2px dashed var(--border);
@@ -193,7 +106,7 @@
   outline: none;
 }
 .dropzone:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
@@ -248,7 +161,7 @@
 .fileSelectedCard {
   border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 14px 16px;
+  padding: var(--space-lg);
   background: var(--surface-alt);
   display: flex;
   align-items: center;
@@ -283,39 +196,12 @@
   color: var(--text-3);
 }
 
-.removeFileBtn {
-  position: relative;
-  flex-shrink: 0;
-  background: transparent;
-  border: none;
-  color: var(--text-3);
-  cursor: pointer;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 120ms ease, color 120ms ease;
-}
-
-.removeFileBtn::before {
-  content: '';
-  position: absolute;
-  inset: -8px;
-}
-
-.removeFileBtn:hover {
-  background: var(--border);
-  color: var(--error);
-}
-
 /* ── Blocking Warning (e.g. no cards) ── */
 .blockingCard {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 20px;
-  padding: 30px 24px;
+  padding: var(--space-3xl) var(--space-2xl);
   text-align: center;
   display: flex;
   flex-direction: column;
@@ -328,8 +214,8 @@
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: rgba(235, 94, 40, 0.1);
-  color: #eb5e28;
+  background: var(--warning-bg);
+  color: var(--warning-text);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -360,10 +246,10 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 60px 20px;
+  padding: 32px 20px;
   text-align: center;
   gap: 16px;
-  min-height: 250px;
+  min-height: 160px;
 }
 
 .spinner {
@@ -390,16 +276,6 @@
 }
 
 /* ── Placeholder for Step 3 ── */
-.placeholderStep3 {
-  border: 1.5px dashed var(--border);
-  border-radius: 16px;
-  padding: 40px 20px;
-  text-align: center;
-  color: var(--text-3);
-  font-size: 13px;
-  font-weight: 550;
-  background: var(--surface-alt);
-}
 
 /* ── Select Grid ── */
 .selectGrid {
@@ -424,31 +300,11 @@
   color: var(--primary);
   font-size: 11px;
   font-weight: 700;
-  padding: 3px 6px;
+  padding: var(--space-xs) var(--space-icon);
   border-radius: 4px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
   flex-shrink: 0;
-}
-
-/* Responsive adjustment (avoid horizontal scroll) */
-@media (max-width: 767.98px) {
-  .formContainer,
-  .blockingCard {
-    border-radius: 16px;
-  }
-  .formBody {
-    padding: 12px 16px 16px;
-  }
-  .formHeader {
-    padding: 12px 16px 6px;
-  }
-  .formFooter {
-    padding: 12px 16px;
-  }
-  .blockingCard {
-    padding: 20px 16px;
-  }
 }
 
 /* ── Final State Step 3 ── */
@@ -513,17 +369,6 @@
   width: 100%;
 }
 
-.fullWidthSubmitBtn {
-  width: 100%;
-  justify-content: center;
-}
-
-.dashedCancelBtn {
-  width: 100%;
-  color: #DC2626;
-  border: 1px dashed rgba(220, 38, 38, 0.3);
-}
-
 .containerStep3 {
   width: 100%;
 }
@@ -543,7 +388,7 @@
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 12px;
   background: var(--surface-alt);
-  padding: 14px 18px;
+  padding: var(--space-lg);
   border-radius: 12px;
   font-size: 12.5px;
   border: 1px solid var(--border);
@@ -594,6 +439,7 @@
 .resultTitle {
   font-size: 18px;
   font-weight: 800;
+  line-height: var(--leading-snug);
 }
 
 .resultDescription {
@@ -633,26 +479,31 @@
   margin-top: 16px;
 }
 
-.resultBtn {
-  gap: 8px;
+@media (max-width: 767.98px) {
+  .formContainer,
+  .blockingCard {
+    border-radius: 16px;
+  }
+  .formBody {
+    padding: 12px 16px 16px;
+  }
+  .formHeader {
+    padding: 12px 16px 6px;
+  }
+  .formFooter {
+    padding: 12px 16px;
+  }
+  .blockingCard {
+    padding: 20px 16px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-
-  .sectionStepDot,
-.backBtn,
-.cancelBtn,
-.submitBtn,
-.dropzone,
-.uploadIcon,
-.removeFileBtn,
-.loadingDesc {
+  .dropzone,
+  .uploadIcon,
+  .loadingDesc {
     transition: none;
     animation: none;
   }
 }
-
-
-
-
 

@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useReducer, useRef, useCallback } from 'react'
+import React, { useState, useMemo, useEffect, useReducer, useRef, useCallback, useId } from 'react'
 import { esPunteroFino } from '@/utils/foco'
 import { X, ChevronLeft, Search, Pencil, CreditCard, Wallet, Plus } from '@/components/ui/icons'
 import { nombreInicial, preseleccionCategoria } from '@/lib/utils/sugerirCategoriaSuscripcion'
@@ -7,9 +7,10 @@ import type { ServicioCatalogo } from '@/lib/constants/suscripciones'
 import Modal from '@/components/ui/Modal/Modal'
 import { sileo } from 'sileo'
 import { getErrorMessage } from '@/utils/errorMessages'
+import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
 import { useBorrador } from '@/hooks/useBorrador'
 import modalStyles from '@/components/ui/Modal/Modal.module.css'
-import { DateInput, MontoFit } from '@/components/ui'
+import { DateInput, MontoFit, Button, IconButton, ModalFooter, Input } from '@/components/ui'
 import { useSimularSuscripcion } from './useSimularSuscripcion'
 import MontoInput from '@/components/ui/MontoInput/MontoInput'
 import SegmentedControl from '@/components/ui/SegmentedControl'
@@ -304,6 +305,12 @@ export default function SuscripcionModal({
   const [state, dispatch] = useReducer(modalReducer, suscripcion, getInitialFormState)
   const cardRefs = useRef<Map<string, HTMLDivElement>>(new Map())
   const nameInputRef = useRef<HTMLInputElement>(null)
+  const slidesRef = useRef<HTMLDivElement>(null)
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+  const uid = useId()
+  const metodoCobroLabelId = `${uid}-metodo-cobro`
+  const cuentaCobroLabelId = `${uid}-cuenta-cobro`
+  const frecuenciaLabelId = `${uid}-frecuencia`
 
   const [billeteras, setBilleteras] = useState<Billetera[]>([])
   const [tarjetas, setTarjetas] = useState<TarjetaCredito[]>([])
@@ -336,6 +343,7 @@ export default function SuscripcionModal({
     setPrevOpen(open)
     setPrevSuscripcion(suscripcion)
     if (open) {
+      setFieldErrors({})
       dispatch({ type: 'RESET', data: suscripcion })
     }
   }
@@ -559,7 +567,9 @@ export default function SuscripcionModal({
   // Guardar suscripción (Crear / Actualizar)
   const handleSubmit = async (e?: React.FormEvent) => {
     if (e) e.preventDefault()
-    if (!monto || !nombre.trim() || isSubmitting) {
+    if (isSubmitting) return
+    setFieldErrors({})
+    if (!monto || !nombre.trim()) {
       if (!nombre.trim()) {
         dispatch({ type: 'SET_FIELD', field: 'isEditingName', value: true })
       } else if (!monto) {
@@ -601,6 +611,20 @@ export default function SuscripcionModal({
       onSuccess()
       onClose()
     } catch (error: unknown) {
+      const porCampo = erroresPorCampo(error)
+      if (Object.keys(porCampo).length > 0) {
+        setFieldErrors(porCampo)
+        if (porCampo.monto || porCampo.nombre) {
+          dispatch({ type: 'SET_STEP', step: 2, direction: 'back' })
+        }
+        requestAnimationFrame(() => {
+          enfocarPrimerError(slidesRef.current, [
+            porCampo.proximo_cobro ? 'suscripcion-proximo-cobro' : '',
+            ...Object.keys(porCampo),
+          ].filter(Boolean))
+        })
+        return
+      }
       sileo.error({
         title: getErrorMessage(error, 'No se pudo guardar la suscripción. Probá de nuevo.'),
       })
@@ -663,7 +687,7 @@ export default function SuscripcionModal({
         )}
 
         {/* Contenedor con transición de slides y altura adaptativa */}
-        <div className={styles.slidesContainer} data-modal-frame>
+        <div ref={slidesRef} className={styles.slidesContainer} data-modal-frame>
           {/* ── PASO 1: PICKER (Catálogo de Servicios) ── */}
           <div
             className={`${styles.slide} ${getSlideClass(1)}`}
@@ -674,39 +698,38 @@ export default function SuscripcionModal({
               <div className={styles.pickerHeader}>
                 <div className={styles.headerTopRow}>
                   <h2 className={styles.pickerTitle}>¿Qué suscripción querés agregar?</h2>
-                  <button
-                    type="button"
-                    className={styles.closeBtn}
+                  <IconButton
+                    variant="close"
+                    size="md"
                     onClick={onClose}
                     aria-label="Cerrar"
-                  >
-                    <X size={18} strokeWidth={1.75} />
-                  </button>
+                  />
                 </div>
 
                 {/* Búsqueda */}
-                <div className={styles.searchWrap}>
-                  <Search size={15} className={styles.searchIcon} strokeWidth={1.75} />
-                  <input
-                    type="text"
-                    className={styles.searchInput}
-                    aria-label="Buscar suscripción por nombre"
-                    placeholder="Buscar por nombre"
-                    value={searchQuery}
-                    onChange={(e) => dispatch({ type: 'SET_SEARCH', query: e.target.value })}
-                    autoFocus={esPunteroFino()}
-                  />
-                  {searchQuery && (
-                    <button
-                      type="button"
-                      className={styles.searchClear}
-                      onClick={() => dispatch({ type: 'SET_SEARCH', query: '' })}
-                      aria-label="Limpiar búsqueda"
-                    >
-                      <X size={13} />
-                    </button>
-                  )}
-                </div>
+                <Input
+                  type="search"
+                  enterKeyHint="search"
+                  autoComplete="off"
+                  icon={<Search size={15} strokeWidth={1.75} aria-hidden="true" />}
+                  aria-label="Buscar suscripción por nombre"
+                  placeholder="Buscar por nombre"
+                  value={searchQuery}
+                  onChange={(e) => dispatch({ type: 'SET_SEARCH', query: e.target.value })}
+                  autoFocus={esPunteroFino()}
+                  rightSlot={
+                    searchQuery ? (
+                      <IconButton
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => dispatch({ type: 'SET_SEARCH', query: '' })}
+                        aria-label="Limpiar búsqueda"
+                      >
+                        <X size={13} aria-hidden="true" />
+                      </IconButton>
+                    ) : undefined
+                  }
+                />
 
                 {/* Filtro rápido por categoría (Chips) */}
                 <div
@@ -802,22 +825,20 @@ export default function SuscripcionModal({
             className={`${styles.slide} ${getSlideClass(2)}`}
             data-modal-frame
           >
-            <form onSubmit={handleGoToStep3} className={styles.formContainer} data-modal-frame>
+            <form onSubmit={handleGoToStep3} noValidate className={styles.formContainer} data-modal-frame>
               {/* Cuerpo scrolleable que incluye el header */}
               <div className={`${styles.formBody} ${styles.formBodyWithHeader}`}>
                 {/* Header del formulario */}
                 <div className={styles.formHeader}>
-                  {!isEdit ? (
-                    <button
-                      type="button"
-                      className={styles.backBtn}
+                  {!isEdit && (
+                    <IconButton
+                      variant="subtle"
+                      size="md"
                       onClick={handleBackToStep1}
                       aria-label="Volver al catálogo"
                     >
-                      <ChevronLeft size={20} strokeWidth={1.75} />
-                    </button>
-                  ) : (
-                    <div style={{ width: 32 }} />
+                      <ChevronLeft size={20} strokeWidth={1.75} aria-hidden="true" />
+                    </IconButton>
                   )}
 
                   {/* Preview del servicio con edición en línea del nombre */}
@@ -835,6 +856,7 @@ export default function SuscripcionModal({
                           <div className={styles.inlineNameWrap}>
                             <input
                               ref={nameInputRef}
+                              name="nombre"
                               autoFocus
                               type="text"
                               aria-label="Nombre de la suscripción"
@@ -899,14 +921,12 @@ export default function SuscripcionModal({
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    className={styles.closeBtn}
+                  <IconButton
+                    variant="close"
+                    size="md"
                     onClick={onClose}
                     aria-label="Cerrar"
-                  >
-                    <X size={18} strokeWidth={1.75} />
-                  </button>
+                  />
                 </div>
 
                 {/* Campos del paso 2 */}
@@ -915,8 +935,12 @@ export default function SuscripcionModal({
                   <div className={styles.montoHeroField} data-modal-block>
                     <div data-modal-field>
                       <MontoInput
+                        name="monto"
                         value={monto}
-                        onChange={(v) => dispatch({ type: 'SET_FIELD', field: 'monto', value: v })}
+                        onChange={(v) => {
+                          dispatch({ type: 'SET_FIELD', field: 'monto', value: v })
+                          if (fieldErrors.monto) setFieldErrors((prev) => ({ ...prev, monto: '' }))
+                        }}
                         moneda={moneda}
                         onMonedaChange={(m) =>
                           dispatch({ type: 'SET_FIELD', field: 'moneda', value: m })
@@ -924,6 +948,7 @@ export default function SuscripcionModal({
                         placeholder="0"
                         allowDecimals
                         autoFocus={esPunteroFino()}
+                        error={fieldErrors.monto}
                       />
 
                       {equivalenteEstimado && (
@@ -940,10 +965,10 @@ export default function SuscripcionModal({
                     </div>
                   </div>
 
-                  {/* Bloque 2: Método de cobro y carrusel de medios */}
+                  {/* Bloque 2: Método de cobro */}
                   <div data-modal-block>
-                    <div className={styles.formField} data-modal-field>
-                      <label className={styles.fieldLabel}>¿Cómo se cobra?</label>
+                    <div className={styles.formField} data-modal-field role="group" aria-labelledby={metodoCobroLabelId}>
+                      <span id={metodoCobroLabelId} className={styles.fieldLabel}>¿Cómo se cobra?</span>
                       <SegmentedControl<'debito' | 'tarjeta'>
                         options={[
                           {
@@ -966,13 +991,16 @@ export default function SuscripcionModal({
                         ariaLabel="Método de cobro"
                       />
                     </div>
+                  </div>
 
-                    <div className={styles.formField} data-modal-field>
-                      <label className={styles.fieldLabel}>
+                  {/* Bloque 3: Billetera o tarjeta seleccionada */}
+                  <div data-modal-block>
+                    <div className={styles.formField} data-modal-field role="group" aria-labelledby={cuentaCobroLabelId}>
+                      <span id={cuentaCobroLabelId} className={styles.fieldLabel}>
                         {metodoCobro === 'tarjeta'
                           ? 'Seleccioná tu tarjeta'
                           : '¿De qué billetera?'}
-                      </label>
+                      </span>
 
                       <div data-modal-carousel>
                         <div data-modal-carousel-track>
@@ -1055,21 +1083,29 @@ export default function SuscripcionModal({
               </div>
 
               {/* Footer fijo del paso 2 */}
-              <div className={styles.formFooter}>
-                <button
-                  type="button"
-                  className={styles.cancelBtn}
-                  onClick={isEdit ? onClose : handleBackToStep1}
-                >
-                  {isEdit ? 'Cancelar' : 'Atrás'}
-                </button>
-                <button
-                  type="submit"
-                  className={styles.submitBtn}
-                  disabled={!monto || !nombre.trim()}
-                >
-                  Continuar
-                </button>
+              <div className={modalStyles.footer}>
+                <ModalFooter
+                  secondary={
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      fullWidth
+                      onClick={isEdit ? onClose : handleBackToStep1}
+                    >
+                      {isEdit ? 'Cancelar' : 'Atrás'}
+                    </Button>
+                  }
+                  primary={
+                    <Button
+                      type="submit"
+                      variant="primary"
+                      fullWidth
+                      disabled={!monto || !nombre.trim()}
+                    >
+                      Continuar
+                    </Button>
+                  }
+                />
               </div>
             </form>
           </div>
@@ -1079,19 +1115,19 @@ export default function SuscripcionModal({
             className={`${styles.slide} ${getSlideClass(3)}`}
             data-modal-frame
           >
-            <form onSubmit={handleSubmit} className={styles.formContainer} data-modal-frame>
+            <form onSubmit={handleSubmit} noValidate className={styles.formContainer} data-modal-frame>
               {/* Cuerpo scrolleable que incluye el header */}
               <div className={`${styles.formBody} ${styles.formBodyWithHeader}`}>
                 {/* Header del paso 3 */}
                 <div className={styles.formHeader}>
-                  <button
-                    type="button"
-                    className={styles.backBtn}
+                  <IconButton
+                    variant="subtle"
+                    size="md"
                     onClick={handleBackToStep2}
                     aria-label="Volver al paso anterior"
                   >
-                    <ChevronLeft size={20} strokeWidth={1.75} />
-                  </button>
+                    <ChevronLeft size={20} strokeWidth={1.75} aria-hidden="true" />
+                  </IconButton>
 
                   <div className={styles.bankPreview}>
                     <ServiceLogo
@@ -1107,6 +1143,7 @@ export default function SuscripcionModal({
                           <div className={styles.inlineNameWrap}>
                             <input
                               ref={nameInputRef}
+                              name="nombre"
                               autoFocus
                               type="text"
                               aria-label="Nombre de la suscripción"
@@ -1171,22 +1208,20 @@ export default function SuscripcionModal({
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    className={styles.closeBtn}
+                  <IconButton
+                    variant="close"
+                    size="md"
                     onClick={onClose}
                     aria-label="Cerrar"
-                  >
-                    <X size={18} strokeWidth={1.75} />
-                  </button>
+                  />
                 </div>
 
                 {/* Campos del paso 3 */}
                 <div className={styles.formFields} data-modal-stack>
                   {/* Bloque 1: Frecuencia de cobro */}
                   <div data-modal-block>
-                    <div className={styles.formField} data-modal-field>
-                      <label className={styles.fieldLabel}>Frecuencia de cobro</label>
+                    <div className={styles.formField} data-modal-field role="group" aria-labelledby={frecuenciaLabelId}>
+                      <span id={frecuenciaLabelId} className={styles.fieldLabel}>Frecuencia de cobro</span>
                       <SegmentedControl<FrecuenciaType>
                         options={[
                           { value: 'mensual', label: 'Mensual' },
@@ -1217,17 +1252,20 @@ export default function SuscripcionModal({
                     <div className={styles.formField} data-modal-field>
                       <DateInput
                         id="suscripcion-proximo-cobro"
+                        name="proximo_cobro"
                         variant="compact"
                         label="Próximo cobro"
                         min={getHoyLocal()}
                         value={proximo_cobro}
-                        onChange={(val) =>
+                        onChange={(val) => {
                           dispatch({ type: 'SET_FIELD', field: 'proximo_cobro', value: val })
-                        }
+                          if (fieldErrors.proximo_cobro) setFieldErrors((prev) => ({ ...prev, proximo_cobro: '' }))
+                        }}
                         error={
-                          proximo_cobro && proximo_cobro < getHoyLocal()
+                          fieldErrors.proximo_cobro ||
+                          (proximo_cobro && proximo_cobro < getHoyLocal()
                             ? 'Tiene que ser hoy o una fecha futura.'
-                            : undefined
+                            : undefined)
                         }
                       />
                     </div>
@@ -1236,30 +1274,35 @@ export default function SuscripcionModal({
               </div>
 
               {/* Footer fijo del paso 3 */}
-              <div className={styles.formFooter}>
-                <button
-                  type="button"
-                  className={styles.cancelBtn}
-                  onClick={handleBackToStep2}
-                >
-                  Atrás
-                </button>
-                <button
-                  type="submit"
-                  className={styles.submitBtn}
-                  disabled={
-                    !monto ||
-                    !nombre.trim() ||
-                    isSubmitting ||
-                    (!!proximo_cobro && proximo_cobro < getHoyLocal())
+              <div className={modalStyles.footer}>
+                <ModalFooter
+                  secondary={
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      fullWidth
+                      onClick={handleBackToStep2}
+                      disabled={isSubmitting}
+                    >
+                      Atrás
+                    </Button>
                   }
-                >
-                  {isSubmitting
-                    ? 'Guardando...'
-                    : isEdit
-                    ? 'Actualizar'
-                    : 'Guardar suscripción'}
-                </button>
+                  primary={
+                    <Button
+                      type="submit"
+                      variant="primary"
+                      fullWidth
+                      loading={isSubmitting}
+                      disabled={
+                        !monto ||
+                        !nombre.trim() ||
+                        (!!proximo_cobro && proximo_cobro < getHoyLocal())
+                      }
+                    >
+                      {isEdit ? 'Actualizar' : 'Guardar suscripción'}
+                    </Button>
+                  }
+                />
               </div>
             </form>
           </div>

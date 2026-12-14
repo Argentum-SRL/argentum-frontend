@@ -43,18 +43,13 @@
   /* toque-ok: contenedor decorativo de ícono en cabecera del modal, no interactivo */
   width: 36px;
   height: 36px;
-  border-radius:12px;
-  background: rgba(13, 32, 69, 0.08);
+  border-radius: 12px;
+  background: var(--primary-subtle);
   color: var(--primary);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-}
-
-:global([data-theme="dark"]) .headerIconPill {
-  background: rgba(72, 120, 184, 0.15);
-  color: var(--primary-light, #73a5e8);
 }
 
 .headerTitle {
@@ -69,33 +64,6 @@
   font-size: 12px;
   color: var(--text-3);
   margin: 2px 0 0;
-}
-
-.closeButton {
-  position: relative;
-  width: 32px;
-  height: 32px;
-  border-radius:50%;
-  border: none;
-  background: transparent;
-  color: var(--text-3);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
-  flex-shrink: 0;
-}
-
-.closeButton::before {
-  content: '';
-  position: absolute;
-  inset: -6px;
-}
-
-.closeButton:hover {
-  background: var(--surface-alt);
-  color: var(--text);
 }
 
 /* ── Tabs (FilterBar Segmented Control Pattern) ── */
@@ -119,7 +87,7 @@
   line-height: 1.5;
   color: var(--text-2);
   background: var(--surface-alt);
-  padding: 12px 14px;
+  padding: var(--space-md) var(--space-lg);
   border-radius:12px;
   border: 1px solid var(--border);
 }
@@ -144,7 +112,7 @@
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  padding: 10px 12px;
+  padding: var(--space-md);
   border-radius:10px;
   background: var(--page);
   border: 1px solid var(--border);
@@ -153,18 +121,14 @@
 .kpiBadge {
   font-size: 11px;
   font-weight: 700;
-  padding: 2px 7px;
-  border-radius:6px;
+  padding: var(--space-2xs) var(--space-sm);
+  border-radius: 6px;
   background: var(--surface);
   color: var(--primary);
   border: 1px solid var(--border);
   white-space: nowrap; /* nowrap-ok: etiqueta corta de badge KPI */
   flex-shrink: 0;
-  margin-top: 1px;
-}
-
-:global([data-theme="dark"]) .kpiBadge {
-  color: var(--primary-light, #73a5e8);
+  margin-top: var(--space-2xs);
 }
 
 .kpiText {
@@ -180,7 +144,7 @@
 
 /* ── Proyección Blocks ── */
 .modeCard {
-  padding: 12px 14px;
+  padding: var(--space-md) var(--space-lg);
   border-radius:12px;
   border: 1px solid var(--border);
   background: var(--page);
@@ -215,44 +179,4 @@
   border-radius:8px;
   background: var(--surface-alt);
   border: 1px dashed var(--border);
-}
-
-/* ── Footer ── */
-.footer {
-  padding: var(--modal-footer-pad-top) var(--modal-pad-x) var(--modal-footer-pad-bottom); /* Espaciado oficial del pie */
-  border-top: none;
-  background: var(--surface);
-  display: flex;
-  justify-content: flex-end;
-  flex-shrink: 0;
-  gap: var(--modal-footer-btn-gap); /* Separación oficial entre botones del pie */
-}
-
-.actionButton {
-  min-height: 44px;
-  padding: 10px 22px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius:10px;
-  font-size: 13px;
-  font-weight: 600;
-  background: var(--primary);
-  color: #fff;
-  border: none;
-  cursor: pointer;
-  transition: opacity 0.15s ease;
-}
-
-.actionButton:hover {
-  opacity: 0.9;
-}
-
-@media (prefers-reduced-motion: reduce) {
-
-  .closeButton,
-.actionButton {
-    transition: none;
-    animation: none;
-  }
 }

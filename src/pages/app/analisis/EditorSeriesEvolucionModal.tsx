@@ -1,6 +1,6 @@
 import { useState, type DragEvent } from 'react'
 import Modal from '@/components/ui/Modal/Modal'
-import { Button } from '@/components/ui'
+import { Button, IconButton, ModalFooter } from '@/components/ui'
 import { CategoriaIcon } from '@/components/ui/CategoriaIcon'
 import { SubcategoriaIcon } from '@/components/ui/SubcategoriaIcon'
 import { ChevronDown, ChevronRight, X, Sparkles } from '@/components/ui/icons'
@@ -209,16 +209,20 @@ export default function EditorSeriesEvolucionModal({
       title="Configurar qué ver en el gráfico"
       size="xl"
       footer={
-        <div className={styles.modalFooterActions}>
-          {seriesActivas.length > 0 && (
-            <Button variant="secondary" onClick={() => onChangeSeries([])}>
-              Volver a Ingresos vs. Gastos
+        <ModalFooter
+          secondary={
+            seriesActivas.length > 0 ? (
+              <Button variant="secondary" fullWidth onClick={() => onChangeSeries([])}>
+                Volver a Ingresos vs. Gastos
+              </Button>
+            ) : undefined
+          }
+          primary={
+            <Button variant="primary" fullWidth onClick={onClose}>
+              Listo
             </Button>
-          )}
-          <Button variant="primary" onClick={onClose}>
-            Listo
-          </Button>
-        </div>
+          }
+        />
       }
     >
       <div className={styles.editorWrap} data-modal-block>
@@ -229,13 +233,14 @@ export default function EditorSeriesEvolucionModal({
             barras separadas ciclo a ciclo.
           </span>
           {seriesActivas.length > 0 && (
-            <button
-              type="button"
-              className={styles.resetDefaultBtn}
+            <Button
+              variant="secondary"
+              size="sm"
+              shape="pill"
               onClick={() => onChangeSeries([])}
             >
               Ver Ingresos y Egresos
-            </button>
+            </Button>
           )}
         </div>
 
@@ -388,16 +393,16 @@ export default function EditorSeriesEvolucionModal({
                       </div>
                     </div>
 
-                    <button
-                      type="button"
-                      className={styles.removeChipBtn}
+                    <IconButton
+                      variant="danger-ghost"
+                      size="sm"
                       onClick={() =>
                         onChangeSeries(seriesActivas.filter((s) => s.key !== item.key))
                       }
                       aria-label={`Quitar ${item.nombre}`}
                     >
-                      <X size={14} />
-                    </button>
+                      <X size={14} aria-hidden="true" />
+                    </IconButton>
                   </div>
                 ))
               )}

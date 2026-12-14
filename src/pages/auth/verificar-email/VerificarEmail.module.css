@@ -24,55 +24,61 @@
   height: 56px;
   padding: 0 16px;
   border-radius: 10px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   background: var(--surface);
   color: var(--text);
   font-size: 1.5rem;
   font-weight: 600;
+  line-height: var(--leading-none);
   letter-spacing: 0.5em;
   text-align: center;
   outline: none;
-  transition: border-color 0.15s;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+:global([data-theme="dark"]) .codeInput,
+:global(.dark) .codeInput {
+  background: var(--surface-2);
+  border-color: var(--border-control);
 }
 
 .codeInput:focus,
 .codeInput:focus-visible {
   border-color: var(--primary);
+  box-shadow: var(--focus-ring);
 }
 
-.codeInputError {
+.codeInputError,
+:global([data-theme="dark"]) .codeInputError,
+:global(.dark) .codeInputError {
   border-color: var(--error);
+}
+
+.codeInputError:focus,
+.codeInputError:focus-visible,
+:global([data-theme="dark"]) .codeInputError:focus,
+:global(.dark) .codeInputError:focus,
+:global([data-theme="dark"]) .codeInputError:focus-visible,
+:global(.dark) .codeInputError:focus-visible {
+  border-color: var(--error);
+  box-shadow: var(--elevation-focus-error);
 }
 
 /* ── Shared ──────────────────────────────────── */
 .error {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
   font-size: 0.8125rem;
+  line-height: var(--leading-normal);
   color: var(--error);
   margin-bottom: 16px;
   text-align: center;
 }
 
-.submitBtn {
-  width: 100%;
-  height: 44px;
-  border-radius: 9999px;
-  font-weight: 600;
-  font-size: 0.9375rem;
-  color: #fff;
-  background: var(--primary);
-  border: none;
-  box-shadow: var(--elevation-xs);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  transition: opacity 0.15s;
-}
-
-.submitBtn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+.errorIcon {
+  flex-shrink: 0;
 }
 
 /* ── Back button ─────────────────────────────── */
@@ -141,22 +147,9 @@
   text-align: center;
 }
 
-.fallbackLink {
-  position: relative;
-  display: inline-block;
-  color: var(--primary);
-  text-decoration: none;
-}
-
-.fallbackLink::before {
-  content: '';
-  position: absolute;
-  inset: -13px -6px;
-}
-
 .successContainer {
   text-align: center;
-  padding: 10px 0;
+  padding: var(--space-md) 0;
 }
 
 @media (max-width: 767.98px) {
@@ -166,7 +159,7 @@
 
   .subtitle {
     font-size: 0.8125rem;
-    margin-bottom: 14px;
+    margin-bottom: var(--space-lg);
   }
 
   .codeInput {
@@ -177,22 +170,11 @@
   }
 
   .error {
-    padding: 10px 12px;
+    padding: var(--space-md);
     border-radius: 12px;
     background: var(--error-bg);
     border: 1px solid rgba(var(--error-rgb), 0.25);
-    margin-bottom: 10px;
-  }
-
-  .submitBtn {
-    height: 44px;
-    border-radius: 9999px;
-    font-weight: 600;
-    font-size: 0.9375rem;
-    box-shadow: var(--elevation-xs);
-    touch-action: manipulation;
-    -webkit-user-select: none;
-    user-select: none;
+    margin-bottom: var(--space-md);
   }
 
   .resendWrap {
@@ -207,7 +189,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .codeInput,
-  .submitBtn,
   .backBtn,
   .resendBtn {
     transition: none;

@@ -11,7 +11,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px var(--modal-pad-x) 10px; /* Separación lateral oficial */
+  padding: var(--space-md) var(--modal-pad-x); /* Separación lateral oficial */
   border-bottom: 1px solid var(--border);
   flex-shrink: 0;
   gap: 12px;
@@ -75,52 +75,15 @@
   font-weight: 700;
   color: var(--text-2);
   background: var(--surface-alt);
-  padding: 3px 6px;
+  padding: var(--space-xs) var(--space-icon);
   border-radius: 6px;
   border: 1px solid var(--border);
   font-family: monospace;
 }
 
-.closeBtn {
-  position: relative;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: none;
-  background: var(--surface-alt);
-  color: var(--text-2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
-}
-
-.closeBtn::before {
-  content: '';
-  position: absolute;
-  inset: -6px;
-}
-
-.closeBtn:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.closeBtn:focus-visible:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
-  outline-offset: 2px;
-}
-
-.closeBtn:hover {
-  background: var(--border);
-  color: var(--text);
-}
-
 /* Cuerpo y Área de Scroll */
 .formBody {
-  padding: 14px var(--modal-pad-x);
+  padding: var(--space-lg) var(--modal-pad-x);
   flex: 1;
   min-height: 0;
   display: flex;
@@ -133,7 +96,7 @@
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 4px 0;
+  padding: 6px 4px;
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -149,37 +112,6 @@
 }
 
 /* Empty State */
-.emptyState {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: var(--space-3xl) var(--modal-pad-x);
-  color: var(--text-3);
-}
-
-.emptyIcon {
-  width: 48px;
-  height: 48px;
-  margin-bottom: 16px;
-  color: var(--text-3);
-  opacity: 0.6;
-}
-
-.emptyTitle {
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--text);
-  margin: 0 0 8px 0;
-}
-
-.emptyText {
-  font-size: 14px;
-  margin: 0;
-  max-width: 320px;
-  line-height: 1.5;
-}
 
 /* Agrupadores */
 .group {
@@ -192,7 +124,7 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--text-3);
-  margin: 0 0 10px 0;
+  margin: 0 0 var(--space-sm) 0;
   padding: 2px 0;
 }
 
@@ -224,7 +156,7 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--control-radius);
-  padding: 10px 12px;
+  padding: var(--space-sm) var(--space-md);
   display: flex;
   align-items: center;
   gap: 12px;
@@ -237,13 +169,8 @@
 }
 
 .gridCard:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.gridCard:focus-visible:focus-visible {
-  outline: 2px solid var(--focus-ring, #3b82f6);
-  outline-offset: 2px;
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
 }
 
 .gridCard:hover, .gridCardActive {
@@ -256,19 +183,16 @@
   transform: translateY(-1px);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .gridCard:hover {
-    transform: translateY(-1px);
-  }
+:global([data-theme="dark"]) .gridCard,
+:global(.dark) .gridCard {
+  background: var(--surface-2);
 }
 
-:global([data-theme="dark"]) .gridCard {
-  background: rgba(255, 255, 255, 0.03);
-}
-
-:global([data-theme="dark"]) .gridCard:hover, 
-:global([data-theme="dark"]) .gridCardActive {
-  background: rgba(255, 255, 255, 0.06);
+:global([data-theme="dark"]) .gridCard:hover,
+:global(.dark) .gridCard:hover,
+:global([data-theme="dark"]) .gridCardActive,
+:global(.dark) .gridCardActive {
+  background: var(--surface-3);
 }
 
 /* Iconos de tarjeta */
@@ -287,49 +211,35 @@
   transform: scale(1.05);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .gridCard:hover .iconWrapper {
-    transform: scale(1.05);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .closeBtn,
-  .gridCard,
-  .iconWrapper {
-    transition: none;
-  }
-}
-
 /* Temas de color de los iconos */
 .nivel_nav {
-  background: rgba(var(--primary-rgb, 13, 32, 69), 0.1);
+  background: var(--primary-subtle);
   color: var(--primary);
 }
 
 .nivel_action {
-  background: rgba(16, 185, 129, 0.1);
-  color: #10b981;
+  background: var(--success-bg);
+  color: var(--success);
 }
 
 .nivel_billetera {
-  background: rgba(59, 130, 246, 0.1);
-  color: #3b82f6;
+  background: var(--info-bg);
+  color: var(--info);
 }
 
 .nivel_presupuesto {
-  background: rgba(236, 72, 153, 0.1);
-  color: #ec4899;
+  background: color-mix(in srgb, var(--chart-subs) 12%, transparent);
+  color: var(--chart-subs);
 }
 
 .nivel_meta {
-  background: rgba(245, 158, 11, 0.1);
-  color: #f59e0b;
+  background: var(--warning-bg);
+  color: var(--warning-text);
 }
 
 .nivel_transaccion {
-  background: rgba(139, 92, 246, 0.1);
-  color: #8b5cf6;
+  background: color-mix(in srgb, var(--chart-accent-a-start) 12%, transparent);
+  color: var(--chart-accent-a-start);
 }
 
 /* Contenedor de textos */
@@ -363,8 +273,8 @@
   font-size: 12px;
   font-weight: 700;
   color: var(--text-2);
-  line-height: 1.2;
-  margin-top: 1px;
+  line-height: var(--leading-snug);
+  margin-top: var(--space-2xs);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -375,8 +285,8 @@
   font-size: 12px;
   color: var(--text-3);
   margin: 0;
-  line-height: 1.2;
-  margin-top: 1px;
+  line-height: var(--leading-normal);
+  margin-top: var(--space-2xs);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -386,8 +296,8 @@
 .cardExtraSub {
   font-size: 12px;
   color: var(--text-3);
-  margin-top: 1px;
-  line-height: 1.2;
+  margin-top: var(--space-2xs);
+  line-height: var(--leading-normal);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -395,19 +305,6 @@
 }
 
 /* Skeleton pulse loading */
-.loadingWrapper {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  color: var(--text-3);
-}
-
-.spinner {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
 
 .skeletonList {
   display: flex;
@@ -441,15 +338,19 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .closeBtn,
-  .actionItem,
-  .resultCard {
-    transition: none;
-    transform: none;
+@media (hover: hover) and (pointer: fine) {
+  .gridCard:hover {
+    transform: translateY(-1px);
   }
+
+  .gridCard:hover .iconWrapper {
+    transform: scale(1.05);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
   .gridCard,
-.iconWrapper {
+  .iconWrapper {
     transition: none;
     animation: none;
   }

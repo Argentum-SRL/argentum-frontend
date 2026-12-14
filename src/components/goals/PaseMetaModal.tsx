@@ -1,13 +1,13 @@
-import { useMemo, useRef, useState } from 'react'
+import { useId, useMemo, useRef, useState } from 'react'
 import { sileo } from 'sileo'
 import Modal from '@/components/ui/Modal/Modal'
 import modalStyles from '@/components/ui/Modal/Modal.module.css'
-import { AlertCircle, Minus, Plus, X } from '@/components/ui/icons'
+import { AlertCircle, Minus, Plus } from '@/components/ui/icons'
 import BilleteraCard from '@/components/billeteras/BilleteraCard'
 import SelectableSurface from '@/components/ui/SelectableSurface'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import MontoInput from '@/components/ui/MontoInput/MontoInput'
-import { DateInput, TextoConAyuda } from '@/components/ui'
+import { Button, DateInput, IconButton, ModalFooter, TextoConAyuda } from '@/components/ui'
 import { AYUDAS } from '@/data/ayudas'
 import goalsService from '@/services/goals.service'
 import { nuevaClaveOperacion } from '@/services/api'
@@ -49,6 +49,7 @@ export default function PaseMetaModal({
   const [fecha, setFecha] = useState(hoy)
   const [error, setError] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
+  const fechaId = useId()
   const claveRef = useRef(nuevaClaveOperacion())
 
   const esAporte = tipo === TipoMovimientoMeta.APORTE
@@ -110,6 +111,7 @@ export default function PaseMetaModal({
 
   const guardar = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (enviando) return
     const problema = validar()
     if (problema || !cuentaMeta || !otra || !monto) {
       setError(problema)
@@ -155,7 +157,7 @@ export default function PaseMetaModal({
       className={styles.modalContribution}
       ariaLabel={`${esAporte ? 'Aportar a' : 'Retirar de'} meta`}
     >
-      <form className={styles.formContainer} onSubmit={guardar} data-modal-frame>
+      <form className={styles.formContainer} onSubmit={guardar} noValidate data-modal-frame>
         <div className={styles.formHeader}>
           <div className={styles.headerLeft}>
             <h2 className={styles.headerTitle} title={titulo}>
@@ -163,15 +165,7 @@ export default function PaseMetaModal({
             </h2>
           </div>
           <div className={styles.headerRightActions}>
-            <button
-              type="button"
-              className={styles.closeBtn}
-              onClick={cerrar}
-              title="Cerrar"
-              aria-label="Cerrar"
-            >
-              <X size={18} strokeWidth={1.75} />
-            </button>
+            <IconButton variant="close" size="md" onClick={cerrar} title="Cerrar" aria-label="Cerrar" />
           </div>
         </div>
 
@@ -216,12 +210,20 @@ export default function PaseMetaModal({
               size="lg"
               ariaLabel="Tipo de movimiento"
             />
+          </div>
 
+          <div data-modal-block>
             {!esAporte && fuera > 0 && (
-              <button type="button" className={opcionStyles.enlace} onClick={onRetirarPorFuera}>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className={opcionStyles.enlace}
+                onClick={onRetirarPorFuera}
+              >
                 Sacar de lo aportado por fuera (
                 {formatMonto(fuera, goal.moneda as 'ARS' | 'USD')})
-              </button>
+              </Button>
             )}
 
             {deLaMeta.length === 0 ? (
@@ -312,25 +314,33 @@ export default function PaseMetaModal({
                 )}
 
                 <div className={styles.formField} data-modal-field>
-                  <label className={styles.fieldLabel}>Fecha</label>
-                  <DateInput value={fecha} onChange={setFecha} />
+                  <label htmlFor={fechaId} className={styles.fieldLabel}>Fecha</label>
+                  <DateInput id={fechaId} value={fecha} onChange={setFecha} />
                 </div>
               </>
             )}
           </div>
         </div>
 
-        <div className={styles.formFooter}>
-          <button type="button" className={styles.cancelBtn} onClick={cerrar} disabled={enviando}>
-            Cancelar
-          </button>
-          <button
-            type="submit"
-            className={styles.submitBtn}
-            disabled={enviando || deLaMeta.length === 0}
-          >
-            {enviando ? 'Guardando...' : esAporte ? 'Confirmar aporte' : 'Confirmar retiro'}
-          </button>
+        <div className={modalStyles.footer}>
+          <ModalFooter
+            secondary={
+              <Button type="button" variant="secondary" fullWidth onClick={cerrar} disabled={enviando}>
+                Cancelar
+              </Button>
+            }
+            primary={
+              <Button
+                type="submit"
+                variant="primary"
+                fullWidth
+                loading={enviando}
+                disabled={deLaMeta.length === 0}
+              >
+                {esAporte ? 'Confirmar aporte' : 'Confirmar retiro'}
+              </Button>
+            }
+          />
         </div>
       </form>
     </Modal>

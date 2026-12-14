@@ -51,12 +51,6 @@
   border-top: 1px solid var(--border-subtle);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .businessOptionRow:hover:not(:disabled) {
-    background: var(--surface-alt);
-  }
-}
-
 .businessOptionRow:active:not(:disabled) {
   background: var(--surface-alt);
 }
@@ -98,18 +92,19 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  color: #ffffff;
+  color: var(--primary-contrast);
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .businessOptionRow[aria-checked="true"] .checkCircle {
-  border-color: var(--primary);
-  background: var(--primary);
+  border-color: var(--primary-solid);
+  background: var(--primary-solid);
 }
 
-:global([data-theme="dark"]) .businessOptionRow[aria-checked="true"] .checkCircle {
-  border-color: #2563eb;
-  background: #2563eb;
+:global([data-theme="dark"]) .businessOptionRow[aria-checked="true"] .checkCircle,
+:global(.dark) .businessOptionRow[aria-checked="true"] .checkCircle {
+  border-color: var(--primary-solid);
+  background: var(--primary-solid);
 }
 
 .rowTitle {
@@ -122,8 +117,8 @@
 /* ── Panel Popover Desktop para Otro Día Hábil ── */
 .pickerPanel {
   position: fixed;
-  z-index: var(--z-modal);
-  background: var(--surface);
+  z-index: var(--z-popover-top);
+  background: var(--surface-elevated);
   border: 1px solid var(--border);
   border-radius: var(--radius-control);
   box-shadow: var(--elevation-md);
@@ -133,16 +128,16 @@
   box-sizing: border-box;
 }
 
-:global([data-theme="dark"]) .pickerPanel {
-  background: var(--surface);
-  border-color: rgba(255, 255, 255, 0.12);
-  box-shadow: var(--elevation-md);
+:global([data-theme="dark"]) .pickerPanel,
+:global(.dark) .pickerPanel {
+  background: var(--surface-elevated);
+  border-color: var(--border);
 }
 
 .pickerOptionsList {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2xs);
+  gap: var(--space-sm);
   width: 100%;
 }
 
@@ -152,7 +147,7 @@
   justify-content: space-between;
   gap: var(--space-sm);
   min-height: 44px;
-  padding: 10px 14px;
+  padding: var(--space-md) var(--control-pad-x);
   font-family: inherit;
   font-size: 0.875rem;
   font-weight: 500;
@@ -167,21 +162,16 @@
   transition: background-color var(--motion-fast) var(--ease-out);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .pickerOption:hover {
-    background: var(--surface-alt);
-  }
-}
-
 .pickerOptionSelected {
   color: var(--primary);
   font-weight: 600;
-  background: rgba(var(--primary-rgb), 0.08);
+  background: var(--primary-subtle);
 }
 
-:global([data-theme="dark"]) .pickerOptionSelected {
-  color: #93c5fd;
-  background: rgba(147, 197, 253, 0.12);
+:global([data-theme="dark"]) .pickerOptionSelected,
+:global(.dark) .pickerOptionSelected {
+  color: var(--primary-light);
+  background: var(--primary-subtle);
 }
 
 .pickerOptionLabel {
@@ -197,8 +187,9 @@
   flex-shrink: 0;
 }
 
-:global([data-theme="dark"]) .pickerOptionCheck {
-  color: #93c5fd;
+:global([data-theme="dark"]) .pickerOptionCheck,
+:global(.dark) .pickerOptionCheck {
+  color: var(--primary-light);
 }
 
 /* ── 2B. Día Fijo / Tambor Apple ── */
@@ -265,9 +256,10 @@
   z-index: 1;
 }
 
-:global([data-theme="dark"]) .wheelCenterLens {
-  background: rgba(37, 99, 235, 0.16);
-  border-color: rgba(96, 165, 250, 0.4);
+:global([data-theme="dark"]) .wheelCenterLens,
+:global(.dark) .wheelCenterLens {
+  background: var(--primary-subtle);
+  border-color: var(--primary-border);
 }
 
 .wheelTrack {
@@ -277,7 +269,7 @@
   scroll-snap-type: y mandatory;
   scrollbar-width: none;
   -ms-overflow-style: none;
-  padding: 78px 0;
+  padding: 78px 0; /* space-ok: compensacion geometrica del tambor (200px - 44px) / 2 */
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -326,6 +318,7 @@
 .wheelItemActive {
   font-size: 1.25rem;
   font-weight: 800;
+  line-height: var(--leading-none);
   color: var(--text);
   opacity: 1;
   transform: scale(1.08);
@@ -422,7 +415,7 @@
   }
 
   .wheelTrack {
-    padding: 44px 0;
+    padding: 44px 0; /* space-ok: compensacion geometrica del tambor movil (132px - 44px) / 2 */
   }
 
   .contingencyRow {
@@ -442,11 +435,12 @@
 }
 
 .contingencyIcon {
-  color: #d97706;
+  color: var(--warning-text);
 }
 
-:global([data-theme="dark"]) .contingencyIcon {
-  color: #fcd34d;
+:global([data-theme="dark"]) .contingencyIcon,
+:global(.dark) .contingencyIcon {
+  color: var(--warning-text);
 }
 
 .contingencyLabel {
@@ -466,8 +460,9 @@
   box-sizing: border-box;
 }
 
-:global([data-theme="dark"]) .previewLine {
-  background: rgba(255, 255, 255, 0.03);
+:global([data-theme="dark"]) .previewLine,
+:global(.dark) .previewLine {
+  background: var(--surface-hover);
 }
 
 .previewContent {
@@ -494,15 +489,16 @@
   gap: var(--space-xs);
   font-size: 0.6875rem;
   font-weight: 600;
-  color: #b45309;
-  background: #fef3c7;
-  padding: 1px var(--space-icon);
+  color: var(--warning-text);
+  background: var(--warning-bg);
+  padding: var(--space-2xs) var(--space-icon);
   border-radius: var(--space-xs);
 }
 
-:global([data-theme="dark"]) .previewAdjustBadge {
-  color: #fde68a;
-  background: rgba(253, 230, 138, 0.15);
+:global([data-theme="dark"]) .previewAdjustBadge,
+:global(.dark) .previewAdjustBadge {
+  color: var(--warning-text);
+  background: var(--warning-bg);
 }
 
 .previewLoading {
@@ -511,6 +507,16 @@
   gap: var(--space-sm);
   font-size: 0.8125rem;
   color: var(--text-2);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .businessOptionRow:hover:not(:disabled) {
+    background: var(--surface-alt);
+  }
+
+  .pickerOption:hover:not(.pickerOptionSelected) {
+    background: var(--surface-alt);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

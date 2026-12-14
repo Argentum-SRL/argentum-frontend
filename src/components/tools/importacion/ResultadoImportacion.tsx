@@ -1,5 +1,6 @@
 import React from 'react'
 import { CheckCircle2, RefreshCw } from '@/components/ui/icons'
+import { Button } from '@/components/ui'
 import type { ConfirmarImportacionResponse } from '@/types'
 import styles from './ImportacionResumenSection.module.css' // Reutilizar estructura general y botones
 
@@ -59,14 +60,15 @@ export const ResultadoImportacion: React.FC<ResultadoImportacionProps> = ({
 
       {/* Grupo de Botones de Reinicio */}
       <div className={`${styles.fullWidthBtnGroup} ${styles.resultBtnGroup}`}>
-        <button
-          type="button"
-          className={`${styles.submitBtn} ${styles.fullWidthSubmitBtn} ${styles.resultBtn}`}
+        <Button
+          variant="primary"
+          size="md"
+          fullWidth
+          leftIcon={<RefreshCw size={15} />}
           onClick={onReset}
         >
-          <RefreshCw size={15} />
           Importar otro resumen
-        </button>
+        </Button>
       </div>
     </div>
   )

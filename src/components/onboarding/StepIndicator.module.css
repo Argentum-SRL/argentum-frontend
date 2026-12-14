@@ -21,12 +21,13 @@
   height: 1px;
   background: var(--border);
   align-self: center;
-  margin-bottom: 22px;
+  margin-bottom: var(--space-xl);
   transition: background 0.3s;
 }
 
-:global([data-theme="dark"]) .connector {
-  background: rgba(255, 255, 255, 0.12);
+:global([data-theme="dark"]) .connector,
+:global(.dark) .connector {
+  background: var(--border);
 }
 
 .connectorDone {
@@ -49,21 +50,22 @@
   flex-shrink: 0;
 }
 
-:global([data-theme="dark"]) .circle {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.15);
+:global([data-theme="dark"]) .circle,
+:global(.dark) .circle {
+  background: var(--surface-hover);
+  border-color: var(--border);
 }
 
 .circleActive {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: #fff;
+  background: var(--primary-solid);
+  border-color: var(--primary-solid);
+  color: var(--primary-contrast);
 }
 
 .circleDone {
-  background: var(--success);
-  border-color: var(--success);
-  color: #fff;
+  background: var(--success-solid);
+  border-color: var(--success-solid);
+  color: var(--primary-contrast);
 }
 
 .label {

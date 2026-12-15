@@ -12,11 +12,8 @@ import { DateInput, IconButton } from '@/components/ui'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import { toISODateString } from '@/utils/format'
 import { useViewport } from '@/hooks/useViewport'
-<<<<<<< HEAD
 import { nombreCuenta } from '@/lib/utils/cuentas.utils'
-=======
 import { useScrollFade } from '@/hooks/useScrollFade'
->>>>>>> origin/main
 
 interface FilterBarProps {
   filters: TransaccionFilters

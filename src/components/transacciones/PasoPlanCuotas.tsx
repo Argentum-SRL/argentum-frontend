@@ -32,11 +32,13 @@ export default function PasoPlanCuotas({
           onContinuar()
         }}
       >
-        <div className={`${styles.formBody} ${styles.formBodyWithHeader}`}>
+        <div className={styles.formBody}>
           {header}
 
-          <div data-modal-block>
-            <CalculoCuotasResumen {...calculo} />
+          <div className={styles.formFields} data-modal-stack>
+            <div data-modal-block>
+              <CalculoCuotasResumen {...calculo} />
+            </div>
           </div>
         </div>
 

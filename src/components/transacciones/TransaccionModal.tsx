@@ -1037,7 +1037,6 @@ export default function TransaccionModal({
             </form>
           </div>
 
-<<<<<<< HEAD
           {/* ════════════════════ PASO 2: Plan de cuotas (crédito o sin tarjeta) ════════════════════ */}
           {(metodoPago === 'credito' || esSinTarjeta) && (
             <PasoPlanCuotas
@@ -1078,53 +1077,6 @@ export default function TransaccionModal({
                 errorPrimerVencimiento: fieldErrors.primer_vencimiento_manual || null,
               }}
             />
-=======
-          {/* ════════════════════ PASO 2: Configuración de Cuotas (Solo Crédito) ════════════════════ */}
-          {metodoPago === 'credito' && (
-            <div className={getSlideCls(2)} data-modal-frame>
-              <form 
-                className={styles.formContainer}
-                noValidate
-                onSubmit={(e) => {
-                  e.preventDefault()
-                  goNext()
-                }}
-              >
-                <div className={styles.formBody}>
-                  {renderStepHeader('Plan de cuotas')}
-
-                  <div className={styles.formFields} data-modal-stack>
-                    <div data-modal-block>
-                      <CalculoCuotasResumen
-                        cantidadCuotas={cantidadCuotas}
-                        cuotaInicial={cuotaInicial}
-                        tasaInteres={tasaInteres}
-                        proximoResumen={proximoResumen}
-                        monto={monto}
-                        moneda={moneda}
-                        precioContado={precioContado}
-                        onPrecioContadoChange={setPrecioContado}
-                        resumenCompra={resumenCompra}
-                        loadingResumenCompra={loadingResumenCompra}
-                        errorResumenCompra={errorResumenCompra}
-                        vencimientoDDMM={vencimientoDDMM}
-                        vencimientoResumenActualDDMM={vencimientoResumenActualDDMM}
-                        onFieldChange={(field, value) => {
-                          if (field === 'proximoResumen') {
-                            dispatch({ type: 'SET_FIELD', field, value: Boolean(value) })
-                          } else {
-                            dispatch({ type: 'SET_FIELD', field, value: Number(value) })
-                          }
-                        }}
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {renderStepFooter('Atrás', goBack, 'Continuar')}
-              </form>
-            </div>
->>>>>>> origin/main
           )}
 
           {/* ════════════════════ PASO 3: Detalles y Categoría ════════════════════ */}

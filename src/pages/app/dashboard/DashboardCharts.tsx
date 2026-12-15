@@ -1,5 +1,6 @@
-import { useState, useMemo, useCallback, memo } from 'react'
+import { useState, useMemo, useCallback, memo, useRef } from 'react'
 import { ChevronUp, MoreHorizontal, PieChart as PieChartIcon } from '@/components/ui/icons'
+import { useScrollFade } from '@/hooks/useScrollFade'
 import { getCategoriaColor } from '@/lib/utils/categoriaColores'
 import type { CategoriaGastoItem, SubcategoriaGasto } from '@/types'
 import { formatMonto } from '@/utils/format'
@@ -30,6 +31,7 @@ export const CategoriasChart = memo(({
   onSelectCategory: (id: string, nombre: string) => void
 }) => {
   const [showAll, setShowAll] = useState(false)
+  const barWrapRef = useRef<HTMLDivElement>(null)
 
   const activeCategories = useMemo(() => {
     return data
@@ -55,6 +57,7 @@ export const CategoriasChart = memo(({
     }
   }, [showAll, restoServidor])
 
+  useScrollFade(barWrapRef, 'y', 'sm', activeCategories.length > 0)
   if (!activeCategories || activeCategories.length === 0) {
     return (
       <div className={styles.dashboardEmptyState}>
@@ -78,7 +81,7 @@ export const CategoriasChart = memo(({
   }).join('')
 
   return (
-    <div className={styles.barChartWrap}>
+    <div ref={barWrapRef} className={styles.barChartWrap}>
       <style>{dynamicCSS}</style>
       {chartData.map((entry) => {
         const val = entry.monto
@@ -175,6 +178,7 @@ export const SubcategoriasChart = memo(({
   moneda?: 'ARS' | 'USD'
 }) => {
   const [showAll, setShowAll] = useState(false)
+  const subBarWrapRef = useRef<HTMLDivElement>(null)
 
   const activeSubcats = useMemo(() => {
     return data
@@ -204,6 +208,7 @@ export const SubcategoriasChart = memo(({
     return { count: remaining.length, sum, pct }
   }, [activeSubcats, showAll, total, getVal])
 
+  useScrollFade(subBarWrapRef, 'y', 'sm', activeSubcats.length > 0)
   if (activeSubcats.length === 0) {
     return (
       <div className={styles.dashboardEmptyState}>
@@ -227,7 +232,7 @@ export const SubcategoriasChart = memo(({
   }).join('')
 
   return (
-    <div className={styles.barChartWrap}>
+    <div ref={subBarWrapRef} className={styles.barChartWrap}>
       <style>{dynamicCSS}</style>
       {chartData.map((entry) => {
         const val = getVal(entry)

@@ -93,7 +93,7 @@
 
 .panel {
   position: fixed;
-  z-index: var(--z-modal);
+  z-index: var(--z-popover-top);
   display: flex;
   flex-direction: column;
   padding: 6px;

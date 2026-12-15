@@ -17,6 +17,7 @@ import {
 import { MontoFit } from '@/components/ui'
 import Modal from '@/components/ui/Modal/Modal'
 import { useDevolverFoco } from '@/hooks/useDevolverFoco'
+import { useScrollFade } from '@/hooks/useScrollFade'
 import { useViewport } from '@/hooks/useViewport'
 import type { Billetera, Contenedor } from '@/types'
 import {
@@ -121,6 +122,8 @@ export default function CuentasDeBilletera({
   useDevolverFoco(open && !esCelular)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const panelElRef = useRef<HTMLDivElement | null>(null)
+  const panelScrollRef = useRef<HTMLDivElement>(null)
+  useScrollFade(panelScrollRef, 'y', 'sm', open && !esCelular)
 
   const visibles = sortBilleteras(
     contenedor.cuentas.filter((c) => c.estado === 'activa' || c.id === actualId)
@@ -427,7 +430,7 @@ export default function CuentasDeBilletera({
               </div>
             )}
 
-            <div className={styles.panelScroll}>{listaCuentas}</div>
+            <div ref={panelScrollRef} className={styles.panelScroll}>{listaCuentas}</div>
             {barraAcciones}
           </div>,
           document.body

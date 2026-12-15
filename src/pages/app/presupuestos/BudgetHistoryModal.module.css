@@ -20,6 +20,7 @@
   overflow-y: auto;
   flex: 1;
   min-height: 0;
+  scroll-padding-block: var(--scroll-fade-v);
 }
 
 .skeletonItem {
@@ -89,8 +90,8 @@
 }
 
 .historyItem {
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--surface-2);
+  border: 1px solid transparent;
   border-radius: 20px;
   padding: var(--space-lg);
   transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, color 0.2s;
@@ -191,6 +192,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .historyBody,
   .historyItem,
   .progressBar {
     transition: none;

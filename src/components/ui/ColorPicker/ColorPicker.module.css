@@ -45,17 +45,18 @@
 }
 
 .trigger:focus,
-.trigger:focus-visible,
 .triggerOpen {
   outline: none;
   border-color: var(--primary);
   background: var(--surface);
-  box-shadow: var(--focus-ring);
+  box-shadow: none;
 }
 
 .trigger:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
+  outline: none;
+  border-color: var(--primary);
+  background: var(--surface);
+  box-shadow: var(--focus-ring);
 }
 
 .swatch {
@@ -81,7 +82,7 @@
   position: fixed;
   z-index: var(--z-popover-top);
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: none;
   border-radius:16px;
   box-shadow: var(--elevation-md);
   /* Permite alojar la elevación y anillo de foco de los botones de color sin recortes */
@@ -92,7 +93,7 @@
 :global([data-theme="dark"]) .panel,
 :global(.dark) .panel {
   background: var(--surface-3);
-  border: 1px solid var(--border-control);
+  border: none;
 }
 
 .panelInner {
@@ -120,7 +121,7 @@
   width: 100%;
   aspect-ratio: 1;
   border-radius:8px;
-  border: 1px solid var(--border);
+  border: none;
   cursor: pointer;
   display: flex;
   align-items: center;

@@ -63,9 +63,7 @@ export default function ReintegroPaso({
           }
         }}
       >
-        <div
-          className={`${styles.formBody} ${styles.formBodyWithHeader}`}
-        >
+        <div className={styles.formBody}>
           <div className={styles.formHeader}>
             <div className={styles.headerLeft}>
               <IconButton variant="subtle" size="md" onClick={onGoBack} title="Atrás" aria-label="Atrás">

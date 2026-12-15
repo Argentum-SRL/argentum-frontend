@@ -823,8 +823,8 @@ export default function SuscripcionModal({
             data-modal-frame
           >
             <form onSubmit={handleGoToStep3} noValidate className={styles.formContainer} data-modal-frame>
-              {/* Cuerpo scrolleable que incluye el header */}
-              <div className={`${styles.formBody} ${styles.formBodyWithHeader}`}>
+              {/* Cuerpo scrolleable del paso 2 que incluye el header */}
+              <div className={styles.formBody}>
                 {/* Header del formulario */}
                 <div className={styles.formHeader}>
                   {!isEdit && (
@@ -926,7 +926,6 @@ export default function SuscripcionModal({
                   />
                 </div>
 
-                {/* Campos del paso 2 */}
                 <div className={styles.formFields} data-modal-stack>
                   {/* Bloque 1: Monto Hero */}
                   <div className={styles.montoHeroField} data-modal-block>
@@ -1112,8 +1111,8 @@ export default function SuscripcionModal({
             data-modal-frame
           >
             <form onSubmit={handleSubmit} noValidate className={styles.formContainer} data-modal-frame>
-              {/* Cuerpo scrolleable que incluye el header */}
-              <div className={`${styles.formBody} ${styles.formBodyWithHeader}`}>
+              {/* Cuerpo scrolleable del paso 3 que incluye el header */}
+              <div className={styles.formBody}>
                 {/* Header del paso 3 */}
                 <div className={styles.formHeader}>
                   <IconButton
@@ -1212,7 +1211,6 @@ export default function SuscripcionModal({
                   />
                 </div>
 
-                {/* Campos del paso 3 */}
                 <div className={styles.formFields} data-modal-stack>
                   {/* Bloque 1: Frecuencia de cobro */}
                   <div data-modal-block>

@@ -65,11 +65,16 @@
   color: var(--text-2);
   font-size: 11px;
   font-weight: 700;
-  border: 1px solid var(--border);
+  border: none;
 }
 
 /* ── Body ────────────────────────────────────────────────────────────────── */
 .modalBody {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-padding-block: var(--scroll-fade-v);
   padding: var(--modal-header-gap) var(--modal-pad-x) var(--modal-footer-gap); /* Separación oficial v3 */
   display: flex;
   flex-direction: column;
@@ -144,7 +149,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  border: 1.5px solid var(--border);
+  border: none;
   box-shadow: var(--elevation-none);
 }
 
@@ -219,8 +224,8 @@
 
 /* ── Rendimiento Card ─────────────────────────────────────────────────────── */
 .rendimientoCard {
-  background: var(--surface);
-  border: 1.5px solid var(--border);
+  background: var(--surface-2);
+  border: none;
   border-radius: 14px;
   padding: var(--space-lg);
   display: flex;

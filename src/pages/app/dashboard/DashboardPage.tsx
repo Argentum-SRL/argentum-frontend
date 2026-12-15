@@ -14,6 +14,7 @@ import {
 import { BadgePercent } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import { useViewport } from '@/hooks/useViewport'
+import { useScrollFade } from '@/hooks/useScrollFade'
 import { registerSystemBarSurface } from '@/utils/systemTheme'
 import { sileo } from 'sileo'
 import { useNotificaciones } from '@/hooks/useNotificaciones'
@@ -113,6 +114,7 @@ const CategoriasChart = memo(({
   onSelectCategory: (id: string, nombre: string) => void
 }) => {
   const [showAll, setShowAll] = useState(false)
+  const barWrapRef = useRef<HTMLDivElement>(null)
 
   const activeCategories = useMemo(() => {
     return data
@@ -138,6 +140,7 @@ const CategoriasChart = memo(({
     }
   }, [showAll, restoServidor])
 
+  useScrollFade(barWrapRef, 'y', 'sm', activeCategories.length > 0)
   if (!activeCategories || activeCategories.length === 0) {
     return (
       <div className={styles.dashboardEmptyState}>
@@ -161,7 +164,7 @@ const CategoriasChart = memo(({
   }).join('')
 
   return (
-    <div className={styles.barChartWrap}>
+    <div ref={barWrapRef} className={styles.barChartWrap}>
       <style>{dynamicCSS}</style>
       {chartData.map((entry) => {
         const val = entry.monto
@@ -258,6 +261,7 @@ const SubcategoriasChart = memo(({
   moneda?: 'ARS' | 'USD'
 }) => {
   const [showAll, setShowAll] = useState(false)
+  const subBarWrapRef = useRef<HTMLDivElement>(null)
 
   const activeSubcats = useMemo(() => {
     return data
@@ -287,6 +291,7 @@ const SubcategoriasChart = memo(({
     return { count: remaining.length, sum, pct }
   }, [activeSubcats, showAll, total, getVal])
 
+  useScrollFade(subBarWrapRef, 'y', 'sm', activeSubcats.length > 0)
   if (activeSubcats.length === 0) {
     return (
       <div className={styles.dashboardEmptyState}>
@@ -310,7 +315,7 @@ const SubcategoriasChart = memo(({
   }).join('')
 
   return (
-    <div className={styles.barChartWrap}>
+    <div ref={subBarWrapRef} className={styles.barChartWrap}>
       <style>{dynamicCSS}</style>
       {chartData.map((entry) => {
         const val = getVal(entry)
@@ -478,6 +483,10 @@ export default function DashboardPage() {
   const [showBalance, setShowBalance] = useState(() => {
     return localStorage.getItem('argentum_hide_balance') !== 'true'
   })
+  const pagosListRef = useRef<HTMLDivElement>(null)
+  const movsListRef = useRef<HTMLDivElement>(null)
+  useScrollFade(pagosListRef, 'y', 'sm', !loading && Boolean(data))
+  useScrollFade(movsListRef, 'y', 'sm', !loading && Boolean(data))
 
   const [bannerDismissed, setBannerDismissed] = useState(() => {
     return sessionStorage.getItem('argentum_dismiss_whatsapp_banner') === 'true'
@@ -1034,7 +1043,7 @@ export default function DashboardPage() {
                 }
                 const topPagos = pagosFiltrados.length <= 6 ? pagosFiltrados : pagosFiltrados.slice(0, 5)
                 return (
-                  <div className={styles.list}>
+                  <div ref={pagosListRef} className={styles.list}>
                     {topPagos.map((p) => {
                       const isFactura = p.tipo === 'factura'
                       const isFacturaPagada = isFactura && p.estado_factura === 'pagada'
@@ -1158,7 +1167,7 @@ export default function DashboardPage() {
                   )
                 }
                 return (
-                  <div className={styles.list}>
+                  <div ref={movsListRef} className={styles.list}>
                     {movsFiltrados.map((m) => {
                       const isMeta = Boolean(
                         m.movimiento_meta_id ||

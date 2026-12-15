@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { sileo } from 'sileo'
 import { AlertTriangle, Clock } from '@/components/ui/icons'
 import { AdminTareasSkeleton, Button, EmptyState } from '@/components/ui'
+import { useScrollFade } from '@/hooks/useScrollFade'
 import adminService, { type JobSchedulerItem } from '@/services/adminService'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { ordenarTareas, tiempoHasta, tiempoRelativo } from '@/utils/admin'
@@ -33,6 +34,9 @@ export const SchedulerPanel: React.FC<SchedulerPanelProps> = ({ refreshKey }) =>
   const [corriendoJobId, setCorriendoJobId] = useState<string | null>(null)
   const [detallesAbiertos, setDetallesAbiertos] = useState<Record<string, boolean>>({})
   const [reloadSeq, setReloadSeq] = useState(0)
+  const tableWrapRef = useRef<HTMLDivElement>(null)
+
+  useScrollFade(tableWrapRef, 'x', 'sm', !loading && !error && jobs.length > 0)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -124,7 +128,7 @@ export const SchedulerPanel: React.FC<SchedulerPanelProps> = ({ refreshKey }) =>
         />
       ) : (
         <>
-          <div className={styles.desktopTableWrap}>
+          <div ref={tableWrapRef} className={styles.desktopTableWrap}>
             <table className={styles.table}>
               <thead>
                 <tr>

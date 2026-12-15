@@ -4,6 +4,31 @@
    medidas de modales, puntos de paso y selector cápsula oficial.
    ========================================================================== */
 
+/* Propiedades tipadas para fundido progresivo dirigido por scroll (0px cuando no hay overflow) */
+@property --fade-top {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-bottom {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-left {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-right {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
 :root {
   /* ── Escala de Espaciado ── */
   --space-2xs: 2px; /* Espaciado mínimo para ajustes finos y bordes internos */
@@ -18,6 +43,7 @@
   --space-4xl: 40px; /* Espaciado extra amplio para márgenes estructurales */
   --space-5xl: 48px; /* Separación máxima entre macrosecciones de layout */
   --mobile-top-clearance: 48px; /* Holgura superior en móvil debajo de env(safe-area-inset-top) para despejar la transición blur (~36px) de Dynamic Island en iOS 26 */
+  --desktop-header-clearance: 68px; /* Altura total de la cabecera flotante de escritorio/tablet (56px + 12px de margen superior) */
   --module-gap-mobile: 16px; /* Separación vertical canónica entre bloques y encabezados en módulos (Mobile <= 767px) */
   --module-gap-desktop: 24px; /* Separación vertical canónica entre bloques y encabezados en módulos (Desktop >= 768px) */
   --container-px-mobile: 20px; /* Padding horizontal perimetral del shell en celular (<= 767.98px) */
@@ -30,11 +56,15 @@
   --radius-selector-pill: 8px; /* Radio concéntrico de la píldora activa del selector cápsula */
 
   /* ── Capas de Apilamiento (Z-Index) ── */
+  --z-base: 0; /* Contenido base en el flujo normal */
   --z-raised: 1; /* Elementos ligeramente elevados sobre la base */
-  --z-dropdown: 100; /* Menús desplegables y autocompletados estándar */
+  --z-sticky: 20; /* Barras de filtros, encabezados y elementos sticky de página (debajo de blends y navbar) */
+  --z-blend: 35; /* Velos y difuminados perimetrales del shell (debajo de la navbar) */
+  --z-nav: 40; /* Barra de navegación principal (AppLayout desktopHeader y MobileBottomNav) */
+  --z-dropdown: 100; /* Menús desplegables y autocompletados sobre el contenido */
   --z-modal: 500; /* Diálogos modales y hojas deslizantes (drawers) */
-  --z-popover-top: 550; /* Desplegable o popover que se abre desde un modal vía portal */
-  --z-toast: 600; /* Notificaciones flotantes tipo toast */
+  --z-popover-top: 550; /* Desplegable o popover portalizado (encima de navbar y modales) */
+  --z-toast: 600; /* Notificaciones flotantes tipo toast y avisos críticos */
 
   /* ── Medidas y Espaciado del Modal (Sistema v3: Espaciado por Relación) ── */
   --modal-radius: var(--radius-modal); /* Radio de esquina del contenedor del modal */
@@ -49,7 +79,7 @@
   --modal-footer-gap: 24px; /* Último bloque a la fila de botones del footer (24px) */
   --modal-footer-btn-gap: 12px; /* Separación entre botones del footer, horizontal o vertical */
   --modal-content-pad-bottom: var(--modal-footer-gap); /* Padding inferior del contenido del modal (24px) */
-  --modal-footer-pad-top: 0px; /* Padding superior del pie del modal (sin sumar al gap) */
+  --modal-footer-pad-top: 12px; /* Aire superior del pie del modal sobre el borde difuminado del cuerpo */
   --modal-footer-pad-bottom: max(24px, calc(env(safe-area-inset-bottom, 0px) + 16px)); /* Padding inferior del pie del modal en mobile (área segura + 16px, mínimo 24px) */
   --modal-max-h: 90dvh; /* Altura máxima permitida para el diálogo modal */
   --carousel-reach-top: 10px; /* Aire superior de la sombra y levantamiento de selección en carrusel sin recorte */
@@ -81,7 +111,11 @@
   --control-font: calc(0.9375rem * var(--screen-scale)); /* Tamaño de letra de controles escalable en escritorios grandes */
   --control-font-mobile: 16px; /* Tamaño de letra de controles en <=768px para evitar zoom en iOS */
   --control-disabled-opacity: 0.5; /* Opacidad estándar para controles en estado deshabilitado */
-  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--primary) 55%, transparent); /* Anillo perimetral de foco WCAG 1.4.11 (>= 3:1 en modo claro) */
+  --focus-ring: 0 0 0 2px color-mix(in srgb, var(--primary) 55%, transparent); /* Anillo perimetral de foco WCAG 1.4.11 (>= 3:1 en modo claro) */
+  --scroll-fade-v: 6px; /* Zona de fundido sumamente fino vertical en modales, drawers y listas con scroll */
+  --scroll-fade-v-sm: 4px; /* Zona de fundido sumamente fino vertical en popovers y listas compactas */
+  --scroll-fade-h: 6px; /* Zona de fundido sumamente fino horizontal en carruseles con scroll */
+  --scroll-fade-h-sm: 4px; /* Zona de fundido sumamente fino horizontal en chips, presets y barras compactas */
   --search-border: var(--border-control); /* Borde de control en reposo para todos los buscadores */
   --search-border-focus: color-mix(in srgb, var(--primary) 65%, var(--border)); /* Borde visible al enfocar buscadores (>= 3:1) */
   --search-focus-outline: color-mix(in srgb, var(--primary) 55%, transparent); /* Aro exterior accesible al enfocar buscadores (>= 3:1) */
@@ -128,7 +162,7 @@
 :root[data-theme="dark"],
 .dark,
 [data-theme="dark"] {
-  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--primary) 70%, transparent); /* Anillo perimetral de foco WCAG 1.4.11 (>= 3:1 en modo oscuro) */
+  --focus-ring: 0 0 0 2px color-mix(in srgb, var(--primary) 70%, transparent); /* Anillo perimetral de foco WCAG 1.4.11 (>= 3:1 en modo oscuro) */
   --search-border: var(--border-control); /* Borde de control en reposo para buscadores en modo oscuro */
   --search-border-focus: color-mix(in srgb, var(--primary) 75%, var(--border)); /* Borde visible al enfocar buscadores en modo oscuro (>= 3:1) */
   --search-focus-outline: color-mix(in srgb, var(--primary) 70%, transparent); /* Aro exterior accesible al enfocar buscadores en modo oscuro (>= 3:1) */

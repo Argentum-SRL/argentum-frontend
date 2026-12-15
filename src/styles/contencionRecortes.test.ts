@@ -181,7 +181,7 @@ describe('Contención visual, anti-recortes y regla R41 (Tanda 3)', () => {
       path.join(SRC_DIR, 'components', 'transacciones', 'DebitoEnDolares.module.css'),
       'utf-8',
     )
-    expect(debitoCss).toMatch(/\.unifiedCard:focus-within\s*\{[^}]*box-shadow\s*:\s*var\(--focus-ring\)/s)
+    expect(debitoCss).toMatch(/\.unifiedCard:has\(:focus-visible\)\s*\{[^}]*box-shadow\s*:\s*var\(--focus-ring\)/s)
     expect(debitoCss).toMatch(/\.inputArea\s+\.montoOverride\s*>\s*div:focus-within\s*\{[^}]*box-shadow\s*:\s*none/s)
   })
 })

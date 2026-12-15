@@ -211,7 +211,7 @@ export default function GrupoCuotasEditarModal({
                   onSubmit={handleSubmitPaso1}
                 >
                   <div
-                    className={`${styles.formBody} ${styles.formBodyWithHeader} ${styles.formBodyStep1}`}
+                    className={`${styles.formBody} ${styles.formBodyStep1}`}
                   >
                     <div className={styles.formHeader}>
                       <div className={styles.headerLeft}>
@@ -341,9 +341,7 @@ export default function GrupoCuotasEditarModal({
                   noValidate
                   onSubmit={handleSubmitPaso2}
                 >
-                  <div
-                    className={`${styles.formBody} ${styles.formBodyWithHeader}`}
-                  >
+                  <div className={styles.formBody}>
                     <div className={styles.formHeader}>
                       <div className={styles.headerLeft}>
                         <IconButton

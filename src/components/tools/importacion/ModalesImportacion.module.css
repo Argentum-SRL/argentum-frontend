@@ -35,6 +35,7 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  scroll-padding-block: var(--scroll-fade-v);
 }
 
 .formBody::-webkit-scrollbar {
@@ -228,6 +229,7 @@
     transition: none;
     transform: none;
   }
+  .formBody,
   .selectAllBtn {
     transition: none;
     animation: none;

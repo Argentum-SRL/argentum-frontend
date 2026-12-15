@@ -38,12 +38,15 @@
 
 /* ── Form Body (Cuerpo directo, limpio y orgánico) ────────────────────────── */
 .formBody {
-  flex: 1;
+  flex: 1 1 auto;
   padding: var(--modal-header-gap) var(--modal-pad-x) var(--modal-footer-gap); /* Separación oficial v3 */
   display: flex;
   flex-direction: column;
   gap: var(--modal-field-gap); /* Separación estándar entre campos */
   min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-padding-block: var(--scroll-fade-v);
 }
 
 .questionText {

@@ -21,7 +21,7 @@
   flex-direction: column;
   width: 100%;
   background: var(--surface-2);
-  border: 1px solid var(--border);
+  border: none;
   border-radius: var(--radius-control);
   overflow: hidden;
   box-sizing: border-box;
@@ -119,19 +119,21 @@
   position: fixed;
   z-index: var(--z-popover-top);
   background: var(--surface-elevated);
-  border: 1px solid var(--border);
+  border: none;
   border-radius: var(--radius-control);
   box-shadow: var(--elevation-md);
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   max-height: 260px;
-  padding: var(--space-xs);
+  padding: 0;
   box-sizing: border-box;
 }
 
 :global([data-theme="dark"]) .pickerPanel,
 :global(.dark) .pickerPanel {
   background: var(--surface-elevated);
-  border-color: var(--border);
+  border: none;
 }
 
 .pickerOptionsList {
@@ -139,6 +141,16 @@
   flex-direction: column;
   gap: var(--space-sm);
   width: 100%;
+}
+
+.pickerPanel .pickerOptionsList {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 12px var(--space-xs);
+  scroll-padding-block: var(--scroll-fade-v-sm);
+  box-sizing: border-box;
 }
 
 .pickerOption {
@@ -455,7 +467,7 @@
   padding: var(--space-sm) var(--space-md);
   border-radius: var(--radius-selector-pill);
   background: rgba(var(--primary-rgb), 0.04);
-  border: 1px solid var(--border-subtle);
+  border: none;
   width: 100%;
   box-sizing: border-box;
 }
@@ -524,5 +536,9 @@
   .checkCircle,
   .wheelItem {
     transition: none;
+  }
+
+  .pickerPanel {
+    animation: none;
   }
 }

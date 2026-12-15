@@ -45,8 +45,8 @@
   border-radius: 9999px;
   padding: var(--space-xs);
   box-shadow: var(--elevation-floating-nav);
-  border: 1px solid var(--nav-surface-border, var(--border));
-  z-index: 40;
+  border: none;
+  z-index: var(--z-nav);
   align-items: center;
   touch-action: none;
   -webkit-touch-callout: none;
@@ -59,7 +59,7 @@
 :global([data-theme="dark"]) .mobileNav,
 :global(.dark) .mobileNav {
   background: var(--nav-surface-bg, color-mix(in srgb, var(--surface) 88%, transparent));
-  border-color: var(--nav-surface-border, var(--border));
+  border: none;
 }
 
 @media (min-width: 768px) {

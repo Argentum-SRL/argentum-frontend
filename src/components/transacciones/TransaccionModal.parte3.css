@@ -45,7 +45,6 @@
 
 .planCustomBtn:hover {
   background: var(--surface-alt);
-  border-color: var(--border);
 }
 
 .planCustomBtn.planCustomBtnActive,
@@ -71,7 +70,7 @@
   background: var(--surface-alt);
   padding: var(--space-icon) var(--control-pad-x);
   border-radius: 12px;
-  border: 1px solid var(--border);
+  border: none;
   animation: fadeIn 150ms ease;
 }
 
@@ -97,7 +96,7 @@
   gap: 12px;
   padding: var(--space-md);
   border-radius: 14px;
-  border: 1.5px solid var(--border);
+  border: 1.5px solid transparent;
   background: var(--page);
   cursor: pointer;
   text-align: left;
@@ -204,7 +203,7 @@
   padding: var(--space-md) var(--space-lg);
   border-radius: 14px;
   background: var(--surface-alt);
-  border: 1px solid var(--border);
+  border: none;
   animation: fadeIn 150ms ease-out;
 }
 
@@ -244,7 +243,11 @@
   transition: border-color 150ms ease;
 }
 
-.cuotaActualInput:focus,
+.cuotaActualInput:focus {
+  border-color: var(--primary);
+  outline: none;
+}
+
 .cuotaActualInput:focus-visible {
   border-color: var(--primary);
   outline: 2px solid var(--primary);
@@ -304,7 +307,7 @@
   padding: var(--space-md) var(--space-lg);
   border-radius: 14px;
   background: var(--surface-alt);
-  border: 1px solid var(--border);
+  border: none;
   animation: fadeIn 150ms ease-out;
 }
 
@@ -345,7 +348,7 @@
 .heroFinancingCard {
   border-radius: 14px;
   background: var(--surface-alt);
-  border: 1px solid var(--border);
+  border: none;
   padding: var(--space-md) var(--space-lg);
   display: flex;
   flex-direction: column;
@@ -356,7 +359,7 @@
 :global([data-theme="dark"]) .heroFinancingCard,
 :global(.dark) .heroFinancingCard {
   background: var(--surface-alt);
-  border-color: var(--border);
+  border: none;
 }
 
 .heroFinancingTop {
@@ -390,7 +393,7 @@
   background: var(--surface);
   padding: var(--space-2xs) var(--space-sm);
   border-radius: 6px;
-  border: 1px solid var(--border);
+  border: none;
 }
 
 .heroFinancingNarrative {
@@ -492,7 +495,7 @@
   height: 44px;
   border-radius: 12px;
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: none;
   display: flex;
   align-items: center;
   justify-content: center;

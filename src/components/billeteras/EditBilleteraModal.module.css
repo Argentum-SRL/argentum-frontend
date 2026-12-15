@@ -3,18 +3,22 @@
 .formContainer {
   display: flex;
   flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
   width: 100%;
   background: var(--surface);
   box-sizing: border-box;
 }
 
 .formBody {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-padding-block: var(--scroll-fade-v);
   width: 100%;
   box-sizing: border-box;
-}
-
-.formBodyWithHeader {
-  padding: 0;
 }
 
 /* ── Header ────────────────────────────────────────────────────────────────── */
@@ -25,6 +29,7 @@
   justify-content: space-between;
   gap: 12px;
   border-bottom: none;
+  flex-shrink: 0;
 }
 
 .bankPreview {
@@ -53,7 +58,7 @@
   display: block;
   border-radius: 8px;
   background: var(--logo-plate-bg);
-  border: 1px solid var(--logo-plate-border);
+  border: none;
   padding: 2px;
   box-sizing: border-box;
 }
@@ -182,7 +187,7 @@
   padding: var(--space-md) var(--space-lg);
   border-radius: 12px;
   background: var(--surface-alt);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid transparent;
   width: 100%;
   box-sizing: border-box;
   text-align: left;
@@ -193,7 +198,7 @@
 :global([data-theme="dark"]) .settingCard,
 :global(.dark) .settingCard {
   background: var(--surface-2);
-  border-color: var(--border);
+  border-color: transparent;
 }
 
 .settingCardClickable {
@@ -241,14 +246,14 @@
 .iconBoxDefault {
   background: var(--surface);
   color: var(--text-3);
-  border: 1px solid var(--border-subtle);
+  border: none;
 }
 
 :global([data-theme="dark"]) .iconBoxDefault,
 :global(.dark) .iconBoxDefault {
   background: var(--surface-3);
   color: var(--text-3);
-  border-color: var(--border);
+  border: none;
 }
 
 .iconBoxGold {
@@ -350,7 +355,7 @@
   margin-top: 4px;
   padding: var(--space-lg);
   background: var(--surface-alt);
-  border: 1px solid var(--border-subtle);
+  border: none;
   border-radius: 12px;
   animation: fadeInDown 180ms ease;
 }
@@ -358,7 +363,7 @@
 :global([data-theme="dark"]) .opcionesAvanzadasContent,
 :global(.dark) .opcionesAvanzadasContent {
   background: var(--surface-2);
-  border-color: var(--border);
+  border: none;
 }
 
 @keyframes fadeInDown {
@@ -386,7 +391,7 @@
   font-size: 12px;
   color: var(--text-2);
   background: var(--surface);
-  border: 1px solid var(--border-subtle);
+  border: none;
   border-left: 3px solid var(--primary);
   border-radius: 8px;
   padding: var(--space-sm) var(--space-md);
@@ -397,8 +402,8 @@
 :global([data-theme="dark"]) .condicionesCard,
 :global(.dark) .condicionesCard {
   background: var(--surface-3);
-  border-color: var(--border);
-  border-left-color: var(--primary);
+  border: none;
+  border-left: 3px solid var(--primary);
 }
 
 .tnaSuffix {

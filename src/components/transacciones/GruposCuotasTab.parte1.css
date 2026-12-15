@@ -84,7 +84,10 @@
   box-sizing: border-box;
 }
 
-.mobileExpandedSearchInput:focus,
+.mobileExpandedSearchInput:focus {
+  border-color: var(--search-border-focus);
+}
+
 .mobileExpandedSearchInput:focus-visible {
   border-color: var(--search-border-focus);
   outline: 2px solid var(--search-focus-outline);
@@ -100,6 +103,29 @@
 /* Desktop Controls */
 .desktopControlsContainer {
   display: none;
+}
+
+.searchInput {
+  width: 100%;
+  height: var(--control-h-sm);
+  padding: 0 var(--space-md) 0 var(--space-3xl);
+  border-radius: 10px;
+  border: 1px solid var(--border-control);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 500;
+  outline: none;
+}
+
+.searchInput:focus {
+  border-color: var(--search-border-focus);
+}
+
+.searchInput:focus-visible {
+  border-color: var(--search-border-focus);
+  outline: 2px solid var(--search-focus-outline);
+  outline-offset: 0;
 }
 
 /* ── 3. Listado de Cuotas (Mini-bloques individuales) ─────────────── */
@@ -434,25 +460,6 @@
     left: 10px;
     color: var(--text-3);
     pointer-events: none;
-  }
-
-  .searchInput {
-    width: 100%;
-    height: var(--control-h-sm);
-    padding: 0 var(--space-md) 0 var(--space-3xl);
-    border-radius: 10px;
-    border: 1px solid var(--border-control);
-    background: var(--surface);
-    color: var(--text);
-    font-size: 12.5px;
-    font-weight: 500;
-  }
-
-  .searchInput:focus,
-  .searchInput:focus-visible {
-    border-color: var(--search-border-focus);
-    outline: 2px solid var(--search-focus-outline);
-    outline-offset: 0;
   }
 
   .listContainer {

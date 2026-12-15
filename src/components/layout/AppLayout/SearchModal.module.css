@@ -12,7 +12,7 @@
   align-items: center;
   justify-content: space-between;
   padding: var(--space-md) var(--modal-pad-x); /* Separación lateral oficial */
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid transparent;
   flex-shrink: 0;
   gap: 12px;
 }
@@ -77,7 +77,7 @@
   background: var(--surface-alt);
   padding: var(--space-xs) var(--space-icon);
   border-radius: 6px;
-  border: 1px solid var(--border);
+  border: none;
   font-family: monospace;
 }
 
@@ -96,7 +96,8 @@
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 6px 4px;
+  padding: 16px 4px;
+  scroll-padding-block: var(--scroll-fade-v);
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -153,8 +154,8 @@
 /* Tarjeta horizontal compacta */
 .gridCard {
   position: relative;
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--surface-2);
+  border: 1px solid transparent;
   border-radius: var(--control-radius);
   padding: var(--space-sm) var(--space-md);
   display: flex;
@@ -349,6 +350,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .scrollArea,
   .gridCard,
   .iconWrapper {
     transition: none;

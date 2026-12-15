@@ -61,17 +61,15 @@
 }
 
 .input:focus,
-.inputFocused,
+.inputFocused {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: none;
+}
+
 .input:focus-visible {
   outline: none;
   border-color: var(--primary);
-  box-shadow: var(--focus-ring);
-}
-
-:global([data-theme="dark"]) .input:focus,
-:global(.dark) .input:focus,
-:global([data-theme="dark"]) .inputFocused,
-:global(.dark) .inputFocused {
   box-shadow: var(--focus-ring);
 }
 
@@ -82,14 +80,18 @@
 }
 
 .input.inputError:focus,
-.input.inputError:focus-visible,
 .input.inputError.inputFocused,
 :global([data-theme="dark"]) .input.inputError:focus,
 :global(.dark) .input.inputError:focus,
-:global([data-theme="dark"]) .input.inputError:focus-visible,
-:global(.dark) .input.inputError:focus-visible,
 :global([data-theme="dark"]) .input.inputError.inputFocused,
 :global(.dark) .input.inputError.inputFocused {
+  border-color: var(--error);
+  box-shadow: none;
+}
+
+.input.inputError:focus-visible,
+:global([data-theme="dark"]) .input.inputError:focus-visible,
+:global(.dark) .input.inputError:focus-visible {
   border-color: var(--error);
   box-shadow: var(--elevation-focus-error);
 }
@@ -147,12 +149,12 @@
   font-weight: 700;
   color: var(--text-2);
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: none;
   border-radius: 6px;
   padding: var(--space-2xs) var(--space-sm);
   box-shadow: var(--elevation-sm);
   pointer-events: none;
-  z-index: var(--z-dropdown);
+  z-index: var(--z-sticky);
   animation: fadeInHint 150ms cubic-bezier(0.16, 1, 0.3, 1);
   letter-spacing: 0.04em;
   white-space: nowrap; /* nowrap-ok: texto fijo corto DD/MM/AAAA */
@@ -161,7 +163,7 @@
 :global([data-theme="dark"]) .formatHintBadge,
 :global(.dark) .formatHintBadge {
   background: var(--surface-alt);
-  border-color: var(--border);
+  border: none;
   box-shadow: var(--elevation-sm);
 }
 
@@ -283,7 +285,7 @@
   position: fixed;
   z-index: var(--z-popover-top);
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: none;
   border-radius: 20px;
   box-shadow: var(--elevation-md);
   padding: var(--space-md) var(--space-lg);
@@ -299,7 +301,7 @@
 :global([data-theme="dark"]) .popover,
 :global(.dark) .popover {
   background: var(--surface-3);
-  border-color: var(--border-control);
+  border: none;
 }
 
 /* ─── CONTENIDO DE HOJA INFERIOR ────────────────────────── */
@@ -366,7 +368,7 @@
 .wheelHighlightWrapper {
   background: var(--surface-alt);
   border-radius: 10px;
-  border: 1px solid var(--border);
+  border: none;
   box-shadow: var(--elevation-xs);
 }
 
@@ -447,7 +449,6 @@
 .clearBtn:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
-  box-shadow: var(--focus-ring);
 }
 
 .clearBtn:hover {
@@ -477,7 +478,6 @@
 .todayBtn:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
-  box-shadow: var(--focus-ring);
 }
 
 .todayBtn:hover {
@@ -508,7 +508,6 @@
 .confirmBtn:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
-  box-shadow: var(--focus-ring);
 }
 
 .confirmBtn:hover {

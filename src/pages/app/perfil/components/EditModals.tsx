@@ -158,7 +158,7 @@ const DatosPersonalesForm: React.FC<{
       className={styles.formContainer}
       data-modal-frame
     >
-      <div className={`${styles.formBody} ${styles.formBodyWithHeader}`}>
+      <div className={styles.formBody}>
         <div className={styles.formHeader}>
           <div className={styles.headerLeft}>
             <h2 className={styles.headerTitle}>Editar datos personales</h2>
@@ -393,7 +393,7 @@ const EmailForm: React.FC<{
       className={styles.formContainer}
       data-modal-frame
     >
-      <div className={`${styles.formBody} ${styles.formBodyWithHeader}`}>
+      <div className={styles.formBody}>
         <div className={styles.formHeader}>
           <div className={styles.headerLeft}>
             <h2 className={styles.headerTitle}>Actualizar correo electrónico</h2>

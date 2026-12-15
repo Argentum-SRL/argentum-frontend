@@ -57,6 +57,7 @@
   overflow-y: auto;
   min-height: 0;
   flex: 1;
+  scroll-padding-block: var(--scroll-fade-v);
 }
 
 /* ── Goal Identity Card (Inside Body) ──────────────────────────────────────── */
@@ -66,7 +67,7 @@
   gap: 12px;
   padding: var(--space-md) var(--space-lg);
   background: var(--page);
-  border: 1px solid var(--border-subtle);
+  border: none;
   border-radius: 14px;
 }
 
@@ -173,7 +174,7 @@
 /* ── Hero Card ─────────────────────────────────────────────────────────────── */
 .heroCard {
   background: var(--page);
-  border: 1px solid var(--border-subtle);
+  border: none;
   border-radius: 16px;
   padding: var(--space-lg);
   display: flex;
@@ -301,7 +302,7 @@
   padding: var(--space-sm) var(--space-md);
   background: var(--surface);
   border-radius: 10px;
-  border: 1px solid var(--border-subtle);
+  border: none;
   margin-top: 2px;
 }
 
@@ -369,7 +370,7 @@
   padding: var(--space-sm) var(--space-md);
   border-radius: 11px;
   background: var(--page);
-  border: 1px solid var(--border-subtle);
+  border: none;
   transition: background 0.15s ease;
 }
 
@@ -544,6 +545,7 @@
     transition: none;
     transform: none;
   }
+  .body,
   .progressFill,
   .movementItem {
     transition: none;

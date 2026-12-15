@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { sileo } from 'sileo'
 import { ScrollText } from 'lucide-react'
 import { Button, EmptyState, SelectInput, type SelectOption } from '@/components/ui'
 import { AdminRegistroSkeleton } from '@/components/ui'
+import { useScrollFade } from '@/hooks/useScrollFade'
 import adminService from '@/services/adminService'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { formatearFechaHoraAr, rangoPagina } from '@/utils/admin'
@@ -34,6 +35,7 @@ export const RegistroPanel: React.FC<RegistroPanelProps> = ({ refreshKey }) => {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [reloadSeq, setReloadSeq] = useState(0)
+  const tableWrapRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -67,6 +69,8 @@ export const RegistroPanel: React.FC<RegistroPanelProps> = ({ refreshKey }) => {
   const items = data?.items ?? []
   const total = data?.total ?? 0
   const pages = data?.pages ?? 1
+
+  useScrollFade(tableWrapRef, 'x', 'sm', !loading && !error && items.length > 0)
 
   return (
     <section className={styles.sectionCard} aria-label="Registro de acciones">
@@ -116,7 +120,7 @@ export const RegistroPanel: React.FC<RegistroPanelProps> = ({ refreshKey }) => {
         />
       ) : (
         <>
-          <div className={styles.desktopTableWrap}>
+          <div ref={tableWrapRef} className={styles.desktopTableWrap}>
             <table className={styles.table}>
               <thead>
                 <tr>

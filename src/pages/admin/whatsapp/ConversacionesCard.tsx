@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useRef, useState } from 'react'
 import { MessageSquare } from '@/components/ui/icons'
 import {
   Button,
@@ -7,6 +7,7 @@ import {
   SelectInput,
   type SelectOption,
 } from '@/components/ui'
+import { useScrollFade } from '@/hooks/useScrollFade'
 import {
   formatearFechaHoraCortaAr,
   rangoPagina,
@@ -89,10 +90,13 @@ export const ConversacionesCard: React.FC<ConversacionesCardProps> = ({
   onCambioPagina,
 }) => {
   const [expandida, setExpandida] = useState(true)
+  const tableWrapRef = useRef<HTMLDivElement>(null)
 
   const itemsConv = convs?.items ?? []
   const cantidadConvs = convs?.total ?? 0
   const paginasConvs = Math.max(1, Math.ceil(cantidadConvs / 50))
+
+  useScrollFade(tableWrapRef, 'x', 'sm', expandida && !loadingConvs && itemsConv.length > 0)
 
   return (
     <section className={styles.sectionCard} aria-label="Conversaciones">
@@ -139,7 +143,7 @@ export const ConversacionesCard: React.FC<ConversacionesCardProps> = ({
             />
           ) : (
             <>
-              <div className={styles.desktopTableWrap}>
+              <div ref={tableWrapRef} className={styles.desktopTableWrap}>
                 <table className={styles.table}>
                   <thead>
                     <tr>

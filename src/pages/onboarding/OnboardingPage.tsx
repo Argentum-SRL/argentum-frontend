@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState, useCallback } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getEstadoOnboarding } from '@/services/onboarding.service'
 import type { EstadoOnboarding } from '@/types/index'
@@ -9,6 +9,7 @@ import StepMoneda from '@/components/onboarding/StepMoneda'
 import StepWhatsApp from '@/components/onboarding/StepWhatsApp'
 import { useAuth } from '@/hooks/useAuth'
 import { useViewport } from '@/hooks/useViewport'
+import { useScrollFade } from '@/hooks/useScrollFade'
 import { registerSystemBarSurface } from '@/utils/systemTheme'
 import { Check } from '@/components/ui/icons'
 import { AtmosphericBackground, AtmosphericMoonIcon, ThemeToggle, Button, OnboardingSkeleton } from '@/components/ui'
@@ -70,7 +71,10 @@ export default function OnboardingPage() {
   const [cargandoReintento, setCargandoReintento] = useState(false)
   const { usuario, refreshUser } = useAuth()
   const { esCelular } = useViewport()
+  const desktopSurfaceBodyRef = useRef<HTMLDivElement>(null)
   const totalPasos = usuario?.telefono_verificado ? 3 : 4
+
+  useScrollFade(desktopSurfaceBodyRef, 'y', 'sm', !esCelular && !cargando)
 
   useLayoutEffect(() => {
     if (esCelular) return
@@ -334,7 +338,7 @@ export default function OnboardingPage() {
             <ThemeToggle variant="inline" className={styles.desktopThemeToggle} />
           </div>
 
-          <div className={styles.desktopSurfaceBody}>
+          <div ref={desktopSurfaceBodyRef} className={styles.desktopSurfaceBody}>
             <div
               className={[
                 styles.desktopFormWrap,

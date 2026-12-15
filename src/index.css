@@ -289,9 +289,9 @@ p, h1, h2, h3, h4, h5, h6 {
   --chart-subs: #A78BFA;
 
   /* ── Bordes Dark ── */
-  --border: rgba(203, 213, 225, 0.11);
+  --border: rgba(148, 163, 184, 0.08);
   --border-color: var(--border);
-  --border-subtle: rgba(203, 213, 225, 0.07);
+  --border-subtle: rgba(148, 163, 184, 0.05);
   --border-rgb: 203, 213, 225;
   --border-hover: rgba(203, 213, 225, 0.22);
 
@@ -401,6 +401,89 @@ body {
   }
 }
 
+/* Sistema centralizado de fundido sumamente fino (4px-6px) gobernado por detección real de overflow */
+[data-scroll-fade="y"],
+[data-scroll-fade="y-sm"] {
+  --fade-top: 0px;
+  --fade-bottom: 0px;
+  transition: --fade-top 120ms ease, --fade-bottom 120ms ease;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0px,
+    rgba(0, 0, 0, 0.55) calc(var(--fade-top) * 0.5),
+    black var(--fade-top),
+    black calc(100% - var(--fade-bottom)),
+    rgba(0, 0, 0, 0.55) calc(100% - var(--fade-bottom) * 0.5),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0px,
+    rgba(0, 0, 0, 0.55) calc(var(--fade-top) * 0.5),
+    black var(--fade-top),
+    black calc(100% - var(--fade-bottom)),
+    rgba(0, 0, 0, 0.55) calc(100% - var(--fade-bottom) * 0.5),
+    transparent 100%
+  );
+}
+
+[data-scroll-fade="y"][data-fade-start="true"] {
+  --fade-top: var(--scroll-fade-v);
+}
+
+[data-scroll-fade="y"][data-fade-end="true"] {
+  --fade-bottom: var(--scroll-fade-v);
+}
+
+[data-scroll-fade="y-sm"][data-fade-start="true"] {
+  --fade-top: var(--scroll-fade-v-sm);
+}
+
+[data-scroll-fade="y-sm"][data-fade-end="true"] {
+  --fade-bottom: var(--scroll-fade-v-sm);
+}
+
+[data-scroll-fade="x"],
+[data-scroll-fade="x-sm"] {
+  --fade-left: 0px;
+  --fade-right: 0px;
+  transition: --fade-left 120ms ease, --fade-right 120ms ease;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0px,
+    rgba(0, 0, 0, 0.55) calc(var(--fade-left) * 0.5),
+    black var(--fade-left),
+    black calc(100% - var(--fade-right)),
+    rgba(0, 0, 0, 0.55) calc(100% - var(--fade-right) * 0.5),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0px,
+    rgba(0, 0, 0, 0.55) calc(var(--fade-left) * 0.5),
+    black var(--fade-left),
+    black calc(100% - var(--fade-right)),
+    rgba(0, 0, 0, 0.55) calc(100% - var(--fade-right) * 0.5),
+    transparent 100%
+  );
+}
+
+[data-scroll-fade="x"][data-fade-start="true"] {
+  --fade-left: var(--scroll-fade-h);
+}
+
+[data-scroll-fade="x"][data-fade-end="true"] {
+  --fade-right: var(--scroll-fade-h);
+}
+
+[data-scroll-fade="x-sm"][data-fade-start="true"] {
+  --fade-left: var(--scroll-fade-h-sm);
+}
+
+[data-scroll-fade="x-sm"][data-fade-end="true"] {
+  --fade-right: var(--scroll-fade-h-sm);
+}
+
 .scrollbar-none {
   @supports (scrollbar-width: none) {
     scrollbar-width: none;
@@ -501,6 +584,14 @@ a:active svg:not(.animate-spin):not([data-no-animate]),
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+  [data-scroll-fade],
+  [data-scroll-fade="y"],
+  [data-scroll-fade="y-sm"],
+  [data-scroll-fade="x"],
+  [data-scroll-fade="x-sm"] {
+    transition: none;
+    animation: none;
   }
   button svg,
 a svg,

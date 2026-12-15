@@ -12,6 +12,7 @@ import SegmentedControl from '@/components/ui/SegmentedControl';
 import { ConvenienciaWizardSkeleton } from '@/components/ui';
 import pageStyles from './ToolsPage.module.css';
 import { useAuth } from '@/hooks/useAuth';
+import { useScrollFade } from '@/hooks/useScrollFade';
 import ImportacionResumenSection from '@/components/tools/importacion/ImportacionResumenSection';
 import { formatMonto } from '@/utils/format';
 import { monedaCompraPermitirse } from '@/utils/permitirse';
@@ -89,6 +90,8 @@ export default function ToolsPage() {
 
   // Mobile horizontal carousel auto-scroll (mismo patrón que Perfil)
   const controlsRowRef = useRef<HTMLElement>(null);
+
+  useScrollFade(controlsRowRef, 'x', 'sm');
 
   useEffect(() => {
     const container = controlsRowRef.current;

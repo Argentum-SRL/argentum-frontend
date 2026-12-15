@@ -341,8 +341,8 @@
 }
 
 .customCuotasBox:focus-within {
-  outline: 2px solid var(--primary);
-  outline-offset: 1px;
+  border-color: var(--primary);
+  outline: none;
 }
 
 .customCuotasInput {
@@ -509,8 +509,7 @@
 
 .compositeInputWrap:focus-within {
   border-color: var(--primary);
-  outline: 2px solid var(--primary);
-  outline-offset: -1px;
+  outline: none;
 }
 
 .compositeInput {

@@ -559,7 +559,7 @@
 
   .detalleCol {
     position: sticky;
-    top: var(--space-xl);
+    top: calc(var(--desktop-header-clearance, 68px) + var(--space-xl));
   }
 
   .hiddenMobile {

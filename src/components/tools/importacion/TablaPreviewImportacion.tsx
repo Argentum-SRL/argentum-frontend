@@ -1,7 +1,8 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react'
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { Checkbox, LunarLoader } from '@/components/ui'
 import SelectInput from '@/components/ui/SelectInput/SelectInput'
 import { CategoriaIcon } from '@/components/ui/CategoriaIcon'
+import { useScrollFade } from '@/hooks/useScrollFade'
 import { formatFechaCorta, formatMonto } from '@/utils/format'
 import type { TransaccionParseada, Categoria, DecisionesImportacion, TransaccionConfirmarItem } from '@/types'
 import styles from './TablaPreviewImportacion.module.css'
@@ -147,6 +148,9 @@ export const TablaPreviewImportacion: React.FC<TablaPreviewImportacionProps> = (
     return tags
   }
 
+  const tableWrapRef = useRef<HTMLDivElement>(null)
+  useScrollFade(tableWrapRef, 'x', 'sm', rowStates.length > 0)
+
   // Si no se cargó el estado local, mostrar spinner lunar
   if (rowStates.length === 0) {
     return (
@@ -165,7 +169,7 @@ export const TablaPreviewImportacion: React.FC<TablaPreviewImportacionProps> = (
       </div>
 
       {/* Vista Desktop: Tabla */}
-      <div className={styles.tableResponsive}>
+      <div ref={tableWrapRef} className={styles.tableResponsive}>
         <table className={styles.table}>
           <thead>
             <tr>

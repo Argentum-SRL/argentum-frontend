@@ -18,6 +18,7 @@ import {
 import { Button, ButtonLink } from '@/components/ui'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import { useTheme } from '@/hooks/useTheme'
+import { useScrollFade } from '@/hooks/useScrollFade'
 import api from '@/services/api'
 import catalogoJson from '@/data/catalogo-avisos.json'
 import {
@@ -98,6 +99,11 @@ export default function LaboratorioAvisos() {
   const [resultados, setResultados] = useState<ResultadoRevision[]>([])
   const [ordenDesc, setOrdenDesc] = useState(true)
   const [sesionLista, setSesionLista] = useState(false)
+  const catalogListRef = useRef<HTMLDivElement>(null)
+  const tableWrapRef = useRef<HTMLDivElement>(null)
+
+  useScrollFade(catalogListRef, 'y', 'sm')
+  useScrollFade(tableWrapRef, 'x', 'sm', resultados.length > 0)
 
   // Asegura cookie de sesión fresca una sola vez antes de cargar los iframes
   useEffect(() => {
@@ -582,7 +588,7 @@ export default function LaboratorioAvisos() {
             />
           </div>
 
-          <div className={styles.catalogList}>
+          <div ref={catalogListRef} className={styles.catalogList}>
             {gruposFiltrados.length === 0 && (
               <p className={styles.emptyMsg}>No hay avisos que coincidan.</p>
             )}
@@ -807,7 +813,7 @@ export default function LaboratorioAvisos() {
                 </Button>
               </div>
 
-              <div className={styles.tableWrap}>
+              <div ref={tableWrapRef} className={styles.tableWrap}>
                 <table className={styles.table}>
                   <thead>
                     <tr>

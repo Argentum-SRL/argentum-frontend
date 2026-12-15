@@ -85,6 +85,7 @@
   overflow-y: auto;
   min-height: 0;
   flex: 1;
+  scroll-padding-block: var(--scroll-fade-v);
 }
 
 /* ── Identity Card ─────────────────────────────────────────────────────────── */
@@ -94,7 +95,7 @@
   gap: var(--space-md);
   padding: var(--space-md) var(--space-lg);
   background: var(--page);
-  border: 1px solid var(--border-subtle);
+  border: none;
   border-radius: 14px;
 }
 
@@ -233,8 +234,8 @@
   align-items: center;
   gap: 4px;
   padding: var(--space-xs) var(--space-sm);
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  border: none;
   border-radius: 7px;
   font-size: 12px;
   font-weight: 600;
@@ -244,7 +245,7 @@
 /* ── Hero Card de Progreso ─────────────────────────────────────────────────── */
 .heroCard {
   background: var(--page);
-  border: 1px solid var(--border-subtle);
+  border: none;
   border-radius: 16px;
   padding: var(--space-lg);
   display: flex;
@@ -380,7 +381,7 @@
   padding: var(--space-md) var(--space-lg);
   border-radius: 14px;
   background: var(--page);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid transparent;
   cursor: pointer;
   width: 100%;
   text-align: left;
@@ -463,8 +464,8 @@
   justify-content: space-between;
   gap: 8px;
   padding: var(--space-sm) var(--space-md);
-  background: var(--surface);
-  border: 1px solid var(--border-subtle);
+  background: var(--surface-2);
+  border: none;
   border-radius: 11px;
   transition: background 0.15s ease;
 }
@@ -574,9 +575,9 @@
 
 .historyItem {
   padding: var(--space-md);
-  border: 1px solid var(--border-subtle);
+  border: none;
   border-radius: 12px;
-  background: var(--surface);
+  background: var(--surface-2);
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -694,7 +695,7 @@
   gap: var(--modal-field-gap);
   padding: var(--space-lg);
   background: var(--surface-alt);
-  border: 1px solid var(--border);
+  border: none;
   border-radius: 14px;
   width: 100%;
   max-width: 100%;
@@ -824,6 +825,7 @@
   .spinIcon {
     animation-duration: 3s;
   }
+  .body,
   .slideForward,
   .slideBack,
   .progressFill,

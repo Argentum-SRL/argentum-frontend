@@ -6,7 +6,7 @@
   gap: 8px;
   width: 100%;
   position: relative;
-  z-index: var(--z-dropdown);
+  z-index: var(--z-sticky);
   box-sizing: border-box;
 }
 
@@ -135,7 +135,11 @@
   box-sizing: border-box;
 }
 
-.mobileExpandedSearchInput:focus,
+.mobileExpandedSearchInput:focus {
+  border-color: var(--search-border-focus);
+  outline: none;
+}
+
 .mobileExpandedSearchInput:focus-visible {
   border-color: var(--search-border-focus);
   outline: 2px solid var(--search-focus-outline);
@@ -173,7 +177,7 @@
   font-weight: 600;
   color: var(--text-2);
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   border-radius: 11px;
   cursor: pointer;
   white-space: nowrap; /* nowrap-ok: píldora de filtro de escritorio */
@@ -341,7 +345,12 @@
   font-family: inherit;
 }
 
-.searchInput:focus,
+.searchInput:focus {
+  border-color: var(--search-border-focus);
+  outline: none;
+  box-shadow: var(--elevation-none);
+}
+
 .searchInput:focus-visible {
   border-color: var(--search-border-focus);
   outline: 2px solid var(--search-focus-outline);
@@ -373,7 +382,7 @@
   background: var(--surface-elevated);
   border-radius: 14px;
   box-shadow: var(--elevation-md);
-  border: 1px solid var(--border);
+  border: none;
   padding: 12px;
   z-index: var(--z-raised);
   min-width: min(220px, 100%);
@@ -463,8 +472,7 @@
 
 .popoverSearchBox:focus-within {
   border-color: var(--search-border-focus);
-  outline: 2px solid var(--search-focus-outline);
-  outline-offset: 0;
+  outline: none;
 }
 
 .popoverSearchIcon {
@@ -500,7 +508,8 @@
   gap: var(--space-sm);
   max-height: 250px;
   overflow-y: auto;
-  padding-right: 2px;
+  padding: 12px 2px 12px 0;
+  scroll-padding-block: 12px;
 }
 
 @media (min-width: 768px) {
@@ -608,7 +617,8 @@
   .clearBtn,
   .searchContainerDesktop,
   .searchInput,
-  .popover {
+  .popover,
+  .popoverList {
     transition: none;
     animation: none;
   }

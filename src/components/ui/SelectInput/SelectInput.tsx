@@ -4,6 +4,7 @@ import { ChevronDown, Check, AlertCircle, Search, X } from '@/components/ui/icon
 import { IconButton } from '@/components/ui/IconButton/IconButton'
 import Modal from '@/components/ui/Modal/Modal'
 import { useViewport } from '@/hooks/useViewport'
+import { useScrollFade } from '@/hooks/useScrollFade'
 import styles from './SelectInput.module.css'
 
 export interface SelectOption {
@@ -67,8 +68,11 @@ export const SelectInput: React.FC<SelectInputProps> = ({
   const wrapperRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const panelElRef = useRef<HTMLDivElement | null>(null)
+  const optionsListRef = useRef<HTMLDivElement | null>(null)
   const searchInputRef = useRef<HTMLInputElement>(null)
   const optionRefs = useRef<Array<HTMLButtonElement | null>>([])
+
+  useScrollFade(optionsListRef, 'y', 'sm', open)
 
   const closePanel = useCallback((restoreFocus = false) => {
     setOpen(false)
@@ -340,6 +344,7 @@ export const SelectInput: React.FC<SelectInputProps> = ({
 
   const optionsList = (
     <div
+      ref={optionsListRef}
       id={listboxId}
       role="listbox"
       aria-labelledby={label ? labelId : undefined}

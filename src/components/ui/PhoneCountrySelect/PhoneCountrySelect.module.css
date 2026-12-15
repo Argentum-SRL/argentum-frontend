@@ -40,8 +40,13 @@
 }
 
 .trigger:focus,
-.trigger:focus-visible,
 .triggerOpen {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: none;
+}
+
+.trigger:focus-visible {
   outline: none;
   border-color: var(--primary);
   box-shadow: var(--focus-ring);
@@ -64,25 +69,36 @@
   position: fixed;
   z-index: var(--z-popover-top);
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: none;
   border-radius: 12px;
   box-shadow: var(--elevation-md);
   max-height: 280px;
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
   box-sizing: border-box;
 }
 
 :global([data-theme="dark"]) .panel,
 :global(.dark) .panel {
   background: var(--surface-elevated);
-  border-color: var(--border-control);
+  border: none;
 }
 
 /* ─── OPCIONES ────────────────────────────────────── */
 
 .optionsList { display: flex; flex-direction: column; }
+
+.panel .optionsList {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 12px 4px;
+  scroll-padding-block: var(--scroll-fade-v-sm);
+  box-sizing: border-box;
+}
 
 .option {
   display: flex;
@@ -125,6 +141,10 @@
   .chevron,
   .option {
     transition: none;
+  }
+
+  .panel {
+    animation: none;
   }
 }
 

@@ -6,6 +6,7 @@ import {
   Bell,
 } from '@/components/ui/icons'
 import { useAuth } from '@/hooks/useAuth'
+import { useScrollFade } from '@/hooks/useScrollFade'
 import { sileo } from 'sileo'
 import * as authService from '@/services/auth.service'
 import usuarioService from '@/services/usuario.service'
@@ -98,6 +99,8 @@ export default function PerfilPage() {
 
   // ── 4. Mobile Carousel Auto-scroll ───────────────────────────────────────
   const controlsRowRef = useRef<HTMLDivElement>(null)
+
+  useScrollFade(controlsRowRef, 'x', 'sm')
 
   useEffect(() => {
     const container = controlsRowRef.current

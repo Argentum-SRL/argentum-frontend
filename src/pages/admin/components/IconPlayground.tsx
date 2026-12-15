@@ -1,4 +1,5 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef } from 'react';
+import { useScrollFade } from '@/hooks/useScrollFade';
 import {
   Transfer,
   Search,
@@ -214,6 +215,9 @@ export function IconPlayground() {
   const [iconStroke, setIconStroke] = useState<number>(2);
   const [replayTrigger, setReplayTrigger] = useState<number>(0);
   const [forceReducedMotion, setForceReducedMotion] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useScrollFade(rootRef, 'y', 'sm');
 
   const categories = ['Todas', 'Finanzas', 'Acciones', 'Seguridad', 'Navegación', 'Sistema', 'Feedback'];
 
@@ -230,6 +234,7 @@ export function IconPlayground() {
 
   return (
     <div
+      ref={rootRef}
       className={`${styles.root} pt-[calc(env(safe-area-inset-top,0px)+var(--mobile-top-clearance,48px))] md:pt-8`}
       data-reduced-motion={forceReducedMotion ? 'true' : undefined}
     >

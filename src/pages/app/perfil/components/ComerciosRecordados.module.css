@@ -10,16 +10,24 @@
   box-sizing: border-box;
 }
 
-.listWrapper {
-  display: flex;
-  flex-direction: column;
-  max-height: 280px;
-  overflow-y: auto;
+.listCard {
   width: 100%;
   box-sizing: border-box;
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--radius-control);
+  overflow: hidden;
+}
+
+.listScroll {
+  display: flex;
+  flex-direction: column;
+  max-height: 280px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-padding-block: var(--scroll-fade-v-sm);
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .merchantRow {

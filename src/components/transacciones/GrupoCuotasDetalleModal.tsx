@@ -469,7 +469,7 @@ export default function GrupoCuotasDetalleModal({
                       </div>
                     </div>
 
-                    <div className={`${styles.formBody} ${styles.formBodyWithHeader}`}>
+                    <div className={styles.formBody}>
                       <div className={styles.formFields} data-modal-stack>
                         {/* 1. Hero Prepay Banner */}
                         <div className={styles.prepayHeroBanner} data-modal-block>
@@ -643,7 +643,7 @@ export default function GrupoCuotasDetalleModal({
                       </div>
                     </div>
 
-                    <div className={`${styles.formBody} ${styles.formBodyWithHeader}`}>
+                    <div className={styles.formBody}>
                       <div className={styles.formFields} data-modal-stack>
                         <ReintegroBloque
                           reintegro={reintegroHook}

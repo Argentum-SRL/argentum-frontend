@@ -214,32 +214,32 @@
 @media (hover: hover) and (pointer: fine) {
   .accountsTrigger:hover {
     background: var(--surface);
-    border-color: var(--border);
+    border-color: transparent;
   }
 }
 
 .accountsTrigger.triggerActive {
   background: var(--surface);
-  border-color: var(--border);
+  border-color: transparent;
   box-shadow: var(--elevation-xs);
 }
 
 :global([data-theme="dark"]) .accountsTrigger,
 :global(.dark) .accountsTrigger {
   background: var(--surface-hover);
-  border-color: var(--border);
+  border-color: transparent;
 }
 
 :global([data-theme="dark"]) .accountsTrigger:hover,
 :global(.dark) .accountsTrigger:hover {
   background: var(--surface-active);
-  border-color: var(--border-hover);
+  border-color: transparent;
 }
 
 :global([data-theme="dark"]) .accountsTrigger.triggerActive,
 :global(.dark) .accountsTrigger.triggerActive {
   background: var(--surface-elevated);
-  border-color: var(--border-hover);
+  border-color: transparent;
 }
 
 .triggerContent {
@@ -295,7 +295,7 @@
   gap: 6px;
   padding: var(--space-md);
   border-radius: 12px;
-  border: 1px solid var(--border);
+  border: none;
   background: var(--surface-alt);
   animation: dropdownFadeIn 0.16s ease-out;
   box-sizing: border-box;

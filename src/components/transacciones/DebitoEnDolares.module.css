@@ -81,6 +81,10 @@
 
 .unifiedCard:focus-within {
   border-color: var(--indigo-border);
+  box-shadow: none;
+}
+
+.unifiedCard:has(:focus-visible) {
   box-shadow: var(--focus-ring);
 }
 

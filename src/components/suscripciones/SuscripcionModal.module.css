@@ -145,7 +145,7 @@
   line-height: 1.2;
   white-space: nowrap; /* nowrap-ok: chip de filtro en tira horizontal desplazable */
   cursor: pointer;
-  border: 1px solid var(--border-subtle);
+  border: 1px solid transparent;
   background: var(--surface-alt);
   color: var(--text-2);
   font-family: inherit;
@@ -184,9 +184,8 @@
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 0 var(--modal-pad-x) var(--modal-pad-x);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0px, black 14px, black 100%);
-  mask-image: linear-gradient(to bottom, transparent 0px, black 14px, black 100%);
+  padding: 16px var(--modal-pad-x) var(--modal-footer-gap);
+  scroll-padding-block: var(--scroll-fade-v);
 }
 
 .pickerBody::-webkit-scrollbar {
@@ -237,7 +236,7 @@
   min-height: 48px;
   border-radius: var(--control-radius);
   cursor: pointer;
-  border: 1px solid var(--border-subtle);
+  border: 1px solid transparent;
   background: var(--surface-alt);
   font-family: inherit;
   text-align: left;
@@ -287,7 +286,7 @@
   justify-content: center;
   flex-shrink: 0;
   background: var(--logo-plate-bg);
-  border: 1px solid var(--logo-plate-border);
+  border: none;
   border-radius: 10px;
   padding: 2px;
   box-sizing: border-box;
@@ -451,18 +450,14 @@
 }
 
 .formBody {
-  flex: 1;
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
   display: flex;
   flex-direction: column;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0px, black 14px, black 100%);
-  mask-image: linear-gradient(to bottom, transparent 0px, black 14px, black 100%);
-}
-
-.formBodyWithHeader {
   padding: 0;
-  gap: 0;
+  scroll-padding-block: var(--scroll-fade-v);
 }
 
 .formBody::-webkit-scrollbar {
@@ -555,6 +550,7 @@
   min-width: 0;
   flex: 1;
   max-width: 100%;
+  border-bottom: 1.5px solid transparent;
 }
 
 .inlineNameInput {
@@ -584,7 +580,8 @@
 }
 
 .inlineNameWrap:focus-within {
-  box-shadow: var(--focus-ring);
+  border-bottom-color: var(--primary);
+  box-shadow: none;
 }
 
 /* Campos del formulario */
@@ -621,7 +618,7 @@
   gap: 4px 8px;
   padding: var(--space-md) var(--space-lg);
   background: var(--surface-alt);
-  border: 1px solid var(--border-subtle);
+  border: none;
   border-radius: 10px;
 }
 
@@ -756,7 +753,7 @@
 :global([data-theme="dark"]) .pickerCard,
 :global(.dark) .pickerCard {
   background: var(--surface-alt);
-  border-color: var(--border);
+  border-color: transparent;
 }
 
 :global([data-theme="dark"]) .pickerCard:hover,
@@ -767,7 +764,7 @@
 :global([data-theme="dark"]) .categoryChip,
 :global(.dark) .categoryChip {
   background: var(--surface-alt);
-  border-color: var(--border-subtle);
+  border-color: transparent;
   color: var(--text-2);
 }
 
@@ -789,6 +786,9 @@
 @media (prefers-reduced-motion: reduce) {
   .slide,
   .dot,
+  .categoryChipsWrap,
+  .pickerBody,
+  .formBody,
   .categoryChip,
   .pickerCard,
   .serviceIconSlot,

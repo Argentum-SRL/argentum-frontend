@@ -223,6 +223,7 @@
   overflow-y: auto;
   flex: 1;
   min-height: 0;
+  scroll-padding-block: var(--scroll-fade-v);
 }
 
 .sheetTitleGroup {
@@ -533,6 +534,7 @@
 
 @media (prefers-reduced-motion: reduce) {
 
+  .sheetBody,
   .barArea,
 .solidFill,
 .sheetProgressFill,

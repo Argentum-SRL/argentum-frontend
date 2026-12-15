@@ -1,8 +1,9 @@
-import React, { useEffect, useState, useMemo } from 'react'
+import React, { useEffect, useState, useMemo, useRef } from 'react'
 import { Receipt, Search, Trash2 } from '@/components/ui/icons'
 import type { MemoriaComercio } from '@/types'
 import memoriaComercioService from '@/services/memoriaComercio.service'
 import { useModal } from '@/hooks/useModal'
+import { useScrollFade } from '@/hooks/useScrollFade'
 import { sileo } from 'sileo'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { ComerciosRecordadosSkeleton, IconButton, Input } from '@/components/ui'
@@ -13,6 +14,7 @@ export const ComerciosRecordados: React.FC = () => {
   const [comercios, setComercios] = useState<MemoriaComercio[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')
+  const listWrapperRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -68,6 +70,8 @@ export const ComerciosRecordados: React.FC = () => {
     })
   }, [comercios, searchQuery])
 
+  useScrollFade(listWrapperRef, 'y', 'sm', !isLoading && filteredComercios.length > 0)
+
   return (
     <div className={styles.container}>
       {comercios.length > 3 && (
@@ -102,40 +106,42 @@ export const ComerciosRecordados: React.FC = () => {
           <p className={styles.emptyDesc}>No encontramos comercios que coincidan con &ldquo;{searchQuery}&rdquo;.</p>
         </div>
       ) : (
-        <div className={styles.listWrapper} role="list" aria-label="Lista de comercios recordados">
-          {filteredComercios.map((comercio) => {
-            const categoriaTexto = comercio.subcategoria_nombre
-              ? `${comercio.categoria_nombre} › ${comercio.subcategoria_nombre}`
-              : comercio.categoria_nombre || 'Sin categoría'
+        <div className={styles.listCard}>
+          <div ref={listWrapperRef} className={styles.listScroll} role="list" aria-label="Lista de comercios recordados">
+            {filteredComercios.map((comercio) => {
+              const categoriaTexto = comercio.subcategoria_nombre
+                ? `${comercio.categoria_nombre} › ${comercio.subcategoria_nombre}`
+                : comercio.categoria_nombre || 'Sin categoría'
 
-            return (
-              <div key={comercio.id} className={styles.merchantRow} role="listitem">
-                <div className={styles.merchantLeft}>
-                  <div className={styles.merchantAvatar}>
-                    <Receipt size={16} />
+              return (
+                <div key={comercio.id} className={styles.merchantRow} role="listitem">
+                  <div className={styles.merchantLeft}>
+                    <div className={styles.merchantAvatar}>
+                      <Receipt size={16} />
+                    </div>
+                    <div className={styles.merchantInfo}>
+                      <span className={styles.merchantName} title={comercio.clave}>
+                        {comercio.clave}
+                      </span>
+                      <span className={styles.categoryTag} title={categoriaTexto}>
+                        {categoriaTexto}
+                      </span>
+                    </div>
                   </div>
-                  <div className={styles.merchantInfo}>
-                    <span className={styles.merchantName} title={comercio.clave}>
-                      {comercio.clave}
-                    </span>
-                    <span className={styles.categoryTag} title={categoriaTexto}>
-                      {categoriaTexto}
-                    </span>
-                  </div>
+
+                  <IconButton
+                    variant="danger-ghost"
+                    size="md"
+                    onClick={() => handleBorrar(comercio.id, comercio.clave)}
+                    aria-label={`Borrar regla para ${comercio.clave}`}
+                    title="Borrar regla"
+                  >
+                    <Trash2 size={16} aria-hidden="true" />
+                  </IconButton>
                 </div>
-
-                <IconButton
-                  variant="danger-ghost"
-                  size="md"
-                  onClick={() => handleBorrar(comercio.id, comercio.clave)}
-                  aria-label={`Borrar regla para ${comercio.clave}`}
-                  title="Borrar regla"
-                >
-                  <Trash2 size={16} aria-hidden="true" />
-                </IconButton>
-              </div>
-            )
-          })}
+              )
+            })}
+          </div>
         </div>
       )}
     </div>

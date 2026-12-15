@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useRef } from 'react'
 import {
   AdminUsuariosListaSkeleton,
   TextoConAyuda,
@@ -10,6 +10,7 @@ import {
 } from '@/components/ui'
 import { ChevronRight, Search, Users } from '@/components/ui/icons'
 import { useViewport } from '@/hooks/useViewport'
+import { useScrollFade } from '@/hooks/useScrollFade'
 import { formatMonto } from '@/utils/format'
 import {
   AYUDA_COSTO_ESTIMADO,
@@ -100,6 +101,9 @@ export const UsuariosLista: React.FC<UsuariosListaProps> = ({
   onRetry,
 }) => {
   const { esCelular: esPantallaChica, esEscritorio } = useViewport()
+  const tableWrapRef = useRef<HTMLDivElement>(null)
+
+  useScrollFade(tableWrapRef, 'x', 'sm', esEscritorio && !loading && !error && (data?.usuarios.length ?? 0) > 0)
 
   const conteos = data?.conteos_estado
   const opcionesEstado: SelectOption[] = [
@@ -198,7 +202,7 @@ export const UsuariosLista: React.FC<UsuariosListaProps> = ({
       ) : (
         <>
           {esEscritorio ? (
-            <div className={styles.desktopTableWrap}>
+            <div ref={tableWrapRef} className={styles.desktopTableWrap}>
               <table className={styles.table}>
                 <colgroup>
                   <col />

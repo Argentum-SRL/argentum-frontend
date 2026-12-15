@@ -88,19 +88,21 @@
 }
 
 .formBody {
-  flex: 1;
+  flex: 1 1 auto;
   padding: var(--modal-header-gap) var(--modal-pad-x) var(--modal-footer-gap); /* Separación oficial v3 */
   display: flex;
   flex-direction: column;
   min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-padding-block: var(--scroll-fade-v);
 }
 
-.formBodyStep1 {
-  overflow: visible;
-}
-
+.formBodyStep1,
 .formBodyStep2 {
-  overflow: visible;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-padding-block: var(--scroll-fade-v);
 }
 
 .formField {

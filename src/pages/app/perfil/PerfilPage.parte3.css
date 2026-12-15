@@ -102,7 +102,9 @@
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
+  padding: 0;
   box-sizing: border-box;
+  scroll-padding-block: var(--scroll-fade-v);
 }
 
 .formBody::-webkit-scrollbar {
@@ -112,11 +114,6 @@
 .formBody::-webkit-scrollbar-thumb {
   background: var(--surface-alt);
   border-radius: 4px;
-}
-
-.formBodyWithHeader {
-  padding: 0;
-  gap: 0;
 }
 
 .formFields {
@@ -178,7 +175,7 @@
 
 .fieldInput:focus {
   border-color: var(--primary);
-  box-shadow: var(--focus-ring);
+  box-shadow: none;
 }
 
 .fieldInput:focus-visible {
@@ -244,6 +241,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .formBody,
   .fieldInput,
   .channelPill {
     transition: none;

@@ -98,15 +98,15 @@
 }
 
 .formBody {
-  flex: 1;
+  flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 16px var(--modal-pad-x); /* Separación lateral oficial */
+  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--modal-field-gap); /* Separación estándar entre campos */
   -webkit-overflow-scrolling: touch;
+  scroll-padding-block: var(--scroll-fade-v);
 }
 
 .formBody::-webkit-scrollbar {
@@ -116,15 +116,6 @@
 .formBody::-webkit-scrollbar-thumb {
   background: var(--surface-alt);
   border-radius: 4px;
-}
-
-.formBodyWithHeader {
-  padding: 0;
-  gap: 0;
-}
-
-.formBodyWithHeader .formHeader {
-  padding: 20px var(--modal-pad-x) 0; /* Separación oficial v3: sin bottom para no sumar al gap */
 }
 
 .formFields {
@@ -252,8 +243,7 @@
     padding: var(--modal-header-gap) var(--modal-pad-x) var(--modal-footer-gap);
   }
 
-  .formHeader,
-  .formBodyWithHeader .formHeader {
+  .formHeader {
     padding: 16px var(--modal-pad-x) 0;
   }
 
@@ -263,6 +253,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .formBody,
   .slide,
   .fieldInput,
   .emptyWalletBox {

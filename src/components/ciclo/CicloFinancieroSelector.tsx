@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { Calendar, Landmark, Clock, Check, AlertCircle, ChevronDown } from '@/components/ui/icons'
 import { LunarLoader, Modal } from '@/components/ui'
 import { useViewport } from '@/hooks/useViewport'
+import { useScrollFade } from '@/hooks/useScrollFade'
 import { getPreviewFechaCobro } from '@/services/onboarding.service'
 import { REGLAS_CICLO } from '@/lib/utils/ciclo'
 import { formatFechaCorta } from '@/utils/format'
@@ -347,8 +348,11 @@ export const CicloFinancieroSelector: React.FC<Props> = ({
   const lastOtherValueRef = useRef<string>(isOtherSelected ? valor : 'dia_habil_4')
   const otherRowRef = useRef<HTMLButtonElement | null>(null)
   const panelElRef = useRef<HTMLDivElement | null>(null)
+  const pickerListRef = useRef<HTMLDivElement | null>(null)
   const [isPickerOpen, setIsPickerOpen] = useState(false)
   const { esCelular: isMobile } = useViewport()
+
+  useScrollFade(pickerListRef, 'y', 'sm', isPickerOpen && !isMobile)
 
   useEffect(() => {
     if (isOtherSelected) {
@@ -564,7 +568,7 @@ export const CicloFinancieroSelector: React.FC<Props> = ({
               ) : (
                 typeof document !== 'undefined' ? createPortal(
                   <div ref={panelRefCallback} className={styles.pickerPanel}>
-                    <div className={styles.pickerOptionsList} role="listbox" aria-label="Elegir día hábil">
+                    <div ref={pickerListRef} className={styles.pickerOptionsList} role="listbox" aria-label="Elegir día hábil">
                       {OTHER_BUSINESS_OPTIONS.map((opt) => {
                         const isSelected = valor === opt.value
                         return (

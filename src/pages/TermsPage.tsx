@@ -6,6 +6,7 @@ import { ArgentumCrescent, Button, SegmentedControl, ThemeToggle } from '@/compo
 import { useAuth } from '@/hooks/useAuth'
 import { useTituloPagina } from '@/hooks/useTituloPagina'
 import { useViewport } from '@/hooks/useViewport'
+import { useScrollFade } from '@/hooks/useScrollFade'
 import { registerSystemBarSurface } from '@/utils/systemTheme'
 import styles from './TermsPage.module.css'
 
@@ -183,7 +184,12 @@ export default function TermsPage() {
   const [copiedEmail, setCopiedEmail] = useState(false)
 
   const controlsRowRef = useRef<HTMLDivElement>(null)
+  const railRef = useRef<HTMLElement>(null)
+  const tableWrapRef = useRef<HTMLDivElement>(null)
   const copyTimerRef = useRef<number | null>(null)
+
+  useScrollFade(controlsRowRef, 'x', 'sm')
+  useScrollFade(railRef, 'y', 'sm', esEscritorio)
 
   useLayoutEffect(() => {
     return registerSystemBarSurface('surface')
@@ -222,6 +228,8 @@ export default function TermsPage() {
     () => new Set(visibleSections.map((sec) => sec.id)),
     [visibleSections],
   )
+
+  useScrollFade(tableWrapRef, 'x', 'sm', !esCelular && visibleSectionSet.has('seccion-8'))
 
   useEffect(() => {
     if (typeof IntersectionObserver === 'undefined') return
@@ -354,7 +362,7 @@ export default function TermsPage() {
           {esEscritorio && (
             <aside className={styles.rail} aria-label="Índice del documento">
               <div className={styles.railTitle}>Índice</div>
-              <nav className={styles.railNav}>
+              <nav ref={railRef} className={styles.railNav}>
                 {visibleSections.map((sec) => {
                   const isActive = activeSectionId === sec.id
                   return (
@@ -534,7 +542,7 @@ export default function TermsPage() {
                       ))}
                     </div>
                   ) : (
-                    <div className={styles.tableWrap}>
+                    <div ref={tableWrapRef} className={styles.tableWrap}>
                       <table className={styles.providersTable}>
                         <thead>
                           <tr>

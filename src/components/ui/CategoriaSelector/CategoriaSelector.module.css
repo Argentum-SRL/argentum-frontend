@@ -63,7 +63,11 @@
   color: var(--text-3);
 }
 
-.inlineSearchInput:focus,
+.inlineSearchInput:focus {
+  border-color: var(--search-border-focus);
+  outline: none;
+}
+
 .inlineSearchInput:focus-visible {
   border-color: var(--search-border-focus);
   outline: 2px solid var(--search-focus-outline);
@@ -118,7 +122,6 @@
 .catBtn:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: -2px;
-  box-shadow: var(--focus-ring);
 }
 
 /* Active Tile: elevación contenida sin distorsión de escala */
@@ -195,10 +198,10 @@
   align-items: center;
   justify-content: space-between;
   padding: clamp(8px, 1.5vw, 12px) clamp(12px, 2vw, 16px);
-  background: var(--surface);
+  background: var(--surface-2);
   border-radius: clamp(12px, 2vw, 14px);
   box-shadow: var(--elevation-none);
-  border: 1px solid var(--border-subtle);
+  border: none;
   transition: background-color var(--motion-fast) var(--ease-out),
               border-color var(--motion-fast) var(--ease-out),
               box-shadow var(--motion-fast) var(--ease-out);
@@ -207,7 +210,7 @@
 :global([data-theme="dark"]) .selectedCatBanner,
 :global(.dark) .selectedCatBanner {
   background: var(--surface-3);
-  border-color: var(--border);
+  border: none;
 }
 
 .selectedCatInfo {
@@ -333,7 +336,6 @@
 .subcatChip:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
-  box-shadow: var(--focus-ring);
 }
 
 .subcatChip.subcatChipActive,

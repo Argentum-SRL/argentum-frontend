@@ -31,7 +31,7 @@
 .infoBtn:hover {
   background: var(--surface-alt);
   color: var(--primary);
-  border-color: var(--border);
+  border-color: transparent;
 }
 
 .infoBtn:focus-visible {
@@ -74,7 +74,7 @@
   padding: var(--space-md) var(--space-lg);
   border-radius: 12px;
   background: var(--surface-alt);
-  border: 1px solid var(--border);
+  border: none;
 }
 
 .opcionTitulo {

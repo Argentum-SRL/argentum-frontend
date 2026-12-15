@@ -68,7 +68,7 @@
   color: var(--text-2);
   font-size: 11px;
   font-weight: 700;
-  border: 1px solid var(--border);
+  border: none;
   max-width: 100%;
   min-width: 0;
 }
@@ -88,6 +88,11 @@
 
 /* ── Body ────────────────────────────────────────────────────────────────── */
 .modalBody {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-padding-block: var(--scroll-fade-v);
   padding: var(--modal-header-gap) var(--modal-pad-x) var(--modal-footer-gap); /* Separación oficial v3 */
   width: 100%;
 }
@@ -126,16 +131,20 @@
 
 /* ── Hero Monto Card (Modo Pagar Total) ───────────────────────────────────── */
 .montoHeroCard {
-  background: var(--surface-alt);
+  background: var(--surface-2);
   border-radius: 16px;
   padding: var(--space-lg);
   display: flex;
   flex-direction: column;
   gap: 4px;
-  border: 1.5px solid var(--border-control);
+  border: 1px solid transparent;
   box-shadow: var(--elevation-none);
   transition: border-color 160ms ease, box-shadow 160ms ease;
   flex-shrink: 0;
+}
+
+.montoHeroCard:focus-within {
+  border-color: var(--primary);
 }
 
 .montoHeroLabel {
@@ -178,8 +187,8 @@
   position: relative;
   padding: 6px 12px;
   border-radius: 10px;
-  background: var(--surface);
-  border: 1.5px solid var(--border);
+  background: var(--surface-2);
+  border: 1.5px solid transparent;
   font-size: 12px;
   font-weight: 600;
   color: var(--text-2);
@@ -206,8 +215,8 @@
 
 /* ── Desglose Card (Clean) ───────────────────────────────────────────────── */
 .breakdownCard {
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--surface-2);
+  border: none;
   border-radius: 14px;
   padding: 12px 16px;
   display: flex;
@@ -273,8 +282,8 @@
 
 /* ── Pesificación Card ───────────────────────────────────────────────────── */
 .pesificacionCard {
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--surface-2);
+  border: none;
   border-radius: 14px;
   padding: var(--space-lg);
   display: flex;
@@ -348,7 +357,11 @@
   font-family: 'Figtree', sans-serif;
 }
 
-.inlineInput:focus,
+.inlineInput:focus {
+  border-color: var(--primary);
+  box-shadow: none;
+}
+
 .inlineInput:focus-visible {
   border-color: var(--primary);
   box-shadow: var(--focus-ring);
@@ -438,7 +451,7 @@
 /* ── Pago Mínimo Box ─────────────────────────────────────────────────────── */
 .minimoBox {
   background: var(--surface-alt);
-  border: 1px solid var(--border);
+  border: none;
   border-radius: 12px;
   padding: var(--space-md) var(--space-lg);
   display: flex;
@@ -533,7 +546,7 @@
 /* ── Excedente / Pago Mayor que Total ────────────────────────────────────── */
 .excedenteCard {
   background: var(--surface-alt);
-  border: 1px solid var(--border);
+  border: none;
   border-radius: 14px;
   padding: var(--space-lg);
   display: flex;
@@ -581,7 +594,7 @@
 
 .excedenteOpcion {
   background: var(--surface);
-  border: 1.5px solid var(--border);
+  border: 1.5px solid transparent;
   border-radius: 12px;
   padding: 12px;
   cursor: pointer;

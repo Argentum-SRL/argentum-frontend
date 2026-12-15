@@ -42,6 +42,7 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  scroll-padding-block: var(--scroll-fade-v);
 }
 
 .formBody::-webkit-scrollbar {
@@ -153,6 +154,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .formBody,
   .dropZone {
     transition: none;
     animation: none;

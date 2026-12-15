@@ -18,6 +18,7 @@ import { formatMonto, formatMontoCorto } from '@/utils/format'
 import { useViewport } from '@/hooks/useViewport'
 import { useTheme } from '@/hooks/useTheme'
 import { useColumnasConAsomo } from '@/hooks/useColumnasConAsomo'
+import { useScrollFade } from '@/hooks/useScrollFade'
 import styles from './GoalsBarChart.module.css'
 import { ahorradoDeMeta } from '@/lib/utils/metas.utils'
 
@@ -67,6 +68,8 @@ export default function GoalsBarChart({
       ? { base: 86, minimo: 86, gap: 16, padIzq: 28, padDer: 28 }
       : { base: 110, minimo: 86, gap: 24, padIzq: 36, padDer: 36 }
   )
+
+  useScrollFade(containerRef, 'x', 'sm', goals.length > 0)
 
   if (goals.length === 0) {
     return null

@@ -383,9 +383,7 @@ export default function EditBilleteraModal({
         data-modal-frame
       >
         {/* Cuerpo scrolleable que incluye el header */}
-        <div
-          className={`${styles.formBody} ${styles.formBodyWithHeader}`}
-        >
+        <div className={styles.formBody}>
           {/* Header del form */}
           <div className={styles.formHeader}>
             <div className={styles.bankPreview}>

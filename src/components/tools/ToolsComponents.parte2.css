@@ -69,7 +69,11 @@
   box-sizing: border-box;
 }
 
-.cuotasInput:focus,
+.cuotasInput:focus {
+  border-color: var(--primary);
+  outline: none;
+}
+
 .cuotasInput:focus-visible {
   border-color: var(--primary);
   outline: 2px solid var(--primary);
@@ -115,6 +119,12 @@
 }
 
 .tnaInput:focus {
+  border-color: var(--primary);
+  outline: none;
+  box-shadow: var(--elevation-none);
+}
+
+.tnaInput:focus-visible {
   border-color: var(--primary);
   outline: 2px solid var(--primary);
   outline-offset: -1px;

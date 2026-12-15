@@ -92,6 +92,8 @@ export default function AppLayout({ children }: AppLayoutProps) {
   const [isMoreOpen, setIsMoreOpen] = useState(false)
   const [isProfileOpen, setIsProfileOpen] = useState(false)
   const profileRef = useRef<HTMLDivElement>(null)
+  const contentRef = useRef<HTMLDivElement>(null)
+  const [desktopScrolled, setDesktopScrolled] = useState(false)
   const [prevPath, setPrevPath] = useState(location.pathname)
   const [hoveredNav, setHoveredNav] = useState<string | null>(null)
   const [hoveredBtn, setHoveredBtn] = useState<string | null>(null)
@@ -123,6 +125,25 @@ export default function AppLayout({ children }: AppLayoutProps) {
     })
   }, [])
 
+  // Revela el velo superior en escritorio/tablet únicamente al scrollear .content (> 4px)
+  useEffect(() => {
+    if (esCelular) return
+    const el = contentRef.current
+    if (!el) return
+
+    const onScroll = () => {
+      const scrolled = el.scrollTop > 4
+      setDesktopScrolled((prev) => (prev === scrolled ? prev : scrolled))
+    }
+
+    const rafId = window.requestAnimationFrame(onScroll)
+    el.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      window.cancelAnimationFrame(rafId)
+      el.removeEventListener('scroll', onScroll)
+    }
+  }, [esCelular, location.pathname])
+
   useEffect(() => {
     if (!isProfileOpen) return
     const handleClickOutside = (e: MouseEvent) => {
@@ -153,6 +174,8 @@ export default function AppLayout({ children }: AppLayoutProps) {
   function isActive(path: string) {
     return location.pathname === path
   }
+
+  const mostrarMobileTopBlend = esCelular && !isActive('/app/dashboard')
 
   const inicial = usuario?.nombre?.charAt(0)?.toUpperCase() ?? 'U'
 
@@ -532,8 +555,17 @@ export default function AppLayout({ children }: AppLayoutProps) {
       )}
 
       {/* ── Main content ─────────────────────────── */}
+      {!esCelular && (
+        <div
+          className={`${styles.desktopTopBlend} ${desktopScrolled ? styles.desktopTopBlendVisible : ''}`}
+          aria-hidden="true"
+        />
+      )}
+      {mostrarMobileTopBlend && (
+        <div className={styles.mobileTopBlend} aria-hidden="true" />
+      )}
       <main className={styles.main}>
-        <div className={styles.content}>
+        <div ref={contentRef} className={styles.content}>
           {children}
         </div>
       </main>

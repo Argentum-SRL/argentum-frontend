@@ -760,7 +760,7 @@
     overscroll-behavior: contain;
     /* r03-ok: sangrado horizontal del contenedor scrolleable para alojar el hover sin recorte */
     margin-inline: calc(-1 * var(--space-sm));
-    padding: var(--space-2xs) 0;
+    padding: var(--space-sm) 0;
     box-sizing: border-box;
     scrollbar-width: thin;
   }

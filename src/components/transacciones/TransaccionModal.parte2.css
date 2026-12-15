@@ -20,7 +20,7 @@
   box-shadow: var(--elevation-none);
   background: var(--on-dark-surface);
   color: var(--on-dark-text);
-  border: 1px solid var(--on-dark-border);
+  border: none;
   line-height: 1.2;
 }
 

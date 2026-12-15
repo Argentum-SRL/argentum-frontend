@@ -12,7 +12,11 @@ import { DateInput, IconButton } from '@/components/ui'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import { toISODateString } from '@/utils/format'
 import { useViewport } from '@/hooks/useViewport'
+<<<<<<< HEAD
 import { nombreCuenta } from '@/lib/utils/cuentas.utils'
+=======
+import { useScrollFade } from '@/hooks/useScrollFade'
+>>>>>>> origin/main
 
 interface FilterBarProps {
   filters: TransaccionFilters
@@ -103,7 +107,14 @@ export default function FilterBar({
   const [localSearch, setLocalSearch] = useState(filters.busqueda || '')
   const [mobileSearchOpen, setMobileSearchOpen] = useState(Boolean(filters.busqueda))
   const searchInputRef = useRef<HTMLInputElement>(null)
+  const walletListRef = useRef<HTMLDivElement | null>(null)
+  const catListRef = useRef<HTMLDivElement | null>(null)
+  const monedaListRef = useRef<HTMLDivElement | null>(null)
   const { open } = useModal()
+
+  useScrollFade(walletListRef, 'y', 'sm', walletPopoverOpen)
+  useScrollFade(catListRef, 'y', 'sm', catPopoverOpen)
+  useScrollFade(monedaListRef, 'y', 'sm', monedaPopoverOpen)
 
   const [localDesde, setLocalDesde] = useState(filters.fecha_desde || '')
   const [localHasta, setLocalHasta] = useState(filters.fecha_hasta || '')
@@ -366,7 +377,7 @@ export default function FilterBar({
   const activeCategoria = categorias.find(c => c.id === filters.categoria_id)
 
   const renderBilleterasList = () => (
-    <div className={styles.popoverList}>
+    <div ref={walletListRef} className={styles.popoverList}>
       <button
         type="button"
         className={`${styles.popoverItem} ${!filters.billetera_id ? styles.popoverItemActive : ''}`}
@@ -445,7 +456,7 @@ export default function FilterBar({
           )}
         </div>
 
-        <div className={styles.popoverList}>
+        <div ref={catListRef} className={styles.popoverList}>
           {!catSearch && (
             <button
               type="button"
@@ -839,7 +850,7 @@ export default function FilterBar({
               {monedaPopoverOpen && (
                 <div ref={monedaPopoverRef} className={`${styles.popover} ${styles.popoverDesktopOnly} ${styles.popoverRight}`}>
                   <div className={styles.popoverTitle}>Moneda</div>
-                  <div className={styles.popoverList}>
+                  <div ref={monedaListRef} className={styles.popoverList}>
                     <button
                       type="button"
                       className={`${styles.popoverItem} ${!filters.moneda ? styles.popoverItemActive : ''}`}

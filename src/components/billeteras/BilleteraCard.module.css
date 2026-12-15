@@ -18,7 +18,7 @@
 
 .wc.wcMenuOpen,
 .wc.frontCard.wcMenuOpen {
-  z-index: 35;
+  z-index: var(--z-sticky);
 }
 
 .archived {
@@ -217,7 +217,7 @@
   background: var(--surface-3);
   border-radius: 12px;
   box-shadow: var(--elevation-md);
-  border: 1px solid var(--border);
+  border: none;
   overflow: hidden;
   min-width: 148px;
   z-index: var(--z-dropdown);
@@ -326,7 +326,7 @@
   cursor: pointer;
   text-align: left;
   transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
-  z-index: 20;
+  z-index: 15;
   box-shadow: none; /* SIN SOMBRA para no romper la ilusión de recorte */
   width: max-content;
   max-width: 90%;

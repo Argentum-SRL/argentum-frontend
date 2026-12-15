@@ -15,6 +15,7 @@ import { formatMonto, formatMontoCorto, formatFechaCorta } from '@/utils/format'
 import { useViewport } from '@/hooks/useViewport'
 import { useTheme } from '@/hooks/useTheme'
 import { useColumnasConAsomo } from '@/hooks/useColumnasConAsomo'
+import { useScrollFade } from '@/hooks/useScrollFade'
 import { SubcategoriaIcon } from '@/components/ui/SubcategoriaIcon'
 import styles from './BudgetBarChart.module.css'
 
@@ -68,6 +69,8 @@ export default function BudgetBarChart({
       ? { base: 86, minimo: 86, gap: 16, padIzq: 28, padDer: 28 }
       : { base: 110, minimo: 86, gap: 24, padIzq: 36, padDer: 36 }
   )
+
+  useScrollFade(containerRef, 'x', 'sm', validPresupuestos.length > 0)
 
   if (validPresupuestos.length === 0) {
     return (

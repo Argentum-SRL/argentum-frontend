@@ -4,6 +4,7 @@ import { ChevronDown, Check } from '@/components/ui/icons'
 import Modal from '@/components/ui/Modal/Modal'
 import { useDevolverFoco } from '@/hooks/useDevolverFoco'
 import { useViewport } from '@/hooks/useViewport'
+import { useScrollFade } from '@/hooks/useScrollFade'
 import styles from './PhoneCountrySelect.module.css'
 
 export interface Country {
@@ -31,6 +32,9 @@ export const PhoneCountrySelect: React.FC<PhoneCountrySelectProps> = ({
   const { esCelular: isMobile } = useViewport()
   const wrapperRef = useRef<HTMLDivElement>(null)
   const panelElRef = useRef<HTMLDivElement | null>(null)
+  const optionsListRef = useRef<HTMLDivElement | null>(null)
+
+  useScrollFade(optionsListRef, 'y', 'sm', open && !isMobile)
 
   const closePanel = useCallback(() => {
     setOpen(false)
@@ -103,6 +107,7 @@ export const PhoneCountrySelect: React.FC<PhoneCountrySelectProps> = ({
 
   const optionsList = (
     <div
+      ref={isMobile ? undefined : optionsListRef}
       id={listboxId}
       role="listbox"
       aria-label="Código de país"

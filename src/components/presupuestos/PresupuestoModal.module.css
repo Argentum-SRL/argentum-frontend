@@ -144,6 +144,7 @@
 .formBodyStep3 {
   overflow-y: auto;
   overflow-x: hidden;
+  scroll-padding-block: var(--scroll-fade-v);
 }
 
 .formBodyStep2 {
@@ -151,6 +152,7 @@
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
+  scroll-padding-block: var(--scroll-fade-v);
 }
 
 .formField {
@@ -220,8 +222,8 @@
   align-items: center;
   gap: var(--space-sm);
   overflow-x: auto;
-  padding: var(--space-md) var(--space-sm);
-  scroll-padding-inline: 8px;
+  padding: var(--space-md) var(--space-md);
+  scroll-padding-inline: 12px;
   flex-shrink: 0;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
@@ -468,8 +470,8 @@
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  border: 1.5px solid var(--border);
-  background: transparent;
+  border: 1.5px solid transparent;
+  background: var(--surface-alt);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -562,7 +564,7 @@
   position: relative;
   padding: var(--space-icon) var(--space-md);
   background: var(--page);
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   border-radius: 9px;
   font-size: 12px;
   font-weight: 600;
@@ -624,7 +626,7 @@
   padding: var(--space-md) var(--space-lg);
   border-radius: 12px;
   background: var(--surface-alt);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid transparent;
   cursor: pointer;
   transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
   user-select: none;
@@ -647,7 +649,7 @@
 :global([data-theme="dark"]) .renewalCard,
 :global(.dark) .renewalCard {
   background: var(--surface-2);
-  border-color: var(--border);
+  border-color: transparent;
 }
 
 .renewalCard.renewalCardActive {
@@ -674,7 +676,7 @@
   height: 36px;
   border-radius: 10px;
   background: var(--surface);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid transparent;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -692,7 +694,7 @@
 :global([data-theme="dark"]) .renewalIconWrap,
 :global(.dark) .renewalIconWrap {
   background: var(--surface-3);
-  border-color: var(--border);
+  border-color: transparent;
 }
 
 :global([data-theme="dark"]) .renewalCardActive .renewalIconWrap,
@@ -733,8 +735,8 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  border: 1.5px solid var(--border);
-  background: transparent;
+  border: 1.5px solid transparent;
+  background: var(--surface-alt);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -848,6 +850,10 @@
     transition: none;
     transform: none;
   }
+  .formBodyStep1,
+  .formBodyStep2,
+  .formBodyStep3,
+  .presetsBar,
   .localErrorAlert {
     animation: none;
   }

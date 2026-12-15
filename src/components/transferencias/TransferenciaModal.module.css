@@ -72,9 +72,11 @@
 
 .formBody {
   padding: var(--modal-header-gap) var(--modal-pad-x) var(--modal-footer-gap); /* Separación oficial v3 */
-  flex: 1;
+  flex: 1 1 auto;
   min-height: 0;
-  overflow: visible;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-padding-block: var(--scroll-fade-v);
 }
 
 .formField {
@@ -144,7 +146,7 @@
 /* ── Resumen Financiero (Inspirado en cuotasSummary de TransaccionModal) ──── */
 .summaryBox {
   background: var(--surface-alt);
-  border: 1px solid var(--border);
+  border: none;
   border-radius: 14px;
   padding: var(--space-lg);
   display: flex;
@@ -203,7 +205,7 @@
   background: var(--surface);
   padding: 4px 8px;
   border-radius: 6px;
-  border: 1px solid var(--border);
+  border: none;
   align-self: flex-start;
 }
 

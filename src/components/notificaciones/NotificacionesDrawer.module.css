@@ -13,7 +13,6 @@
   align-items: center;
   justify-content: space-between;
   padding: var(--space-lg) var(--modal-pad-x) var(--space-md); /* Eje lateral unificado en --modal-pad-x */
-  border-bottom: 1px solid var(--border);
   flex-shrink: 0;
 }
 
@@ -59,7 +58,6 @@
   flex-wrap: wrap;
   gap: 8px 12px;
   padding: var(--space-sm) var(--modal-pad-x);
-  border-bottom: 1px solid var(--surface-alt);
   background: var(--surface);
   flex-shrink: 0;
 }
@@ -119,7 +117,8 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 4px 0;
+  padding: 16px 0;
+  scroll-padding-block: var(--scroll-fade-v);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -193,7 +192,7 @@
   position: relative;
   background: var(--surface-alt);
   border-radius: 12px;
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   padding: var(--space-lg);
   display: flex;
   gap: 12px;
@@ -333,7 +332,7 @@
 .silenceMenu {
   position: fixed;
   background: var(--surface-3);
-  border: 1px solid var(--border);
+  border: none;
   border-radius: 8px;
   box-shadow: var(--elevation-md);
   z-index: var(--z-popover-top);
@@ -381,7 +380,7 @@
 .mobileMenu {
   position: fixed;
   background: var(--surface-3);
-  border: 1px solid var(--border);
+  border: none;
   border-radius: 12px;
   box-shadow: var(--elevation-md);
   z-index: var(--z-popover-top);
@@ -488,7 +487,7 @@
 .skeletonCard {
   background: var(--surface-alt);
   border-radius: 12px;
-  border: 1px solid var(--border);
+  border: none;
   height: 72px;
   width: 100%;
   max-width: 100%;
@@ -592,6 +591,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .scrollArea,
   .actionTextBtn,
   .card,
   .time,

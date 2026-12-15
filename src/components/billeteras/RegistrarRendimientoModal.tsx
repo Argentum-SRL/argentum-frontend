@@ -148,9 +148,7 @@ export default function RegistrarRendimientoModal({
         className={styles.formContainer}
         data-modal-frame
       >
-        <div
-          className={`${styles.formBody} ${styles.formBodyWithHeader}`}
-        >
+        <div className={styles.formBody}>
           <div className={styles.formHeader}>
             <div className={`${styles.bankPreview} ${styles.bankPreviewNoMargin}`}>
               <div className={`${styles.pickerLogoCircle} ${styles.size36}`} style={{ background: 'var(--success-bg)', color: 'var(--success)' }}>

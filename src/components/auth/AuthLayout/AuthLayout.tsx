@@ -1,8 +1,9 @@
-import { useLayoutEffect, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { Link, useInRouterContext } from 'react-router-dom'
 import { IconButton, ThemeToggle } from '@/components/ui'
 import { ArrowLeft } from '@/components/ui/icons'
 import { useViewport } from '@/hooks/useViewport'
+import { useScrollFade } from '@/hooks/useScrollFade'
 import { registerSystemBarSurface } from '@/utils/systemTheme'
 import {
   usePrefetchAuthRoutes,
@@ -89,6 +90,9 @@ function AuthLayoutView({
 }: AuthLayoutViewProps) {
   const { esCelular } = useViewport()
   const moonProgress = useDesktopLunarCycle()
+  const rightPanelRef = useRef<HTMLElement>(null)
+
+  useScrollFade(rightPanelRef, 'y', 'sm', !esCelular)
 
   // Precarga silenciosa de las rutas hermanas de auth para transiciones sin corte de Suspense
   usePrefetchAuthRoutes()
@@ -225,7 +229,7 @@ function AuthLayoutView({
       </section>
 
       {/* Plano derecho: superficie --surface continua a sangre con curva orgánica */}
-      <main className={[styles.rightPanel, compact ? styles.rightPanelCompact : ''].filter(Boolean).join(' ')}>
+      <main ref={rightPanelRef} className={[styles.rightPanel, compact ? styles.rightPanelCompact : ''].filter(Boolean).join(' ')}>
         <div className={styles.surfaceTopRow}>
           {inRouter && mobileBackTo ? (
             <Link to={mobileBackTo} className={styles.surfaceBackLink}>

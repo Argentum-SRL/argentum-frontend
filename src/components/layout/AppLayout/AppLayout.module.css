@@ -45,6 +45,12 @@
 }
 
 
+/* Velo superior fijo sutil debajo de .desktopHeader para fundir el scroll sin corte recto */
+.desktopTopBlend,
+.mobileTopBlend {
+  display: none;
+}
+
 /* ── Desktop & Tablet Unified Top Header ─────────────────── */
 .desktopHeader {
   position: fixed;
@@ -57,7 +63,7 @@
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: clamp(12px, calc(-4px + 1.5625vw), 16px);
-  z-index: 40;
+  z-index: var(--z-nav);
   pointer-events: none;
   box-sizing: border-box;
 }
@@ -120,7 +126,7 @@
   border-radius: 9999px;
   padding: 4px;
   box-shadow: var(--elevation-floating-nav);
-  border: 1px solid var(--nav-surface-border);
+  border: none;
   -webkit-user-select: none;
   user-select: none;
   -webkit-backdrop-filter: blur(20px) saturate(140%);
@@ -187,7 +193,7 @@
   border-radius: 9999px;
   padding: 4px;
   box-shadow: var(--elevation-floating-nav);
-  border: 1px solid var(--nav-surface-border);
+  border: none;
   gap: var(--space-sm);
   flex-shrink: 0;
   -webkit-backdrop-filter: blur(20px) saturate(140%);
@@ -210,7 +216,7 @@
   border-radius: 9999px;
   padding: 4px 12px 4px 4px;
   box-shadow: var(--elevation-floating-nav);
-  border: 1px solid var(--nav-surface-border);
+  border: none;
   gap: 8px;
   cursor: pointer;
   transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), border-color 160ms ease;
@@ -306,7 +312,7 @@
   top: calc(100% + 8px);
   right: 0;
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: none;
   box-shadow: var(--elevation-md);
   border-radius: var(--radius-control, 12px);
   padding: 8px;
@@ -319,7 +325,7 @@
 :global([data-theme="dark"]) .profileDropdown,
 :global(.dark) .profileDropdown {
   background: var(--surface-3);
-  border-color: var(--border);
+  border: none;
 }
 
 .dropdownItem {
@@ -457,7 +463,51 @@
     display: none;
   }
 
+  .mobileTopBlend {
+    display: block;
+    position: fixed;
+    top: var(--alto-sin-conexion, 0px);
+    left: 0;
+    right: 0;
+    height: calc(env(safe-area-inset-top, 0px) + var(--mobile-top-clearance, 48px));
+    background: linear-gradient(
+      to bottom,
+      var(--page) 0%,
+      var(--page) env(safe-area-inset-top, 0px),
+      rgba(var(--page-rgb), 0.90) calc(env(safe-area-inset-top, 0px) + 14px),
+      rgba(var(--page-rgb), 0.44) calc(env(safe-area-inset-top, 0px) + 32px),
+      transparent 100%
+    );
+    pointer-events: none;
+    transition: none;
+    z-index: 25;
+  }
+
+  .mobileTopBlend::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: max(2px, env(safe-area-inset-top, 0px));
+    background-color: var(--page);
+    pointer-events: none;
+  }
+
+  :global([data-theme="dark"]) .mobileTopBlend,
+  :global(.dark) .mobileTopBlend {
+    background: linear-gradient(
+      to bottom,
+      var(--page) 0%,
+      var(--page) env(safe-area-inset-top, 0px),
+      rgba(var(--page-rgb), 0.90) calc(env(safe-area-inset-top, 0px) + 14px),
+      rgba(var(--page-rgb), 0.44) calc(env(safe-area-inset-top, 0px) + 32px),
+      transparent 100%
+    );
+  }
+
   .main {
+    overflow-y: visible;
     padding-top: var(--alto-sin-conexion, 0px);
     /* space-ok: despeje canonico del shell AppLayout para MobileBottomNav (110px) */
     padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px));
@@ -469,10 +519,33 @@
 }
 
 @media (min-width: 768px) {
+  .desktopTopBlend {
+    display: block;
+    position: fixed;
+    top: var(--alto-sin-conexion, 0px);
+    left: 0;
+    right: 0;
+    height: 76px;
+    background: linear-gradient(
+      to bottom,
+      var(--page) 0%,
+      color-mix(in srgb, var(--page) 82%, transparent) 32%,
+      color-mix(in srgb, var(--page) 42%, transparent) 68%,
+      transparent 100%
+    );
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 120ms ease;
+    z-index: var(--z-blend);
+  }
+
+  .desktopTopBlendVisible {
+    opacity: 1;
+  }
+
   .main {
     margin-left: 0;
-    /* space-ok: despeje exacto de la cabecera fija superior desktop (56px + 12px top) */
-    padding-top: calc(68px + var(--alto-sin-conexion, 0px));
+    padding-top: var(--alto-sin-conexion, 0px);
     height: 100dvh;
     overflow: hidden;
     display: flex;
@@ -485,6 +558,7 @@
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
+    padding: calc(var(--desktop-header-clearance, 68px) + var(--space-4xl)) var(--container-px-desktop, 48px) var(--space-4xl);
   }
 
   .content > * {
@@ -578,7 +652,7 @@
   }
 
   .content {
-    padding: 32px var(--container-px-tablet);
+    padding: calc(var(--desktop-header-clearance, 68px) + var(--space-3xl)) var(--container-px-tablet) var(--space-3xl);
   }
 }
 
@@ -620,6 +694,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .main,
+  .desktopTopBlend,
   .desktopIndicator,
   .desktopIndicatorDragging,
   .profilePill,

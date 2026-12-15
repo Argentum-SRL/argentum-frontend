@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from '@/components/ui/icons'
 import { useDevolverFoco } from '@/hooks/useDevolverFoco'
+import { attachScrollFade } from '@/hooks/useScrollFade'
 import styles from './Modal.module.css'
 
 export interface ModalStepDots {
@@ -59,6 +60,7 @@ const Modal: React.FC<ModalProps> = ({
   stepDots,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null)
+  const contentRef = useRef<HTMLDivElement | null>(null)
   const dragStartYRef = useRef(0)
   const isDraggingSheetRef = useRef(false)
   const sheetDeltaYRef = useRef(0)
@@ -138,6 +140,88 @@ const Modal: React.FC<ModalProps> = ({
     }
   }, [isOpen, onClose, closeOnEscape])
 
+  // Conecta difuminado ultra-sutil automático en .content, scrollers internos, carruseles y tiras horizontales
+  useEffect(() => {
+    if (!isOpen) return
+    const contentEl = contentRef.current
+    if (!contentEl || typeof window === 'undefined') return
+
+    const cleanups = new Map<HTMLElement, () => void>()
+
+    const esContenedorTabla = (el: HTMLElement): boolean =>
+      el.tagName === 'TABLE' || Boolean(el.querySelector('table'))
+
+    const sincronizarScrollers = () => {
+      const detectados = new Map<HTMLElement, { axis: 'y' | 'x'; variant: 'default' | 'sm' }>()
+
+      if (!noPadding) {
+        detectados.set(contentEl, { axis: 'y', variant: 'default' })
+      }
+
+      const nodos = contentEl.querySelectorAll<HTMLElement>('*')
+      nodos.forEach((el) => {
+        if (el.hasAttribute('data-no-scroll-fade')) return
+        // Respetar elementos ya gestionados explícitamente por useScrollFade (p. ej. y-sm en SelectInput)
+        if (el.hasAttribute('data-scroll-fade') && !cleanups.has(el)) return
+
+        if (el.hasAttribute('data-modal-carousel')) {
+          detectados.set(el, { axis: 'x', variant: 'default' })
+          return
+        }
+
+        if (el.hasAttribute('data-scroll-fade-x-sm')) {
+          detectados.set(el, { axis: 'x', variant: 'sm' })
+          return
+        }
+
+        const cs = window.getComputedStyle(el)
+        if (cs.overflowY === 'auto' || cs.overflowY === 'scroll') {
+          detectados.set(el, { axis: 'y', variant: 'default' })
+          return
+        }
+
+        if ((cs.overflowX === 'auto' || cs.overflowX === 'scroll') && !esContenedorTabla(el)) {
+          detectados.set(el, { axis: 'x', variant: 'sm' })
+        }
+      })
+
+      // Desconectar elementos que salieron del DOM o dejaron de ser scrollers
+      for (const [el, cleanup] of cleanups.entries()) {
+        if (!detectados.has(el)) {
+          cleanup()
+          cleanups.delete(el)
+        }
+      }
+
+      // Conectar nuevos scrollers detectados
+      for (const [el, cfg] of detectados.entries()) {
+        if (!cleanups.has(el)) {
+          cleanups.set(el, attachScrollFade(el, cfg.axis, cfg.variant))
+        }
+      }
+    }
+
+    sincronizarScrollers()
+
+    let mutationObserver: MutationObserver | null = null
+    if (typeof MutationObserver !== 'undefined') {
+      mutationObserver = new MutationObserver(() => {
+        sincronizarScrollers()
+      })
+      mutationObserver.observe(contentEl, { childList: true, subtree: true })
+    }
+
+    return () => {
+      if (mutationObserver) {
+        mutationObserver.disconnect()
+      }
+      for (const cleanup of cleanups.values()) {
+        cleanup()
+      }
+      cleanups.clear()
+    }
+  }, [isOpen, noPadding])
+
   if (!isOpen) return null
 
   const modalNode = (
@@ -207,7 +291,7 @@ const Modal: React.FC<ModalProps> = ({
             </button>
           </div>
         )}
-        <div className={styles.content}>
+        <div ref={contentRef} className={styles.content}>
           {children}
         </div>
         {footer && (

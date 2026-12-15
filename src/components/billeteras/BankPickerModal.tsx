@@ -553,101 +553,98 @@ export default function BankPickerModal({
           {bankSeleccionado && (
             <form ref={formRef} onSubmit={handleSubmit} noValidate className={styles.formContainer} data-modal-frame>
               {/* Cuerpo scrolleable que incluye el header */}
-              <div
-
-                className={`${styles.formBody} ${styles.formBodyWithHeader}`}
-              >
+              <div className={styles.formBody}>
                 {/* Header del form */}
                 <div className={styles.formHeader}>
-                <IconButton
-                  variant="subtle"
-                  size="md"
-                  onClick={handleBack}
-                  aria-label="Volver al picker"
-                >
-                  <ChevronLeft size={20} strokeWidth={1.75} aria-hidden="true" />
-                </IconButton>
+                  <IconButton
+                    variant="subtle"
+                    size="md"
+                    onClick={handleBack}
+                    aria-label="Volver al picker"
+                  >
+                    <ChevronLeft size={20} strokeWidth={1.75} aria-hidden="true" />
+                  </IconButton>
 
-                {/* Preview del banco */}
-                <div className={styles.bankPreview}>
-                  {isCustom ? (
-                    <div
-                      className={styles.bankPreviewIcon}
-                      data-color-hex={colorCustom}
-                    >
-                      <span className={styles.bankPreviewIconInitials}>
-                        {getInitials(nombre || 'Mi')}
-                      </span>
-                    </div>
-                  ) : (
-                    <PickerLogo bank={bankSeleccionado} size={36} />
-                  )}
-                  <div className={styles.bankPreviewInfo}>
-                    <div className={styles.bankPreviewNombreRow}>
-                      {isEditingName ? (
-                        <div className={styles.inlineNameWrap}>
-                          <input
-                            ref={nameInputRef}
-                            name="nombre"
-                            type="text"
-                            aria-label="Nombre de la billetera"
-                            className={styles.inlineNameInput}
-                            value={nombre}
-                            onChange={(e) => dispatch({ type: 'SET_FIELD', field: 'nombre', value: e.target.value })}
-                            onBlur={() => {
-                              if (!nombre.trim() && !isCustom && bankSeleccionado) {
-                                dispatch({ type: 'SET_FIELD', field: 'nombre', value: bankSeleccionado.nombre })
-                              }
-                              dispatch({ type: 'SET_FIELD', field: 'isEditingName', value: false })
-                            }}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter') {
-                                e.preventDefault()
+                  {/* Preview del banco */}
+                  <div className={styles.bankPreview}>
+                    {isCustom ? (
+                      <div
+                        className={styles.bankPreviewIcon}
+                        data-color-hex={colorCustom}
+                      >
+                        <span className={styles.bankPreviewIconInitials}>
+                          {getInitials(nombre || 'Mi')}
+                        </span>
+                      </div>
+                    ) : (
+                      <PickerLogo bank={bankSeleccionado} size={36} />
+                    )}
+                    <div className={styles.bankPreviewInfo}>
+                      <div className={styles.bankPreviewNombreRow}>
+                        {isEditingName ? (
+                          <div className={styles.inlineNameWrap}>
+                            <input
+                              ref={nameInputRef}
+                              name="nombre"
+                              type="text"
+                              aria-label="Nombre de la billetera"
+                              className={styles.inlineNameInput}
+                              value={nombre}
+                              onChange={(e) => dispatch({ type: 'SET_FIELD', field: 'nombre', value: e.target.value })}
+                              onBlur={() => {
                                 if (!nombre.trim() && !isCustom && bankSeleccionado) {
                                   dispatch({ type: 'SET_FIELD', field: 'nombre', value: bankSeleccionado.nombre })
                                 }
                                 dispatch({ type: 'SET_FIELD', field: 'isEditingName', value: false })
-                              } else if (e.key === 'Escape') {
-                                if (!isCustom && bankSeleccionado) {
-                                  dispatch({ type: 'SET_FIELD', field: 'nombre', value: bankSeleccionado.nombre })
+                              }}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                  e.preventDefault()
+                                  if (!nombre.trim() && !isCustom && bankSeleccionado) {
+                                    dispatch({ type: 'SET_FIELD', field: 'nombre', value: bankSeleccionado.nombre })
+                                  }
+                                  dispatch({ type: 'SET_FIELD', field: 'isEditingName', value: false })
+                                } else if (e.key === 'Escape') {
+                                  if (!isCustom && bankSeleccionado) {
+                                    dispatch({ type: 'SET_FIELD', field: 'nombre', value: bankSeleccionado.nombre })
+                                  }
+                                  dispatch({ type: 'SET_FIELD', field: 'isEditingName', value: false })
                                 }
-                                dispatch({ type: 'SET_FIELD', field: 'isEditingName', value: false })
-                              }
-                            }}
-                            placeholder={isCustom ? 'Nombre de tu billetera' : bankSeleccionado.nombre}
-                            maxLength={40}
-                            autoFocus
-                          />
-                        </div>
-                      ) : (
-                        <button
-                          type="button"
-                          className={styles.bankPreviewNombreBtn}
-                          onClick={() => dispatch({ type: 'SET_FIELD', field: 'isEditingName', value: true })}
-                          title="Editar nombre"
-                        >
-                          <span className={styles.bankPreviewNombreText}>
-                            {nombre.trim() || (isCustom ? 'Billetera personalizada' : bankSeleccionado.nombre)}
-                          </span>
-                          <span className={styles.pencilIconWrapper} aria-hidden="true">
-                            <Pencil size={13} strokeWidth={2} />
-                          </span>
-                        </button>
-                      )}
+                              }}
+                              placeholder={isCustom ? 'Nombre de tu billetera' : bankSeleccionado.nombre}
+                              maxLength={40}
+                              autoFocus
+                            />
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            className={styles.bankPreviewNombreBtn}
+                            onClick={() => dispatch({ type: 'SET_FIELD', field: 'isEditingName', value: true })}
+                            title="Editar nombre"
+                          >
+                            <span className={styles.bankPreviewNombreText}>
+                              {nombre.trim() || (isCustom ? 'Billetera personalizada' : bankSeleccionado.nombre)}
+                            </span>
+                            <span className={styles.pencilIconWrapper} aria-hidden="true">
+                              <Pencil size={13} strokeWidth={2} />
+                            </span>
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </div>
+
+                  <IconButton
+                    variant="close"
+                    size="md"
+                    onClick={onClose}
+                    aria-label="Cerrar"
+                  />
                 </div>
 
-                <IconButton
-                  variant="close"
-                  size="md"
-                  onClick={onClose}
-                  aria-label="Cerrar"
-                />
-              </div>
-
-              {/* Campos del form */}
-              <div className={styles.formFields} data-modal-stack>
+                {/* Campos del form */}
+                <div className={styles.formFields} data-modal-stack>
                 {/* Saldo inicial (Hero MontoInput full size) */}
                 <div className={styles.montoHeroField} data-modal-block>
                   <div data-modal-field>

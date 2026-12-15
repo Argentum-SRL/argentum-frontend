@@ -109,7 +109,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--space-lg) var(--modal-pad-x) var(--space-md); /* Separación lateral oficial */
+  padding: 20px var(--modal-pad-x) 0; /* Separación oficial v3: sin bottom para no sumar al gap */
   flex-shrink: 0;
 }
 
@@ -138,22 +138,14 @@
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 16px var(--modal-pad-x); /* Separación lateral oficial */
+  padding: 0;
+  scroll-padding-block: var(--scroll-fade-v);
 }
 
 .formBodyStep1 {
   overflow-y: auto;
   overflow-x: hidden;
-}
-
-.formBodyWithHeader {
-  padding: 0;
-  gap: 0;
-}
-
-.formBodyWithHeader .formHeader {
-  padding: 20px var(--modal-pad-x) 0; /* Separación oficial v3: sin bottom para no sumar al gap */
-  margin-bottom: 0;
+  scroll-padding-block: var(--scroll-fade-v);
 }
 
 .formFields {
@@ -204,6 +196,7 @@
 /* ── Hero Monto ──────────────────────────────────────────────────────────── */
 .montoHero {
   background: var(--surface-alt);
+  border: 1.5px solid transparent;
   border-radius: 14px;
   padding: var(--space-md) var(--space-lg);
   display: flex;
@@ -212,7 +205,8 @@
 }
 
 .montoHero:focus-within {
-  box-shadow: var(--focus-ring);
+  border-color: var(--primary);
+  box-shadow: none;
 }
 
 /* Selector de moneda con bandera */
@@ -265,13 +259,15 @@
     padding: var(--modal-header-gap) var(--modal-pad-x) var(--modal-footer-gap);
   }
 
-  .formBodyWithHeader .formHeader {
+  .formHeader {
     padding: 16px var(--modal-pad-x) 0;
     margin-bottom: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .formBody,
+  .formBodyStep1,
   .dot,
   .slide,
   .fieldInput {

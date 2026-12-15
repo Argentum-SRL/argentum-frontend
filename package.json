@@ -21,6 +21,7 @@
     "audit:autofocus": "node scripts/audit-no-autofocus.mjs",
     "audit:avisos": "vitest run src/utils/textosCartelitos.test.ts src/data/catalogoAvisos.test.ts",
     "catalogo:avisos": "node scripts/generar-catalogo-avisos.mjs",
+    "verificar": "eslint . && npm run audit:rules && npm run audit:elevation && npm run audit:plata && npm run audit:autofocus && vitest run",
     "test": "vitest run"
   },
   "dependencies": {

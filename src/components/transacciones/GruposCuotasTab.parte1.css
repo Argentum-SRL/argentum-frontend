@@ -295,6 +295,12 @@
   letter-spacing: -0.02em;
 }
 
+/* V7: en una compra sin tarjeta se muestra la cuenta, que no es un número de tarjeta */
+.metaCuenta {
+  font-family: inherit;
+  letter-spacing: normal;
+}
+
 .metaCuotas {
   color: var(--text-2);
   font-weight: 500;

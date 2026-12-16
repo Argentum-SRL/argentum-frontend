@@ -976,7 +976,14 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
                   <div className={styles.rowMeta}>
                     {origenNombre && (
                       <>
-                        <span className={styles.metaCard} title={origenNombre}>
+                        <span
+                          className={
+                            grupo.tarjeta_nombre
+                              ? styles.metaCard
+                              : `${styles.metaCard} ${styles.metaCuenta}`
+                          }
+                          title={origenNombre}
+                        >
                           {origenNombre}
                         </span>
                         <span className={styles.metaDot}>•</span>

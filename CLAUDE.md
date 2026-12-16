@@ -40,3 +40,11 @@ Sin explicaciones y sin vueltas. Solo: indicaciones, prompts, pushear o no, coma
 ## Controles (una sola vez por paso)
 - Al terminar un paso: npm run verificar (eslint, audit:rules, audit:elevation, audit:plata, audit:autofocus y todos los tests de Vitest, que ya incluyen alturaModales y los cartelitos). El build (audit:modales, tsc -b y vite build) lo corre paso.py cierre. No se corren aparte.
 - Antes de cada push corre el candado de scripts/install-hooks.mjs (audit:rules, audit:elevation, audit:modales y audit:avisos).
+
+## Si trabajás directo en main (colaborador, desde el 16/12/2026)
+Vale para Manuel y para cualquier herramienta de IA que use.
+- Después de cada git pull: npm install. Deja activo el candado antes de cada push (scripts/install-hooks.mjs). Prohibidos git push --no-verify y git push --force.
+- Antes de pushear: npm run verificar. La CI corre todo en cada push a main; si queda en rojo, se arregla antes de seguir con otra cosa.
+- Todo cambio de comportamiento lleva su test (Vitest, solo funciones puras).
+- No tocar la rama varias-cuentas (la cierra Sebastián) ni el .env.
+- Antes de cambiar algo, leé el archivo de docs/reglas/ del tema y la sección de DISENO_UNIFICADO.md que corresponda.

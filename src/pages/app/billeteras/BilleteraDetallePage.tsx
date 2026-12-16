@@ -636,8 +636,15 @@ const DetalleDeCuenta: React.FC = () => {
   const contenedor = contenedores.find((c) => c.id === billetera.contenedor_id)
   const plazoFijo = esPlazoFijo(billetera)
   const tasaMostrada = tasaVisible(billetera, rendimientoEstimado)
-  const conTarjetas =
-    !billetera.es_efectivo && (admiteUso(billetera, 'tarjeta') || tarjetas.length > 0)
+  // V8 (1A): la sección de tarjetas aparece solo si la cuenta tiene alguna tarjeta;
+  // si no tiene y la cuenta las admite, queda el botón "Agregar tarjeta" del encabezado.
+  const conTarjetas = !billetera.es_efectivo && tarjetas.length > 0
+  const puedeAgregarTarjeta =
+    !billetera.es_efectivo &&
+    !loadingData &&
+    tarjetas.length === 0 &&
+    billetera.estado !== 'archivada' &&
+    admiteUso(billetera, 'tarjeta')
 
   return (
     <div className={styles.container}>
@@ -749,6 +756,19 @@ const DetalleDeCuenta: React.FC = () => {
                 >
                   <RefreshCw size={13} />
                   <span>Actualizar saldo</span>
+                </button>
+              )}
+
+              {puedeAgregarTarjeta && (
+                <button
+                  type="button"
+                  className={styles.headerActualizarBtn}
+                  onClick={handleCreateTarjeta}
+                  title="Agregar tarjeta"
+                  aria-label="Agregar tarjeta"
+                >
+                  <CreditCard size={13} />
+                  <span>Agregar tarjeta</span>
                 </button>
               )}
 
@@ -1014,14 +1034,6 @@ const DetalleDeCuenta: React.FC = () => {
               <div style={{ padding: '8px 0' }}>
                 <CardsGridSkeleton count={1} />
               </div>
-            ) : tarjetas.length === 0 ? (
-              <EmptyState
-                icon={CreditCard}
-                title="Sin tarjetas registradas"
-                description="Agregá una tarjeta para que el sistema calcule automáticamente los vencimientos de tus cuotas."
-                actionLabel="Agregar tarjeta"
-                onActionClick={handleCreateTarjeta}
-              />
             ) : (
               <>
                 {/* Carousel de tarjetas */}

@@ -20,3 +20,9 @@ Copia textual de lo que decía CLAUDE.md hasta el 15/12/2026, ordenada por tema 
 - Avisos de la cuenta (16A): components/billeteras/AvisosDeCuenta.tsx debajo del rendimiento en el detalle; los textos vienen del servidor (GET /avisos-cuentas). La campanita conoce AVISO_CUENTA (ícono Wallet).
 - Ayudas nuevas: plazoFijoVencido y avisosCuenta; finDeMes, rendimientoPorAno y metaConCuentas al día. Tipos en types/plazosFijos.ts (types/index.ts está en 1.299 líneas).
 - Pruebas: components/billeteras/v6Cuentas.test.ts.
+
+### Cierre del bloque (paso V8, 16/12/2026)
+- Detalle de una cuenta: la sección de tarjetas (columna en la compu, pestaña "Crédito" en el celular) aparece solo si la cuenta tiene alguna tarjeta. Sin tarjetas, si la cuenta las admite, el encabezado muestra el botón "Agregar tarjeta" (mismo estilo que "Actualizar saldo"). Ya no existe el cartel "Sin tarjetas registradas".
+- AppLayout: .main lleva min-width: 0 (en el celular el carrusel de metas o presupuestos estiraba la página más allá de la pantalla).
+- Barras de metas y presupuestos: el fondo del marco lo pone .fillTrack, debajo del relleno; .dashedFrame va sin fondo (con el fondo opaco arriba no se veía el relleno).
+- Pruebas: pages/app/billeteras/v8Cierre.test.ts.

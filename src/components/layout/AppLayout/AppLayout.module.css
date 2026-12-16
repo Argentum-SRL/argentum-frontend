@@ -426,6 +426,9 @@
 
 .main {
   flex: 1;
+  /* V8: sin esto, en celular (overflow visible) el main se estira al ancho mínimo del
+     contenido (carruseles de metas y presupuestos) y la página se sale de la pantalla. */
+  min-width: 0;
   min-height: 100dvh;
   overflow-y: auto;
   background: var(--page);

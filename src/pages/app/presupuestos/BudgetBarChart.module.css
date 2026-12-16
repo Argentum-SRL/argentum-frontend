@@ -104,7 +104,9 @@
   pointer-events: none;
   z-index: 3;
   box-sizing: border-box;
-  background: var(--surface-2);
+  /* V8: el marco va sin fondo; el fondo del marco lo pone .fillTrack, debajo del relleno
+     (con el fondo opaco acá arriba el relleno de color no se veía). */
+  background: transparent;
 }
 
 .dashedFrameUnder {
@@ -121,6 +123,7 @@
   overflow: hidden;
   z-index: 2;
   pointer-events: none;
+  background: var(--surface-2);
 }
 
 .solidFill {

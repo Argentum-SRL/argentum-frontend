@@ -45,6 +45,7 @@ Sin explicaciones y sin vueltas. Solo: indicaciones, prompts, pushear o no, coma
 Vale para Manuel y para cualquier herramienta de IA que use.
 - Después de cada git pull: npm install. Deja activo el candado antes de cada push (scripts/install-hooks.mjs). Prohibidos git push --no-verify y git push --force.
 - Antes de pushear: npm run verificar. La CI corre todo en cada push a main; si queda en rojo, se arregla antes de seguir con otra cosa.
-- Todo cambio de comportamiento lleva su test (Vitest, solo funciones puras).
-- No tocar la rama varias-cuentas (la cierra Sebastián) ni el .env.
+- Todo cambio de comportamiento lleva su test (Vitest, solo funciones puras). Si la lógica está dentro de un componente, se pasa a un archivo .ts al lado (ej.: compraAnterior.ts de CalculoCuotasResumen, confirmacionIdentidad.ts de IdentidadModal) y se prueba ahí.
+- Ramas: solo main. varias-cuentas se cerró y se borró el 16/12/2026; las ramas viejas quedan como tags archivo/*. No crear ramas sin pedido de Sebastián.
+- No tocar el .env.
 - Antes de cambiar algo, leé el archivo de docs/reglas/ del tema y la sección de DISENO_UNIFICADO.md que corresponda.

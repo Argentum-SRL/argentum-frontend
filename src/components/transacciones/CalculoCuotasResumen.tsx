@@ -7,14 +7,14 @@ import { useSimularCuotas } from '@/hooks/useSimularCuotas'
 import ResumenDeCompraInfo from './ResumenDeCompraInfo'
 import PrecioContadoCampo from './PrecioContadoCampo'
 import {
-  SUBTITULO_COMPRA_ANTERIOR_APAGADO,
-  SUBTITULO_YA_VENIAS_PAGANDO_APAGADO,
   ajustarCuotaPorCantidad,
   calcularCuotaAlAlternarCompraAnterior,
   calcularCuotaAlMover,
+  esCompraAnteriorActiva,
   formatearFechaDDMM,
   normalizarCuotaAlSalir,
   parsearBorradorCuotaActual,
+  subtituloCompraAnterior,
   textoCuotasPagadas,
 } from './compraAnterior'
 import styles from './TransaccionModal.module.css'
@@ -78,7 +78,7 @@ export const CalculoCuotasResumen = memo(function CalculoCuotasResumen({
   const cuotasLabelId = useId()
 
   const isCustomCuotas = isCustomOverride || ![1, 3, 6, 12].includes(cantidadCuotas)
-  const esCompraAnterior = cantidadCuotas > 1 && cuotaInicial > 1
+  const esCompraAnterior = esCompraAnteriorActiva(cantidadCuotas, cuotaInicial)
   const vencimientoEfectivoAnterior = vencimientoResumenActualDDMM || vencimientoDDMM
   const restantes = cantidadCuotas - cuotaInicial + 1
   const primeraDDMM = formatearFechaDDMM(primerVencimiento)
@@ -256,13 +256,7 @@ export const CalculoCuotasResumen = memo(function CalculoCuotasResumen({
             <div className={styles.compraAnteriorTexts}>
               <span className={styles.compraAnteriorTitle}>¿Es una compra anterior?</span>
               <span className={styles.compraAnteriorSub}>
-                {esCompraAnterior
-                  ? sinTarjeta
-                    ? `La próxima es la cuota ${cuotaInicial} de ${cantidadCuotas}`
-                    : `En el resumen actual entra la cuota ${cuotaInicial} de ${cantidadCuotas}`
-                  : sinTarjeta
-                    ? SUBTITULO_YA_VENIAS_PAGANDO_APAGADO
-                    : SUBTITULO_COMPRA_ANTERIOR_APAGADO}
+                {subtituloCompraAnterior(esCompraAnterior, sinTarjeta, cuotaInicial, cantidadCuotas)}
               </span>
             </div>
             <span

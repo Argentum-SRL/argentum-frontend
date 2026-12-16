@@ -30,6 +30,26 @@ export function obtenerVencimientosCompra(
   return { vencimientoDDMM, vencimientoResumenActualDDMM }
 }
 
+/** "¿Es una compra anterior?" está prendido con más de 1 cuota y la cuota inicial después de la 1. */
+export function esCompraAnteriorActiva(cantidad: number, cuotaInicial: number): boolean {
+  return cantidad > 1 && cuotaInicial > 1
+}
+
+/** Subtítulo del interruptor "¿Es una compra anterior?" (con o sin tarjeta, prendido o apagado). */
+export function subtituloCompraAnterior(
+  prendido: boolean,
+  sinTarjeta: boolean,
+  cuotaInicial: number,
+  cantidad: number,
+): string {
+  if (prendido) {
+    return sinTarjeta
+      ? `La próxima es la cuota ${cuotaInicial} de ${cantidad}`
+      : `En el resumen actual entra la cuota ${cuotaInicial} de ${cantidad}`
+  }
+  return sinTarjeta ? SUBTITULO_YA_VENIAS_PAGANDO_APAGADO : SUBTITULO_COMPRA_ANTERIOR_APAGADO
+}
+
 /** Al prender o apagar "¿Es una compra anterior?", devuelve la cuota inicial. */
 export function calcularCuotaAlAlternarCompraAnterior(
   estaPrendido: boolean,

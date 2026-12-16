@@ -42,6 +42,8 @@ import SegmentedControl from '@/components/ui/SegmentedControl'
 import GrupoCuotasAvatar from './GrupoCuotasAvatar'
 import GrupoCuotasDetalleModal from './GrupoCuotasDetalleModal'
 import GrupoCuotasEditarModal from './GrupoCuotasEditarModal'
+import { cuentasPara } from '@/lib/utils/cuentas.utils'
+import { textoConfirmarSinTarjeta } from './payloadTransaccion'
 
 interface GruposCuotasTabProps {
   refreshTrigger?: number
@@ -100,6 +102,9 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
   const [editFechaTouched, setEditFechaTouched] = useState(false)
   const [editFieldErrors, setEditFieldErrors] = useState<Record<string, string>>({})
   const tarjetasCarouselRef = useRef<HTMLDivElement>(null)
+  // VG2: cuenta de la que salen las cuotas sin tarjeta
+  const [editCuentaId, setEditCuentaId] = useState('')
+  const [editCuentaTouched, setEditCuentaTouched] = useState(false)
 
   // Tarjetas ordenadas: tarjeta asociada a billetera principal primero, luego por mayor saldo
   const tarjetasCarousel = useMemo(() => {
@@ -119,6 +124,16 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
     })
   }, [tarjetas, editTarjetaId, billeteras])
 
+  // VG2: cuentas de las que pueden salir las cuotas sin tarjeta (misma moneda, sin efectivo ni inversión)
+  const cuentasSinTarjeta = useMemo(() => {
+    if (!editingGrupo?.sin_tarjeta) return []
+    return sortBilleteras(
+      cuentasPara(billeteras, 'gasto', editingGrupo.billetera_id)
+        .filter(b => b.moneda === editingGrupo.moneda && !b.es_efectivo),
+      editingGrupo.moneda
+    )
+  }, [editingGrupo, billeteras])
+
   // Datos computados para el modal de detalle
   const detailSelectedCat = useMemo(() => {
     if (!selectedGrupo) return undefined
@@ -128,7 +143,7 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
   const detailMatchingWallets = useMemo(() => {
     if (!selectedGrupo) return []
     return sortBilleteras(
-      billeteras.filter(b => b.moneda === selectedGrupo.moneda),
+      cuentasPara(billeteras, 'pago_tarjeta').filter(b => b.moneda === selectedGrupo.moneda),
       selectedGrupo.moneda
     )
   }, [selectedGrupo, billeteras])
@@ -257,12 +272,13 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
   }, [refreshTrigger, fetchGrupos])
 
   useEffect(() => {
-    if (!editingGrupo || !editTarjetaId) return
+    const idElegido = editingGrupo?.sin_tarjeta ? editCuentaId : editTarjetaId
+    if (!editingGrupo || !idElegido) return
 
     const timer = setTimeout(() => {
       const container = tarjetasCarouselRef.current
       if (!container) return
-      const card = container.querySelector(`[data-id="${editTarjetaId}"]`) as HTMLElement | null
+      const card = container.querySelector(`[data-id="${idElegido}"]`) as HTMLElement | null
       const scroller = container.closest('[data-modal-carousel]') as HTMLElement | null
       if (card && scroller) {
         const cardRect = card.getBoundingClientRect()
@@ -279,7 +295,7 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
     }, 100)
 
     return () => clearTimeout(timer)
-  }, [editingGrupo, editTarjetaId])
+  }, [editingGrupo, editTarjetaId, editCuentaId])
 
   const handleEditClick = (grupo: GrupoCuotasResumen) => {
     setSelectedGrupo(null)
@@ -294,9 +310,12 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
     const matchingTarjeta = tarjetas.find(t => t.nombre === grupo.tarjeta_nombre)
     setEditTarjetaId(matchingTarjeta ? matchingTarjeta.id : (tarjetas[0]?.id || ''))
     setEditTarjetaTouched(false)
+    setEditCuentaId(grupo.billetera_id || '')
+    setEditCuentaTouched(false)
 
     const fechaComp = grupo.fecha_compra ? grupo.fecha_compra.split('T')[0] : ''
-    setEditFechaReferencia(fechaComp)
+    // VD: sin tarjeta se edita la fecha de la próxima cuota, no la de la compra
+    setEditFechaReferencia(grupo.sin_tarjeta ? (grupo.proximo_vencimiento || '').split('T')[0] : fechaComp)
     setEditFechaTouched(false)
   }
 
@@ -306,7 +325,7 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
       sileo.error({ title: 'Ingresá un monto total mayor a 0.' })
       return
     }
-    if (!editTarjetaId && tarjetas.length > 0) {
+    if (!editingGrupo?.sin_tarjeta && !editTarjetaId && tarjetas.length > 0) {
       sileo.error({ title: 'Elegí una tarjeta de crédito.' })
       return
     }
@@ -350,11 +369,13 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
     setDetailSlide('detail')
     setDetailSlideDirection('forward')
     const matchingWallets = sortBilleteras(
-      billeteras.filter(b => b.moneda === grupo.moneda),
+      cuentasPara(billeteras, 'pago_tarjeta').filter(b => b.moneda === grupo.moneda),
       grupo.moneda
     )
     const principal = matchingWallets.find(b => b.es_principal)
-    setBilleteraSeleccionada(principal ? principal.id : (matchingWallets[0]?.id || ''))
+    // VG2: sin tarjeta, se propone la cuenta de la que salen las cuotas
+    const propia = grupo.sin_tarjeta ? matchingWallets.find(b => b.id === grupo.billetera_id) : undefined
+    setBilleteraSeleccionada((propia || principal || matchingWallets[0])?.id || '')
   }
 
   const handleCloseDetail = () => {
@@ -496,6 +517,14 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
       return
     }
 
+    const cambiaProximaCuota = Boolean(
+      editingGrupo.sin_tarjeta && editFechaTouched && editFechaReferencia
+      && editFechaReferencia !== (editingGrupo.proximo_vencimiento || '').split('T')[0]
+    )
+    const cambiaCuentaSinTarjeta = Boolean(
+      editingGrupo.sin_tarjeta && editCuentaTouched && editCuentaId !== editingGrupo.billetera_id
+    )
+
     const ejecutarGuardado = async () => {
       setSaving(true)
       try {
@@ -506,7 +535,13 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
           subcategoria_id: editSubcategoriaId || null
         }
 
-        if (editTarjetaTouched && editTarjetaId) {
+        const cambiaCuenta = Boolean(
+          editingGrupo.sin_tarjeta && editCuentaTouched && editCuentaId
+          && editCuentaId !== editingGrupo.billetera_id
+        )
+        if (cambiaCuenta) {
+          payload.billetera_id = editCuentaId
+        } else if (!editingGrupo.sin_tarjeta && editTarjetaTouched && editTarjetaId) {
           payload.tarjeta_id = editTarjetaId
           const selT = tarjetas.find(t => t.id === editTarjetaId)
           if (selT?.billetera_id) {
@@ -514,8 +549,11 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
           }
         }
 
-        if (editFechaTouched && editFechaReferencia) {
+        if (!editingGrupo.sin_tarjeta && editFechaTouched && editFechaReferencia) {
           payload.fecha_referencia = editFechaReferencia
+        }
+        if (cambiaProximaCuota) {
+          payload.proxima_cuota = editFechaReferencia
         }
 
         setEditFieldErrors({})
@@ -542,7 +580,23 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
       }
     }
 
-    if (editTarjetaTouched || editFechaTouched) {
+    if (cambiaCuentaSinTarjeta || cambiaProximaCuota) {
+      confirm({
+        title: '¿Confirmar cambios?',
+        description: textoConfirmarSinTarjeta(
+          editingGrupo.cantidad_pendientes,
+          cambiaCuentaSinTarjeta,
+          cambiaProximaCuota ? editFechaReferencia : null,
+        ),
+        variant: 'default',
+        confirmLabel: 'Confirmar',
+        cancelLabel: 'Cancelar',
+        onConfirm: ejecutarGuardado
+      })
+      return
+    }
+
+    if (!editingGrupo.sin_tarjeta && (editTarjetaTouched || editFechaTouched)) {
       const esSingular = editingGrupo?.cantidad_pendientes === 1
       confirm({
         title: '¿Confirmar cambios?',
@@ -633,7 +687,7 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
       if (search.trim()) {
         const query = search.toLowerCase().trim()
         const matchesDesc = (g.descripcion || '').toLowerCase().includes(query)
-        const matchesCard = (g.tarjeta_nombre || '').toLowerCase().includes(query)
+        const matchesCard = (g.tarjeta_nombre || g.billetera_nombre || '').toLowerCase().includes(query)
         return matchesDesc || matchesCard
       }
 
@@ -650,7 +704,7 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
       <EmptyState
         icon={CreditCard}
         title="No tenés compras en cuotas"
-        description="Las compras financiadas con tarjeta aparecerán aquí organizadas."
+        description="Las compras en cuotas, con tarjeta o sin tarjeta, aparecen acá."
         actionLabel={onOpenNew ? "Registrar compra en cuotas" : undefined}
         onActionClick={onOpenNew}
       />
@@ -809,7 +863,9 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
               ? Math.min(100, Math.max(0, (grupo.cantidad_pagadas / grupo.cantidad_cuotas) * 100))
               : 0
 
-            const tituloCompra = grupo.descripcion?.trim() || 'Compra con tarjeta'
+            const tituloCompra = grupo.descripcion?.trim() || 'Compra en cuotas'
+            // VG2: sin tarjeta se muestra la cuenta de la que salen las cuotas
+            const origenNombre = grupo.tarjeta_nombre || grupo.billetera_nombre
             const montoPrincipal = isSinglePayment ? grupo.monto_total : grupo.monto_cuota
 
             if (esCelular) {
@@ -845,9 +901,9 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
                         {tituloCompra}
                       </span>
                     </div>
-                    {grupo.tarjeta_nombre && (
-                      <span className={styles.rowMobileCard} title={grupo.tarjeta_nombre}>
-                        {grupo.tarjeta_nombre}
+                    {origenNombre && (
+                      <span className={styles.rowMobileCard} title={origenNombre}>
+                        {origenNombre}
                       </span>
                     )}
                   </div>
@@ -905,8 +961,8 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
                 {/* Center Column: Title + Clean, Non-Redundant Subtitle */}
                 <div className={styles.rowInfo}>
                   <div className={styles.rowTitleRow}>
-                    <span className={styles.rowTitle} title={grupo.descripcion?.trim() || 'Compra con tarjeta'}>
-                      {grupo.descripcion?.trim() || 'Compra con tarjeta'}
+                    <span className={styles.rowTitle} title={tituloCompra}>
+                      {tituloCompra}
                     </span>
 
                     {isCompleted && (
@@ -918,10 +974,17 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
                   </div>
 
                   <div className={styles.rowMeta}>
-                    {grupo.tarjeta_nombre && (
+                    {origenNombre && (
                       <>
-                        <span className={styles.metaCard} title={grupo.tarjeta_nombre}>
-                          {grupo.tarjeta_nombre}
+                        <span
+                          className={
+                            grupo.tarjeta_nombre
+                              ? styles.metaCard
+                              : `${styles.metaCard} ${styles.metaCuenta}`
+                          }
+                          title={origenNombre}
+                        >
+                          {origenNombre}
                         </span>
                         <span className={styles.metaDot}>•</span>
                       </>
@@ -1047,6 +1110,10 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
         handleSave={handleSave}
         tarjetasCarouselRef={tarjetasCarouselRef}
         serverFieldErrors={editFieldErrors}
+        cuentasSinTarjeta={cuentasSinTarjeta}
+        editCuentaId={editCuentaId}
+        setEditCuentaId={setEditCuentaId}
+        setEditCuentaTouched={setEditCuentaTouched}
       />
 
     </div>

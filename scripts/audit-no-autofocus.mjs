@@ -38,6 +38,7 @@ export const FORWARDING_COMPONENTS = [
 export const ALLOWED_NAME_INPUT_FILES = [
   'src/components/billeteras/BankPickerModal.tsx',
   'src/components/billeteras/EditBilleteraModal.tsx',
+  'src/components/billeteras/AgregarCuentaModal.tsx',
   'src/components/suscripciones/SuscripcionModal.tsx',
   'src/pages/app/analisis/InformeEditor.tsx',
 ];

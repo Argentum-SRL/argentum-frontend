@@ -1,0 +1,45 @@
+/* Avisos de una cuenta (V6, 16A): una línea corta por aviso, como el bloque de rendimiento. */
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--elevation-sm);
+  min-width: 0;
+}
+
+@media (min-width: 768px) {
+  .aviso {
+    padding: 16px 20px;
+    border-radius: 16px;
+  }
+}
+
+.icono {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--primary);
+}
+
+.texto {
+  margin: 0;
+  min-width: 0;
+  font-size: 0.8125rem;
+  line-height: var(--leading-normal);
+  color: var(--text-2);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}

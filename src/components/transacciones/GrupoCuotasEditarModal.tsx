@@ -17,6 +17,8 @@ import {
 import styles from './GruposCuotasTab.module.css'
 import type { GrupoCuotasResumen, Billetera, Categoria, TarjetaCredito } from '@/types'
 import { DateInput, Button, IconButton, ModalFooter } from '@/components/ui'
+import { todayLocal } from './pasosTransaccion'
+import { errorProximaCuota, fechaMaximaCuota } from './payloadTransaccion'
 import modalStyles from '@/components/ui/Modal/Modal.module.css'
 import MontoInput from '@/components/ui/MontoInput/MontoInput'
 import CategoriaSelector from '@/components/ui/CategoriaSelector/CategoriaSelector'
@@ -24,6 +26,8 @@ import RealCardPreview from '@/components/tarjetas/RealCardPreview'
 import SelectableSurface from '@/components/ui/SelectableSurface'
 import { RED_LABEL } from '@/lib/utils/tarjeta.utils'
 import Modal from '@/components/ui/Modal/Modal'
+import { nombreCuenta } from '@/lib/utils/cuentas.utils'
+import BilleteraCard from '@/components/billeteras/BilleteraCard'
 
 export interface GrupoCuotasEditarModalProps {
   editingGrupo: GrupoCuotasResumen | null
@@ -53,6 +57,11 @@ export interface GrupoCuotasEditarModalProps {
   handleSave: (e: React.FormEvent) => Promise<void> | void
   tarjetasCarouselRef: RefObject<HTMLDivElement | null>
   serverFieldErrors?: Record<string, string>
+  /** VG2: compra sin tarjeta; se elige la cuenta de la que salen las cuotas */
+  cuentasSinTarjeta?: Billetera[]
+  editCuentaId?: string
+  setEditCuentaId?: (id: string) => void
+  setEditCuentaTouched?: (touched: boolean) => void
 }
 
 export default function GrupoCuotasEditarModal({
@@ -83,7 +92,12 @@ export default function GrupoCuotasEditarModal({
   handleSave,
   tarjetasCarouselRef,
   serverFieldErrors,
+  cuentasSinTarjeta = [],
+  editCuentaId = '',
+  setEditCuentaId,
+  setEditCuentaTouched,
 }: GrupoCuotasEditarModalProps) {
+  const sinTarjeta = Boolean(editingGrupo?.sin_tarjeta)
   const [precioContadoOverride, setPrecioContadoOverride] = useState<{
     grupoId: string
     valor: number | null
@@ -96,6 +110,7 @@ export default function GrupoCuotasEditarModal({
   const step1FormRef = useRef<HTMLFormElement>(null)
   const step2FormRef = useRef<HTMLFormElement>(null)
   const tarjetaLabelId = useId()
+  const cuentaLabelId = useId()
 
   const editPrecioContado =
     editingGrupo && precioContadoOverride?.grupoId === editingGrupo.id
@@ -109,7 +124,9 @@ export default function GrupoCuotasEditarModal({
     if (editMonto === null || editMonto <= 0) {
       nuevos.monto_total_nuevo = 'Ingresá un monto total mayor a 0.'
     }
-    if (!editTarjetaId && tarjetasCarousel.length > 0) {
+    if (sinTarjeta && !editCuentaId) {
+      nuevos.billetera_id = 'Elegí una cuenta.'
+    } else if (!sinTarjeta && !editTarjetaId && tarjetasCarousel.length > 0) {
       nuevos.tarjeta_id = 'Elegí una tarjeta de crédito.'
     }
     if (Object.keys(nuevos).length > 0) {
@@ -129,6 +146,15 @@ export default function GrupoCuotasEditarModal({
     e.preventDefault()
     if (saving || savingPrecioContado) return
     if (!editingGrupo) return
+    // VD: la próxima cuota sin tarjeta no es pasada, ni antes de la compra, ni a más de un año
+    const errorFecha = sinTarjeta
+      ? errorProximaCuota(editFechaReferencia, editingGrupo.fecha_compra.split('T')[0], todayLocal())
+      : null
+    if (errorFecha) {
+      setFieldErrors({ proxima_cuota: errorFecha })
+      enfocarPrimerError(step2FormRef.current, ['edit-cuota-proxima', 'proxima_cuota'])
+      return
+    }
     if (editPrecioContado !== null && editPrecioContado <= 0) {
       setFieldErrors({
         precio_contado: 'El precio de contado tiene que ser mayor a 0.',
@@ -251,7 +277,43 @@ export default function GrupoCuotasEditarModal({
                         </div>
                       </div>
 
+                      {/* Bloque 2: sin tarjeta, cuenta de la que salen las cuotas (VG2) */}
+                      {sinTarjeta && (
+                        <div data-modal-block>
+                          <div
+                            className={styles.formField}
+                            data-modal-field
+                            role="group"
+                            aria-labelledby={cuentaLabelId}
+                          >
+                            <span id={cuentaLabelId} className={styles.fieldLabel}>Cuenta de la que salen las cuotas</span>
+                            <div data-modal-carousel>
+                              <div data-modal-carousel-track ref={tarjetasCarouselRef}>
+                                {cuentasSinTarjeta.map(b => (
+                                  <SelectableSurface
+                                    key={b.id}
+                                    data-id={b.id}
+                                    selected={editCuentaId === b.id}
+                                    onClick={() => {
+                                      setEditCuentaId?.(b.id)
+                                      setEditCuentaTouched?.(true)
+                                    }}
+                                    aria-label={`Seleccionar cuenta ${nombreCuenta(b)}`}
+                                  >
+                                    <BilleteraCard billetera={b} variant="select" />
+                                  </SelectableSurface>
+                                ))}
+                              </div>
+                            </div>
+                            {fieldErrors.billetera_id && (
+                              <p className={fieldStyles.error}>{fieldErrors.billetera_id}</p>
+                            )}
+                          </div>
+                        </div>
+                      )}
+
                       {/* Bloque 2: Tarjeta de crédito */}
+                      {!sinTarjeta && (
                       <div data-modal-block>
                         <div
                           className={styles.formField}
@@ -290,7 +352,11 @@ export default function GrupoCuotasEditarModal({
                                       proximoCierre={t.proximo_cierre}
                                       proximoVencimiento={t.proximo_vencimiento}
                                       color={t.color || '#0D2045'}
-                                      billeteraNombre={billeteras.find(b => b.id === t.billetera_id)?.nombre || RED_LABEL[t.red]}
+                                      billeteraNombre={
+                                        billeteras.filter(b => b.id === t.billetera_id)
+                                          .map(nombreCuenta)[0]
+                                          || RED_LABEL[t.red]
+                                      }
                                     />
                                   </SelectableSurface>
                                 ))}
@@ -299,6 +365,7 @@ export default function GrupoCuotasEditarModal({
                           )}
                         </div>
                       </div>
+                      )}
                     </div>
                   </div>
 
@@ -385,6 +452,26 @@ export default function GrupoCuotasEditarModal({
                               placeholder="Ej: Smart TV 55"
                             />
                           </div>
+                          {sinTarjeta && (
+                          <div className={`${styles.formField} ${styles.fechaCol}`} data-modal-field>
+                            <label className={styles.fieldLabel} htmlFor="edit-cuota-proxima">Próxima cuota</label>
+                            <DateInput
+                              id="edit-cuota-proxima"
+                              name="proxima_cuota"
+                              value={editFechaReferencia}
+                              onChange={(val) => {
+                                setEditFechaReferencia(val)
+                                setEditFechaTouched(true)
+                                if (fieldErrors.proxima_cuota) setFieldErrors({})
+                              }}
+                              min={todayLocal()}
+                              max={fechaMaximaCuota(todayLocal())}
+                              error={fieldErrors.proxima_cuota || null}
+                              className={styles.fieldInput}
+                            />
+                          </div>
+                          )}
+                          {!sinTarjeta && (
                           <div className={`${styles.formField} ${styles.fechaCol}`} data-modal-field>
                             <label className={styles.fieldLabel} htmlFor="edit-cuota-fecha">Fecha compra</label>
                             <DateInput
@@ -397,6 +484,7 @@ export default function GrupoCuotasEditarModal({
                               className={styles.fieldInput}
                             />
                           </div>
+                          )}
                         </div>
                       </div>
 
@@ -450,12 +538,12 @@ export default function GrupoCuotasEditarModal({
                           <span>
                             {editingGrupo.cantidad_pendientes === 1 ? (
                               <>
-                                Al modificar el monto total o la tarjeta, se recalculará automáticamente la{' '}
+                                Al modificar el monto total{sinTarjeta ? '' : ' o la tarjeta'}, se recalculará automáticamente la{' '}
                                 <strong>cuota pendiente</strong>.
                               </>
                             ) : (
                               <>
-                                Al modificar el monto total o la tarjeta, se recalcularán automáticamente las{' '}
+                                Al modificar el monto total{sinTarjeta ? '' : ' o la tarjeta'}, se recalcularán automáticamente las{' '}
                                 <strong>{editingGrupo.cantidad_pendientes} cuotas pendientes</strong>.
                               </>
                             )}

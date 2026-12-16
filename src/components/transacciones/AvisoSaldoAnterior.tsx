@@ -1,5 +1,6 @@
 import type { Billetera } from '@/types'
 import { formatFechaCorta } from '@/utils/format'
+import { nombreCuenta } from '@/lib/utils/cuentas.utils'
 
 interface AvisoSaldoAnteriorProps {
   billetera?: Billetera | null
@@ -43,7 +44,8 @@ export default function AvisoSaldoAnterior({
         width: '100%',
       }}
     >
-      Es anterior al saldo de «{billetera.nombre}» ({fechaFormateada}): cuenta en tus gastos, pero no cambia tu saldo.
+      Es anterior al saldo de «{nombreCuenta(billetera)}» ({fechaFormateada}): cuenta en tus
+      gastos, pero no cambia tu saldo.
     </p>
   )
 }

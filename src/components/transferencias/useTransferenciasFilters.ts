@@ -5,6 +5,7 @@ import transferenciaService from '@/services/transferencia.service'
 import type { TipoOperacionFilter, PeriodoPresetFilter } from './TransferenciasFilterBar'
 
 import { toISODateString } from '@/utils/format'
+import { nombreCuenta } from '@/lib/utils/cuentas.utils'
 
 const MESES = [
   'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
@@ -136,8 +137,8 @@ export function useTransferenciasFilters({
       if (tipoOperacion === 'fx' && esMismaMoneda) return false
 
       if (q) {
-        const nombreOrig = (orig?.nombre || '').toLowerCase()
-        const nombreDest = (dest?.nombre || '').toLowerCase()
+        const nombreOrig = (orig ? nombreCuenta(orig) : '').toLowerCase()
+        const nombreDest = (dest ? nombreCuenta(dest) : '').toLowerCase()
         const notas = (tx.notas || '').toLowerCase()
         const montoStr = String(tx.monto || '')
         const montoDestStr = String(tx.monto_destino || '')

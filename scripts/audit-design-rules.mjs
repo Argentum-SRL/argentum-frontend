@@ -2741,7 +2741,7 @@ function checkHandlerHasSubmitGuardR44(expr, fnMap, sf, contentLines) {
 function checkR44Tsx(filePath, normRel, content) {
   if (normRel.includes('.test.') || normRel.includes('.spec.')) return 0;
 
-  // BalanceCard.tsx es intocable por norma permanente (CLAUDE.md regla 7); se exime su role="listbox" en R44.2
+  // BalanceCard.tsx es intocable por norma permanente (CLAUDE.md, excepciones permanentes); se exime su role="listbox" en R44.2
   const isBalanceCardUntouchable =
     normRel === 'components/dashboard/BalanceCard/BalanceCard.tsx' ||
     normRel.endsWith('/BalanceCard.tsx');

@@ -73,6 +73,7 @@ export interface AhorrosDetalle {
   dolares_usd: number;
   dolares_en_pesos: number;
   metas: number;
+  apartados?: number;
   total: number;
 }
 

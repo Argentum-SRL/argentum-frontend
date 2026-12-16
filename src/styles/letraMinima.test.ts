@@ -30,7 +30,6 @@ const EXCEPCIONES: ReadonlyArray<readonly [string, string, CategoriaChica]> = [
   ['components/billeteras/BilleteraCard.module.css', '.selectMetaRow', 'chip-badge'],
   ['components/billeteras/BilleteraCard.module.css', '.selectTipo', 'chip-badge'],
   ['components/billeteras/BilleteraCard.module.css', '.selectMonedaBadge', 'chip-badge'],
-  ['components/billeteras/CambiarFechaSaldoModal.module.css', '.billeteraBadge', 'chip-badge'],
   ['components/billeteras/EditBilleteraModal.module.css', '.badgePillGold', 'chip-badge'],
   ['components/billeteras/EditBilleteraModal.module.css', '.badgePillGreen', 'chip-badge'],
   ['components/ciclo/CicloFinancieroSelector.module.css', '.previewAdjustBadge', 'chip-badge'],

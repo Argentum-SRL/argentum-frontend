@@ -297,6 +297,14 @@
 .balAmtLight { color: var(--on-dark-text); }
 .balAmtDark  { color: var(--on-light-text); }
 
+/* Segundo renglón de totales (billetera con pesos y dólares) */
+.wcBalAmt.wcBalAmtSegundo {
+  font-size: 18px;
+  line-height: var(--leading-tight);
+  letter-spacing: -0.4px;
+  opacity: 0.85;
+}
+
 /* ─────────────────────────────────────────────────────────────────────────── */
 /* CARD "NUEVA BILLETERA"                                                        */
 /* ─────────────────────────────────────────────────────────────────────────── */

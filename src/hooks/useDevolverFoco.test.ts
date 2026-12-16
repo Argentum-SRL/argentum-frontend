@@ -30,8 +30,9 @@ describe('debeDevolverFoco', () => {
 })
 
 describe('cobertura estática de useDevolverFoco en diálogos', () => {
-  it('Modal.tsx y ColorPicker.tsx importan y llaman al hook y son los únicos diálogos', () => {
+  it('cada diálogo propio (Modal, ColorPicker, selector de cuentas) importa y llama al hook', () => {
     const esperados = [
+      'components/billeteras/CuentasDeBilletera.tsx',
       'components/ui/ColorPicker/ColorPicker.tsx',
       'components/ui/Modal/Modal.tsx',
     ]

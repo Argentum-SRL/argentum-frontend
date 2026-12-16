@@ -28,6 +28,7 @@ import SegmentedControl from '@/components/ui/SegmentedControl'
 import useSimularTransferencia from '@/hooks/useSimularTransferencia'
 import AvisoSaldoTransferencia from './AvisoSaldoTransferencia'
 import styles from './TransferenciaModal.module.css'
+import { cuentasPara, nombreCuenta } from '@/lib/utils/cuentas.utils'
 
 interface TransferenciaModalProps {
   isOpen: boolean
@@ -132,7 +133,7 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
       ? activeWallets.filter(b => b.moneda === (fxDirection === 'compra' ? 'ARS' : 'USD'))
       : activeWallets.filter(b => b.moneda === effectiveMoneda)
 
-    return sortBilleteras(list)
+    return sortBilleteras(cuentasPara(list, 'pase_origen'))
   }, [activeWallets, tipoOperacion, fxDirection, effectiveMoneda])
 
   // Resolver ID de origen efectivo
@@ -152,7 +153,7 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
       ? activeWallets.filter(b => b.moneda === (fxDirection === 'compra' ? 'USD' : 'ARS') && b.id !== billeteraOrigenId)
       : activeWallets.filter(b => b.moneda === effectiveMoneda && b.id !== billeteraOrigenId)
 
-    return sortBilleteras(list)
+    return sortBilleteras(cuentasPara(list, 'pase_destino'))
   }, [activeWallets, tipoOperacion, fxDirection, effectiveMoneda, billeteraOrigenId])
 
   // Resolver ID de destino efectivo
@@ -583,8 +584,8 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
                                 if (el) cardRefs.current.set(b.id, el)
                                 else cardRefs.current.delete(b.id)
                               }}
-                              title={`Seleccionar ${b.nombre}`}
-                              aria-label={`Seleccionar ${b.nombre}`}
+                              title={`Seleccionar ${nombreCuenta(b)}`}
+                              aria-label={`Seleccionar ${nombreCuenta(b)}`}
                             >
                               <BilleteraCard
                                 billetera={b}
@@ -687,8 +688,8 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
                                 if (el) cardRefs.current.set(b.id, el)
                                 else cardRefs.current.delete(b.id)
                               }}
-                              title={`Seleccionar ${b.nombre}`}
-                              aria-label={`Seleccionar ${b.nombre}`}
+                              title={`Seleccionar ${nombreCuenta(b)}`}
+                              aria-label={`Seleccionar ${nombreCuenta(b)}`}
                             >
                               <BilleteraCard
                                 billetera={b}
@@ -939,7 +940,9 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
                         <span className={styles.summaryLbl}>
                           {tipoMovimientoDetectado === 'deposito' ? 'Efectivo a entregar' : 'Cuenta de origen'}
                         </span>
-                        <span className={styles.summaryVal}>{billeteraOrigen?.nombre}</span>
+                        <span className={styles.summaryVal}>
+                          {billeteraOrigen && nombreCuenta(billeteraOrigen)}
+                        </span>
                       </div>
                       <div className={`${styles.summaryCol} ${styles.summaryColRight}`}>
                         <span className={styles.summaryLbl}>Importe a debitar</span>
@@ -954,7 +957,9 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
                         <span className={styles.summaryLbl}>
                           {tipoMovimientoDetectado === 'extraccion' ? 'Efectivo a recibir' : 'Cuenta de destino'}
                         </span>
-                        <span className={styles.summaryVal}>{billeteraDestino?.nombre}</span>
+                        <span className={styles.summaryVal}>
+                          {billeteraDestino && nombreCuenta(billeteraDestino)}
+                        </span>
                       </div>
                       <div className={`${styles.summaryCol} ${styles.summaryColRight}`}>
                         <span className={styles.summaryLbl}>Importe a acreditar</span>

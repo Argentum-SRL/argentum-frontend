@@ -24,6 +24,8 @@ import { sortBilleteras } from '@/lib/utils/billeteras.utils'
 import { MontoFit } from '@/components/ui'
 import MovimientoAvatar from '@/components/ui/MovimientoAvatar'
 import styles from './SearchModal.module.css'
+import { nombreCuenta } from '@/lib/utils/cuentas.utils'
+import { ahorradoDeMeta } from '@/lib/utils/metas.utils'
 
 interface SearchModalProps {
   isOpen: boolean
@@ -227,7 +229,7 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
 
   const filteredBilleteras = sortBilleteras(
     billeteras.filter(b =>
-      normalizeStr(b.nombre).includes(normalizeStr(query)) ||
+      normalizeStr(nombreCuenta(b)).includes(normalizeStr(query)) ||
       normalizeStr(b.moneda).includes(normalizeStr(query))
     )
   )
@@ -254,7 +256,7 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
     results.push({
       type: 'billetera',
       id: `bill-${b.id}`,
-      title: b.nombre,
+      title: nombreCuenta(b),
       subtitle: b.es_efectivo ? 'Efectivo' : 'Banco / Cuenta Digital',
       Icon: Wallet,
       extra: saldoCompleto,
@@ -290,7 +292,7 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
       subtitle: objCompleto,
       subtitleNode: <MontoFit completo={objCompleto} corto={objCorto} />,
       Icon: Target,
-      extra: `${((g.monto_actual / g.monto_objetivo) * 100).toFixed(0)}%`,
+      extra: `${((ahorradoDeMeta(g) / g.monto_objetivo) * 100).toFixed(0)}%`,
       action: () => {
         open('goalDetail', {
           data: {
@@ -315,7 +317,7 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
       Icon: ArrowUpDown,
       extra: txCompleto,
       extraNode: <MontoFit completo={txCompleto} corto={txCorto} />,
-      extraSub: billeteras.find(b => b.id === t.billetera_id)?.nombre || '',
+      extraSub: billeteras.filter(b => b.id === t.billetera_id).map(nombreCuenta)[0] || '',
       action: () => {
         open('transaccion', {
           data: {

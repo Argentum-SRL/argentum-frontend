@@ -15,10 +15,7 @@ const USO_ESPERADO: Record<Exclude<ClaveAyuda, 'montosAnalisis'>, string[]> = {
     'components/billeteras/EditBilleteraModal.tsx',
   ],
   actualizarSaldo: ['components/billeteras/ActualizarSaldoModal.tsx'],
-  fechaSaldo: [
-    'components/billeteras/BankPickerModal.tsx',
-    'components/billeteras/CambiarFechaSaldoModal.tsx',
-  ],
+  fechaSaldo: ['components/billeteras/BankPickerModal.tsx'],
   pagarResumen: ['components/tarjetas/PagarResumenModal.tsx'],
   // pedido de Sebastián 01/12: cierreVencimiento también en TarjetaSummary y FechasResumenModal
   cierreVencimiento: [
@@ -38,6 +35,12 @@ const USO_ESPERADO: Record<Exclude<ClaveAyuda, 'montosAnalisis'>, string[]> = {
     'components/billeteras/BankPickerModal.tsx',
     'components/billeteras/EditBilleteraModal.tsx',
   ],
+  tiposDeCuenta: ['components/billeteras/CamposDeCuenta.tsx'],
+  cuentaSiSoloNombras: ['components/billeteras/EditBilleteraModal.tsx'],
+  metaConCuentas: ['components/goals/MetaCuentasBloque.tsx'],
+  // V6: plazo fijo vencido y avisos de la cuenta
+  plazoFijoVencido: ['components/billeteras/PlazoFijoVencidoModal.tsx'],
+  avisosCuenta: ['components/billeteras/AvisosDeCuenta.tsx'],
 };
 
 const CLAVES_ESPERADAS: ClaveAyuda[] = [
@@ -57,6 +60,11 @@ const CLAVES_ESPERADAS: ClaveAyuda[] = [
   'ciclo',
   'gastoEnDolares',
   'rendimientoPorAno',
+  'tiposDeCuenta',
+  'cuentaSiSoloNombras',
+  'metaConCuentas',
+  'plazoFijoVencido',
+  'avisosCuenta',
 ];
 
 const TERMINOS_PROHIBIDOS = [
@@ -72,7 +80,7 @@ const TERMINOS_PROHIBIDOS = [
 ];
 
 describe('AYUDAS (catálogo centralizado de ayuda contextual — fase_k1)', () => {
-  it('AY.1: contiene exactamente las 16 claves del catálogo', () => {
+  it('AY.1: contiene exactamente las 21 claves del catálogo', () => {
     expect(Object.keys(AYUDAS).sort()).toEqual([...CLAVES_ESPERADAS].sort());
   });
 

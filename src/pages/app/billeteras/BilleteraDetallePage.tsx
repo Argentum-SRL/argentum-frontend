@@ -1,7 +1,17 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react'
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
-import { ChevronLeft, ChevronRight, CreditCard, Plus, DollarSign, TrendingUp, Edit2, RefreshCw, Trash2, Calendar, Star } from '@/components/ui/icons'
-import type { Billetera, TarjetaCredito, Categoria, RendimientoEstimadoResponse, AjustesBilleteraResponse, AjusteSaldo, EntidadTasa, MovimientoItem } from '@/types'
+import { ChevronLeft, ChevronRight, CreditCard, Plus, DollarSign, TrendingUp, Edit2, RefreshCw, Trash2, Star } from '@/components/ui/icons'
+import type {
+  Billetera,
+  TarjetaCredito,
+  Categoria,
+  RendimientoEstimadoResponse,
+  AjustesBilleteraResponse,
+  AjusteSaldo,
+  EntidadTasa,
+  MovimientoItem,
+  Contenedor,
+} from '@/types'
 import billeteraService from '@/services/billetera.service'
 import tarjetaService from '@/services/tarjeta.service'
 import movimientoService from '@/services/movimiento.service'
@@ -18,12 +28,37 @@ import TarjetaCard from '@/components/tarjetas/TarjetaCard'
 import TarjetaSummary from '@/components/tarjetas/TarjetaSummary'
 import { PresionFuturaCard } from '@/components/tarjetas/PresionFuturaCard'
 import RegistrarRendimientoModal from '@/components/billeteras/RegistrarRendimientoModal'
+import PlazosFijosVencidos from '@/components/billeteras/PlazosFijosVencidos'
+import AvisosDeCuenta from '@/components/billeteras/AvisosDeCuenta'
 import ActualizarSaldoModal from '@/components/billeteras/ActualizarSaldoModal'
-import CambiarFechaSaldoModal from '@/components/billeteras/CambiarFechaSaldoModal'
-import { getBankById, findBankByNombre, getBankLogoUrl, getInitials } from '@/lib/utils/billeteras.utils'
+import {
+  bancoDeCuenta,
+  getBankById,
+  getBankLogoUrl,
+  getInitials,
+} from '@/lib/utils/billeteras.utils'
+import {
+  admiteUso,
+  esPlazoFijo,
+  nombreCuenta,
+  plazoFijoVencido,
+  tipoDeCuenta,
+} from '@/lib/utils/cuentas.utils'
+import contenedoresService, { guardarCuenta } from '@/services/contenedores.service'
+import CuentasDeBilletera from '@/components/billeteras/CuentasDeBilletera'
+import AgregarCuentaModal from '@/components/billeteras/AgregarCuentaModal'
 import { formatFechaCorta, formatMonto, formatMontoCorto } from '@/utils/format'
 import { posicionLineaSaldo, textoLineaSaldo } from '@/utils/lineaSaldo'
 import { getErrorMessage } from '@/utils/errorMessages'
+import {
+  porcentajeTasa,
+  preguntaRevisarTasa,
+  tasaVisible,
+  textoDiasRendimiento,
+  textoTasaAutomatica,
+  textoTasaManual,
+} from '@/lib/utils/tasas.utils'
+import { todayLocal } from '@/components/transacciones/pasosTransaccion'
 import { descripcionBorradoControl } from './borrarControl'
 import styles from './BilleteraDetallePage.module.css'
 
@@ -37,7 +72,7 @@ const EFECTIVO_BG: Record<'ARS' | 'USD', string> = {
   USD: 'linear-gradient(135deg, #0D2045 0%, #070f24 100%)',
 }
 
-const BilleteraDetallePage: React.FC = () => {
+const DetalleDeCuenta: React.FC = () => {
   const { id } = useParams<{ id: string }>()
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
@@ -45,11 +80,13 @@ const BilleteraDetallePage: React.FC = () => {
   const { esCelular } = useViewport()
 
   const [billetera, setBilletera] = useState<Billetera | null>(null)
-  useTituloPagina(billetera?.nombre || 'Billetera')
+  useTituloPagina(billetera ? nombreCuenta(billetera) : 'Billetera')
+  const [contenedores, setContenedores] = useState<Contenedor[]>([])
+  const [agregando, setAgregando] = useState(false)
+  const headerElRef = useRef<HTMLDivElement | null>(null)
   const [rendimientoEstimado, setRendimientoEstimado] = useState<RendimientoEstimadoResponse | null>(null)
   const [isRegistrarModalOpen, setIsRegistrarModalOpen] = useState(false)
   const [isActualizarModalOpen, setIsActualizarModalOpen] = useState(false)
-  const [isFechaSaldoModalOpen, setIsFechaSaldoModalOpen] = useState(false)
   const [ajustesData, setAjustesData] = useState<AjustesBilleteraResponse | null>(null)
   const [billeteras, setBilleteras] = useState<Billetera[]>([])
   const [tarjetas, setTarjetas] = useState<TarjetaCredito[]>([])
@@ -92,12 +129,8 @@ const BilleteraDetallePage: React.FC = () => {
 
   // Obtener información del banco para estilo
   const bank = useMemo(() => {
-    if (!billetera) return undefined
-    return billetera.bank_id
-      ? getBankById(billetera.bank_id)
-      : !billetera.es_efectivo
-        ? findBankByNombre(billetera.nombre)
-        : undefined
+    if (!billetera || billetera.es_efectivo) return undefined
+    return bancoDeCuenta(billetera)
   }, [billetera])
 
   const logoUrl = useMemo(() => {
@@ -119,7 +152,20 @@ const BilleteraDetallePage: React.FC = () => {
 
   const isLight = !bank || bank.colorTexto === 'white'
 
+  const accentColor = useMemo(() => {
+    if (!billetera) return '#4878B8'
+    if (billetera.es_efectivo) {
+      return billetera.moneda === 'USD' ? '#3B82F6' : '#1A7A4A'
+    }
+    const color = bank?.colorPrimario?.trim()
+    if (!color || color.toUpperCase() === '#FFFFFF' || color.toUpperCase() === '#FFF') {
+      return '#5C2D91'
+    }
+    return color
+  }, [billetera, bank])
+
   const headerCardRef = useCallback((node: HTMLDivElement | null) => {
+    headerElRef.current = node
     if (node !== null) {
       node.style.setProperty('--bdh-bg', background)
     }
@@ -138,7 +184,7 @@ const BilleteraDetallePage: React.FC = () => {
         if (!controller.signal.aborted) {
           setBilletera(data)
           setAjustesData(ajustesRes)
-          if (!data.es_efectivo && data.tna != null) {
+          if (!data.es_efectivo) {
             billeteraService.getRendimientoEstimado(data.id, controller.signal)
               .then(res => {
                 if (!controller.signal.aborted) setRendimientoEstimado(res)
@@ -217,6 +263,19 @@ const BilleteraDetallePage: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, billetera?.id, checkUrlParams])
 
+  const cargarContenedores = useCallback(async () => {
+    try {
+      setContenedores(await contenedoresService.list())
+    } catch (error) {
+      console.error(error)
+    }
+  }, [])
+
+  useEffect(() => {
+    const tid = setTimeout(() => void cargarContenedores(), 0)
+    return () => clearTimeout(tid)
+  }, [cargarContenedores])
+
   // Agrupar movimientos por día (excluyendo el registro técnico de saldo inicial)
   const groupedMovimientos = useMemo(() => {
     const groups: Record<string, MovimientoItem[]> = {}
@@ -260,10 +319,11 @@ const BilleteraDetallePage: React.FC = () => {
       setProximos(movRes.proximos ?? [])
       setProximosTotal(movRes.proximos_total ?? 0)
       setBilletera(bill)
+      void cargarContenedores()
       setTarjetas(cards)
       setAjustesData(ajustesRes)
       checkUrlParams(cards)
-      if (!bill.es_efectivo && bill.tna != null) {
+      if (!bill.es_efectivo) {
         try {
           const est = await billeteraService.getRendimientoEstimado(bill.id)
           setRendimientoEstimado(est)
@@ -278,7 +338,7 @@ const BilleteraDetallePage: React.FC = () => {
     } finally {
       setLoadingData(false)
     }
-  }, [id, checkUrlParams])
+  }, [id, checkUrlParams, cargarContenedores])
 
   const entidadNombre = useMemo(() => {
     const entId = rendimientoEstimado?.entidad_id || billetera?.bank_id || billetera?.entidad_efectiva
@@ -301,6 +361,18 @@ const BilleteraDetallePage: React.FC = () => {
     }
     return entidadNombre
   }, [entidades, rendimientoEstimado, billetera, entidadNombre])
+
+  const handleConfirmarTasa = useCallback(async () => {
+    if (!billetera || billetera.tna == null) return
+    try {
+      // Volver a mandar la misma tasa la confirma desde hoy (VE)
+      await billeteraService.update(billetera.id, { tna: billetera.tna })
+      sileo.success({ title: 'Tasa confirmada.' })
+      await refreshData()
+    } catch (err: unknown) {
+      sileo.error({ title: getErrorMessage(err, 'No se pudo confirmar la tasa. Probá de nuevo.') })
+    }
+  }, [billetera, refreshData])
 
   const handleUsarTasaAutomatica = useCallback(async () => {
     if (!billetera) return
@@ -367,7 +439,7 @@ const BilleteraDetallePage: React.FC = () => {
     }
 
     const descripcion = descripcionBorradoControl(
-      billetera.nombre,
+      nombreCuenta(billetera),
       billetera.moneda,
       preview.saldo_hoy,
       preview.saldo_despues
@@ -403,7 +475,7 @@ const BilleteraDetallePage: React.FC = () => {
         billeteraPrincipalActual: billeteras.find((item) => item.es_principal),
         onEditar: async (billeteraId, payload) => {
           try {
-            await billeteraService.update(billeteraId, payload)
+            await guardarCuenta(billeteraId, payload)
             await refreshData()
             sileo.success({ title: 'Billetera actualizada.' })
           } catch (err: unknown) {
@@ -415,6 +487,58 @@ const BilleteraDetallePage: React.FC = () => {
       },
     })
   }, [billetera, billeteras, open, refreshData])
+
+  const archivarCuenta = (cuenta: Billetera) => {
+    confirm({
+      title: '¿Archivás esta cuenta?',
+      description: 'Va a dejar de aparecer en el Inicio, pero podés desarchivarla cuando quieras.',
+      variant: 'danger',
+      confirmLabel: 'Archivar',
+      onConfirm: async () => {
+        try {
+          await billeteraService.archivar(cuenta.id)
+          sileo.success({ title: 'Cuenta archivada.' })
+          navigate('/app/billeteras')
+        } catch (err: unknown) {
+          sileo.error({
+            title: getErrorMessage(err, 'No se pudo archivar la cuenta. Probá de nuevo.'),
+          })
+        }
+      },
+    })
+  }
+
+  const desarchivarCuenta = async (cuenta: Billetera) => {
+    try {
+      await billeteraService.desarchivar(cuenta.id)
+      sileo.success({ title: 'Cuenta reactivada.' })
+      await refreshData()
+    } catch (err: unknown) {
+      sileo.error({
+        title: getErrorMessage(err, 'No se pudo reactivar la cuenta. Probá de nuevo.'),
+      })
+    }
+  }
+
+  const eliminarCuenta = (cuenta: Billetera) => {
+    confirm({
+      title: '¿Eliminás esta cuenta?',
+      description: 'Se va a borrar para siempre y no hay forma de recuperarla.',
+      variant: 'danger',
+      confirmLabel: 'Eliminar',
+      onConfirm: async () => {
+        try {
+          await billeteraService.delete(cuenta.id)
+          sileo.success({ title: 'Cuenta eliminada.' })
+          navigate('/app/billeteras')
+        } catch (err: unknown) {
+          sileo.error({
+            title: getErrorMessage(err, 'No se pudo eliminar la cuenta. Probá de nuevo.'),
+          })
+        }
+      },
+    })
+  }
 
   const loadTarjetas = async () => {
     if (!id) return
@@ -509,6 +633,19 @@ const BilleteraDetallePage: React.FC = () => {
 
   if (!billetera) return null
 
+  const contenedor = contenedores.find((c) => c.id === billetera.contenedor_id)
+  const plazoFijo = esPlazoFijo(billetera)
+  const tasaMostrada = tasaVisible(billetera, rendimientoEstimado)
+  // V8 (1A): la sección de tarjetas aparece solo si la cuenta tiene alguna tarjeta;
+  // si no tiene y la cuenta las admite, queda el botón "Agregar tarjeta" del encabezado.
+  const conTarjetas = !billetera.es_efectivo && tarjetas.length > 0
+  const puedeAgregarTarjeta =
+    !billetera.es_efectivo &&
+    !loadingData &&
+    tarjetas.length === 0 &&
+    billetera.estado !== 'archivada' &&
+    admiteUso(billetera, 'tarjeta')
+
   return (
     <div className={styles.container}>
       <div 
@@ -546,16 +683,36 @@ const BilleteraDetallePage: React.FC = () => {
                 <img src={logoUrl} alt={bank?.nombre} onError={() => setLogoErr(true)} />
               ) : (
                 <span className={styles.logoFallback}>
-                  {getInitials(bank?.nombre ?? billetera.nombre)}
+                  {getInitials(bank?.nombre ?? nombreCuenta(billetera))}
                 </span>
               )}
             </div>
 
             {/* Nombre y badge */}
             <div className={styles.headerIdentity} data-icon-parent>
-              <h1 className={`${styles.headerName} ${isLight ? styles.textLight : styles.textDark}`} title={billetera.nombre}>
-                {billetera.nombre}
-              </h1>
+              {contenedor ? (
+                <CuentasDeBilletera
+                  contenedor={contenedor}
+                  actualId={billetera.id}
+                  titulo={nombreCuenta(billetera)}
+                  isLight={isLight}
+                  accentColor={accentColor}
+                  titleClassName={styles.headerName}
+                  headerCardElRef={headerElRef}
+                  onElegir={(otra) => navigate(`/app/billeteras/${otra}`)}
+                  onAgregar={() => setAgregando(true)}
+                  onArchivar={archivarCuenta}
+                  onDesarchivar={(c) => void desarchivarCuenta(c)}
+                  onEliminar={eliminarCuenta}
+                />
+              ) : (
+                <h1
+                  className={`${styles.headerName} ${isLight ? styles.textLight : styles.textDark}`}
+                  title={nombreCuenta(billetera)}
+                >
+                  {nombreCuenta(billetera)}
+                </h1>
+              )}
               {billetera.es_principal && (
                 <span
                   className={`${styles.starBadge} ${isLight ? styles.starLight : styles.starDark}`}
@@ -565,7 +722,7 @@ const BilleteraDetallePage: React.FC = () => {
                   <Star size={18} strokeWidth={2.4} />
                 </span>
               )}
-              {billetera.es_inversion && (
+              {tipoDeCuenta(billetera) === 'inversion' && (
                 <span
                   className={`${styles.inversionBadge} ${isLight ? styles.inversionLight : styles.inversionDark}`}
                   title="Cuenta de inversión"
@@ -589,7 +746,7 @@ const BilleteraDetallePage: React.FC = () => {
                 <Edit2 size={14} aria-hidden="true" />
               </IconButton>
 
-              {billetera.estado !== 'archivada' && (
+              {billetera.estado !== 'archivada' && !plazoFijo && (
                 <button
                   type="button"
                   className={styles.headerActualizarBtn}
@@ -602,18 +759,19 @@ const BilleteraDetallePage: React.FC = () => {
                 </button>
               )}
 
-              {billetera.estado !== 'archivada' && billetera.tiene_punto_partida && (
+              {puedeAgregarTarjeta && (
                 <button
                   type="button"
                   className={styles.headerActualizarBtn}
-                  onClick={() => setIsFechaSaldoModalOpen(true)}
-                  title="Fecha del saldo"
-                  aria-label="Fecha del saldo"
+                  onClick={handleCreateTarjeta}
+                  title="Agregar tarjeta"
+                  aria-label="Agregar tarjeta"
                 >
-                  <Calendar size={13} />
-                  <span>Fecha del saldo</span>
+                  <CreditCard size={13} />
+                  <span>Agregar tarjeta</span>
                 </button>
               )}
+
             </div>
           </div>
 
@@ -632,8 +790,8 @@ const BilleteraDetallePage: React.FC = () => {
         </div>
       </div>
 
-      {/* Bloque Rendimiento Estimado — solo si no es efectivo y billetera.tna existe */}
-      {!billetera.es_efectivo && billetera.tna != null && (
+      {/* Bloque Rendimiento Estimado: tasa manual o automática vigente (VE) */}
+      {tasaMostrada != null && (
         <section className={styles.rendimientoSection} aria-label="Rendimiento de la billetera">
           <div className={styles.rendimientoCard}>
             <div className={styles.rendimientoLeft}>
@@ -642,11 +800,18 @@ const BilleteraDetallePage: React.FC = () => {
               </div>
               <div className={styles.rendimientoInfo}>
                 <div className={styles.rendimientoHeaderRow}>
-                  <span className={styles.rendimientoTitle}>Rendimiento</span>
-                  <span className={styles.rendimientoTnaTag} title={`Tasa según ${tasaFuenteNombre}`}>
-                    {billetera.tna}% por año
+                  <span className={styles.rendimientoTitle}>
+                    {plazoFijo ? 'Plazo fijo' : 'Rendimiento'}
+                  </span>
+                  <span
+                    className={styles.rendimientoTnaTag}
+                    title={plazoFijo ? 'Tasa del plazo fijo' : `Tasa según ${tasaFuenteNombre}`}
+                  >
+                    {porcentajeTasa(tasaMostrada)} por año
                   </span>
                 </div>
+                {/* Un plazo fijo sin nada ganado todavía no muestra "+$ 0" */}
+                {(!plazoFijo || (rendimientoEstimado?.rendimiento_estimado ?? 0) > 0) && (
                 <div className={styles.rendimientoMontoRow}>
                   <span className={styles.rendimientoMonto}>
                     <MontoFit
@@ -655,32 +820,63 @@ const BilleteraDetallePage: React.FC = () => {
                     />
                   </span>
                   <span className={styles.rendimientoDias}>
-                    {rendimientoEstimado?.dias_transcurridos !== undefined
-                      ? `en ${rendimientoEstimado.dias_transcurridos} día${rendimientoEstimado.dias_transcurridos === 1 ? '' : 's'}`
-                      : 'calculando...'}
+                    {textoDiasRendimiento(rendimientoEstimado?.dias_transcurridos)}
                   </span>
                 </div>
-                {rendimientoEstimado?.tasa_vieja ? (
+                )}
+                {plazoFijo ? (
+                  <div className={styles.rendimientoDisclaimer}>
+                    <span>
+                      {plazoFijoVencido(billetera)
+                        ? `Venció el ${formatDiaMesAnio(billetera.pf_fecha_vencimiento)}. ` +
+                          'Pasá la plata a otra cuenta con Transferir.'
+                        : `Vence el ${formatDiaMesAnio(billetera.pf_fecha_vencimiento)}. ` +
+                          'Hasta ese día no recibe ni manda plata.'}
+                    </span>
+                  </div>
+                ) : rendimientoEstimado?.tasa_vieja ? (
                   <div className={styles.rendimientoDisclaimer}>
                     <span>Tasa desactualizada ({formatDiaMesAnio(rendimientoEstimado.fecha_dato_tasa)})</span>
                   </div>
-                ) : (rendimientoEstimado?.origen_tasa === 'manual' && rendimientoEstimado?.tna_automatica != null) ? (
+                ) : rendimientoEstimado?.origen_tasa === 'manual' ? (
                   <div className={styles.rendimientoDisclaimer}>
-                    <div className={styles.rendimientoManualRow}>
-                      <span>Hoy en {entidadNombre}: {rendimientoEstimado.tna_automatica}%.</span>
-                      <button
-                        type="button"
-                        className={styles.usarAutomaticaBtn}
-                        onClick={handleUsarTasaAutomatica}
-                      >
-                        Usar automática
-                      </button>
-                    </div>
+                    <span>{textoTasaManual(rendimientoEstimado.fecha_tasa_manual)}</span>
+                    {rendimientoEstimado.revisar_tasa && (
+                      <div className={styles.rendimientoManualRow}>
+                        <span>{preguntaRevisarTasa(tasaMostrada)}</span>
+                        <button
+                          type="button"
+                          className={styles.usarAutomaticaBtn}
+                          onClick={handleConfirmarTasa}
+                        >
+                          Sí, sigue igual
+                        </button>
+                      </div>
+                    )}
+                    {rendimientoEstimado.tna_automatica != null && (
+                      <div className={styles.rendimientoManualRow}>
+                        <span>Hoy en {entidadNombre}: {rendimientoEstimado.tna_automatica}%.</span>
+                        <button
+                          type="button"
+                          className={styles.usarAutomaticaBtn}
+                          onClick={handleUsarTasaAutomatica}
+                        >
+                          Usar automática
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ) : rendimientoEstimado?.origen_tasa === 'automatica' ? (
+                  <div className={styles.rendimientoDisclaimer}>
+                    <span>
+                      {textoTasaAutomatica(rendimientoEstimado.fecha_dato_tasa, todayLocal())}
+                    </span>
                   </div>
                 ) : null}
               </div>
             </div>
 
+            {!plazoFijo && (
             <div className={styles.rendimientoAction}>
               <Button
                 variant="secondary"
@@ -693,12 +889,17 @@ const BilleteraDetallePage: React.FC = () => {
                 <span className={styles.btnTextLong}>Registrar rendimiento</span>
               </Button>
             </div>
+            )}
           </div>
         </section>
       )}
 
-      {/* Switch de pestañas solo para mobile (solo si no es efectivo) */}
-      {esCelular && !billetera.es_efectivo && (
+      {/* V6: plazo fijo vencido de esta cuenta (3A) y avisos de la cuenta (16A) */}
+      <PlazosFijosVencidos billeteraId={billetera.id} onActualizado={refreshData} />
+      <AvisosDeCuenta billeteraId={billetera.id} version={billetera.saldo_actual} />
+
+      {/* Switch de pestañas solo para mobile (solo si la cuenta lleva tarjetas) */}
+      {esCelular && conTarjetas && (
         <SegmentedControl<'movimientos' | 'credito'>
           options={[
             { value: 'movimientos', label: 'Movimientos' },
@@ -715,7 +916,7 @@ const BilleteraDetallePage: React.FC = () => {
 
       <div className={styles.contentGrid}>
         {/* Columna izquierda: Movimientos */}
-        {(!esCelular || billetera.es_efectivo || activeTab === 'movimientos') && (
+        {(!esCelular || !conTarjetas || activeTab === 'movimientos') && (
         <section className={styles.movimientosSection}>
           <h2 className={styles.sectionTitle}>Movimientos</h2>
           {loadingData ? (
@@ -736,7 +937,7 @@ const BilleteraDetallePage: React.FC = () => {
                 <EmptyState
                   icon={CreditCard}
                   title="Sin movimientos"
-                  description="Esta billetera aún no tiene transacciones registradas."
+                  description="Esta cuenta aún no tiene transacciones registradas."
                 />
               ) : (
                 <div className={styles.movimientosList}>
@@ -785,7 +986,9 @@ const BilleteraDetallePage: React.FC = () => {
               <h3 className={styles.controlesTitle}>Controles de saldo</h3>
               {ajustesData.cobertura.mostrar && ajustesData.cobertura.desde && (
                 <p className={styles.coberturaFrase}>
-                  Desde el {formatDiaMesAnio(ajustesData.cobertura.desde)}, de cada $100 que salieron de {billetera.nombre}, cargaste ${ajustesData.cobertura.por_cada_100}.
+                  Desde el {formatDiaMesAnio(ajustesData.cobertura.desde)}, de cada $100 que
+                  salieron de {nombreCuenta(billetera)}, cargaste $
+                  {ajustesData.cobertura.por_cada_100}.
                 </p>
               )}
               <div className={styles.controlesList}>
@@ -820,8 +1023,8 @@ const BilleteraDetallePage: React.FC = () => {
         </section>
         )}
 
-        {/* Columna derecha: Tarjetas (solo si no es efectivo) */}
-        {!billetera.es_efectivo && (!esCelular || activeTab === 'credito') && (
+        {/* Columna derecha: Tarjetas (solo si la cuenta lleva tarjetas) */}
+        {conTarjetas && (!esCelular || activeTab === 'credito') && (
           <section className={styles.tarjetasSection}>
             <div className={styles.sectionHeader}>
               <h2 className={styles.sectionTitle}>Tarjetas de crédito</h2>
@@ -831,14 +1034,6 @@ const BilleteraDetallePage: React.FC = () => {
               <div style={{ padding: '8px 0' }}>
                 <CardsGridSkeleton count={1} />
               </div>
-            ) : tarjetas.length === 0 ? (
-              <EmptyState
-                icon={CreditCard}
-                title="Sin tarjetas registradas"
-                description="Agregá una tarjeta para que el sistema calcule automáticamente los vencimientos de tus cuotas."
-                actionLabel="Agregar tarjeta"
-                onActionClick={handleCreateTarjeta}
-              />
             ) : (
               <>
                 {/* Carousel de tarjetas */}
@@ -954,14 +1149,21 @@ const BilleteraDetallePage: React.FC = () => {
         onCargarMovimiento={handleCargarMovimiento}
       />
 
-      <CambiarFechaSaldoModal
-        billetera={billetera}
-        isOpen={isFechaSaldoModalOpen}
-        onClose={() => setIsFechaSaldoModalOpen(false)}
-        onActualizado={refreshData}
-      />
+      {agregando && contenedor && (
+        <AgregarCuentaModal
+          contenedor={contenedor}
+          onClose={() => setAgregando(false)}
+          onSuccess={(cuenta) => navigate(`/app/billeteras/${cuenta.id}`)}
+        />
+      )}
     </div>
   )
+}
+
+/** Al cambiar de cuenta la pantalla arranca de cero, sin datos de la anterior. */
+const BilleteraDetallePage: React.FC = () => {
+  const { id } = useParams<{ id: string }>()
+  return <DetalleDeCuenta key={id} />
 }
 
 export default BilleteraDetallePage

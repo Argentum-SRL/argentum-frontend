@@ -1,4 +1,13 @@
 import type { RestoCategoriasItem } from './resumenes'
+import type { CamposDeBilleteraCuenta } from './cuentas'
+
+export type {
+  Contenedor,
+  ModalidadPlazoFijo,
+  PropositoApartado,
+  TasaPlazoFijo,
+  TipoCuenta,
+} from './cuentas'
 
 export interface Usuario {
   id: string
@@ -204,7 +213,7 @@ export interface MetodosLogin {
   puede_agregar_telefono: boolean
 }
 
-export interface Billetera {
+export interface Billetera extends CamposDeBilleteraCuenta {
   id: string
   nombre: string
   moneda: 'ARS' | 'USD'
@@ -224,14 +233,6 @@ export interface Billetera {
   nivel_tasa?: string | null
   entidad_efectiva?: string | null
   tiene_transacciones: boolean
-}
-
-export interface PrevisualizarFechaSaldoResponse {
-  saldo_actual: number
-  saldo_nuevo: number
-  cantidad_movimientos: number
-  fecha_actual: string
-  fecha_nueva: string
 }
 
 export interface OpcionTasa {
@@ -281,6 +282,9 @@ export interface RendimientoEstimadoResponse {
   clave_tasa?: string | null
   etiqueta_tasa?: string | null
   tna_automatica?: number | null
+  /** Tasa manual (VE): día en que se cargó o confirmó y si ya pasaron 30 días. */
+  fecha_tasa_manual?: string | null
+  revisar_tasa?: boolean
 }
 
 
@@ -939,6 +943,7 @@ export type TipoNotificacion =
   | 'INACTIVIDAD'
   | 'FACTURA_VENCE'
   | 'PROYECCION_NEGATIVA'
+  | 'AVISO_CUENTA'
 
 export interface Notificacion {
   id: string
@@ -1055,6 +1060,10 @@ export interface GrupoCuotasResumen {
   total_pendiente: number
   moneda: 'ARS' | 'USD'
   tarjeta_nombre: string | null
+  /** VG2: compra en cuotas sin tarjeta y la cuenta de la que salen las cuotas */
+  sin_tarjeta?: boolean
+  billetera_nombre?: string | null
+  billetera_id?: string | null
   fecha_compra: string
   transaccion_padre_id: string
   tiene_interes: boolean
@@ -1079,6 +1088,8 @@ export interface GrupoCuotasUpdate {
   tarjeta_id?: string | null
   billetera_id?: string | null
   fecha_referencia?: string | null
+  /** VD: compra sin tarjeta; día en que sale la próxima cuota (las siguientes, una por mes) */
+  proxima_cuota?: string | null
   precio_contado?: number | null
 }
 

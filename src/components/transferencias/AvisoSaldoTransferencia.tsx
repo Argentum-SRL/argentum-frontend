@@ -1,5 +1,6 @@
 import type { Billetera } from '@/types'
 import { formatFechaCorta } from '@/utils/format'
+import { nombreCuenta } from '@/lib/utils/cuentas.utils'
 
 interface AvisoSaldoTransferenciaProps {
   origen?: Billetera | null
@@ -37,7 +38,7 @@ export default function AvisoSaldoTransferencia({
   } else {
     const b = origenAnt ? origen! : destino!
     const fechaFormateada = formatFechaDDMMAAAA(b.fecha_saldo_efectiva!)
-    texto = `Es anterior al saldo de «${b.nombre}» (${fechaFormateada}): no lo cambia.`
+    texto = `Es anterior al saldo de «${nombreCuenta(b)}» (${fechaFormateada}): no lo cambia.`
   }
 
   return (

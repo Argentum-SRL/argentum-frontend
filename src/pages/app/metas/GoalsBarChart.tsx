@@ -20,6 +20,7 @@ import { useTheme } from '@/hooks/useTheme'
 import { useColumnasConAsomo } from '@/hooks/useColumnasConAsomo'
 import { useScrollFade } from '@/hooks/useScrollFade'
 import styles from './GoalsBarChart.module.css'
+import { ahorradoDeMeta } from '@/lib/utils/metas.utils'
 
 interface GoalsBarChartProps {
   goals: Goal[]
@@ -98,7 +99,7 @@ export default function GoalsBarChart({
       >
         {goals.map((g, idx) => {
           const objetivo = Number(g.monto_objetivo || 1)
-          const actual = Number(g.monto_actual || 0)
+          const actual = ahorradoDeMeta(g)
           const porcentaje = objetivo > 0 ? (actual / objetivo) * 100 : 0
           const isCompleted = porcentaje >= 100 || g.estado === EstadoMeta.COMPLETADA
           const isPaused = g.estado === EstadoMeta.PAUSADA
@@ -221,7 +222,7 @@ export default function GoalsBarChart({
       >
         {activeGoal && (() => {
           const objetivo = Number(activeGoal.monto_objetivo || 1)
-          const actual = Number(activeGoal.monto_actual || 0)
+          const actual = ahorradoDeMeta(activeGoal)
           const restante = Number(activeGoal.restante ?? 0)
           const porcentaje = (actual / objetivo) * 100
           const isCompleted = porcentaje >= 100 || activeGoal.estado === EstadoMeta.COMPLETADA

@@ -17,6 +17,7 @@ import {
   Info,
   MoreVertical,
   Receipt,
+  Wallet,
 } from '@/components/ui/icons'
 import { useNotificaciones } from '@/hooks/useNotificaciones'
 import type { Notificacion, TipoNotificacion } from '@/types'
@@ -173,6 +174,8 @@ const NotificacionesDrawer: React.FC<NotificacionesDrawerProps> = ({ open, onClo
         return <CreditCard size={18} />
       case 'META_ALCANZADA':
         return <Target size={18} />
+      case 'AVISO_CUENTA':
+        return <Wallet size={18} />
       case 'INACTIVIDAD':
         return <Smile size={18} />
       case 'FACTURA_VENCE':

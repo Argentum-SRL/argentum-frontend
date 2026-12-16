@@ -36,7 +36,12 @@ export type ClaveAyuda =
   | 'suscripciones'
   | 'ciclo'
   | 'gastoEnDolares'
-  | 'rendimientoPorAno';
+  | 'rendimientoPorAno'
+  | 'tiposDeCuenta'
+  | 'cuentaSiSoloNombras'
+  | 'metaConCuentas'
+  | 'plazoFijoVencido'
+  | 'avisosCuenta';
 
 export const AYUDAS: Record<ClaveAyuda, AyudaContenido> = {
   montosAnalisis: {
@@ -70,8 +75,10 @@ export const AYUDAS: Record<ClaveAyuda, AyudaContenido> = {
       'Parte de la plata que tenés hoy en tus cuentas, le suma lo que ' +
       'todavía vas a cobrar en este ciclo y le resta lo que ya sabés que ' +
       'vas a pagar: resúmenes de tarjeta, cuotas, suscripciones y tus ' +
-      'gastos de todos los días según cómo venís gastando. No cuenta las ' +
-      'cuentas de inversión ni la plata apartada en metas.',
+      'gastos de todos los días según cómo venís gastando. Solo cuenta la ' +
+      'plata para gastar: las cuentas del día a día y los apartados de los ' +
+      'que salen gastos. No cuenta inversiones, como un plazo fijo, ni lo ' +
+      'que apartaste para ahorrar o para una meta.',
     ejemplo:
       'Tenés **$300.000**, te vence la tarjeta por **$180.000** y en lo que ' +
       'queda del ciclo solés gastar **$90.000**: a fin de mes te quedan ' +
@@ -105,9 +112,9 @@ export const AYUDAS: Record<ClaveAyuda, AyudaContenido> = {
   fechaSaldo: {
     titulo: 'Desde qué día cuenta tu saldo',
     intro:
-      'Cuando cargás cuánta plata tenés en una cuenta, ese día queda como ' +
-      'punto de partida. Los movimientos de antes de esa fecha no cambian ' +
-      'el saldo, porque ya estaban descontados en lo que pusiste.',
+      'El saldo que ponés al crear una cuenta cuenta desde ese día. Los ' +
+      'movimientos de antes no lo cambian, porque ya estaban descontados en ' +
+      'lo que pusiste. Si no coincide con tu banco, usá Actualizar saldo.',
     ejemplo:
       'El 12/11 pusiste que en Galicia tenés **$200.000**. Si después ' +
       'cargás un gasto del 5/11, tu saldo sigue en **$200.000**.',
@@ -172,7 +179,8 @@ export const AYUDAS: Record<ClaveAyuda, AyudaContenido> = {
     titulo: 'Compras en cuotas',
     intro:
       'Cada cuota cuenta como gasto en el mes en que vence, no todo junto ' +
-      'el día de la compra.',
+      'el día de la compra. Sin tarjeta (Mercado Crédito y parecidos), cada ' +
+      'cuota sale sola de la cuenta que elegiste el día que vence.',
     ejemplo:
       'Compraste una tele de **$600.000** en 6 cuotas de **$100.000**: cada ' +
       'mes suma **$100.000** a tus gastos.',
@@ -283,5 +291,87 @@ export const AYUDAS: Record<ClaveAyuda, AyudaContenido> = {
       'verdad lo anotás vos.',
     ejemplo:
       '**$1.000.000** al **30%** por año rinde unos **$25.000** por mes.',
+    nota:
+      'Si la cuenta tiene un tope, lo que pasa del tope no rinde. Cuando la ' +
+      'tasa sale sola de tu banco o billetera, la app usa la de cada día.',
+  },
+  tiposDeCuenta: {
+    titulo: 'Tipos de cuenta',
+    opciones: [
+      {
+        titulo: 'Día a día',
+        texto: 'La plata que usás para pagar y cobrar.',
+      },
+      {
+        titulo: 'Apartado',
+        texto:
+          'Plata que separaste dentro de la billetera. No cuenta como plata libre, ' +
+          'salvo que en los **últimos 2 meses** hayas pagado gastos desde ahí. ' +
+          'Si está unido a una meta, siempre es para ahorrar.',
+      },
+      {
+        titulo: 'Inversión',
+        texto:
+          'Plata a largo plazo o que no podés usar al instante, como un plazo ' +
+          'fijo. No suma a tu saldo y no sirve para pagar.',
+      },
+    ],
+    ejemplo:
+      'En Mercado Pago tenés **$120.000** disponibles y una reserva de ' +
+      '**$200.000** para vacaciones: la reserva es un apartado para ahorrar.',
+  },
+  cuentaSiSoloNombras: {
+    titulo: 'Si nombrás solo la billetera',
+    intro:
+      'Cuando una billetera tiene varias cuentas en la misma moneda, esta es ' +
+      'la que se usa si anotás un movimiento sin decir cuál. Siempre es una ' +
+      'cuenta del día a día.',
+    ejemplo:
+      'Escribís **"gasté 5000 con Galicia"**: sale de la cuenta que elegiste ' +
+      'acá.',
+  },
+  metaConCuentas: {
+    titulo: 'Meta con cuentas',
+    intro:
+      'Podés unir a la meta un apartado para ahorrar o una inversión. Lo que ' +
+      'haya en esas cuentas cuenta como avance, y cada cuenta sirve para una ' +
+      'sola meta.',
+    ejemplo:
+      'Unís tu reserva **Vacaciones** con **$200.000** a la meta Bariloche: ' +
+      'la meta muestra esos **$200.000** como juntados.',
+    nota:
+      'Lo que juntaste fuera de esas cuentas, como efectivo en tu casa, se ' +
+      'sigue sumando aparte. Si un plazo fijo de la meta vence y lo ' +
+      'renovás, sigue en la meta; si vuelve a tu cuenta, la app te pregunta ' +
+      'si sigue siendo para la meta.',
+  },
+  plazoFijoVencido: {
+    titulo: 'Plazo fijo vencido',
+    intro:
+      'Cuando vence, el banco te paga lo que pusiste más el interés. Si lo ' +
+      'renovaste, sigue con el total por los días que elijas, a la tasa de ' +
+      'hoy de tu banco. Si volvió a tu cuenta, el total pasa a tu cuenta del ' +
+      'día a día de esa billetera.',
+    ejemplo:
+      'Pusiste **$1.000.000** a 30 días y vence con **$1.025.000**: si lo ' +
+      'renovás, el nuevo plazo fijo arranca con **$1.025.000**.',
+    nota:
+      'Si era para una meta y volvió a tu cuenta, decí si la plata sigue ' +
+      'siendo para la meta: así queda apartada para ella y la meta no pierde ' +
+      'lo que juntaste.',
+  },
+  avisosCuenta: {
+    titulo: 'Avisos de la cuenta',
+    intro:
+      'La app te avisa cuando tu plata podría rendir más: si una cuenta en pesos ' +
+      'no rinde nada, si pasaste el tope hasta donde rinde, si rinde menos ' +
+      'que la inflación que se espera o si el banco te cobra comisiones ' +
+      'todos los meses.',
+    ejemplo:
+      'Tenés **$900.000** en una caja de ahorro que no rinde y gastás unos ' +
+      '**$600.000** por mes: los **$300.000** que sobran podrían rendir.',
+    nota:
+      'En una cuenta del día a día solo cuenta lo que pasa de lo que gastás ' +
+      'en un mes. En la campanita te llega como mucho un aviso por mes.',
   },
 };

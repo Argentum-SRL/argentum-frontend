@@ -3,6 +3,10 @@ import type { ResumenDeCompraResponse, TarjetaCredito } from '@/types'
 export const SUBTITULO_COMPRA_ANTERIOR_APAGADO =
   'Marcalo si ya pagaste cuotas en resúmenes anteriores.'
 
+/** VG2: el mismo interruptor en una compra en cuotas sin tarjeta. */
+export const SUBTITULO_YA_VENIAS_PAGANDO_APAGADO =
+  'Marcalo si ya pagaste algunas de estas cuotas.'
+
 /** Formatea una fecha ISO (YYYY-MM-DD) como DD/MM. */
 export function formatearFechaDDMM(iso?: string | null): string {
   if (!iso) return ''

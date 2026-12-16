@@ -12,6 +12,7 @@ import { getErrorMessage } from '@/utils/errorMessages'
 import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
 import { sileo } from 'sileo'
 import styles from './FacturaPanel.module.css'
+import { admiteUso, nombreCuenta } from '@/lib/utils/cuentas.utils'
 
 interface FacturaPanelProps {
   isOpen: boolean
@@ -122,7 +123,7 @@ export const FacturaPanel: React.FC<FacturaPanelProps> = ({
   const billeterasValidas = useMemo(() => {
     if (!factura) return []
     return billeteras.filter(
-      b => b.estado === 'activa' && b.moneda === factura.moneda && !b.es_inversion
+      b => b.estado === 'activa' && b.moneda === factura.moneda && admiteUso(b, 'gasto')
     )
   }, [billeteras, factura])
 
@@ -141,7 +142,7 @@ export const FacturaPanel: React.FC<FacturaPanelProps> = ({
   const walletOptions = useMemo(() => {
     return billeterasValidas.map(b => ({
       value: b.id,
-      label: `${b.nombre} (${formatMonto(b.saldo_actual, b.moneda)})`,
+      label: `${nombreCuenta(b)} (${formatMonto(b.saldo_actual, b.moneda)})`,
     }))
   }, [billeterasValidas])
 

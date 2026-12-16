@@ -3,6 +3,7 @@
 import { BANKS } from '@/lib/constants/banks'
 import type { BankDefinition } from '@/lib/constants/banks'
 import type { Billetera } from '@/types'
+import { nombreCuenta, rangoDeTipo } from './cuentas.utils'
 
 // Carga todos los logos de banks/ (SVG, PNG, etc.) como URLs estáticas via Vite glob import.
 // La key resultante es la ruta relativa al módulo; se indexa por filename.
@@ -70,9 +71,16 @@ export function formatSaldoInput(monto: number): string {
   }).format(monto)
 }
 
+/** Banco de la cuenta, para su logo y sus colores. El efectivo no tiene. */
+export function bancoDeCuenta(b: Billetera): BankDefinition | undefined {
+  if (b.es_efectivo) return undefined
+  const id = b.bank_id || b.entidad_efectiva
+  return (id ? getBankById(id) : undefined) ?? findBankByNombre(nombreCuenta(b))
+}
+
 /** Indica si la tarjeta de la billetera usa texto claro (blanco). */
 export function isBankLight(b: Billetera): boolean {
-  const bank = b.bank_id ? getBankById(b.bank_id) : findBankByNombre(b.nombre)
+  const bank = bancoDeCuenta(b)
   return !bank || bank.colorTexto === 'white'
 }
 
@@ -96,8 +104,9 @@ export function getInitials(nombre: string): string {
  * Ordena una lista de billeteras según las reglas del sistema:
  * 1. La billetera principal siempre a la izquierda / primera de todo.
  * 2. Agrupadas por moneda (la moneda de la principal primero, luego otras).
- * 3. Dentro de cada grupo de moneda, de mayor a menor saldo.
- * 4. Desempate alfabético consistente por nombre.
+ * 3. Dentro de cada moneda: día a día, apartados e inversiones, en ese orden.
+ * 4. Dentro de cada tipo, de mayor a menor saldo.
+ * 5. Desempate alfabético consistente por nombre.
  */
 export function sortBilleteras(
   billeteras: Billetera[],
@@ -123,7 +132,10 @@ export function sortBilleteras(
       return a.moneda.localeCompare(b.moneda)
     }
 
-    // 3. Dentro de cada grupo de moneda, ordenar de mayor a menor saldo
+    const porTipo = rangoDeTipo(a) - rangoDeTipo(b)
+    if (porTipo !== 0) return porTipo
+
+    // 4. Dentro de cada tipo, ordenar de mayor a menor saldo
     const saldoA = Number(a.saldo_actual) || 0
     const saldoB = Number(b.saldo_actual) || 0
     const diffSaldo = saldoB - saldoA
@@ -131,7 +143,7 @@ export function sortBilleteras(
       return diffSaldo
     }
 
-    // 4. Fallback alfabético por nombre
-    return a.nombre.localeCompare(b.nombre)
+    // 5. Fallback alfabético por nombre
+    return nombreCuenta(a).localeCompare(nombreCuenta(b))
   })
 }

@@ -8,10 +8,21 @@ import type {
   BorradoControlPreview,
   EntidadTasa,
   EstimacionRendimiento,
-  PrevisualizarFechaSaldoResponse,
   TotalesBilleterasResponse,
+  ModalidadPlazoFijo,
+  TipoCuenta,
+  TasaPlazoFijo,
 } from '@/types'
 import { createUserCache } from '@/utils/sessionCleanup'
+
+export interface DatosDeCuenta {
+  tipo_cuenta?: TipoCuenta
+  tope_tasa?: number | null
+  pf_monto?: number | null
+  pf_fecha_constitucion?: string | null
+  pf_fecha_vencimiento?: string | null
+  pf_modalidad?: ModalidadPlazoFijo | null
+}
 
 // Cache storage con validación automática por usuario autenticado
 const BILLETERAS_TTL = 30 * 1000 // 30 seconds for wallets
@@ -72,8 +83,24 @@ const billeteraService = {
     return data
   },
 
+  /** Tasa de plazo fijo en pesos de hoy de un banco (VE); sin dato, tna null. */
+  getTasaPlazoFijo: async (entidadId: string, signal?: AbortSignal): Promise<TasaPlazoFijo> => {
+    const { data } = await api.get<TasaPlazoFijo>('/billeteras/tasa-plazo-fijo', {
+      params: { entidad_id: entidadId },
+      signal,
+    })
+    return data
+  },
+
   estimarRendimiento: async (
-    params: { saldo: number; entidad_id?: string | null; nivel?: string | null; tna?: number | null },
+    params: {
+      saldo: number
+      entidad_id?: string | null
+      nivel?: string | null
+      tna?: number | null
+      moneda?: string
+      tipo_cuenta?: TipoCuenta
+    },
     signal?: AbortSignal
   ): Promise<EstimacionRendimiento> => {
     const { data } = await api.get<EstimacionRendimiento>('/billeteras/estimar-rendimiento', {
@@ -92,8 +119,8 @@ const billeteraService = {
     es_inversion?: boolean
     tna?: number | null
     bank_id?: string | null
-    fecha_saldo?: string | null
-  }) => {
+    contenedor_id?: string | null
+  } & DatosDeCuenta) => {
     const { data } = await api.post<Billetera>('/billeteras', payload)
     invalidateBilleteras()
     return data
@@ -111,7 +138,7 @@ const billeteraService = {
       estado?: string
       bank_id?: string | null
       nivel_tasa?: string | null
-    }
+    } & DatosDeCuenta
   ) => {
     const { data } = await api.put<Billetera>(`/billeteras/${id}`, payload)
     invalidateBilleteras()
@@ -178,31 +205,6 @@ const billeteraService = {
 
   desarchivar: async (id: string) => {
     const { data } = await api.post<Billetera>(`/billeteras/${id}/desarchivar`)
-    invalidateBilleteras()
-    return data
-  },
-
-  previsualizarFechaSaldo: async (
-    id: string,
-    fecha_saldo: string,
-    signal?: AbortSignal
-  ): Promise<PrevisualizarFechaSaldoResponse> => {
-    const { data } = await api.post<PrevisualizarFechaSaldoResponse>(
-      `/billeteras/${id}/fecha-saldo/previsualizar`,
-      { fecha_saldo },
-      { signal }
-    )
-    return data
-  },
-
-  cambiarFechaSaldo: async (
-    id: string,
-    fecha_saldo: string
-  ): Promise<Billetera> => {
-    const { data } = await api.patch<Billetera>(
-      `/billeteras/${id}/fecha-saldo`,
-      { fecha_saldo }
-    )
     invalidateBilleteras()
     return data
   },

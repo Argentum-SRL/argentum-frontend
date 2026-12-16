@@ -4,6 +4,7 @@ import type { TarjetaCredito, Billetera } from '@/types'
 import { formatMonto } from '@/utils/format'
 import { sortBilleteras } from '@/lib/utils/billeteras.utils'
 import styles from './ImportacionResumenSection.module.css'
+import { cuentasPara, nombreCuenta } from '@/lib/utils/cuentas.utils'
 
 interface SeleccionTarjetaYBilleteraProps {
   tarjetas: TarjetaCredito[]
@@ -24,7 +25,9 @@ export const SeleccionTarjetaYBilletera: React.FC<SeleccionTarjetaYBilleteraProp
 }) => {
   const activeTarjetas = tarjetas.filter(t => t.estado === 'activa')
   const activeArsBilleteras = sortBilleteras(
-    billeteras.filter(b => b.estado === 'activa' && b.moneda === 'ARS'),
+    cuentasPara(billeteras, 'pago_tarjeta').filter(
+      b => b.estado === 'activa' && b.moneda === 'ARS'
+    ),
     'ARS'
   )
 
@@ -61,7 +64,7 @@ export const SeleccionTarjetaYBilletera: React.FC<SeleccionTarjetaYBilleteraProp
 
   const optionsBilleteras = activeArsBilleteras.map(b => ({
     value: b.id,
-    label: `${b.nombre} - Saldo: ${formatMonto(b.saldo_actual, b.moneda)}`,
+    label: `${nombreCuenta(b)} - Saldo: ${formatMonto(b.saldo_actual, b.moneda)}`,
   }))
 
   return (

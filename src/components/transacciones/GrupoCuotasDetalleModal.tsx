@@ -28,6 +28,7 @@ import ReintegroBloque, { ReintegroSwitchCard } from './ReintegroBloque'
 import { useReintegro } from './useReintegro'
 import { sileo } from 'sileo'
 import { getErrorMessage } from '@/utils/errorMessages'
+import { nombreCuenta } from '@/lib/utils/cuentas.utils'
 
 export interface GrupoCuotasDetalleModalProps {
   selectedGrupo: GrupoCuotasResumen | null
@@ -83,7 +84,9 @@ export default function GrupoCuotasDetalleModal({
   detailWalletsCarouselRef,
 }: GrupoCuotasDetalleModalProps) {
   const billeteraLabelId = useId()
-  const tieneTarjeta = Boolean(selectedGrupo?.tarjeta_nombre || selectedGrupo?.vencimiento_adelanto)
+  // VG2: sin tarjeta no hay resumen al que adelantar; se ofrece prepagar
+  const sinTarjeta = Boolean(selectedGrupo?.sin_tarjeta)
+  const tieneTarjeta = !sinTarjeta && Boolean(selectedGrupo?.tarjeta_nombre || selectedGrupo?.vencimiento_adelanto)
   const esPagoUnico = selectedGrupo ? selectedGrupo.cantidad_cuotas === 1 : false
   const esCancelada = selectedGrupo?.estado === 'cancelado'
   const tienePendientes = Boolean(selectedGrupo && selectedGrupo.cantidad_pendientes > 0 && !esCancelada)
@@ -208,6 +211,12 @@ export default function GrupoCuotasDetalleModal({
                                 <span>{selectedGrupo.tarjeta_nombre}</span>
                               </span>
                             )}
+                            {sinTarjeta && selectedGrupo.billetera_nombre && (
+                              <span className={styles.metaPill}>
+                                <Wallet size={11} strokeWidth={2} aria-hidden="true" />
+                                <span>{selectedGrupo.billetera_nombre}</span>
+                              </span>
+                            )}
                             <span className={styles.metaPill}>
                               {esPagoUnico
                                 ? 'Pago único'
@@ -327,7 +336,8 @@ export default function GrupoCuotasDetalleModal({
                               <div className={styles.noticeBox}>
                                 <Calendar size={13} className={styles.noticeIcon} aria-hidden="true" />
                                 <span>
-                                  Próximo vencimiento: <strong>{formatFecha(selectedGrupo.proximo_vencimiento)}</strong>
+                                  {sinTarjeta ? 'La próxima sale sola el' : 'Próximo vencimiento:'}{' '}
+                                  <strong>{formatFecha(selectedGrupo.proximo_vencimiento)}</strong>
                                   {selectedGrupo.total_pagado > 0 && (
                                     <> · Pagado {formatMonto(selectedGrupo.total_pagado, selectedGrupo.moneda)}</>
                                   )}
@@ -511,7 +521,7 @@ export default function GrupoCuotasDetalleModal({
                                       data-id={b.id}
                                       selected={billeteraSeleccionada === b.id}
                                       onClick={() => setBilleteraSeleccionada(b.id)}
-                                      aria-label={`Seleccionar cuenta ${b.nombre}`}
+                                      aria-label={`Seleccionar cuenta ${nombreCuenta(b)}`}
                                     >
                                       <BilleteraCard
                                         billetera={b}

@@ -7,11 +7,12 @@ import type { Billetera, Categoria } from '@/types'
 import { CategoriaIcon } from '@/components/ui/CategoriaIcon'
 import { useModal } from '@/hooks/useModal'
 import { usePeriodoActual } from '@/hooks/usePeriodoActual'
-import { getBankById, findBankByNombre, getBankLogoUrl, sortBilleteras } from '@/lib/utils/billeteras.utils'
+import { getBankLogoUrl, sortBilleteras, bancoDeCuenta } from '@/lib/utils/billeteras.utils'
 import { DateInput, IconButton } from '@/components/ui'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import { toISODateString } from '@/utils/format'
 import { useViewport } from '@/hooks/useViewport'
+import { nombreCuenta } from '@/lib/utils/cuentas.utils'
 import { useScrollFade } from '@/hooks/useScrollFade'
 
 interface FilterBarProps {
@@ -382,7 +383,7 @@ export default function FilterBar({
         Todas las billeteras
       </button>
       {sortedBilleteras.map(bill => {
-        const bank = bill.bank_id ? getBankById(bill.bank_id) : findBankByNombre(bill.nombre)
+        const bank = bancoDeCuenta(bill)
         const logoUrl = bank ? getBankLogoUrl(bank.logoPath) : ''
         return (
           <button
@@ -405,9 +406,9 @@ export default function FilterBar({
             )}
             <span
               className={styles.popoverItemText}
-              title={bill.es_efectivo ? `Efectivo ${bill.moneda === 'ARS' ? 'Pesos' : 'Dólares'}` : bill.nombre}
+              title={nombreCuenta(bill)}
             >
-              {bill.es_efectivo ? `Efectivo ${bill.moneda === 'ARS' ? 'Pesos' : 'Dólares'}` : bill.nombre}
+              {nombreCuenta(bill)}
             </span>
             {bill.es_principal && (
               <Star size={12} strokeWidth={2.2} className={styles.starIcon} title="Billetera principal" />
@@ -683,10 +684,10 @@ export default function FilterBar({
               <Wallet size={14} className={styles.pillIcon} />
               <span
                 className={styles.pillText}
-                title={activeBilletera ? (activeBilletera.es_efectivo ? `Efectivo ${activeBilletera.moneda === 'ARS' ? 'Pesos' : 'Dólares'}` : activeBilletera.nombre) : 'Billetera'}
+                title={activeBilletera ? (nombreCuenta(activeBilletera)) : 'Billetera'}
               >
                 {activeBilletera 
-                  ? (activeBilletera.es_efectivo ? `Efectivo ${activeBilletera.moneda === 'ARS' ? 'Pesos' : 'Dólares'}` : activeBilletera.nombre)
+                  ? (nombreCuenta(activeBilletera))
                   : 'Billetera'}
               </span>
               <ChevronDown size={14} className={styles.pillChevron} />

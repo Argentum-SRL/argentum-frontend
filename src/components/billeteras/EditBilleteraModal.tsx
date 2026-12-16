@@ -1,5 +1,12 @@
 import { useEffect, useId, useReducer, useRef, useState, useMemo } from 'react'
-import { Pencil, Star, Landmark, ChevronRight, SlidersHorizontal, AlertTriangle } from '@/components/ui/icons'
+import {
+  Pencil,
+  Star,
+  Wallet,
+  ChevronRight,
+  SlidersHorizontal,
+  AlertTriangle,
+} from '@/components/ui/icons'
 import type { Billetera, EntidadTasa } from '@/types'
 import { getBankById, findBankByNombre, getBankLogoUrl, getInitials } from '@/lib/utils/billeteras.utils'
 import type { BankDefinition } from '@/lib/constants/banks'
@@ -7,16 +14,33 @@ import styles from './EditBilleteraModal.module.css'
 import Modal from '@/components/ui/Modal/Modal'
 import { TextoConAyuda, Field, SelectInput, Button, IconButton, ModalFooter, Switch, type SelectOption } from '@/components/ui'
 import { AYUDAS } from '@/data/ayudas'
-import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
-import billeteraService from '@/services/billetera.service'
+import billeteraService, { type DatosDeCuenta } from '@/services/billetera.service'
+import { todayLocal } from '@/components/transacciones/pasosTransaccion'
+import {
+  esPlazoFijo,
+  hermanasDe,
+  nombreCuenta,
+  nombreRepetido,
+  TEXTO_NOMBRE_REPETIDO,
+} from '@/lib/utils/cuentas.utils'
+import {
+  camposDe,
+  camposNuevos,
+  datosEditados,
+  erroresDeCuenta,
+  type CamposCuenta,
+  type ErroresCuenta,
+} from '@/lib/utils/formCuenta.utils'
+import CamposDeCuenta from './CamposDeCuenta'
 
-export interface EditPayload {
+export interface EditPayload extends DatosDeCuenta {
   nombre: string
   es_principal: boolean
-  es_inversion?: boolean
   tna?: number | null
   bank_id?: string | null
   nivel_tasa?: string | null
+  /** Cuenta que se usa si se nombra solo la billetera: se guarda aparte. */
+  principal_en?: string
 }
 
 interface EditBilleteraModalProps {
@@ -70,7 +94,8 @@ function EditLogo({
 interface EditState {
   nombre: string
   esPrincipal: boolean
-  esInversion: boolean
+  cuenta: CamposCuenta
+  porDefecto: boolean
   tna: string
   tnaTouched: boolean
   bankId: string | null
@@ -79,7 +104,6 @@ interface EditState {
   opcionesAvanzadasOpen: boolean
   isSubmitting: boolean
   isEditingName: boolean
-  fieldErrors: Record<string, string>
 }
 
 type EditAction = 
@@ -93,7 +117,8 @@ function editReducer(state: EditState, action: EditAction): EditState {
       return {
         nombre: action.billetera.nombre,
         esPrincipal: action.billetera.es_principal,
-        esInversion: Boolean(action.billetera.es_inversion),
+        cuenta: camposDe(action.billetera),
+        porDefecto: Boolean(action.billetera.principal_de_moneda),
         tna: action.billetera.tna != null ? String(action.billetera.tna) : '',
         tnaTouched: false,
         bankId: initialBankId,
@@ -102,7 +127,6 @@ function editReducer(state: EditState, action: EditAction): EditState {
         opcionesAvanzadasOpen: false,
         isSubmitting: false,
         isEditingName: false,
-        fieldErrors: {},
       }
     }
     case 'SET_FIELD':
@@ -122,7 +146,8 @@ export default function EditBilleteraModal({
   const [state, dispatch] = useReducer(editReducer, {
     nombre: '',
     esPrincipal: false,
-    esInversion: false,
+    cuenta: camposNuevos(''),
+    porDefecto: false,
     tna: '',
     tnaTouched: false,
     bankId: null,
@@ -131,19 +156,20 @@ export default function EditBilleteraModal({
     opcionesAvanzadasOpen: false,
     isSubmitting: false,
     isEditingName: false,
-    fieldErrors: {},
   })
 
   const [entidades, setEntidades] = useState<EntidadTasa[]>([])
-  const formRef = useRef<HTMLFormElement>(null)
-  const uid = useId()
-  const principalSwitchId = `${uid}-principal`
-  const inversionSwitchId = `${uid}-inversion`
+  const [errores, setErrores] = useState<ErroresCuenta>({})
+  const [cuentasHermanas, setCuentasHermanas] = useState<Billetera[]>([])
+  // VD: todas las cuentas de la misma billetera, para avisar al toque si el nombre ya está usado
+  const [cuentasDeLaBilletera, setCuentasDeLaBilletera] = useState<Billetera[]>([])
+  const [hoy] = useState(todayLocal)
 
   const {
     nombre,
     esPrincipal,
-    esInversion,
+    cuenta,
+    porDefecto,
     tna,
     tnaTouched,
     bankId,
@@ -152,10 +178,12 @@ export default function EditBilleteraModal({
     opcionesAvanzadasOpen,
     isSubmitting,
     isEditingName,
-    fieldErrors,
   } = state
 
   const nameInputRef = useRef<HTMLInputElement>(null)
+  const uid = useId()
+  const principalSwitchId = `${uid}-principal`
+  const porDefectoSwitchId = `${uid}-por-defecto`
 
   useEffect(() => {
     if (isOpen && billetera) {
@@ -168,6 +196,25 @@ export default function EditBilleteraModal({
       billeteraService.getEntidades().then(setEntidades).catch(console.error)
     }
   }, [isOpen])
+
+  // Otras cuentas de la misma billetera, para ofrecer "la que se usa si no decís cuál".
+  useEffect(() => {
+    if (!isOpen || !billetera) return
+    billeteraService
+      .list()
+      .then((todas) => {
+        setCuentasHermanas(hermanasDe(billetera, todas))
+        setCuentasDeLaBilletera(
+          billetera.contenedor_id
+            ? todas.filter((b) => b.contenedor_id === billetera.contenedor_id)
+            : []
+        )
+      })
+      .catch(() => {
+        setCuentasHermanas([])
+        setCuentasDeLaBilletera([])
+      })
+  }, [isOpen, billetera])
 
   useEffect(() => {
     if (isEditingName && nameInputRef.current) {
@@ -229,25 +276,40 @@ export default function EditBilleteraModal({
     return null
   }, [entidadSeleccionada, nivelTasa])
 
+  const esDiaADia = cuenta.tipo === 'dia_a_dia'
+  const muestraPorDefecto = esDiaADia && cuentasHermanas.length > 0
+  const nombreTomado =
+    billetera != null &&
+    nombreRepetido(nombre.trim() || billetera.nombre, cuentasDeLaBilletera, billetera.id)
   const muestraAdvertencia = esPrincipal && !billetera?.es_principal && billeteraPrincipalActual
 
   if (!isOpen || !billetera) return null
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (isSubmitting) return
-    dispatch({ type: 'SET_FIELD', field: 'fieldErrors', value: {} })
     const trimmedNombre = nombre.trim() || billetera.nombre
-    if (!trimmedNombre) return
+    if (isSubmitting) return
+    if (!trimmedNombre || nombreTomado) return
+    // El monto de un plazo fijo ya cargado no se toca; la tasa sí. Si sus fechas no cambian,
+    // el plazo de 30 días a 10 años no se controla (VD).
+    const faltan = erroresDeCuenta(cuenta, hoy, {
+      pfInicio: billetera.pf_fecha_constitucion ?? '',
+      pfVence: billetera.pf_fecha_vencimiento ?? '',
+    })
+    setErrores(faltan)
+    if (Object.keys(faltan).length > 0) return
     dispatch({ type: 'SET_FIELD', field: 'isSubmitting', value: true })
     try {
       const payload: EditPayload = {
         nombre: trimmedNombre,
-        es_principal: esPrincipal,
-        es_inversion: esInversion,
+        es_principal: esDiaADia && esPrincipal,
+        ...(billetera.es_efectivo ? {} : datosEditados(billetera, cuenta)),
+      }
+      if (muestraPorDefecto && porDefecto && !billetera.principal_de_moneda) {
+        payload.principal_en = billetera.contenedor_id ?? undefined
       }
 
-      if (!billetera.es_efectivo) {
+      if (!billetera.es_efectivo && !cuenta.plazoFijo) {
         const currentNivel = billetera.nivel_tasa || null
         if (nivelTasaTouched && nivelTasa !== currentNivel) {
           payload.nivel_tasa = nivelTasa
@@ -272,26 +334,6 @@ export default function EditBilleteraModal({
 
       await onEditar(billetera.id, payload)
       onClose()
-    } catch (err) {
-      const porCampo = erroresPorCampo(err)
-      if (Object.keys(porCampo).length > 0) {
-        dispatch({ type: 'SET_FIELD', field: 'fieldErrors', value: porCampo })
-        if (porCampo.tna || porCampo.nivel_tasa) {
-          dispatch({ type: 'SET_FIELD', field: 'opcionesAvanzadasOpen', value: true })
-        }
-        if (porCampo.nombre) {
-          dispatch({ type: 'SET_FIELD', field: 'isEditingName', value: true })
-        }
-        requestAnimationFrame(() => {
-          enfocarPrimerError(formRef.current, [
-            porCampo.tna ? 'edit-tna-propia' : '',
-            porCampo.nivel_tasa ? 'edit-nivel' : '',
-            ...Object.keys(porCampo),
-          ].filter(Boolean))
-        })
-        return
-      }
-      throw err
     } finally {
       dispatch({ type: 'SET_FIELD', field: 'isSubmitting', value: false })
     }
@@ -325,7 +367,7 @@ export default function EditBilleteraModal({
               variant="primary"
               fullWidth
               loading={isSubmitting}
-              disabled={!nombre.trim()}
+              disabled={!nombre.trim() || nombreTomado}
             >
               Guardar cambios
             </Button>
@@ -334,7 +376,6 @@ export default function EditBilleteraModal({
       }
     >
       <form
-        ref={formRef}
         id="edit-billetera-form"
         onSubmit={handleSubmit}
         noValidate
@@ -357,7 +398,6 @@ export default function EditBilleteraModal({
                     <div className={styles.bankPreviewInputWrapper}>
                       <input
                         ref={nameInputRef}
-                        name="nombre"
                         type="text"
                         aria-label="Nombre de la billetera"
                         className={styles.bankPreviewNombreInput}
@@ -402,6 +442,11 @@ export default function EditBilleteraModal({
                     </button>
                   )}
                 </div>
+                {nombreTomado && (
+                  <span className={styles.nombreError} role="alert">
+                    {TEXTO_NOMBRE_REPETIDO}
+                  </span>
+                )}
               </div>
             </div>
 
@@ -415,8 +460,42 @@ export default function EditBilleteraModal({
 
           {/* Campos del form agrupados en formFields */}
           <div className={styles.formFields} data-modal-stack>
+            {muestraPorDefecto && (
+              <p className={styles.settingSub}>
+                <TextoConAyuda
+                  texto="Esta billetera tiene varias cuentas"
+                  ayuda={AYUDAS.cuentaSiSoloNombras}
+                />
+              </p>
+            )}
+
+            {/* Tipo de cuenta: el efectivo es siempre del día a día */}
+            {!billetera.es_efectivo && (
+              <CamposDeCuenta
+                campos={cuenta}
+                onCambiar={(cambio) => {
+                  dispatch({ type: 'SET_FIELD', field: 'cuenta', value: { ...cuenta, ...cambio } })
+                  setErrores({})
+                }}
+                moneda={billetera.moneda}
+                errores={errores}
+                hoy={hoy}
+                permitePlazoFijo={esPlazoFijo(billetera)}
+                montoFijo
+              />
+            )}
+            {cuenta.tipo === 'inversion' && (
+              <p className={styles.settingSub}>
+                <TextoConAyuda
+                  texto="No suma a tu saldo ni sirve para pagar"
+                  ayuda={AYUDAS.cuentaInversion}
+                />
+              </p>
+            )}
+
             <div className={styles.settingsCardsList} data-modal-options>
-              {/* Card 1: Marcar como principal */}
+              {/* Card 1: Marcar como principal (solo cuentas del día a día) */}
+              {esDiaADia && (
               <div
                 className={`${styles.settingCard} ${
                   esPrincipal ? styles.settingCardActiveGold : ''
@@ -446,43 +525,43 @@ export default function EditBilleteraModal({
                   aria-label="Marcar como billetera principal"
                 />
               </div>
+              )}
 
-              {/* Card 2: Cuenta de inversión */}
-              <div
-                className={`${styles.settingCard} ${
-                  esInversion ? styles.settingCardActiveGreen : ''
-                }`}
-              >
+              {/* Card 2: cuenta que se usa si se nombra solo la billetera */}
+              {muestraPorDefecto && (
                 <div
-                  className={`${styles.settingIconBox} ${
-                    esInversion ? styles.iconBoxGreen : styles.iconBoxDefault
+                  className={`${styles.settingCard} ${
+                    porDefecto ? styles.settingCardActiveGreen : ''
                   }`}
                 >
-                  <Landmark size={18} strokeWidth={2} />
-                </div>
-                <div className={styles.settingInfo}>
-                  <div className={styles.settingLabelRow}>
-                    <label htmlFor={inversionSwitchId} className={styles.settingLabel}>Cuenta de inversión</label>
-                    {esInversion && <span className={styles.badgePillGreen}>Inversión</span>}
+                  <div
+                    className={`${styles.settingIconBox} ${
+                      porDefecto ? styles.iconBoxGreen : styles.iconBoxDefault
+                    }`}
+                  >
+                    <Wallet size={18} strokeWidth={2} />
                   </div>
-                  <span className={styles.settingSub}>
-                    <TextoConAyuda
-                      texto="Para rendimientos o ahorro a largo plazo"
-                      ayuda={AYUDAS.cuentaInversion}
-                    />
-                  </span>
+                  <div className={styles.settingInfo}>
+                    <label htmlFor={porDefectoSwitchId} className={styles.settingLabel}>Usar si no decís la cuenta</label>
+                    <span className={styles.settingSub}>
+                      {porDefecto ? 'Es esta.' : 'Hoy es otra cuenta de la billetera.'}
+                    </span>
+                  </div>
+                  <Switch
+                    id={porDefectoSwitchId}
+                    size="sm"
+                    checked={porDefecto}
+                    onChange={(checked) => {
+                      // Solo se puede elegir esta; para dejar de usarla se elige otra cuenta
+                      if (checked) dispatch({ type: 'SET_FIELD', field: 'porDefecto', value: true })
+                    }}
+                    aria-label="Usar esta cuenta si nombrás solo la billetera"
+                  />
                 </div>
-                <Switch
-                  id={inversionSwitchId}
-                  size="sm"
-                  checked={esInversion}
-                  onChange={(checked) => dispatch({ type: 'SET_FIELD', field: 'esInversion', value: checked })}
-                  aria-label="Marcar como cuenta de inversión"
-                />
-              </div>
+              )}
 
               {/* Card 3: Opciones avanzadas — plegable, solo si no es efectivo */}
-              {!billetera.es_efectivo && (
+              {!billetera.es_efectivo && !cuenta.plazoFijo && (
                 <button
                   type="button"
                   className={`${styles.settingCard} ${styles.settingCardClickable} ${
@@ -515,7 +594,7 @@ export default function EditBilleteraModal({
             </div>
 
             {/* Contenido desplegable de Opciones avanzadas */}
-            {!billetera.es_efectivo && opcionesAvanzadasOpen && (
+            {!billetera.es_efectivo && !cuenta.plazoFijo && opcionesAvanzadasOpen && (
               <div className={styles.opcionesAvanzadasContent} data-modal-block>
                 {/* 1. Selector Nivel de tasa (solo si la entidad tiene niveles) */}
                 {tieneNiveles && (
@@ -527,13 +606,9 @@ export default function EditBilleteraModal({
                       onChange={(val) => {
                         dispatch({ type: 'SET_FIELD', field: 'nivelTasa', value: val === '' ? null : val })
                         dispatch({ type: 'SET_FIELD', field: 'nivelTasaTouched', value: true })
-                        if (fieldErrors.nivel_tasa) {
-                          dispatch({ type: 'SET_FIELD', field: 'fieldErrors', value: { ...fieldErrors, nivel_tasa: '' } })
-                        }
                       }}
                       options={selectOptions}
                       placeholder="Seleccionar nivel..."
-                      error={fieldErrors.nivel_tasa}
                     />
                     {opcionSeleccionada?.condiciones && (
                       <div className={styles.condicionesCard}>
@@ -553,7 +628,6 @@ export default function EditBilleteraModal({
                   </span>
                   <Field
                     id="edit-tna-propia"
-                    name="tna"
                     label="Tasa propia (% por año)"
                     type="number"
                     inputMode="decimal"
@@ -565,11 +639,7 @@ export default function EditBilleteraModal({
                     onChange={(val) => {
                       dispatch({ type: 'SET_FIELD', field: 'tna', value: val })
                       dispatch({ type: 'SET_FIELD', field: 'tnaTouched', value: true })
-                      if (fieldErrors.tna) {
-                        dispatch({ type: 'SET_FIELD', field: 'fieldErrors', value: { ...fieldErrors, tna: '' } })
-                      }
                     }}
-                    error={fieldErrors.tna}
                     rightSlot={<span className={styles.tnaSuffix}>%</span>}
                     hint="Si la cargás, reemplaza la tasa automática."
                     className={styles.tnaField}
@@ -601,12 +671,15 @@ export default function EditBilleteraModal({
                 </span>
                 <p className={styles.warningText}>
                   Esto va a quitar el estado principal de{' '}
-                  <strong>{billeteraPrincipalActual?.nombre}</strong>.
+                  <strong>
+                    {billeteraPrincipalActual && nombreCuenta(billeteraPrincipalActual)}
+                  </strong>.
                 </p>
               </div>
             )}
           </div>
         </div>
+
       </form>
     </Modal>
   )

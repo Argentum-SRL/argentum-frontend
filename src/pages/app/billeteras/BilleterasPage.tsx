@@ -7,7 +7,7 @@ import { sileo } from 'sileo'
 import { useModal } from '@/hooks/useModal'
 import { useNotificaciones } from '@/hooks/useNotificaciones'
 import { useViewport } from '@/hooks/useViewport'
-import { getErrorMessage } from '@/utils/errorMessages'
+import { getErrorMessage, isRequestCanceled } from '@/utils/errorMessages'
 import { sortBilleteras } from '@/lib/utils/billeteras.utils'
 import { formatMonto, formatMontoCorto } from '@/utils/format'
 import BilleteraCard, { NuevaBilleteraCard } from '@/components/billeteras/BilleteraCard'
@@ -27,7 +27,7 @@ import type {
   TotalesBilleterasResponse,
 } from '@/types'
 import styles from './BilleterasPage.module.css'
-import { EmptyState, MontoFit, PageSummaryBar, CardsGridSkeleton, Button } from '@/components/ui'
+import { EmptyState, ErrorState, MontoFit, PageSummaryBar, CardsGridSkeleton, Button } from '@/components/ui'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import { TransferenciaModal, TransferenciasTab } from '@/components/transferencias'
 import transferenciaService from '@/services/transferencia.service'
@@ -70,6 +70,10 @@ export default function BilleterasPage() {
   const [totalesServidor, setTotalesServidor] =
     useState<TotalesBilleterasResponse | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [transferenciasError, setTransferenciasError] = useState<string | null>(null)
+  const hasBilleterasRef = useRef(false)
+  const hasTransferenciasRef = useRef(false)
   const [desarchivandoIds, setDesarchivandoIds] = useState<Set<string>>(() => new Set())
   const desarchivandoIdsRef = useRef<Set<string>>(new Set())
 
@@ -80,6 +84,7 @@ export default function BilleterasPage() {
 
   const fetchPageData = useCallback(async (signal?: AbortSignal) => {
     setIsLoading(true)
+    setLoadError(null)
     try {
       const [bRes, cRes, tRes, contRes] = await Promise.all([
         billeteraService.list(signal),
@@ -96,18 +101,22 @@ export default function BilleterasPage() {
           saldo_actual: Number(d.saldo_actual),
           saldo_inicial: Number(d.saldo_inicial)
         })))
+        hasBilleterasRef.current = bRes.length > 0
       }
       setCotizacion(cRes)
       setTotalesServidor(tRes)
       setContenedores(contRes)
     } catch (err) {
-      if (err instanceof Error && (err.name === 'AbortError' || err.name === 'CanceledError')) {
+      if (isRequestCanceled(err, signal)) {
         return
       }
       console.error('Error fetching billeteras data:', err)
-            sileo.error({
-        title: getErrorMessage(err, 'No se pudieron cargar los datos. Probá de nuevo.'),
-      })
+      const msg = getErrorMessage(err, 'No se pudieron cargar los datos. Probá de nuevo.')
+      if (hasBilleterasRef.current) {
+        sileo.error({ title: msg })
+      } else {
+        setLoadError(msg)
+      }
     } finally {
       if (!signal?.aborted) {
         setIsLoading(false)
@@ -115,23 +124,41 @@ export default function BilleterasPage() {
     }
   }, [])
 
+  const handleRetryPageData = useCallback(() => {
+    if (isLoading) return
+    setLoadError(null)
+    void fetchPageData()
+  }, [isLoading, fetchPageData])
+
   const fetchTransferenciasData = useCallback(async (signal?: AbortSignal) => {
     setLoadingTransferencias(true)
+    setTransferenciasError(null)
     try {
       const data = await transferenciaService.getTransferencias()
       if (signal?.aborted) return
       setTransferencias(data)
+      hasTransferenciasRef.current = data.length > 0
     } catch (err) {
+      if (isRequestCanceled(err, signal)) return
       console.error('Error fetching transferencias:', err)
-            sileo.error({
-        title: getErrorMessage(err, 'No se pudieron cargar las transferencias. Probá de nuevo.'),
-      })
+      const msg = getErrorMessage(err, 'No se pudieron cargar las transferencias. Probá de nuevo.')
+      if (hasTransferenciasRef.current) {
+        sileo.error({ title: msg })
+      } else {
+        setTransferenciasError(msg)
+      }
     } finally {
       if (!signal?.aborted) {
         setLoadingTransferencias(false)
       }
     }
   }, [])
+
+  const handleRetryTransferencias = useCallback(() => {
+    if (loadingTransferencias) return
+    setTransferenciasError(null)
+    void fetchTransferenciasData()
+  }, [loadingTransferencias, fetchTransferenciasData])
 
   useEffect(() => {
     if (activeTab === 'transferencias') {
@@ -517,9 +544,16 @@ export default function BilleterasPage() {
               <AvisoUnion key={c.id} contenedor={c} onResuelto={() => void fetchPageData()} />
             ))}
 
-          {/* ── Grid / Skeleton / Estado vacío ────────────────────────────────── */}
-          {isLoading ? (
+          {/* ── Grid / Skeleton / Error / Estado vacío ───────────────────────── */}
+          {isLoading && billeteras.length === 0 ? (
             <CardsGridSkeleton count={4} />
+          ) : loadError && billeteras.length === 0 ? (
+            <ErrorState
+              title="No se pudieron cargar tus billeteras."
+              description={loadError}
+              onRetry={handleRetryPageData}
+              retrying={isLoading}
+            />
           ) : billeterasActivas.length === 0 ? (
             <EstadoVacio onCrear={openCrearModal} />
           ) : (
@@ -578,6 +612,13 @@ export default function BilleterasPage() {
             </div>
           )}
         </>
+      ) : transferenciasError && transferencias.length === 0 ? (
+        <ErrorState
+          title="No se pudieron cargar las transferencias."
+          description={transferenciasError}
+          onRetry={handleRetryTransferencias}
+          retrying={loadingTransferencias}
+        />
       ) : (
         <TransferenciasTab
           transferencias={transferencias}

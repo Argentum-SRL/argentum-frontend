@@ -1,7 +1,10 @@
-import { useState, useEffect, useCallback, useMemo } from 'react'
-import { Download, SlidersHorizontal, FileSpreadsheet, ChevronLeft } from '@/components/ui/icons'
-import { IconButton } from '@/components/ui'
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
+import { Download, SlidersHorizontal } from '@/components/ui/icons'
+import { ErrorState, IconButton } from '@/components/ui'
+import { sileo } from 'sileo'
+import { getErrorMessage, isRequestCanceled } from '@/utils/errorMessages'
 import SegmentedControl, { type SegmentedControlOption } from '@/components/ui/SegmentedControl'
+import AnalisisHeader from './AnalisisHeader'
 import NumerosPrincipales from './NumerosPrincipales'
 import FiltrosAnalisis from './FiltrosAnalisis.tsx'
 import DescargarAnalisisModal from './DescargarAnalisisModal'
@@ -67,6 +70,8 @@ export default function AnalisisPage() {
   // Datos
   const [data, setData] = useState<AnalisisResumenResponse | null>(null)
   const [loading, setLoading] = useState<boolean>(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const hasDataRef = useRef(false)
 
   const { lastDataUpdate } = useNotificaciones()
 
@@ -90,6 +95,7 @@ export default function AnalisisPage() {
   const fetchResumen = useCallback(
     async (signal?: AbortSignal) => {
       setLoading(true)
+      setLoadError(null)
       const minLoaderDelay = new Promise<void>((resolve) => {
         const t = setTimeout(resolve, 260)
         signal?.addEventListener('abort', () => {
@@ -105,9 +111,19 @@ export default function AnalisisPage() {
         ])
         if (!signal?.aborted) {
           setData(res)
+          hasDataRef.current = true
         }
-      } catch {
-        // Silencioso en cancelación
+      } catch (err) {
+        if (isRequestCanceled(err, signal)) {
+          return
+        }
+        console.error('Error al cargar análisis:', err)
+        const msg = getErrorMessage(err, 'No se pudo cargar el análisis. Probá de nuevo.')
+        if (hasDataRef.current) {
+          sileo.error({ title: msg })
+        } else {
+          setLoadError(msg)
+        }
       } finally {
         if (!signal?.aborted) {
           setLoading(false)
@@ -116,6 +132,12 @@ export default function AnalisisPage() {
     },
     [resumenParams]
   )
+
+  const handleRetryResumen = useCallback(() => {
+    if (loading) return
+    setLoadError(null)
+    void fetchResumen()
+  }, [loading, fetchResumen])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -151,9 +173,13 @@ export default function AnalisisPage() {
   const esInformes = vistaActiva === 'informes'
   const cantOps = data?.kpis.cantidad_operaciones ?? 0
   const textoMovimientos = cantOps === 1 ? '1 movimiento' : `${cantOps} movimientos`
-  const subtituloDesktop = `${data?.periodo_seleccionado.etiqueta ?? 'Cargando...'} · ${textoMovimientos}`
+  const subtituloDesktop = loadError && !data
+    ? 'No se pudo cargar el período'
+    : `${data?.periodo_seleccionado.etiqueta ?? 'Cargando...'} · ${textoMovimientos}`
   const rangoMobile = data?.periodo_seleccionado.etiqueta.match(/\(([^)]+)\)/)?.[1]
-  const subtituloMobile = `${rangoMobile ?? data?.periodo_seleccionado.etiqueta ?? 'Cargando...'} · ${textoMovimientos}`
+  const subtituloMobile = loadError && !data
+    ? 'No se pudo cargar el período'
+    : `${rangoMobile ?? data?.periodo_seleccionado.etiqueta ?? 'Cargando...'} · ${textoMovimientos}`
   const mostrarSidebar = sidebarOpen && !esInformes
 
   const nombresParaDescarga = useMemo(() => {
@@ -190,80 +216,17 @@ export default function AnalisisPage() {
   return (
     <div className={styles.page}>
       {/* 1. Encabezado */}
-      <header className={styles.pageHeader}>
-        {headerInforme ? (
-          <div className={styles.informeHeaderGroup}>
-            <IconButton
-              variant="subtle"
-              size="md"
-              onClick={headerInforme.onVolver}
-              title="Atrás"
-              aria-label="Atrás"
-            >
-              <ChevronLeft size={18} aria-hidden="true" />
-            </IconButton>
-            <div className={styles.titleGroup}>
-              <h1 title={headerInforme.nombre}>{headerInforme.nombre}</h1>
-            </div>
-          </div>
-        ) : (
-          <div className={styles.titleGroup}>
-            <h1 title={esInformes ? 'Mis Informes Personalizados' : 'Análisis'}>
-              {esInformes ? 'Mis Informes Personalizados' : 'Análisis'}
-            </h1>
-            <p
-              className={styles.subtitle}
-              title={esInformes ? 'Reportes a medida exportables a Excel o PDF' : subtituloDesktop}
-            >
-              <span className={styles.subtitleDesktop}>
-                {esInformes ? 'Reportes a medida exportables a Excel o PDF' : subtituloDesktop}
-              </span>
-              {!esInformes && <span className={styles.subtitleMobile}>{subtituloMobile}</span>}
-            </p>
-          </div>
-        )}
-
-        <div className={styles.headerActions}>
-          {!esInformes && (
-            <button
-              type="button"
-              className={`${styles.btnGhost} ${mostrarSidebar ? styles.btnGhostActive : ''}`}
-              onClick={() => setSidebarOpen((prev) => !prev)}
-              aria-label={mostrarSidebar ? 'Ocultar filtros' : 'Filtros'}
-              title={mostrarSidebar ? 'Ocultar filtros' : 'Filtros'}
-            >
-              <SlidersHorizontal size={16} className={styles.btnIcon} />
-              <span className={styles.btnText}>
-                {mostrarSidebar ? 'Ocultar filtros' : 'Filtros'}
-              </span>
-            </button>
-          )}
-
-          <button
-            type="button"
-            className={`${styles.btnGhost} ${vistaActiva === 'informes' ? styles.btnGhostActive : ''}`}
-            onClick={() => setVistaActiva((prev) => (prev === 'informes' ? 'evolucion' : 'informes'))}
-            aria-label="Mis informes"
-            title="Mis informes"
-          >
-            <FileSpreadsheet size={16} className={styles.btnIcon} />
-            <span className={styles.btnText}>Mis informes</span>
-          </button>
-
-          {pedidoDescarga !== null && (
-            <button
-              type="button"
-              className={styles.btnGhost}
-              onClick={() => setDescargarModalOpen(true)}
-              aria-label="Descargar"
-              title="Descargar análisis"
-            >
-              <Download size={16} className={styles.btnIcon} />
-              <span className={styles.btnText}>Descargar</span>
-            </button>
-          )}
-        </div>
-      </header>
+      <AnalisisHeader
+        headerInforme={headerInforme}
+        esInformes={esInformes}
+        subtituloDesktop={subtituloDesktop}
+        subtituloMobile={subtituloMobile}
+        mostrarSidebar={mostrarSidebar}
+        onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
+        onToggleInformes={() => setVistaActiva((prev) => (prev === 'informes' ? 'evolucion' : 'informes'))}
+        puedeDescargar={pedidoDescarga !== null}
+        onAbrirDescarga={() => setDescargarModalOpen(true)}
+      />
 
       {/* 2. Grilla con Escenario y Panel Lateral Colapsable */}
       <div
@@ -318,42 +281,53 @@ export default function AnalisisPage() {
 
           {/* Tarjeta de visualización activa */}
           <div className={styles.cardSection}>
-            {vistaActiva === 'evolucion' && (
-              <EvolucionCiclosCard
-                serie={data?.serie_ciclos ?? []}
-                monedaVisual={monedaVisual}
-                promedioHistoricoGastos={data?.kpis.promedio_gasto_ciclo ?? null}
-                modoGrafico={modoEvolucion}
-                onModoGraficoChange={setModoEvolucion}
-                modoBarrasCustomExterno={modoBarrasCustom}
-                onModoBarrasCustomChange={setModoBarrasCustom}
-                seriesPersonalizadas={seriesPersonalizadas}
-                loading={loading}
-                onOpenEditorSeries={() => setEditorSeriesOpen(true)}
-                onResetSeries={() => setSeriesPersonalizadas([])}
-                ocultarControlesHeader
-                collapsible={false}
-                pesosDeHoy={pesosDeHoy}
-                onPesosDeHoyChange={setPesosDeHoy}
-                pesosDeHoyInfo={data?.pesos_de_hoy}
+            {!loading && loadError && !data && (vistaActiva === 'evolucion' || vistaActiva === 'categorias') ? (
+              <ErrorState
+                title="No se pudo cargar el análisis."
+                description={loadError}
+                onRetry={handleRetryResumen}
+                retrying={loading}
               />
-            )}
+            ) : (
+              <>
+                {vistaActiva === 'evolucion' && (
+                  <EvolucionCiclosCard
+                    serie={data?.serie_ciclos ?? []}
+                    monedaVisual={monedaVisual}
+                    promedioHistoricoGastos={data?.kpis.promedio_gasto_ciclo ?? null}
+                    modoGrafico={modoEvolucion}
+                    onModoGraficoChange={setModoEvolucion}
+                    modoBarrasCustomExterno={modoBarrasCustom}
+                    onModoBarrasCustomChange={setModoBarrasCustom}
+                    seriesPersonalizadas={seriesPersonalizadas}
+                    loading={loading}
+                    onOpenEditorSeries={() => setEditorSeriesOpen(true)}
+                    onResetSeries={() => setSeriesPersonalizadas([])}
+                    ocultarControlesHeader
+                    collapsible={false}
+                    pesosDeHoy={pesosDeHoy}
+                    onPesosDeHoyChange={setPesosDeHoy}
+                    pesosDeHoyInfo={data?.pesos_de_hoy}
+                  />
+                )}
 
-            {vistaActiva === 'categorias' && (
-              <DesgloseCategoriasCard
-                categorias={data?.desglose_categorias ?? []}
-                comercios={data?.desglose_comercios ?? []}
-                agruparPor={agruparPor}
-                onAgruparPorChange={setAgruparPor}
-                monedaVisual={monedaVisual}
-                gastoTotal={data?.kpis.gastos_totales ?? 0}
-                queryParams={queryParams}
-                vistaModoExterno={modoCategorias}
-                onVistaModoChange={setModoCategorias}
-                loading={loading}
-                ocultarControlesHeader
-                collapsible={false}
-              />
+                {vistaActiva === 'categorias' && (
+                  <DesgloseCategoriasCard
+                    categorias={data?.desglose_categorias ?? []}
+                    comercios={data?.desglose_comercios ?? []}
+                    agruparPor={agruparPor}
+                    onAgruparPorChange={setAgruparPor}
+                    monedaVisual={monedaVisual}
+                    gastoTotal={data?.kpis.gastos_totales ?? 0}
+                    queryParams={queryParams}
+                    vistaModoExterno={modoCategorias}
+                    onVistaModoChange={setModoCategorias}
+                    loading={loading}
+                    ocultarControlesHeader
+                    collapsible={false}
+                  />
+                )}
+              </>
             )}
 
             {vistaActiva === 'comparativa' && (

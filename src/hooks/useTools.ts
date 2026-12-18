@@ -241,9 +241,12 @@ export const useTools = (
   };
 
   const financialContextPedidoRef = useRef(false);
+  const financialContextLoadingRef = useRef(false);
 
   const loadFinancialContext = useCallback(async () => {
+    if (financialContextLoadingRef.current) return;
     financialContextPedidoRef.current = true;
+    financialContextLoadingRef.current = true;
     setFinancialContextLoading(true);
     setFinancialContextError(false);
     try {
@@ -254,6 +257,7 @@ export const useTools = (
       setFinancialContextError(true);
       sileo.error({ title: 'No se pudieron cargar tus datos. Probá de nuevo.' });
     } finally {
+      financialContextLoadingRef.current = false;
       setFinancialContextLoading(false);
     }
   }, []);

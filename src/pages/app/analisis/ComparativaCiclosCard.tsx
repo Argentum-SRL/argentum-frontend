@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo, useId } from 'react'
+import { useState, useEffect, useCallback, useMemo, useId, useRef } from 'react'
 import {
   ResponsiveContainer,
   BarChart,
@@ -11,7 +11,9 @@ import {
 } from 'recharts'
 import { ArrowLeftRight, TrendingDown, TrendingUp } from '@/components/ui/icons'
 import SegmentedControl from '@/components/ui/SegmentedControl'
-import { SelectInput, CollapseToggle, Button, type SelectOption } from '@/components/ui'
+import { SelectInput, CollapseToggle, Button, ErrorState, type SelectOption } from '@/components/ui'
+import { sileo } from 'sileo'
+import { getErrorMessage, isRequestCanceled } from '@/utils/errorMessages'
 import { CategoriaIcon } from '@/components/ui/CategoriaIcon'
 import analisisService, {
   type AnalisisQueryParams,
@@ -90,9 +92,13 @@ export default function ComparativaCiclosCard({
     return () => mq.removeEventListener('change', handler)
   }, [])
 
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const hasDataRef = useRef(false)
+
   const fetchComparativa = useCallback(
     async (signal?: AbortSignal) => {
       setLoading(true)
+      setLoadError(null)
       const minLoaderDelay = new Promise<void>((resolve) => {
         const t = setTimeout(resolve, 260)
         signal?.addEventListener('abort', () => {
@@ -115,14 +121,24 @@ export default function ComparativaCiclosCard({
         ])
         if (!signal?.aborted) {
           setData(res)
+          hasDataRef.current = true
           const finalA = cicloAKey || res.ciclo_a?.clave || ''
           const finalB = cicloBKey || res.ciclo_b?.clave || ''
           if (!cicloAKey && res.ciclo_a?.clave) setCicloAKey(res.ciclo_a.clave)
           if (!cicloBKey && res.ciclo_b?.clave) setCicloBKey(res.ciclo_b.clave)
           onCiclosChange?.(finalA, finalB)
         }
-      } catch {
-        // Silencioso en cancelación o error de red puntual
+      } catch (err) {
+        if (isRequestCanceled(err, signal)) {
+          return
+        }
+        console.error('Error al cargar comparativa de ciclos:', err)
+        const msg = getErrorMessage(err, 'No se pudo cargar la comparativa. Probá de nuevo.')
+        if (hasDataRef.current) {
+          sileo.error({ title: msg })
+        } else {
+          setLoadError(msg)
+        }
       } finally {
         if (!signal?.aborted) {
           setLoading(false)
@@ -131,6 +147,12 @@ export default function ComparativaCiclosCard({
     },
     [queryParams, cicloAKey, cicloBKey, pesosDeHoy, onCiclosChange]
   )
+
+  const handleRetryComparativa = useCallback(() => {
+    if (loading) return
+    setLoadError(null)
+    void fetchComparativa()
+  }, [loading, fetchComparativa])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -379,6 +401,14 @@ export default function ComparativaCiclosCard({
         <ChartLoadingState
           label="Comparando ciclos"
           sublabel="Calculando diferencias por categoría..."
+        />
+      ) : loadError && !data ? (
+        <ErrorState
+          variant="compact"
+          title="No se pudo cargar la comparativa."
+          description={loadError}
+          onRetry={handleRetryComparativa}
+          retrying={loading}
         />
       ) : !data || data.categorias.length === 0 ? (
         <div className={styles.emptyWrap}>

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useId } from 'react'
+import { useState, useEffect, useCallback, useId, useRef } from 'react'
 import {
   ResponsiveContainer,
   BarChart,
@@ -11,7 +11,9 @@ import {
 } from 'recharts'
 import { Calendar, CreditCard, Sparkles } from '@/components/ui/icons'
 import SegmentedControl from '@/components/ui/SegmentedControl'
-import { Button, CollapseToggle } from '@/components/ui'
+import { Button, CollapseToggle, ErrorState } from '@/components/ui'
+import { sileo } from 'sileo'
+import { getErrorMessage, isRequestCanceled } from '@/utils/errorMessages'
 import analisisService, {
   type MonedaModoAnalisis,
   type ProyeccionCompromisosResponse,
@@ -89,9 +91,13 @@ export default function ProyeccionCuotasCard({
     return () => mq.removeEventListener('change', handler)
   }, [])
 
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const hasDataRef = useRef(false)
+
   const fetchProyeccion = useCallback(
     async (signal?: AbortSignal) => {
       setLoading(true)
+      setLoadError(null)
       const minLoaderDelay = new Promise<void>((resolve) => {
         const t = setTimeout(resolve, 260)
         signal?.addEventListener('abort', () => {
@@ -114,9 +120,19 @@ export default function ProyeccionCuotasCard({
         ])
         if (!signal?.aborted) {
           setData(res)
+          hasDataRef.current = true
         }
-      } catch {
-        // Silencioso en cancelación
+      } catch (err) {
+        if (isRequestCanceled(err, signal)) {
+          return
+        }
+        console.error('Error al cargar proyección de cuotas:', err)
+        const msg = getErrorMessage(err, 'No se pudo cargar la proyección. Probá de nuevo.')
+        if (hasDataRef.current) {
+          sileo.error({ title: msg })
+        } else {
+          setLoadError(msg)
+        }
       } finally {
         if (!signal?.aborted) {
           setLoading(false)
@@ -125,6 +141,12 @@ export default function ProyeccionCuotasCard({
     },
     [monedaModo, horizonte, billeteraId, tarjetaId]
   )
+
+  const handleRetryProyeccion = useCallback(() => {
+    if (loading) return
+    setLoadError(null)
+    void fetchProyeccion()
+  }, [loading, fetchProyeccion])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -256,6 +278,14 @@ export default function ProyeccionCuotasCard({
             <ChartLoadingState
               label="Calculando proyección"
               sublabel="Proyectando cuotas y suscripciones..."
+            />
+          ) : loadError && !data ? (
+            <ErrorState
+              variant="compact"
+              title="No se pudo cargar la proyección."
+              description={loadError}
+              onRetry={handleRetryProyeccion}
+              retrying={loading}
             />
           ) : !data ? (
             <div className={styles.emptyWrap}>

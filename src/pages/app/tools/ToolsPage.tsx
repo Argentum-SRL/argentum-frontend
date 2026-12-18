@@ -45,6 +45,7 @@ export default function ToolsPage() {
     financialContext,
     financialContextLoading,
     financialContextError,
+    loadFinancialContext,
     canAffordForm,
     setCanAffordForm,
     canAffordResult,
@@ -176,6 +177,7 @@ export default function ToolsPage() {
                 context={financialContext}
                 loading={financialContextLoading}
                 error={financialContextError}
+                onRetry={loadFinancialContext}
               />
 
               <div className={pageStyles.canAffordFormsGrid}>

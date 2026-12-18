@@ -34,6 +34,22 @@ function resolverSiCumple(texto: string, fallback: string): string {
 }
 
 /**
+ * Indica si un error corresponde a una cancelación explícita de request
+ * (AbortController / Axios CanceledError / ERR_CANCELED) y no a un fallo real.
+ */
+export function isRequestCanceled(error: unknown, signal?: AbortSignal): boolean {
+  if (signal?.aborted) return true;
+  if (!error || typeof error !== "object") return false;
+  const err = error as { name?: string; code?: string; __CANCEL__?: boolean };
+  return (
+    err.name === "AbortError" ||
+    err.name === "CanceledError" ||
+    err.code === "ERR_CANCELED" ||
+    Boolean(err.__CANCEL__)
+  );
+}
+
+/**
  * Extrae un mensaje legible para el usuario a partir de un error de Axios/API.
  * Usa ERROR_MAP y valida con problemasTextoWeb antes de mostrarlo; si no cumple,
  * devuelve el fallback.

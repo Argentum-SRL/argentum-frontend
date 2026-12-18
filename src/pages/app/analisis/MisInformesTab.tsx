@@ -1,17 +1,14 @@
-import { useState, useEffect, useCallback, useMemo, type ReactNode } from 'react'
-import { Plus, Sparkles, ChevronLeft } from '@/components/ui/icons'
-import { Button, IconButton } from '@/components/ui'
-import ViewerKpisBlock from './ViewerKpisBlock'
+import { useState, useEffect, useCallback, useMemo, useRef, type ReactNode } from 'react'
+import { Plus, ChevronLeft } from '@/components/ui/icons'
+import { Button, ErrorState, IconButton } from '@/components/ui'
 import analisisService, { type AnalisisResumenResponse, type InformePersonalizadoItem } from '@/services/analisis.service'
-import { PLANTILLAS_RAPIDAS, type PlantillaRapidaItem } from './plantillasInforme'
-import { getErrorMessage } from '@/utils/errorMessages'
+import { type PlantillaRapidaItem } from './plantillasInforme'
+import { getErrorMessage, isRequestCanceled } from '@/utils/errorMessages'
 import { sileo } from 'sileo'
-import EvolucionCiclosCard from './EvolucionCiclosCard'
-import DesgloseCategoriasCard from './DesgloseCategoriasCard'
-import ComparativaCiclosCard from './ComparativaCiclosCard'
-import ProyeccionCuotasCard from './ProyeccionCuotasCard'
 import InformeEditor from './InformeEditor'
-import InformeTarjeta, { PlantillaTarjeta } from './InformeTarjeta'
+import InformeTarjeta from './InformeTarjeta'
+import InformeVisorContenido from './InformeVisorContenido'
+import PlantillasInformesSection, { InformeVacioCallout } from './PlantillasInformesSection'
 import { armarPedidoDescarga, type PedidoDescarga } from './descargaAnalisis'
 import styles from './MisInformesTab.module.css'
 
@@ -35,27 +32,48 @@ export default function MisInformesTab({
   const [informes, setInformes] = useState<InformePersonalizadoItem[]>([])
   const [mostrarTodosInformes, setMostrarTodosInformes] = useState<boolean>(false)
   const [loadingList, setLoadingList] = useState<boolean>(true)
+  const [listError, setListError] = useState<string | null>(null)
+  const hasInformesRef = useRef(false)
   const [modoVista, setModoVista] = useState<'galeria' | 'visor'>('galeria')
   const [editorOpen, setEditorOpen] = useState<boolean>(false)
   const [editingInforme, setEditingInforme] = useState<InformePersonalizadoItem | null>(null)
   const [activeInforme, setActiveInforme] = useState<InformePersonalizadoItem | null>(null)
   const [visorData, setVisorData] = useState<AnalisisResumenResponse | null>(null)
   const [loadingVisor, setLoadingVisor] = useState<boolean>(false)
+  const [visorError, setVisorError] = useState<string | null>(null)
+  const hasVisorDataRef = useRef(false)
   const [visorCicloA, setVisorCicloA] = useState<string | undefined>(undefined)
   const [visorCicloB, setVisorCicloB] = useState<string | undefined>(undefined)
   const [visorMeses, setVisorMeses] = useState<number>(6)
 
   const fetchInformes = useCallback(async (signal?: AbortSignal) => {
     setLoadingList(true)
+    setListError(null)
     try {
       const items = await analisisService.getInformes(signal)
-      if (!signal?.aborted) setInformes(items)
-    } catch {
-      // Silencioso en carga inicial
+      if (!signal?.aborted) {
+        setInformes(items)
+        hasInformesRef.current = items.length > 0
+      }
+    } catch (err) {
+      if (isRequestCanceled(err, signal)) return
+      console.error('Error al cargar informes:', err)
+      const msg = getErrorMessage(err, 'No se pudieron cargar los informes. Probá de nuevo.')
+      if (hasInformesRef.current) {
+        sileo.error({ title: msg })
+      } else {
+        setListError(msg)
+      }
     } finally {
       if (!signal?.aborted) setLoadingList(false)
     }
   }, [])
+
+  const handleRetryInformes = useCallback(() => {
+    if (loadingList) return
+    setListError(null)
+    void fetchInformes()
+  }, [loadingList, fetchInformes])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -78,22 +96,47 @@ export default function MisInformesTab({
     }
   }, [activeInforme])
 
+  const fetchVisorData = useCallback(async (signal?: AbortSignal) => {
+    if (!visorQueryParams) return
+    setLoadingVisor(true)
+    setVisorError(null)
+    try {
+      const res = await analisisService.getResumen(visorQueryParams, signal)
+      if (!signal?.aborted) {
+        setVisorData(res)
+        hasVisorDataRef.current = true
+      }
+    } catch (err) {
+      if (isRequestCanceled(err, signal)) return
+      console.error('Error al cargar visor de informe:', err)
+      const msg = getErrorMessage(err, 'No se pudo cargar el informe. Probá de nuevo.')
+      if (hasVisorDataRef.current) {
+        sileo.error({ title: msg })
+      } else {
+        setVisorError(msg)
+      }
+    } finally {
+      if (!signal?.aborted) setLoadingVisor(false)
+    }
+  }, [visorQueryParams])
+
+  const handleRetryVisor = useCallback(() => {
+    if (loadingVisor) return
+    setVisorError(null)
+    void fetchVisorData()
+  }, [loadingVisor, fetchVisorData])
+
   useEffect(() => {
     if (modoVista !== 'visor' || !visorQueryParams) return
     const controller = new AbortController()
     const timer = setTimeout(() => {
-      setLoadingVisor(true)
-      analisisService
-        .getResumen(visorQueryParams, controller.signal)
-        .then((res) => { if (!controller.signal.aborted) setVisorData(res) })
-        .catch(() => { /* Silencioso */ })
-        .finally(() => { if (!controller.signal.aborted) setLoadingVisor(false) })
+      void fetchVisorData(controller.signal)
     }, 0)
     return () => {
       clearTimeout(timer)
       controller.abort()
     }
-  }, [modoVista, visorQueryParams])
+  }, [modoVista, visorQueryParams, fetchVisorData])
 
   const handleIniciarNuevo = () => {
     setEditingInforme(null)
@@ -271,59 +314,29 @@ export default function MisInformesTab({
 
         {loadingVisor && !visorData ? (
           <div className={styles.loadingCard}>Cargando bloques del informe...</div>
+        ) : visorError && !visorData ? (
+          <ErrorState
+            title="No se pudo cargar el informe."
+            description={visorError}
+            onRetry={handleRetryVisor}
+            retrying={loadingVisor}
+          />
         ) : (
-          <div className={styles.viewerBlocks}>
-            {tiposActivos.includes('kpis') && visorData && (
-              <ViewerKpisBlock visorData={visorData} monedaVis={monedaVis} />
-            )}
-
-            {mobileActionsSlot}
-
-            {tiposActivos.includes('evolucion_ciclos') && visorData && (
-              <EvolucionCiclosCard
-                serie={visorData.serie_ciclos}
-                monedaVisual={monedaVis}
-                promedioHistoricoGastos={visorData.kpis.promedio_gasto_ciclo ?? null}
-                collapsible
-              />
-            )}
-
-            {tiposActivos.includes('desglose_categorias') && visorData && (
-              <DesgloseCategoriasCard
-                categorias={visorData.desglose_categorias}
-                monedaVisual={monedaVis}
-                gastoTotal={visorData.kpis.gastos_totales}
-                queryParams={visorQueryParams}
-                collapsible
-              />
-            )}
-
-            {tiposActivos.includes('comparativa_ciclos') && (
-              <ComparativaCiclosCard
-                queryParams={visorQueryParams}
-                monedaVisual={monedaVis}
-                cicloA={visorCicloA}
-                cicloB={visorCicloB}
-                onCiclosChange={(a, b) => {
-                  setVisorCicloA(a)
-                  setVisorCicloB(b)
-                }}
-                collapsible
-              />
-            )}
-
-            {tiposActivos.includes('proyeccion_cuotas') && (
-              <ProyeccionCuotasCard
-                monedaModo={visorQueryParams.moneda_modo}
-                monedaVisual={monedaVis}
-                billeteraId={visorQueryParams.billetera_id}
-                tarjetaId={visorQueryParams.tarjeta_id}
-                horizonteExterno={String(visorMeses) as '6' | '12'}
-                onHorizonteChange={(h) => setVisorMeses(h === '12' ? 12 : 6)}
-                collapsible
-              />
-            )}
-          </div>
+          <InformeVisorContenido
+            tiposActivos={tiposActivos}
+            visorData={visorData}
+            monedaVis={monedaVis}
+            visorQueryParams={visorQueryParams}
+            visorCicloA={visorCicloA}
+            visorCicloB={visorCicloB}
+            onCiclosChange={(a, b) => {
+              setVisorCicloA(a)
+              setVisorCicloB(b)
+            }}
+            visorMeses={visorMeses}
+            onMesesChange={setVisorMeses}
+            mobileActionsSlot={mobileActionsSlot}
+          />
         )}
       </div>
       {editorModal}
@@ -346,23 +359,15 @@ export default function MisInformesTab({
       {/* Lista de informes guardados por el usuario */}
       {loadingList ? (
         <div className={styles.loadingCard}>Cargando tus informes...</div>
+      ) : listError && informes.length === 0 ? (
+        <ErrorState
+          title="No se pudieron cargar tus informes."
+          description={listError}
+          onRetry={handleRetryInformes}
+          retrying={loadingList}
+        />
       ) : informes.length === 0 ? (
-        <div className={styles.heroCalloutCard}>
-          <div className={styles.heroCalloutLeft}>
-            <div className={styles.heroCalloutIconBox}>
-              <Sparkles size={20} />
-            </div>
-            <div className={styles.heroCalloutTexts}>
-              <h3 className={styles.heroCalloutTitle}>Creá tu primer informe</h3>
-              <p className={styles.heroCalloutDesc}>
-                Combiná bloques a medida o usá una plantilla de abajo.
-              </p>
-            </div>
-          </div>
-          <Button variant="primary" size="sm" shape="pill" leftIcon={<Plus size={15} />} onClick={handleIniciarNuevo}>
-            Crear desde cero
-          </Button>
-        </div>
+        <InformeVacioCallout onCrear={handleIniciarNuevo} />
       ) : (
         <>
           <div className={styles.reportsGrid}>
@@ -390,23 +395,10 @@ export default function MisInformesTab({
       )}
 
       {/* Plantillas Rápidas en 1 clic */}
-      <div className={styles.templatesSection}>
-        <div className={styles.templatesHeader}>
-          <Sparkles size={16} />
-          <h3 className={styles.templatesTitle}>Plantillas listas en 1 clic</h3>
-        </div>
-
-        <div className={styles.reportsGrid}>
-          {PLANTILLAS_RAPIDAS.map((tpl) => (
-            <PlantillaTarjeta
-              key={tpl.id}
-              plantilla={tpl}
-              onVerAhora={handleAbrirPlantilla}
-              onGuardarCopia={(t) => void handleGuardarCopiaPlantilla(t)}
-            />
-          ))}
-        </div>
-      </div>
+      <PlantillasInformesSection
+        onVerAhora={handleAbrirPlantilla}
+        onGuardarCopia={(t) => void handleGuardarCopiaPlantilla(t)}
+      />
     </div>
     {editorModal}
     </>

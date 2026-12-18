@@ -12,7 +12,7 @@ import tarjetaService from '@/services/tarjeta.service'
 import type { Transaccion, Billetera, Categoria, TarjetaCredito, MovimientoItem, TotalesMoneda } from '@/types'
 import { formatMonto, formatMontoCorto } from '@/utils/format'
 import { sortBilleteras } from '@/lib/utils/billeteras.utils'
-import { getErrorMessage } from '@/utils/errorMessages'
+import { getErrorMessage, isRequestCanceled } from '@/utils/errorMessages'
 import { usePeriodoActual } from '@/hooks/usePeriodoActual'
 import { useAuth } from '@/hooks/useAuth'
 import { sileo } from 'sileo'
@@ -23,7 +23,7 @@ import FilterBar from '@/components/transacciones/FilterBar'
 import DayGroup from '@/components/transacciones/DayGroup'
 import ProximosBloque from '@/components/transacciones/ProximosBloque'
 import GruposCuotasTab from '@/components/transacciones/GruposCuotasTab'
-import { EmptyState, PageSummaryBar, Button } from '@/components/ui'
+import { EmptyState, ErrorState, PageSummaryBar, Button } from '@/components/ui'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import { useTituloPagina } from '@/hooks/useTituloPagina'
 import { useViewport } from '@/hooks/useViewport'
@@ -103,6 +103,8 @@ export default function TransaccionesPage() {
   const [tarjetas, setTarjetas] = useState<TarjetaCredito[]>([])
   const [pendientesIA, setPendientesIA] = useState<Transaccion[]>([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const hasMovimientosRef = useRef(false)
   const [loadingMore, setLoadingMore] = useState(false)
   const [hasMore, setHasMore] = useState(true)
   const [exporting, setExporting] = useState(false)
@@ -126,6 +128,7 @@ export default function TransaccionesPage() {
 
   // Carga inicial (página 0)
   const fetchInitialMovimientos = useCallback(async (signal?: AbortSignal) => {
+    setLoadError(null)
     try {
       const resp = await movimientoService.getMovimientos({
         ...filters,
@@ -135,6 +138,7 @@ export default function TransaccionesPage() {
       }, signal)
       if (!signal?.aborted) {
         setMovimientos(resp.items)
+        hasMovimientosRef.current = resp.items.length > 0
         setTotalesServidor(resp.totales)
         setTotalItems(resp.total_items)
         setHasMore(resp.hay_mas)
@@ -142,13 +146,16 @@ export default function TransaccionesPage() {
         setProximosTotal(resp.proximos_total ?? 0)
       }
     } catch (err) {
-      if (err instanceof Error && (err.name === 'AbortError' || err.name === 'CanceledError')) {
+      if (isRequestCanceled(err, signal)) {
         return
       }
       console.error(err)
-            sileo.error({
-        title: getErrorMessage(err, 'No se pudieron cargar las transacciones. Probá de nuevo.'),
-      })
+      const msg = getErrorMessage(err, 'No se pudieron cargar las transacciones. Probá de nuevo.')
+      if (hasMovimientosRef.current) {
+        sileo.error({ title: msg })
+      } else {
+        setLoadError(msg)
+      }
     }
   }, [filters])
 
@@ -198,22 +205,31 @@ export default function TransaccionesPage() {
     }
   }, [])
 
-  // Función para refrescar todo (usada por modales)
+  // Función para refrescar todo (usada por modales y reintento)
   const refresh = useCallback(async () => {
     setLoading(true)
+    setLoadError(null)
     setCuotasRefreshTrigger(prev => prev + 1)
 
     try {
       const [, , freshBilleteras] = await Promise.all([
         fetchInitialMovimientos(),
         fetchPendientes(),
-        billeteraService.list(),
+        billeteraService.list().catch(() => null),
       ])
-      setBilleteras(sortBilleteras(freshBilleteras.filter((w) => w.estado === 'activa'), usuario?.moneda_principal ?? 'ARS'))
+      if (freshBilleteras) {
+        setBilleteras(sortBilleteras(freshBilleteras.filter((w) => w.estado === 'activa'), usuario?.moneda_principal ?? 'ARS'))
+      }
     } finally {
       setLoading(false)
     }
   }, [fetchInitialMovimientos, fetchPendientes, usuario?.moneda_principal])
+
+  const handleRetryMovimientos = useCallback(() => {
+    if (loading || loadingPeriodo) return
+    setLoadError(null)
+    void refresh()
+  }, [loading, loadingPeriodo, refresh])
 
   // 1. Carga de datos estáticos (Solo al montar)
   useEffect(() => {
@@ -746,7 +762,14 @@ export default function TransaccionesPage() {
                   modo="general"
                 />
 
-                {grupos.length === 0 ? (
+                {loadError && grupos.length === 0 ? (
+                  <ErrorState
+                    title="No se pudieron cargar tus transacciones."
+                    description={loadError}
+                    onRetry={handleRetryMovimientos}
+                    retrying={loading}
+                  />
+                ) : grupos.length === 0 ? (
                   <EmptyState
                     icon={ArrowLeftRight}
                     title={hasActiveFilters ? 'No se encontraron resultados' : 'Sin movimientos en este ciclo'}

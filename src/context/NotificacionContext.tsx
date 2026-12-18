@@ -5,6 +5,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { sileo } from 'sileo'
 import { NotificacionContext, type DataUpdateEvent } from './NotificacionContextBase'
 import { parsearAviso } from '@/utils/avisoNotificacion'
+import { getErrorMessage } from '@/utils/errorMessages'
 import {
   esRegresoLargo,
   registrarIdsConocidos,
@@ -160,6 +161,9 @@ export function NotificacionProvider({ children }: { children: ReactNode }) {
       setUnreadCount((prev) => Math.max(0, prev - 1))
     } catch (error) {
       console.error('Error marking as read:', error)
+      sileo.error({
+        title: getErrorMessage(error, 'No se pudo marcar como leída. Probá de nuevo.'),
+      })
     } finally {
       mutacionesEnVueloRef.current.delete(id)
     }
@@ -176,6 +180,9 @@ export function NotificacionProvider({ children }: { children: ReactNode }) {
       setUnreadCount((prev) => prev + 1)
     } catch (error) {
       console.error('Error marking as unread:', error)
+      sileo.error({
+        title: getErrorMessage(error, 'No se pudo marcar como no leída. Probá de nuevo.'),
+      })
     } finally {
       mutacionesEnVueloRef.current.delete(id)
     }
@@ -198,6 +205,9 @@ export function NotificacionProvider({ children }: { children: ReactNode }) {
       sileo.success({ title: msgSilencio })
     } catch (error) {
       console.error('Error silencing notification:', error)
+      sileo.error({
+        title: getErrorMessage(error, 'No se pudo silenciar la notificación. Probá de nuevo.'),
+      })
     } finally {
       mutacionesEnVueloRef.current.delete(id)
     }
@@ -231,6 +241,9 @@ export function NotificacionProvider({ children }: { children: ReactNode }) {
       sileo.success({ title: 'Todas las notificaciones marcadas como leídas.' })
     } catch (error) {
       console.error('Error marking all as read:', error)
+      sileo.error({
+        title: getErrorMessage(error, 'No se pudieron marcar todas como leídas. Probá de nuevo.'),
+      })
     } finally {
       marcandoTodasRef.current = false
     }

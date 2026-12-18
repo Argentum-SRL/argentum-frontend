@@ -16,7 +16,7 @@ import billeteraService from '@/services/billetera.service'
 import tarjetaService from '@/services/tarjeta.service'
 import movimientoService from '@/services/movimiento.service'
 import categoriaService from '@/services/categoria.service'
-import { Button, EmptyState, IconButton, MontoFit, BilleteraDetalleSkeleton, TransactionsListSkeleton, CardsGridSkeleton } from '@/components/ui'
+import { Button, EmptyState, ErrorState, IconButton, MontoFit, BilleteraDetalleSkeleton, TransactionsListSkeleton, CardsGridSkeleton } from '@/components/ui'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import { sileo } from 'sileo'
 import { useModal } from '@/hooks/useModal'
@@ -49,7 +49,7 @@ import CuentasDeBilletera from '@/components/billeteras/CuentasDeBilletera'
 import AgregarCuentaModal from '@/components/billeteras/AgregarCuentaModal'
 import { formatFechaCorta, formatMonto, formatMontoCorto } from '@/utils/format'
 import { posicionLineaSaldo, textoLineaSaldo } from '@/utils/lineaSaldo'
-import { getErrorMessage } from '@/utils/errorMessages'
+import { getErrorMessage, isRequestCanceled } from '@/utils/errorMessages'
 import {
   porcentajeTasa,
   preguntaRevisarTasa,
@@ -102,7 +102,10 @@ const DetalleDeCuenta: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'movimientos' | 'credito'>('movimientos')
   
   const [loading, setLoading] = useState(true)
+  const [billeteraError, setBilleteraError] = useState<string | null>(null)
   const [loadingData, setLoadingData] = useState(false)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const hasMovimientosRef = useRef(false)
   const [logoErr, setLogoErr] = useState(false)
   const tarjetaIdParam = searchParams.get('tarjeta_id')
 
@@ -171,47 +174,66 @@ const DetalleDeCuenta: React.FC = () => {
     }
   }, [background])
 
+  const loadBilletera = useCallback(async (signal?: AbortSignal) => {
+    if (!id) return
+    setLoading(true)
+    setBilleteraError(null)
+    try {
+      const [data, ajustesRes] = await Promise.all([
+        billeteraService.getById(id, signal),
+        billeteraService.getAjustes(id, signal),
+      ])
+      if (!signal?.aborted) {
+        setBilletera(data)
+        setAjustesData(ajustesRes)
+        if (!data.es_efectivo) {
+          billeteraService.getRendimientoEstimado(data.id, signal)
+            .then(res => {
+              if (!signal?.aborted) setRendimientoEstimado(res)
+            })
+            .catch(err => {
+              if (!isRequestCanceled(err, signal)) console.error(err)
+            })
+        } else {
+          setRendimientoEstimado(null)
+        }
+      }
+    } catch (error) {
+      if (isRequestCanceled(error, signal)) {
+        return
+      }
+      console.error(error)
+      const status = (error as { response?: { status?: number } })?.response?.status
+      if (status === 404) {
+        sileo.error({ title: 'No se encontró esa billetera. Volvé a Billeteras.' })
+        navigate('/app/billeteras')
+      } else {
+        setBilleteraError(getErrorMessage(error, 'No se pudo cargar la billetera. Probá de nuevo.'))
+      }
+    } finally {
+      if (!signal?.aborted) {
+        setLoading(false)
+      }
+    }
+  }, [id, navigate])
+
   // Cargar billetera inicial
   useEffect(() => {
     const controller = new AbortController()
-    const loadBilletera = async () => {
-      if (!id) return
-      try {
-        const [data, ajustesRes] = await Promise.all([
-          billeteraService.getById(id, controller.signal),
-          billeteraService.getAjustes(id, controller.signal),
-        ])
-        if (!controller.signal.aborted) {
-          setBilletera(data)
-          setAjustesData(ajustesRes)
-          if (!data.es_efectivo) {
-            billeteraService.getRendimientoEstimado(data.id, controller.signal)
-              .then(res => {
-                if (!controller.signal.aborted) setRendimientoEstimado(res)
-              })
-              .catch(err => console.error(err))
-          } else {
-            setRendimientoEstimado(null)
-          }
-        }
-      } catch (error) {
-        if (error instanceof Error && (error.name === 'AbortError' || error.name === 'CanceledError')) {
-          return
-        }
-        console.error(error)
-        sileo.error({ title: 'No se encontró esa billetera. Volvé a Billeteras.' })
-        navigate('/app/billeteras')
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false)
-        }
-      }
-    }
-    loadBilletera()
+    const tid = setTimeout(() => {
+      void loadBilletera(controller.signal)
+    }, 0)
     return () => {
+      clearTimeout(tid)
       controller.abort()
     }
-  }, [id, navigate])
+  }, [loadBilletera])
+
+  const handleRetryBilletera = useCallback(() => {
+    if (loading) return
+    setBilleteraError(null)
+    void loadBilletera()
+  }, [loading, loadBilletera])
 
   // Cargar datos según el tab activo
   useEffect(() => {
@@ -220,6 +242,7 @@ const DetalleDeCuenta: React.FC = () => {
 
     const loadTabData = async () => {
       setLoadingData(true)
+      setLoadError(null)
       try {
         const [movRes, cats, allBills] = await Promise.all([
           movimientoService.getMovimientos({ modo: 'billetera', billetera_id: id, skip: 0, limit: 100 }, controller.signal),
@@ -229,6 +252,7 @@ const DetalleDeCuenta: React.FC = () => {
         if (controller.signal.aborted) return
 
         setMovimientos(movRes.items)
+        hasMovimientosRef.current = movRes.items.length > 0
         setHasMoreMovimientos(movRes.hay_mas)
         setProximos(movRes.proximos ?? [])
         setProximosTotal(movRes.proximos_total ?? 0)
@@ -244,11 +268,16 @@ const DetalleDeCuenta: React.FC = () => {
           }
         }
       } catch (error) {
-        if (error instanceof Error && (error.name === 'AbortError' || error.name === 'CanceledError')) {
+        if (isRequestCanceled(error, controller.signal)) {
           return
         }
         console.error(error)
-        sileo.error({ title: 'No se pudieron cargar los datos. Probá de nuevo.' })
+        const msg = getErrorMessage(error, 'No se pudieron cargar los datos. Probá de nuevo.')
+        if (hasMovimientosRef.current) {
+          sileo.error({ title: msg })
+        } else {
+          setLoadError(msg)
+        }
       } finally {
         if (!controller.signal.aborted) {
           setLoadingData(false)
@@ -267,7 +296,11 @@ const DetalleDeCuenta: React.FC = () => {
     try {
       setContenedores(await contenedoresService.list())
     } catch (error) {
+      if (isRequestCanceled(error)) return
       console.error(error)
+      sileo.error({
+        title: getErrorMessage(error, 'No se pudieron cargar las cuentas. Probá de nuevo.'),
+      })
     }
   }, [])
 
@@ -307,6 +340,7 @@ const DetalleDeCuenta: React.FC = () => {
   const refreshData = useCallback(async () => {
     if (!id) return
     setLoadingData(true)
+    setLoadError(null)
     try {
       const [movRes, bill, cards, ajustesRes] = await Promise.all([
         movimientoService.getMovimientos({ modo: 'billetera', billetera_id: id, skip: 0, limit: 100 }),
@@ -315,6 +349,7 @@ const DetalleDeCuenta: React.FC = () => {
         billeteraService.getAjustes(id),
       ])
       setMovimientos(movRes.items)
+      hasMovimientosRef.current = movRes.items.length > 0
       setHasMoreMovimientos(movRes.hay_mas)
       setProximos(movRes.proximos ?? [])
       setProximosTotal(movRes.proximos_total ?? 0)
@@ -328,17 +363,32 @@ const DetalleDeCuenta: React.FC = () => {
           const est = await billeteraService.getRendimientoEstimado(bill.id)
           setRendimientoEstimado(est)
         } catch (e) {
-          console.error('Error al cargar rendimiento estimado', e)
+          if (!isRequestCanceled(e)) {
+            console.error('Error al cargar rendimiento estimado', e)
+          }
         }
       } else {
         setRendimientoEstimado(null)
       }
     } catch (error) {
+      if (isRequestCanceled(error)) return
       console.error(error)
+      const msg = getErrorMessage(error, 'No se pudieron cargar los datos. Probá de nuevo.')
+      if (hasMovimientosRef.current) {
+        sileo.error({ title: msg })
+      } else {
+        setLoadError(msg)
+      }
     } finally {
       setLoadingData(false)
     }
   }, [id, checkUrlParams, cargarContenedores])
+
+  const handleRetryData = useCallback(() => {
+    if (loadingData) return
+    setLoadError(null)
+    void refreshData()
+  }, [loadingData, refreshData])
 
   const entidadNombre = useMemo(() => {
     const entId = rendimientoEstimado?.entidad_id || billetera?.bank_id || billetera?.entidad_efectiva
@@ -631,7 +681,21 @@ const DetalleDeCuenta: React.FC = () => {
     )
   }
 
-  if (!billetera) return null
+  if (!billetera) {
+    if (billeteraError) {
+      return (
+        <div className={styles.container}>
+          <ErrorState
+            title="No se pudo cargar la billetera."
+            description={billeteraError}
+            onRetry={handleRetryBilletera}
+            retrying={loading}
+          />
+        </div>
+      )
+    }
+    return null
+  }
 
   const contenedor = contenedores.find((c) => c.id === billetera.contenedor_id)
   const plazoFijo = esPlazoFijo(billetera)
@@ -933,7 +997,14 @@ const DetalleDeCuenta: React.FC = () => {
                 hideWallet={true}
                 modo="billetera"
               />
-              {groupedMovimientos.length === 0 ? (
+              {loadError && groupedMovimientos.length === 0 ? (
+                <ErrorState
+                  title="No se pudieron cargar los movimientos."
+                  description={loadError}
+                  onRetry={handleRetryData}
+                  retrying={loadingData}
+                />
+              ) : groupedMovimientos.length === 0 ? (
                 <EmptyState
                   icon={CreditCard}
                   title="Sin movimientos"

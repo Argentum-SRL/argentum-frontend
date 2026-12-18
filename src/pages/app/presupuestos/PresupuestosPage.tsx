@@ -21,7 +21,7 @@ import { formatMonto, formatMontoCorto } from '@/utils/format'
 import { sileo } from 'sileo'
 import { useModal } from '@/hooks/useModal'
 import { useNotificaciones } from '@/hooks/useNotificaciones'
-import { getErrorMessage } from '@/utils/errorMessages'
+import { getErrorMessage, isRequestCanceled } from '@/utils/errorMessages'
 import BudgetCard from './BudgetCard'
 import BudgetBarChart from './BudgetBarChart'
 import BudgetHistoryModal from './BudgetHistoryModal'
@@ -30,6 +30,7 @@ import SugerenciaRubroCard from './SugerenciaRubroCard'
 import {
   TextoConAyuda,
   EmptyState,
+  ErrorState,
   PageSummaryBar,
   PresupuestosSkeleton, Button, IconButton,
 } from '@/components/ui'
@@ -49,6 +50,8 @@ export default function PresupuestosPage() {
   const [resumenServidor, setResumenServidor] =
     useState<ResumenPresupuestosResponse | null>(null)
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const hasPresupuestosRef = useRef(false)
   const [showDescargarExcel, setShowDescargarExcel] = useState(false)
   const [subiendoLimiteIds, setSubiendoLimiteIds] = useState<Set<string>>(() => new Set())
   const subiendoLimiteIdsRef = useRef<Set<string>>(new Set())
@@ -66,6 +69,7 @@ export default function PresupuestosPage() {
 
   const fetchPresupuestos = useCallback(async (signal?: AbortSignal) => {
     setLoading(true)
+    setLoadError(null)
     try {
       const data = await presupuestoService.getPresupuestos(activeTab, signal)
       const [sug, resServ] = activeTab === 'activo'
@@ -76,22 +80,32 @@ export default function PresupuestosPage() {
         : [null, null]
       if (!signal?.aborted) {
         setPresupuestos(data)
+        hasPresupuestosRef.current = data.length > 0
         setSugerencia(sug)
         setResumenServidor(resServ)
       }
     } catch (err) {
-      if (err instanceof Error && (err.name === 'AbortError' || err.name === 'CanceledError')) {
+      if (isRequestCanceled(err, signal)) {
         return
       }
-            sileo.error({
-        title: getErrorMessage(err, 'No se pudieron cargar los presupuestos. Probá de nuevo.'),
-      })
+      const msg = getErrorMessage(err, 'No se pudieron cargar los presupuestos. Probá de nuevo.')
+      if (hasPresupuestosRef.current) {
+        sileo.error({ title: msg })
+      } else {
+        setLoadError(msg)
+      }
     } finally {
       if (!signal?.aborted) {
         setLoading(false)
       }
     }
   }, [activeTab])
+
+  const handleRetryPresupuestos = useCallback(() => {
+    if (loading) return
+    setLoadError(null)
+    void fetchPresupuestos()
+  }, [loading, fetchPresupuestos])
 
   const handleSubirLimite = async (p: Presupuesto) => {
     if (!p.sugerencia_limite || subiendoLimiteIdsRef.current.has(p.id)) return
@@ -412,6 +426,13 @@ export default function PresupuestosPage() {
       <div className={styles.content}>
         {loading ? (
           <PresupuestosSkeleton count={3} />
+        ) : loadError && presupuestos.length === 0 ? (
+          <ErrorState
+            title="No se pudieron cargar tus presupuestos."
+            description={loadError}
+            onRetry={handleRetryPresupuestos}
+            retrying={loading}
+          />
         ) : presupuestos.length === 0 ? (
           <EmptyState
             icon={PieChart}

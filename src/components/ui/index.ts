@@ -24,6 +24,7 @@ import { Switch, type SwitchProps } from './Switch/Switch.tsx'
 import { Checkbox, type CheckboxProps } from './Checkbox/Checkbox.tsx'
 import { Textarea, type TextareaProps } from './Textarea/Textarea.tsx'
 import EmptyState from './EmptyState/EmptyState.tsx'
+import ErrorState, { type ErrorStateProps } from './ErrorState/ErrorState.tsx'
 import PageSummaryBar from './PageSummaryBar'
 import { DateInput } from './DateInput/DateInput.tsx'
 import { TimeInput } from './TimeInput/TimeInput.tsx'
@@ -87,7 +88,9 @@ export {
   type CheckboxProps,
   Textarea,
   type TextareaProps,
-  EmptyState, 
+  EmptyState,
+  ErrorState,
+  type ErrorStateProps,
   PageSummaryBar, 
   DateInput, 
   TimeInput,

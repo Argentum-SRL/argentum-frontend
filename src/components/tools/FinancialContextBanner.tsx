@@ -2,19 +2,21 @@ import React from 'react';
 import { AlertTriangle, Info } from '@/components/ui/icons';
 import { conSigno, formatMonto } from '@/utils/format';
 import type { FinancialContext } from '@/types/tools';
-import { Skeleton } from '@/components/ui';
+import { ErrorState, Skeleton } from '@/components/ui';
 import styles from './ToolsComponents.module.css';
 
 interface FinancialContextBannerProps {
   context: FinancialContext | null;
   loading: boolean;
   error: boolean;
+  onRetry?: () => void;
 }
 
 export const FinancialContextBanner: React.FC<FinancialContextBannerProps> = ({
   context,
   loading,
   error,
+  onRetry,
 }) => {
   if (loading) {
     return (
@@ -33,7 +35,21 @@ export const FinancialContextBanner: React.FC<FinancialContextBannerProps> = ({
     );
   }
 
-  if (error || !context) return null;
+  if (error) {
+    return (
+      <div className={styles.contextCard}>
+        <ErrorState
+          variant="compact"
+          title="No se pudo cargar tu situación financiera."
+          description="Probá de nuevo para ver tu saldo disponible y margen del mes."
+          onRetry={onRetry}
+          retrying={loading}
+        />
+      </div>
+    );
+  }
+
+  if (!context) return null;
 
   const {
     saldo_disponible,

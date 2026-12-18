@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { Plus } from '@/components/ui/icons'
-import { TextoConAyuda, Button, PageSummaryBar, SuscripcionesSkeleton } from '@/components/ui'
+import { TextoConAyuda, Button, ErrorState, PageSummaryBar, SuscripcionesSkeleton } from '@/components/ui'
 import { AYUDAS } from '@/data/ayudas'
 import { sileo } from 'sileo'
 import { useModal } from '@/hooks/useModal'
 import { useAuth } from '@/hooks/useAuth'
-import { getErrorMessage } from '@/utils/errorMessages'
+import { getErrorMessage, isRequestCanceled } from '@/utils/errorMessages'
 import suscripcionService, { getStoredHasSuscripciones, setStoredHasSuscripciones } from '@/services/suscripcion.service'
 import billeteraService from '@/services/billetera.service'
 import tarjetaService from '@/services/tarjeta.service'
@@ -84,6 +84,7 @@ const SuscripcionesPage: React.FC = () => {
   const [categorias, setCategorias] = useState<Categoria[]>([])
   const [subcategorias, setSubcategorias] = useState<Subcategoria[]>([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
   const [modalOpen, setModalOpen] = useState(false)
   const [selectedSuscripcion, setSelectedSuscripcion] = useState<Suscripcion | null>(null)
   const [isExiting, setIsExiting] = useState(false)
@@ -121,6 +122,7 @@ const SuscripcionesPage: React.FC = () => {
   }, [suscripciones.length])
 
   const loadData = useCallback(async (isFirstLoad = false, signal?: AbortSignal) => {
+    setLoadError(null)
     try {
       const [data, t, bills, cards, cats, subs] = await Promise.all([
         suscripcionService.getSuscripciones(undefined, signal, true),
@@ -162,19 +164,29 @@ const SuscripcionesPage: React.FC = () => {
         setTotales(t)
       }
     } catch (error) {
-      if (error instanceof Error && (error.name === 'AbortError' || error.name === 'CanceledError')) {
+      if (isRequestCanceled(error, signal)) {
         return
       }
       console.error(error)
-            sileo.error({
-        title: getErrorMessage(error, 'No se pudieron cargar las suscripciones. Probá de nuevo.'),
-      })
+      const msg = getErrorMessage(error, 'No se pudieron cargar las suscripciones. Probá de nuevo.')
+      if (suscripcionesLengthRef.current > 0) {
+        sileo.error({ title: msg })
+      } else {
+        setLoadError(msg)
+      }
     } finally {
       if (!signal?.aborted) {
         setLoading(false)
       }
     }
   }, [usuario, updateUsuario])
+
+  const handleRetrySuscripciones = useCallback(() => {
+    if (loading) return
+    setLoading(true)
+    setLoadError(null)
+    void loadData(true)
+  }, [loading, loadData])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -271,8 +283,33 @@ const SuscripcionesPage: React.FC = () => {
     ].filter(s => s.count > 0)
   }, [suscripciones])
 
+  if (!loading && loadError && suscripciones.length === 0) {
+    return (
+      <div className={styles.root}>
+        <div className={styles.header}>
+          <div className={styles.titleGroup}>
+            <h1>
+              <TextoConAyuda
+                texto="Suscripciones"
+                ayuda={AYUDAS.suscripciones}
+                permitirSaltoBoton
+              />
+            </h1>
+            <p className={styles.subtitle}>Controlá tus servicios, membresías y débitos automáticos.</p>
+          </div>
+        </div>
+        <ErrorState
+          title="No se pudieron cargar tus suscripciones."
+          description={loadError}
+          onRetry={handleRetrySuscripciones}
+          retrying={loading}
+        />
+      </div>
+    )
+  }
+
   // En cuentas que no tienen ninguna suscripción (o mientras se cargan), cargar directamente el menú de estado vacío (NUNCA el skeleton)
-  const showEmptyState = (!loading && suscripciones.length === 0) || isExiting || (loading && !hasSubscriptions)
+  const showEmptyState = (!loading && !loadError && suscripciones.length === 0) || isExiting || (loading && !hasSubscriptions && !loadError)
 
   if (showEmptyState) {
     return (

@@ -6,7 +6,7 @@ import { sileo } from 'sileo'
 import { useModal } from '@/hooks/useModal'
 import { useAuth } from '@/hooks/useAuth'
 import { getErrorMessage, isRequestCanceled } from '@/utils/errorMessages'
-import suscripcionService, { getStoredHasSuscripciones, setStoredHasSuscripciones } from '@/services/suscripcion.service'
+import suscripcionService, { setStoredHasSuscripciones } from '@/services/suscripcion.service'
 import billeteraService from '@/services/billetera.service'
 import tarjetaService from '@/services/tarjeta.service'
 import categoriaService from '@/services/categoria.service'
@@ -16,7 +16,7 @@ import { CATALOGO_SUSCRIPCIONES } from '@/lib/constants/suscripciones'
 import { getSubcategoriaVisual } from '@/lib/utils/categoria.utils'
 import SuscripcionCard from '@/components/suscripciones/SuscripcionCard'
 import SuscripcionModal from '@/components/suscripciones/SuscripcionModal'
-import { setCachedSuscripciones, getCachedSuscripcionesSync } from '@/lib/utils/movimientoVisual.utils'
+import { setCachedSuscripciones } from '@/lib/utils/movimientoVisual.utils'
 import styles from './SuscripcionesPage.module.css'
 import { useTituloPagina } from '@/hooks/useTituloPagina'
 import { useViewport } from '@/hooks/useViewport'
@@ -84,6 +84,7 @@ const SuscripcionesPage: React.FC = () => {
   const [categorias, setCategorias] = useState<Categoria[]>([])
   const [subcategorias, setSubcategorias] = useState<Subcategoria[]>([])
   const [loading, setLoading] = useState(true)
+  const [hasLoaded, setHasLoaded] = useState(false)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [modalOpen, setModalOpen] = useState(false)
   const [selectedSuscripcion, setSelectedSuscripcion] = useState<Suscripcion | null>(null)
@@ -92,28 +93,6 @@ const SuscripcionesPage: React.FC = () => {
   const togglingIdsRef = useRef<Set<string>>(new Set())
   const { confirm } = useModal()
 
-  // Determinar si la cuenta tiene suscripciones conocidas:
-  // - Si suscripciones en estado ya tiene elementos cargados
-  // - Si hay suscripciones cacheadas en memoria sincrónica
-  // - Si hay valor persistido en localStorage para este usuario
-  // - Si usuario.tiene_suscripciones viene desde Auth
-  // En cuentas sin suscripciones, evalúa false para cargar directamente el menú vacío y NUNCA el skeleton.
-  const hasSubscriptions = useMemo(() => {
-    if (suscripciones.length > 0) return true
-    const syncCached = getCachedSuscripcionesSync()
-    if (syncCached !== null) {
-      return syncCached.length > 0
-    }
-    if (usuario?.id) {
-      const stored = getStoredHasSuscripciones(usuario.id)
-      if (stored !== null) return stored
-    }
-    if (usuario?.tiene_suscripciones !== undefined) {
-      return Boolean(usuario.tiene_suscripciones)
-    }
-    return false
-  }, [suscripciones.length, usuario?.id, usuario?.tiene_suscripciones])
-  
   const internalTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const suscripcionesLengthRef = useRef(0)
@@ -176,6 +155,7 @@ const SuscripcionesPage: React.FC = () => {
       }
     } finally {
       if (!signal?.aborted) {
+        setHasLoaded(true)
         setLoading(false)
       }
     }
@@ -308,8 +288,8 @@ const SuscripcionesPage: React.FC = () => {
     )
   }
 
-  // En cuentas que no tienen ninguna suscripción (o mientras se cargan), cargar directamente el menú de estado vacío (NUNCA el skeleton)
-  const showEmptyState = (!loading && !loadError && suscripciones.length === 0) || isExiting || (loading && !hasSubscriptions && !loadError)
+  // Mostrar el estado vacío solo después de completar la carga inicial sin errores y sin resultados
+  const showEmptyState = (hasLoaded && !loading && !loadError && suscripciones.length === 0) || isExiting
 
   if (showEmptyState) {
     return (

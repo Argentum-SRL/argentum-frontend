@@ -250,56 +250,6 @@
   box-sizing: border-box;
 }
 
-.skeletonItem {
-  background: var(--surface-alt);
-  border-radius: 6px;
-  animation: skeletonPulse 1.5s infinite ease-in-out;
-}
-
-.skeletonHeaderLabel {
-  width: 110px;
-  height: 14px;
-  margin-bottom: 4px;
-}
-
-.skeletonHeaderDetail {
-  width: 160px;
-  height: 11px;
-}
-
-.skeletonTotalLabel {
-  width: 70px;
-  height: 10px;
-  margin-bottom: 4px;
-}
-
-.skeletonTotalValue {
-  width: 80px;
-  height: 14px;
-}
-
-.skeletonLabel {
-  width: 50px;
-  height: 12px;
-}
-
-.skeletonBar {
-  flex: 1;
-  height: 7px;
-  border-radius: 9999px;
-}
-
-.skeletonTotal {
-  width: 65px;
-  height: 12px;
-}
-
-@keyframes skeletonPulse {
-  0% { opacity: 0.5; }
-  50% { opacity: 1; }
-  100% { opacity: 0.5; }
-}
-
 @media (max-width: 767.98px) {
   .card {
     padding: var(--space-lg);
@@ -329,8 +279,7 @@
 
   .card,
 .monthRow,
-.barFill,
-.skeletonItem {
+.barFill {
     transition: none;
     animation: none;
   }

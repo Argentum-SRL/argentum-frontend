@@ -27,7 +27,7 @@ import type {
   TotalesBilleterasResponse,
 } from '@/types'
 import styles from './BilleterasPage.module.css'
-import { EmptyState, ErrorState, MontoFit, PageSummaryBar, CardsGridSkeleton, Button } from '@/components/ui'
+import { EmptyState, ErrorState, MontoFit, PageSummaryBar, CardsGridSkeleton, SummaryBarSkeleton, Button } from '@/components/ui'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import { TransferenciaModal, TransferenciasTab } from '@/components/transferencias'
 import transferenciaService from '@/services/transferencia.service'
@@ -496,7 +496,9 @@ export default function BilleterasPage() {
       {activeTab === 'billeteras' ? (
         <>
           {/* ── Resumen móvil o barra desktop sin doble montaje ────────────────── */}
-          {!isLoading && billeterasActivas.length > 0 && (
+          {isLoading && billeterasActivas.length === 0 ? (
+            <SummaryBarSkeleton items={3} mobileVariant="card" />
+          ) : !isLoading && billeterasActivas.length > 0 ? (
             esCelular ? (
               <div className={styles.mobileSummaryCard}>
                 <div className={styles.cardTopRow}>
@@ -537,7 +539,7 @@ export default function BilleterasPage() {
                 ]}
               />
             )
-          )}
+          ) : null}
 
           {!isLoading &&
             avisosDeUnion.map((c) => (

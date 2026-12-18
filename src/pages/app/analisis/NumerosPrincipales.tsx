@@ -1,4 +1,4 @@
-import { PageSummaryBar } from '@/components/ui'
+import { PageSummaryBar, SummaryBarSkeleton } from '@/components/ui'
 import { TrendingUp } from '@/components/ui/icons'
 import type { SummaryBarItem } from '@/components/ui/PageSummaryBar/PageSummaryBar'
 import type { AnalisisResumenResponse } from '@/services/analisis.service'
@@ -83,7 +83,11 @@ export default function NumerosPrincipales({
   monedaVisual,
 }: NumerosPrincipalesProps) {
   if (loading && !data) {
-    return null
+    return (
+      <div className={styles.summarySection}>
+        <SummaryBarSkeleton items={3} mobileVariant="strip" />
+      </div>
+    )
   }
 
   if (!data) {

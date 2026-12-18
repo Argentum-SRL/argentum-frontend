@@ -182,4 +182,106 @@ describe('Skeletons responsive y mirroring (fase_g3_skeletons_responsive)', () =
     expect(tabCss).toContain('.mainGrid')
     expect(tabCss).toContain('repeat(2, minmax(0, 1fr))')
   })
+
+  it('CardsGridSkeleton usa 2 columnas en Tablet (768px-1023.98px) y 3 columnas en Desktop (>= 1024px)', () => {
+    const cssPath = path.resolve(rootDir, 'src/components/ui/Skeleton/Skeleton.module.css')
+    const content = fs.readFileSync(cssPath, 'utf-8')
+
+    const tabletBlock = content.match(/@media\s*\(min-width:\s*768px\)\s*and\s*\(max-width:\s*1023\.98px\)\s*\{([\s\S]*?)\n\}/)
+    expect(tabletBlock).not.toBeNull()
+    expect(tabletBlock![1]).toContain('.cardsGrid')
+    expect(tabletBlock![1]).toContain('repeat(2, minmax(0, 1fr))')
+
+    const desktopBlock = content.match(/@media\s*\(min-width:\s*1024px\)\s*\{([\s\S]*?)\n\}/)
+    expect(desktopBlock).not.toBeNull()
+    expect(desktopBlock![1]).toContain('.cardsGrid')
+    expect(desktopBlock![1]).toContain('repeat(3, minmax(0, 1fr))')
+  })
+
+  it('GoalsSkeleton y PresupuestosSkeleton espejan la vista mobile de gráfico sin renderizar cards desktop', () => {
+    const tsxPath = path.resolve(rootDir, 'src/components/ui/Skeleton/Skeleton.tsx')
+    const tsx = fs.readFileSync(tsxPath, 'utf-8')
+    const cssPath = path.resolve(rootDir, 'src/components/ui/Skeleton/Skeleton.module.css')
+    const css = fs.readFileSync(cssPath, 'utf-8')
+
+    expect(tsx).toContain('useViewport')
+    expect(tsx).toContain('styles.goalsMobileChartSkeleton')
+    expect(tsx).toContain('styles.presupuestosMobileChartSkeleton')
+    expect(tsx).toContain('export const SummaryBarSkeleton')
+    expect(tsx).toContain('export const LoQueSeRepiteSkeleton')
+
+    const goalsGridBlock = css.match(/\.goalsGrid\s*\{([^}]+)\}/)
+    expect(goalsGridBlock).not.toBeNull()
+    expect(goalsGridBlock![1]).toContain('display: none')
+    expect(css).toContain('.presupuestosMobileChartSkeleton')
+  })
+
+  it('Skeleton.module.css ilumina el shimmer en Modo Oscuro hacia --surface-3 con paridad dual', () => {
+    const cssPath = path.resolve(rootDir, 'src/components/ui/Skeleton/Skeleton.module.css')
+    const css = fs.readFileSync(cssPath, 'utf-8')
+
+    expect(css).toContain(':global([data-theme="dark"]) .skeleton')
+    expect(css).toContain(':global(.dark) .skeleton')
+    expect(css).toContain(':global([data-theme="dark"]) .cardSkeleton')
+    expect(css).toContain(':global(.dark) .cardSkeleton')
+    expect(css).toContain(':global([data-theme="dark"]) .billeteraHeroCard')
+    expect(css).toContain(':global(.dark) .billeteraHeroCard')
+    expect(css).toContain(':global([data-theme="dark"]) .suscripcionCardSkeleton')
+    expect(css).toContain(':global(.dark) .suscripcionCardSkeleton')
+    expect(css).toContain('var(--surface-3)')
+  })
+
+  it('NumerosPrincipales, BilleterasPage, PresupuestosPage y MetasPage usan SummaryBarSkeleton en carga', () => {
+    const numPath = path.resolve(rootDir, 'src/pages/app/analisis/NumerosPrincipales.tsx')
+    const numContent = fs.readFileSync(numPath, 'utf-8')
+    expect(numContent).toContain('<SummaryBarSkeleton')
+    expect(numContent).not.toMatch(/if\s*\(\s*loading\s*&&\s*!data\s*\)\s*\{\s*return\s+null\s*\}/)
+
+    const billeteras = fs.readFileSync(path.resolve(rootDir, 'src/pages/app/billeteras/BilleterasPage.tsx'), 'utf-8')
+    expect(billeteras).toContain('<SummaryBarSkeleton')
+
+    const presupuestos = fs.readFileSync(path.resolve(rootDir, 'src/pages/app/presupuestos/PresupuestosPage.tsx'), 'utf-8')
+    expect(presupuestos).toContain('<SummaryBarSkeleton')
+
+    const metas = fs.readFileSync(path.resolve(rootDir, 'src/pages/app/metas/MetasPage.tsx'), 'utf-8')
+    expect(metas).toContain('<SummaryBarSkeleton')
+  })
+
+  it('SuscripcionesPage no cae en EmptyState antes de completar la carga inicial', () => {
+    const suscPath = path.resolve(rootDir, 'src/pages/app/suscripciones/SuscripcionesPage.tsx')
+    const content = fs.readFileSync(suscPath, 'utf-8')
+
+    expect(content).toContain('hasLoaded')
+    expect(content).not.toContain('loading && !hasSubscriptions')
+    expect(content).toContain('hasLoaded && !loading && !loadError && suscripciones.length === 0')
+  })
+
+  it('Los 6 componentes migrados usan ui/Skeleton en lugar de textos planos Cargando... o skeletons ad-hoc', () => {
+    const notifTsx = fs.readFileSync(path.resolve(rootDir, 'src/components/notificaciones/NotificacionesDrawer.tsx'), 'utf-8')
+    const notifCss = fs.readFileSync(path.resolve(rootDir, 'src/components/notificaciones/NotificacionesDrawer.module.css'), 'utf-8')
+    expect(notifTsx).toContain('<Skeleton')
+    expect(notifCss).not.toContain('.skeletonCard')
+
+    const presionTsx = fs.readFileSync(path.resolve(rootDir, 'src/components/tarjetas/PresionFuturaCard.tsx'), 'utf-8')
+    const presionCss = fs.readFileSync(path.resolve(rootDir, 'src/components/tarjetas/PresionFuturaCard.module.css'), 'utf-8')
+    expect(presionTsx).toContain('<Skeleton')
+    expect(presionCss).not.toContain('@keyframes skeletonPulse')
+
+    const informesTsx = fs.readFileSync(path.resolve(rootDir, 'src/pages/app/analisis/MisInformesTab.tsx'), 'utf-8')
+    expect(informesTsx).toContain('<CardsGridSkeleton')
+    expect(informesTsx).toContain('<SummaryBarSkeleton')
+    expect(informesTsx).not.toContain('>Cargando bloques del informe...<')
+    expect(informesTsx).not.toContain('>Cargando tus informes...<')
+
+    const desgloseTsx = fs.readFileSync(path.resolve(rootDir, 'src/pages/app/analisis/DesgloseCategoriasCard.tsx'), 'utf-8')
+    expect(desgloseTsx).toContain('<Skeleton')
+    expect(desgloseTsx).not.toContain('>Cargando movimientos...<')
+
+    const convsTsx = fs.readFileSync(path.resolve(rootDir, 'src/pages/admin/whatsapp/ConversacionesCard.tsx'), 'utf-8')
+    expect(convsTsx).toContain('<TableSkeleton')
+    expect(convsTsx).not.toContain('Cargando conversaciones...')
+
+    const repiteTsx = fs.readFileSync(path.resolve(rootDir, 'src/pages/app/lo-que-se-repite/LoQueSeRepitePage.tsx'), 'utf-8')
+    expect(repiteTsx).toContain('<LoQueSeRepiteSkeleton')
+  })
 })

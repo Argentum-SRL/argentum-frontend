@@ -6,7 +6,7 @@ import {
   ChevronRight,
 } from '@/components/ui/icons'
 import SegmentedControl from '@/components/ui/SegmentedControl'
-import { Button, CollapseToggle, IconButton, MontoFit } from '@/components/ui'
+import { Button, CollapseToggle, IconButton, MontoFit, Skeleton } from '@/components/ui'
 import { CategoriaIcon } from '@/components/ui/CategoriaIcon'
 import { SubcategoriaIcon } from '@/components/ui/SubcategoriaIcon'
 import { MovimientoAvatar } from '@/components/ui/MovimientoAvatar'
@@ -393,7 +393,18 @@ export default function DesgloseCategoriasCard({
             </div>
 
             {loadingMovs ? (
-              <p className={styles.loadingText}>Cargando movimientos...</p>
+              <div role="status" aria-label="Cargando movimientos..." className={styles.movsList}>
+                {[1, 2, 3].map((i) => (
+                  <div key={i} className={styles.movRow} aria-hidden="true">
+                    <Skeleton variant="circular" width={28} height={28} />
+                    <div className={styles.movInfo}>
+                      <Skeleton variant="text" width="55%" height={13} />
+                      <Skeleton variant="text" width="40%" height={11} />
+                    </div>
+                    <Skeleton variant="text" width={64} height={14} />
+                  </div>
+                ))}
+              </div>
             ) : movimientos.length === 0 ? (
               <p className={styles.loadingText}>No se encontraron movimientos para este filtro.</p>
             ) : (

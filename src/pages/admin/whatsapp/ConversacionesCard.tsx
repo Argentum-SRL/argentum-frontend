@@ -5,6 +5,7 @@ import {
   CollapseToggle,
   EmptyState,
   SelectInput,
+  TableSkeleton,
   type SelectOption,
 } from '@/components/ui'
 import { useScrollFade } from '@/hooks/useScrollFade'
@@ -134,7 +135,7 @@ export const ConversacionesCard: React.FC<ConversacionesCardProps> = ({
           </div>
 
           {loadingConvs ? (
-            <p className={styles.emptySimple}>Cargando conversaciones...</p>
+            <TableSkeleton rows={5} cols={6} />
           ) : itemsConv.length === 0 ? (
             <EmptyState
               variant="compact"

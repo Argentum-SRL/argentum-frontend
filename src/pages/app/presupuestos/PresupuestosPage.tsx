@@ -32,7 +32,10 @@ import {
   EmptyState,
   ErrorState,
   PageSummaryBar,
-  PresupuestosSkeleton, Button, IconButton,
+  PresupuestosSkeleton,
+  SummaryBarSkeleton,
+  Button,
+  IconButton,
 } from '@/components/ui'
 import { AYUDAS } from '@/data/ayudas'
 import SegmentedControl from '@/components/ui/SegmentedControl'
@@ -404,8 +407,12 @@ export default function PresupuestosPage() {
       </div>
 
       {/* ── Hero Resumen (Desktop) ─────────────────────────────────────────── */}
-      {activeTab === 'activo' && !loading && presupuestos.length > 0 && summaryItems.length > 0 && (
-        <PageSummaryBar mobileVariant="none" items={summaryItems} />
+      {activeTab === 'activo' && (
+        loading && presupuestos.length === 0 ? (
+          <SummaryBarSkeleton items={3} mobileVariant="none" />
+        ) : !loading && presupuestos.length > 0 && summaryItems.length > 0 ? (
+          <PageSummaryBar mobileVariant="none" items={summaryItems} />
+        ) : null
       )}
 
       {/* ── Controls Row (Tabs) ──────────────────────────────── */}

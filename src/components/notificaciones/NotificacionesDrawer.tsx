@@ -22,7 +22,7 @@ import {
 import { useNotificaciones } from '@/hooks/useNotificaciones'
 import type { Notificacion, TipoNotificacion } from '@/types'
 import Modal from '@/components/ui/Modal/Modal'
-import { EmptyState, IconButton } from '@/components/ui'
+import { EmptyState, IconButton, Skeleton } from '@/components/ui'
 import { formatHora } from '@/utils/format'
 import { parsearAviso } from '@/utils/avisoNotificacion'
 import { posicionMenuAviso, type PosicionMenuAviso } from './menuAviso'
@@ -291,9 +291,19 @@ const NotificacionesDrawer: React.FC<NotificacionesDrawerProps> = ({ open, onClo
               onScroll={hayMenuAbierto ? cerrarMenus : undefined}
             >
               {isLoading && notificaciones.length === 0 ? (
-                <div className={styles.list}>
+                <div
+                  role="status"
+                  aria-label="Cargando notificaciones..."
+                  className={styles.list}
+                >
                   {[1, 2, 3].map((i) => (
-                    <div key={i} className={styles.skeletonCard} />
+                    <div key={i} className={styles.card} aria-hidden="true">
+                      <Skeleton variant="rounded" width={36} height={36} borderRadius={10} />
+                      <div className={styles.cardBody}>
+                        <Skeleton variant="text" width="60%" height={14} />
+                        <Skeleton variant="text" width="85%" height={12} />
+                      </div>
+                    </div>
                   ))}
                 </div>
               ) : notificaciones.length === 0 ? (

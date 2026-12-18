@@ -483,24 +483,6 @@
   }
 }
 
-/* ── Skeleton Loading ────────────────────────────────────────────────────── */
-.skeletonCard {
-  background: var(--surface-alt);
-  border-radius: 12px;
-  border: none;
-  height: 72px;
-  width: 100%;
-  max-width: 100%;
-  box-sizing: border-box;
-  animation: pulse 1.5s infinite ease-in-out;
-}
-
-@keyframes pulse {
-  0% { opacity: 0.6; }
-  50% { opacity: 1; }
-  100% { opacity: 0.6; }
-}
-
 .cardClickable {
   cursor: pointer;
 }
@@ -599,8 +581,7 @@
   .silenceOption,
   .mobileMenu,
   .mobileMenuOption,
-  .mobilePillBtn,
-  .skeletonCard {
+  .mobilePillBtn {
     transition: none;
     animation: none;
   }

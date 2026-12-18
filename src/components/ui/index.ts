@@ -165,6 +165,8 @@ export {
   TableSkeleton,
   GoalsSkeleton,
   PresupuestosSkeleton,
+  SummaryBarSkeleton,
+  LoQueSeRepiteSkeleton,
   TarjetaSummarySkeleton,
   FacturaPanelSkeleton,
   OnboardingSkeleton,

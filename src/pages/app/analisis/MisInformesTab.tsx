@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo, useRef, type ReactNode } from 'react'
 import { Plus, ChevronLeft } from '@/components/ui/icons'
-import { Button, ErrorState, IconButton } from '@/components/ui'
+import { Button, CardsGridSkeleton, ErrorState, IconButton, Skeleton, SummaryBarSkeleton } from '@/components/ui'
 import analisisService, { type AnalisisResumenResponse, type InformePersonalizadoItem } from '@/services/analisis.service'
 import { type PlantillaRapidaItem } from './plantillasInforme'
 import { getErrorMessage, isRequestCanceled } from '@/utils/errorMessages'
@@ -313,7 +313,10 @@ export default function MisInformesTab({
         )}
 
         {loadingVisor && !visorData ? (
-          <div className={styles.loadingCard}>Cargando bloques del informe...</div>
+          <div role="status" aria-label="Cargando bloques del informe..." className={styles.viewerBlocks}>
+            <SummaryBarSkeleton items={3} mobileVariant="strip" />
+            <Skeleton variant="rounded" width="100%" height={240} borderRadius={18} />
+          </div>
         ) : visorError && !visorData ? (
           <ErrorState
             title="No se pudo cargar el informe."
@@ -358,7 +361,7 @@ export default function MisInformesTab({
 
       {/* Lista de informes guardados por el usuario */}
       {loadingList ? (
-        <div className={styles.loadingCard}>Cargando tus informes...</div>
+        <CardsGridSkeleton count={3} />
       ) : listError && informes.length === 0 ? (
         <ErrorState
           title="No se pudieron cargar tus informes."

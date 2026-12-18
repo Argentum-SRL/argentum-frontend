@@ -4,6 +4,7 @@ import tarjetaService from '@/services/tarjeta.service'
 import { CreditCard, Calendar } from '@/components/ui/icons'
 import { formatMonto, formatMontoCorto } from '@/utils/format'
 import { MontoFit } from '@/components/ui/MontoFit/MontoFit'
+import { Skeleton } from '@/components/ui'
 import styles from './PresionFuturaCard.module.css'
 
 interface Props {
@@ -187,24 +188,28 @@ export const PresionFuturaCard: React.FC<Props> = ({
 }
 
 const PresionFuturaSkeleton: React.FC = () => (
-  <div className={styles.summaryContainer}>
-    <div className={styles.skeletonCard}>
+  <div
+    role="status"
+    aria-label="Cargando proyección de cuotas..."
+    className={styles.summaryContainer}
+  >
+    <div className={styles.skeletonCard} aria-hidden="true">
       <div className={styles.cardHeader}>
         <div className={styles.headerLeft}>
-          <div className={`${styles.skeletonItem} ${styles.skeletonHeaderLabel}`} />
-          <div className={`${styles.skeletonItem} ${styles.skeletonHeaderDetail}`} />
+          <Skeleton variant="text" width="45%" height={14} />
+          <Skeleton variant="text" width="65%" height={11} />
         </div>
         <div className={styles.headerRight}>
-          <div className={`${styles.skeletonItem} ${styles.skeletonTotalLabel}`} />
-          <div className={`${styles.skeletonItem} ${styles.skeletonTotalValue}`} />
+          <Skeleton variant="text" width={70} height={10} />
+          <Skeleton variant="text" width={80} height={14} />
         </div>
       </div>
       <div className={styles.monthsList}>
         {Array.from({ length: 4 }).map((_, i) => (
           <div key={i} className={styles.monthRow}>
-            <div className={`${styles.skeletonItem} ${styles.skeletonLabel}`} />
-            <div className={`${styles.skeletonItem} ${styles.skeletonBar}`} />
-            <div className={`${styles.skeletonItem} ${styles.skeletonTotal}`} />
+            <Skeleton variant="text" width={50} height={12} />
+            <Skeleton variant="rounded" width="100%" height={7} borderRadius={9999} style={{ flex: 1 }} />
+            <Skeleton variant="text" width={65} height={12} />
           </div>
         ))}
       </div>

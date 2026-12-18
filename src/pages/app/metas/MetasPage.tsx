@@ -15,7 +15,7 @@ import { useModal } from '@/hooks/useModal'
 import { getErrorMessage, isRequestCanceled } from '@/utils/errorMessages'
 import GoalCard from '@/components/goals/GoalCard'
 import GoalsBarChart from './GoalsBarChart'
-import { EmptyState, ErrorState, PageSummaryBar, GoalsSkeleton, Button } from '@/components/ui'
+import { EmptyState, ErrorState, PageSummaryBar, GoalsSkeleton, SummaryBarSkeleton, Button } from '@/components/ui'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import { useTituloPagina } from '@/hooks/useTituloPagina'
 import { textoMetaConPlata } from '@/lib/utils/metas.utils'
@@ -244,7 +244,9 @@ export default function MetasPage() {
       </div>
 
       {/* ── Barra de resumen (Desktop) ────────────────────────────────────── */}
-      {!loading && goals.length > 0 && (
+      {loading && goals.length === 0 ? (
+        <SummaryBarSkeleton items={3} mobileVariant="none" />
+      ) : !loading && goals.length > 0 ? (
         <PageSummaryBar
           mobileVariant="none"
           items={[
@@ -279,7 +281,7 @@ export default function MetasPage() {
             },
           ]}
         />
-      )}
+      ) : null}
 
       {/* ── Controls Row (Tabs) ──────────────────────────────── */}
       <div className={styles.controlsRow}>

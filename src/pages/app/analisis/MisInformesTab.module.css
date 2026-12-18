@@ -306,16 +306,6 @@
   gap: 20px;
 }
 
-.loadingCard {
-  padding: var(--space-3xl);
-  text-align: center;
-  color: var(--text-2);
-  font-size: 14px;
-  background: var(--surface);
-  border-radius: 20px;
-  border: 1px solid var(--border);
-}
-
 .verMasWrap {
   display: flex;
   justify-content: center;

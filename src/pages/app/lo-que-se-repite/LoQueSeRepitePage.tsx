@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { sileo } from 'sileo'
 import { AlertCircle, RefreshCw, ChevronDown } from '@/components/ui/icons'
-import { Skeleton, Button } from '@/components/ui'
+import { LoQueSeRepiteSkeleton, Skeleton, Button } from '@/components/ui'
 import { Inbox } from 'lucide-react'
 import { getErrorMessage } from '@/utils/errorMessages'
 import patronesService from '@/services/patrones.service'
@@ -229,17 +229,7 @@ export const LoQueSeRepitePage: React.FC = () => {
             <Skeleton variant="text" width="70%" height={13} style={{ maxWidth: 240 }} />
           </div>
         </header>
-        <div className={styles.sections}>
-          {[1, 2, 3, 4].map((i) => (
-            <div key={i} className={styles.section}>
-              <div className={styles.grid}>
-                {[1, 2].map((j) => (
-                  <Skeleton key={j} variant="rounded" width="100%" height={124} borderRadius={14} />
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
+        <LoQueSeRepiteSkeleton sections={4} cardsPerSection={2} />
       </div>
     )
   }

@@ -18,6 +18,7 @@ interface BudgetCardProps {
   presupuesto: Presupuesto
   onDetails: () => void
   onSubirLimite?: () => void
+  subiendoLimite?: boolean
   onEdit?: () => void
   onPause?: () => void
   onResume?: () => void
@@ -28,7 +29,8 @@ interface BudgetCardProps {
 export default function BudgetCard({
   presupuesto,
   onDetails,
-  onSubirLimite
+  onSubirLimite,
+  subiendoLimite,
 }: BudgetCardProps) {
   const p = presupuesto.periodo_actual
   const limite = Number(p?.monto_limite || presupuesto.monto || 1)
@@ -251,6 +253,7 @@ export default function BudgetCard({
               variant="secondary"
               size="sm"
               shape="pill"
+              loading={subiendoLimite}
               rightIcon={<ArrowRight size={14} />}
               onClick={(e) => {
                 e.stopPropagation()

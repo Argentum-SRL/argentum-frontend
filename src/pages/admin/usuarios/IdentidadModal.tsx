@@ -117,7 +117,9 @@ export const IdentidadModal: React.FC<IdentidadModalProps> = ({
   return (
     <Modal
       isOpen={isOpen}
-      onClose={onClose}
+      onClose={() => { if (!loading) onClose() }}
+      closeOnOverlayClick={!loading}
+      closeOnEscape={!loading}
       title="Confirmá que sos vos"
       size="sm"
       footer={

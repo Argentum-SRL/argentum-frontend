@@ -105,6 +105,7 @@ export default function TransaccionesPage() {
   const [loading, setLoading] = useState(true)
   const [loadingMore, setLoadingMore] = useState(false)
   const [hasMore, setHasMore] = useState(true)
+  const [exporting, setExporting] = useState(false)
 
   const sentinelRef = useRef<HTMLDivElement | null>(null)
   const { open, confirm } = useModal()
@@ -531,6 +532,8 @@ export default function TransaccionesPage() {
   }, [totalesMonedaActiva.linea_metas])
 
   const handleExportar = useCallback(async () => {
+    if (exporting) return
+    setExporting(true)
     try {
       // Pedir al servidor todos los ítems del filtro (limit 5000) y usar totales del servidor
       const allData = await movimientoService.getMovimientos({
@@ -557,8 +560,10 @@ export default function TransaccionesPage() {
     } catch (e) {
       console.error(e)
       sileo.error({ title: 'No se pudo armar el PDF. Probá de nuevo.' })
+    } finally {
+      setExporting(false)
     }
-  }, [filters, mainCurrency, resumen, usuario])
+  }, [exporting, filters, mainCurrency, resumen, usuario])
 
   return (
     <div className={styles.page}>
@@ -585,7 +590,8 @@ export default function TransaccionesPage() {
                 size="sm"
                 leftIcon={<Download size={15} />}
                 onClick={handleExportar}
-                disabled={filteredMovimientos.length === 0}
+                loading={exporting}
+                disabled={filteredMovimientos.length === 0 || exporting}
                 title={filteredMovimientos.length === 0
                   ? 'No hay movimientos para exportar'
                   : 'Exportar PDF'}

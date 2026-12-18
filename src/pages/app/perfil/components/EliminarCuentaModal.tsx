@@ -100,6 +100,8 @@ export const EliminarCuentaModal: React.FC<EliminarCuentaModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={handleClose}
+      closeOnOverlayClick={!isSubmitting}
+      closeOnEscape={!isSubmitting}
       showHeader={false}
       size="md"
       autoHeight

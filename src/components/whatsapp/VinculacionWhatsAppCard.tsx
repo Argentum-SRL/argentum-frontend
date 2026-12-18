@@ -51,10 +51,13 @@ export default function VinculacionWhatsAppCard({
   const pollingRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const startTimeRef = useRef<number>(0)
   const hasLoadedRef = useRef(false)
+  const cargandoRef = useRef(false)
   const telefonoVerificadoInicialRef = useRef<boolean>(Boolean(usuario?.telefono_verificado))
   const telefonoInicialRef = useRef<string | null>(usuario?.telefono || null)
 
   const cargarCodigo = useCallback(async () => {
+    if (cargandoRef.current) return
+    cargandoRef.current = true
     setLoading(true)
     setApiError(null)
     setQrDataUrl('')
@@ -88,6 +91,7 @@ export default function VinculacionWhatsAppCard({
       setApiError(msg)
       sileo.error({ title: msg })
     } finally {
+      cargandoRef.current = false
       setLoading(false)
     }
   }, [])
@@ -253,6 +257,7 @@ export default function VinculacionWhatsAppCard({
           <Button
             variant="secondary"
             size="sm"
+            loading={loading}
             leftIcon={<RefreshCw size={15} />}
             onClick={cargarCodigo}
             style={{ marginTop: 12 }}

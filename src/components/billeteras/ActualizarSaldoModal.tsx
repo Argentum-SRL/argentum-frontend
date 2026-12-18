@@ -256,10 +256,14 @@ export default function ActualizarSaldoModal({
       )
     ) : undefined
 
+  const enCurso = isLoadingPreview || isSubmitting
+
   return (
     <Modal
       isOpen={isOpen}
       onClose={onClose}
+      closeOnOverlayClick={!enCurso}
+      closeOnEscape={!enCurso}
       className={styles.modalActualizarSaldo}
       noPadding
       showHeader={false}
@@ -302,6 +306,7 @@ export default function ActualizarSaldoModal({
             variant="close"
             size="md"
             onClick={onClose}
+            disabled={enCurso}
             title="Cerrar"
             aria-label="Cerrar modal"
           />

@@ -28,6 +28,7 @@ interface GoalsBarChartProps {
   onContribute: (goal: Goal) => void
   onDetails: (id: string) => void
   onToggleStatus: (goal: Goal) => void
+  busyGoalId?: string | null
   onDelete?: (goal: Goal) => void
 }
 
@@ -54,6 +55,7 @@ export default function GoalsBarChart({
   onContribute,
   onDetails,
   onToggleStatus,
+  busyGoalId,
   onDelete
 }: GoalsBarChartProps) {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -360,6 +362,8 @@ export default function GoalsBarChart({
                   <button
                     type="button"
                     className={styles.sheetActionItem}
+                    disabled={busyGoalId === activeGoal.id}
+                    aria-busy={busyGoalId === activeGoal.id}
                     onClick={() => {
                       const g = activeGoal
                       setActiveGoal(null)

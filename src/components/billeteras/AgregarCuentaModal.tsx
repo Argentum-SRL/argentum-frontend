@@ -240,7 +240,7 @@ export default function AgregarCuentaModal({
   const footerNode = (
     <ModalFooter
       secondary={
-        <Button type="button" variant="secondary" fullWidth onClick={onClose}>
+        <Button type="button" variant="secondary" fullWidth onClick={onClose} disabled={enviando}>
           Cancelar
         </Button>
       }
@@ -263,6 +263,8 @@ export default function AgregarCuentaModal({
     <Modal
       isOpen
       onClose={onClose}
+      closeOnOverlayClick={!enviando}
+      closeOnEscape={!enviando}
       size="md"
       autoHeight
       title={headerTitle}

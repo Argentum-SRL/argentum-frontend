@@ -682,6 +682,8 @@ export const TarjetaModal: React.FC = () => {
     <Modal
       isOpen={true}
       onClose={cerrarTarjeta}
+      closeOnOverlayClick={!state.loading}
+      closeOnEscape={!state.loading}
       showHeader={false}
       noPadding
       autoHeight

@@ -49,6 +49,7 @@ export default function GoalDetailModal({
   const { open: openModal, confirm } = useModal()
   const [freshGoal, setFreshGoal] = useState<Goal | null>(null)
   const [showAllMovements, setShowAllMovements] = useState(false)
+  const [togglingStatus, setTogglingStatus] = useState(false)
 
   const goalId = initialGoal?.id
 
@@ -137,8 +138,9 @@ export default function GoalDetailModal({
   }
 
   const handleToggleStatus = async () => {
-    if (!goal) return
+    if (!goal || togglingStatus) return
     const nuevoEstado = goal.estado === EstadoMeta.ACTIVA ? EstadoMeta.PAUSADA : EstadoMeta.ACTIVA
+    setTogglingStatus(true)
     try {
       await goalsService.updateGoal(goal.id, { estado: nuevoEstado })
             sileo.success({
@@ -153,6 +155,8 @@ export default function GoalDetailModal({
             sileo.error({
         title: getErrorMessage(err, 'No se pudo cambiar el estado de la meta. Probá de nuevo.'),
       })
+    } finally {
+      setTogglingStatus(false)
     }
   }
 
@@ -230,6 +234,8 @@ export default function GoalDetailModal({
     <Modal
       isOpen={open}
       onClose={onClose}
+      closeOnOverlayClick={!togglingStatus}
+      closeOnEscape={!togglingStatus}
       showHeader={false}
       noPadding
       autoHeight
@@ -510,6 +516,8 @@ export default function GoalDetailModal({
                 type="button"
                 className={styles.bodyActionBtn}
                 onClick={handleToggleStatus}
+                disabled={togglingStatus}
+                aria-busy={togglingStatus}
               >
                 {isPaused ? <Play size={15} /> : <Pause size={15} />}
                 <span>{isPaused ? 'Reanudar meta' : 'Pausar meta'}</span>

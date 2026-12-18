@@ -62,6 +62,8 @@ export default function PresupuestoDetailModal({
   const [historial, setHistorial] = useState<PeriodoPresupuesto[]>([])
   const [loadingHistorial, setLoadingHistorial] = useState(false)
   const [isRenewing, setIsRenewing] = useState(false)
+  const [subiendoLimite, setSubiendoLimite] = useState(false)
+  const [togglingStatus, setTogglingStatus] = useState(false)
 
   const presupuestoId = initialPresupuesto?.id
 
@@ -228,7 +230,8 @@ export default function PresupuestoDetailModal({
   }, [open, presupuestoId])
 
   const handleSubirLimite = async () => {
-    if (!presupuesto || !presupuesto.sugerencia_limite) return
+    if (!presupuesto || !presupuesto.sugerencia_limite || subiendoLimite) return
+    setSubiendoLimite(true)
     try {
       const updated = await presupuestoService.subirLimite(presupuesto.id, presupuesto.sugerencia_limite.monto)
       setFreshPresupuesto(updated)
@@ -238,6 +241,8 @@ export default function PresupuestoDetailModal({
             sileo.error({
         title: getErrorMessage(err, 'No se pudo cambiar el límite. Probá de nuevo.'),
       })
+    } finally {
+      setSubiendoLimite(false)
     }
   }
 
@@ -284,8 +289,9 @@ export default function PresupuestoDetailModal({
 
   // ── Acciones ───────────────────────────────────────────────────────────────
   const handleToggleStatus = async () => {
-    if (!presupuesto) return
+    if (!presupuesto || togglingStatus) return
     const isActivo = presupuesto.estado === 'activo'
+    setTogglingStatus(true)
     try {
       if (isActivo) {
         await presupuestoService.pausarPresupuesto(presupuesto.id)
@@ -303,6 +309,8 @@ export default function PresupuestoDetailModal({
           'No se pudo cambiar el estado del presupuesto. Probá de nuevo.'
         ),
       })
+    } finally {
+      setTogglingStatus(false)
     }
   }
 
@@ -369,6 +377,8 @@ export default function PresupuestoDetailModal({
       showHeader={false}
       noPadding
       autoHeight
+      closeOnOverlayClick={!(isRenewing || subiendoLimite || togglingStatus)}
+      closeOnEscape={!(isRenewing || subiendoLimite || togglingStatus)}
       stepDots={{ total: 2, current: step - 1 }}
       ariaLabel={`Detalle de ${presupuesto.nombre}`}
       className={styles.modalDialog}
@@ -601,6 +611,8 @@ export default function PresupuestoDetailModal({
                   type="button"
                   className={styles.bodyActionBtn}
                   onClick={handleToggleStatus}
+                  disabled={togglingStatus}
+                  aria-busy={togglingStatus}
                 >
                   {isPaused ? <Play size={15} /> : <Pause size={15} />}
                   <span>{isPaused ? 'Reanudar presupuesto' : 'Pausar presupuesto'}</span>
@@ -801,7 +813,7 @@ export default function PresupuestoDetailModal({
                             <p className={styles.suggestionDesc}>
                               {presupuesto.sugerencia_limite.texto}
                             </p>
-                            <Button variant="secondary" onClick={handleSubirLimite}>
+                            <Button variant="secondary" onClick={handleSubirLimite} loading={subiendoLimite}>
                               {presupuesto.sugerencia_limite.boton}
                             </Button>
                           </div>

@@ -28,6 +28,7 @@ export default function DescargarExcelModal({ isOpen, onClose }: DescargarExcelM
   }
 
   const handleDescargar = async () => {
+    if (descargando) return
     setDescargando(true)
     try {
       const { blob, nombreArchivo } = await presupuestoService.descargarExcel(alcance)

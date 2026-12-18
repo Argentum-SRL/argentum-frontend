@@ -19,6 +19,7 @@ interface SuscripcionCardProps {
   onEdit: (s: Suscripcion) => void
   onUpdatePrecio: (s: Suscripcion) => void
   onToggleEstado: (s: Suscripcion) => void
+  togglingEstado?: boolean
   onDelete: (s: Suscripcion) => void
 }
 
@@ -31,6 +32,7 @@ const SuscripcionCard: React.FC<SuscripcionCardProps> = ({
   onEdit, 
   onUpdatePrecio, 
   onToggleEstado, 
+  togglingEstado,
   onDelete 
 }) => {
   const [logoError, setLogoError] = useState(false)
@@ -274,7 +276,8 @@ const SuscripcionCard: React.FC<SuscripcionCardProps> = ({
             onClick={() => onToggleEstado(suscripcion)}
             title={suscripcion.estado === 'activa' ? 'Pausar' : 'Reactivar'}
             aria-label={suscripcion.estado === 'activa' ? `Pausar ${suscripcion.nombre}` : `Reactivar ${suscripcion.nombre}`}
-            disabled={suscripcion.estado === 'cancelada'}
+            disabled={suscripcion.estado === 'cancelada' || togglingEstado}
+            aria-busy={togglingEstado}
           >
             {suscripcion.estado === 'activa' ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
           </IconButton>

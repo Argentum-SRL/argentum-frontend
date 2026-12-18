@@ -645,21 +645,10 @@ export default function SuscripcionModal({
     { activo: open, alDescartar: () => dispatch({ type: 'RESET', data: suscripcion || null }) }
   )
 
-  const handleClose = () => {
-    limpiar()
-    onClose()
-  }
+  const handleClose = () => { if (isSubmitting) return; limpiar(); onClose() }
 
   return (
-    <Modal
-      isOpen={open}
-      onClose={handleClose}
-      showHeader={false}
-      noPadding
-      autoHeight
-      className={styles.modal}
-      ariaLabel={isEdit ? 'Editar suscripción' : 'Nueva suscripción'}
-    >
+    <Modal isOpen={open} onClose={handleClose} closeOnOverlayClick={!isSubmitting} closeOnEscape={!isSubmitting} showHeader={false} noPadding autoHeight className={styles.modal} ariaLabel={isEdit ? 'Editar suscripción' : 'Nueva suscripción'}>
       <div className={styles.modalRoot}>
         <div className={styles.stepIndicator} aria-hidden="true">
           {(isEdit ? [2, 3] : [1, 2, 3]).map((n) => (

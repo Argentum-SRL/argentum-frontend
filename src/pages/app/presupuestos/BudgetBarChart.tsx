@@ -22,6 +22,7 @@ import styles from './BudgetBarChart.module.css'
 interface BudgetBarChartProps {
   presupuestos: Presupuesto[]
   onSubirLimite: (p: Presupuesto) => void
+  subiendoLimiteIds?: Set<string>
   onEdit: (p: Presupuesto) => void
   onPause: (p: Presupuesto) => void
   onResume: (id: string) => void
@@ -49,6 +50,7 @@ const PASTEL_PALETTE = [
 export default function BudgetBarChart({
   presupuestos,
   onSubirLimite,
+  subiendoLimiteIds,
   onEdit,
   onPause,
   onResume,
@@ -295,6 +297,7 @@ export default function BudgetBarChart({
                       variant="secondary"
                       size="sm"
                       shape="pill"
+                      loading={subiendoLimiteIds?.has(activePresupuesto.id)}
                       onClick={() => {
                         const p = activePresupuesto
                         setActivePresupuesto(null)

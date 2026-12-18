@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react'
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { 
   Plus, 
   Target
@@ -31,6 +31,8 @@ export default function MetasPage() {
   const [totalesServidor, setTotalesServidor] = useState<TotalesMetas>({})
   const [billeteras, setBilleteras] = useState<Billetera[]>([])
   const [loading, setLoading] = useState(true)
+  const [togglingId, setTogglingId] = useState<string | null>(null)
+  const togglingIdsRef = useRef<Set<string>>(new Set())
 
   const fetchGoals = useCallback(async (signal?: AbortSignal) => {
     try {
@@ -146,7 +148,10 @@ export default function MetasPage() {
   }
 
   const handleToggleStatus = useCallback(async (g: Goal) => {
+    if (togglingIdsRef.current.has(g.id)) return
     const nuevoEstado = g.estado === EstadoMeta.ACTIVA ? EstadoMeta.PAUSADA : EstadoMeta.ACTIVA
+    togglingIdsRef.current.add(g.id)
+    setTogglingId(g.id)
     try {
       await goalsService.updateGoal(g.id, { estado: nuevoEstado })
             sileo.success({
@@ -160,6 +165,9 @@ export default function MetasPage() {
             sileo.error({
         title: getErrorMessage(err, 'No se pudo cambiar el estado de la meta. Probá de nuevo.'),
       })
+    } finally {
+      togglingIdsRef.current.delete(g.id)
+      setTogglingId((curr) => (curr === g.id ? null : curr))
     }
   }, [fetchAll])
 
@@ -301,6 +309,7 @@ export default function MetasPage() {
                 if (found) handleDetails(found)
               }}
               onToggleStatus={handleToggleStatus}
+              busyGoalId={togglingId}
               onDelete={handleDelete}
             />
           </div>

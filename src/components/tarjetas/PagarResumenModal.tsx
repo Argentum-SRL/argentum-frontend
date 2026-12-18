@@ -232,7 +232,8 @@ export const PagarResumenModal: React.FC<PagarResumenModalProps> = ({
   }
 
   const handleConfirm = async () => {
-    if (isPaying || !isFormValid) return
+    if (isPaying) return
+    if (!isFormValid) return
     setFieldErrors({})
     const montoFinal = tipoPago === 'total' ? undefined : numMonto
 
@@ -352,6 +353,8 @@ export const PagarResumenModal: React.FC<PagarResumenModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
+      closeOnOverlayClick={!isPaying}
+      closeOnEscape={!isPaying}
       className={styles.modalPagarResumen}
       noPadding
       showHeader={false}

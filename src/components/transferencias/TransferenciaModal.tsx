@@ -329,6 +329,7 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
   )
 
   const handleClose = () => {
+    if (isSubmitting) return
     limpiar()
     onClose()
   }
@@ -460,6 +461,8 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={handleClose}
+      closeOnOverlayClick={!isSubmitting}
+      closeOnEscape={!isSubmitting}
       showHeader={false}
       noPadding
       autoHeight

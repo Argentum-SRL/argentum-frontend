@@ -719,6 +719,7 @@ export default function TransaccionModal({
           variant="subtle"
           size="md"
           onClick={goBack}
+          disabled={isSubmitting}
           aria-label="Atrás"
         >
           <ChevronLeft size={18} strokeWidth={2} aria-hidden="true" />
@@ -730,6 +731,7 @@ export default function TransaccionModal({
           variant="close"
           size="md"
           onClick={handleClose}
+          disabled={isSubmitting}
           aria-label="Cerrar"
         />
       </div>
@@ -779,7 +781,7 @@ export default function TransaccionModal({
 
   return (
     <>
-    <Modal isOpen={open && !showMemoriaDialog} onClose={handleClose} showHeader={false} noPadding autoHeight ariaLabel="Nueva transacción">
+    <Modal isOpen={open && !showMemoriaDialog} onClose={handleClose} closeOnOverlayClick={!isSubmitting} closeOnEscape={!isSubmitting} showHeader={false} noPadding autoHeight ariaLabel="Nueva transacción">
       <div className={styles.modalRoot}>
         {/* Indicador de pasos superior centrado (estilo Nueva Billetera / BankPickerModal) */}
         {activeSteps.length > 1 && (

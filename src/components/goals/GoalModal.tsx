@@ -257,6 +257,8 @@ export default function GoalModal({
     <Modal
       isOpen={open}
       onClose={handleClose}
+      closeOnOverlayClick={!isSubmitting}
+      closeOnEscape={!isSubmitting}
       showHeader={false}
       noPadding
       autoHeight
@@ -401,13 +403,13 @@ export default function GoalModal({
             >
               <div className={styles.formHeader}>
                 <div className={styles.headerLeft}>
-                  <IconButton variant="subtle" size="md" onClick={goBack} title="Atrás" aria-label="Atrás">
+                  <IconButton variant="subtle" size="md" onClick={goBack} disabled={isSubmitting} title="Atrás" aria-label="Atrás">
                     <ChevronLeft size={18} strokeWidth={2} aria-hidden="true" />
                   </IconButton>
                   <h2 className={styles.headerTitle}>Detalles finales</h2>
                 </div>
                 <div className={styles.headerRightActions}>
-                  <IconButton variant="close" size="md" onClick={onClose} title="Cerrar" aria-label="Cerrar" />
+                  <IconButton variant="close" size="md" onClick={handleClose} disabled={isSubmitting} title="Cerrar" aria-label="Cerrar" />
                 </div>
               </div>
 

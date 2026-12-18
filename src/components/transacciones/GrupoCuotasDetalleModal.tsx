@@ -116,12 +116,15 @@ export default function GrupoCuotasDetalleModal({
     moneda: (selectedGrupo?.moneda as 'ARS' | 'USD') || 'ARS',
     isEdit: true,
   })
+  const enCurso = saving || savingReintegro
   return (
     <>
       {/* ── MODAL DE DETALLE & ACCIONES DE CUOTA ────────────────────────── */}
       <Modal
         isOpen={!!selectedGrupo}
-        onClose={handleCloseDetail}
+        onClose={() => { if (!enCurso) handleCloseDetail() }}
+        closeOnOverlayClick={!enCurso}
+        closeOnEscape={!enCurso}
         showHeader={false}
         noPadding
         autoHeight
@@ -623,6 +626,7 @@ export default function GrupoCuotasDetalleModal({
                           variant="subtle"
                           size="md"
                           onClick={handleBackToDetail}
+                          disabled={enCurso}
                           title="Volver al detalle"
                           aria-label="Volver al detalle"
                         >
@@ -637,6 +641,7 @@ export default function GrupoCuotasDetalleModal({
                           variant="close"
                           size="md"
                           onClick={handleCloseDetail}
+                          disabled={enCurso}
                           title="Cerrar"
                           aria-label="Cerrar"
                         />

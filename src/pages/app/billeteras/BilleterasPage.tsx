@@ -1,6 +1,6 @@
 // ─── BilleterasPage ───────────────────────────────────────────────────────────
 
-import { useState, useEffect, useCallback, useMemo, memo } from 'react'
+import { useState, useEffect, useCallback, useMemo, useRef, memo } from 'react'
 import { Plus, Eye, EyeOff, Wallet, ArrowRightLeft, ArrowLeft } from '@/components/ui/icons'
 import { useAuth } from '@/hooks/useAuth'
 import { sileo } from 'sileo'
@@ -70,6 +70,8 @@ export default function BilleterasPage() {
   const [totalesServidor, setTotalesServidor] =
     useState<TotalesBilleterasResponse | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const [desarchivandoIds, setDesarchivandoIds] = useState<Set<string>>(() => new Set())
+  const desarchivandoIdsRef = useRef<Set<string>>(new Set())
 
   const [activeTab, setActiveTab] = useState<'billeteras' | 'transferencias'>('billeteras')
   const [isTransferModalOpen, setIsTransferModalOpen] = useState(false)
@@ -280,7 +282,10 @@ export default function BilleterasPage() {
   }, [confirm, fetchPageData])
 
   const handleDesarchivar = useCallback(async (id: string) => {
+    if (desarchivandoIdsRef.current.has(id)) return
     const b = billeteras.find((b) => b.id === id)
+    desarchivandoIdsRef.current.add(id)
+    setDesarchivandoIds((prev) => new Set(prev).add(id))
     try {
       await billeteraService.desarchivar(id)
       await fetchPageData()
@@ -288,6 +293,13 @@ export default function BilleterasPage() {
     } catch (err: unknown) {
       sileo.error({
         title: getErrorMessage(err, 'No se pudo reactivar la billetera. Probá de nuevo.'),
+      })
+    } finally {
+      desarchivandoIdsRef.current.delete(id)
+      setDesarchivandoIds((prev) => {
+        const next = new Set(prev)
+        next.delete(id)
+        return next
       })
     }
   }, [billeteras, fetchPageData])
@@ -556,6 +568,7 @@ export default function BilleterasPage() {
                       key={b.id}
                       billetera={b}
                       onDesarchivar={handleDesarchivar}
+                      desarchivando={desarchivandoIds.has(b.id)}
                       onEliminar={handleEliminar}
                       onEditar={handleEditar}
                     />

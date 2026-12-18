@@ -24,6 +24,7 @@ export interface BilleteraCardProps {
   onSetFront?: () => void
   onArchivar?: (id: string) => void
   onDesarchivar?: (id: string) => void
+  desarchivando?: boolean
   onEliminar?: (id: string) => void
   onEditar?: (b: Billetera) => void
   className?: string
@@ -57,6 +58,7 @@ const BilleteraCard = memo(({
   onSetFront,
   onArchivar, 
   onDesarchivar,
+  desarchivando,
   onEliminar, 
   onEditar,
   className,
@@ -429,6 +431,8 @@ const BilleteraCard = memo(({
                   <>
                     {/* Estado Archivada */}
                     <button type="button" className={styles.dropdownItem} role="menuitem"
+                      disabled={desarchivando}
+                      aria-busy={desarchivando}
                       onClick={(e) => { e.stopPropagation(); onDesarchivar?.(billetera.id); setMenuOpen(false) }}>
                       <RotateCcw size={13} strokeWidth={1.75} /> Desarchivar
                     </button>

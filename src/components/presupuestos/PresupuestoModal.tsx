@@ -609,6 +609,8 @@ export default function PresupuestoModal({
     <Modal
       isOpen={open}
       onClose={handleClose}
+      closeOnOverlayClick={!isSubmitting}
+      closeOnEscape={!isSubmitting}
       showHeader={false}
       noPadding
       autoHeight

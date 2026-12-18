@@ -82,6 +82,7 @@ export function QueEsEstaPlataModal({
   }
 
   const handleGuardar = async () => {
+    if (saving) return
     setSaving(true)
     try {
       const clave = claveOperacionRef.current || nuevaClaveOperacion()
@@ -110,7 +111,9 @@ export function QueEsEstaPlataModal({
   return (
     <Modal
       isOpen={open}
-      onClose={onClose}
+      onClose={() => { if (!saving) onClose() }}
+      closeOnOverlayClick={!saving}
+      closeOnEscape={!saving}
       title={
         <span>
           <TextoConAyuda

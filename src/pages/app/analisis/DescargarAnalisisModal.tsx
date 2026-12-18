@@ -45,6 +45,7 @@ export default function DescargarAnalisisModal({
   }
 
   const handleDescargar = async () => {
+    if (descargando) return
     if (!pedido) return
     setDescargando(true)
 

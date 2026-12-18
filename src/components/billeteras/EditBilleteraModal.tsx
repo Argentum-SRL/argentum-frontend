@@ -343,6 +343,8 @@ export default function EditBilleteraModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
+      closeOnOverlayClick={!isSubmitting}
+      closeOnEscape={!isSubmitting}
       showHeader={false}
       noPadding
       autoHeight
@@ -454,6 +456,7 @@ export default function EditBilleteraModal({
               variant="close"
               size="md"
               onClick={onClose}
+              disabled={isSubmitting}
               aria-label="Cerrar"
             />
           </div>

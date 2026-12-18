@@ -87,6 +87,8 @@ const SuscripcionesPage: React.FC = () => {
   const [modalOpen, setModalOpen] = useState(false)
   const [selectedSuscripcion, setSelectedSuscripcion] = useState<Suscripcion | null>(null)
   const [isExiting, setIsExiting] = useState(false)
+  const [togglingIds, setTogglingIds] = useState<Set<string>>(() => new Set())
+  const togglingIdsRef = useRef<Set<string>>(new Set())
   const { confirm } = useModal()
 
   // Determinar si la cuenta tiene suscripciones conocidas:
@@ -199,6 +201,9 @@ const SuscripcionesPage: React.FC = () => {
   }
 
   const handleToggleEstado = async (s: Suscripcion) => {
+    if (togglingIdsRef.current.has(s.id)) return
+    togglingIdsRef.current.add(s.id)
+    setTogglingIds((prev) => new Set(prev).add(s.id))
     try {
       if (s.estado === 'activa') {
         await suscripcionService.pausarSuscripcion(s.id)
@@ -215,6 +220,13 @@ const SuscripcionesPage: React.FC = () => {
           error,
           'No se pudo cambiar el estado de la suscripción. Probá de nuevo.'
         ),
+      })
+    } finally {
+      togglingIdsRef.current.delete(s.id)
+      setTogglingIds((prev) => {
+        const next = new Set(prev)
+        next.delete(s.id)
+        return next
       })
     }
   }
@@ -462,6 +474,7 @@ const SuscripcionesPage: React.FC = () => {
                   onEdit={handleEdit}
                   onUpdatePrecio={handleEdit}
                   onToggleEstado={handleToggleEstado}
+                  togglingEstado={togglingIds.has(s.id)}
                   onDelete={handleDelete}
                 />
               ))}

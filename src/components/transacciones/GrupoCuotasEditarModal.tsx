@@ -198,12 +198,16 @@ export default function GrupoCuotasEditarModal({
     await handleSave(e)
   }
 
+  const enCurso = saving || savingPrecioContado
+
   return (
     <>
       {/* ── MODAL DE EDICIÓN (2 PASOS - ESTILO TRANSACCIONMODAL) ────────── */}
       <Modal 
         isOpen={!!editingGrupo} 
-        onClose={() => setEditingGrupo(null)}
+        onClose={() => { if (!enCurso) setEditingGrupo(null) }}
+        closeOnOverlayClick={!enCurso}
+        closeOnEscape={!enCurso}
         showHeader={false}
         noPadding
         autoHeight
@@ -415,6 +419,7 @@ export default function GrupoCuotasEditarModal({
                           variant="subtle"
                           size="md"
                           onClick={goEditStep1}
+                          disabled={enCurso}
                           title="Atrás"
                           aria-label="Atrás"
                         >
@@ -429,6 +434,7 @@ export default function GrupoCuotasEditarModal({
                           variant="close"
                           size="md"
                           onClick={() => setEditingGrupo(null)}
+                          disabled={enCurso}
                           title="Cerrar"
                           aria-label="Cerrar"
                         />

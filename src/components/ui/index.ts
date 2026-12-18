@@ -27,6 +27,11 @@ import EmptyState from './EmptyState/EmptyState.tsx'
 import PageSummaryBar from './PageSummaryBar'
 import { DateInput } from './DateInput/DateInput.tsx'
 import { TimeInput } from './TimeInput/TimeInput.tsx'
+import {
+  WheelPicker,
+  type WheelPickerOption,
+  type WheelPickerProps,
+} from './WheelPicker'
 import { SelectInput } from './SelectInput'
 import type { SelectOption } from './SelectInput'
 import { CollapseToggle, type CollapseToggleProps } from './CollapseToggle'
@@ -86,6 +91,9 @@ export {
   PageSummaryBar, 
   DateInput, 
   TimeInput,
+  WheelPicker,
+  type WheelPickerOption,
+  type WheelPickerProps,
   SelectInput, 
   type SelectOption, 
   CollapseToggle,

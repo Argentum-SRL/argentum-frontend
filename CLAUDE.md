@@ -25,7 +25,7 @@ Sin explicaciones y sin vueltas. Solo: indicaciones, prompts, pushear o no, coma
 
 ## Reglas que valen siempre
 - Solo tokens de tokens.css y elevation.css para sombras, z-index, radios y espaciados; nada de literales sueltos.
-- Componentes canónicos: ui/SegmentedControl para todo selector de elección; Modal base con ModalFooter y stepDots para todo modal u hoja; ui/MontoInput para todo monto; Button, IconButton, Field, Input y SelectInput (nunca un select nativo en páginas); MovimientoAvatar para filas de movimientos; BilleteraCard; CollapseToggle; MontoFit para montos que no entran.
+- Componentes canónicos: ui/SegmentedControl para todo selector de elección; ui/WheelPicker (con src/utils/haptics.ts para respuesta háptica) como única primitiva obligatoria de rueda; Modal base con ModalFooter y stepDots para todo modal u hoja; ui/MontoInput para todo monto; Button, IconButton, Field, Input y SelectInput (nunca un select nativo en páginas); MovimientoAvatar para filas de movimientos; BilleteraCard; CollapseToggle; MontoFit para montos que no entran.
 - Excepciones permanentes que no se tocan: BalanceCard.tsx, BalanceCard.module.css y ui/SegmentedControl.*.
 - Altura de modales: todo modal u hoja mide lo que mide su contenido con tope var(--modal-max-h). Lo controla npm run audit:modales (antes de cada push, en la CI y en el build de Cloudflare). Nunca se saltea: prohibido git push --no-verify.
 - Puntos de corte únicos: celular (max-width: 767.98px), tablet (min-width: 768px) and (max-width: 1023.98px), escritorio (min-width: 1024px). En JS el ancho se lee solo con useViewport.

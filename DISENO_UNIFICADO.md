@@ -723,6 +723,12 @@ Para certificar cero regresiones visuales accidentales, los cambios de cascada y
 4. **Declaraciones `!important` en Administración:** 0 declaraciones restantes tras el rediseño de `fase_j3b_panel_admin`.
 5. **Desbordes Estáticos (B8):** Fondos ambientales decorativos de ancho amplio y contenedores de página con ancho natural gobernado por `AppLayout`.
 
+### 15.11 Selector de Rueda Unificado (`<WheelPicker>`) y Respuesta Háptica (`src/utils/haptics.ts`)
+- **Primitiva única obligatoria:** Todo selector de rueda del producto (`DateInput`, `TimeInput`, `CicloFinancieroSelector` y cualquier rueda futura) debe usar obligatoriamente `<WheelPicker>` (`src/components/ui/WheelPicker`, re-exportado desde `@/components/ui`). Queda prohibido importar librerías externas de rueda (`@ncdai/react-wheel-picker`) o reimplementar ruedas locales.
+- **Geometría, interacción y accesibilidad:** Scroll nativo vertical con `scroll-snap-type: y mandatory`, `overscroll-behavior-y: contain` y `touch-action: pan-y`; filas fijas de `44px` (`220px` en 5 filas, `132px` en 3 filas); arrastre por puntero exclusivo para `pointerType === 'mouse'` (sin interferir con inercia táctil ni `pointercancel`); roles ARIA `listbox`/`option` con `aria-activedescendant`, teclado completo (`ArrowUp`/`ArrowDown`/`PageUp`/`PageDown`/`Home`/`End`, `ArrowLeft`/`ArrowRight` entre columnas y typeahead `500ms`), foco visible (`outline: 2px solid var(--primary)`) y respeto estricto a `prefers-reduced-motion`.
+- **Indicador central y tema oscuro:** Banda central sin bordes perimetrales (`border: none`, `border-radius: 10px`, `box-shadow: var(--elevation-xs)`), gobernada por `--wheel-highlight-bg` (default `var(--surface-alt)`; en popovers oscuros con fondo `--surface-3`, se define `--wheel-highlight-bg: var(--surface-active)` con paridad dual `[data-theme="dark"]` y `.dark`).
+- **Háptica centralizada (`src/utils/haptics.ts`):** Toda vibración táctil pasa por `triggerHaptic(durationMs = 8)` o `triggerWheelTick()` (tick de `8ms` en vivo al cruzar cada ítem, con throttle mínimo de `20ms` y guarda segura en `try/catch` para entornos sin soporte).
+
 ---
 
 ## 16. Barras del Sistema Móvil, Safe Areas y PWA (Nov 2026)

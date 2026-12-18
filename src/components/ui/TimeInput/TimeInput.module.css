@@ -132,6 +132,7 @@
 :global(.dark) .popover {
   background: var(--surface-3);
   border: none;
+  --wheel-highlight-bg: var(--surface-active);
 }
 
 /* ─── CONTENIDO DE HOJA INFERIOR ────────────────────────── */
@@ -169,51 +170,15 @@
   color: var(--text-3);
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  opacity: 0.85;
 }
 
 .wheelWrapper {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   width: 100%;
   gap: 12px;
   align-items: stretch;
-  justify-content: space-between;
   box-sizing: border-box;
-}
-
-.wheelOptionItem {
-  font-family: inherit;
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--text-3);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  letter-spacing: -0.01em;
-  -webkit-user-select: none;
-  -moz-user-select: none;
-  user-select: none;
-}
-
-.wheelHighlightWrapper {
-  background: var(--surface-alt);
-  border-radius: 12px;
-  border: 1px solid var(--border-control);
-  box-shadow: var(--elevation-xs);
-}
-
-.wheelHighlightItem {
-  font-family: inherit;
-  font-size: 17px;
-  font-weight: 700;
-  color: var(--text);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  letter-spacing: -0.01em;
-  -webkit-user-select: none;
-  -moz-user-select: none;
-  user-select: none;
 }
 
 /* ─── FOOTER ──────────────────────────────────────── */

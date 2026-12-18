@@ -147,7 +147,7 @@ export default function FilterBar({
     setCatPopoverOpen(false)
     setCatSearch('')
   })
-  useClickOutside(dateRef, () => setDatePopoverOpen(false), '[data-portal="date-picker"], .react-wheel-picker')
+  useClickOutside(dateRef, () => setDatePopoverOpen(false), '[data-portal="date-picker"]')
   useClickOutside(monedaRef, () => setMonedaPopoverOpen(false))
 
   const toggleWalletPopover = (e: React.MouseEvent) => {

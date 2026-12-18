@@ -51,18 +51,6 @@ const EXCEPCIONES: ExcepcionAltura[] = [
     motivo: 'lista desplegable acotada de CicloFinancieroSelector (260px)',
   },
   {
-    archivo: 'src/components/ciclo/CicloFinancieroSelector.module.css',
-    selector: '.wheelViewport',
-    propiedad: 'height',
-    motivo: 'selector de tambor Apple Wheel Picker (200px / 132px celular)',
-  },
-  {
-    archivo: 'src/components/ciclo/CicloFinancieroSelector.module.css',
-    selector: '.wheelTrack',
-    propiedad: 'padding',
-    motivo: 'relleno interno del tambor para centrar día 1 y 31 en lente 44px',
-  },
-  {
     archivo: 'src/components/perfil/FotoCropModal.module.css',
     selector: '.cropArea',
     propiedad: 'height',

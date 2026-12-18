@@ -4,9 +4,9 @@ import { format, parse, isValid, getDaysInMonth, startOfDay } from 'date-fns'
 import { es } from 'date-fns/locale/es'
 import { Calendar, AlertCircle, Keyboard } from '@/components/ui/icons'
 import { IconButton } from '@/components/ui/IconButton/IconButton'
-import { WheelPicker, WheelPickerWrapper, type WheelPickerOption } from '@ncdai/react-wheel-picker'
-import '@ncdai/react-wheel-picker/style.css'
+import { WheelPicker, type WheelPickerOption } from '@/components/ui/WheelPicker'
 import Modal from '@/components/ui/Modal/Modal'
+import { useDevolverFoco } from '@/hooks/useDevolverFoco'
 import { useViewport } from '@/hooks/useViewport'
 import {
   formatearFechaDateInput,
@@ -18,27 +18,8 @@ import styles from './DateInput.module.css'
 // Formato interno (lo que se almacena y comunica al padre)
 const INTERNAL_FORMAT = 'yyyy-MM-dd'
 
-// Sensibilidad de interacción para los tres wheels
-const WHEEL_DRAG_SENSITIVITY = 6
-const WHEEL_SCROLL_SENSITIVITY = 10
-
 // Margen de seguridad contra bordes del viewport
 const VIEWPORT_MARGIN = 12
-
-/**
- * Dispara feedback háptico sutil (tick de 12ms) al mover un wheel.
- * NOTA: Safari en iOS y macOS no implementa la Vibration API (navigator.vibrate),
- * por lo que el feedback táctil solo se activará en navegadores compatibles (ej: Chromium/Android).
- */
-const triggerHapticFeedback = () => {
-  if (typeof window !== 'undefined' && 'vibrate' in navigator) {
-    try {
-      navigator.vibrate(12)
-    } catch {
-      // Silenciar errores en entornos donde la vibración esté bloqueada
-    }
-  }
-}
 
 interface DateInputProps {
   value: string
@@ -96,6 +77,7 @@ export const DateInput: React.FC<DateInputProps> = ({
   const currentYearNow = useMemo(() => new Date().getFullYear(), [])
 
   const [open, setOpen] = useState(false)
+  useDevolverFoco(open)
   const { esCelular: isMobile } = useViewport()
   const [isFocused, setIsFocused] = useState(false)
   const [inputText, setInputText] = useState(
@@ -126,10 +108,19 @@ export const DateInput: React.FC<DateInputProps> = ({
   const [selectedYear, setSelectedYear] = useState<number>(initialYear)
   const [selectedMonth, setSelectedMonth] = useState<number>(initialDate.getMonth() + 1)
   const [selectedDay, setSelectedDay] = useState<number>(initialDate.getDate())
+  const [preferredDay, setPreferredDay] = useState<number>(initialDate.getDate())
+  const [lastCommittedInternal, setLastCommittedInternal] = useState<string | null>(null)
 
   const wrapperRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const popoverRef = useRef<HTMLDivElement>(null)
+  const dayColRef = useRef<HTMLDivElement>(null)
+  const monthColRef = useRef<HTMLDivElement>(null)
+  const yearColRef = useRef<HTMLDivElement>(null)
+
+  const dayLabelId = `${inputId}-wheel-day`
+  const monthLabelId = `${inputId}-wheel-month`
+  const yearLabelId = `${inputId}-wheel-year`
 
   // Sincronizar estado interno cuando cambia el value externo
   if (value !== prevValue) {
@@ -141,17 +132,20 @@ export const DateInput: React.FC<DateInputProps> = ({
         setSelectedYear(parsed.getFullYear())
         setSelectedMonth(parsed.getMonth() + 1)
         setSelectedDay(parsed.getDate())
+        if (lastCommittedInternal !== value) {
+          setPreferredDay(parsed.getDate())
+        }
       }
     } else {
       setInputText('')
       setSelectedYear(initialYear)
     }
+    setLastCommittedInternal(null)
   }
 
-  // Cerrar y remover foco explícitamente del input
+  // Cerrar picker devolviendo el foco vía useDevolverFoco(open)
   const closePicker = useCallback(() => {
     setOpen(false)
-    inputRef.current?.blur()
   }, [])
 
   // Calcular posición del popover dinámicamente con useLayoutEffect
@@ -242,7 +236,6 @@ export const DateInput: React.FC<DateInputProps> = ({
       options.push({
         value: y,
         label: String(y),
-        textValue: String(y),
         disabled: isDisabled,
       })
     }
@@ -286,7 +279,6 @@ export const DateInput: React.FC<DateInputProps> = ({
       options.push({
         value: m,
         label: monthLabel,
-        textValue: monthLabel,
         disabled: isDisabled,
       })
     }
@@ -311,7 +303,6 @@ export const DateInput: React.FC<DateInputProps> = ({
       options.push({
         value: d,
         label: String(d).padStart(2, '0'),
-        textValue: String(d),
         disabled: isDisabled,
       })
     }
@@ -342,6 +333,7 @@ export const DateInput: React.FC<DateInputProps> = ({
     const internalStr = format(finalDate, INTERNAL_FORMAT)
     const displayStr = formatearFechaDateInput(finalDate, currentYearNow, pedirAnio)
 
+    setLastCommittedInternal(internalStr)
     if (pedirAnio) setPrevValue(internalStr)
     onChange(internalStr)
     setInputText(displayStr)
@@ -349,19 +341,17 @@ export const DateInput: React.FC<DateInputProps> = ({
   }, [fromDate, toDate, onChange, currentYearNow, pedirAnio, onTextChange])
 
   const handleDayChange = useCallback((newDay: number) => {
-    triggerHapticFeedback()
+    setPreferredDay(newDay)
     commitWheelChange(safeYearValue, selectedMonth, newDay)
   }, [commitWheelChange, safeYearValue, selectedMonth])
 
   const handleMonthChange = useCallback((newMonth: number) => {
-    triggerHapticFeedback()
-    commitWheelChange(safeYearValue, newMonth, selectedDay)
-  }, [commitWheelChange, safeYearValue, selectedDay])
+    commitWheelChange(safeYearValue, newMonth, preferredDay)
+  }, [commitWheelChange, safeYearValue, preferredDay])
 
   const handleYearChange = useCallback((newYear: number) => {
-    triggerHapticFeedback()
-    commitWheelChange(newYear, selectedMonth, selectedDay)
-  }, [commitWheelChange, selectedMonth, selectedDay])
+    commitWheelChange(newYear, selectedMonth, preferredDay)
+  }, [commitWheelChange, selectedMonth, preferredDay])
 
   const handleTextInput = (e: React.ChangeEvent<HTMLInputElement>) => {
     let raw = e.target.value
@@ -419,6 +409,7 @@ export const DateInput: React.FC<DateInputProps> = ({
       setSelectedYear(parsed.getFullYear())
       setSelectedMonth(parsed.getMonth() + 1)
       setSelectedDay(parsed.getDate())
+      setPreferredDay(parsed.getDate())
       if (pedirAnio) setPrevValue(nextVal)
       onChange(nextVal)
       onTextChange?.(formatted)
@@ -483,6 +474,7 @@ export const DateInput: React.FC<DateInputProps> = ({
 
   const handleToday = () => {
     const now = new Date()
+    setPreferredDay(now.getDate())
     commitWheelChange(now.getFullYear(), now.getMonth() + 1, now.getDate())
     closePicker()
   }
@@ -507,59 +499,55 @@ export const DateInput: React.FC<DateInputProps> = ({
   const wheelPickerContent = (
     <div className={styles.wheelPickerContainer}>
       <div className={styles.wheelHeaderLabels}>
-        <span className={styles.wheelHeaderLabel}>Día</span>
-        <span className={styles.wheelHeaderLabel}>Mes</span>
-        <span className={styles.wheelHeaderLabel}>Año</span>
+        <span id={dayLabelId} className={styles.wheelHeaderLabel}>Día</span>
+        <span id={monthLabelId} className={styles.wheelHeaderLabel}>Mes</span>
+        <span id={yearLabelId} className={styles.wheelHeaderLabel}>Año</span>
       </div>
-      <WheelPickerWrapper className={styles.wheelWrapper}>
+      <div className={styles.wheelWrapper}>
         <WheelPicker
           value={safeDayValue}
-          onValueChange={handleDayChange}
+          onChange={handleDayChange}
           options={dayOptions}
-          dragSensitivity={WHEEL_DRAG_SENSITIVITY}
-          scrollSensitivity={WHEEL_SCROLL_SENSITIVITY}
-          optionItemHeight={38}
-          visibleCount={16}
-          classNames={{
-            optionItem: styles.wheelOptionItem,
-            highlightWrapper: styles.wheelHighlightWrapper,
-            highlightItem: styles.wheelHighlightItem,
+          ariaLabel="Día"
+          ariaLabelledBy={dayLabelId}
+          listboxRef={dayColRef}
+          onNavigateColumn={(dir) => {
+            if (dir === 'next') monthColRef.current?.focus()
           }}
+          disabled={disabled}
         />
         <WheelPicker
           value={selectedMonth}
-          onValueChange={handleMonthChange}
+          onChange={handleMonthChange}
           options={monthOptions}
-          dragSensitivity={WHEEL_DRAG_SENSITIVITY}
-          scrollSensitivity={WHEEL_SCROLL_SENSITIVITY}
-          optionItemHeight={38}
-          visibleCount={16}
-          classNames={{
-            optionItem: styles.wheelOptionItem,
-            highlightWrapper: styles.wheelHighlightWrapper,
-            highlightItem: styles.wheelHighlightItem,
+          ariaLabel="Mes"
+          ariaLabelledBy={monthLabelId}
+          listboxRef={monthColRef}
+          onNavigateColumn={(dir) => {
+            if (dir === 'prev') dayColRef.current?.focus()
+            else yearColRef.current?.focus()
           }}
+          disabled={disabled}
         />
         <WheelPicker
           value={safeYearValue}
-          onValueChange={handleYearChange}
+          onChange={handleYearChange}
           options={yearOptions}
-          dragSensitivity={WHEEL_DRAG_SENSITIVITY}
-          scrollSensitivity={WHEEL_SCROLL_SENSITIVITY}
-          optionItemHeight={38}
-          visibleCount={16}
-          classNames={{
-            optionItem: styles.wheelOptionItem,
-            highlightWrapper: styles.wheelHighlightWrapper,
-            highlightItem: styles.wheelHighlightItem,
+          ariaLabel="Año"
+          ariaLabelledBy={yearLabelId}
+          listboxRef={yearColRef}
+          onNavigateColumn={(dir) => {
+            if (dir === 'prev') monthColRef.current?.focus()
           }}
+          disabled={disabled}
         />
-      </WheelPickerWrapper>
+      </div>
     </div>
   )
 
   const handleConfirm = (e: React.MouseEvent) => {
     e.stopPropagation()
+    setPreferredDay(safeDayValue)
     commitWheelChange(safeYearValue, selectedMonth, safeDayValue)
     closePicker()
   }
@@ -642,7 +630,13 @@ export const DateInput: React.FC<DateInputProps> = ({
           </Modal>
         )}
         {open && !isMobile && createPortal(
-          <div ref={popoverRef} className={styles.popover} data-portal="date-picker">
+          <div
+            ref={popoverRef}
+            className={styles.popover}
+            role="dialog"
+            aria-label="Seleccionar fecha"
+            data-portal="date-picker"
+          >
             {wheelPickerContent}
             {renderFooter(false)}
           </div>,
@@ -765,7 +759,13 @@ export const DateInput: React.FC<DateInputProps> = ({
         </Modal>
       )}
       {open && !isMobile && createPortal(
-        <div ref={popoverRef} className={styles.popover} data-portal="date-picker">
+        <div
+          ref={popoverRef}
+          className={styles.popover}
+          role="dialog"
+          aria-label="Seleccionar fecha"
+          data-portal="date-picker"
+        >
           {wheelPickerContent}
           {renderFooter(false)}
         </div>,

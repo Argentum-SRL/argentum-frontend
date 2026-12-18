@@ -204,7 +204,7 @@
   color: var(--primary-light);
 }
 
-/* ── 2B. Día Fijo / Tambor Apple ── */
+/* ── 2B. Día Fijo / Rueda Unificada ── */
 .fixedDaySection {
   display: flex;
   flex-direction: column;
@@ -215,130 +215,8 @@
   box-sizing: border-box;
 }
 
-/* Visor cilíndrico del tambor Apple */
-.wheelViewport {
-  position: relative;
-  width: 100%;
+.dayWheel {
   max-width: 260px;
-  height: 200px;
-  overflow: hidden;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  box-sizing: border-box;
-  outline: none;
-  user-select: none;
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    rgba(0, 0, 0, 0.4) 15%,
-    black 35%,
-    black 65%,
-    rgba(0, 0, 0, 0.4) 85%,
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    rgba(0, 0, 0, 0.4) 15%,
-    black 35%,
-    black 65%,
-    rgba(0, 0, 0, 0.4) 85%,
-    transparent 100%
-  );
-}
-
-.wheelViewport:focus-visible {
-  border-radius: 10px;
-  outline: 2px solid var(--primary);
-}
-
-.wheelCenterLens {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  right: 0;
-  transform: translateY(-50%);
-  height: 44px;
-  border-radius: var(--radius-selector-pill);
-  background: rgba(var(--primary-rgb), 0.1);
-  border: 1.5px solid rgba(var(--primary-rgb), 0.35);
-  box-shadow: var(--elevation-xs);
-  pointer-events: none;
-  z-index: 1;
-}
-
-:global([data-theme="dark"]) .wheelCenterLens,
-:global(.dark) .wheelCenterLens {
-  background: var(--primary-subtle);
-  border-color: var(--primary-border);
-}
-
-.wheelTrack {
-  width: 100%;
-  height: 100%;
-  overflow-y: scroll;
-  scroll-snap-type: y mandatory;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-  padding: 78px 0; /* space-ok: compensacion geometrica del tambor (200px - 44px) / 2 */
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  cursor: grab;
-  touch-action: pan-y;
-  -webkit-overflow-scrolling: touch;
-}
-
-.wheelTrack::-webkit-scrollbar {
-  display: none;
-}
-
-.wheelTrack:active {
-  cursor: grabbing;
-}
-
-.wheelItem {
-  height: 44px;
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  scroll-snap-align: center;
-  font-size: 0.9375rem;
-  font-weight: 500;
-  color: var(--text-3);
-  opacity: 0.35;
-  transform: scale(0.88);
-  transition: opacity 0.15s ease, transform 0.15s ease, color 0.15s ease;
-  cursor: pointer;
-  box-sizing: border-box;
-  font-variant-numeric: tabular-nums;
-  border: none;
-  background: transparent;
-  width: 100%;
-}
-
-.wheelItemNear {
-  font-size: 1.0625rem;
-  font-weight: 600;
-  color: var(--text-2);
-  opacity: 0.65;
-  transform: scale(0.96);
-}
-
-.wheelItemActive {
-  font-size: 1.25rem;
-  font-weight: 800;
-  line-height: var(--leading-none);
-  color: var(--text);
-  opacity: 1;
-  transform: scale(1.08);
-}
-
-.wheelItemText {
-  pointer-events: none;
-  line-height: 1;
 }
 
 .wheelSummary {
@@ -421,13 +299,8 @@
     gap: var(--space-sm);
   }
 
-  .wheelViewport {
-    height: 132px;
+  .dayWheel {
     max-width: 200px;
-  }
-
-  .wheelTrack {
-    padding: 44px 0; /* space-ok: compensacion geometrica del tambor movil (132px - 44px) / 2 */
   }
 
   .contingencyRow {
@@ -533,8 +406,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .businessOptionRow,
-  .checkCircle,
-  .wheelItem {
+  .checkCircle {
     transition: none;
   }
 

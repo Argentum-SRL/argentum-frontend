@@ -34,7 +34,9 @@ describe('cobertura estática de useDevolverFoco en diálogos', () => {
     const esperados = [
       'components/billeteras/CuentasDeBilletera.tsx',
       'components/ui/ColorPicker/ColorPicker.tsx',
+      'components/ui/DateInput/DateInput.tsx',
       'components/ui/Modal/Modal.tsx',
+      'components/ui/TimeInput/TimeInput.tsx',
     ]
 
     for (const rel of esperados) {

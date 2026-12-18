@@ -25,6 +25,9 @@ export const ALLOWED_FOCUS_FILES = [
   'SelectInput.tsx',
   // Foco al primer campo con error al guardar un formulario (Parte E)
   'erroresCampo.ts',
+  // Navegación roving por teclado (ArrowLeft/ArrowRight) entre columnas de WheelPicker
+  'DateInput.tsx',
+  'TimeInput.tsx',
 ];
 
 // Prop-forwarding components allowed to have autoFocus={autoFocus} or autoFocus in prop signatures

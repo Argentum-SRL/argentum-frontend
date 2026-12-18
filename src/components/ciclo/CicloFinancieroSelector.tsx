@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import { Calendar, Landmark, Clock, Check, AlertCircle, ChevronDown } from '@/components/ui/icons'
-import { LunarLoader, Modal } from '@/components/ui'
+import { LunarLoader, Modal, WheelPicker, type WheelPickerOption } from '@/components/ui'
 import { useViewport } from '@/hooks/useViewport'
 import { useScrollFade } from '@/hooks/useScrollFade'
 import { getPreviewFechaCobro } from '@/services/onboarding.service'
@@ -34,204 +34,14 @@ const OTHER_BUSINESS_OPTIONS = OTHER_BUSINESS_DAYS.map((o) => ({
   label: o.title,
 }))
 
-// 31 días del mes para el tambor giratorio iOS
-const DAYS = Array.from({ length: 31 }, (_, i) => i + 1)
-const ITEM_HEIGHT = 44 // px, Apple standard tap target
-
-interface AppleWheelPickerProps {
-  value: number
-  onChange: (val: number) => void
-  disabled?: boolean
-}
-
-/**
- * Selector de Tambor Giratorio estilo Apple (iOS UIPickerView)
- * Cero inputs de texto, cero cuadrículas de botones.
- * Soporta scroll con inercia, arrastre directo, wheel y teclado.
- */
-const AppleWheelPicker: React.FC<AppleWheelPickerProps> = ({
-  value,
-  onChange,
-  disabled = false,
-}) => {
-  const trackRef = useRef<HTMLDivElement>(null)
-  const isDraggingRef = useRef(false)
-  const startYRef = useRef(0)
-  const startScrollRef = useRef(0)
-  const [activeDay, setActiveDay] = useState(value)
-  const [prevValue, setPrevValue] = useState(value)
-  const scrollTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-
-  // Sincronizar estado cuando la prop value cambia externamente
-  if (value !== prevValue) {
-    setPrevValue(value)
-    setActiveDay(value)
-  }
-
-  // Sincronizar posición de scroll con el valor actual
-  const scrollToDay = useCallback((day: number, smooth = true) => {
-    if (!trackRef.current) return
-    const targetScroll = (day - 1) * ITEM_HEIGHT
-    if (smooth) {
-      trackRef.current.scrollTo({ top: targetScroll, behavior: 'smooth' })
-    } else {
-      trackRef.current.scrollTop = targetScroll
-    }
-  }, [])
-
-  // Posicionar scroll al montar o al cambiar el valor externamente
-  useEffect(() => {
-    scrollToDay(value, false)
-  }, [value, scrollToDay])
-
-  // Listener de scroll para feedback visual 60fps y debounce de guardado
-  const handleScroll = () => {
-    if (!trackRef.current) return
-    const scrollTop = trackRef.current.scrollTop
-    const rawIndex = Math.round(scrollTop / ITEM_HEIGHT)
-    const current = Math.max(1, Math.min(31, rawIndex + 1))
-    
-    if (current !== activeDay) {
-      setActiveDay(current)
-    }
-
-    if (scrollTimeoutRef.current) {
-      clearTimeout(scrollTimeoutRef.current)
-    }
-
-    scrollTimeoutRef.current = setTimeout(() => {
-      if (current !== value) {
-        onChange(current)
-      }
-    }, 120)
-  }
-
-  // Clic directo sobre un número del tambor
-  const handleItemClick = (day: number) => {
-    if (disabled) return
-    setActiveDay(day)
-    onChange(day)
-    scrollToDay(day, true)
-  }
-
-  // Soporte de arrastre directo con mouse (Desktop)
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (disabled || e.button !== 0) return
-    isDraggingRef.current = true
-    startYRef.current = e.clientY
-    startScrollRef.current = trackRef.current?.scrollTop || 0
-    try {
-      e.currentTarget.setPointerCapture(e.pointerId)
-    } catch (_err) {
-      void _err
-    }
-  }
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isDraggingRef.current || !trackRef.current) return
-    const deltaY = e.clientY - startYRef.current
-    trackRef.current.scrollTop = startScrollRef.current - deltaY
-  }
-
-  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isDraggingRef.current) return
-    isDraggingRef.current = false
-    try {
-      e.currentTarget.releasePointerCapture(e.pointerId)
-    } catch (_err) {
-      void _err
-    }
-    scrollToDay(activeDay, true)
-  }
-
-  // Navegación por teclado accesible (a11y)
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (disabled) return
-    let next: number
-    if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
-      e.preventDefault()
-      next = Math.max(1, activeDay - 1)
-    } else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
-      e.preventDefault()
-      next = Math.min(31, activeDay + 1)
-    } else if (e.key === 'PageUp') {
-      e.preventDefault()
-      next = Math.max(1, activeDay - 5)
-    } else if (e.key === 'PageDown') {
-      e.preventDefault()
-      next = Math.min(31, activeDay + 5)
-    } else if (e.key === 'Home') {
-      e.preventDefault()
-      next = 1
-    } else if (e.key === 'End') {
-      e.preventDefault()
-      next = 31
-    } else {
-      return
-    }
-    setActiveDay(next)
-    onChange(next)
-    scrollToDay(next, true)
-  }
-
-  return (
-    <div
-      className={styles.wheelViewport}
-      tabIndex={disabled ? -1 : 0}
-      onKeyDown={handleKeyDown}
-      role="region"
-      aria-label="Selector de día"
-    >
-      {/* Lente central de selección (Apple Frosted Glass) */}
-      <div className={styles.wheelCenterLens} aria-hidden="true" />
-
-      {/* Pista de desplazamiento con inercia física */}
-      <div
-        ref={trackRef}
-        className={styles.wheelTrack}
-        onScroll={handleScroll}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
-        role="listbox"
-        aria-label="Días del mes del 1 al 31"
-      >
-        {DAYS.map((d) => {
-          const distance = Math.abs(d - activeDay)
-          const isSelected = d === activeDay
-          const isNear = distance === 1
-
-          let itemClass = styles.wheelItem
-          if (isSelected) {
-            itemClass = `${styles.wheelItem} ${styles.wheelItemActive}`
-          } else if (isNear) {
-            itemClass = `${styles.wheelItem} ${styles.wheelItemNear}`
-          }
-
-          return (
-            <div
-              key={d}
-              onClick={() => handleItemClick(d)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault()
-                  handleItemClick(d)
-                }
-              }}
-              className={itemClass}
-              role="option"
-              aria-selected={isSelected}
-              tabIndex={-1}
-            >
-              <span className={styles.wheelItemText}>Día {d}</span>
-            </div>
-          )
-        })}
-      </div>
-    </div>
-  )
-}
+// 31 días del mes para el selector de rueda unificado
+const DAY_OPTIONS: ReadonlyArray<WheelPickerOption<number>> = Array.from(
+  { length: 31 },
+  (_, i) => ({
+    value: i + 1,
+    label: `Día ${i + 1}`,
+  })
+)
 
 export const CicloFinancieroSelector: React.FC<Props> = ({
   value,
@@ -601,10 +411,14 @@ export const CicloFinancieroSelector: React.FC<Props> = ({
           </>
         ) : (
           <div className={styles.fixedDaySection}>
-            <AppleWheelPicker
+            <WheelPicker
+              options={DAY_OPTIONS}
               value={numValor}
               onChange={handleDaySelect}
+              visibleRows={isMobile ? 3 : 5}
               disabled={disabled}
+              ariaLabel="Día del mes del 1 al 31"
+              className={styles.dayWheel}
             />
 
             <div className={styles.wheelSummary}>

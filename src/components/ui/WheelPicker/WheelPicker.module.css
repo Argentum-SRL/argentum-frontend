@@ -1,0 +1,168 @@
+/* ==========================================================================
+   WheelPicker — Primitiva única de selector de rueda (Argentum)
+   ========================================================================== */
+
+.viewport {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+}
+
+.rows5 {
+  height: 220px;
+}
+
+.rows3 {
+  height: 132px;
+}
+
+.disabled {
+  opacity: var(--control-disabled-opacity);
+  pointer-events: none;
+}
+
+/* Indicador central sin bordes perimetrales (H5 / H8) */
+.highlight {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 44px;
+  transform: translateY(-50%);
+  border: none;
+  border-radius: 10px;
+  box-shadow: var(--elevation-xs);
+  pointer-events: none;
+  background: var(--wheel-highlight-bg, var(--surface-alt));
+  z-index: 0;
+}
+
+:global([data-theme="dark"]) .highlight,
+:global(.dark) .highlight {
+  background: var(--wheel-highlight-bg, var(--surface-alt));
+}
+
+.track {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-snap-type: y mandatory;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  cursor: grab;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.45) 18%,
+    black 38%,
+    black 62%,
+    rgba(0, 0, 0, 0.45) 82%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.45) 18%,
+    black 38%,
+    black 62%,
+    rgba(0, 0, 0, 0.45) 82%,
+    transparent 100%
+  );
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+.trackRows5 {
+  padding: 88px 0; /* space-ok: centrado geometrico WheelPicker */
+}
+
+.trackRows3 {
+  padding: 44px 0; /* space-ok: centrado geometrico WheelPicker */
+}
+
+.track[data-dragging="true"] {
+  scroll-snap-type: none;
+  cursor: grabbing;
+}
+
+.track:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+  border-radius: 10px;
+}
+
+.option {
+  height: 44px;
+  min-height: 44px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  scroll-snap-align: center;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: var(--leading-none);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  color: var(--text-3);
+  cursor: pointer;
+  box-sizing: border-box;
+  padding: 0 var(--space-xs);
+  transition: opacity var(--motion-fast) var(--ease-out),
+              transform var(--motion-fast) var(--ease-out),
+              color var(--motion-fast) var(--ease-out);
+}
+
+.option[data-distance="0"] {
+  opacity: 1;
+  transform: scale(1);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.option[data-distance="1"] {
+  opacity: 0.72;
+  transform: scale(0.92);
+  color: var(--text-3);
+}
+
+.option[data-distance="2"] {
+  opacity: 0.42;
+  transform: scale(0.84);
+  color: var(--text-3);
+}
+
+.option[aria-disabled="true"] {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.optionLabel {
+  pointer-events: none;
+  white-space: nowrap; /* nowrap-ok: etiqueta corta de rueda */
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .option {
+    transition: none;
+  }
+}

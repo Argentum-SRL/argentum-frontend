@@ -6,8 +6,8 @@
    ========================================================================== */
 
 :root {
-  --sileo-duration: 320ms;
-  --sileo-spring-easing: cubic-bezier(0.16, 1, 0.3, 1);
+  --sileo-duration: var(--motion-base);
+  --sileo-spring-easing: var(--ease-out);
   --sileo-height: 44px;
   --sileo-width: auto;
 

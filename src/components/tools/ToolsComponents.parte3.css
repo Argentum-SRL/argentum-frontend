@@ -217,18 +217,6 @@
   margin-left: var(--space-sm);
 }
 
-/* ── Stage wrapper + animations ──────────────────────────────────────── */
-
-@keyframes fwSlideInFwd {
-  from { opacity: 0; transform: translateX(24px); }
-  to   { opacity: 1; transform: translateX(0); }
-}
-
-@keyframes fwSlideInBwd {
-  from { opacity: 0; transform: translateX(-24px); }
-  to   { opacity: 1; transform: translateX(0); }
-}
-
 /* ── Single column container ─────────────────────────────────────────── */
 
 /* ── Hero block ───────────────────────────────────────────────────────── */

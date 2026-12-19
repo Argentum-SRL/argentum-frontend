@@ -20,7 +20,6 @@
   transition: background-color var(--motion-fast) var(--ease-out),
               color var(--motion-fast) var(--ease-out),
               opacity var(--motion-fast) var(--ease-out),
-              filter var(--motion-fast) var(--ease-out),
               transform var(--motion-fast) var(--ease-out);
 }
 
@@ -35,34 +34,14 @@
   color: var(--text-2);
 }
 
-.ghost:not(:disabled):not([aria-disabled="true"]):hover {
-  background: var(--surface-alt);
-  color: var(--text);
-}
-
 .subtle {
   background: var(--surface-alt);
   color: var(--text-2);
 }
 
-.subtle:not(:disabled):not([aria-disabled="true"]):hover {
-  filter: brightness(0.96);
-  color: var(--text);
-}
-
-:global([data-theme="dark"]) .subtle:not(:disabled):not([aria-disabled="true"]):hover,
-:global(.dark) .subtle:not(:disabled):not([aria-disabled="true"]):hover {
-  filter: brightness(1.12);
-  color: var(--text);
-}
-
 .dangerGhost {
   background: transparent;
   color: var(--error);
-}
-
-.dangerGhost:not(:disabled):not([aria-disabled="true"]):hover {
-  background: var(--error-bg);
 }
 
 /* Variante canónica de cierre (R37 / U7): circular 50% con área táctil >= 44px */
@@ -77,19 +56,6 @@
   content: '';
   position: absolute;
   inset: -6px;
-}
-
-.close:not(:disabled):not([aria-disabled="true"]):hover {
-  background: var(--border);
-  filter: brightness(0.96);
-  color: var(--text);
-}
-
-:global([data-theme="dark"]) .close:not(:disabled):not([aria-disabled="true"]):hover,
-:global(.dark) .close:not(:disabled):not([aria-disabled="true"]):hover {
-  background: var(--border);
-  filter: brightness(1.15);
-  color: var(--text);
 }
 
 /* ── Escala de tamaños con área táctil 44×44px garantizada ── */
@@ -140,38 +106,58 @@
 
 /* ── Retroalimentación táctil ── */
 .iconBtn:not(:disabled):not([aria-disabled="true"]):active {
-  transform: scale(0.94);
-}
-
-.iconBtn svg:not([data-no-animate]) {
-  transition: transform var(--motion-base) var(--ease-out);
-  transform-origin: center center;
-}
-
-.iconBtn:not(:disabled):not([aria-disabled="true"]):active svg:not([data-no-animate]) {
-  transform: scale(0.92);
+  transform: scale(0.97);
+  transition: transform var(--motion-instant) var(--ease-out),
+              background-color var(--motion-instant) var(--ease-out),
+              color var(--motion-instant) var(--ease-out),
+              opacity var(--motion-instant) var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .iconBtn:not(:disabled):not([aria-disabled="true"]):hover svg:not([data-no-animate]) {
-    transform: scale(1.12);
+  .ghost:not(:disabled):not([aria-disabled="true"]):hover {
+    background: var(--surface-alt);
+    color: var(--text);
+  }
+
+  .subtle:not(:disabled):not([aria-disabled="true"]):hover {
+    background: var(--border);
+    color: var(--text);
+  }
+
+  :global([data-theme="dark"]) .subtle:not(:disabled):not([aria-disabled="true"]):hover,
+  :global(.dark) .subtle:not(:disabled):not([aria-disabled="true"]):hover {
+    background: var(--surface-3);
+    color: var(--text);
+  }
+
+  .dangerGhost:not(:disabled):not([aria-disabled="true"]):hover {
+    background: var(--error-bg);
+  }
+
+  .close:not(:disabled):not([aria-disabled="true"]):hover {
+    background: var(--border);
+    color: var(--text);
+  }
+
+  :global([data-theme="dark"]) .close:not(:disabled):not([aria-disabled="true"]):hover,
+  :global(.dark) .close:not(:disabled):not([aria-disabled="true"]):hover {
+    background: var(--surface-3);
+    color: var(--text);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .iconBtn,
-  .iconBtn svg:not([data-no-animate]) {
-    transition-duration: 0.01ms;
+  .iconBtn:not(:disabled):not([aria-disabled="true"]):active {
+    transition: none;
   }
-  .iconBtn:not(:disabled):not([aria-disabled="true"]):active,
-  .iconBtn:not(:disabled):not([aria-disabled="true"]):active svg:not([data-no-animate]) {
+  .iconBtn:not(:disabled):not([aria-disabled="true"]):active {
     transform: none;
   }
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
-  .iconBtn:not(:disabled):not([aria-disabled="true"]):hover,
-  .iconBtn:not(:disabled):not([aria-disabled="true"]):hover svg:not([data-no-animate]) {
+  .iconBtn:not(:disabled):not([aria-disabled="true"]):hover {
     transform: none;
   }
 }

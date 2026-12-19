@@ -124,9 +124,14 @@
   --border-control: #85837B; /* Borde de control interactivo conforme WCAG 1.4.11 (>= 3:1 sobre --surface y --page) */
 
   /* ── Movimiento y Transiciones ── */
-  --motion-fast: 150ms; /* Duración para microinteracciones rápidas y retroalimentación inmediata */
-  --motion-base: 220ms; /* Duración base para transiciones de estado e interfaces */
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* Curva de aceleración suave estándar sin rebotes */
+  --motion-instant: 100ms; /* Press :active y respuesta táctil inmediata */
+  --motion-fast: 150ms; /* Hover, popovers, switches, checkboxes y micro-transiciones */
+  --motion-exit: 170ms; /* Cierre de modales, drawers y bottom sheets */
+  --motion-base: 220ms; /* Apertura de modales desktop, cambio de paso en wizards y acordeones */
+  --motion-sheet: 280ms; /* Apertura de bottom sheets móviles y barras de progreso */
+  --motion-chart: 380ms; /* Animaciones de gráficos Recharts */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* Curva principal: entradas y salidas sin rebote */
+  --ease-move: cubic-bezier(0.2, 0.8, 0.2, 1); /* Deslizamiento de elementos en pantalla (tabs, switch, acordeones) */
 
   /* ── Puntos de Paso (StepDots) ── */
   --stepdots-pad: var(--space-lg) var(--space-xl) var(--space-xs); /* Padding superior, lateral e inferior del indicador de pasos */

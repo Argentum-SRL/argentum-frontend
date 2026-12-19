@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/icons'
 import Modal from '@/components/ui/Modal/Modal'
 import type { ThemeToggleTrigger, ThemeTransitionOrigin } from '@/context/ThemeContext'
+import { triggerHapticToggle } from '@/utils/haptics'
 import styles from './MobileMoreSheet.module.css'
 
 interface MobileMoreSheetProps {
@@ -60,14 +61,8 @@ export const MobileMoreSheet: FC<MobileMoreSheetProps> = ({
     itemTouchStartYRef.current = e.clientY
     setPressedId(id)
 
-    // Immediate tactile pulse on press
-    if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-      try {
-        navigator.vibrate(8)
-      } catch {
-        // Ignore
-      }
-    }
+    // Pulso táctil inmediato al presionar un ítem
+    triggerHapticToggle()
   }
 
   const handleItemPointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
@@ -101,15 +96,13 @@ export const MobileMoreSheet: FC<MobileMoreSheetProps> = ({
     setPressedId(null)
     onClose()
 
-    setTimeout(() => {
-      if (item.path) {
-        if (currentPath !== item.path) {
-          navigate(item.path)
-        }
-      } else if (item.action) {
-        item.action(origin)
+    if (item.path) {
+      if (currentPath !== item.path) {
+        navigate(item.path)
       }
-    }, 120)
+    } else if (item.action) {
+      item.action(origin)
+    }
   }
 
   // Financial and tool modules

@@ -36,17 +36,8 @@
 @media (prefers-reduced-motion: reduce) {
   .slideFromRight,
   .slideFromLeft {
-    animation: fadeInMinimal 150ms ease forwards;
+    animation: none;
     transform: none;
-  }
-}
-
-@keyframes fadeInMinimal {
-  0% {
-    opacity: 0;
-  }
-  100% {
-    opacity: 1;
   }
 }
 

@@ -34,28 +34,6 @@ img, svg, video {
   max-width: 100%;
 }
 
-button svg,
-a svg,
-[role="button"] svg {
-  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  button:hover svg,
-  a:hover svg,
-  [role="button"]:hover svg {
-    will-change: transform;
-    transform: scale(1.12);
-  }
-}
-
-button:active svg,
-a:active svg,
-[role="button"]:active svg {
-  will-change: transform;
-  transform: scale(0.92);
-}
-
 input, button, textarea, select {
   font: inherit;
 }
@@ -370,26 +348,6 @@ body {
   color: var(--text);
 }
 
-@keyframes float-slow {
-  0%, 100% { transform: translateY(0px) rotate(0deg); }
-  50%       { transform: translateY(-12px) rotate(3deg); }
-}
-
-@keyframes float-medium {
-  0%, 100% { transform: translateY(0px) rotate(0deg); }
-  50%       { transform: translateY(-8px) rotate(-2deg); }
-}
-
-@keyframes mic-breathe {
-  0%, 100% { transform: scale(1);    opacity: 0.2; }
-  50%       { transform: scale(1.6); opacity: 0; }
-}
-
-@keyframes typing-dot {
-  0%, 60%, 100% { transform: translateY(0);    opacity: 0.4; }
-  30%           { transform: translateY(-4px); opacity: 1; }
-}
-
 @keyframes argentumBreathe {
   0%, 100% {
     opacity: 0.88;
@@ -564,22 +522,15 @@ svg {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* 2. Base transition for standalone static SVGs (excluding motion icons which use framer-motion) */
+/* 2. Base transform-origin para SVGs estáticos */
 svg:not(.animate-spin):not([data-no-animate]) {
   transform-origin: center center;
 }
 
-/* 3. Subtle active click press sensation on interactive buttons */
-button:active svg:not(.animate-spin):not([data-no-animate]),
-a:active svg:not(.animate-spin):not([data-no-animate]),
-[role="button"]:active svg:not(.animate-spin):not([data-no-animate]),
-[class*="btn"]:active svg:not(.animate-spin):not([data-no-animate]),
-[class*="Btn"]:active svg:not(.animate-spin):not([data-no-animate]) {
-  transform: scale(0.92);
-  transition: transform 0.08s ease;
-}
-
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   html,
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -593,26 +544,18 @@ a:active svg:not(.animate-spin):not([data-no-animate]),
     transition: none;
     animation: none;
   }
-  button svg,
-a svg,
-[role="button"] svg,
-input:-webkit-autofill,
-input:-webkit-autofill:hover,
-input:-webkit-autofill:focus,
-input:-webkit-autofill:active,
-textarea:-webkit-autofill,
-textarea:-webkit-autofill:hover,
-textarea:-webkit-autofill:focus,
-textarea:-webkit-autofill:active,
-select:-webkit-autofill,
-select:-webkit-autofill:hover,
-select:-webkit-autofill:focus,
-select:-webkit-autofill:active,
-button:active svg:not(.animate-spin):not([data-no-animate]),
-a:active svg:not(.animate-spin):not([data-no-animate]),
-[role="button"]:active svg:not(.animate-spin):not([data-no-animate]),
-[class*="btn"]:active svg:not(.animate-spin):not([data-no-animate]),
-[class*="Btn"]:active svg:not(.animate-spin):not([data-no-animate]){
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  input:-webkit-autofill:active,
+  textarea:-webkit-autofill,
+  textarea:-webkit-autofill:hover,
+  textarea:-webkit-autofill:focus,
+  textarea:-webkit-autofill:active,
+  select:-webkit-autofill,
+  select:-webkit-autofill:hover,
+  select:-webkit-autofill:focus,
+  select:-webkit-autofill:active {
     transition: none;
     animation: none;
   }

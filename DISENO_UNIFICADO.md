@@ -1212,3 +1212,34 @@ Para todas las tarjetas, secciones o bloques de informe que admitan plegado o de
 - **Reglas `R44 = 0` y `R34 = 0`:** Implementadas en `scripts/audit-design-rules.mjs` (AST TypeScript + Parser CSS) con línea base `0` en `scripts/design-rules-baseline.json`, bloqueantes en `npm run lint` y en el hook `pre-push`.
 - **Suite unitaria `src/styles/formulariosInputs.test.ts` (`FI.1`–`FI.6`):** Verifica `useId()` en los 7 controles `ui/`, contrato ARIA de `Field.tsx`, contrato `listbox`/`option` de `SelectInput.tsx` y `PhoneCountrySelect.tsx`, casos unitarios de `parsearMontoPegado`, integridad de `AuthLayout.module.css` sobre `input[data-field-input]` y cumplimiento de `R44 === 0` y `R34 === 0`.
 - **Contraste WCAG 1.4.11 (`AC.11` en `src/styles/accesibilidad.test.ts`):** Valida matemáticamente `>= 3.0:1` de `--border-control`, `--focus-ring`, `--elevation-focus-error` y `--switch-track` en Light y Dark Mode.
+
+---
+
+## 29. Estados de Carga, Vacíos, Errores Recuperables y Feedback Asíncrono (Prioridad 2 — 18/12/2026)
+
+### 29.1 Estados Vacíos (`ui/EmptyState`)
+- **Componente obligatorio:** Todo estado vacío de página, tarjeta, modal o resultado de búsqueda/filtro usa `<EmptyState>` (`src/components/ui/EmptyState/EmptyState.tsx`) en variante `card` (por defecto) o `compact` (tarjetas internas, modales y drawers). Quedan prohibidos los estados vacíos ad-hoc con paddings `>= 48px`, bordes `dashed` o CSS muerto local.
+- **Botones CTA y montaje limpio:** Ambos botones CTA de `EmptyState` (primario y secundario) usan `shape="pill"`. El contenedor `.actions` solo se monta cuando existe etiqueta y callback efectivo (`actionLabel && onActionClick` o `secondaryActionLabel && onSecondaryActionClick`).
+- **Anti-aplastamiento móvil:** `.compact .iconWrapper` declara `flex-shrink: 0` para preservar sus `42×42px` en celulares angostos (`320px–375px`).
+- **CTAs de limpieza obligatorias:** Todo estado vacío originado por búsqueda o filtros activos incluye una acción clara (`"Limpiar filtros"` o `"Limpiar búsqueda"`) que restablece el estado de filtrado.
+
+### 29.2 Estados de Error Recuperables (`ui/ErrorState`)
+- **Cero falsos estados vacíos:** Ante fallos de red o errores 5xx sin datos cargados, las pantallas financieras y tarjetas de análisis nunca caen al estado vacío de "primera vez": guardan el error (`loadError`) y renderizan `<ErrorState>` (`src/components/ui/ErrorState/ErrorState.tsx`) con botón `"Reintentar"` (`shape="pill"`).
+- **Cancelaciones limpias:** Los bloques `catch` de peticiones cancelables filtran `isRequestCanceled(err)` antes de mostrar error o disparar `sileo.error`.
+
+### 29.3 Skeletons y Cero CLS (`ui/Skeleton`)
+- **Geometría fiel sin CLS:** Todo estado de carga inicial usa primitivas de `src/components/ui/Skeleton/` espejando la estructura real del contenido por rango (`celular`, `tablet`, `escritorio`) para evitar saltos de layout:
+  - `SummaryBarSkeleton` en pantallas con `PageSummaryBar` (`Billeteras`, `Presupuestos`, `Metas`, `NumerosPrincipales` en Análisis).
+  - `CardsGridSkeleton` en 2 columnas en Tablet (`768px–1023.98px`) y 3 en Escritorio (`>= 1024px`).
+  - `GoalsSkeleton` y `PresupuestosSkeleton` alineados al layout real mobile/desktop.
+  - Nunca mostrar el estado vacío full-bleed durante `loading` sin datos previos (`SuscripcionesPage`), ni retornar `null` o texto plano `"Cargando..."` en secciones con altura estructural.
+- **Contraste Dark Mode del shimmer:** El shimmer de `Skeleton.module.css` mantiene paridad dual `.dark` + `[data-theme="dark"]` iluminando hacia `--surface-3`, con cobertura completa de `@media (prefers-reduced-motion: reduce)`.
+
+### 29.4 Anti Doble Envío y Bloqueo de Cierre en Modales
+- **Guarda en toda mutación y descarga:** Tanto `<form onSubmit>` (`R44.4`) como handlers `onClick` asíncronos (exportaciones, pagos, toggles de fila/tarjeta y descargas) mantienen estado `loading`/por-ítem y guarda temprana `if (loading) return` para evitar doble envío o doble tap.
+- **Bloqueo de cierre en curso:** Todo `<Modal>` con mutación activa pasa `closeOnOverlayClick={!loading}` y `closeOnEscape={!loading}` para impedir cierres accidentales antes de completar la operación.
+
+### 29.5 Candados Automáticos
+- `src/components/ui/EmptyState/EmptyState.test.ts`: blinda `shape="pill"`, montaje condicional de `.actions`, `flex-shrink: 0` en `.compact .iconWrapper`, ausencia de CSS muerto en `NotificacionesDrawer.module.css` y migración + CTAs de limpieza en los módulos de búsqueda/filtro.
+- `src/utils/skeletonsResponsive.test.ts`: blinda geometría responsive, `SummaryBarSkeleton`, shimmer Dark Mode y ausencia de skeletons ad-hoc.
+- `src/components/ui/Modal/alturaModales.test.ts` y `npm run audit:avisos`: garantizan altura natural de modales y cumplimiento de `REGLAS_TEXTOS_WEB.md` / `catalogo-avisos.json`.

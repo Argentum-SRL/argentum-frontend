@@ -6,7 +6,7 @@ import {
   ChevronRight,
 } from '@/components/ui/icons'
 import SegmentedControl from '@/components/ui/SegmentedControl'
-import { Button, CollapseToggle, IconButton, MontoFit, Skeleton } from '@/components/ui'
+import { Button, CollapseToggle, EmptyState, IconButton, MontoFit, Skeleton } from '@/components/ui'
 import { CategoriaIcon } from '@/components/ui/CategoriaIcon'
 import { SubcategoriaIcon } from '@/components/ui/SubcategoriaIcon'
 import { MovimientoAvatar } from '@/components/ui/MovimientoAvatar'
@@ -268,10 +268,12 @@ export default function DesgloseCategoriasCard({
                 sublabel="Agrupando gastos del período..."
               />
             ) : comercios.length === 0 ? (
-              <div className={styles.emptyWrap}>
-                <PieChartIcon size={28} />
-                <p className={styles.emptyText}>Sin gastos registrados en el período seleccionado.</p>
-              </div>
+              <EmptyState
+                variant="compact"
+                icon={PieChartIcon}
+                title="Sin gastos en este período"
+                description="Sin gastos registrados en el período seleccionado."
+              />
             ) : (
               <div className={styles.bodyContentWrap}>
                 {loading && (
@@ -290,10 +292,12 @@ export default function DesgloseCategoriasCard({
             sublabel="Agrupando gastos del período..."
           />
         ) : categorias.length === 0 ? (
-          <div className={styles.emptyWrap}>
-            <PieChartIcon size={28} />
-            <p className={styles.emptyText}>Sin gastos registrados en el período seleccionado.</p>
-          </div>
+          <EmptyState
+            variant="compact"
+            icon={PieChartIcon}
+            title="Sin gastos en este período"
+            description="Sin gastos registrados en el período seleccionado."
+          />
         ) : (
           <div className={styles.bodyContentWrap}>
           {loading && (

@@ -31,6 +31,9 @@ export default function EmptyState({
     className
   ].filter(Boolean).join(' ')
 
+  const hasPrimaryAction = Boolean(actionLabel && onActionClick)
+  const hasSecondaryAction = Boolean(secondaryActionLabel && onSecondaryActionClick)
+
   return (
     <div className={containerClass}>
       {Icon && (
@@ -40,22 +43,24 @@ export default function EmptyState({
       )}
       <h3 className={styles.title}>{title}</h3>
       {description && <div className={styles.description}>{description}</div>}
-      
-      {(actionLabel || secondaryActionLabel) && (
+
+      {(hasPrimaryAction || hasSecondaryAction) && (
         <div className={styles.actions}>
-          {secondaryActionLabel && onSecondaryActionClick && (
+          {hasSecondaryAction && (
             <Button
               variant="secondary"
               size="sm"
+              shape="pill"
               onClick={onSecondaryActionClick}
             >
               {secondaryActionLabel}
             </Button>
           )}
-          {actionLabel && onActionClick && (
+          {hasPrimaryAction && (
             <Button
               variant="primary"
               size="sm"
+              shape="pill"
               onClick={onActionClick}
             >
               {actionLabel}

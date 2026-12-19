@@ -123,12 +123,6 @@ const EXCEPCIONES: ExcepcionAltura[] = [
     motivo: 'despeje de MobileBottomNav en AppLayout (DISENO_UNIFICADO §17)',
   },
   {
-    archivo: 'src/components/transacciones/GruposCuotasTab.parte1.css',
-    selector: '.emptyFilterState',
-    propiedad: 'padding',
-    motivo: 'estado vacío de pestaña GruposCuotasTab, fuera de modal',
-  },
-  {
     archivo: 'src/pages/app/dashboard/DashboardPage.parte2.css',
     selector: '.errorState',
     propiedad: 'padding',

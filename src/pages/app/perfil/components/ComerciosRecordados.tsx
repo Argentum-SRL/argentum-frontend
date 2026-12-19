@@ -6,7 +6,7 @@ import { useModal } from '@/hooks/useModal'
 import { useScrollFade } from '@/hooks/useScrollFade'
 import { sileo } from 'sileo'
 import { getErrorMessage } from '@/utils/errorMessages'
-import { ComerciosRecordadosSkeleton, IconButton, Input } from '@/components/ui'
+import { ComerciosRecordadosSkeleton, EmptyState, IconButton, Input } from '@/components/ui'
 import styles from './ComerciosRecordados.module.css'
 
 export const ComerciosRecordados: React.FC = () => {
@@ -91,20 +91,21 @@ export const ComerciosRecordados: React.FC = () => {
       {isLoading ? (
         <ComerciosRecordadosSkeleton count={3} />
       ) : comercios.length === 0 ? (
-        <div className={styles.emptyCard}>
-          <div className={styles.emptyIconBox}>
-            <Receipt size={20} />
-          </div>
-          <span className={styles.emptyTitle}>No hay comercios recordados</span>
-          <p className={styles.emptyDesc}>
-            Cuando categorices un movimiento en tus transacciones y confirmes recordarlo, Argentum aprenderá a clasificarlo automáticamente.
-          </p>
-        </div>
+        <EmptyState
+          variant="compact"
+          icon={Receipt}
+          title="No hay comercios recordados"
+          description="Cuando categorices un movimiento en tus transacciones y confirmes recordarlo, Argentum aprenderá a clasificarlo automáticamente."
+        />
       ) : filteredComercios.length === 0 ? (
-        <div className={styles.emptyCard}>
-          <span className={styles.emptyTitle}>Sin coincidencias</span>
-          <p className={styles.emptyDesc}>No encontramos comercios que coincidan con &ldquo;{searchQuery}&rdquo;.</p>
-        </div>
+        <EmptyState
+          variant="compact"
+          icon={Search}
+          title="Sin coincidencias"
+          description={`No encontramos comercios que coincidan con "${searchQuery}".`}
+          actionLabel="Limpiar búsqueda"
+          onActionClick={() => setSearchQuery('')}
+        />
       ) : (
         <div className={styles.listCard}>
           <div ref={listWrapperRef} className={styles.listScroll} role="list" aria-label="Lista de comercios recordados">

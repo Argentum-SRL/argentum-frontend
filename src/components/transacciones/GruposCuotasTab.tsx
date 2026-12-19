@@ -849,9 +849,22 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
 
       {/* ── 3. Listado de Cuotas (TransaccionRow-Style) ─────────────────── */}
       {filteredGrupos.length === 0 ? (
-        <div className={styles.emptyFilterState}>
-          No se encontraron cuotas con ese filtro.
-        </div>
+        <EmptyState
+          variant="compact"
+          icon={Search}
+          title="No se encontraron cuotas"
+          description="No hay compras en cuotas que coincidan con los filtros seleccionados."
+          actionLabel={search.trim() || statusFilter !== 'todas' ? 'Limpiar filtros' : undefined}
+          onActionClick={
+            search.trim() || statusFilter !== 'todas'
+              ? () => {
+                  setSearch('')
+                  setStatusFilter('todas')
+                  setMobileSearchOpen(false)
+                }
+              : undefined
+          }
+        />
       ) : (
         <div className={styles.listContainer}>
           {filteredGrupos.map((grupo) => {

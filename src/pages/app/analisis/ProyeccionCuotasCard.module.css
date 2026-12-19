@@ -290,21 +290,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.emptyWrap {
-  padding: 32px 20px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  color: var(--text-3);
-}
-
-.emptyText {
-  margin: 0;
-  font-size: 13px;
-}
-
 .verMasWrap {
   display: flex;
   justify-content: center;

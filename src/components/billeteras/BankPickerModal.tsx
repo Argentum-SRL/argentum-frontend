@@ -9,7 +9,7 @@ import styles from './BankPickerModal.module.css'
 import MontoInput from '@/components/ui/MontoInput/MontoInput'
 import Modal from '@/components/ui/Modal/Modal'
 import modalStyles from '@/components/ui/Modal/Modal.module.css'
-import { TextoConAyuda, Button, IconButton, ModalFooter, Input, Switch } from '@/components/ui'
+import { TextoConAyuda, Button, EmptyState, IconButton, ModalFooter, Input, Switch } from '@/components/ui'
 import { AYUDAS } from '@/data/ayudas'
 import billeteraService from '@/services/billetera.service'
 import { formatFechaCorta, formatMonto } from '@/utils/format'
@@ -486,21 +486,19 @@ export default function BankPickerModal({
             </div>
 
             {sinResultados ? (
-              <div className={styles.noResults}>
-                <p className={styles.noResultsText}>
-                  No encontramos ese banco.
-                </p>
-                <p className={styles.noResultsSub}>
-                  Podés agregarlo como billetera personalizada.
-                </p>
-                <button
-                  type="button"
-                  className={styles.customBtn}
-                  onClick={() => handleSelectBank(BANK_CUSTOM)}
-                >
-                  Agregar billetera personalizada
-                </button>
-              </div>
+              <EmptyState
+                variant="compact"
+                icon={Search}
+                title="No encontramos ese banco"
+                description="Podés agregarlo como billetera personalizada o limpiar la búsqueda."
+                actionLabel="Agregar billetera personalizada"
+                onActionClick={() => handleSelectBank(BANK_CUSTOM)}
+                secondaryActionLabel="Limpiar búsqueda"
+                onSecondaryActionClick={() => {
+                  dispatch({ type: 'SET_SEARCH', query: '' })
+                  setCategoriaFiltro(null)
+                }}
+              />
             ) : (
               <>
                 {seccionesAMostrar.map((section) => {

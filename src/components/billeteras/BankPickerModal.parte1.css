@@ -353,46 +353,6 @@
   color: var(--text);
 }
 
-/* Sin resultados */
-.noResults {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 8px;
-  padding: 40px 20px;
-}
-
-.noResultsText {
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--text);
-  margin: 0;
-}
-
-.noResultsSub {
-  font-size: 13px;
-  color: var(--text-2);
-  margin: 0;
-}
-
-.customBtn {
-  margin-top: 8px;
-  padding: var(--space-md) var(--space-xl);
-  border-radius: 12px;
-  background: var(--primary-solid);
-  color: var(--primary-contrast);
-  font-size: 13px;
-  font-weight: 600;
-  border: none;
-  cursor: pointer;
-  transition: opacity 120ms ease;
-}
-
-.customBtn:hover {
-  opacity: 0.88;
-}
-
 /* ─────────────────────────────────────────────────────────────────────────── */
 /* PASO 2 — FORMULARIO                                                          */
 /* ─────────────────────────────────────────────────────────────────────────── */
@@ -622,7 +582,6 @@
   .categoryChip,
   .pickerCard,
   .otraBtn,
-  .customBtn,
   .pencilIconWrapper,
   .inlineNameInput {
     transition: none;

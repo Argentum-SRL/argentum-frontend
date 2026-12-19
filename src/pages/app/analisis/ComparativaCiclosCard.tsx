@@ -11,7 +11,7 @@ import {
 } from 'recharts'
 import { ArrowLeftRight, TrendingDown, TrendingUp } from '@/components/ui/icons'
 import SegmentedControl from '@/components/ui/SegmentedControl'
-import { SelectInput, CollapseToggle, Button, ErrorState, type SelectOption } from '@/components/ui'
+import { SelectInput, CollapseToggle, Button, EmptyState, ErrorState, type SelectOption } from '@/components/ui'
 import { sileo } from 'sileo'
 import { getErrorMessage, isRequestCanceled } from '@/utils/errorMessages'
 import { CategoriaIcon } from '@/components/ui/CategoriaIcon'
@@ -411,12 +411,12 @@ export default function ComparativaCiclosCard({
           retrying={loading}
         />
       ) : !data || data.categorias.length === 0 ? (
-        <div className={styles.emptyWrap}>
-          <ArrowLeftRight size={28} />
-          <p className={styles.emptyText}>
-            No hay gastos registrados en estos ciclos para comparar.
-          </p>
-        </div>
+        <EmptyState
+          variant="compact"
+          icon={ArrowLeftRight}
+          title="Sin gastos para comparar"
+          description="No hay gastos registrados en estos ciclos para comparar."
+        />
       ) : (
         <div className={styles.bodyContentWrap}>
           {loading && (

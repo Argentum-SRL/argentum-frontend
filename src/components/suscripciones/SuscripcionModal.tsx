@@ -10,7 +10,7 @@ import { getErrorMessage } from '@/utils/errorMessages'
 import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
 import { useBorrador } from '@/hooks/useBorrador'
 import modalStyles from '@/components/ui/Modal/Modal.module.css'
-import { DateInput, MontoFit, Button, IconButton, ModalFooter, Input } from '@/components/ui'
+import { DateInput, EmptyState, MontoFit, Button, IconButton, ModalFooter, Input } from '@/components/ui'
 import { useSimularSuscripcion } from './useSimularSuscripcion'
 import MontoInput from '@/components/ui/MontoInput/MontoInput'
 import SegmentedControl from '@/components/ui/SegmentedControl'
@@ -754,19 +754,16 @@ export default function SuscripcionModal({
 
               {/* Contenido del picker */}
               {sinResultados ? (
-                <div className={styles.noResults}>
-                  <p className={styles.noResultsText}>No encontramos ese servicio.</p>
-                  <p className={styles.noResultsSub}>
-                    Podés agregarlo como suscripción personalizada.
-                  </p>
-                  <button
-                    type="button"
-                    className={styles.customBtn}
-                    onClick={handleSelectCustom}
-                  >
-                    Agregar suscripción personalizada
-                  </button>
-                </div>
+                <EmptyState
+                  variant="compact"
+                  icon={Search}
+                  title="No encontramos ese servicio"
+                  description="Podés agregarlo como suscripción personalizada o limpiar la búsqueda."
+                  actionLabel="Agregar suscripción personalizada"
+                  onActionClick={handleSelectCustom}
+                  secondaryActionLabel="Limpiar búsqueda"
+                  onSecondaryActionClick={() => { dispatch({ type: 'SET_SEARCH', query: '' }); setCategoriaFiltro(null) }}
+                />
               ) : (
                 <>
                   {categoriasAMostrar.map((cat) => {

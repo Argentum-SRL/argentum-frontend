@@ -11,7 +11,7 @@ import {
 } from 'recharts'
 import { Calendar, CreditCard, Sparkles } from '@/components/ui/icons'
 import SegmentedControl from '@/components/ui/SegmentedControl'
-import { Button, CollapseToggle, ErrorState } from '@/components/ui'
+import { Button, CollapseToggle, EmptyState, ErrorState } from '@/components/ui'
 import { sileo } from 'sileo'
 import { getErrorMessage, isRequestCanceled } from '@/utils/errorMessages'
 import analisisService, {
@@ -288,12 +288,12 @@ export default function ProyeccionCuotasCard({
               retrying={loading}
             />
           ) : !data ? (
-            <div className={styles.emptyWrap}>
-              <CreditCard size={28} />
-              <p className={styles.emptyText}>
-                No se pudieron proyectar compromisos en este momento.
-              </p>
-            </div>
+            <EmptyState
+              variant="compact"
+              icon={CreditCard}
+              title="Sin compromisos proyectados"
+              description="No se pudieron proyectar compromisos en este momento."
+            />
           ) : (
             <div className={styles.bodyContentWrap}>
               {loading && (
@@ -455,10 +455,12 @@ export default function ProyeccionCuotasCard({
                   </div>
                 </>
               ) : data.planes_activos.length === 0 ? (
-                <div className={styles.emptyWrap}>
-                  <CreditCard size={28} />
-                  <p className={styles.emptyText}>No tenés planes de cuotas pendientes en esta moneda.</p>
-                </div>
+                <EmptyState
+                  variant="compact"
+                  icon={CreditCard}
+                  title="Sin cuotas pendientes"
+                  description="No tenés planes de cuotas pendientes en esta moneda."
+                />
               ) : (
                 <div className={styles.plansList}>
                   {(mostrarTodosPlanes ? data.planes_activos : data.planes_activos.slice(0, 8)).map((plan) => (

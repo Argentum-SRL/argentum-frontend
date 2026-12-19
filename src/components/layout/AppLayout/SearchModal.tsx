@@ -441,6 +441,17 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
                 description={
                   "Probá con otros términos como 'Inicio', 'Sueldo' o el nombre de tu banco."
                 }
+                actionLabel={query.trim() ? 'Limpiar búsqueda' : undefined}
+                onActionClick={
+                  query.trim()
+                    ? () => {
+                        setQuery('')
+                        setTransacciones([])
+                        setLoadingTransactions(false)
+                        setSelectedIndex(0)
+                      }
+                    : undefined
+                }
               />
             )}
 

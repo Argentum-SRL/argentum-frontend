@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { sileo } from 'sileo'
 import { AlertCircle, RefreshCw, ChevronDown } from '@/components/ui/icons'
-import { LoQueSeRepiteSkeleton, Skeleton, Button } from '@/components/ui'
+import { EmptyState, LoQueSeRepiteSkeleton, Skeleton, Button } from '@/components/ui'
 import { Inbox } from 'lucide-react'
 import { getErrorMessage } from '@/utils/errorMessages'
 import patronesService from '@/services/patrones.service'
@@ -296,10 +296,11 @@ export const LoQueSeRepitePage: React.FC = () => {
 
       {/* ── Estado Todo Vacío ────────────────────────────────────────────────── */}
       {totalItems === 0 ? (
-        <div className={styles.todoVacio}>
-          <Inbox size={40} className={styles.todoVacioIcon} />
-          <p className={styles.todoVacioTexto}>{TEXTOS.ESTADOS.TODO_VACIO}</p>
-        </div>
+        <EmptyState
+          icon={Inbox}
+          title="Todavía no detectamos patrones"
+          description={TEXTOS.ESTADOS.TODO_VACIO}
+        />
       ) : (
         <div className={styles.sections}>
           {/* ── Sección 1: Ingresos habituales ─────────────────────────────── */}

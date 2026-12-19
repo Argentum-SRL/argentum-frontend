@@ -133,39 +133,6 @@
   border-radius: 4px;
 }
 
-/* ── Empty State ─────────────────────────────────────────────────────────── */
-.emptyState {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: var(--space-3xl) var(--modal-pad-x);
-  color: var(--text-3);
-}
-
-.emptyIcon {
-  width: 48px;
-  height: 48px;
-  margin-bottom: 16px;
-  color: var(--text-3);
-  opacity: 0.6;
-}
-
-.emptyTitle {
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--text);
-  margin: 0 0 8px 0;
-}
-
-.emptyText {
-  font-size: 14px;
-  margin: 0;
-  max-width: 280px;
-  line-height: 1.5;
-}
-
 /* ── Agrupadores de Fecha ────────────────────────────────────────────────── */
 .group {
   margin-bottom: 8px;

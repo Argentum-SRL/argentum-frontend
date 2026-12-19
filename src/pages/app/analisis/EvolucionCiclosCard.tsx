@@ -5,7 +5,7 @@ import {
 } from 'recharts'
 import { TrendingUp, Activity, Sparkles } from '@/components/ui/icons'
 import SegmentedControl from '@/components/ui/SegmentedControl'
-import { Button, CollapseToggle, MontoFit } from '@/components/ui'
+import { Button, CollapseToggle, EmptyState, MontoFit } from '@/components/ui'
 import type {
   AnalisisCicloPunto,
   AnalisisPesosDeHoy,
@@ -335,10 +335,14 @@ export default function EvolucionCiclosCard({
           sublabel="Procesando ciclos y movimientos..."
         />
       ) : serie.length === 0 ? (
-        <div className={styles.emptyWrap}>
-          <Activity size={28} />
-          <p className={styles.emptyText}>No hay datos registrados para los filtros seleccionados.</p>
-        </div>
+        <EmptyState
+          variant="compact"
+          icon={Activity}
+          title="Sin datos para mostrar"
+          description="No hay datos registrados para los filtros seleccionados."
+          actionLabel={esModoPersonalizado && onResetSeries ? 'Ver general' : undefined}
+          onActionClick={esModoPersonalizado && onResetSeries ? () => { setHiddenKeys([]); onResetSeries() } : undefined}
+        />
       ) : (
         <div className={styles.chartContainer}>
           {loading && (

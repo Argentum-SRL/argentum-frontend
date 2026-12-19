@@ -752,12 +752,12 @@ export default function DashboardPage() {
                 const pagosFiltrados = (data?.proximos_pagos ?? []).filter(p => p.moneda === moneda)
                 if (pagosFiltrados.length === 0) {
                   return (
-                    <div className={styles.dashboardEmptyState}>
-                      <div className={`${styles.dashboardEmptyIconWrap} ${styles.alDiaIconWrap}`}>
-                        <CheckCircle size={24} strokeWidth={1.75} />
-                      </div>
-                      <h4 className={styles.dashboardEmptyTitle}>Estás al día</h4>
-                    </div>
+                    <EmptyState
+                      variant="compact"
+                      icon={CheckCircle}
+                      title="Estás al día"
+                      className={styles.dashboardEmptyState}
+                    />
                   )
                 }
                 const topPagos = pagosFiltrados.length <= 6 ? pagosFiltrados : pagosFiltrados.slice(0, 5)

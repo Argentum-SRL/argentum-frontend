@@ -430,17 +430,6 @@
   opacity: 0.9;
 }
 
-.emptyFilterState {
-  padding: 48px 20px;
-  text-align: center;
-  color: var(--text-3);
-  font-size: 13px;
-  font-weight: 500;
-  background: var(--surface);
-  border-radius: 16px;
-  border: 1px dashed var(--border);
-}
-
 @media (min-width: 768px) {
   .mobileControlsBar,
   .mobileExpandedSearch {

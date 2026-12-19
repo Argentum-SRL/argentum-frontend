@@ -1,5 +1,6 @@
 import { useState, useMemo, useRef } from 'react';
 import { useScrollFade } from '@/hooks/useScrollFade';
+import { EmptyState } from '@/components/ui';
 import {
   Transfer,
   Search,
@@ -413,10 +414,17 @@ export function IconPlayground() {
       </div>
 
       {filteredItems.length === 0 && (
-        <div className={styles.emptyState}>
-          <p className={styles.emptyTitle}>No se encontraron iconos que coincidan con la búsqueda</p>
-          <p className={styles.emptySubtitle}>Probá con otro término o seleccioná la categoría &quot;Todas&quot;</p>
-        </div>
+        <EmptyState
+          variant="compact"
+          icon={Search}
+          title="No se encontraron iconos"
+          description="Probá con otro término o seleccioná la categoría «Todas»."
+          actionLabel="Limpiar filtros"
+          onActionClick={() => {
+            setSearch('');
+            setSelectedCategory('Todas');
+          }}
+        />
       )}
     </div>
   );

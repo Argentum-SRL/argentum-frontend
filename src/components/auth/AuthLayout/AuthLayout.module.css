@@ -11,7 +11,7 @@
   color: var(--on-dark-text);
   overflow-x: clip;
   transition: color 0.2s ease;
-  animation: argentumShellEnter var(--motion-exit) var(--ease-out) backwards;
+  animation: argentumShellEnter var(--motion-shell) var(--ease-out) backwards;
 }
 
 :global([data-theme="dark"]) .root,
@@ -380,7 +380,7 @@
   background-image: var(--auth-hero-mobile-gradient);
   transition: color 0.2s ease;
   overflow-x: clip;
-  animation: argentumShellEnter var(--motion-exit) var(--ease-out) backwards;
+  animation: argentumShellEnter var(--motion-shell) var(--ease-out) backwards;
 }
 
 :global([data-theme="dark"]) .mobile,

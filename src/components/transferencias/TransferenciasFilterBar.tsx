@@ -7,6 +7,7 @@ import { TransferenciasFilterMobileModal } from './TransferenciasFilterMobileMod
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import styles from './TransferenciasFilterBar.module.css'
 import { useAnimatedPresence } from '@/hooks/useAnimatedPresence'
+import { POPOVER_EXIT_MS } from '@/utils/motionTimings'
 import { useViewport } from '@/hooks/useViewport'
 
 function useClickOutside(
@@ -83,7 +84,7 @@ export const TransferenciasFilterBar: React.FC<TransferenciasFilterBarProps> = (
     shouldRender: shouldRenderDatePopover,
     isClosing: isClosingDatePopover,
     onAnimationEnd: onDatePopoverAnimationEnd,
-  } = useAnimatedPresence(datePopoverOpen && !esCelular, 160)
+  } = useAnimatedPresence(datePopoverOpen && !esCelular, POPOVER_EXIT_MS + 60)
   const searchInputRef = useRef<HTMLInputElement>(null)
   const dateRef = useRef<HTMLDivElement>(null)
   const datePopoverRef = useRef<HTMLDivElement | null>(null)

@@ -192,7 +192,7 @@
   align-items: flex-start;
   gap: var(--space-xs);
   min-width: 0;
-  animation: argentumErrorIn var(--motion-fast) var(--ease-out);
+  animation: argentumErrorIn var(--motion-content) var(--ease-out);
 }
 
 .errorIcon {
@@ -298,21 +298,21 @@
   box-sizing: border-box;
   visibility: hidden;
   transform-origin: top center;
-  animation: argentumPopoverIn var(--motion-fast) var(--ease-out);
+  animation: argentumPopoverIn var(--motion-popover) var(--ease-out);
 }
 
 .popover[data-placement="top"] {
   transform-origin: bottom center;
-  animation: argentumPopoverInUp var(--motion-fast) var(--ease-out);
+  animation: argentumPopoverInUp var(--motion-popover) var(--ease-out);
 }
 
 .popover[data-closing="true"] {
   pointer-events: none;
-  animation: argentumPopoverOut var(--motion-instant) var(--ease-out) forwards;
+  animation: argentumPopoverOut var(--motion-popover-exit) var(--ease-out) forwards;
 }
 
 .popover[data-placement="top"][data-closing="true"] {
-  animation: argentumPopoverOutUp var(--motion-instant) var(--ease-out) forwards;
+  animation: argentumPopoverOutUp var(--motion-popover-exit) var(--ease-out) forwards;
 }
 
 :global([data-theme="dark"]) .popover,

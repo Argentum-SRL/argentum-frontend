@@ -17,10 +17,10 @@
   z-index: 1;
 
   /* Physical micro-transition curve aligned with Argentum design system */
-  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
-              opacity 180ms ease,
-              border-color 180ms ease;
+  transition: transform var(--motion-base) var(--ease-out),
+              box-shadow var(--motion-base) var(--ease-out),
+              opacity var(--motion-popover) var(--ease-out),
+              border-color var(--motion-popover) var(--ease-out);
 
   -webkit-tap-highlight-color: transparent;
   outline: none;
@@ -65,7 +65,7 @@
 .surface[data-clickable="true"]:not([data-disabled="true"]):active {
   transform: translateY(0);
   box-shadow: var(--elevation-xs);
-  transition-duration: 80ms;
+  transition-duration: var(--motion-instant);
 }
 
 /* ── Disabled State ── */
@@ -95,7 +95,7 @@
   box-shadow: var(--elevation-xs);
   pointer-events: none;
   z-index: 12;
-  animation: indicatorPop 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: indicatorPop var(--motion-popover) var(--ease-out);
 }
 
 :global([data-theme="dark"]) .indicator,

@@ -1,4 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useAnimatedPresence } from '@/hooks/useAnimatedPresence'
+import { BANNER_EXIT_MS } from '@/utils/motionTimings'
 import { textoConexion } from './textoConexion'
 import styles from './SinConexion.module.css'
 
@@ -51,6 +53,18 @@ export function SinConexion() {
   }, [])
 
   const texto = textoConexion(online, recienVolvio)
+  const [ultimoTexto, setUltimoTexto] = useState<string | null>(texto)
+  const [ultimoOnline, setUltimoOnline] = useState<boolean>(online)
+
+  if (texto !== null && (texto !== ultimoTexto || online !== ultimoOnline)) {
+    setUltimoTexto(texto)
+    setUltimoOnline(online)
+  }
+
+  const { shouldRender, isClosing, onAnimationEnd } = useAnimatedPresence(
+    Boolean(texto),
+    BANNER_EXIT_MS + 60
+  )
 
   // Escribe el alto real de la barra en :root para que headers y modales bajen sin taparse
   useLayoutEffect(() => {
@@ -75,20 +89,25 @@ export function SinConexion() {
     }
   }, [texto])
 
-  if (!texto) return null
+  const textoVisible = texto ?? ultimoTexto
+  const onlineVisible = texto !== null ? online : ultimoOnline
+
+  if (!shouldRender || !textoVisible) return null
 
   return (
     <div
       ref={barraRef}
       className={[
         styles.banner,
-        online ? styles.bannerOnline : styles.bannerOffline,
+        onlineVisible ? styles.bannerOnline : styles.bannerOffline,
       ].join(' ')}
+      data-closing={isClosing ? 'true' : undefined}
+      onAnimationEnd={onAnimationEnd}
       role="status"
       aria-live="polite"
     >
       <span className={styles.dot} aria-hidden="true" />
-      <span className={styles.text}>{texto}</span>
+      <span className={styles.text}>{textoVisible}</span>
     </div>
   )
 }

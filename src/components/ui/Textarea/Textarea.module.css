@@ -116,7 +116,7 @@
   font-size: 0.8125rem;
   line-height: var(--leading-normal);
   color: var(--error);
-  animation: argentumErrorIn var(--motion-fast) var(--ease-out);
+  animation: argentumErrorIn var(--motion-content) var(--ease-out);
 }
 
 .errorIcon {

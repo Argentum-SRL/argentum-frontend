@@ -293,22 +293,22 @@
   min-width: min(220px, 100%);
   max-width: min(340px, calc(100% - 16px));
   transform-origin: top left;
-  animation: argentumPopoverIn var(--motion-fast) var(--ease-out);
+  animation: argentumPopoverIn var(--motion-popover) var(--ease-out);
   box-sizing: border-box;
 }
 
 .popover[data-placement="top"] {
   transform-origin: bottom left;
-  animation: argentumPopoverInUp var(--motion-fast) var(--ease-out);
+  animation: argentumPopoverInUp var(--motion-popover) var(--ease-out);
 }
 
 .popover[data-closing="true"] {
   pointer-events: none;
-  animation: argentumPopoverOut var(--motion-instant) var(--ease-out) forwards;
+  animation: argentumPopoverOut var(--motion-popover-exit) var(--ease-out) forwards;
 }
 
 .popover[data-placement="top"][data-closing="true"] {
-  animation: argentumPopoverOutUp var(--motion-instant) var(--ease-out) forwards;
+  animation: argentumPopoverOutUp var(--motion-popover-exit) var(--ease-out) forwards;
 }
 
 .popoverDate {
@@ -528,7 +528,7 @@
   border: none;
   background: var(--surface-alt);
   transform-origin: top center;
-  animation: argentumPopoverIn var(--motion-fast) var(--ease-out);
+  animation: argentumPopoverIn var(--motion-popover) var(--ease-out);
 }
 
 .dropdownHeader {

@@ -7,9 +7,10 @@ import type { Usuario, AuthResponse } from '../types/index'
 import { AuthContext } from './AuthContext'
 import { setNavigate, setLogoutFn } from '../utils/browserHistory'
 import { limpiarSesionCompleta } from '@/utils/sessionCleanup'
+import { LOGOUT_EXIT_MS } from '@/utils/motionTimings'
 
 const MSG_CONSULTAR_ADMIN = 'argentum:estado-admin'
-const LOGOUT_EXIT_DURATION_MS = 170
+const LOGOUT_EXIT_DURATION_MS = LOGOUT_EXIT_MS
 
 function prefiereMovimientoReducido(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
@@ -102,7 +103,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setIsLoggingOut(true)
     }
 
-    // Espera breve sincronizada con --motion-exit (170ms) en paralelo con el cierre de sesión
+    // Espera breve sincronizada con --motion-base (220ms) en paralelo con el cierre de sesión
     const esperaVisual = animarSalida
       ? new Promise<void>((resolve) => {
           window.setTimeout(resolve, LOGOUT_EXIT_DURATION_MS)

@@ -1,8 +1,8 @@
 .root {
   display: flex;
   min-height: 100dvh;
-  animation: argentumShellEnter var(--motion-exit) var(--ease-out) backwards;
-  transition: opacity var(--motion-exit) var(--ease-out);
+  animation: argentumShellEnter var(--motion-shell) var(--ease-out) backwards;
+  transition: opacity var(--motion-base) var(--ease-out), transform var(--motion-base) var(--ease-out);
   --sb-bg: var(--surface);
   --sb-shadow: var(--elevation-floating-nav);
   --sb-border: color-mix(in srgb, var(--primary) 9%, transparent);
@@ -49,6 +49,7 @@
 
 .root[data-logging-out="true"] {
   opacity: 0;
+  transform: scale(0.985);
   pointer-events: none;
 }
 
@@ -163,21 +164,20 @@
   box-shadow: var(--elevation-floating-pill);
   z-index: 1;
   pointer-events: none;
-  will-change: transform, width, opacity;
+  will-change: transform, opacity;
   transform: translate3d(0, 0, 0);
   opacity: 0;
   transition:
-    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    width 240ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 150ms ease,
-    box-shadow 180ms ease;
+    transform var(--motion-shell) var(--ease-move),
+    opacity var(--motion-fast) var(--ease-out),
+    box-shadow var(--motion-popover) var(--ease-out);
 }
 
 .desktopIndicatorDragging {
   box-shadow: var(--elevation-floating-pill-dragging);
   transition:
-    opacity 120ms ease,
-    box-shadow 120ms ease;
+    opacity var(--motion-instant) var(--ease-out),
+    box-shadow var(--motion-instant) var(--ease-out);
 }
 
 .headerRight {
@@ -226,11 +226,15 @@
   border: none;
   gap: 8px;
   cursor: pointer;
-  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), border-color 160ms ease;
+  transition: transform var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out);
   -webkit-backdrop-filter: blur(20px) saturate(140%);
   backdrop-filter: blur(20px) saturate(140%);
   min-width: 0;
   max-width: 100%;
+}
+
+.profilePill:active {
+  transform: scale(0.97);
 }
 
 .profilePill:focus-visible {
@@ -312,6 +316,12 @@
   opacity: 0.7;
   margin-left: 4px;
   flex-shrink: 0;
+  transition: transform var(--motion-popover) var(--ease-move);
+}
+
+.profileChevronOpen,
+.profilePill[aria-expanded="true"] .profileChevron {
+  transform: rotate(180deg);
 }
 
 .profileDropdown {
@@ -329,12 +339,12 @@
   z-index: var(--z-dropdown);
   min-width: 180px;
   transform-origin: top right;
-  animation: argentumPopoverIn var(--motion-fast) var(--ease-out);
+  animation: argentumPopoverIn var(--motion-popover) var(--ease-out);
 }
 
 .profileDropdown[data-closing="true"] {
   pointer-events: none;
-  animation: argentumPopoverOut var(--motion-instant) var(--ease-out) forwards;
+  animation: argentumPopoverOut var(--motion-popover-exit) var(--ease-out) forwards;
 }
 :global([data-theme="dark"]) .profileDropdown,
 :global(.dark) .profileDropdown {
@@ -356,7 +366,7 @@
   font-weight: 500;
   border-radius: 10px;
   cursor: pointer;
-  transition: background 150ms;
+  transition: background-color var(--motion-fast) var(--ease-out);
 }
 
 /* Gap 2px en .profileDropdown limita N vertical a 1px sin superposición */
@@ -398,9 +408,9 @@
   margin: 0;
   z-index: 2;
   transition:
-    background 150ms ease,
-    color 150ms ease,
-    transform 110ms cubic-bezier(0.16, 1, 0.3, 1);
+    background-color var(--motion-fast) var(--ease-out),
+    color var(--motion-fast) var(--ease-out),
+    transform var(--motion-instant) var(--ease-out);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -446,7 +456,7 @@
   min-height: 100dvh;
   overflow-y: auto;
   background: var(--page);
-  transition: color 0.2s ease;
+  transition: color var(--motion-content) var(--ease-out);
 }
 
 .content {
@@ -552,7 +562,7 @@
     );
     opacity: 0;
     pointer-events: none;
-    transition: opacity 120ms ease;
+    transition: opacity var(--motion-instant) var(--ease-out);
     z-index: var(--z-blend);
   }
 
@@ -717,6 +727,7 @@
   .desktopIndicator,
   .desktopIndicatorDragging,
   .profilePill,
+  .profileChevron,
   .profileDropdown,
   .profileDropdown[data-closing="true"],
   .dropdownItem,
@@ -725,6 +736,8 @@
     animation: none;
   }
 
+  .root[data-logging-out="true"],
+  .profilePill:active,
   .navItem:active {
     transform: none;
   }

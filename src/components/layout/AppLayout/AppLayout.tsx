@@ -21,6 +21,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { useTheme } from '@/hooks/useTheme'
 import { useNotificaciones } from '@/hooks/useNotificaciones'
 import { useAnimatedPresence } from '@/hooks/useAnimatedPresence'
+import { POPOVER_EXIT_MS } from '@/utils/motionTimings'
 import { useViewport } from '@/hooks/useViewport'
 import { PanelNotificacionesContext } from '@/context/PanelNotificacionesContext'
 import NotificacionesDrawer from '@/components/notificaciones/NotificacionesDrawer'
@@ -96,7 +97,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
     shouldRender: shouldRenderProfile,
     isClosing: isClosingProfile,
     onAnimationEnd: onProfileAnimationEnd,
-  } = useAnimatedPresence(isProfileOpen, 160)
+  } = useAnimatedPresence(isProfileOpen, POPOVER_EXIT_MS + 60)
   const profileRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
   const [desktopScrolled, setDesktopScrolled] = useState(false)
@@ -533,7 +534,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
               <ChevronDown
                 size={16}
                 strokeWidth={1.75}
-                className={styles.profileChevron}
+                className={`${styles.profileChevron} ${isProfileOpen ? styles.profileChevronOpen : ''}`}
                 isHovered={hoveredBtn === 'profile'}
               />
             </button>

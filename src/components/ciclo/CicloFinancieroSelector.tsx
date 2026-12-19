@@ -3,7 +3,9 @@ import { createPortal } from 'react-dom'
 import { Calendar, Landmark, Clock, Check, AlertCircle, ChevronDown } from '@/components/ui/icons'
 import { LunarLoader, Modal, WheelPicker, type WheelPickerOption } from '@/components/ui'
 import { useViewport } from '@/hooks/useViewport'
+import { useAnimatedPresence } from '@/hooks/useAnimatedPresence'
 import { useScrollFade } from '@/hooks/useScrollFade'
+import { POPOVER_EXIT_MS } from '@/utils/motionTimings'
 import { getPreviewFechaCobro } from '@/services/onboarding.service'
 import { REGLAS_CICLO } from '@/lib/utils/ciclo'
 import { formatFechaCorta } from '@/utils/format'
@@ -161,6 +163,11 @@ export const CicloFinancieroSelector: React.FC<Props> = ({
   const pickerListRef = useRef<HTMLDivElement | null>(null)
   const [isPickerOpen, setIsPickerOpen] = useState(false)
   const { esCelular: isMobile } = useViewport()
+  const {
+    shouldRender: shouldRenderPickerPanel,
+    isClosing: isClosingPickerPanel,
+    onAnimationEnd: onPickerPanelAnimationEnd,
+  } = useAnimatedPresence(isPickerOpen && !isMobile, POPOVER_EXIT_MS + 60)
 
   useScrollFade(pickerListRef, 'y', 'sm', isPickerOpen && !isMobile)
 
@@ -340,73 +347,75 @@ export const CicloFinancieroSelector: React.FC<Props> = ({
             </button>
 
             {/* Selector de opciones: Bottom Sheet en móvil / Popover flotante en desktop */}
-            {isPickerOpen && (
-              isMobile ? (
-                <Modal
-                  isOpen={isPickerOpen}
-                  onClose={() => setIsPickerOpen(false)}
-                  variant="sheet"
-                  title="Elegir día hábil"
-                  size="sm"
-                >
-                  <div className={styles.pickerOptionsList} data-modal-block role="listbox" aria-label="Elegir día hábil">
-                    {OTHER_BUSINESS_OPTIONS.map((opt) => {
-                      const isSelected = valor === opt.value
-                      return (
-                        <button
-                          key={opt.value}
-                          type="button"
-                          className={`${styles.pickerOption} ${isSelected ? styles.pickerOptionSelected : ''}`}
-                          onClick={() => {
-                            handleBusinessDaySelect(opt.value)
-                            setIsPickerOpen(false)
-                          }}
-                          role="option"
-                          aria-selected={isSelected}
-                        >
-                          <span className={styles.pickerOptionLabel}>{opt.label}</span>
-                          {isSelected && (
-                            <span className={styles.pickerOptionCheck}>
-                              <Check size={16} />
-                            </span>
-                          )}
-                        </button>
-                      )
-                    })}
-                  </div>
-                </Modal>
-              ) : (
-                typeof document !== 'undefined' ? createPortal(
-                  <div ref={panelRefCallback} className={styles.pickerPanel}>
-                    <div ref={pickerListRef} className={styles.pickerOptionsList} role="listbox" aria-label="Elegir día hábil">
-                      {OTHER_BUSINESS_OPTIONS.map((opt) => {
-                        const isSelected = valor === opt.value
-                        return (
-                          <button
-                            key={opt.value}
-                            type="button"
-                            className={`${styles.pickerOption} ${isSelected ? styles.pickerOptionSelected : ''}`}
-                            onClick={() => {
-                              handleBusinessDaySelect(opt.value)
-                              setIsPickerOpen(false)
-                            }}
-                            role="option"
-                            aria-selected={isSelected}
-                          >
-                            <span className={styles.pickerOptionLabel}>{opt.label}</span>
-                            {isSelected && (
-                              <span className={styles.pickerOptionCheck}>
-                                <Check size={14} />
-                              </span>
-                            )}
-                          </button>
-                        )
-                      })}
-                    </div>
-                  </div>,
-                  document.body
-                ) : null
-              )
+            {isMobile && (
+              <Modal
+                isOpen={isPickerOpen}
+                onClose={() => setIsPickerOpen(false)}
+                variant="sheet"
+                title="Elegir día hábil"
+                size="sm"
+              >
+                <div className={styles.pickerOptionsList} data-modal-block role="listbox" aria-label="Elegir día hábil">
+                  {OTHER_BUSINESS_OPTIONS.map((opt) => {
+                    const isSelected = valor === opt.value
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        className={`${styles.pickerOption} ${isSelected ? styles.pickerOptionSelected : ''}`}
+                        onClick={() => {
+                          handleBusinessDaySelect(opt.value)
+                          setIsPickerOpen(false)
+                        }}
+                        role="option"
+                        aria-selected={isSelected}
+                      >
+                        <span className={styles.pickerOptionLabel}>{opt.label}</span>
+                        {isSelected && (
+                          <span className={styles.pickerOptionCheck}>
+                            <Check size={16} />
+                          </span>
+                        )}
+                      </button>
+                    )
+                  })}
+                </div>
+              </Modal>
+            )}
+            {!isMobile && shouldRenderPickerPanel && typeof document !== 'undefined' && createPortal(
+              <div
+                ref={panelRefCallback}
+                className={styles.pickerPanel}
+                data-closing={isClosingPickerPanel ? 'true' : undefined}
+                onAnimationEnd={onPickerPanelAnimationEnd}
+              >
+                <div ref={pickerListRef} className={styles.pickerOptionsList} role="listbox" aria-label="Elegir día hábil">
+                  {OTHER_BUSINESS_OPTIONS.map((opt) => {
+                    const isSelected = valor === opt.value
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        className={`${styles.pickerOption} ${isSelected ? styles.pickerOptionSelected : ''}`}
+                        onClick={() => {
+                          handleBusinessDaySelect(opt.value)
+                          setIsPickerOpen(false)
+                        }}
+                        role="option"
+                        aria-selected={isSelected}
+                      >
+                        <span className={styles.pickerOptionLabel}>{opt.label}</span>
+                        {isSelected && (
+                          <span className={styles.pickerOptionCheck}>
+                            <Check size={14} />
+                          </span>
+                        )}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>,
+              document.body
             )}
           </>
         ) : (

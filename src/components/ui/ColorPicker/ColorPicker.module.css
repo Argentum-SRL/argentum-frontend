@@ -88,21 +88,21 @@
   /* Permite alojar la elevación y anillo de foco de los botones de color sin recortes */
   overflow: visible;
   transform-origin: top center;
-  animation: argentumPopoverIn var(--motion-fast) var(--ease-out);
+  animation: argentumPopoverIn var(--motion-popover) var(--ease-out);
 }
 
 .panel[data-placement="top"] {
   transform-origin: bottom center;
-  animation: argentumPopoverInUp var(--motion-fast) var(--ease-out);
+  animation: argentumPopoverInUp var(--motion-popover) var(--ease-out);
 }
 
 .panel[data-closing="true"] {
   pointer-events: none;
-  animation: argentumPopoverOut var(--motion-instant) var(--ease-out) forwards;
+  animation: argentumPopoverOut var(--motion-popover-exit) var(--ease-out) forwards;
 }
 
 .panel[data-placement="top"][data-closing="true"] {
-  animation: argentumPopoverOutUp var(--motion-instant) var(--ease-out) forwards;
+  animation: argentumPopoverOutUp var(--motion-popover-exit) var(--ease-out) forwards;
 }
 
 :global([data-theme="dark"]) .panel,

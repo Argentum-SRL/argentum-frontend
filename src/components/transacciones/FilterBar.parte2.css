@@ -298,7 +298,7 @@
   border: none;
   background: var(--surface-alt);
   transform-origin: top center;
-  animation: argentumPopoverIn var(--motion-fast) var(--ease-out);
+  animation: argentumPopoverIn var(--motion-popover) var(--ease-out);
   box-sizing: border-box;
 }
 

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { Check } from '@/components/ui/icons'
 import Modal from '@/components/ui/Modal/Modal'
 import { useAnimatedPresence } from '@/hooks/useAnimatedPresence'
+import { POPOVER_EXIT_MS } from '@/utils/motionTimings'
 import { useDevolverFoco } from '@/hooks/useDevolverFoco'
 import { useViewport } from '@/hooks/useViewport'
 import styles from './ColorPicker.module.css'
@@ -40,7 +41,7 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
     shouldRender: shouldRenderPanel,
     isClosing: isClosingPanel,
     onAnimationEnd: onPanelAnimationEnd,
-  } = useAnimatedPresence(open && !isMobile, 160)
+  } = useAnimatedPresence(open && !isMobile, POPOVER_EXIT_MS + 60)
   const [panelStyle, setPanelStyle] = useState<React.CSSProperties>({})
   const [placement, setPlacement] = useState<'bottom' | 'top'>('bottom')
   const [prevValue, setPrevValue] = useState(value)

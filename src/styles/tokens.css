@@ -125,10 +125,15 @@
 
   /* ── Movimiento y Transiciones ── */
   --motion-instant: 100ms; /* Press :active y respuesta táctil inmediata */
-  --motion-fast: 150ms; /* Hover, popovers, switches, checkboxes y micro-transiciones */
-  --motion-exit: 170ms; /* Cierre de modales, drawers y bottom sheets */
-  --motion-base: 220ms; /* Apertura de modales desktop, cambio de paso en wizards y acordeones */
-  --motion-sheet: 280ms; /* Apertura de bottom sheets móviles y barras de progreso */
+  --motion-popover-exit: 130ms; /* Cierre de popovers y menús flotantes */
+  --motion-fast: 150ms; /* Hover, switch, micro-fades y transiciones cortas */
+  --motion-popover: 180ms; /* Apertura de popovers, cierre de modal desktop, pulso de checkbox y chevron de perfil */
+  --motion-exit: 180ms; /* Alias semántico para cierre de modal desktop y salidas rápidas */
+  --motion-content: 200ms; /* Entrada post-skeleton argentumContentIn, cierre de bottom sheet móvil y errores inline */
+  --motion-base: 220ms; /* RouteTransition, logout, StepTransition, Collapsible, Sileo, Checkbox draw y SinConexion */
+  --motion-modal: 240ms; /* Apertura de modal desktop y entrada de cards */
+  --motion-shell: 260ms; /* Entrada de shell Auth <-> App y píldora de navegación */
+  --motion-sheet: 300ms; /* Apertura de bottom sheets móviles y barras de progreso GPU */
   --motion-chart: 380ms; /* Animaciones de gráficos Recharts */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* Curva principal: entradas y salidas sin rebote */
   --ease-move: cubic-bezier(0.2, 0.8, 0.2, 1); /* Deslizamiento de elementos en pantalla (tabs, switch, acordeones) */

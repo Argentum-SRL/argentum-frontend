@@ -20,7 +20,8 @@ import {
   Wallet,
 } from '@/components/ui/icons'
 import { useNotificaciones } from '@/hooks/useNotificaciones'
-import { useAnimatedPresence } from '@/hooks/useAnimatedPresence'
+import { prefersReducedMotionNow, useAnimatedPresence } from '@/hooks/useAnimatedPresence'
+import { DISMISS_ROW_MS, POPOVER_EXIT_MS } from '@/utils/motionTimings'
 import type { Notificacion, TipoNotificacion } from '@/types'
 import Modal from '@/components/ui/Modal/Modal'
 import { EmptyState, IconButton, Skeleton } from '@/components/ui'
@@ -50,9 +51,21 @@ const NotificacionesDrawer: React.FC<NotificacionesDrawerProps> = ({ open, onClo
   const [activeSilenceId, setActiveSilenceId] = useState<string | null>(null)
   const [activeMenuId, setActiveMenuId] = useState<string | null>(null)
   const [menuPos, setMenuPos] = useState<PosicionMenuAviso | null>(null)
+  const [dismissingIds, setDismissingIds] = useState<Set<string>>(() => new Set())
   const [prevOpen, setPrevOpen] = useState(open)
   const menuElRef = useRef<HTMLDivElement | null>(null)
   const menuBtnRef = useRef<HTMLButtonElement | null>(null)
+  const dismissTimersRef = useRef<Map<string, number>>(new Map())
+
+  useEffect(() => {
+    const timers = dismissTimersRef.current
+    return () => {
+      for (const timerId of timers.values()) {
+        window.clearTimeout(timerId)
+      }
+      timers.clear()
+    }
+  }, [])
 
   if (open !== prevOpen) {
     setPrevOpen(open)
@@ -220,6 +233,34 @@ const NotificacionesDrawer: React.FC<NotificacionesDrawerProps> = ({ open, onClo
     cerrarMenus()
   }
 
+  const handleDismissNotification = useCallback(
+    (id: string) => {
+      if (dismissTimersRef.current.has(id)) return
+      if (prefersReducedMotionNow()) {
+        void eliminar(id)
+        return
+      }
+      setDismissingIds((prev) => {
+        if (prev.has(id)) return prev
+        const next = new Set(prev)
+        next.add(id)
+        return next
+      })
+      const timerId = window.setTimeout(() => {
+        dismissTimersRef.current.delete(id)
+        void eliminar(id)
+        setDismissingIds((prev) => {
+          if (!prev.has(id)) return prev
+          const next = new Set(prev)
+          next.delete(id)
+          return next
+        })
+      }, DISMISS_ROW_MS)
+      dismissTimersRef.current.set(id, timerId)
+    },
+    [eliminar]
+  )
+
   const activeMobileNotif = activeMenuId
     ? notificaciones.find((item) => item.id === activeMenuId) ?? null
     : null
@@ -227,8 +268,8 @@ const NotificacionesDrawer: React.FC<NotificacionesDrawerProps> = ({ open, onClo
     ? notificaciones.find((item) => item.id === activeSilenceId) ?? null
     : null
 
-  const silencePresence = useAnimatedPresence(open && Boolean(activeSilenceNotif), 160)
-  const mobileMenuPresence = useAnimatedPresence(open && Boolean(activeMobileNotif), 160)
+  const silencePresence = useAnimatedPresence(open && Boolean(activeSilenceNotif), POPOVER_EXIT_MS + 60)
+  const mobileMenuPresence = useAnimatedPresence(open && Boolean(activeMobileNotif), POPOVER_EXIT_MS + 60)
 
   const [lastSilenceNotif, setLastSilenceNotif] = useState<Notificacion | null>(null)
   const [lastMobileNotif, setLastMobileNotif] = useState<Notificacion | null>(null)
@@ -344,9 +385,16 @@ const NotificacionesDrawer: React.FC<NotificacionesDrawerProps> = ({ open, onClo
                     <div className={styles.list}>
                       {items.map((n) => {
                         const aviso = parsearAviso(n.mensaje)
+                        const isDismissing = dismissingIds.has(n.id)
                         return (
                         <div
                           key={n.id}
+                          className={`${styles.cardCollapseWrap} ${
+                            isDismissing ? styles.cardCollapseClosing : ''
+                          }`}
+                        >
+                        <div className={styles.cardCollapseInner}>
+                        <div
                           className={`${styles.card} ${!n.leida ? styles.cardUnread : ''} ${
                             styles[`nivel${n.nivel}`]
                           } ${n.deep_link || !n.leida ? styles.cardClickable : ''} ${
@@ -420,7 +468,7 @@ const NotificacionesDrawer: React.FC<NotificacionesDrawerProps> = ({ open, onClo
                             <IconButton
                               variant="danger-ghost"
                               size="sm"
-                              onClick={() => eliminar(n.id)}
+                              onClick={() => handleDismissNotification(n.id)}
                               title="Eliminar"
                               aria-label="Eliminar notificación"
                             >
@@ -439,6 +487,8 @@ const NotificacionesDrawer: React.FC<NotificacionesDrawerProps> = ({ open, onClo
                               <MoreVertical size={16} aria-hidden="true" />
                             </IconButton>
                           </div>
+                        </div>
+                        </div>
                         </div>
                         )
                       })}
@@ -573,7 +623,7 @@ const NotificacionesDrawer: React.FC<NotificacionesDrawerProps> = ({ open, onClo
                   type="button"
                   className={`${styles.mobileMenuOption} ${styles.mobileMenuOptionDanger}`}
                   onClick={() => {
-                    eliminar(displayMobileNotif.id)
+                    handleDismissNotification(displayMobileNotif.id)
                     cerrarMenus()
                   }}
                 >

@@ -7,6 +7,7 @@ import { IconButton } from '@/components/ui/IconButton/IconButton'
 import { WheelPicker, type WheelPickerOption } from '@/components/ui/WheelPicker'
 import Modal from '@/components/ui/Modal/Modal'
 import { useAnimatedPresence } from '@/hooks/useAnimatedPresence'
+import { POPOVER_EXIT_MS } from '@/utils/motionTimings'
 import { useDevolverFoco } from '@/hooks/useDevolverFoco'
 import { useViewport } from '@/hooks/useViewport'
 import {
@@ -84,7 +85,7 @@ export const DateInput: React.FC<DateInputProps> = ({
     shouldRender: shouldRenderPopover,
     isClosing: isClosingPopover,
     onAnimationEnd: onPopoverAnimationEnd,
-  } = useAnimatedPresence(open && !isMobile, 160)
+  } = useAnimatedPresence(open && !isMobile, POPOVER_EXIT_MS + 60)
   const [isFocused, setIsFocused] = useState(false)
   const [inputText, setInputText] = useState(
     parsedValueDate

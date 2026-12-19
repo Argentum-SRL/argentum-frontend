@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { ChevronDown, Check } from '@/components/ui/icons'
 import Modal from '@/components/ui/Modal/Modal'
 import { useAnimatedPresence } from '@/hooks/useAnimatedPresence'
+import { POPOVER_EXIT_MS } from '@/utils/motionTimings'
 import { useDevolverFoco } from '@/hooks/useDevolverFoco'
 import { useViewport } from '@/hooks/useViewport'
 import { useScrollFade } from '@/hooks/useScrollFade'
@@ -35,7 +36,7 @@ export const PhoneCountrySelect: React.FC<PhoneCountrySelectProps> = ({
     shouldRender: shouldRenderPanel,
     isClosing: isClosingPanel,
     onAnimationEnd: onPanelAnimationEnd,
-  } = useAnimatedPresence(open && !isMobile, 160)
+  } = useAnimatedPresence(open && !isMobile, POPOVER_EXIT_MS + 60)
   const wrapperRef = useRef<HTMLDivElement>(null)
   const panelElRef = useRef<HTMLDivElement | null>(null)
   const optionsListRef = useRef<HTMLDivElement | null>(null)

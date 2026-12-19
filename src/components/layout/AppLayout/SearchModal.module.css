@@ -15,6 +15,7 @@
   border-bottom: 1px solid transparent;
   flex-shrink: 0;
   gap: 12px;
+  transition: border-color var(--motion-fast) var(--ease-out);
 }
 
 .formHeader:focus-within {
@@ -117,6 +118,7 @@
 /* Agrupadores */
 .group {
   margin-bottom: 8px;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 .groupTitle {
@@ -182,6 +184,10 @@
 
 .gridCardActive {
   transform: translateY(-1px);
+}
+
+.gridCard:active {
+  transform: scale(0.98);
 }
 
 :global([data-theme="dark"]) .gridCard,
@@ -350,11 +356,17 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .formHeader,
   .scrollArea,
+  .group,
   .gridCard,
   .iconWrapper {
     transition: none;
     animation: none;
+  }
+
+  .gridCard:active {
+    transform: none;
   }
 }
 

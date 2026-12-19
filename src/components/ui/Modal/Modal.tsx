@@ -6,10 +6,11 @@ import { useDevolverFoco } from '@/hooks/useDevolverFoco'
 import { attachScrollFade } from '@/hooks/useScrollFade'
 import { useViewport } from '@/hooks/useViewport'
 import { triggerHapticToggle } from '@/utils/haptics'
+import { MODAL_EXIT_MS } from '@/utils/motionTimings'
 import { calcularDesplazamientoSwipe, debeCerrarPorSwipe } from './swipeSheet'
 import styles from './Modal.module.css'
 
-const MODAL_EXIT_FALLBACK_MS = 230
+const MODAL_EXIT_FALLBACK_MS = MODAL_EXIT_MS + 60
 
 export interface ModalStepDots {
   total: number

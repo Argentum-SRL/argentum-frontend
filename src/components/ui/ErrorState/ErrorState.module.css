@@ -6,6 +6,7 @@
   justify-content: center;
   width: 100%;
   box-sizing: border-box;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 /* ── Variante tarjeta ────────────────────────────────────────────────────── */
@@ -100,5 +101,11 @@
 @media (max-width: 767.98px) {
   .actions {
     width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .errorState {
+    animation: none;
   }
 }

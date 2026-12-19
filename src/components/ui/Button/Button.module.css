@@ -105,6 +105,7 @@
   justify-content: center;
   gap: inherit;
   min-width: 0;
+  transition: opacity var(--motion-fast) var(--ease-out);
 }
 
 .icon {
@@ -129,6 +130,16 @@
   align-items: center;
   justify-content: center;
   pointer-events: none;
+  animation: buttonLoaderIn var(--motion-fast) var(--ease-out);
+}
+
+@keyframes buttonLoaderIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 /* Normalización de íconos hijos por tamaño (excluyendo LunarLoader) */
@@ -297,8 +308,12 @@
 
 @media (prefers-reduced-motion: reduce) {
   .btn,
+  .content,
   .btn:not(:disabled):not([aria-disabled="true"]):active {
     transition: none;
+  }
+  .loaderOverlay {
+    animation: none;
   }
   .btn:not(:disabled):not([aria-disabled="true"]):active {
     transform: none;

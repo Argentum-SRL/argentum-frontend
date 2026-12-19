@@ -4,6 +4,7 @@ import { CategoriaIcon } from '@/components/ui/CategoriaIcon'
 import { SubcategoriaIcon } from '@/components/ui/SubcategoriaIcon'
 import { Skeleton } from '../Skeleton'
 import { useAnimatedPresence } from '@/hooks/useAnimatedPresence'
+import { POPOVER_EXIT_MS } from '@/utils/motionTimings'
 import categoriaService from '@/services/categoria.service'
 import CategoriaBuscador from './CategoriaBuscador'
 import styles from './CategoriaSelector.module.css'
@@ -34,7 +35,7 @@ export const CategoriaSelector: React.FC<CategoriaSelectorProps> = ({
     shouldRender: shouldRenderSubcats,
     isClosing: isClosingSubcats,
     onAnimationEnd: onSubcatsAnimationEnd,
-  } = useAnimatedPresence(Boolean(categoriaId), 160)
+  } = useAnimatedPresence(Boolean(categoriaId), POPOVER_EXIT_MS + 60)
   const [lastCat, setLastCat] = useState<Categoria | undefined>(undefined)
 
   const displayCategorias = useMemo(() => {

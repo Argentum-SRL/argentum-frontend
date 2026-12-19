@@ -31,7 +31,7 @@
   display: flex;
   flex-direction: column;
   box-shadow: var(--elevation-lg);
-  animation: modalDialogIn var(--motion-base) var(--ease-out);
+  animation: modalDialogIn var(--motion-modal) var(--ease-out);
   max-width: 100%;
   max-height: var(--modal-max-h);
 }
@@ -86,7 +86,7 @@
 }
 
 .sheet[data-closing="true"] {
-  animation: modalSheetOut var(--motion-exit) var(--ease-out) forwards;
+  animation: modalSheetOut var(--motion-content) var(--ease-out) forwards;
 }
 
 .sheet:not(.noPadding) .content {
@@ -330,19 +330,37 @@
 }
 
 .stepDot {
+  position: relative;
+  width: var(--stepdot-active-width);
   height: var(--stepdot-height);
   border-radius: 99px;
   background: var(--surface-alt);
-  transition: opacity var(--motion-base) var(--ease-out), transform var(--motion-base) var(--ease-move);
+  overflow: hidden;
+  transition: opacity var(--motion-base) var(--ease-out);
+}
+
+.stepDot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--primary);
+  transform-origin: center;
+  transform: scaleX(0);
+  opacity: 0;
+  transition: transform var(--motion-base) var(--ease-move), opacity var(--motion-base) var(--ease-out);
 }
 
 .stepDotActive {
-  background: var(--primary);
-  width: var(--stepdot-active-width);
+  opacity: 1;
+}
+
+.stepDotActive::after {
+  transform: scaleX(1);
+  opacity: 1;
 }
 
 .stepDotInactive {
-  width: var(--stepdot-inactive-width);
   opacity: 0.4;
 }
 
@@ -390,17 +408,17 @@
 }
 
 @keyframes modalDialogIn {
-  from { opacity: 0; transform: scale(0.97) translateY(8px); }
+  from { opacity: 0; transform: scale(0.95) translateY(14px); }
   to { opacity: 1; transform: scale(1) translateY(0); }
 }
 
 @keyframes modalDialogOut {
   from { opacity: 1; transform: scale(1) translateY(0); }
-  to { opacity: 0; transform: scale(0.98) translateY(6px); }
+  to { opacity: 0; transform: scale(0.97) translateY(10px); }
 }
 
 @keyframes modalSheetIn {
-  from { opacity: 0; transform: translateY(32px); }
+  from { opacity: 0; transform: translateY(56px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
@@ -467,7 +485,7 @@
   }
 
   .container[data-closing="true"] {
-    animation: modalSheetOut var(--motion-exit) var(--ease-out) forwards;
+    animation: modalSheetOut var(--motion-content) var(--ease-out) forwards;
   }
 
   .container:not(.noPadding) .content {
@@ -502,7 +520,8 @@
   .sheetHandle,
   .sheetSnapBack,
   .closeButton,
-  .stepDot {
+  .stepDot,
+  .stepDot::after {
     transition: none;
   }
 }

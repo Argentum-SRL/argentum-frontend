@@ -44,7 +44,7 @@
   box-sizing: border-box;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color 0.15s ease;
+  transition: background-color var(--motion-fast) var(--ease-out);
 }
 
 .businessOptionRow + .businessOptionRow {
@@ -93,7 +93,7 @@
   justify-content: center;
   flex-shrink: 0;
   color: var(--primary-contrast);
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  transition: border-color var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out);
 }
 
 .businessOptionRow[aria-checked="true"] .checkCircle {
@@ -128,6 +128,13 @@
   max-height: 260px;
   padding: 0;
   box-sizing: border-box;
+  transform-origin: top center;
+  animation: argentumPopoverIn var(--motion-popover) var(--ease-out);
+}
+
+.pickerPanel[data-closing="true"] {
+  pointer-events: none;
+  animation: argentumPopoverOut var(--motion-popover-exit) var(--ease-out) forwards;
 }
 
 :global([data-theme="dark"]) .pickerPanel,
@@ -406,11 +413,14 @@
 
 @media (prefers-reduced-motion: reduce) {
   .businessOptionRow,
-  .checkCircle {
+  .rowChevron,
+  .checkCircle,
+  .pickerOption {
     transition: none;
   }
 
-  .pickerPanel {
+  .pickerPanel,
+  .pickerPanel[data-closing="true"] {
     animation: none;
   }
 }

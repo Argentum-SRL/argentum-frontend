@@ -388,13 +388,13 @@
   min-width: min(220px, 100%);
   max-width: 340px;
   transform-origin: top left;
-  animation: argentumPopoverIn var(--motion-fast) var(--ease-out);
+  animation: argentumPopoverIn var(--motion-popover) var(--ease-out);
   box-sizing: border-box;
 }
 
 .popover[data-closing="true"] {
   pointer-events: none;
-  animation: argentumPopoverOut var(--motion-instant) var(--ease-out) forwards;
+  animation: argentumPopoverOut var(--motion-popover-exit) var(--ease-out) forwards;
 }
 
 .popover.popoverRight {

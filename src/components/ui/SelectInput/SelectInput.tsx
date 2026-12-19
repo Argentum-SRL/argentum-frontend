@@ -5,6 +5,7 @@ import { IconButton } from '@/components/ui/IconButton/IconButton'
 import Modal from '@/components/ui/Modal/Modal'
 import { useViewport } from '@/hooks/useViewport'
 import { useAnimatedPresence } from '@/hooks/useAnimatedPresence'
+import { POPOVER_EXIT_MS } from '@/utils/motionTimings'
 import { useScrollFade } from '@/hooks/useScrollFade'
 import styles from './SelectInput.module.css'
 
@@ -70,7 +71,7 @@ export const SelectInput: React.FC<SelectInputProps> = ({
     shouldRender: shouldRenderPanel,
     isClosing: isClosingPanel,
     onAnimationEnd: onPanelAnimationEnd,
-  } = useAnimatedPresence(open && !isMobile, 160)
+  } = useAnimatedPresence(open && !isMobile, POPOVER_EXIT_MS + 60)
   const wrapperRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const panelElRef = useRef<HTMLDivElement | null>(null)

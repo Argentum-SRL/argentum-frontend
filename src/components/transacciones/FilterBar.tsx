@@ -13,6 +13,7 @@ import SegmentedControl from '@/components/ui/SegmentedControl'
 import { toISODateString } from '@/utils/format'
 import { useViewport } from '@/hooks/useViewport'
 import { useAnimatedPresence } from '@/hooks/useAnimatedPresence'
+import { POPOVER_EXIT_MS } from '@/utils/motionTimings'
 import { nombreCuenta } from '@/lib/utils/cuentas.utils'
 import { useScrollFade } from '@/hooks/useScrollFade'
 
@@ -102,10 +103,10 @@ export default function FilterBar({
   const [catSearch, setCatSearch] = useState('')
   const [datePopoverOpen, setDatePopoverOpen] = useState(false)
   const [monedaPopoverOpen, setMonedaPopoverOpen] = useState(false)
-  const walletPresence = useAnimatedPresence(walletPopoverOpen, 160)
-  const catPresence = useAnimatedPresence(catPopoverOpen, 160)
-  const datePresence = useAnimatedPresence(datePopoverOpen, 160)
-  const monedaPresence = useAnimatedPresence(monedaPopoverOpen, 160)
+  const walletPresence = useAnimatedPresence(walletPopoverOpen, POPOVER_EXIT_MS + 60)
+  const catPresence = useAnimatedPresence(catPopoverOpen, POPOVER_EXIT_MS + 60)
+  const datePresence = useAnimatedPresence(datePopoverOpen, POPOVER_EXIT_MS + 60)
+  const monedaPresence = useAnimatedPresence(monedaPopoverOpen, POPOVER_EXIT_MS + 60)
   const [localSearch, setLocalSearch] = useState(filters.busqueda || '')
   const [mobileSearchOpen, setMobileSearchOpen] = useState(Boolean(filters.busqueda))
   const searchInputRef = useRef<HTMLInputElement>(null)

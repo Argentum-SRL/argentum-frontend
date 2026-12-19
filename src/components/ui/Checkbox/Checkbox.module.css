@@ -67,7 +67,7 @@
 :global(.dark) .boxChecked {
   background: var(--primary-solid);
   border-color: var(--primary-solid);
-  animation: checkboxPulse var(--motion-fast) var(--ease-out);
+  animation: checkboxPulse var(--motion-popover) var(--ease-out);
 }
 
 .checkIcon {
@@ -78,12 +78,12 @@
 .checkPath {
   stroke-dasharray: 20;
   stroke-dashoffset: 0;
-  animation: checkboxDraw var(--motion-fast) var(--ease-out);
+  animation: checkboxDraw var(--motion-base) var(--ease-out);
 }
 
 @keyframes checkboxPulse {
   from {
-    transform: scale(0.94);
+    transform: scale(0.88);
   }
   to {
     transform: scale(1);

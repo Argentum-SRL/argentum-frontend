@@ -6,6 +6,7 @@
   justify-content: center;
   width: 100%;
   box-sizing: border-box;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 /* ── Card Variant ────────────────────────────────────────────────────────── */
@@ -125,5 +126,11 @@
 
   .actions button {
     width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .emptyState {
+    animation: none;
   }
 }

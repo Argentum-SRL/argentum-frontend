@@ -4,6 +4,7 @@ import { Clock, AlertCircle } from '@/components/ui/icons'
 import { WheelPicker, type WheelPickerOption } from '@/components/ui/WheelPicker'
 import Modal from '@/components/ui/Modal/Modal'
 import { useAnimatedPresence } from '@/hooks/useAnimatedPresence'
+import { POPOVER_EXIT_MS } from '@/utils/motionTimings'
 import { useDevolverFoco } from '@/hooks/useDevolverFoco'
 import { useViewport } from '@/hooks/useViewport'
 import styles from './TimeInput.module.css'
@@ -52,7 +53,7 @@ export const TimeInput: React.FC<TimeInputProps> = ({
     shouldRender: shouldRenderPopover,
     isClosing: isClosingPopover,
     onAnimationEnd: onPopoverAnimationEnd,
-  } = useAnimatedPresence(open && !isMobile, 160)
+  } = useAnimatedPresence(open && !isMobile, POPOVER_EXIT_MS + 60)
   const [selectedHour, setSelectedHour] = useState<number>(horaNum)
   const [selectedMinute, setSelectedMinute] = useState<number>(minutoNum)
   const [prevValue, setPrevValue] = useState(value)

@@ -1,13 +1,13 @@
 .stage {
   width: 100%;
   min-width: 0;
-  animation: routeEnter var(--motion-fast) var(--ease-out) backwards;
+  animation: routeEnter var(--motion-base) var(--ease-out) backwards;
 }
 
 @keyframes routeEnter {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;

@@ -395,14 +395,6 @@
   text-align: right;
 }
 
-.dateMobile {
-  display: inline;
-}
-
-.dateDesktop {
-  display: none;
-}
-
 .cicloAdjustBadge {
   display: inline-flex;
   align-items: center;
@@ -510,14 +502,6 @@
   .monedaControlWrap {
     width: auto;
     flex-shrink: 0;
-  }
-
-  .dateMobile {
-    display: none;
-  }
-
-  .dateDesktop {
-    display: inline;
   }
 }
 

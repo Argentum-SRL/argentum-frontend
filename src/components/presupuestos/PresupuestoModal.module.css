@@ -193,10 +193,6 @@
   line-height: 1.35;
 }
 
-.hintMobile {
-  display: none;
-}
-
 /* ── Barra de Atajos y Presets ────────────────────────────────────────────── */
 .presetsBar {
   display: flex;
@@ -796,14 +792,6 @@
 @media (max-width: 767.98px) {
   .fieldInput {
     font-size: var(--control-font-mobile);
-  }
-
-  .hintDesktop {
-    display: none;
-  }
-
-  .hintMobile {
-    display: inline;
   }
 
   .renewalCard {

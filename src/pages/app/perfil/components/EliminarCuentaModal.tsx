@@ -5,6 +5,7 @@ import Modal from '@/components/ui/Modal/Modal'
 import { Button, Field, IconButton, ModalFooter } from '@/components/ui'
 import GoogleLoginButton from '@/components/ui/GoogleLoginButton/GoogleLoginButton'
 import { useAuth } from '@/hooks/useAuth'
+import { useViewport } from '@/hooks/useViewport'
 import usuarioService from '@/services/usuario.service'
 import { sileo } from 'sileo'
 import { getErrorMessage } from '@/utils/errorMessages'
@@ -22,6 +23,7 @@ export const EliminarCuentaModal: React.FC<EliminarCuentaModalProps> = ({
   onClose,
 }) => {
   const { usuario, logout } = useAuth()
+  const { esCelular } = useViewport()
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [touched, setTouched] = useState(false)
@@ -126,12 +128,13 @@ export const EliminarCuentaModal: React.FC<EliminarCuentaModalProps> = ({
 
         <div className={confirmStyles.modalBody} data-modal-stack>
           <p className={[confirmStyles.description, styles.description].join(' ')}>
-            <span className={styles.descDesktop}>
-              Esta acción es IRREVERSIBLE. Se borrarán todas tus billeteras, transacciones, presupuestos, suscripciones y datos personales sin posibilidad de recuperación.
-            </span>
-            <span className={styles.descMobile}>
-              Esta acción es <strong>IRREVERSIBLE</strong>. Se borrarán todas tus billeteras, transacciones y datos sin posibilidad de recuperación.
-            </span>
+            {esCelular ? (
+              <span className={styles.descMobile}>
+                Esta acción es <strong>IRREVERSIBLE</strong>. Se borrarán todas tus billeteras, transacciones y datos sin posibilidad de recuperación.
+              </span>
+            ) : (
+              'Esta acción es IRREVERSIBLE. Se borrarán todas tus billeteras, transacciones, presupuestos, suscripciones y datos personales sin posibilidad de recuperación.'
+            )}
           </p>
 
           <div data-modal-block>

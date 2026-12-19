@@ -27,6 +27,7 @@ import { sileo } from 'sileo'
 import { useAuth } from '@/hooks/useAuth'
 import { useModal } from '@/hooks/useModal'
 import { useNotificaciones } from '@/hooks/useNotificaciones'
+import { useViewport } from '@/hooks/useViewport'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
 import { useBorrador } from '@/hooks/useBorrador'
@@ -127,6 +128,7 @@ export default function PresupuestoModal({
   const isEdit = !!presupuesto
   const { usuario } = useAuth()
   const { confirm } = useModal()
+  const { esCelular } = useViewport()
   const { config: notifConfig, fetchConfig: fetchNotifConfig } = useNotificaciones()
   const [state, dispatch] = useReducer(formReducer, initialState)
   const [fallbackCategorias, setFallbackCategorias] = useState<Categoria[]>([])
@@ -721,12 +723,9 @@ export default function PresupuestoModal({
                       label="Monto límite"
                     />
                     <p className={styles.fieldHint}>
-                      <span className={styles.hintDesktop}>
-                        Este será el límite máximo de gasto para el periodo seleccionado.
-                      </span>
-                      <span className={styles.hintMobile}>
-                        Límite máximo de gasto del período.
-                      </span>
+                      {esCelular
+                        ? 'Límite máximo de gasto del período.'
+                        : 'Este será el límite máximo de gasto para el periodo seleccionado.'}
                     </p>
                   </div>
                 </div>

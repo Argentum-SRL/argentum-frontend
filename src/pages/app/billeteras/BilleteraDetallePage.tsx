@@ -949,8 +949,7 @@ const DetalleDeCuenta: React.FC = () => {
                 leftIcon={<Plus size={14} strokeWidth={2.5} />}
                 onClick={() => setIsRegistrarModalOpen(true)}
               >
-                <span className={styles.btnTextShort}>Registrar</span>
-                <span className={styles.btnTextLong}>Registrar rendimiento</span>
+                {esCelular ? 'Registrar' : 'Registrar rendimiento'}
               </Button>
             </div>
             )}

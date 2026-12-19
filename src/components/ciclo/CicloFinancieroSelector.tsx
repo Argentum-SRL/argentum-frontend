@@ -433,8 +433,9 @@ export const CicloFinancieroSelector: React.FC<Props> = ({
             <div className={styles.wheelSummary}>
               <span className={styles.wheelSummaryTitle}>Cobro el día {numValor} de cada mes</span>
               <span className={styles.wheelSummaryHint}>
-                <span className={styles.hintDesktop}>Si cobrás en un rango (ej: del 1 al 10), seleccioná el día en que preferís que se reinicie tu mes.</span>
-                <span className={styles.hintMobile}>Cobro por rango (ej: 1 al 10): elegí el día de corte</span>
+                {isMobile
+                  ? 'Cobro por rango (ej: 1 al 10): elegí el día de corte'
+                  : 'Si cobrás en un rango (ej: del 1 al 10), seleccioná el día en que preferís que se reinicie tu mes.'}
               </span>
             </div>
 

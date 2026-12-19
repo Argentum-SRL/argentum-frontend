@@ -251,14 +251,6 @@
   box-sizing: border-box;
 }
 
-.hintDesktop {
-  display: inline;
-}
-
-.hintMobile {
-  display: none;
-}
-
 /* Fila de contingencia compacta (Adaptativa estilo monedaBlock) */
 .contingencyRow {
   display: flex;
@@ -291,13 +283,7 @@
 }
 
 @media (max-width: 767.98px) {
-  .hintDesktop {
-    display: none;
-  }
-
-  .hintMobile {
-    display: inline;
-    font-size: 12px;
+  .wheelSummaryHint {
     letter-spacing: -0.01em;
   }
 

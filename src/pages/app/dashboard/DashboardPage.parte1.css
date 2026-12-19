@@ -609,10 +609,6 @@
     padding-bottom: 4px;
   }
 
-  .desktopGreeting {
-    display: none;
-  }
-
   .cardHeader,
   .cardHeaderWithToggle {
     padding: var(--space-lg) var(--space-lg) var(--space-xs);

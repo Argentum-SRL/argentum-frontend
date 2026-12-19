@@ -575,16 +575,20 @@ export default function DashboardPage() {
                   Registrá gastos al instante enviando audios o mensajes a tu asistente inteligente.
                 </p>
               </div>
-              <div className={styles.whatsappBannerActionMobile}>
-                <span className={styles.whatsappBannerActionMobileText}>Vincular</span>
-                <ChevronRight size={14} className={styles.whatsappBannerArrow} />
-              </div>
+              {esCelular && (
+                <div className={styles.whatsappBannerActionMobile}>
+                  <span className={styles.whatsappBannerActionMobileText}>Vincular</span>
+                  <ChevronRight size={14} className={styles.whatsappBannerArrow} />
+                </div>
+              )}
             </Link>
-            <div className={styles.whatsappBannerActionsDesktop}>
-              <ButtonLink to="/auth/verificar-telefono" variant="primary" size="sm" shape="pill">
-                Vincular ahora
-              </ButtonLink>
-            </div>
+            {!esCelular && (
+              <div className={styles.whatsappBannerActionsDesktop}>
+                <ButtonLink to="/auth/verificar-telefono" variant="primary" size="sm" shape="pill">
+                  Vincular ahora
+                </ButtonLink>
+              </div>
+            )}
             <IconButton
               variant="close"
               size="sm"

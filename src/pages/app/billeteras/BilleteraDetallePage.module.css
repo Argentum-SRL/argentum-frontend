@@ -602,14 +602,6 @@
   flex-shrink: 0;
 }
 
-.btnTextLong {
-  display: none;
-}
-
-.btnTextShort {
-  display: inline;
-}
-
 /* ── Botón Actualizar Saldo en Header ─────────────────────────────────────── */
 .headerActualizarBtn {
   position: relative;
@@ -801,10 +793,6 @@
     width: 100%;
   }
 
-  .tabsMobileOnly {
-    display: none;
-  }
-
   .sectionTitle {
     font-size: 20px;
     line-height: var(--leading-snug);
@@ -818,14 +806,6 @@
 
   .rendimientoMonto {
     font-size: 19px;
-  }
-
-  .btnTextLong {
-    display: inline;
-  }
-
-  .btnTextShort {
-    display: none;
   }
 
   .headerActualizarBtn {

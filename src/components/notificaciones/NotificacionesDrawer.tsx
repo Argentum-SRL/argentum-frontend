@@ -20,6 +20,7 @@ import {
   Wallet,
 } from '@/components/ui/icons'
 import { useNotificaciones } from '@/hooks/useNotificaciones'
+import { useViewport } from '@/hooks/useViewport'
 import { prefersReducedMotionNow, useAnimatedPresence } from '@/hooks/useAnimatedPresence'
 import { DISMISS_ROW_MS, POPOVER_EXIT_MS } from '@/utils/motionTimings'
 import type { Notificacion, TipoNotificacion } from '@/types'
@@ -37,6 +38,7 @@ interface NotificacionesDrawerProps {
 
 const NotificacionesDrawer: React.FC<NotificacionesDrawerProps> = ({ open, onClose }) => {
   const navigate = useNavigate()
+  const { esCelular } = useViewport()
   const {
     notificaciones,
     unreadCount,
@@ -54,7 +56,7 @@ const NotificacionesDrawer: React.FC<NotificacionesDrawerProps> = ({ open, onClo
   const [dismissingIds, setDismissingIds] = useState<Set<string>>(() => new Set())
   const [prevOpen, setPrevOpen] = useState(open)
   const menuElRef = useRef<HTMLDivElement | null>(null)
-  const menuBtnRef = useRef<HTMLButtonElement | null>(null)
+  const [menuBtnEl, setMenuBtnEl] = useState<HTMLButtonElement | null>(null)
   const dismissTimersRef = useRef<Map<string, number>>(new Map())
 
   useEffect(() => {
@@ -73,6 +75,7 @@ const NotificacionesDrawer: React.FC<NotificacionesDrawerProps> = ({ open, onClo
       setActiveMenuId(null)
       setActiveSilenceId(null)
       setMenuPos(null)
+      setMenuBtnEl(null)
     }
   }
 
@@ -80,7 +83,7 @@ const NotificacionesDrawer: React.FC<NotificacionesDrawerProps> = ({ open, onClo
     setActiveMenuId(null)
     setActiveSilenceId(null)
     setMenuPos(null)
-    menuBtnRef.current = null
+    setMenuBtnEl(null)
   }, [])
 
   const handleClose = useCallback(() => {
@@ -92,7 +95,7 @@ const NotificacionesDrawer: React.FC<NotificacionesDrawerProps> = ({ open, onClo
   useLayoutEffect(() => {
     if (!open || (!activeMenuId && !activeSilenceId)) return
     const menuEl = menuElRef.current
-    const btnEl = menuBtnRef.current
+    const btnEl = menuBtnEl
     if (!menuEl || !btnEl) return
     const btnRect = btnEl.getBoundingClientRect()
     const menuRect = menuEl.getBoundingClientRect()
@@ -105,7 +108,7 @@ const NotificacionesDrawer: React.FC<NotificacionesDrawerProps> = ({ open, onClo
         window.innerHeight,
       ),
     )
-  }, [open, activeMenuId, activeSilenceId])
+  }, [open, activeMenuId, activeSilenceId, menuBtnEl])
 
   const hayMenuAbierto = open && (activeMenuId !== null || activeSilenceId !== null)
 
@@ -115,16 +118,19 @@ const NotificacionesDrawer: React.FC<NotificacionesDrawerProps> = ({ open, onClo
     return () => window.removeEventListener('resize', cerrarMenus)
   }, [hayMenuAbierto, cerrarMenus])
 
-  const handleToggleMobileMenu = (id: string, btn: HTMLButtonElement) => {
-    setActiveSilenceId(null)
-    if (activeMenuId === id) {
-      cerrarMenus()
-      return
-    }
-    menuBtnRef.current = btn
-    setMenuPos(null)
-    setActiveMenuId(id)
-  }
+  const handleToggleMobileMenu = useCallback(
+    (id: string, e: React.MouseEvent<HTMLButtonElement>) => {
+      setActiveSilenceId(null)
+      if (activeMenuId === id) {
+        cerrarMenus()
+        return
+      }
+      setMenuBtnEl(e.currentTarget)
+      setMenuPos(null)
+      setActiveMenuId(id)
+    },
+    [activeMenuId, cerrarMenus]
+  )
 
   // Agrupar notificaciones por fecha
   const groupedNotifications = useMemo(() => {
@@ -222,7 +228,7 @@ const NotificacionesDrawer: React.FC<NotificacionesDrawerProps> = ({ open, onClo
       cerrarMenus()
       return
     }
-    menuBtnRef.current = e.currentTarget
+    setMenuBtnEl(e.currentTarget)
     setMenuPos(null)
     setActiveSilenceId(id)
   }
@@ -431,62 +437,64 @@ const NotificacionesDrawer: React.FC<NotificacionesDrawerProps> = ({ open, onClo
                             )}
                           </div>
 
-                          {/* Desktop actions (hover inline icons) */}
-                          <div className={styles.desktopActions} onClick={(e) => e.stopPropagation()}>
-                            {!n.leida ? (
+                          {esCelular ? (
+                            /* Acciones móviles (botón de 3 puntos y menú desplegable) */
+                            <div className={styles.mobileActions} onClick={(e) => e.stopPropagation()}>
                               <IconButton
                                 variant="ghost"
                                 size="sm"
-                                onClick={() => marcarLeida(n.id)}
-                                title="Marcar como leída"
-                                aria-label="Marcar como leída"
+                                onClick={(e) => handleToggleMobileMenu(n.id, e)}
+                                aria-label="Opciones de notificación"
                               >
-                                <Check size={14} aria-hidden="true" />
-                              </IconButton>
-                            ) : (
-                              <IconButton
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => marcarNoLeida(n.id)}
-                                title="Marcar como no leída"
-                                aria-label="Marcar como no leída"
-                              >
-                                <Bell size={14} aria-hidden="true" />
-                              </IconButton>
-                            )}
-                            <div className={styles.relativeContainer}>
-                              <IconButton
-                                variant="ghost"
-                                size="sm"
-                                onClick={(e) => handleSilenceClick(n.id, e)}
-                                title="Silenciar temporalmente"
-                                aria-label="Silenciar notificación"
-                              >
-                                <Clock size={14} aria-hidden="true" />
+                                <MoreVertical size={16} aria-hidden="true" />
                               </IconButton>
                             </div>
-                            <IconButton
-                              variant="danger-ghost"
-                              size="sm"
-                              onClick={() => handleDismissNotification(n.id)}
-                              title="Eliminar"
-                              aria-label="Eliminar notificación"
-                            >
-                              <Trash2 size={14} aria-hidden="true" />
-                            </IconButton>
-                          </div>
-
-                          {/* Mobile actions (3-dots button & dropdown) */}
-                          <div className={styles.mobileActions} onClick={(e) => e.stopPropagation()}>
-                            <IconButton
-                              variant="ghost"
-                              size="sm"
-                              onClick={(e) => handleToggleMobileMenu(n.id, e.currentTarget)}
-                              aria-label="Opciones de notificación"
-                            >
-                              <MoreVertical size={16} aria-hidden="true" />
-                            </IconButton>
-                          </div>
+                          ) : (
+                            /* Acciones de escritorio y tablet (íconos en línea al pasar el mouse) */
+                            <div className={styles.desktopActions} onClick={(e) => e.stopPropagation()}>
+                              {!n.leida ? (
+                                <IconButton
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => marcarLeida(n.id)}
+                                  title="Marcar como leída"
+                                  aria-label="Marcar como leída"
+                                >
+                                  <Check size={14} aria-hidden="true" />
+                                </IconButton>
+                              ) : (
+                                <IconButton
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => marcarNoLeida(n.id)}
+                                  title="Marcar como no leída"
+                                  aria-label="Marcar como no leída"
+                                >
+                                  <Bell size={14} aria-hidden="true" />
+                                </IconButton>
+                              )}
+                              <div className={styles.relativeContainer}>
+                                <IconButton
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={(e) => handleSilenceClick(n.id, e)}
+                                  title="Silenciar temporalmente"
+                                  aria-label="Silenciar notificación"
+                                >
+                                  <Clock size={14} aria-hidden="true" />
+                                </IconButton>
+                              </div>
+                              <IconButton
+                                variant="danger-ghost"
+                                size="sm"
+                                onClick={() => handleDismissNotification(n.id)}
+                                title="Eliminar"
+                                aria-label="Eliminar notificación"
+                              >
+                                <Trash2 size={14} aria-hidden="true" />
+                              </IconButton>
+                            </div>
+                          )}
                         </div>
                         </div>
                         </div>

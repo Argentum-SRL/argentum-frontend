@@ -91,7 +91,7 @@ export const TabFinanzas: React.FC<TabFinanzasProps> = ({ usuario, updateUsuario
   const [isSaving, setIsSaving] = useState(false)
 
   // En móvil (< 1024px), colapsar comercios por defecto para no abrumar la pantalla
-  const { esEscritorio } = useViewport()
+  const { esCelular, esEscritorio } = useViewport()
   const [comerciosExpanded, setComerciosExpanded] = useState(() => esEscritorio)
 
   // Sync state if usuario prop changes
@@ -482,14 +482,11 @@ export const TabFinanzas: React.FC<TabFinanzasProps> = ({ usuario, updateUsuario
                     <span className={localStyles.settingLabel}>Próximo reinicio</span>
                     <div className={localStyles.cicloDateGroup}>
                       <span className={localStyles.cicloDateText}>
-                        {loadingCicloPreview ? (
-                          'Calculando...'
-                        ) : (
-                          <>
-                            <span className={localStyles.dateMobile}>{proximoCobroTextoCorto}</span>
-                            <span className={localStyles.dateDesktop}>{proximoCobroTexto}</span>
-                          </>
-                        )}
+                        {loadingCicloPreview
+                          ? 'Calculando...'
+                          : esCelular
+                            ? proximoCobroTextoCorto
+                            : proximoCobroTexto}
                       </span>
                       {cicloPreview?.fue_ajustada && (
                         <span

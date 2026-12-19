@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/icons'
 import { useNotificaciones } from '@/hooks/useNotificaciones'
 import { useSonidoAvisos } from '@/hooks/useSonidoAvisos'
+import { useViewport } from '@/hooks/useViewport'
 import type { ConfiguracionNotificacion } from '@/types'
 import {
   TimeInput,
@@ -189,6 +190,7 @@ interface NotificacionesFormProps {
 }
 
 const NotificacionesForm: React.FC<NotificacionesFormProps> = ({ initialConfig, onSave }) => {
+  const { esCelular } = useViewport()
   const [form, setForm] = useState<NotificationFormState>(() => buildInitialState(initialConfig))
   const [isSaving, setIsSaving] = useState(false)
   const { activo: sonidoActivo, cambiarActivo: cambiarSonidoActivo } = useSonidoAvisos()
@@ -302,12 +304,9 @@ const NotificacionesForm: React.FC<NotificacionesFormProps> = ({ initialConfig, 
                     <span className={localStyles.settingLabel}>Sonido de los avisos</span>
                   </div>
                   <span className={localStyles.settingSubtitle}>
-                    <span className={localStyles.subtitleDesktop}>
-                      Suena una campanita cuando llega un aviso o cuando entrás con avisos sin leer.
-                    </span>
-                    <span className={localStyles.subtitleMobile}>
-                      Suena con avisos nuevos o sin leer.
-                    </span>
+                    {esCelular
+                      ? 'Suena con avisos nuevos o sin leer.'
+                      : 'Suena una campanita cuando llega un aviso o cuando entrás con avisos sin leer.'}
                   </span>
                 </div>
                 <div className={localStyles.settingActions}>

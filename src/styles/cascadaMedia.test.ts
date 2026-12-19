@@ -25,7 +25,8 @@ interface LineOrigin {
 }
 
 /**
- * Une un archivo .css con los .parteN.css importados mediante @import en su orden real,
+ * Une un archivo .css con los .parteN.css importados mediante @import en su orden real
+ * (y en src/index.css también sigue @import "./styles/*.css" para detectar cascadas globales),
  * conservando el mapa línea combinada -> archivo y línea original.
  */
 function cargarCssUnido(absPath: string, partesUsadas: Set<string>): { css: string; lineMap: LineOrigin[] } {
@@ -33,7 +34,10 @@ function cargarCssUnido(absPath: string, partesUsadas: Set<string>): { css: stri
   const mainLines = fs.readFileSync(absPath, 'utf-8').split(/\r?\n/)
   const mergedLines: string[] = []
   const lineMap: LineOrigin[] = []
-  const importRe = /^\s*@import\s+['"](\.\/[^'"]+\.parte\d+\.css)['"]\s*;?\s*$/
+  const importRe =
+    relMain === 'src/index.css'
+      ? /^\s*@import\s+['"](\.\/(?:[^'"]+\.parte\d+\.css|styles\/[^'"]+\.css))['"]\s*;?\s*$/
+      : /^\s*@import\s+['"](\.\/[^'"]+\.parte\d+\.css)['"]\s*;?\s*$/
 
   for (let i = 0; i < mainLines.length; i++) {
     const ln = mainLines[i]
@@ -115,6 +119,9 @@ function detectarPisadasEnCss(css: string, fromRel: string, lineMap: LineOrigin[
     return descRe.test(candSel) || modRe.test(candSel) || modPreRe.test(candSel)
   }
 
+  const CORTE_OFICIAL_RE =
+    /(?:max-width\s*:\s*767\.98px|min-width\s*:\s*768px|max-width\s*:\s*1023\.98px|min-width\s*:\s*1024px|min-width\s*:\s*1920px|min-width\s*:\s*2560px)/i
+
   for (const a of decls) {
     if (!a.ctx || a.important || !/^@media\b/i.test(a.ctx)) continue
     const b = decls.find(
@@ -129,9 +136,9 @@ function detectarPisadasEnCss(css: string, fromRel: string, lineMap: LineOrigin[
       continue
     }
 
-    // También detectar selectores descendientes/modificadores base posteriores a @media (max-width: 767.98px)
-    // que pisan una propiedad móvil del selector base (ej. ".sm .trigger" pisando ".trigger").
-    if (/max-width\s*:\s*767\.98px/i.test(a.ctx) && esSelectorBaseSimple(a.sel)) {
+    // También detectar selectores descendientes/modificadores base posteriores a cualquier corte oficial
+    // que pisan una propiedad responsiva del selector base (ej. ".sm .trigger" pisando ".trigger").
+    if (CORTE_OFICIAL_RE.test(a.ctx) && esSelectorBaseSimple(a.sel)) {
       const c = decls.find(
         (x) =>
           x.idx > a.idx &&

@@ -26,6 +26,14 @@ const BREAKPOINTS_PERMITIDOS = new Set([
 const ARCHIVO_CORTE_HEADER = 'components/layout/AppLayout/AppLayout.module.css';
 const BREAKPOINTS_HEADER_EXTRA = new Set([1199.98, 1200]);
 
+// Lista cerrada de archivos autorizados para conservar !important inevitables (R10 = 24)
+export const R10_ARCHIVOS_PERMITIDOS = new Set([
+  'styles/sileo.css',
+  'index.css',
+  'components/ui/GoogleLoginButton/GoogleLoginButton.module.css',
+  'pages/admin/AnimacionPreviewPage.module.css',
+]);
+
 // Nombres y descripciones de reglas fijas
 export const RULE_DEFS = {
   R01: 'z-index con literal >= 100 fuera de var(--z-*) o negativo (0-99 permitido para orden local)',
@@ -3631,8 +3639,18 @@ function cli() {
           if (isNewRule) continue;
 
           const oldCount = oldFileViolations[rule] || 0;
-          // R10 es la cantidad total de !important del repositorio, se evalúa a nivel global
-          if (rule === 'R10') continue;
+
+          // R10 se controla por archivo (ningún archivo fuera de la lista cerrada puede introducir !important)
+          if (rule === 'R10' && count > 0 && !customRoot && !R10_ARCHIVOS_PERMITIDOS.has(file)) {
+            regressions.push({
+              file,
+              rule,
+              oldCount: 0,
+              newCount: count,
+              diff: count,
+            });
+            continue;
+          }
 
           if (count > oldCount) {
             regressions.push({
@@ -3701,7 +3719,17 @@ function cli() {
   for (const [file, violations] of Object.entries(auditResults)) {
     const baseViolations = baseline.files?.[file] || {};
     for (const [rule, count] of Object.entries(violations)) {
-      if (rule === 'R10') continue; // R10 se controla a nivel de conteo total de repositorio
+      // R10 se controla por archivo además del tope global: prohibido !important fuera de los archivos permitidos
+      if (rule === 'R10' && count > 0 && !customRoot && !R10_ARCHIVOS_PERMITIDOS.has(file)) {
+        regressions.push({
+          file,
+          rule,
+          baseCount: 0,
+          count,
+          diff: count,
+        });
+        continue;
+      }
       const baseCount = baseViolations[rule] || 0;
       if (count > baseCount) {
         regressions.push({

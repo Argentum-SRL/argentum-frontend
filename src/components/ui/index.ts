@@ -36,6 +36,7 @@ import {
 import { SelectInput } from './SelectInput'
 import type { SelectOption } from './SelectInput'
 import { CollapseToggle, type CollapseToggleProps } from './CollapseToggle'
+import { Collapsible, type CollapsibleProps } from './Collapsible'
 import {
   AyudaBoton,
   AyudaIcono,
@@ -101,6 +102,8 @@ export {
   type SelectOption, 
   CollapseToggle,
   type CollapseToggleProps,
+  Collapsible,
+  type CollapsibleProps,
   AyudaBoton,
   AyudaIcono,
   TextoConAyuda,

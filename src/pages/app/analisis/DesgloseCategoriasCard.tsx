@@ -18,6 +18,11 @@ import analisisService, {
   type AnalisisQueryParams,
 } from '@/services/analisis.service'
 import { formatMonto, formatMontoCorto, formatFecha, formatFechaCorta, formatPorcentaje } from '@/utils/format'
+import {
+  CHART_ANIMATION_DURATION,
+  CHART_ANIMATION_EASING,
+  usePrefersReducedMotion,
+} from '@/utils/chartMotion'
 import { getCategoriaColor, getSubcategoriaColor } from '@/lib/utils/categoriaColores'
 import ChartLoadingState from './ChartLoadingState'
 import ComerciosLista from './ComerciosLista'
@@ -76,19 +81,7 @@ export default function DesgloseCategoriasCard({
   const [isExpanded, setIsExpanded] = useState(true)
   const [movimientos, setMovimientos] = useState<AnalisisMovimientoDrilldown[]>([])
   const [loadingMovs, setLoadingMovs] = useState(false)
-
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() => {
-    if (typeof window === 'undefined') return false
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  })
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const handler = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches)
-    mq.addEventListener('change', handler)
-    return () => mq.removeEventListener('change', handler)
-  }, [])
+  const prefersReducedMotion = usePrefersReducedMotion()
 
   const selectedCat = useMemo(() => {
     if (modoAgrupacion === 'comercio' || !selectedCatKey) return null
@@ -96,14 +89,6 @@ export default function DesgloseCategoriasCard({
       categorias.find((c) => (c.categoria_id ?? 'sin-categoria') === selectedCatKey) ?? null
     )
   }, [categorias, selectedCatKey, modoAgrupacion])
-
-  const animKey = useMemo(
-    () =>
-      `${queryParams.ciclos ?? 6}-${queryParams.moneda_modo ?? 'solo_ars'}-${
-        queryParams.billetera_id ?? 'all'
-      }-${queryParams.tarjeta_id ?? 'all'}-${vistaModo}-${gastoTotal}`,
-    [queryParams, vistaModo, gastoTotal]
-  )
 
   const fetchDrilldown = useCallback(
     async (catKey: string, subId: string | null, signal?: AbortSignal) => {
@@ -377,7 +362,7 @@ export default function DesgloseCategoriasCard({
                       <div
                         className={styles.barFill}
                         style={{
-                          width: `${sub.ancho_barra_pct}` + '%',
+                          transform: 'translateX(calc(-100% + ' + Math.max(0, Math.min(sub.ancho_barra_pct, 100)) + '%))',
                           backgroundColor: subColor,
                         }}
                       />
@@ -451,7 +436,7 @@ export default function DesgloseCategoriasCard({
         <div className={styles.donutLayout}>
           <div className={styles.donutChartBox}>
             <ResponsiveContainer width="100%" height="100%">
-              <PieChart key={animKey}>
+              <PieChart>
                 <Pie
                   data={categorias}
                   dataKey="monto"
@@ -464,8 +449,8 @@ export default function DesgloseCategoriasCard({
                   stroke="var(--surface)"
                   strokeWidth={2}
                   isAnimationActive={!prefersReducedMotion}
-                  animationDuration={480}
-                  animationEasing="ease-out"
+                  animationDuration={CHART_ANIMATION_DURATION}
+                  animationEasing={CHART_ANIMATION_EASING}
                   onClick={(_, index) => {
                     const target = categorias[index]
                     if (target) handleSelectCategoria(target)
@@ -606,10 +591,9 @@ export default function DesgloseCategoriasCard({
                 {vistaModo === 'barras' && (
                   <div className={styles.barTrack}>
                     <div
-                      key={`${animKey}-${cat.categoria_id ?? cat.categoria_nombre}`}
                       className={styles.barFill}
                       style={{
-                        width: `${cat.ancho_barra_pct}` + '%',
+                        transform: 'translateX(calc(-100% + ' + Math.max(0, Math.min(cat.ancho_barra_pct, 100)) + '%))',
                         backgroundColor: getCategoriaColor(cat, idx),
                       }}
                     />

@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react'
 import { esPunteroFino } from '@/utils/foco'
+import { triggerHapticConfirm } from '@/utils/haptics'
 import { AlertTriangle, Info } from '@/components/ui/icons'
 import Modal from '@/components/ui/Modal/Modal'
 import ModalFooter from '@/components/ui/Modal/ModalFooter'
@@ -54,6 +55,10 @@ export function ConfirmModal({
     if (requireTyping && inputValue !== requireTyping) return
     if (busy) return
 
+    if (variant === 'danger') {
+      triggerHapticConfirm()
+    }
+
     setIsSubmitting(true)
     try {
       await onConfirm()
@@ -64,7 +69,7 @@ export function ConfirmModal({
     } finally {
       setIsSubmitting(false)
     }
-  }, [requireTyping, inputValue, busy, onConfirm, onClose])
+  }, [requireTyping, inputValue, busy, variant, onConfirm, onClose])
 
   const isTypingCorrect = requireTyping ? inputValue === requireTyping : true
   const canConfirm = isTypingCorrect && !busy

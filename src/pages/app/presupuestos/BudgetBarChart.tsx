@@ -269,7 +269,7 @@ export default function BudgetBarChart({
                   <div 
                     className={styles.sheetProgressFill}
                     style={{
-                      width: `${Math.min(activePresupuesto.periodo_actual.porcentaje_usado, 100)}%`,
+                      transform: `translateX(calc(-100% + ${Math.max(0, Math.min(activePresupuesto.periodo_actual.porcentaje_usado, 100))}%))`,
                       backgroundColor: activePresupuesto.periodo_actual.porcentaje_usado >= 100 
                         ? 'var(--error)' 
                         : activePresupuesto.periodo_actual.porcentaje_usado >= 80 

@@ -9,6 +9,18 @@ import { setNavigate, setLogoutFn } from '../utils/browserHistory'
 import { limpiarSesionCompleta } from '@/utils/sessionCleanup'
 
 const MSG_CONSULTAR_ADMIN = 'argentum:estado-admin'
+const LOGOUT_EXIT_DURATION_MS = 170
+
+function prefiereMovimientoReducido(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return true
+  }
+  try {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  } catch {
+    return false
+  }
+}
 
 function esIframeMismoOrigen(): boolean {
   if (typeof window === 'undefined') return false
@@ -73,15 +85,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [usuario, setUsuario] = useState<Usuario | null>(null)
   // Si hay señal de sesión previa o ruta autenticada, iniciamos en loading=true; de lo contrario false
   const [isLoading, setIsLoading] = useState(checkHasSessionMarker)
+  const [isLoggingOut, setIsLoggingOut] = useState(false)
+  const loggingOutRef = useRef(false)
   const navigate = useNavigate()
 
   useEffect(() => {
     setNavigate(navigate)
   }, [navigate])
 
-  const logout = useCallback(async (options?: { state?: unknown }) => {
+  const logout = useCallback(async (options?: { state?: unknown; immediate?: boolean }) => {
+    if (loggingOutRef.current) return
+    loggingOutRef.current = true
+
+    const animarSalida = !options?.immediate && !prefiereMovimientoReducido()
+    if (animarSalida) {
+      setIsLoggingOut(true)
+    }
+
+    // Espera breve sincronizada con --motion-exit (170ms) en paralelo con el cierre de sesión
+    const esperaVisual = animarSalida
+      ? new Promise<void>((resolve) => {
+          window.setTimeout(resolve, LOGOUT_EXIT_DURATION_MS)
+        })
+      : Promise.resolve()
+
     try {
-      await api.post('/auth/logout')
+      await Promise.allSettled([api.post('/auth/logout'), esperaVisual])
     } catch {
       // Silencioso: igual limpiamos localmente
     } finally {
@@ -93,12 +122,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       limpiarSesionCompleta()
       clearTokens()
       setUsuario(null)
+      setIsLoggingOut(false)
+      loggingOutRef.current = false
       navigate('/login', { replace: true, state: options?.state })
     }
   }, [navigate])
 
   useEffect(() => {
-    setLogoutFn(logout)
+    setLogoutFn(() => {
+      void logout({ immediate: true })
+    })
   }, [logout])
 
   const login = useCallback((respuesta: AuthResponse) => {
@@ -273,13 +306,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       usuario,
       isAuthenticated: !!usuario,
       isLoading,
+      isLoggingOut,
       is_admin,
       login,
       logout,
       refreshUser,
       updateUsuario,
     }),
-    [usuario, isLoading, is_admin, login, logout, refreshUser, updateUsuario]
+    [usuario, isLoading, isLoggingOut, is_admin, login, logout, refreshUser, updateUsuario]
   )
 
   return (

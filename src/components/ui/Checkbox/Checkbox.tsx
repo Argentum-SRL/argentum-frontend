@@ -1,5 +1,4 @@
 import { forwardRef, useId, type ReactNode } from 'react'
-import { Check } from '@/components/ui/icons'
 import styles from './Checkbox.module.css'
 
 export interface CheckboxProps {
@@ -63,7 +62,26 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(({
         className={[styles.box, checked ? styles.boxChecked : ''].filter(Boolean).join(' ')}
         aria-hidden="true"
       >
-        {checked && <Check size={14} strokeWidth={2.75} className={styles.checkIcon} aria-hidden="true" />}
+        {checked && (
+          <svg
+            width={14}
+            height={14}
+            viewBox="0 0 14 14"
+            fill="none"
+            className={styles.checkIcon}
+            aria-hidden="true"
+            data-no-animate
+          >
+            <path
+              d="M2.5 7.3L5.6 10.4L11.5 3.6"
+              stroke="currentColor"
+              strokeWidth={2.25}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className={styles.checkPath}
+            />
+          </svg>
+        )}
       </span>
       {label && <span className={styles.labelText}>{label}</span>}
     </label>

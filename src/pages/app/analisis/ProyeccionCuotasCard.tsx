@@ -19,6 +19,11 @@ import analisisService, {
   type ProyeccionCompromisosResponse,
 } from '@/services/analisis.service'
 import { formatMonto, formatMontoCorto } from '@/utils/format'
+import {
+  CHART_ANIMATION_DURATION,
+  CHART_ANIMATION_EASING,
+  usePrefersReducedMotion,
+} from '@/utils/chartMotion'
 import { useTheme } from '@/hooks/useTheme'
 import { useViewport } from '@/hooks/useViewport'
 import ChartLoadingState from './ChartLoadingState'
@@ -77,19 +82,7 @@ export default function ProyeccionCuotasCard({
   }
   const [data, setData] = useState<ProyeccionCompromisosResponse | null>(null)
   const [loading, setLoading] = useState<boolean>(true)
-
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() => {
-    if (typeof window === 'undefined') return false
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  })
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const handler = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches)
-    mq.addEventListener('change', handler)
-    return () => mq.removeEventListener('change', handler)
-  }, [])
+  const prefersReducedMotion = usePrefersReducedMotion()
 
   const [loadError, setLoadError] = useState<string | null>(null)
   const hasDataRef = useRef(false)
@@ -308,7 +301,6 @@ export default function ProyeccionCuotasCard({
                   <div className={styles.chartWrap}>
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart
-                        key={`${horizonte}-${monedaModo}-${billeteraId ?? 'all'}-${tarjetaId ?? 'all'}`}
                         data={data.serie_mensual}
                         margin={{ top: 8, right: 8, left: 0, bottom: 4 }}
                         onMouseMove={(state) => {
@@ -395,6 +387,8 @@ export default function ProyeccionCuotasCard({
                           radius={[0, 0, 4, 4]}
                           maxBarSize={34}
                           isAnimationActive={!prefersReducedMotion}
+                          animationDuration={CHART_ANIMATION_DURATION}
+                          animationEasing={CHART_ANIMATION_EASING}
                         >
                           {data.serie_mensual.map((_, idx) => {
                             const isHovered = activeIndex === idx
@@ -420,6 +414,8 @@ export default function ProyeccionCuotasCard({
                           radius={[6, 6, 0, 0]}
                           maxBarSize={34}
                           isAnimationActive={!prefersReducedMotion}
+                          animationDuration={CHART_ANIMATION_DURATION}
+                          animationEasing={CHART_ANIMATION_EASING}
                         >
                           {data.serie_mensual.map((_, idx) => {
                             const isHovered = activeIndex === idx

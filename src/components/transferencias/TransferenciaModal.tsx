@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef, useCallback, useId } from 'react'
 import { esPunteroFino } from '@/utils/foco'
+import { triggerHapticConfirm } from '@/utils/haptics'
 import {
   ArrowRightLeft,
   ArrowUpRight,
@@ -421,6 +422,7 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
 
       claveOperacionRef.current = nuevaClaveOperacion()
 
+      triggerHapticConfirm()
       sileo.success({
         title: successToastTitle,
       })

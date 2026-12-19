@@ -10,6 +10,7 @@
   color: var(--on-dark-text);
   overflow-x: clip;
   transition: color 0.2s ease;
+  animation: argentumShellEnter var(--motion-exit) var(--ease-out) backwards;
 }
 
 :global([data-theme="dark"]) .desktopRoot,
@@ -211,6 +212,7 @@
     calc(env(safe-area-inset-bottom, 0px) + 32px)
     max(20px, env(safe-area-inset-left, 0px));
   box-sizing: border-box;
+  animation: argentumShellEnter var(--motion-exit) var(--ease-out) backwards;
 }
 
 .inner {
@@ -334,6 +336,7 @@
   .desktopSurface,
   .desktopStepItem,
   .desktopStepDot,
+  .page,
   .inner,
   .logoText,
   .card,

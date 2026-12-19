@@ -126,6 +126,7 @@
   line-height: var(--leading-normal);
   color: var(--error);
   margin-top: var(--space-xs);
+  animation: argentumErrorIn var(--motion-fast) var(--ease-out);
 }
 
 .errorIcon {
@@ -150,6 +151,9 @@
   .input,
   .feedbackSlot {
     transition: none;
+  }
+  .error {
+    animation: none;
   }
 }
 

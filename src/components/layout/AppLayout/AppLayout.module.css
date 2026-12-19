@@ -1,6 +1,8 @@
 .root {
   display: flex;
   min-height: 100dvh;
+  animation: argentumShellEnter var(--motion-exit) var(--ease-out) backwards;
+  transition: opacity var(--motion-exit) var(--ease-out);
   --sb-bg: var(--surface);
   --sb-shadow: var(--elevation-floating-nav);
   --sb-border: color-mix(in srgb, var(--primary) 9%, transparent);
@@ -44,6 +46,11 @@
   --nav-icon-active: var(--primary-contrast);
 }
 
+
+.root[data-logging-out="true"] {
+  opacity: 0;
+  pointer-events: none;
+}
 
 /* Velo superior fijo sutil debajo de .desktopHeader para fundir el scroll sin corte recto */
 .desktopTopBlend,
@@ -703,6 +710,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .root,
+  .root[data-logging-out="true"],
   .main,
   .desktopTopBlend,
   .desktopIndicator,

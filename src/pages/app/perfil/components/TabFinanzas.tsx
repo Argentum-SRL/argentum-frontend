@@ -15,7 +15,7 @@ import { REGLA_MAP } from '@/lib/utils/ciclo'
 import { formatFechaCorta } from '@/utils/format'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import ComerciosRecordados from './ComerciosRecordados'
-import { TextoConAyuda, Skeleton, Button, CollapseToggle, Switch } from '@/components/ui'
+import { TextoConAyuda, Skeleton, Button, CollapseToggle, Collapsible, Switch } from '@/components/ui'
 import { AYUDAS } from '@/data/ayudas'
 import perfilStyles from '../PerfilPage.module.css'
 import localStyles from './TabFinanzas.module.css'
@@ -443,7 +443,7 @@ export const TabFinanzas: React.FC<TabFinanzasProps> = ({ usuario, updateUsuario
             </div>
 
             <div className={localStyles.formStack}>
-              {!cicloExpanded ? (
+              {!cicloExpanded && (
                 <>
                   {/* Fila 1: Día o regla de cobro configurada */}
                   <div
@@ -504,7 +504,8 @@ export const TabFinanzas: React.FC<TabFinanzasProps> = ({ usuario, updateUsuario
                     </div>
                   </div>
                 </>
-              ) : (
+              )}
+              <Collapsible open={cicloExpanded}>
                 <div
                   className={localStyles.cicloExpandedContent}
                   data-field="ciclo_valor"
@@ -533,7 +534,7 @@ export const TabFinanzas: React.FC<TabFinanzasProps> = ({ usuario, updateUsuario
                     </p>
                   )}
                 </div>
-              )}
+              </Collapsible>
             </div>
           </section>
         </div>

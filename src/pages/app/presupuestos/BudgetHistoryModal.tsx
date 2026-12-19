@@ -109,7 +109,8 @@ function HistoryItem({ h, moneda }: { h: PeriodoPresupuesto, moneda: 'ARS' | 'US
       // Small delay to ensure the modal is open before animating
       const t = setTimeout(() => {
         if (barRef.current) {
-          barRef.current.style.width = `${Math.min(h.porcentaje_usado, 100)}%`
+          const pct = Math.max(0, Math.min(h.porcentaje_usado, 100))
+          barRef.current.style.transform = `translateX(calc(-100% + ${pct}%))`
           barRef.current.style.backgroundColor = color
         }
       }, 100)

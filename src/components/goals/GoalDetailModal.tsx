@@ -372,7 +372,7 @@ export default function GoalDetailModal({
               <div 
                 className={styles.progressFill}
                 style={{
-                  width: `${Math.min(porcentaje, 100)}%`,
+                  transform: `translateX(calc(-100% + ${Math.max(0, Math.min(porcentaje, 100))}%))`,
                   backgroundColor: isCompleted ? 'var(--success)' : goalColor
                 }}
               />

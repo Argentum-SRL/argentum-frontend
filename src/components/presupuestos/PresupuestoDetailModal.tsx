@@ -529,7 +529,7 @@ export default function PresupuestoDetailModal({
                   <div 
                     className={styles.progressFill}
                     style={{
-                      width: `${Math.min(porcentaje, 100)}%`,
+                      transform: `translateX(calc(-100% + ${Math.max(0, Math.min(porcentaje, 100))}%))`,
                       backgroundColor: progressFillColor
                     }}
                   />
@@ -838,7 +838,7 @@ export default function PresupuestoDetailModal({
                               <div 
                                 className={styles.historyBar} 
                                 style={{ 
-                                  width: `${Math.min(h.porcentaje_usado, 100)}%`, 
+                                  transform: `translateX(calc(-100% + ${Math.max(0, Math.min(h.porcentaje_usado, 100))}%))`, 
                                   backgroundColor: barColor 
                                 }} 
                               />

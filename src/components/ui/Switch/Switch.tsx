@@ -1,4 +1,5 @@
 import { forwardRef, useId } from 'react'
+import { triggerHapticToggle } from '@/utils/haptics'
 import styles from './Switch.module.css'
 
 export interface SwitchProps {
@@ -45,7 +46,10 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(({
         aria-describedby={ariaDescribedby}
         disabled={disabled}
         onClick={() => {
-          if (!disabled) onChange(!checked)
+          if (!disabled) {
+            triggerHapticToggle()
+            onChange(!checked)
+          }
         }}
         className={[
           styles.switch,

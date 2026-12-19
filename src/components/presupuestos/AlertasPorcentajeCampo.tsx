@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { CollapseToggle, IconButton } from '@/components/ui'
+import { CollapseToggle, Collapsible, IconButton } from '@/components/ui'
 import { Plus, Trash2 } from '@/components/ui/icons'
 import {
   MAX_AVISOS_PRESUPUESTO,
@@ -118,7 +118,7 @@ export default function AlertasPorcentajeCampo({
         )
       )}
 
-      {expanded && (
+      <Collapsible open={expanded}>
         <div className={styles.contenidoColapsable}>
           <div className={styles.lista}>
             {alertas.map((porcentaje, indice) => {
@@ -218,7 +218,7 @@ export default function AlertasPorcentajeCampo({
             Elegí de 1 a 3 avisos entre 10% y 100%.
           </p>
         </div>
-      )}
+      </Collapsible>
 
       {notaApagados && (
         <p className={styles.fieldHint}>{notaApagados}</p>

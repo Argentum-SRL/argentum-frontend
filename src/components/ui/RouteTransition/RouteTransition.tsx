@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { useRouteDirection } from '@/utils/routeTransition'
+import { useLocation } from 'react-router-dom'
 import styles from './RouteTransition.module.css'
 
 interface RouteTransitionProps {
@@ -7,24 +7,16 @@ interface RouteTransitionProps {
 }
 
 /**
- * Contenedor ligero de transición direccional entre páginas (mobile, tablet y desktop).
- * Usa solo `transform` y `opacity` en GPU con `backwards` (sin `forwards`) para no dejar
- * un `transform` residual que afecte elementos `position: fixed` o `sticky` dentro de la vista.
+ * Contenedor ligero de transición entre módulos (desktop, tablet y celular).
+ * Aplica micro-fade + elevación ultra sutil (`translateY(4px) -> 0`) en 150ms
+ * con `backwards` (sin `forwards`) para no dejar `transform` residual sobre
+ * elementos `position: fixed` o `sticky` dentro de la vista.
  */
 export function RouteTransition({ children }: RouteTransitionProps) {
-  const { pathname, direction } = useRouteDirection()
-
-  const cls = [
-    styles.stage,
-    direction === 'forward' ? styles.forward : '',
-    direction === 'back' ? styles.back : '',
-    direction === 'none' ? styles.subtle : '',
-  ]
-    .filter(Boolean)
-    .join(' ')
+  const { pathname } = useLocation()
 
   return (
-    <div key={pathname} className={cls}>
+    <div key={pathname} className={styles.stage}>
       {children}
     </div>
   )

@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useMemo } from 'react'
 import {
   ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis,
   CartesianGrid, Tooltip, ReferenceLine, Cell,
@@ -12,6 +12,11 @@ import type {
   SerieEvolucionPersonalizada,
 } from '@/services/analisis.service'
 import { conSigno, formatMonto, formatPorcentaje, formatMontoCorto } from '@/utils/format'
+import {
+  CHART_ANIMATION_DURATION,
+  CHART_ANIMATION_EASING,
+  usePrefersReducedMotion,
+} from '@/utils/chartMotion'
 import { useViewport } from '@/hooks/useViewport'
 import ChartLoadingState from './ChartLoadingState'
 import EvolucionLeyenda from './EvolucionLeyenda'
@@ -196,25 +201,9 @@ export default function EvolucionCiclosCard({
     return { minY: min < 0 ? calcularPisoNegativo(min) : 0 }
   }, [chartData, esModoPersonalizado, visibleSeries])
 
-  const chartAnimationKey = useMemo(() => {
-    const firstKey = serie[0]?.clave ?? 'empty'
-    const lastKey = serie[serie.length - 1]?.clave ?? 'empty'
-    const customKeys = visibleSeries.map((s) => s.key).join('|')
-    return `${serie.length}-${firstKey}-${lastKey}-${monedaVisual}-${modoGrafico}-${modoBarrasCustom}-${customKeys}`
-  }, [serie, monedaVisual, modoGrafico, modoBarrasCustom, visibleSeries])
-
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() => {
-    if (typeof window === 'undefined') return false
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  })
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const handler = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches)
-    mq.addEventListener('change', handler)
-    return () => mq.removeEventListener('change', handler)
-  }, [])
+  // Solo remonta cuando cambia la estructura incompatible de series (modo personalizado/gráfico/stack)
+  const chartStructureKey = `${esModoPersonalizado ? 'custom' : 'default'}-${modoGrafico}-${modoBarrasCustom}`
+  const prefersReducedMotion = usePrefersReducedMotion()
 
   const gridStroke = 'var(--chart-grid)'
   const axisColor = 'var(--chart-axis)'
@@ -354,7 +343,7 @@ export default function EvolucionCiclosCard({
           )}
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart
-              key={chartAnimationKey}
+              key={chartStructureKey}
               data={chartData}
               margin={{ top: 8, right: 8, left: 0, bottom: 4 }}
               barGap={modoBarrasCustom === 'apiladas' ? 0 : 4}
@@ -548,8 +537,8 @@ export default function EvolucionCiclosCard({
                       dot={{ r: 4, fill: s.color, strokeWidth: 0 }}
                       activeDot={{ r: 6 }}
                       isAnimationActive={!prefersReducedMotion}
-                      animationDuration={500}
-                      animationEasing="ease-out"
+                      animationDuration={CHART_ANIMATION_DURATION}
+                      animationEasing={CHART_ANIMATION_EASING}
                     />
                   ))
                 ) : (
@@ -575,8 +564,8 @@ export default function EvolucionCiclosCard({
                           maxBarSize={modoBarrasCustom === 'apiladas' ? 46 : 34}
                           minPointSize={modoBarrasCustom === 'separadas' ? 3 : 0}
                           isAnimationActive={!prefersReducedMotion}
-                          animationDuration={500}
-                          animationEasing="ease-out"
+                          animationDuration={CHART_ANIMATION_DURATION}
+                          animationEasing={CHART_ANIMATION_EASING}
                         >
                           {chartData.map((entry, index) => (
                             <Cell
@@ -602,8 +591,8 @@ export default function EvolucionCiclosCard({
                           dot={{ r: 3.5, fill: balanceLineColor, strokeWidth: 0 }}
                           activeDot={{ r: 5.5 }}
                           isAnimationActive={!prefersReducedMotion}
-                          animationDuration={500}
-                          animationEasing="ease-out"
+                          animationDuration={CHART_ANIMATION_DURATION}
+                          animationEasing={CHART_ANIMATION_EASING}
                         />
                       )}
                   </>
@@ -617,8 +606,8 @@ export default function EvolucionCiclosCard({
                     radius={[6, 6, 0, 0]}
                     maxBarSize={38}
                     isAnimationActive={!prefersReducedMotion}
-                    animationDuration={500}
-                    animationEasing="ease-out"
+                    animationDuration={CHART_ANIMATION_DURATION}
+                    animationEasing={CHART_ANIMATION_EASING}
                   >
                     {chartData.map((entry, index) => (
                       <Cell
@@ -635,8 +624,8 @@ export default function EvolucionCiclosCard({
                     radius={[6, 6, 0, 0]}
                     maxBarSize={38}
                     isAnimationActive={!prefersReducedMotion}
-                    animationDuration={500}
-                    animationEasing="ease-out"
+                    animationDuration={CHART_ANIMATION_DURATION}
+                    animationEasing={CHART_ANIMATION_EASING}
                   >
                     {chartData.map((entry, index) => (
                       <Cell
@@ -658,8 +647,8 @@ export default function EvolucionCiclosCard({
                     connectNulls={false}
                     dot={{ r: 4, fill: incomeColor, strokeWidth: 0 }}
                     isAnimationActive={!prefersReducedMotion}
-                    animationDuration={500}
-                    animationEasing="ease-out"
+                    animationDuration={CHART_ANIMATION_DURATION}
+                    animationEasing={CHART_ANIMATION_EASING}
                   />
                   <Line
                     type="monotone"
@@ -670,8 +659,8 @@ export default function EvolucionCiclosCard({
                     connectNulls={false}
                     dot={{ r: 4, fill: expenseColor, strokeWidth: 0 }}
                     isAnimationActive={!prefersReducedMotion}
-                    animationDuration={500}
-                    animationEasing="ease-out"
+                    animationDuration={CHART_ANIMATION_DURATION}
+                    animationEasing={CHART_ANIMATION_EASING}
                   />
                 </>
               )}
@@ -686,8 +675,8 @@ export default function EvolucionCiclosCard({
                   dot={{ r: 4, fill: balanceLineColor, strokeWidth: 0 }}
                   activeDot={{ r: 6 }}
                   isAnimationActive={!prefersReducedMotion}
-                  animationDuration={500}
-                  animationEasing="ease-out"
+                  animationDuration={CHART_ANIMATION_DURATION}
+                  animationEasing={CHART_ANIMATION_EASING}
                 />
               )}
             </ComposedChart>

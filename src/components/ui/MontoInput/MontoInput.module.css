@@ -185,6 +185,7 @@
   font-size: 12px;
   line-height: var(--leading-normal);
   color: var(--error);
+  animation: argentumErrorIn var(--motion-fast) var(--ease-out);
 }
 
 .errorIcon {
@@ -369,5 +370,8 @@
   .montoOutlined,
   .montoOutlinedLg {
     transition: none;
+  }
+  .error {
+    animation: none;
   }
 }

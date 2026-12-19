@@ -606,7 +606,7 @@ function AporteORetiroModal({
                         <div className={styles.summaryProgressBar}>
                           <div 
                             className={styles.summaryProgressFill} 
-                            style={{ width: `${porcentajeProyectado}%` }} 
+                            style={{ transform: `translateX(calc(-100% + ${Math.max(0, Math.min(porcentajeProyectado, 100))}%))` }} 
                           />
                         </div>
                       </div>

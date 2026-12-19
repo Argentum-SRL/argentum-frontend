@@ -11,6 +11,7 @@
   color: var(--on-dark-text);
   overflow-x: clip;
   transition: color 0.2s ease;
+  animation: argentumShellEnter var(--motion-exit) var(--ease-out) backwards;
 }
 
 :global([data-theme="dark"]) .root,
@@ -379,6 +380,7 @@
   background-image: var(--auth-hero-mobile-gradient);
   transition: color 0.2s ease;
   overflow-x: clip;
+  animation: argentumShellEnter var(--motion-exit) var(--ease-out) backwards;
 }
 
 :global([data-theme="dark"]) .mobile,
@@ -955,6 +957,10 @@
   .surfaceLegalLink,
   .mobile,
   .mobileHero,
+  .mobileHeroTopBlend,
+  .mobileHeroTopBlend::before,
+  .mobileSheetBottomBlend,
+  .mobileSheetBottomBlend::before,
   .mobileSheet,
   .mobileSheetInitial,
   .slideInForward,

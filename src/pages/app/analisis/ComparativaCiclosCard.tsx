@@ -20,6 +20,11 @@ import analisisService, {
   type ComparativaCiclosResponse,
 } from '@/services/analisis.service'
 import { formatMonto, formatMontoCorto, formatPorcentaje } from '@/utils/format'
+import {
+  CHART_ANIMATION_DURATION,
+  CHART_ANIMATION_EASING,
+  usePrefersReducedMotion,
+} from '@/utils/chartMotion'
 import { useTheme } from '@/hooks/useTheme'
 import { useViewport } from '@/hooks/useViewport'
 import { MontoFit } from '@/components/ui'
@@ -78,19 +83,7 @@ export default function ComparativaCiclosCard({
   const [data, setData] = useState<ComparativaCiclosResponse | null>(null)
   const [loading, setLoading] = useState<boolean>(true)
   const { esCelular: isMobile } = useViewport()
-
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() => {
-    if (typeof window === 'undefined') return false
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  })
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const handler = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches)
-    mq.addEventListener('change', handler)
-    return () => mq.removeEventListener('change', handler)
-  }, [])
+  const prefersReducedMotion = usePrefersReducedMotion()
 
   const [loadError, setLoadError] = useState<string | null>(null)
   const hasDataRef = useRef(false)
@@ -431,7 +424,6 @@ export default function ComparativaCiclosCard({
               <div className={styles.chartWrap}>
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart
-                    key={`${data.ciclo_a.clave}-${data.ciclo_b.clave}-${monedaVisual}`}
                     data={data.categorias.slice(0, 8)}
                     margin={{ top: 8, right: 8, left: 0, bottom: 8 }}
                     onMouseMove={(state) => {
@@ -508,6 +500,8 @@ export default function ComparativaCiclosCard({
                     radius={[6, 6, 0, 0]}
                     maxBarSize={28}
                     isAnimationActive={!prefersReducedMotion}
+                    animationDuration={CHART_ANIMATION_DURATION}
+                    animationEasing={CHART_ANIMATION_EASING}
                   >
                     {data.categorias.slice(0, 8).map((_, idx) => {
                       const isHovered = activeIndex === idx
@@ -533,6 +527,8 @@ export default function ComparativaCiclosCard({
                     radius={[6, 6, 0, 0]}
                     maxBarSize={28}
                     isAnimationActive={!prefersReducedMotion}
+                    animationDuration={CHART_ANIMATION_DURATION}
+                    animationEasing={CHART_ANIMATION_EASING}
                   >
                     {data.categorias.slice(0, 8).map((_, idx) => {
                       const isHovered = activeIndex === idx

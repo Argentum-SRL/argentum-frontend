@@ -1031,7 +1031,7 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
                     <div className={styles.miniProgressBar}>
                       <div 
                         className={styles.miniProgressFill}
-                        style={{ width: `${progressPercent}%` }}
+                        style={{ transform: `translateX(calc(-100% + ${Math.max(0, Math.min(progressPercent, 100))}%))` }}
                       />
                     </div>
                   )}

@@ -46,12 +46,22 @@
   background: var(--switch-thumb);
   box-shadow: var(--elevation-xs);
   transform: translateX(0);
-  transition: transform var(--motion-fast) var(--ease-out);
+  transform-origin: left center;
+  transition: transform var(--motion-fast) var(--ease-move);
   pointer-events: none;
 }
 
 .checked .thumb {
   transform: translateX(20px);
+  transform-origin: right center;
+}
+
+.switch:not(.disabled):active .thumb {
+  transform: translateX(0) scaleX(1.12);
+}
+
+.switch.checked:not(.disabled):active .thumb {
+  transform: translateX(20px) scaleX(1.12);
 }
 
 .sm {
@@ -68,9 +78,25 @@
   transform: translateX(16px);
 }
 
+.sm.checked:not(.disabled):active .thumb {
+  transform: translateX(16px) scaleX(1.12);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .switch,
   .thumb {
     transition: none;
+  }
+
+  .switch:not(.disabled):active .thumb {
+    transform: translateX(0);
+  }
+
+  .switch.checked:not(.disabled):active .thumb {
+    transform: translateX(20px);
+  }
+
+  .sm.checked:not(.disabled):active .thumb {
+    transform: translateX(16px);
   }
 }

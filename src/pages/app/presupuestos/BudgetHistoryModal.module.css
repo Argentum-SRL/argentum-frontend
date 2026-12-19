@@ -155,9 +155,11 @@
 }
 
 .progressBar {
+  width: 100%;
   height: 100%;
-  border-radius: 10px;
-  transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: inherit;
+  transform: translateX(-100%);
+  transition: transform var(--motion-sheet) var(--ease-out);
 }
 
 .stats {

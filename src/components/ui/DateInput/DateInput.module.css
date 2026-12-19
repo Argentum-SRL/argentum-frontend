@@ -192,6 +192,7 @@
   align-items: flex-start;
   gap: var(--space-xs);
   min-width: 0;
+  animation: argentumErrorIn var(--motion-fast) var(--ease-out);
 }
 
 .errorIcon {
@@ -552,7 +553,8 @@
   }
   .formatHintBadge,
   .popover,
-  .popover[data-closing="true"] {
+  .popover[data-closing="true"],
+  .errorMsg {
     animation: none;
   }
 }

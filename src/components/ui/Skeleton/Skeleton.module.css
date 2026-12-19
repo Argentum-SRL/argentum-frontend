@@ -14,28 +14,41 @@
   box-sizing: border-box;
 }
 
-@keyframes skeletonPulse {
-  0% {
-    background-position: 200% 0;
+@keyframes skeletonShimmer {
+  from {
+    transform: translateX(-100%);
   }
-  100% {
-    background-position: -200% 0;
+  to {
+    transform: translateX(100%);
   }
 }
 
 .skeleton {
-  background: linear-gradient(
-    90deg,
-    var(--surface-alt) 0%,
-    var(--surface) 50%,
-    var(--surface-alt) 100%
-  );
-  background-size: 200% 100%;
-  animation: skeletonPulse 1.5s ease infinite;
+  position: relative;
+  overflow: hidden;
+  background: var(--surface-alt);
   display: block;
   user-select: none;
   max-width: 100%;
   box-sizing: border-box;
+}
+
+.skeleton::after,
+.cardSkeleton::after,
+.billeteraHeroCard::after,
+.suscripcionCardSkeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--skeleton-shimmer-color, var(--surface)) 50%,
+    transparent 100%
+  );
+  transform: translateX(-100%);
+  animation: skeletonShimmer 1.5s var(--ease-move) infinite;
+  pointer-events: none;
 }
 
 .text {
@@ -87,16 +100,11 @@
 }
 
 .cardSkeleton {
+  position: relative;
+  overflow: hidden;
   height: 140px;
   border-radius: 18px;
-  background: linear-gradient(
-    90deg,
-    var(--surface-alt) 0%,
-    var(--surface) 50%,
-    var(--surface-alt) 100%
-  );
-  background-size: 200% 100%;
-  animation: skeletonPulse 1.5s ease infinite;
+  background: var(--surface-alt);
   box-sizing: border-box;
   max-width: 100%;
 }
@@ -320,18 +328,13 @@
 }
 
 .billeteraHeroCard {
+  position: relative;
+  overflow: hidden;
   height: 180px;
   border-radius: 20px;
   width: 100%;
   max-width: 100%;
-  background: linear-gradient(
-    90deg,
-    var(--surface-alt) 0%,
-    var(--surface) 50%,
-    var(--surface-alt) 100%
-  );
-  background-size: 200% 100%;
-  animation: skeletonPulse 1.5s ease infinite;
+  background: var(--surface-alt);
   box-sizing: border-box;
 }
 
@@ -407,16 +410,11 @@
 }
 
 .suscripcionCardSkeleton {
+  position: relative;
+  overflow: hidden;
   height: 120px;
   border-radius: 16px;
-  background: linear-gradient(
-    90deg,
-    var(--surface-alt) 0%,
-    var(--surface) 50%,
-    var(--surface-alt) 100%
-  );
-  background-size: 200% 100%;
-  animation: skeletonPulse 1.5s ease infinite;
+  background: var(--surface-alt);
   box-sizing: border-box;
   width: 100%;
   max-width: 100%;
@@ -431,13 +429,7 @@
 :global(.dark) .billeteraHeroCard,
 :global([data-theme="dark"]) .suscripcionCardSkeleton,
 :global(.dark) .suscripcionCardSkeleton {
-  background: linear-gradient(
-    90deg,
-    var(--surface-alt) 0%,
-    var(--surface-3) 50%,
-    var(--surface-alt) 100%
-  );
-  background-size: 200% 100%;
+  --skeleton-shimmer-color: var(--surface-3);
 }
 
 /* ── 8. Table Skeleton (Admin / Data Views) ───────────────────────────────── */
@@ -1061,5 +1053,13 @@
   .suscripcionCardSkeleton,
   [class*="Skeleton"] {
     animation: none;
+  }
+
+  .skeleton::after,
+  .cardSkeleton::after,
+  .billeteraHeroCard::after,
+  .suscripcionCardSkeleton::after {
+    animation: none;
+    display: none;
   }
 }

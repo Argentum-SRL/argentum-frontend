@@ -32,8 +32,9 @@ export default function GoalCard({ goal, onContribute, onDetails }: GoalCardProp
 
   // Dynamic progress bar styling
   const progressFillStyle = useMemo(() => {
+    const pct = Math.max(0, Math.min(porcentaje, 100))
     return {
-      width: `${Math.min(porcentaje, 100)}%`,
+      transform: `translateX(calc(-100% + ${pct}%))`,
       backgroundColor: isCompleted ? 'var(--success)' : goalColor,
     }
   }, [porcentaje, isCompleted, goalColor])

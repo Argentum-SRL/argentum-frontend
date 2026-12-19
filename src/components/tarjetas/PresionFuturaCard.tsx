@@ -18,7 +18,8 @@ const ProgressBar: React.FC<{ proporcion: number }> = ({ proporcion }) => {
 
   React.useLayoutEffect(() => {
     if (ref.current) {
-      ref.current.style.width = `${Math.max(proporcion, 3)}%`
+      const pct = Math.min(100, Math.max(proporcion, 3))
+      ref.current.style.transform = `translateX(calc(-100% + ${pct}%))`
     }
   }, [proporcion])
 

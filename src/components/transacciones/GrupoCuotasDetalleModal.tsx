@@ -307,7 +307,7 @@ export default function GrupoCuotasDetalleModal({
                             >
                               <div
                                 className={styles.progressBarFill}
-                                style={{ width: `${detailProgressPercent}%` }}
+                                style={{ transform: `translateX(calc(-100% + ${Math.max(0, Math.min(detailProgressPercent, 100))}%))` }}
                               />
                             </div>
 

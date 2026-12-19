@@ -10,6 +10,11 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import type { DetalleCuota } from '@/types/tools';
+import {
+  CHART_ANIMATION_DURATION,
+  CHART_ANIMATION_EASING,
+  usePrefersReducedMotion,
+} from '@/utils/chartMotion';
 import styles from './ToolsComponents.module.css';
 
 interface TooltipPayloadItem {
@@ -68,6 +73,7 @@ export const DetalleCuotasChart: React.FC<DetalleCuotasChartProps> = ({
   detallePorMes,
   resultado,
 }) => {
+  const prefersReducedMotion = usePrefersReducedMotion();
   const formatValue = (value: number) =>
     new Intl.NumberFormat('es-AR', {
       style: 'currency',
@@ -130,8 +136,22 @@ export const DetalleCuotasChart: React.FC<DetalleCuotasChartProps> = ({
               cursor={{ fill: 'var(--chart-cursor)' }}
             />
             <Legend iconSize={9} iconType="circle" wrapperStyle={{ fontSize: 11, paddingTop: 12, color: 'var(--text-2)' }} />
-            <Bar dataKey="Cuota que pagás" fill={nominalBarColor} radius={[4, 4, 0, 0]} />
-            <Bar dataKey="Valor Real" fill={realBarColor} radius={[4, 4, 0, 0]} />
+            <Bar
+              dataKey="Cuota que pagás"
+              fill={nominalBarColor}
+              radius={[4, 4, 0, 0]}
+              isAnimationActive={!prefersReducedMotion}
+              animationDuration={CHART_ANIMATION_DURATION}
+              animationEasing={CHART_ANIMATION_EASING}
+            />
+            <Bar
+              dataKey="Valor Real"
+              fill={realBarColor}
+              radius={[4, 4, 0, 0]}
+              isAnimationActive={!prefersReducedMotion}
+              animationDuration={CHART_ANIMATION_DURATION}
+              animationEasing={CHART_ANIMATION_EASING}
+            />
           </BarChart>
         </ResponsiveContainer>
       </div>

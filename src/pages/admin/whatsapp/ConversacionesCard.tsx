@@ -3,6 +3,7 @@ import { MessageSquare } from '@/components/ui/icons'
 import {
   Button,
   CollapseToggle,
+  Collapsible,
   EmptyState,
   SelectInput,
   TableSkeleton,
@@ -118,9 +119,8 @@ export const ConversacionesCard: React.FC<ConversacionesCardProps> = ({
         />
       </div>
 
-      {expandida && (
-        <>
-          <div className={styles.convToolbar}>
+      <Collapsible open={expandida}>
+        <div className={styles.convToolbar}>
             <div className={styles.convFilterWrap}>
               <label htmlFor="admin-monitor-categoria" className={styles.srOnly}>
                 Filtrar conversaciones por resultado
@@ -278,8 +278,7 @@ export const ConversacionesCard: React.FC<ConversacionesCardProps> = ({
               </div>
             </>
           )}
-        </>
-      )}
+      </Collapsible>
     </section>
   )
 }

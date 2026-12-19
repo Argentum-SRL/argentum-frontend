@@ -67,10 +67,36 @@
 :global(.dark) .boxChecked {
   background: var(--primary-solid);
   border-color: var(--primary-solid);
+  animation: checkboxPulse var(--motion-fast) var(--ease-out);
 }
 
 .checkIcon {
   flex-shrink: 0;
+  overflow: visible;
+}
+
+.checkPath {
+  stroke-dasharray: 20;
+  stroke-dashoffset: 0;
+  animation: checkboxDraw var(--motion-fast) var(--ease-out);
+}
+
+@keyframes checkboxPulse {
+  from {
+    transform: scale(0.94);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes checkboxDraw {
+  from {
+    stroke-dashoffset: 20;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 
 .labelText {
@@ -80,7 +106,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .box {
+  .box,
+  .boxChecked,
+  .checkPath {
     transition: none;
+    animation: none;
   }
 }

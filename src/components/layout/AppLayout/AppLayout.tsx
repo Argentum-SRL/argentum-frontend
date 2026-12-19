@@ -75,7 +75,7 @@ interface AppLayoutProps {
 }
 
 export default function AppLayout({ children }: AppLayoutProps) {
-  const { usuario, logout, is_admin } = useAuth()
+  const { usuario, logout, isLoggingOut, is_admin } = useAuth()
 
   useEffect(() => {
     if (usuario?.id) {
@@ -130,6 +130,17 @@ export default function AppLayout({ children }: AppLayoutProps) {
       // Silencioso: la medición de uso interna nunca debe interrumpir la navegación ni alertar al usuario
     })
   }, [])
+
+  // Restablece el scroll al inicio al cambiar de módulo sin interferir con anclas #hash
+  useEffect(() => {
+    if (location.hash) return
+    if (contentRef.current) {
+      contentRef.current.scrollTo({ top: 0, behavior: 'auto' })
+    }
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
+    }
+  }, [location.pathname, location.hash])
 
   // Revela el velo superior en escritorio/tablet únicamente al scrollear .content (> 4px)
   useEffect(() => {
@@ -375,7 +386,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
 
   return (
     <PanelNotificacionesContext.Provider value={abrirPanelNotificaciones}>
-    <div className={styles.root}>
+    <div className={styles.root} data-logging-out={isLoggingOut ? 'true' : undefined}>
 
       {/* ── Top Header Desktop & Tablet ─────────────────── */}
       {!esCelular && (

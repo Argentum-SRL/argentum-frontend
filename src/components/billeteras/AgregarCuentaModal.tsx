@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { sileo } from 'sileo'
 import { Pencil, TrendingUp } from '@/components/ui/icons'
-import { Button, CollapseToggle, Field, TextoConAyuda } from '@/components/ui'
+import { Button, CollapseToggle, Collapsible, Field, TextoConAyuda } from '@/components/ui'
 import Modal from '@/components/ui/Modal/Modal'
 import ModalFooter from '@/components/ui/Modal/ModalFooter'
 import MontoInput from '@/components/ui/MontoInput/MontoInput'
@@ -362,7 +362,7 @@ export default function AgregarCuentaModal({
                 />
               </div>
 
-              {mostrarCampoTasa && (
+              <Collapsible open={mostrarCampoTasa}>
                 <div className={styles.tasaInputWrap} data-modal-field>
                   <Field
                     id="cuenta-tasa"
@@ -382,7 +382,7 @@ export default function AgregarCuentaModal({
                     }
                   />
                 </div>
-              )}
+              </Collapsible>
             </div>
           </div>
         )}

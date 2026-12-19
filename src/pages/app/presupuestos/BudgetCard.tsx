@@ -49,8 +49,9 @@ export default function BudgetCard({
     if (isSuperado) color = 'var(--error)'
     else if (isAlerta) color = 'var(--warning)'
 
+    const pct = Math.max(0, Math.min(porcentaje, 100))
     return {
-      width: `${Math.min(porcentaje, 100)}%`,
+      transform: `translateX(calc(-100% + ${pct}%))`,
       backgroundColor: color
     }
   }, [porcentaje, isSuperado, isAlerta])

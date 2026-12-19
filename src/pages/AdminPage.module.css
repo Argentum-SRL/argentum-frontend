@@ -53,7 +53,7 @@
 }
 
 .spinIcon {
-  animation: argentumSpin 0.8s linear infinite;
+  animation: argentumSpin 0.8s linear infinite; /* motion-ok: giro continuo de spinner de carga argentumSpin */
 }
 
 @media (min-width: 768px) {

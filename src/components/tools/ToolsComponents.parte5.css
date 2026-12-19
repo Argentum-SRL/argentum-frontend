@@ -60,7 +60,7 @@
   background: var(--surface);
   overflow: hidden;
   margin-top: 4px;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out);
 }
 
 .wbCustomCuotasWrap:focus-within {

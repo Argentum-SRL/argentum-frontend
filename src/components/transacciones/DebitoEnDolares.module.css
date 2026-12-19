@@ -70,7 +70,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out);
 }
 
 :global([data-theme="dark"]) .unifiedCard,
@@ -179,7 +179,7 @@
   cursor: pointer;
   padding: 2px 6px;
   border-radius: 6px;
-  transition: background-color 0.15s ease, opacity 0.15s ease;
+  transition: background-color var(--motion-fast) var(--ease-out), opacity var(--motion-fast) var(--ease-out);
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -228,7 +228,7 @@
   height: 7px;
   border-radius: 50%;
   background: var(--primary);
-  animation: pulseAnim 1.4s ease-in-out infinite;
+  animation: pulseAnim 1.4s var(--ease-move) infinite; /* motion-ok: pulso ambiental continuo de indicador en dolares */
   flex-shrink: 0;
 }
 

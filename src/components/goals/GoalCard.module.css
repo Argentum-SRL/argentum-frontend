@@ -9,10 +9,10 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.2s ease,
-              box-shadow 0.2s ease,
-              opacity 0.2s ease;
+  transition: transform var(--motion-content) var(--ease-out),
+              border-color var(--motion-content) var(--ease-out),
+              box-shadow var(--motion-content) var(--ease-out),
+              opacity var(--motion-content) var(--ease-out);
   cursor: pointer;
   position: relative;
   user-select: none;
@@ -76,7 +76,7 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: transform 0.2s ease;
+  transition: transform var(--motion-content) var(--ease-out);
 }
 
 .headerText {

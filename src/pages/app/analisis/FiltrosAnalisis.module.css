@@ -105,7 +105,7 @@
   text-align: center;
   cursor: pointer;
   box-sizing: border-box;
-  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+  transition: background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out);
 }
 
 .viewTileBtn svg {

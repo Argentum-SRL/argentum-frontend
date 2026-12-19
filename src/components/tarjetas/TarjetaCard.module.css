@@ -6,7 +6,7 @@
   width: 100%;
   max-width: 360px;
   margin: 0 auto;
-  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform var(--motion-modal) var(--ease-move);
   padding: 0;
   gap: 0;
 }
@@ -99,11 +99,11 @@
 }
 
 .animatingToBack {
-  animation: flipToBack 0.45s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation: flipToBack 0.45s var(--ease-move) forwards; /* motion-ok: rotacion 3D completa al dorso de tarjeta (0.45s) */
 }
 
 .animatingToFront {
-  animation: flipToFront 0.45s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation: flipToFront 0.45s var(--ease-move) forwards; /* motion-ok: rotacion 3D completa al frente de tarjeta (0.45s) */
 }
 
 .animatingToBack .cardFront,
@@ -324,7 +324,7 @@
   font-size: clamp(0.75rem, 3.4cqi, 0.875rem);
   font-weight: 700;
   cursor: pointer;
-  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+  transition: transform var(--motion-content) var(--ease-out), opacity var(--motion-content) var(--ease-out), background-color var(--motion-content) var(--ease-out), border-color var(--motion-content) var(--ease-out), box-shadow var(--motion-content) var(--ease-out), color var(--motion-content) var(--ease-out);
   outline: none;
   white-space: nowrap; /* nowrap-ok: botón corto de 1 palabra (Editar/Archivar/Eliminar) en dorso */
 }

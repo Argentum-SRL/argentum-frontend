@@ -111,7 +111,7 @@
   font-size: 15px;
   font-weight: 500;
   outline: none;
-  transition: border-color 150ms ease, background 150ms ease;
+  transition: border-color var(--motion-fast) var(--ease-out), background var(--motion-fast) var(--ease-out);
   font-family: 'Figtree', sans-serif;
   box-sizing: border-box;
   width: 100%;

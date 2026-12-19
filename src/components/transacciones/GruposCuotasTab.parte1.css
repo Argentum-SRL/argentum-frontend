@@ -139,7 +139,7 @@
   border: 1px solid var(--border);
   border-radius: 14px;
   box-shadow: var(--elevation-xs);
-  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+  transition: transform var(--motion-popover) var(--ease-out), box-shadow var(--motion-popover) var(--ease-out), border-color var(--motion-popover) var(--ease-out), background-color var(--motion-popover) var(--ease-out);
   -webkit-user-select: none;
   user-select: none;
   position: relative;
@@ -190,7 +190,7 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: transform 0.2s ease;
+  transition: transform var(--motion-content) var(--ease-out);
 }
 
 :global([data-theme="dark"]) .rowAvatar,
@@ -416,7 +416,7 @@
   opacity: 0.3;
   flex-shrink: 0;
   display: none;
-  transition: opacity 0.15s ease, transform 0.15s ease;
+  transition: opacity var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-out);
 }
 
 .row:hover .rowChevron {

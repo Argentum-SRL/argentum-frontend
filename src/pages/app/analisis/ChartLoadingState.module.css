@@ -59,7 +59,7 @@
   -webkit-backdrop-filter: blur(2.5px);
   border-radius: 16px;
   overflow: hidden;
-  animation: fadeInVeil 120ms ease-out;
+  animation: fadeInVeil var(--motion-fast) var(--ease-out);
 }
 
 .standaloneRoot {
@@ -91,22 +91,22 @@
 
 .bar1 {
   background: var(--success);
-  animation: chartBarPulse1 800ms ease-in-out infinite;
+  animation: chartBarPulse1 800ms var(--ease-move) infinite; /* motion-ok: pulso continuo de barras de carga en grafico */
 }
 
 .bar2 {
   background: var(--warning);
-  animation: chartBarPulse2 800ms ease-in-out infinite;
+  animation: chartBarPulse2 800ms var(--ease-move) infinite; /* motion-ok: pulso continuo de barras de carga en grafico */
 }
 
 .bar3 {
   background: var(--primary);
-  animation: chartBarPulse3 800ms ease-in-out infinite;
+  animation: chartBarPulse3 800ms var(--ease-move) infinite; /* motion-ok: pulso continuo de barras de carga en grafico */
 }
 
 .bar4 {
   background: var(--info);
-  animation: chartBarPulse4 800ms ease-in-out infinite;
+  animation: chartBarPulse4 800ms var(--ease-move) infinite; /* motion-ok: pulso continuo de barras de carga en grafico */
 }
 
 @media (prefers-reduced-motion: reduce) {

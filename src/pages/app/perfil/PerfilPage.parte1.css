@@ -71,7 +71,7 @@
   display: block;
   overflow: hidden;
   width: 100%;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color var(--motion-content) var(--ease-out), box-shadow var(--motion-content) var(--ease-out);
 }
 
 .heroGlow {
@@ -171,7 +171,7 @@
   font-size: 12px;
   font-weight: 600;
   opacity: 0;
-  transition: opacity 0.2s ease;
+  transition: opacity var(--motion-content) var(--ease-out);
   pointer-events: none;
   -webkit-backdrop-filter: blur(2px);
   backdrop-filter: blur(2px);

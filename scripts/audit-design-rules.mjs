@@ -72,6 +72,9 @@ export const RULE_DEFS = {
   R42: 'Sincronización de selectores dark (.dark + [data-theme="dark"]) y prohibición de colores literales o clases Tailwind de color hardcodeados fuera de tokens semánticos',
   R43: 'Escala rítmica estricta en padding/margin (R43.1), interlineado jerárquico sin px fijos (R43.2), proximidad Gestalt en modales (R43.3) y aire táctil Thumb Room >= 8px en controles (R43.4)',
   R44: 'Integridad de formularios e inputs (R44.1 labels y controles accesibles, R44.2 ARIA de error y auth, R44.3 teclados móviles y noValidate, R44.4 bordes WCAG --border-control, variables fantasma y doble submit)',
+  R45: 'Tokens obligatorios de duración (--motion-*) y curva (--ease-*) en transition* y animation* (cero literales ms/s, ease* o cubic-bezier fuera de tokens.css)',
+  R46: 'Prohibido animar propiedades de layout (width, height, margin, padding, top/left/right/bottom, background-position) y propiedades discretas (font-weight) en transition o @keyframes',
+  R47: 'Cero @keyframes duplicados entre archivos, cero @keyframes muertos/huérfanos y cobertura completa de @media (prefers-reduced-motion: reduce) para transition y animation',
 };
 
 // Eliminar comentarios de CSS para análisis limpio
@@ -114,7 +117,7 @@ function auditCssFile(filePath, relPath, content) {
     R15: 0, R16: 0, R17: 0, R18: 0, R19: 0,
     R20: 0, R21: 0, R22: 0, R23: 0, R24: 0, R25: 0,
     R26: 0, R27: 0, R28: 0, R29: 0, R30: 0, R31: 0,
-    R32: 0, R33: 0, R34: 0, R35: 0, R36: 0, R37: 0, R38: 0, R39: 0, R40: 0, R41: 0, R42: 0, R43: 0, R44: 0,
+    R32: 0, R33: 0, R34: 0, R35: 0, R36: 0, R37: 0, R38: 0, R39: 0, R40: 0, R41: 0, R42: 0, R43: 0, R44: 0, R45: 0, R46: 0, R47: 0,
   };
 
   const isSegmentedControl = relPath.endsWith('SegmentedControl.module.css');
@@ -675,6 +678,15 @@ function auditCssFile(filePath, relPath, content) {
 
   // R44 (parte CSS): R44.4 bordes WCAG --border-control en inputs/triggers en reposo y prohibición de --border-strong
   violations.R44 += checkR44Css(normRel, content);
+
+  // R45: Tokens obligatorios de duración (--motion-*) y curva (--ease-*) en transition* y animation*
+  violations.R45 += checkR45Css(normRel, content);
+
+  // R46: Prohibido animar propiedades de layout y propiedades discretas (font-weight)
+  violations.R46 += checkR46Css(normRel, content);
+
+  // R47 (parte por archivo): Cobertura completa de @media (prefers-reduced-motion: reduce)
+  violations.R47 += checkR47ReducedMotionCss(normRel, content);
 
   return violations;
 }
@@ -1460,7 +1472,7 @@ function auditTsxFile(filePath, relPath, content) {
     R15: 0, R16: 0, R17: 0, R18: 0, R19: 0,
     R20: 0, R21: 0, R22: 0, R23: 0, R24: 0, R25: 0,
     R26: 0, R27: 0, R28: 0, R29: 0, R30: 0, R31: 0,
-    R32: 0, R33: 0, R34: 0, R35: 0, R36: 0, R37: 0, R38: 0, R39: 0, R40: 0, R41: 0, R42: 0, R43: 0, R44: 0,
+    R32: 0, R33: 0, R34: 0, R35: 0, R36: 0, R37: 0, R38: 0, R39: 0, R40: 0, R41: 0, R42: 0, R43: 0, R44: 0, R45: 0, R46: 0, R47: 0,
   };
 
   const normRel = relPath.replace(/\\/g, '/');
@@ -2995,6 +3007,447 @@ function checkR44Tsx(filePath, normRel, content) {
   return count;
 }
 
+// ── Reglas R45, R46 y R47: Sistema Unificado de Motion (Prioridad 3, Tanda 7) ──
+
+const R45_EXEMPT_FILES = [
+  'styles/tokens.css',
+  'BalanceCard.module.css',
+  'SegmentedControl.module.css',
+];
+
+const R45_PROPS = new Set([
+  'transition',
+  'transition-duration',
+  'transition-timing-function',
+  'animation',
+  'animation-duration',
+  'animation-timing-function',
+]);
+
+const R46_FORBIDDEN_PROPS = new Set([
+  'width',
+  'min-width',
+  'max-width',
+  'height',
+  'min-height',
+  'max-height',
+  'margin',
+  'margin-top',
+  'margin-right',
+  'margin-bottom',
+  'margin-left',
+  'padding',
+  'padding-top',
+  'padding-right',
+  'padding-bottom',
+  'padding-left',
+  'top',
+  'left',
+  'right',
+  'bottom',
+  'background-position',
+  'font-weight',
+]);
+
+function splitCssCommaTopLevel(val) {
+  const parts = [];
+  let cur = '';
+  let depth = 0;
+  for (let i = 0; i < val.length; i++) {
+    const ch = val[i];
+    if (ch === '(') depth++;
+    else if (ch === ')' && depth > 0) depth--;
+    if (ch === ',' && depth === 0) {
+      parts.push(cur.trim());
+      cur = '';
+    } else {
+      cur += ch;
+    }
+  }
+  if (cur.trim()) parts.push(cur.trim());
+  return parts;
+}
+
+// Extrae pares { prop, val, rawWithLineComment } dentro de un bloque CSS crudo (sin sub-bloques)
+function extractRawDeclarations(rawBody) {
+  const decls = [];
+  let i = 0;
+  const n = rawBody.length;
+  while (i < n) {
+    // Saltar espacios y comentarios previos
+    while (i < n) {
+      if (/\s/.test(rawBody[i])) {
+        i++;
+      } else if (rawBody[i] === '/' && rawBody[i + 1] === '*') {
+        const endC = rawBody.indexOf('*/', i + 2);
+        if (endC === -1) return decls;
+        i = endC + 2;
+      } else {
+        break;
+      }
+    }
+    if (i >= n) break;
+    const start = i;
+    let depth = 0;
+    while (i < n) {
+      if (rawBody[i] === '/' && rawBody[i + 1] === '*') {
+        const endC = rawBody.indexOf('*/', i + 2);
+        if (endC === -1) {
+          i = n;
+          break;
+        }
+        i = endC + 2;
+        continue;
+      }
+      if (rawBody[i] === '(') depth++;
+      else if (rawBody[i] === ')' && depth > 0) depth--;
+      else if (rawBody[i] === ';' && depth === 0) {
+        i++;
+        break;
+      }
+      i++;
+    }
+    const rawDecl = rawBody.slice(start, i);
+    // Incluir comentario en la misma línea después del ';' (ej. `transition: ...; /* motion-ok: ... */`)
+    let trailingComment = '';
+    const nlIdx = rawBody.indexOf('\n', i);
+    const restOfLine = nlIdx === -1 ? rawBody.slice(i) : rawBody.slice(i, nlIdx);
+    if (restOfLine.includes('/*')) {
+      trailingComment = restOfLine;
+    }
+    // También revisar si la línea inmediatamente anterior al inicio de la declaración tiene comentario
+    let leadingComment = '';
+    const prevNl = rawBody.lastIndexOf('\n', start - 1);
+    if (prevNl !== -1) {
+      const prevPrevNl = rawBody.lastIndexOf('\n', prevNl - 1);
+      const prevLine = rawBody.slice(prevPrevNl + 1, prevNl);
+      if (prevLine.includes('/*')) {
+        leadingComment = prevLine;
+      }
+    }
+
+    const cleanDecl = stripCssComments(rawDecl).replace(/;$/, '').trim();
+    const colonIdx = cleanDecl.indexOf(':');
+    if (colonIdx !== -1) {
+      const prop = cleanDecl.slice(0, colonIdx).trim().toLowerCase();
+      const val = cleanDecl.slice(colonIdx + 1).trim();
+      decls.push({
+        prop,
+        val,
+        rawContext: `${leadingComment}\n${rawDecl}${trailingComment}`,
+      });
+    }
+  }
+  return decls;
+}
+
+// Extrae todos los bloques hoja (sin sub-bloques) con su rawBody y ruta de @rules envolventes
+function parseLeafBlocksWithContext(css, parentAtRules = []) {
+  const results = [];
+  let i = 0;
+  const n = css.length;
+  while (i < n) {
+    // Buscar la próxima '{' ignorando comentarios
+    let braceOpen = -1;
+    let scan = i;
+    while (scan < n) {
+      if (css[scan] === '/' && css[scan + 1] === '*') {
+        const endC = css.indexOf('*/', scan + 2);
+        if (endC === -1) break;
+        scan = endC + 2;
+        continue;
+      }
+      if (css[scan] === '{') {
+        braceOpen = scan;
+        break;
+      }
+      scan++;
+    }
+    if (braceOpen === -1) break;
+    const rawHeader = css.slice(i, braceOpen);
+    const cleanHeader = stripCssComments(rawHeader).trim();
+    let depth = 1;
+    let j = braceOpen + 1;
+    while (j < n && depth > 0) {
+      if (css[j] === '/' && css[j + 1] === '*') {
+        const endC = css.indexOf('*/', j + 2);
+        if (endC === -1) {
+          j = n;
+          break;
+        }
+        j = endC + 2;
+        continue;
+      }
+      if (css[j] === '{') depth++;
+      else if (css[j] === '}') depth--;
+      j++;
+    }
+    const rawBody = css.slice(braceOpen + 1, j - 1);
+    const cleanBody = stripCssComments(rawBody);
+    if (cleanBody.includes('{')) {
+      results.push(...parseLeafBlocksWithContext(rawBody, [...parentAtRules, cleanHeader]));
+    } else {
+      results.push({
+        selector: cleanHeader,
+        rawHeader,
+        rawBody,
+        cleanBody,
+        atRules: parentAtRules,
+      });
+    }
+    i = j;
+  }
+  return results;
+}
+
+function isAllowedR45Duration(durStr) {
+  const d = durStr.toLowerCase();
+  return d === '0s' || d === '0ms' || d === '0.0s' || d === '0.0ms' || d === '0.01ms' || d === '5000s';
+}
+
+function checkR45Css(normRel, content) {
+  if (R45_EXEMPT_FILES.some((ex) => normRel === ex || normRel.endsWith(`/${ex}`))) {
+    return 0;
+  }
+  let count = 0;
+  const blocks = parseLeafBlocksWithContext(content);
+  for (const b of blocks) {
+    // Ignorar @keyframes internos (solo propiedades de transición/animación)
+    if (b.atRules.some((at) => /^@keyframes\b/i.test(at))) continue;
+    const decls = extractRawDeclarations(b.rawBody);
+    const blockHasInfiniteAnim = decls.some(
+      (d) =>
+        (d.prop === 'animation-iteration-count' && /\binfinite\b/i.test(d.val)) ||
+        (d.prop === 'animation' && /\binfinite\b/i.test(d.val)),
+    );
+
+    for (const d of decls) {
+      if (!R45_PROPS.has(d.prop)) continue;
+      if (hasValidDirectiveComment(d.rawContext, 'motion-ok')) continue;
+
+      const cleanVal = d.val.replace(/!important/gi, '').trim();
+      if (/^(?:none|inherit|initial|unset)$/i.test(cleanVal)) continue;
+
+      const valNoVar = stripVarFunctions(cleanVal);
+      let hasViolation = false;
+
+      // 1. Duraciones literales (salvo 0s, 0ms, 0.01ms y 5000s)
+      const durRe = /(?<![a-zA-Z0-9_-])(\d+(?:\.\d+)?m?s)(?![a-zA-Z0-9_-])/gi;
+      let dm;
+      while ((dm = durRe.exec(valNoVar)) !== null) {
+        if (!isAllowedR45Duration(dm[1])) {
+          hasViolation = true;
+          break;
+        }
+      }
+
+      // 2. Curvas literales: ease, ease-in, ease-out, ease-in-out, cubic-bezier(...)
+      if (!hasViolation) {
+        if (/\bcubic-bezier\s*\(/i.test(valNoVar)) {
+          hasViolation = true;
+        } else if (/(?<![a-zA-Z0-9_-])ease(?:-in-out|-in|-out)?(?![a-zA-Z0-9_-])/i.test(valNoVar)) {
+          hasViolation = true;
+        } else if (/(?<![a-zA-Z0-9_-])linear(?![a-zA-Z0-9_-])/i.test(valNoVar)) {
+          // linear solo permitido en animation* con infinite
+          const isAnimProp = d.prop.startsWith('animation');
+          const hasInfiniteHere = /\binfinite\b/i.test(cleanVal) || blockHasInfiniteAnim;
+          if (!(isAnimProp && hasInfiniteHere)) {
+            hasViolation = true;
+          }
+        }
+      }
+
+      if (hasViolation) {
+        count++;
+      }
+    }
+  }
+  return count;
+}
+
+function checkR46Css(normRel, content) {
+  if (normRel.endsWith('BalanceCard.module.css') || normRel.endsWith('SegmentedControl.module.css')) return 0;
+  let count = 0;
+  const blocks = parseLeafBlocksWithContext(content);
+  for (const b of blocks) {
+    const inKeyframes = b.atRules.some((at) => /^@keyframes\b/i.test(at));
+    const decls = extractRawDeclarations(b.rawBody);
+
+    if (inKeyframes) {
+      for (const d of decls) {
+        if (hasValidDirectiveComment(d.rawContext, 'layout-motion-ok')) continue;
+        if (R46_FORBIDDEN_PROPS.has(d.prop)) {
+          count++;
+        }
+      }
+    } else {
+      for (const d of decls) {
+        if (d.prop !== 'transition' && d.prop !== 'transition-property') continue;
+        if (hasValidDirectiveComment(d.rawContext, 'layout-motion-ok')) continue;
+        const cleanVal = d.val.replace(/!important/gi, '').trim();
+        if (/^(?:none|inherit|initial|unset)$/i.test(cleanVal)) continue;
+
+        const items = splitCssCommaTopLevel(cleanVal);
+        for (const item of items) {
+          const toks = splitCssTokens(item);
+          if (toks.some((t) => R46_FORBIDDEN_PROPS.has(t.toLowerCase()))) {
+            count++;
+          }
+        }
+      }
+    }
+  }
+  return count;
+}
+
+function checkR47ReducedMotionCss(normRel, content) {
+  if (
+    normRel.endsWith('BalanceCard.module.css') ||
+    normRel.endsWith('SegmentedControl.module.css') ||
+    normRel === 'styles/tokens.css' ||
+    normRel.endsWith('/styles/tokens.css')
+  ) {
+    return 0;
+  }
+
+  const blocks = parseLeafBlocksWithContext(content);
+  let usesTransition = false;
+  let usesAnimation = false;
+  let reducedCoversTransition = false;
+  let reducedCoversAnimation = false;
+
+  for (const b of blocks) {
+    const isReduced = b.atRules.some((at) => /prefers-reduced-motion\s*:\s*reduce/i.test(at));
+    const inKeyframes = b.atRules.some((at) => /^@keyframes\b/i.test(at));
+    if (inKeyframes) continue;
+
+    const decls = extractRawDeclarations(b.rawBody);
+    for (const d of decls) {
+      const val = d.val.replace(/!important/gi, '').trim().toLowerCase();
+      if (isReduced) {
+        if (d.prop === 'transition' || d.prop === 'transition-duration') {
+          reducedCoversTransition = true;
+        }
+        if (d.prop === 'animation' || d.prop === 'animation-duration' || d.prop === 'animation-play-state') {
+          reducedCoversAnimation = true;
+        }
+      } else {
+        if (
+          (d.prop === 'transition' || d.prop === 'transition-duration') &&
+          val !== 'none' &&
+          val !== '0s' &&
+          val !== '0ms' &&
+          val !== '0.01ms'
+        ) {
+          usesTransition = true;
+        }
+        if ((d.prop === 'animation' || d.prop === 'animation-name') && val !== 'none') {
+          usesAnimation = true;
+        }
+      }
+    }
+  }
+
+  let count = 0;
+  if (usesTransition && !reducedCoversTransition) count++;
+  if (usesAnimation && !reducedCoversAnimation) count++;
+  return count;
+}
+
+// Recolecta archivos .ts/.tsx no-test para validar referencias a @keyframes (R47)
+function collectAllSourceFilesForKeyframes(dir) {
+  const results = [];
+  if (!fs.existsSync(dir)) return results;
+  const entries = fs.readdirSync(dir, { withFileTypes: true });
+  for (const entry of entries) {
+    const fullPath = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (entry.name !== 'node_modules' && entry.name !== '.git' && entry.name !== 'dist') {
+        results.push(...collectAllSourceFilesForKeyframes(fullPath));
+      }
+    } else if (entry.isFile()) {
+      if (
+        (entry.name.endsWith('.css') || entry.name.endsWith('.ts') || entry.name.endsWith('.tsx')) &&
+        !entry.name.includes('.test.') &&
+        !entry.name.includes('.spec.')
+      ) {
+        results.push(fullPath);
+      }
+    }
+  }
+  return results;
+}
+
+// Auditoría global de @keyframes duplicados entre archivos y @keyframes muertos (R47)
+function auditR47CrossFileKeyframes(rootDir, cssFiles) {
+  const kfFilesByName = new Map();
+  const kfDefRe = /@keyframes\s+([a-zA-Z0-9_-]+)\s*\{/g;
+
+  for (const { relPath, content } of cssFiles) {
+    if (relPath.endsWith('BalanceCard.module.css')) continue;
+    const clean = stripCssComments(content);
+    const seenInFile = new Set();
+    let m;
+    kfDefRe.lastIndex = 0;
+    while ((m = kfDefRe.exec(clean)) !== null) {
+      const name = m[1];
+      if (seenInFile.has(name)) continue;
+      seenInFile.add(name);
+      if (!kfFilesByName.has(name)) kfFilesByName.set(name, []);
+      kfFilesByName.get(name).push(relPath);
+    }
+  }
+
+  const extraR47ByFile = new Map();
+  const addR47 = (relPath) => {
+    extraR47ByFile.set(relPath, (extraR47ByNameSafe(extraR47ByFile, relPath)) + 1);
+  };
+
+  // 1. Duplicados entre archivos distintos (> 1 archivo define el mismo @keyframes)
+  for (const [, filesList] of kfFilesByName.entries()) {
+    if (filesList.length > 1) {
+      for (const relPath of filesList) {
+        addR47(relPath);
+      }
+    }
+  }
+
+  // 2. Huérfanos / muertos (0 referencias en todo src/)
+  const allSrcFiles = collectAllSourceFilesForKeyframes(rootDir);
+  const corpusChunks = [];
+  for (const fp of allSrcFiles) {
+    let text;
+    try {
+      text = fs.readFileSync(fp, 'utf-8');
+    } catch {
+      continue;
+    }
+    if (fp.endsWith('.css')) {
+      // Quitar los encabezados `@keyframes <name>` para no auto-contar la propia definición
+      const clean = stripCssComments(text).replace(/@keyframes\s+[a-zA-Z0-9_-]+/g, '');
+      corpusChunks.push(clean);
+    } else {
+      corpusChunks.push(text);
+    }
+  }
+  const fullCorpus = corpusChunks.join('\n');
+
+  for (const [kfName, filesList] of kfFilesByName.entries()) {
+    const usageRe = new RegExp(`(?<![a-zA-Z0-9_-])${kfName}(?![a-zA-Z0-9_-])`);
+    if (!usageRe.test(fullCorpus)) {
+      for (const relPath of filesList) {
+        addR47(relPath);
+      }
+    }
+  }
+
+  return extraR47ByFile;
+}
+
+function extraR47ByNameSafe(map, key) {
+  return map.get(key) || 0;
+}
+
 // Recorrer directorio recursivamente
 function collectFiles(dir) {
   const results = [];
@@ -3033,6 +3486,8 @@ export function runAudit(options = {}) {
     totalViolations[rule] = 0;
   }
 
+  const cssFilesForR47 = [];
+
   for (const file of files) {
     const relPath = path.relative(rootDir, file).replace(/\\/g, '/');
     let content;
@@ -3044,6 +3499,7 @@ export function runAudit(options = {}) {
 
     let fileViolations;
     if (file.endsWith('.css')) {
+      cssFilesForR47.push({ relPath, content });
       fileViolations = auditCssFile(file, relPath, content);
     } else if (file.endsWith('.tsx')) {
       fileViolations = auditTsxFile(file, relPath, content);
@@ -3062,6 +3518,19 @@ export function runAudit(options = {}) {
     if (hasAnyViolation) {
       auditResults[relPath] = fileViolations;
     }
+  }
+
+  // R47 global: @keyframes duplicados entre archivos y @keyframes muertos/huérfanos
+  const extraR47 = auditR47CrossFileKeyframes(rootDir, cssFilesForR47);
+  for (const [relPath, count] of extraR47.entries()) {
+    if (count <= 0) continue;
+    if (!auditResults[relPath]) {
+      const zeroed = {};
+      for (const rule of Object.keys(RULE_DEFS)) zeroed[rule] = 0;
+      auditResults[relPath] = zeroed;
+    }
+    auditResults[relPath].R47 = (auditResults[relPath].R47 || 0) + count;
+    totalViolations.R47 += count;
   }
 
   return {

@@ -43,7 +43,10 @@
     "R41": 0,
     "R42": 0,
     "R43": 0,
-    "R44": 0
+    "R44": 0,
+    "R45": 0,
+    "R46": 0,
+    "R47": 0
   },
   "files": {
     "components/transacciones/TransaccionModal.parte2.css": {
@@ -90,7 +93,10 @@
       "R41": 0,
       "R42": 0,
       "R43": 0,
-      "R44": 0
+      "R44": 0,
+      "R45": 0,
+      "R46": 0,
+      "R47": 0
     },
     "components/ui/AtmosphericBackground/AtmosphericBackground.module.css": {
       "R01": 0,
@@ -136,7 +142,10 @@
       "R41": 0,
       "R42": 0,
       "R43": 0,
-      "R44": 0
+      "R44": 0,
+      "R45": 0,
+      "R46": 0,
+      "R47": 0
     },
     "components/ui/AtmosphericBackground/LunarLoading.module.css": {
       "R01": 0,
@@ -182,7 +191,10 @@
       "R41": 0,
       "R42": 0,
       "R43": 0,
-      "R44": 0
+      "R44": 0,
+      "R45": 0,
+      "R46": 0,
+      "R47": 0
     },
     "components/ui/CategoriaSelector/CategoriaSelector.module.css": {
       "R01": 0,
@@ -228,7 +240,10 @@
       "R41": 0,
       "R42": 0,
       "R43": 0,
-      "R44": 0
+      "R44": 0,
+      "R45": 0,
+      "R46": 0,
+      "R47": 0
     },
     "components/ui/GoogleLoginButton/GoogleLoginButton.module.css": {
       "R01": 0,
@@ -274,7 +289,10 @@
       "R41": 0,
       "R42": 0,
       "R43": 0,
-      "R44": 0
+      "R44": 0,
+      "R45": 0,
+      "R46": 0,
+      "R47": 0
     },
     "index.css": {
       "R01": 0,
@@ -320,7 +338,10 @@
       "R41": 0,
       "R42": 0,
       "R43": 0,
-      "R44": 0
+      "R44": 0,
+      "R45": 0,
+      "R46": 0,
+      "R47": 0
     },
     "pages/admin/AnimacionPreviewPage.module.css": {
       "R01": 0,
@@ -366,7 +387,10 @@
       "R41": 0,
       "R42": 0,
       "R43": 0,
-      "R44": 0
+      "R44": 0,
+      "R45": 0,
+      "R46": 0,
+      "R47": 0
     },
     "pages/app/perfil/components/TabFinanzas.module.css": {
       "R01": 0,
@@ -412,7 +436,10 @@
       "R41": 0,
       "R42": 0,
       "R43": 0,
-      "R44": 0
+      "R44": 0,
+      "R45": 0,
+      "R46": 0,
+      "R47": 0
     },
     "styles/sileo.css": {
       "R01": 0,
@@ -458,7 +485,10 @@
       "R41": 0,
       "R42": 0,
       "R43": 0,
-      "R44": 0
+      "R44": 0,
+      "R45": 0,
+      "R46": 0,
+      "R47": 0
     }
   }
 }

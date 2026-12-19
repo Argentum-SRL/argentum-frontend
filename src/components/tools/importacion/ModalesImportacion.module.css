@@ -75,7 +75,7 @@
   border: 1.5px solid var(--surface-alt);
   background: var(--page);
   cursor: pointer;
-  transition: background-color 150ms ease, border-color 150ms ease;
+  transition: background-color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out);
 }
 
 .checkboxItem:hover {
@@ -154,7 +154,7 @@
   align-self: flex-end;
   padding: 2px 6px;
   border-radius: 6px;
-  transition: background 120ms ease;
+  transition: background var(--motion-fast) var(--ease-out);
 }
 
 .selectAllBtn::before {

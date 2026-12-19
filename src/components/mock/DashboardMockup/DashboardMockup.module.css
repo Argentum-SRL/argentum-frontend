@@ -83,7 +83,7 @@
   gap: 12px;
   opacity: 0;
   transform: translateY(8px);
-  animation: fade-tx 300ms ease-out var(--delay) forwards;
+  animation: fade-tx var(--motion-sheet) var(--ease-out) var(--delay) forwards;
 }
 
 .txIconWrap {

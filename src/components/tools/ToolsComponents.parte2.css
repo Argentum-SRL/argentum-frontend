@@ -21,7 +21,7 @@
   background: var(--surface-alt);
   color: var(--text-2);
   cursor: pointer;
-  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.15s cubic-bezier(0.16, 1, 0.3, 1), background 0.15s, color 0.15s, border-color 0.15s;
+  transition: transform var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out), background var(--motion-fast), color var(--motion-fast), border-color var(--motion-fast);
   box-sizing: border-box;
 }
 
@@ -65,7 +65,7 @@
   appearance: textfield;
   -moz-appearance: textfield;
   outline: none;
-  transition: border-color 0.18s, box-shadow 0.18s;
+  transition: border-color var(--motion-popover), box-shadow var(--motion-popover);
   box-sizing: border-box;
 }
 
@@ -114,7 +114,7 @@
   appearance: textfield;
   -moz-appearance: textfield;
   outline: none;
-  transition: border-color 0.18s, box-shadow 0.18s;
+  transition: border-color var(--motion-popover), box-shadow var(--motion-popover);
   box-sizing: border-box;
 }
 
@@ -205,7 +205,7 @@
   flex-direction: column;
   gap: 12px;
   box-shadow: var(--elevation-sm);
-  animation: fadeSlideUp 0.3s ease both;
+  animation: fadeSlideUp var(--motion-sheet) var(--ease-out) both;
   box-sizing: border-box;
   width: 100%;
 }

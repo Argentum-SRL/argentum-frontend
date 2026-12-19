@@ -10,7 +10,7 @@
   background-image: var(--auth-hero-gradient);
   color: var(--on-dark-text);
   overflow-x: clip;
-  transition: color 0.2s ease;
+  transition: color var(--motion-content) var(--ease-out);
   animation: argentumShellEnter var(--motion-shell) var(--ease-out) backwards;
 }
 
@@ -48,7 +48,7 @@
 }
 
 .desktopStarTwinkle {
-  animation: desktopStarTwinkle 6.5s ease-in-out infinite alternate;
+  animation: desktopStarTwinkle 6.5s var(--ease-move) infinite alternate; /* motion-ok: ciclo ambiental continuo de estrellas desktop */
   will-change: opacity;
 }
 
@@ -95,7 +95,7 @@
   inset: -16px;
   border-radius: 50%;
   pointer-events: none;
-  transition: transform 0.5s var(--ease-out);
+  transition: transform 0.5s var(--ease-out); /* motion-ok: transicion lenta de corona lunar desktop */
 }
 
 .desktopMoonCore {
@@ -184,7 +184,7 @@
   letter-spacing: 0.01em;
   line-height: 1.35;
   margin: 0;
-  transition: opacity 0.38s var(--ease-out), transform 0.38s var(--ease-out);
+  transition: opacity var(--motion-chart) var(--ease-out), transform var(--motion-chart) var(--ease-out);
 }
 
 .desktopPhraseFading {
@@ -207,7 +207,7 @@
   box-shadow: var(--elevation-lg);
   padding: calc(20px + var(--alto-sin-conexion, 0px)) 32px 16px;
   box-sizing: border-box;
-  transition: color 0.2s ease;
+  transition: color var(--motion-content) var(--ease-out);
   --field-mb: 10px;
   --field-label-mb: 3px;
 }
@@ -378,7 +378,7 @@
   flex-direction: column;
   background-color: var(--auth-hero-bg);
   background-image: var(--auth-hero-mobile-gradient);
-  transition: color 0.2s ease;
+  transition: color var(--motion-content) var(--ease-out);
   overflow-x: clip;
   animation: argentumShellEnter var(--motion-shell) var(--ease-out) backwards;
 }
@@ -397,7 +397,7 @@
   display: flex;
   flex-direction: column;
   background: transparent;
-  transition: color 0.2s ease;
+  transition: color var(--motion-content) var(--ease-out);
 }
 
 .mobileHeroArt {
@@ -430,7 +430,7 @@
 }
 
 .mobileStarTwinkle {
-  animation: mobileStarTwinkle 6s ease-in-out infinite alternate;
+  animation: mobileStarTwinkle 6s var(--ease-move) infinite alternate; /* motion-ok: ciclo ambiental continuo de estrellas mobile */
   will-change: opacity;
 }
 
@@ -605,7 +605,7 @@
   inset: -18px;
   border-radius: 50%;
   pointer-events: none;
-  transition: transform 0.5s var(--ease-out);
+  transition: transform 0.5s var(--ease-out); /* motion-ok: transicion lenta de corona lunar desktop */
 }
 
 .mobileMoonCore {
@@ -634,7 +634,7 @@
   line-height: 1.35;
   min-height: 1.35em;
   margin: 0;
-  transition: opacity 0.38s var(--ease-out), transform 0.38s var(--ease-out);
+  transition: opacity var(--motion-chart) var(--ease-out), transform var(--motion-chart) var(--ease-out);
 }
 
 .mobileBrandTaglineFading {
@@ -712,7 +712,7 @@
   background-color: var(--surface);
   border-radius: 28px 28px 0 0;
   box-shadow: var(--elevation-lg);
-  transition: color 0.2s ease;
+  transition: color var(--motion-content) var(--ease-out);
   display: flex;
   flex-direction: column;
   --field-mb: 8px;
@@ -799,11 +799,11 @@
 /* `backwards` (sin `forwards`) asegura que al finalizar no quede ningún `transform`
    activo que altere el contexto de posicionamiento `fixed` en hijos. */
 .slideInForward {
-  animation: authSlideForward 240ms var(--ease-out) backwards;
+  animation: authSlideForward var(--motion-modal) var(--ease-out) backwards;
 }
 
 .slideInBack {
-  animation: authSlideBack 240ms var(--ease-out) backwards;
+  animation: authSlideBack var(--motion-modal) var(--ease-out) backwards;
 }
 
 .slideInSubtle {
@@ -811,11 +811,11 @@
 }
 
 .skyGlideForward {
-  animation: authSkyForward 260ms var(--ease-out) backwards;
+  animation: authSkyForward var(--motion-shell) var(--ease-out) backwards;
 }
 
 .skyGlideBack {
-  animation: authSkyBack 260ms var(--ease-out) backwards;
+  animation: authSkyBack var(--motion-shell) var(--ease-out) backwards;
 }
 
 @keyframes authSlideForward {

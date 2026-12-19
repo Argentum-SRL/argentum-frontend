@@ -21,7 +21,7 @@
   text-align: left;
   font-family: inherit;
   position: relative;
-  transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
+  transition: border-color var(--motion-popover) var(--ease-out), background-color var(--motion-popover) var(--ease-out), transform var(--motion-popover) var(--ease-out);
 }
 
 :global([data-theme="dark"]) .settingCard,
@@ -88,10 +88,10 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
-              background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
-              color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform var(--motion-content) var(--ease-out),
+              background-color var(--motion-content) var(--ease-out),
+              border-color var(--motion-content) var(--ease-out),
+              color var(--motion-content) var(--ease-out);
 }
 
 .iconBoxDefault {
@@ -146,7 +146,7 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  transition: color 150ms ease;
+  transition: color var(--motion-fast) var(--ease-out);
 }
 
 .badgePillGreen {
@@ -166,7 +166,7 @@
   border-radius: 9999px;
   background: var(--switch-track);
   flex-shrink: 0;
-  transition: background-color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color var(--motion-content) var(--ease-out);
   display: flex;
   align-items: center;
   padding: 2px;
@@ -200,7 +200,7 @@
   background: var(--switch-thumb);
   box-shadow: var(--elevation-xs);
   transform: translateX(0);
-  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform var(--motion-content) var(--ease-out);
 }
 
 .switchThumbActive {
@@ -287,7 +287,7 @@
   font-weight: 600;
   cursor: pointer;
   border-radius: var(--radius-selector-pill);
-  transition: opacity var(--motion-fast, 150ms) var(--ease-out, ease-out);
+  transition: opacity var(--motion-fast, 150ms) var(--ease-out, var(--ease-out));
 }
 
 .quitarBtn::before {

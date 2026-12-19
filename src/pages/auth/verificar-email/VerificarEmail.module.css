@@ -33,7 +33,7 @@
   letter-spacing: 0.5em;
   text-align: center;
   outline: none;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition: border-color var(--motion-fast), box-shadow var(--motion-fast);
 }
 
 :global([data-theme="dark"]) .codeInput,
@@ -107,7 +107,7 @@
   border: none;
   cursor: pointer;
   padding: 0;
-  transition: color 0.15s;
+  transition: color var(--motion-fast);
 }
 
 .backBtn::before {
@@ -139,7 +139,7 @@
   background: none;
   border: none;
   cursor: pointer;
-  transition: opacity 0.15s;
+  transition: opacity var(--motion-fast);
 }
 
 .resendBtn::before {

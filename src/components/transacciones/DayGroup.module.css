@@ -70,7 +70,7 @@
   overflow: hidden;
   border: 1px solid var(--border);
   box-shadow: var(--elevation-sm);
-  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+  transition: box-shadow var(--motion-content) var(--ease-out), border-color var(--motion-content) var(--ease-out);
 }
 
 :global([data-theme="dark"]) .cardContainer,

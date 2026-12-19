@@ -94,7 +94,7 @@
   border: 1px solid transparent;
   border-radius: 20px;
   padding: var(--space-lg);
-  transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, color 0.2s;
+  transition: transform var(--motion-content), opacity var(--motion-content), background-color var(--motion-content), border-color var(--motion-content), box-shadow var(--motion-content), color var(--motion-content);
 }
 
 .historyItem:hover {

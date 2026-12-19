@@ -47,7 +47,7 @@
     transparent 100%
   );
   transform: translateX(-100%);
-  animation: skeletonShimmer 1.5s var(--ease-move) infinite;
+  animation: skeletonShimmer 1.5s var(--ease-move) infinite; /* motion-ok: ciclo continuo shimmer de carga en Skeleton */
   pointer-events: none;
 }
 

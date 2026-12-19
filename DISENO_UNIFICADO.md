@@ -1243,3 +1243,49 @@ Para todas las tarjetas, secciones o bloques de informe que admitan plegado o de
 - `src/components/ui/EmptyState/EmptyState.test.ts`: blinda `shape="pill"`, montaje condicional de `.actions`, `flex-shrink: 0` en `.compact .iconWrapper`, ausencia de CSS muerto en `NotificacionesDrawer.module.css` y migración + CTAs de limpieza en los módulos de búsqueda/filtro.
 - `src/utils/skeletonsResponsive.test.ts`: blinda geometría responsive, `SummaryBarSkeleton`, shimmer Dark Mode y ausencia de skeletons ad-hoc.
 - `src/components/ui/Modal/alturaModales.test.ts` y `npm run audit:avisos`: garantizan altura natural de modales y cumplimiento de `REGLAS_TEXTOS_WEB.md` / `catalogo-avisos.json`.
+
+---
+
+## 30. Sistema Unificado de Motion y Micro-interacciones (Prioridad 3 — 19/12/2026)
+
+### 30.1 Escala Canónica de Duraciones y Curvas (`src/styles/tokens.css`)
+- **Fuente única de verdad:** Toda duración (`transition*` / `animation*`) y curva de temporización en `src/**/*.css` (excluyendo `tokens.css`, `BalanceCard.module.css` y `SegmentedControl.module.css`) consume exclusivamente los tokens oficiales de `src/styles/tokens.css`:
+  - `--motion-instant` (`100ms`): press `:active` y respuesta táctil inmediata.
+  - `--motion-popover-exit` (`130ms`): cierre de popovers y menús flotantes.
+  - `--motion-fast` (`150ms`): hover, switch, micro-fades y transiciones cortas.
+  - `--motion-popover` (`180ms`): apertura de popovers, pulso de checkbox y chevron de perfil.
+  - `--motion-exit` (`180ms`): alias semántico para cierre de modal desktop y salidas rápidas.
+  - `--motion-content` (`200ms`): entrada post-skeleton (`argentumContentIn`), cierre de bottom sheet móvil y errores inline.
+  - `--motion-base` (`220ms`): `RouteTransition`, logout, `StepTransition`, `Collapsible`, Sileo, Checkbox draw y `SinConexion`.
+  - `--motion-modal` (`240ms`): apertura de modal desktop y entrada de cards.
+  - `--motion-shell` (`260ms`): entrada de shell Auth <-> App (`argentumShellEnter`) y píldora de navegación.
+  - `--motion-sheet` (`300ms`): apertura de bottom sheets móviles y barras de progreso GPU.
+  - `--motion-chart` (`380ms`): animaciones de gráficos Recharts (`CHART_ANIMATION_DURATION`).
+- **Curvas sin rebote (`R06 = 0`):**
+  - `--ease-out`: `cubic-bezier(0.16, 1, 0.3, 1)` — curva principal para entradas y salidas.
+  - `--ease-move`: `cubic-bezier(0.2, 0.8, 0.2, 1)` — deslizamientos en pantalla (tabs, switch, acordeones, barras).
+  - `linear`: permitido únicamente en animaciones de rotación/bucle continuo (`infinite`, ej. `argentumSpin`).
+- **Excepciones técnicas legítimas:** `0s`/`0ms`/`0.01ms` (resets y `prefers-reduced-motion`), `5000s` (hack autofill en `index.css`), y ciclos ambientales/decorativos continuos (`infinite`, shimmer `Skeleton`, estrellas `AuthLayout`, `LunarLoading`, `ChartLoadingState`, `DebitoEnDolares`, `WppChatMockup`, flip 3D `0.45s` de `TarjetaCard`) marcados explícitamente con `/* motion-ok: <motivo >= 15 chars> */`.
+
+### 30.2 Primitivas Obligatorias de Motion
+- **`useAnimatedPresence` (`src/hooks/useAnimatedPresence.ts`) y `motionTimings.ts` (`src/utils/motionTimings.ts`):** Obligatorios para evitar cierres en seco en `Modal` (desktop y bottom sheet), drawers, popovers y menús flotantes (`argentumPopoverIn` / `argentumPopoverOut`).
+- **Swipe-to-dismiss en modales móviles (`Modal.tsx`):** Las hojas inferiores en `<= 767.98px` soportan arrastre vertical con seguimiento 1:1 en GPU (`translateY`) y cierre suave sincronizado con `--motion-content`.
+- **`<StepTransition>` (`src/components/ui/StepTransition/StepTransition.tsx`):** Transición direccional horizontal única para todos los wizards y flujos multipaso (onboarding, modales de billeteras/tarjetas/presupuestos/metas/suscripciones/transferencias, herramientas e importación).
+- **`<Collapsible>` (`src/components/ui/Collapsible/Collapsible.tsx`):** Acordeón GPU basado en `grid-template-rows: 0fr <-> 1fr` + `opacity` para todo contenido desplegable o sección avanzada (cero cierres en seco ni `max-height`/`slideDown` ad-hoc).
+- **`haptics.ts` (`src/utils/haptics.ts`):** Respuesta háptica discreta centralizada para `WheelPicker`, `Switch`, navegación móvil y acciones táctiles clave.
+- **`chartMotion.ts` (`src/utils/chartMotion.ts`):** Exporta `CHART_ANIMATION_DURATION` (`380`), `CHART_ANIMATION_EASING` (`'ease-out'`) y `usePrefersReducedMotion()`. Obligatorio en los 5 gráficos Recharts (`ComparativaCiclosCard`, `DesgloseCategoriasCard`, `EvolucionCiclosCard`, `ProyeccionCuotasCard`, `DetalleCuotasChart`) pasando `isAnimationActive={!prefersReducedMotion}`.
+
+### 30.3 Keyframes Globales Canónicos (`src/index.css`)
+- Todos los keyframes transversales viven centralizados en `src/index.css`: `argentumPopoverIn`, `argentumPopoverInUp`, `argentumPopoverOut`, `argentumPopoverOutUp`, `argentumShellEnter`, `argentumShake`, `argentumErrorIn`, `argentumContentIn` (y clase utilitaria `.argentum-content-in`), `argentumSearchIn`, `argentumSpin`, `argentumSwapIn` y `argentumGoalComplete`.
+- Quedan prohibidos los `@keyframes` duplicados entre archivos `.css` (fuera de `BalanceCard.module.css`), los `@keyframes` huérfanos/muertos con 0 referencias en `src/`, y las reglas globales de `scale(...)` sobre `button svg`.
+- La View Transition radial de cambio de tema (`::view-transition-new(root)` en `ThemeProvider.tsx`) se mantiene intacta.
+
+### 30.4 Propiedades Prohibidas y `prefers-reduced-motion` Obligatorio
+- **Solo GPU y pintura controlada:** Prohibido animar propiedades de layout (`width`, `min-width`, `max-width`, `height`, `min-height`, `max-height`, `margin*`, `padding*`, `top`, `left`, `right`, `bottom`, `background-position`) y propiedades discretas (`font-weight`) en `transition` o `@keyframes`. Permitido por decisión de diseño: `transform`, `opacity`, `color`, `background-color`, `border-color`, `box-shadow` (entre tokens `--elevation-*`), `grid-template-rows` (`<Collapsible>`), `stroke-dashoffset`, `outline-color`, `fill`, `stroke`.
+- **Accesibilidad (`prefers-reduced-motion: reduce`):** `src/index.css` declara `scroll-behavior: auto` y red de seguridad global (`0.01ms`), y **el 100% de los archivos `.css`** con `transition:` o `animation:` (fuera de `BalanceCard.module.css`, `SegmentedControl.module.css` y `tokens.css`) incluye su bloque `@media (prefers-reduced-motion: reduce)` cubriendo `transition` y/o `animation` sin agregar `!important` nuevos.
+
+### 30.5 Candados Automáticos (`R45`–`R47` y `src/styles/motion.test.ts`)
+- **`R45 = 0`:** Bloquea duraciones y curvas literales en `transition*` / `animation*` fuera de tokens `--motion-*` / `--ease-*` y excepciones explícitas.
+- **`R46 = 0`:** Bloquea animaciones de propiedades de layout y `font-weight` en `transition*` y `@keyframes`.
+- **`R47 = 0`:** Bloquea `@keyframes` duplicados entre archivos, `@keyframes` muertos y archivos `.css` con motion sin cobertura completa de `prefers-reduced-motion: reduce`.
+- **Suite unitaria `src/styles/motion.test.ts` (`MT.1`–`MT.5`):** Blinda los 11 tokens `--motion-*` + 2 curvas sin rebote, los 9 keyframes canónicos + `scroll-behavior: auto` + ausencia de `scale()` global sobre `button svg`, existencia de primitivas y uso de `useAnimatedPresence` en `Modal.tsx`, adopción de `chartMotion` en los 5 gráficos Recharts, y cumplimiento de `R45 = R46 = R47 = R06 = R29 = R30 = 0` con baseline en `0`.

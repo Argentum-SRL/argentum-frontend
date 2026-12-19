@@ -119,7 +119,7 @@
   justify-content: center;
   font-weight: 700;
   flex-shrink: 0;
-  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+  transition: background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out);
 }
 
 .stepperCircleActive {
@@ -157,7 +157,7 @@
 .stepperLabel {
   font-weight: 700;
   white-space: nowrap; /* nowrap-ok: etiqueta fija corta de paso en stepper */
-  transition: color 150ms ease;
+  transition: color var(--motion-fast) var(--ease-out);
 }
 
 .stepperLabelActive {
@@ -177,7 +177,7 @@
   height: 2px;
   border-radius: 9999px;
   background: var(--border);
-  transition: background-color 150ms ease;
+  transition: background-color var(--motion-fast) var(--ease-out);
 }
 
 .stepperLineDone {
@@ -299,7 +299,7 @@
   color: var(--text-2);
   cursor: pointer;
   font-family: inherit;
-  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+  transition: background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out);
 }
 
 .cuotaChip::before {
@@ -337,7 +337,7 @@
   background: color-mix(in srgb, var(--primary) 8%, transparent);
   padding: 0 var(--space-md);
   gap: 6px;
-  transition: border-color 150ms ease, background-color 150ms ease;
+  transition: border-color var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out);
 }
 
 .customCuotasBox:focus-within {
@@ -399,7 +399,7 @@
   color: var(--text-2);
   cursor: pointer;
   font-family: inherit;
-  transition: background-color 150ms ease, color 150ms ease;
+  transition: background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
 }
 
 .sinInteresBtn::before {
@@ -498,7 +498,7 @@
   border: 1px solid var(--border-control);
   background: var(--surface);
   overflow: hidden;
-  transition: border-color 150ms ease;
+  transition: border-color var(--motion-fast) var(--ease-out);
 }
 
 .compositeInputWrapCompact {
@@ -623,7 +623,7 @@
 }
 
 .spinIcon {
-  animation: argentumSpin 600ms linear infinite;
+  animation: argentumSpin 600ms linear infinite; /* motion-ok: giro continuo de spinner de carga argentumSpin */
 }
 
 .usdNotice {
@@ -760,7 +760,7 @@
   background: var(--surface-alt);
   cursor: pointer;
   font-family: inherit;
-  transition: background-color 150ms ease;
+  transition: background-color var(--motion-fast) var(--ease-out);
 }
 
 .chartLinkBtn::before {
@@ -806,7 +806,7 @@
   color: var(--primary);
   cursor: pointer;
   font-family: inherit;
-  transition: background-color 150ms ease;
+  transition: background-color var(--motion-fast) var(--ease-out);
 }
 
 .backToResultBtn::before {
@@ -934,7 +934,7 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  transition: border-color 150ms ease, background-color 150ms ease;
+  transition: border-color var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out);
 }
 
 .summaryTileActive {

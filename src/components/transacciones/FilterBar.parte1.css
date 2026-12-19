@@ -16,7 +16,7 @@
   justify-content: space-between;
   width: 100%;
   gap: 8px;
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition: opacity var(--motion-content) var(--ease-out), transform var(--motion-content) var(--ease-out);
 }
 
 .mobileControlsBar.mobileControlsHidden {
@@ -44,7 +44,7 @@
   font-weight: 700;
   cursor: pointer;
   box-shadow: var(--elevation-xs);
-  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+  transition: transform var(--motion-fast) var(--ease-out), opacity var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
   user-select: none;
 }
 
@@ -72,7 +72,7 @@
   cursor: pointer;
   text-decoration: underline;
   padding: 4px 6px;
-  transition: color 0.15s ease;
+  transition: color var(--motion-fast) var(--ease-out);
 }
 
 .clearBtnMobileInline::before {
@@ -171,7 +171,7 @@
   cursor: pointer;
   white-space: nowrap; /* nowrap-ok: píldora de filtro de escritorio */
   flex-shrink: 0;
-  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.18s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.18s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s cubic-bezier(0.16, 1, 0.3, 1), color 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform var(--motion-popover) var(--ease-out), opacity var(--motion-popover) var(--ease-out), background-color var(--motion-popover) var(--ease-out), border-color var(--motion-popover) var(--ease-out), box-shadow var(--motion-popover) var(--ease-out), color var(--motion-popover) var(--ease-out);
   position: relative;
   user-select: none;
   box-sizing: border-box;
@@ -256,7 +256,7 @@
 .pillChevron {
   flex-shrink: 0;
   opacity: 0.65;
-  transition: transform 0.2s ease;
+  transition: transform var(--motion-content) var(--ease-out);
 }
 
 .pill:hover .pillChevron {
@@ -295,7 +295,7 @@
   padding: var(--space-icon) var(--space-md);
   white-space: nowrap; /* nowrap-ok: botón limpiar filtros en escritorio */
   border-radius: 8px;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition: background var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
 }
 
 .clearBtn::before {
@@ -341,7 +341,7 @@
   font-weight: 500;
   color: var(--text);
   outline: none;
-  transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+  transition: border-color var(--motion-content), box-shadow var(--motion-content), background-color var(--motion-content);
   box-sizing: border-box;
   font-family: inherit;
 }

@@ -31,7 +31,7 @@
   border-radius: 18px;
   box-shadow: var(--elevation-xs);
   cursor: pointer;
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+  transition: border-color var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out);
   min-width: 0;
   box-sizing: border-box;
 }

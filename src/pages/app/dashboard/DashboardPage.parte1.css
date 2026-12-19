@@ -123,7 +123,7 @@
   overflow: hidden;
   border: 2px solid var(--border);
   box-shadow: var(--elevation-xs);
-  transition: transform 0.15s ease;
+  transition: transform var(--motion-fast) var(--ease-out);
 }
 
 .mobileAvatarBtn:active .mobileAvatar {
@@ -266,7 +266,7 @@
   border-radius: 0 0 28px 28px;
   box-shadow: var(--elevation-md);
   box-sizing: border-box;
-  transition: color 0.2s ease;
+  transition: color var(--motion-content) var(--ease-out);
 }
 
 /* Extensión silenciosa hacia arriba para absorber overscroll rubber-band en iOS/Android sin flash */
@@ -504,9 +504,9 @@
   color: var(--text-2);
   cursor: pointer;
   border-radius: 999px;
-  transition: background 0.18s cubic-bezier(0.16, 1, 0.3, 1),
-              color 0.18s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background var(--motion-popover) var(--ease-out),
+              color var(--motion-popover) var(--ease-out),
+              box-shadow var(--motion-popover) var(--ease-out);
   line-height: 1.2;
   font-family: inherit;
   white-space: nowrap; /* nowrap-ok: botón corto de unidad ($ / %) */
@@ -694,7 +694,7 @@
     min-height: 100%;
     max-height: none;
     overflow: hidden;
-    transition: background 0.25s ease, border-color 0.25s ease;
+    transition: background var(--motion-modal) var(--ease-out), border-color var(--motion-modal) var(--ease-out);
   }
 
   .topRowCompact .balanceCardSkeletonWrap,

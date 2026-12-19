@@ -13,13 +13,13 @@
   box-sizing: border-box;
   padding: calc(env(safe-area-inset-top, 0px) + 24px) 24px calc(env(safe-area-inset-bottom, 0px) + 24px);
   user-select: none;
-  animation: containerFadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: containerFadeIn 0.5s var(--ease-out) both; /* motion-ok: fundido atmosferico contemplativo de LunarLoading */
 
   /* Modo Claro: Base marfil cálido (#FAF7F2) exactamente idéntica en bordes y barras */
   background-color: #FAF7F2;
   background-image: radial-gradient(ellipse 90% 44% at 50% 48%, #FFFDF9 0%, #F8F3EA 42%, #FAF7F2 82%, #FAF7F2 100%);
   color: var(--text);
-  transition: color 0.4s ease;
+  transition: color var(--motion-chart) var(--ease-out);
 }
 
 :global([data-theme="dark"]) .container,
@@ -128,7 +128,7 @@
   border-radius: 50%;
   pointer-events: none;
   z-index: 1;
-  transition: opacity 0.4s ease, transform 0.4s ease, background 0.5s ease;
+  transition: opacity var(--motion-chart) var(--ease-out), transform var(--motion-chart) var(--ease-out), background 0.5s var(--ease-out); /* motion-ok: transicion atmosferica lenta de corona lunar */
 }
 
 @media (max-width: 767.98px) {
@@ -181,7 +181,7 @@
   text-transform: uppercase;
   margin-left: 0.20em; /* Compensación óptica de espaciado */
   color: var(--text);
-  transition: color 0.4s ease;
+  transition: color var(--motion-chart) var(--ease-out);
 }
 
 .tagline {
@@ -195,9 +195,9 @@
   align-items: center;
   justify-content: center;
   transition:
-    color 0.4s ease,
-    opacity 0.32s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    color var(--motion-chart) var(--ease-out),
+    opacity var(--motion-sheet) var(--ease-out),
+    transform var(--motion-sheet) var(--ease-out);
 }
 
 .taglineFading {

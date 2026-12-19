@@ -80,7 +80,7 @@
   cursor: pointer;
   padding: 8px 12px;
   border-radius: 8px;
-  transition: background-color 150ms ease, color 150ms ease;
+  transition: background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -188,7 +188,7 @@
   cursor: pointer;
   box-shadow: var(--elevation-xs);
   user-select: none;
-  transition: background-color 150ms ease, color 150ms ease;
+  transition: background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
 }
 
 .mobileFilterBtn::before {

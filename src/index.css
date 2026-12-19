@@ -335,7 +335,7 @@ p, h1, h2, h3, h4, h5, h6 {
 
 html {
   transition:
-    color 0.2s ease;
+    color var(--motion-content) var(--ease-out);
 }
 
 * {
@@ -509,7 +509,7 @@ body {
 [data-scroll-fade="y-sm"] {
   --fade-top: 0px;
   --fade-bottom: 0px;
-  transition: --fade-top 120ms ease, --fade-bottom 120ms ease;
+  transition: --fade-top var(--motion-fast) var(--ease-out), --fade-bottom var(--motion-fast) var(--ease-out);
   -webkit-mask-image: linear-gradient(
     to bottom,
     transparent 0px,
@@ -550,7 +550,7 @@ body {
 [data-scroll-fade="x-sm"] {
   --fade-left: 0px;
   --fade-right: 0px;
-  transition: --fade-left 120ms ease, --fade-right 120ms ease;
+  transition: --fade-left var(--motion-fast) var(--ease-out), --fade-right var(--motion-fast) var(--ease-out);
   -webkit-mask-image: linear-gradient(
     to right,
     transparent 0px,
@@ -639,7 +639,7 @@ select:-webkit-autofill:active {
   -webkit-box-shadow: 0 0 0 1000px var(--autofill-bg) inset !important;
   -webkit-text-fill-color: var(--text) !important;
   caret-color: var(--text) !important;
-  transition: background-color 5000s ease-in-out 0s;
+  transition: background-color 5000s var(--ease-move) 0s;
 }
 
 @media (max-width: 767.98px) {

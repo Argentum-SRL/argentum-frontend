@@ -330,6 +330,10 @@
   }
 }
 
+.contentIn {
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .desktopRoot,
   .desktopSurface,
@@ -339,6 +343,7 @@
   .inner,
   .logoText,
   .card,
+  .contentIn,
   .footer {
     transition: none;
     animation: none;

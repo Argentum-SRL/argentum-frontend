@@ -424,16 +424,7 @@
 
 .cicloExpandedContent {
   width: 100%;
-  animation: cicloFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@keyframes cicloFadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 /* ── 6. Título de Prioridades (1 renglón en >=768px, hasta 2 renglones en celular) ── */

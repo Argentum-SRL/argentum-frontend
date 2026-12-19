@@ -981,7 +981,7 @@ const DetalleDeCuenta: React.FC = () => {
       <div className={styles.contentGrid}>
         {/* Columna izquierda: Movimientos */}
         {(!esCelular || !conTarjetas || activeTab === 'movimientos') && (
-        <section className={styles.movimientosSection}>
+        <section key="tab-movimientos" className={`${styles.movimientosSection} ${styles.contentIn}`}>
           <h2 className={styles.sectionTitle}>Movimientos</h2>
           {loadingData ? (
             <div style={{ padding: '8px 0' }}>
@@ -1011,7 +1011,7 @@ const DetalleDeCuenta: React.FC = () => {
                   description="Esta cuenta aún no tiene transacciones registradas."
                 />
               ) : (
-                <div className={styles.movimientosList}>
+                <div className={`${styles.movimientosList} ${styles.contentIn}`}>
                   {groupedMovimientos.map(([fecha, movs], idx) => (
                     <React.Fragment key={fecha}>
                       {indiceLineaSaldo === idx && textoSaldoCargado && (
@@ -1096,7 +1096,7 @@ const DetalleDeCuenta: React.FC = () => {
 
         {/* Columna derecha: Tarjetas (solo si la cuenta lleva tarjetas) */}
         {conTarjetas && (!esCelular || activeTab === 'credito') && (
-          <section className={styles.tarjetasSection}>
+          <section key="tab-credito" className={`${styles.tarjetasSection} ${styles.contentIn}`}>
             <div className={styles.sectionHeader}>
               <h2 className={styles.sectionTitle}>Tarjetas de crédito</h2>
             </div>

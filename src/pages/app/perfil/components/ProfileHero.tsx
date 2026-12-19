@@ -127,6 +127,7 @@ export const ProfileHero: React.FC<ProfileHeroProps> = ({
             >
               {fotoUrl ? (
                 <img
+                  key={fotoUrl}
                   src={fotoUrl}
                   alt={usuario?.nombre || 'Usuario'}
                   className={styles.avatarImg}
@@ -134,7 +135,7 @@ export const ProfileHero: React.FC<ProfileHeroProps> = ({
                   onError={() => setFotoError(true)}
                 />
               ) : (
-                <div className={styles.avatarFallback}>
+                <div key="fallback" className={styles.avatarFallback}>
                   {usuario?.nombre?.charAt(0)?.toUpperCase() || 'U'}
                 </div>
               )}

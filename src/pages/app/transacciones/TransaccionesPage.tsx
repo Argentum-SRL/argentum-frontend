@@ -654,7 +654,7 @@ export default function TransaccionesPage() {
       )}
 
       {activeTab === 'historial' ? (
-        <>
+        <div key="tab-historial" className={styles.tabContent}>
           {/* ── Resumen Unificado (Mobile Strip + Desktop Summary Bar) ── */}
           <PageSummaryBar
             mobileVariant="strip"
@@ -818,14 +818,16 @@ export default function TransaccionesPage() {
             )}
           </div>
 
-        </>
+        </div>
       ) : (
-        <GruposCuotasTab
-          refreshTrigger={cuotasRefreshTrigger}
-          onRefreshNeeded={refresh}
-          onOpenNew={openNewTransaccion}
-          grupoInicialId={grupoInicialId}
-        />
+        <div key="tab-cuotas" className={styles.tabContent}>
+          <GruposCuotasTab
+            refreshTrigger={cuotasRefreshTrigger}
+            onRefreshNeeded={refresh}
+            onOpenNew={openNewTransaccion}
+            grupoInicialId={grupoInicialId}
+          />
+        </div>
       )}
     </div>
   )

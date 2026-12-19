@@ -144,6 +144,7 @@
   max-width: 100%;
   min-width: 0;
   box-sizing: border-box;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 .fraseDesktop {
@@ -203,6 +204,7 @@
 /* ── Sección de Tarjeta Activa ── */
 .cardSection {
   width: 100%;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 @media (max-width: 767.98px) {
@@ -281,8 +283,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .summarySection,
+  .cardSection,
   .btnGhost,
   .mobileFilterBtn {
     transition: none;
+    animation: none;
   }
 }

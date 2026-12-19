@@ -46,6 +46,7 @@
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 /* ── Secciones ────────────────────────────────────────────────────────────── */
@@ -54,6 +55,7 @@
   display: flex;
   flex-direction: column;
   gap: 32px;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 .section {
@@ -115,7 +117,7 @@
   justify-content: space-between;
   gap: var(--space-md);
   box-shadow: var(--elevation-sm);
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition: border-color var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out), opacity var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-out);
   position: relative;
 }
 
@@ -343,6 +345,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .undoBanner,
+  .sections,
   .card,
   .moverPopover,
   .moverOption {

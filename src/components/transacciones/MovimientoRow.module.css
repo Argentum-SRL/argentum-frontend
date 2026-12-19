@@ -11,6 +11,11 @@
   position: relative;
   border-bottom: 1px solid var(--border);
   outline: none;
+  transition: background-color var(--motion-fast) var(--ease-out), transform var(--motion-instant) var(--ease-out);
+}
+
+.row:not(.rowStatic):active {
+  transform: scale(0.985);
 }
 
 .row:focus-visible {
@@ -255,5 +260,15 @@
     font-size: 12px;
     color: var(--text-3);
     min-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row {
+    transition: none;
+  }
+
+  .row:not(.rowStatic):active {
+    transform: none;
   }
 }

@@ -14,7 +14,7 @@ export default function NotFoundPage() {
 
   return (
     <AtmosphericBackground role="main">
-      <AtmosphericCard>
+      <AtmosphericCard className={styles.cardEnter}>
         <div className={styles.iconWrapper} aria-hidden="true">
           <AlertCircle size={32} />
         </div>

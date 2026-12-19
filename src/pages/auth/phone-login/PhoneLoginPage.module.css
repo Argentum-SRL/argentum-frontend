@@ -18,6 +18,7 @@
   font-size: 0.8125rem;
   color: var(--error);
   margin-bottom: 16px;
+  animation: argentumErrorIn var(--motion-content) var(--ease-out) backwards;
 }
 
 /* ── Divider ─────────────────────────────────── */
@@ -76,6 +77,7 @@
   align-items: center;
   text-align: center;
   padding: 8px 0;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 .iconWrap {
@@ -129,5 +131,12 @@
   .footerLink {
     font-weight: 700;
     touch-action: manipulation;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .error,
+  .disabledContainer {
+    animation: none;
   }
 }

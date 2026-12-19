@@ -22,7 +22,7 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  animation: slideUpFadeIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: slideUpFadeIn var(--motion-modal) var(--ease-out) both;
 }
 
 .greeting {
@@ -42,9 +42,8 @@
   font-weight: 400;
 }
 
-@keyframes fadeInDown {
-  from { opacity: 0; transform: translate(-50%, -10px); }
-  to { opacity: 1; transform: translate(-50%, 0); }
+.contentIn {
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 .cotizacion {
@@ -768,6 +767,7 @@
 @media (prefers-reduced-motion: reduce) {
   .currencyBtn,
   .headerLeft,
+  .contentIn,
   .mobileHero,
   .mobileAvatar,
   .topRow,

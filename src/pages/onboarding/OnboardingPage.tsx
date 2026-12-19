@@ -342,6 +342,7 @@ export default function OnboardingPage() {
             <div
               className={[
                 styles.desktopFormWrap,
+                styles.contentIn,
                 isStepWide ? styles.desktopFormWrapWide : '',
               ]
                 .filter(Boolean)
@@ -372,7 +373,7 @@ export default function OnboardingPage() {
 
         <StepIndicator total={totalPasos} current={pasoActual} />
 
-        <div className={styles.card}>
+        <div className={`${styles.card} ${styles.contentIn}`}>
           <StepTransition stepKey={pasoActual} direction="forward">
             {stepContent}
           </StepTransition>

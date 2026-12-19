@@ -207,7 +207,11 @@ export const AdminPage: React.FC = () => {
               retrying={loadingStats || reloading}
             />
           ) : (
-            stats && <PageSummaryBar items={summaryItems} />
+            stats && (
+              <div className={styles.contentIn}>
+                <PageSummaryBar items={summaryItems} />
+              </div>
+            )
           )}
 
           <div className={styles.tabsWrap}>
@@ -223,25 +227,27 @@ export const AdminPage: React.FC = () => {
         </>
       )}
 
-      {(esCelular || activeTab === 'usuarios') && (
-        <UsuariosPanel
-          selectedUserId={selectedUserId}
-          refreshKey={refreshKey}
-          onSelectUser={handleSelectUsuario}
-          onStatsRefresh={() => void cargarStats()}
-        />
-      )}
+      <div key={esCelular ? 'usuarios' : activeTab} className={styles.contentIn}>
+        {(esCelular || activeTab === 'usuarios') && (
+          <UsuariosPanel
+            selectedUserId={selectedUserId}
+            refreshKey={refreshKey}
+            onSelectUser={handleSelectUsuario}
+            onStatsRefresh={() => void cargarStats()}
+          />
+        )}
 
-      {!esCelular && activeTab === 'whatsapp' && (
-        <MonitorWppPanel
-          refreshKey={refreshKey}
-          onSelectUsuario={(id) => setSearchParams({ tab: 'usuarios', usuario: id })}
-        />
-      )}
+        {!esCelular && activeTab === 'whatsapp' && (
+          <MonitorWppPanel
+            refreshKey={refreshKey}
+            onSelectUsuario={(id) => setSearchParams({ tab: 'usuarios', usuario: id })}
+          />
+        )}
 
-      {!esCelular && activeTab === 'tareas' && <SchedulerPanel refreshKey={refreshKey} />}
+        {!esCelular && activeTab === 'tareas' && <SchedulerPanel refreshKey={refreshKey} />}
 
-      {!esCelular && activeTab === 'registro' && <RegistroPanel refreshKey={refreshKey} />}
+        {!esCelular && activeTab === 'registro' && <RegistroPanel refreshKey={refreshKey} />}
+      </div>
     </div>
   )
 }

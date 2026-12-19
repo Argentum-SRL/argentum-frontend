@@ -72,6 +72,10 @@
   box-shadow: var(--elevation-focus-error);
 }
 
+.codeInputShake {
+  animation: argentumShake var(--motion-base) var(--ease-out);
+}
+
 /* ── Shared ──────────────────────────────────── */
 .error {
   display: flex;
@@ -83,6 +87,7 @@
   color: var(--error);
   margin-bottom: 16px;
   text-align: center;
+  animation: argentumErrorIn var(--motion-content) var(--ease-out) backwards;
 }
 
 .errorIcon {
@@ -197,6 +202,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .codeInput,
+  .codeInputShake,
+  .error,
   .backBtn,
   .resendBtn {
     transition: none;

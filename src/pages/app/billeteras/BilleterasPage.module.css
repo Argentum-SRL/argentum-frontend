@@ -209,10 +209,15 @@
   }
 }
 
+.contentIn {
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
+}
+
 /* ── Reduced motion ────────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   .grid > *:not(button),
-  .card {
+  .card,
+  .contentIn {
     transition: none;
     animation: none;
   }

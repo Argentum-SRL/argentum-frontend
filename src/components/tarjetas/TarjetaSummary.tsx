@@ -89,6 +89,7 @@ const TarjetaSummary: React.FC<TarjetaSummaryProps> = ({
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [activeIndex, setActiveIndex] = useState(0)
+  const [slideDir, setSlideDir] = useState<'none' | 'next' | 'prev'>('none')
   const [isPaying, setIsPaying] = useState(false)
   const [isPagarModalOpen, setIsPagarModalOpen] = useState(false)
   const [isFechasModalOpen, setIsFechasModalOpen] = useState(false)
@@ -239,11 +240,17 @@ const TarjetaSummary: React.FC<TarjetaSummaryProps> = ({
   const currentTicket = tickets[activeIndex]
 
   const handlePrev = () => {
-    if (activeIndex > 0) setActiveIndex(i => i - 1)
+    if (activeIndex > 0) {
+      setSlideDir('prev')
+      setActiveIndex(i => i - 1)
+    }
   }
 
   const handleNext = () => {
-    if (activeIndex < tickets.length - 1) setActiveIndex(i => i + 1)
+    if (activeIndex < tickets.length - 1) {
+      setSlideDir('next')
+      setActiveIndex(i => i + 1)
+    }
   }
 
   const formatDate = (dateStr: string) => {
@@ -488,7 +495,16 @@ const TarjetaSummary: React.FC<TarjetaSummaryProps> = ({
       </div>
 
       {/* Tarjeta de Resumen */}
-      <div className={styles.summaryCard} key={activeIndex}>
+      <div
+        className={`${styles.summaryCard} ${
+          slideDir === 'next'
+            ? styles.summarySlideNext
+            : slideDir === 'prev'
+              ? styles.summarySlidePrev
+              : ''
+        }`}
+        key={activeIndex}
+      >
         {/* Lista de consumos (solo cuando está expandido) */}
         {isExpanded && (
           <div className={styles.itemListContainer}>

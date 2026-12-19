@@ -7,11 +7,13 @@ import { useScrollFade } from '@/hooks/useScrollFade'
 import { sileo } from 'sileo'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { ComerciosRecordadosSkeleton, EmptyState, IconButton, Input } from '@/components/ui'
+import { DISMISS_ROW_MS } from '@/utils/motionTimings'
 import styles from './ComerciosRecordados.module.css'
 
 export const ComerciosRecordados: React.FC = () => {
   const { confirm } = useModal()
   const [comercios, setComercios] = useState<MemoriaComercio[]>([])
+  const [removingIds, setRemovingIds] = useState<Set<string>>(() => new Set())
   const [isLoading, setIsLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')
   const listWrapperRef = useRef<HTMLDivElement>(null)
@@ -48,8 +50,28 @@ export const ComerciosRecordados: React.FC = () => {
       onConfirm: async () => {
         try {
           await memoriaComercioService.eliminar(id)
-          setComercios((prev) => prev.filter((c) => c.id !== id))
           sileo.success({ title: 'Comercio eliminado.' })
+          const reduced =
+            typeof window !== 'undefined' &&
+            typeof window.matchMedia === 'function' &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          if (reduced) {
+            setComercios((prev) => prev.filter((c) => c.id !== id))
+          } else {
+            setRemovingIds((prev) => {
+              const next = new Set(prev)
+              next.add(id)
+              return next
+            })
+            window.setTimeout(() => {
+              setComercios((prev) => prev.filter((c) => c.id !== id))
+              setRemovingIds((prev) => {
+                const next = new Set(prev)
+                next.delete(id)
+                return next
+              })
+            }, DISMISS_ROW_MS)
+          }
         } catch (err: unknown) {
                     sileo.error({
             title: getErrorMessage(err, 'No se pudo eliminar el comercio. Probá de nuevo.'),
@@ -114,31 +136,41 @@ export const ComerciosRecordados: React.FC = () => {
                 ? `${comercio.categoria_nombre} › ${comercio.subcategoria_nombre}`
                 : comercio.categoria_nombre || 'Sin categoría'
 
+              const isRemoving = removingIds.has(comercio.id)
+
               return (
-                <div key={comercio.id} className={styles.merchantRow} role="listitem">
-                  <div className={styles.merchantLeft}>
-                    <div className={styles.merchantAvatar}>
-                      <Receipt size={16} />
-                    </div>
-                    <div className={styles.merchantInfo}>
-                      <span className={styles.merchantName} title={comercio.clave}>
-                        {comercio.clave}
-                      </span>
-                      <span className={styles.categoryTag} title={categoriaTexto}>
-                        {categoriaTexto}
-                      </span>
+                <div
+                  key={comercio.id}
+                  className={`${styles.merchantCollapse} ${isRemoving ? styles.merchantCollapseClosing : ''}`}
+                  role="listitem"
+                >
+                  <div className={styles.merchantCollapseInner}>
+                    <div className={styles.merchantRow}>
+                      <div className={styles.merchantLeft}>
+                        <div className={styles.merchantAvatar}>
+                          <Receipt size={16} />
+                        </div>
+                        <div className={styles.merchantInfo}>
+                          <span className={styles.merchantName} title={comercio.clave}>
+                            {comercio.clave}
+                          </span>
+                          <span className={styles.categoryTag} title={categoriaTexto}>
+                            {categoriaTexto}
+                          </span>
+                        </div>
+                      </div>
+
+                      <IconButton
+                        variant="danger-ghost"
+                        size="md"
+                        onClick={() => handleBorrar(comercio.id, comercio.clave)}
+                        aria-label={`Borrar regla para ${comercio.clave}`}
+                        title="Borrar regla"
+                      >
+                        <Trash2 size={16} aria-hidden="true" />
+                      </IconButton>
                     </div>
                   </div>
-
-                  <IconButton
-                    variant="danger-ghost"
-                    size="md"
-                    onClick={() => handleBorrar(comercio.id, comercio.clave)}
-                    aria-label={`Borrar regla para ${comercio.clave}`}
-                    title="Borrar regla"
-                  >
-                    <Trash2 size={16} aria-hidden="true" />
-                  </IconButton>
                 </div>
               )
             })}

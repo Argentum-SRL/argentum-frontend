@@ -21,12 +21,12 @@
   touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
-  transition: background-color var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-out);
+  transition: background-color var(--motion-fast) var(--ease-out), transform var(--motion-instant) var(--ease-out);
 }
 
 .rowClickable:active {
   background: var(--surface-alt);
-  transform: scale(0.996);
+  transform: scale(0.985);
 }
 
 .rowClickable:focus-visible {
@@ -294,6 +294,10 @@
   .rowClickable {
     transition: none;
     animation: none;
+  }
+
+  .rowClickable:active {
+    transform: none;
   }
 }
 

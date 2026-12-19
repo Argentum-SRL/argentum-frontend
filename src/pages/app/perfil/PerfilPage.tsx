@@ -163,7 +163,7 @@ export default function PerfilPage() {
       </div>
 
       {/* ── Tab Views Content ─────────────────────────────────────── */}
-      <main className={styles.mainContent}>
+      <main key={activeTab} className={styles.mainContent}>
         {activeTab === 'finanzas' && (
           <TabFinanzas
             usuario={usuario}

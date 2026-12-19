@@ -17,6 +17,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 .reportCard,
@@ -257,6 +258,7 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 .viewerHeader {
@@ -375,8 +377,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .reportsGrid,
+  .viewerWrap,
   .reportCard,
   .templateCard {
     transition: none;
+    animation: none;
   }
 }

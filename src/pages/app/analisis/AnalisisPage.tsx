@@ -280,7 +280,7 @@ export default function AnalisisPage() {
           )}
 
           {/* Tarjeta de visualización activa */}
-          <div className={styles.cardSection}>
+          <div key={vistaActiva} className={styles.cardSection}>
             {!loading && loadError && !data && (vistaActiva === 'evolucion' || vistaActiva === 'categorias') ? (
               <ErrorState
                 title="No se pudo cargar el análisis."

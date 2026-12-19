@@ -241,3 +241,16 @@
   margin-top: 2px;
   line-height: var(--leading-normal);
 }
+
+.copyIconSwap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: argentumSwapIn var(--motion-popover) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copyIconSwap {
+    animation: none;
+  }
+}

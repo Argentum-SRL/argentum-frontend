@@ -26,6 +26,7 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [apiError, setApiError] = useState<string | null>(null)
+  const [errorShake, setErrorShake] = useState(false)
   const [isEmailNoVerificado, setIsEmailNoVerificado] = useState(false)
   const [hasSubmitted, setHasSubmitted] = useState(false)
   const [touched, setTouched] = useState<{ email?: boolean; password?: boolean }>({})
@@ -85,6 +86,11 @@ export default function LoginPage() {
     setApiError('Falló el login con Google.')
   }, [])
 
+  const dispararShake = useCallback(() => {
+    setErrorShake(false)
+    requestAnimationFrame(() => setErrorShake(true))
+  }, [])
+
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
     if (loading) return
@@ -95,6 +101,7 @@ export default function LoginPage() {
     if (eErr || pErr) {
       const invalidos = [eErr ? 'email' : '', pErr ? 'password' : ''].filter(Boolean)
       enfocarPrimerError(formRef.current, invalidos)
+      dispararShake()
       return
     }
     setLoading(true)
@@ -112,6 +119,7 @@ export default function LoginPage() {
       if (Object.keys(porCampo).length > 0) {
         setServerErrors(porCampo)
         enfocarPrimerError(formRef.current, Object.keys(porCampo))
+        dispararShake()
         return
       }
       const axiosError = err as { response?: { data?: { error?: { code?: string; message?: string } } } }
@@ -124,6 +132,7 @@ export default function LoginPage() {
         setIsEmailNoVerificado(true)
       }
       setApiError(msg)
+      dispararShake()
     } finally {
       setLoading(false)
     }
@@ -141,7 +150,15 @@ export default function LoginPage() {
           <p className={styles.successText}>{successMessage}</p>
         </div>
       )}
-      <form ref={formRef} onSubmit={handleSubmit} noValidate>
+      <form
+        ref={formRef}
+        onSubmit={handleSubmit}
+        noValidate
+        className={errorShake ? styles.formShake : undefined}
+        onAnimationEnd={(ev) => {
+          if (ev.target === ev.currentTarget) setErrorShake(false)
+        }}
+      >
         <Field
           id="login-email"
           name="email"

@@ -33,6 +33,7 @@ export default function CrearPasswordBloqueo({ usuario }: Props) {
   const formRef = useRef<HTMLFormElement>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
+  const [errorShake, setErrorShake] = useState(false)
 
   const passwordError =
     serverErrors.password_nueva ||
@@ -40,6 +41,11 @@ export default function CrearPasswordBloqueo({ usuario }: Props) {
   const confirmError =
     serverErrors.password_nueva_confirmacion ||
     (hasSubmitted || touched.confirm ? validatePasswordConfirmation(password, passwordConfirm) : null)
+
+  const dispararShake = () => {
+    setErrorShake(false)
+    requestAnimationFrame(() => setErrorShake(true))
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -56,6 +62,7 @@ export default function CrearPasswordBloqueo({ usuario }: Props) {
         cErr ? 'password_nueva_confirmacion' : '',
       ].filter(Boolean)
       enfocarPrimerError(formRef.current, invalidos)
+      dispararShake()
       return
     }
 
@@ -72,6 +79,7 @@ export default function CrearPasswordBloqueo({ usuario }: Props) {
       if (Object.keys(porCampo).length > 0) {
         setServerErrors(porCampo)
         enfocarPrimerError(formRef.current, Object.keys(porCampo))
+        dispararShake()
         return
       }
       const msg = getErrorMessage(
@@ -79,6 +87,7 @@ export default function CrearPasswordBloqueo({ usuario }: Props) {
         'No se pudo guardar la contraseña. Revisá los datos y probá de nuevo.'
       )
       setErrorMsg(msg)
+      dispararShake()
       sileo.error({ title: msg })
     } finally {
       setIsSubmitting(false)
@@ -87,7 +96,15 @@ export default function CrearPasswordBloqueo({ usuario }: Props) {
 
   const formBlock = (
     <>
-      <form ref={formRef} onSubmit={handleSubmit} noValidate>
+      <form
+        ref={formRef}
+        onSubmit={handleSubmit}
+        noValidate
+        className={errorShake ? styles.formShake : undefined}
+        onAnimationEnd={(ev) => {
+          if (ev.target === ev.currentTarget) setErrorShake(false)
+        }}
+      >
         <Field
           id="bloqueo-nueva-pw"
           name="password_nueva"

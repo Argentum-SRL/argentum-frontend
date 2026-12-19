@@ -21,7 +21,7 @@
   cursor: pointer;
   -webkit-user-select: none;
   user-select: none;
-  transition: background-color 0.15s ease, transform 0.15s ease;
+  transition: background-color var(--motion-fast) var(--ease-out), transform var(--motion-instant) var(--ease-out);
 }
 
 .rowClickable:hover {
@@ -29,7 +29,7 @@
 }
 
 .rowClickable:active {
-  transform: scale(0.998);
+  transform: scale(0.985);
 }
 
 .rowClickable:focus-visible {
@@ -426,5 +426,9 @@
   .chevronAffordance {
     transition: none;
     animation: none;
+  }
+
+  .rowClickable:active {
+    transform: none;
   }
 }

@@ -623,13 +623,7 @@
 }
 
 .spinIcon {
-  animation: convSpin 600ms linear infinite;
-}
-
-@keyframes convSpin {
-  to {
-    transform: rotate(360deg);
-  }
+  animation: argentumSpin 600ms linear infinite;
 }
 
 .usdNotice {

@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { 
   Calendar, 
   Plus,
@@ -29,6 +29,15 @@ export default function GoalCard({ goal, onContribute, onDetails }: GoalCardProp
   const isCompleted = porcentaje >= 100 || goal.estado === EstadoMeta.COMPLETADA
   const isPaused = goal.estado === EstadoMeta.PAUSADA
   const goalColor = goal.color || 'var(--primary)'
+  const [prevCompleted, setPrevCompleted] = useState(isCompleted)
+  const [pulseComplete, setPulseComplete] = useState(false)
+
+  if (isCompleted !== prevCompleted) {
+    setPrevCompleted(isCompleted)
+    if (isCompleted) {
+      setPulseComplete(true)
+    }
+  }
 
   // Dynamic progress bar styling
   const progressFillStyle = useMemo(() => {
@@ -57,7 +66,12 @@ export default function GoalCard({ goal, onContribute, onDetails }: GoalCardProp
 
   return (
     <div 
-      className={`${styles.card} ${isPaused ? styles.cardPaused : ''} ${isCompleted ? styles.cardCompleted : ''}`} 
+      className={`${styles.card} ${isPaused ? styles.cardPaused : ''} ${isCompleted ? styles.cardCompleted : ''} ${pulseComplete ? styles.cardGoalPulse : ''}`}
+      onAnimationEnd={(ev) => {
+        if (ev.target === ev.currentTarget && pulseComplete) {
+          setPulseComplete(false)
+        }
+      }}
       onClick={onDetails}
       role="button"
       tabIndex={0}

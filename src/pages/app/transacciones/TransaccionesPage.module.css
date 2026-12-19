@@ -130,6 +130,13 @@
 }
 
 /* ── Estados de lista ────────────────────────────────────────────────────── */
+.tabContent {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
+}
+
 .listContainer {
   display: flex;
   flex-direction: column;
@@ -172,6 +179,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .tabContent,
   .pendientesBanner,
   .pendientesLink {
     transition: none;

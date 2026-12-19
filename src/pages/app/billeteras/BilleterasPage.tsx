@@ -500,7 +500,7 @@ export default function BilleterasPage() {
             <SummaryBarSkeleton items={3} mobileVariant="card" />
           ) : !isLoading && billeterasActivas.length > 0 ? (
             esCelular ? (
-              <div className={styles.mobileSummaryCard}>
+              <div className={`${styles.mobileSummaryCard} ${styles.contentIn}`}>
                 <div className={styles.cardTopRow}>
                   <span className={styles.cardLabel}>Todo lo que tenés</span>
                   <span className={styles.cardBadge}>
@@ -559,7 +559,7 @@ export default function BilleterasPage() {
           ) : billeterasActivas.length === 0 ? (
             <EstadoVacio onCrear={openCrearModal} />
           ) : (
-            <div className={styles.grid}>
+            <div className={`${styles.grid} ${styles.contentIn}`}>
               {tarjetas.map(({ cuenta: b, contenedor }) => (
                 <BilleteraCard
                   key={contenedor?.id ?? b.id}
@@ -598,7 +598,7 @@ export default function BilleterasPage() {
               </div>
 
               {showArchived && (
-                <div className={styles.grid}>
+                <div className={`${styles.grid} ${styles.contentIn}`}>
                   {billeterasArchivadas.map((b) => (
                     <BilleteraCard
                       key={b.id}

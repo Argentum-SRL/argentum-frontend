@@ -322,7 +322,7 @@ export default function MetasPage() {
             onActionClick={handleCreate}
           />
         ) : esCelular ? (
-          <div className={styles.mobileChartContainer}>
+          <div key={`mobile-${activeTab}`} className={styles.mobileChartContainer}>
             <GoalsBarChart 
               goals={filteredGoals}
               onEdit={handleEdit}
@@ -337,7 +337,7 @@ export default function MetasPage() {
             />
           </div>
         ) : (
-          <div className={styles.desktopGrid}>
+          <div key={`desktop-${activeTab}`} className={styles.desktopGrid}>
             {filteredGoals.map(g => (
               <GoalCard 
                 key={g.id} 

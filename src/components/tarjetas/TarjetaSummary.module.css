@@ -3,6 +3,7 @@
   flex-direction: column;
   gap: 12px;
   width: 100%;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 /* ── Aviso Resumen Impago ── */
@@ -599,7 +600,40 @@
   }
 }
 
+.summarySlideNext {
+  animation: summarySlideNext var(--motion-content) var(--ease-out) backwards;
+}
+
+.summarySlidePrev {
+  animation: summarySlidePrev var(--motion-content) var(--ease-out) backwards;
+}
+
+@keyframes summarySlideNext {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes summarySlidePrev {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .summaryContainer,
+  .summarySlideNext,
+  .summarySlidePrev,
   .resumenImpagoBanner,
   .summaryCard,
   .itemRow,

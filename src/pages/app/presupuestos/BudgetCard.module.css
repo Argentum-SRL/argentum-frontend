@@ -167,6 +167,7 @@
   border-radius: 999px;
   background: var(--error-bg);
   color: var(--error);
+  transition: background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
 }
 
 .statusPillAlerta {
@@ -176,6 +177,7 @@
   border-radius: 999px;
   background: var(--warning-bg);
   color: var(--warning-text);
+  transition: background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
 }
 
 :global([data-theme="dark"]) .statusPillAlerta,
@@ -294,7 +296,7 @@
   height: 100%;
   border-radius: inherit;
   transform: translateX(-100%);
-  transition: transform var(--motion-sheet) var(--ease-out);
+  transition: transform var(--motion-sheet) var(--ease-out), background-color var(--motion-fast) var(--ease-out);
 }
 
 .progressMeta {
@@ -310,6 +312,7 @@
 .percentBadge {
   font-weight: 700;
   font-feature-settings: "tnum";
+  transition: color var(--motion-fast) var(--ease-out);
 }
 
 .remainingText {
@@ -397,10 +400,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   .card,
-.budgetAvatar,
-.progressFill {
+  .budgetAvatar,
+  .progressFill,
+  .statusPillSuperado,
+  .statusPillAlerta,
+  .percentBadge {
     transition: none;
     animation: none;
   }

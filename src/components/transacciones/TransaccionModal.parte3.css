@@ -71,7 +71,7 @@
   padding: var(--space-icon) var(--control-pad-x);
   border-radius: 12px;
   border: none;
-  animation: fadeIn 150ms ease;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 .stepperValue {
@@ -204,7 +204,7 @@
   border-radius: 14px;
   background: var(--surface-alt);
   border: none;
-  animation: fadeIn 150ms ease-out;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 .compraAnteriorDrawerLabel {
@@ -308,7 +308,7 @@
   border-radius: 14px;
   background: var(--surface-alt);
   border: none;
-  animation: fadeIn 150ms ease-out;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 .advField {

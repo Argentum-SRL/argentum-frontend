@@ -39,6 +39,7 @@ export default function VerificarEmail() {
   const [loading, setLoading] = useState(false)
   const [reenvioLoading, setReenvioLoading] = useState(false)
   const [apiError, setApiError] = useState<string | null>(errorFromUrl || null)
+  const [otpShake, setOtpShake] = useState(false)
   const [emailInputError, setEmailInputError] = useState<string | null>(null)
   const [codigoTouched, setCodigoTouched] = useState(false)
   const [serverErrors, setServerErrors] = useState<Record<string, string>>({})
@@ -107,6 +108,11 @@ export default function VerificarEmail() {
     }
   }
 
+  const dispararOtpShake = () => {
+    setOtpShake(false)
+    requestAnimationFrame(() => setOtpShake(true))
+  }
+
   async function handleVerificar(e: FormEvent) {
     e.preventDefault()
     if (loading) return
@@ -115,6 +121,7 @@ export default function VerificarEmail() {
     if (codigo.length !== 6) {
       setApiError('Ingresá el código de 6 dígitos.')
       enfocarPrimerError(formRef.current, ['codigo'])
+      dispararOtpShake()
       return
     }
     setLoading(true)
@@ -134,6 +141,7 @@ export default function VerificarEmail() {
       if (Object.keys(porCampo).length > 0) {
         setServerErrors(porCampo)
         enfocarPrimerError(formRef.current, Object.keys(porCampo))
+        dispararOtpShake()
         return
       }
       const msg = getErrorMessage(
@@ -141,6 +149,7 @@ export default function VerificarEmail() {
         'No se pudo confirmar tu email. Pedí un código nuevo y probá.'
       )
       setApiError(msg)
+      dispararOtpShake()
       sileo.error({ title: msg })
     } finally {
       setLoading(false)
@@ -305,7 +314,8 @@ export default function VerificarEmail() {
             aria-invalid={Boolean(codigoErrorVisible)}
             aria-describedby={codigoErrorVisible ? 'verificar-email-codigo-error' : undefined}
             placeholder="000000"
-            className={`${styles.codeInput} ${codigoErrorVisible ? styles.codeInputError : ''}`}
+            className={`${styles.codeInput} ${codigoErrorVisible ? styles.codeInputError : ''} ${otpShake ? styles.codeInputShake : ''}`}
+            onAnimationEnd={() => setOtpShake(false)}
           />
         </div>
 

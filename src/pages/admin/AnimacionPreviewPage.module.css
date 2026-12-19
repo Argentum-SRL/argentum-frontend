@@ -8,7 +8,7 @@
   overflow: hidden;
   z-index: var(--z-dropdown);
   background-color: var(--loading-bg);
-  transition: color 0.2s ease;
+  transition: color var(--motion-base) var(--ease-out);
 }
 
 :global([data-theme="dark"]) .pageRoot,
@@ -74,7 +74,7 @@
   backdrop-filter: blur(20px);
   color: var(--text);
   box-sizing: border-box;
-  animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: slideUp var(--motion-sheet) var(--ease-out) both;
 }
 
 :global([data-theme="dark"]) .controlDock,
@@ -211,7 +211,7 @@
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition: background var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
 }
 
 :global([data-theme="dark"]) .toggleThemeBtn,
@@ -311,7 +311,7 @@
   font-weight: 600;
   border: none;
   cursor: pointer;
-  transition: opacity 0.15s ease;
+  transition: opacity var(--motion-fast) var(--ease-out);
 }
 
 .demoBtn:hover {
@@ -516,7 +516,7 @@
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition: background var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
 }
 
 :global([data-theme="dark"]) .actionIconBtn,

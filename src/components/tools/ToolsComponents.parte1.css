@@ -8,13 +8,8 @@
    ========================================================================== */
 
 /* ── Fade-in animation (shared) ─────────────────────────────────────────── */
-@keyframes fadeSlideUp {
-  from { opacity: 0; transform: translateY(8px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
 .animateFadeIn {
-  animation: fadeSlideUp 0.3s ease both;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) both;
 }
 
 /* ── Cards (escala unificada de Herramientas: 16px mobile / 24px desktop) ── */

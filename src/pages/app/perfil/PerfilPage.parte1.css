@@ -17,6 +17,7 @@
   flex-direction: column;
   width: 100%;
   margin-bottom: var(--space-3xl);
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 .pageHeader {
@@ -140,6 +141,7 @@
   height: 100%;
   object-fit: cover;
   display: block;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 .avatarFallback {
@@ -153,6 +155,7 @@
   width: 100%;
   height: 100%;
   background: linear-gradient(135deg, var(--surface-alt) 0%, var(--page) 100%);
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 .avatarOverlayBtn {
@@ -587,7 +590,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .mainContent,
   .heroCard,
+  .avatarImg,
+  .avatarFallback,
   .avatarOverlayBtn {
     transition: none;
     animation: none;

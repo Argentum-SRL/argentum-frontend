@@ -187,11 +187,23 @@
   transform: scale(0.98);
 }
 
+@keyframes filterChipIn {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 .pillActive {
   background: var(--primary-solid);
   border-color: var(--primary-solid);
   color: var(--primary-contrast);
   box-shadow: var(--elevation-xs);
+  animation: filterChipIn var(--motion-fast) var(--ease-out) backwards;
 }
 
 .pillRelative {
@@ -597,6 +609,7 @@
   .clearBtnMobileInline,
   .mobileExpandedSearch,
   .pill,
+  .pillActive,
   .pillChevron,
   .clearBtn,
   .searchContainerDesktop,

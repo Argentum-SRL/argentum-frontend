@@ -132,12 +132,19 @@
 @keyframes termsEnter {
   from {
     opacity: 0;
-    transform: translate3d(0, 6px, 0);
+    transform: translate3d(0, 10px, 0);
   }
   to {
     opacity: 1;
     transform: translate3d(0, 0, 0);
   }
+}
+
+.copyIconSwap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: argentumSwapIn var(--motion-popover) var(--ease-out);
 }
 
 /* ── 3. Encabezado de Módulo (idéntico a ToolsPage / PerfilPage) ── */
@@ -972,7 +979,8 @@
   .summaryEmail,
   .inlineLink,
   .externalLink,
-  .contactEmail {
+  .contactEmail,
+  .copyIconSwap {
     transition: none;
     animation: none;
   }

@@ -465,6 +465,41 @@ body {
   }
 }
 
+/* Giro continuo unificado para spinners CSS donde no aplique LunarLoader */
+@keyframes argentumSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Swap sutil de íconos (ej. copiar -> tilde) en --motion-popover --ease-out */
+@keyframes argentumSwapIn {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Micro-pulso discreto (sin rebote, R06 = 0) cuando una meta alcanza el 100% */
+@keyframes argentumGoalComplete {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
 .argentum-content-in {
   animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }

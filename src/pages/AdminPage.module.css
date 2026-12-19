@@ -48,17 +48,12 @@
   min-width: 0;
 }
 
-.spinIcon {
-  animation: adminSpin 0.8s linear infinite;
+.contentIn {
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
-@keyframes adminSpin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+.spinIcon {
+  animation: argentumSpin 0.8s linear infinite;
 }
 
 @media (min-width: 768px) {
@@ -72,7 +67,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-
+  .contentIn,
   .spinIcon {
     animation: none;
   }

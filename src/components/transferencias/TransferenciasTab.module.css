@@ -9,6 +9,7 @@
 
 .dayGroupContainer {
   margin-bottom: 24px;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 .dayGroupHeader {
@@ -60,5 +61,11 @@
 
   .dayGroupList {
     border-radius: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dayGroupContainer {
+    animation: none;
   }
 }

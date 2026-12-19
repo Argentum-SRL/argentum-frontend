@@ -126,6 +126,7 @@
   border: none;
   box-shadow: none;
   overflow: visible;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 .row {
@@ -164,7 +165,8 @@
 }
 
 .row:active {
-  transform: scale(0.995);
+  transform: scale(0.985);
+  transition-duration: var(--motion-instant);
 }
 
 .row:focus-visible {
@@ -509,11 +511,16 @@
 
 @media (prefers-reduced-motion: reduce) {
   .mobileExpandedSearch,
+  .listContainer,
   .row,
   .rowAvatar,
   .miniProgressFill,
   .rowChevron {
     transition: none;
     animation: none;
+  }
+
+  .row:active {
+    transform: none;
   }
 }

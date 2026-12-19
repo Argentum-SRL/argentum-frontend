@@ -17,6 +17,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-control);
   overflow: hidden;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 .listScroll {
@@ -30,6 +31,28 @@
   box-sizing: border-box;
 }
 
+.merchantCollapse {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition: grid-template-rows var(--motion-base) var(--ease-out), opacity var(--motion-base) var(--ease-out);
+}
+
+.merchantCollapse + .merchantCollapse {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.merchantCollapseClosing {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.merchantCollapseInner {
+  overflow: hidden;
+  min-height: 0;
+}
+
 .merchantRow {
   display: flex;
   align-items: center;
@@ -39,11 +62,7 @@
   box-sizing: border-box;
   width: 100%;
   background: transparent;
-  transition: background-color 0.15s ease;
-}
-
-.merchantRow + .merchantRow {
-  border-top: 1px solid var(--border-subtle);
+  transition: background-color var(--motion-fast) var(--ease-out);
 }
 
 .merchantLeft {
@@ -103,7 +122,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .listCard,
+  .merchantCollapse,
   .merchantRow {
     transition: none;
+    animation: none;
   }
 }

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { sileo } from 'sileo'
-import { ArrowLeft, ArrowUpRight } from '@/components/ui/icons'
+import { ArrowLeft, ArrowUpRight, Copy, Check } from '@/components/ui/icons'
 import { ArgentumCrescent, Button, SegmentedControl, ThemeToggle } from '@/components/ui'
 import { useAuth } from '@/hooks/useAuth'
 import { useTituloPagina } from '@/hooks/useTituloPagina'
@@ -848,6 +848,11 @@ export default function TermsPage() {
                       variant="ghost"
                       size="sm"
                       shape="pill"
+                      leftIcon={
+                        <span key={copiedEmail ? 'ok' : 'copy'} className={styles.copyIconSwap}>
+                          {copiedEmail ? <Check size={14} color="var(--success)" /> : <Copy size={14} />}
+                        </span>
+                      }
                       onClick={() => void handleCopyEmail()}
                     >
                       {copiedEmail ? 'Copiado' : 'Copiar correo'}

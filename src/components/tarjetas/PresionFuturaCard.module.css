@@ -277,11 +277,17 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+.summaryContainerMulti,
+.emptyCard {
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
+}
 
+@media (prefers-reduced-motion: reduce) {
+  .summaryContainerMulti,
+  .emptyCard,
   .card,
-.monthRow,
-.barFill {
+  .monthRow,
+  .barFill {
     transition: none;
     animation: none;
   }

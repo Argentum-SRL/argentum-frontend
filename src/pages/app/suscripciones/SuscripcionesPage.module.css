@@ -11,7 +11,7 @@
   align-items: center;
   gap: 12px;
   margin-bottom: 0;
-  animation: slideDown 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: argentumContentIn var(--motion-base) var(--ease-out) both;
 }
 
 .titleGroup {
@@ -45,7 +45,7 @@
   flex-direction: column;
   gap: 24px;
   margin-top: 0;
-  animation: fadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
+  animation: argentumContentIn var(--motion-base) var(--ease-out) both;
 }
 
 .section {
@@ -83,15 +83,12 @@
   gap: 16px;
 }
 
-.grid > *:nth-child(1)   { animation: cardFadeIn 0.4s ease-out 0ms   both; }
-.grid > *:nth-child(2)   { animation: cardFadeIn 0.4s ease-out 55ms  both; }
-.grid > *:nth-child(3)   { animation: cardFadeIn 0.4s ease-out 110ms both; }
-.grid > *:nth-child(4)   { animation: cardFadeIn 0.4s ease-out 165ms both; }
-.grid > *:nth-child(5)   { animation: cardFadeIn 0.4s ease-out 220ms both; }
-.grid > *:nth-child(6)   { animation: cardFadeIn 0.4s ease-out 275ms both; }
-.grid > *:nth-child(7)   { animation: cardFadeIn 0.4s ease-out 330ms both; }
-.grid > *:nth-child(8)   { animation: cardFadeIn 0.4s ease-out 385ms both; }
-.grid > *:nth-child(n+9) { animation: cardFadeIn 0.4s ease-out 420ms both; }
+.grid > *:nth-child(1)   { animation: cardFadeIn var(--motion-base) var(--ease-out) 0ms   both; }
+.grid > *:nth-child(2)   { animation: cardFadeIn var(--motion-base) var(--ease-out) 30ms  both; }
+.grid > *:nth-child(3)   { animation: cardFadeIn var(--motion-base) var(--ease-out) 60ms  both; }
+.grid > *:nth-child(4)   { animation: cardFadeIn var(--motion-base) var(--ease-out) 90ms  both; }
+.grid > *:nth-child(5)   { animation: cardFadeIn var(--motion-base) var(--ease-out) 120ms both; }
+.grid > *:nth-child(n+6) { animation: cardFadeIn var(--motion-base) var(--ease-out) 150ms both; }
 
 /* ─── ESTADO VACÍO ─── */
 .emptyRoot {
@@ -233,7 +230,7 @@
   border: 1px solid var(--glass-border);
   box-shadow: var(--elevation-lg);
   margin: 0 auto;
-  animation: contentIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+  animation: contentIn var(--motion-base) var(--ease-out) both;
   overflow: hidden;
   box-sizing: border-box;
 }
@@ -361,18 +358,8 @@
   }
 }
 
-@keyframes slideDown {
-  from { opacity: 0; transform: translateY(-14px); }
-  to   { opacity: 1; transform: translateY(0);     }
-}
-
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(18px); }
-  to   { opacity: 1; transform: translateY(0);    }
-}
-
 @keyframes cardFadeIn {
-  from { opacity: 0; transform: translateY(22px); }
+  from { opacity: 0; transform: translateY(10px); }
   to   { opacity: 1; transform: translateY(0);    }
 }
 
@@ -574,10 +561,7 @@
   .grid > *:nth-child(3),
   .grid > *:nth-child(4),
   .grid > *:nth-child(5),
-  .grid > *:nth-child(6),
-  .grid > *:nth-child(7),
-  .grid > *:nth-child(8),
-  .grid > *:nth-child(n+9),
+  .grid > *:nth-child(n+6),
   .emptyState,
   .emptyContent,
   .emptyContent::before {

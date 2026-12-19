@@ -3,6 +3,11 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
+}
+
+.contentIn {
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 /* Media query container styles removed to allow scrolling */
@@ -589,6 +594,10 @@
   opacity: 0.8;
 }
 
+.usarAutomaticaBtn:active {
+  transform: scale(0.98);
+}
+
 .rendimientoAction {
   flex-shrink: 0;
 }
@@ -633,6 +642,11 @@
 .headerActualizarBtn:hover {
   background: var(--on-dark-surface-hover);
   color: var(--on-dark-text);
+}
+
+.headerActualizarBtn:active {
+  transform: scale(0.98);
+  transition-duration: var(--motion-instant);
 }
 
 /* ── Sección Controles de Saldo ───────────────────────────────────────────── */
@@ -850,6 +864,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .container,
+  .contentIn,
   .carouselContainer,
   .nuevaTarjetaGhost,
   .indicator,
@@ -859,6 +875,11 @@
   .controlRow {
     transition: none;
     animation: none;
+  }
+
+  .usarAutomaticaBtn:active,
+  .headerActualizarBtn:active {
+    transform: none;
   }
 }
 

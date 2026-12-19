@@ -8,7 +8,7 @@ import {
   AlertCircle,
   RefreshCw,
 } from '@/components/ui/icons'
-import { Button, ButtonLink, LunarLoader, Skeleton } from '@/components/ui'
+import { Button, ButtonLink, LunarLoader, Skeleton, StepTransition } from '@/components/ui'
 import {
   solicitarCodigoVinculacion,
   type CodigoVinculacionResponse,
@@ -189,199 +189,213 @@ export default function VinculacionWhatsAppCard({
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`
   }
 
-  if (vinculado) {
-    return (
-      <div className={styles.successCard}>
-        <CheckCircle2 size={64} className={styles.successIcon} />
-        <h2 className={styles.successTitle}>¡Vinculación completada!</h2>
-        <p className={styles.successDesc}>
-          Tu número de WhatsApp quedó verificado y asociado a tu cuenta. Ya podés interactuar con
-          Argentum desde tu chat.
-        </p>
-        <div className={styles.waitingIndicator}>
-          <LunarLoader size={16} />
-          <span>Redirigiendo a tu cuenta...</span>
-        </div>
-      </div>
-    )
-  }
+  const estadoVista = vinculado
+    ? 'vinculado'
+    : loading
+      ? 'cargando'
+      : apiError && !codigoData
+        ? 'error'
+        : codigoData
+          ? `codigo-${codigoData.codigo}`
+          : 'vacio'
 
   return (
-    <div className={styles.contentWrap}>
-      {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
-
-      {usuario?.telefono && !usuario?.telefono_verificado && (
-        <div className={styles.refPhoneNotice}>
-          <span className={styles.refPhoneLabel}>Número registrado actualmente</span>
-          <span className={styles.refPhoneValue}>{formatearTelefonoVisual(usuario.telefono)}</span>
-          <p className={styles.refPhoneSub}>
-            Se vinculará el número de WhatsApp desde el cual envíes el mensaje. Si es diferente, se actualizará automáticamente.
+    <StepTransition stepKey={estadoVista}>
+      {vinculado ? (
+        <div className={styles.successCard}>
+          <CheckCircle2 size={64} className={styles.successIcon} />
+          <h2 className={styles.successTitle}>¡Vinculación completada!</h2>
+          <p className={styles.successDesc}>
+            Tu número de WhatsApp quedó verificado y asociado a tu cuenta. Ya podés interactuar con
+            Argentum desde tu chat.
           </p>
-        </div>
-      )}
-
-      {usuario?.telefono && usuario?.telefono_verificado && (
-        <div className={styles.refPhoneNotice}>
-          <span className={styles.refPhoneLabel}>Número actualmente vinculado</span>
-          <span className={styles.refPhoneValue}>{formatearTelefonoVisual(usuario.telefono)}</span>
-          <p className={styles.refPhoneSub}>
-            Para cambiarlo, enviá el mensaje desde tu nueva cuenta de WhatsApp. Se actualizará automáticamente.
-          </p>
-        </div>
-      )}
-
-      {loading ? (
-        <div className={styles.twoColGrid} aria-hidden="true" style={{ opacity: 0.85 }}>
-          <div className={styles.qrCol}>
-            <div className={styles.qrContainer}>
-              <Skeleton variant="rounded" width="100%" height={200} borderRadius={16} style={{ maxWidth: 200, aspectRatio: '1/1' }} />
-              <div style={{ marginTop: 12, width: '100%', display: 'flex', justifyContent: 'center' }}>
-                <Skeleton variant="text" width="85%" height={12} style={{ maxWidth: 220 }} />
-              </div>
-            </div>
-          </div>
-          <div className={styles.detailsCol}>
-            <div className={styles.codeCard}>
-              <Skeleton variant="text" width="70%" height={13} style={{ maxWidth: 160 }} />
-              <div style={{ margin: '10px 0' }}>
-                <Skeleton variant="text" width="60%" height={32} style={{ maxWidth: 140 }} />
-              </div>
-              <Skeleton variant="text" width="90%" height={12} />
-            </div>
-            <Skeleton variant="rounded" width="100%" height={44} borderRadius={12} />
+          <div className={styles.waitingIndicator}>
+            <LunarLoader size={16} />
+            <span>Redirigiendo a tu cuenta...</span>
           </div>
         </div>
-      ) : apiError && !codigoData ? (
-        <div className={styles.errorBox}>
-          <p>{apiError}</p>
-          <Button
-            variant="secondary"
-            size="sm"
-            loading={loading}
-            leftIcon={<RefreshCw size={15} />}
-            onClick={cargarCodigo}
-            style={{ marginTop: 12 }}
-          >
-            Reintentar
-          </Button>
-          {showSkipButton && onSkip && (
-            <div className={styles.skipWrap}>
-              <Button variant="ghost" size="sm" onClick={onSkip}>
-                {skipLabel}
-              </Button>
-            </div>
-          )}
-        </div>
-      ) : codigoData ? (
-        <div className={styles.twoColGrid}>
-          {/* Columna Izquierda: QR */}
-          <div className={styles.qrCol}>
-            <div className={styles.qrContainer}>
-              {qrDataUrl ? (
-                <img
-                  src={qrDataUrl}
-                  alt="Código QR para vincular WhatsApp"
-                  className={styles.qrImage}
-                  loading="eager"
-                />
-              ) : (
-                <div
-                  className={styles.qrImage}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    background: 'var(--surface-alt)',
-                  }}
-                >
-                  <LunarLoader size={24} color="var(--primary)" />
-                </div>
-              )}
-              <span className={styles.qrHint}>
-                Escaneá el código QR con la cámara de tu celular para abrir WhatsApp
-              </span>
-            </div>
-          </div>
+      ) : (
+        <div className={styles.contentWrap}>
+          {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
 
-          {/* Columna Derecha: Código, temporizador, acciones */}
-          <div className={styles.detailsCol}>
-            <div className={styles.codeCard}>
-              <div className={styles.codeLabel}>Código de vinculación único</div>
-              <div className={styles.codeValue}>{codigoData.codigo}</div>
-              <p className={styles.codeExplanation}>
-                Al abrir el enlace, el mensaje ya incluirá este código. Solo tenés que presionar enviar.
+          {usuario?.telefono && !usuario?.telefono_verificado && (
+            <div className={styles.refPhoneNotice}>
+              <span className={styles.refPhoneLabel}>Número registrado actualmente</span>
+              <span className={styles.refPhoneValue}>{formatearTelefonoVisual(usuario.telefono)}</span>
+              <p className={styles.refPhoneSub}>
+                Se vinculará el número de WhatsApp desde el cual envíes el mensaje. Si es diferente, se actualizará automáticamente.
               </p>
             </div>
+          )}
 
-            {countdown > 0 ? (
-              <div className={styles.timerBadge}>
-                <Clock size={14} />
-                <span>Expira en {formatCountdown(countdown)}</span>
+          {usuario?.telefono && usuario?.telefono_verificado && (
+            <div className={styles.refPhoneNotice}>
+              <span className={styles.refPhoneLabel}>Número actualmente vinculado</span>
+              <span className={styles.refPhoneValue}>{formatearTelefonoVisual(usuario.telefono)}</span>
+              <p className={styles.refPhoneSub}>
+                Para cambiarlo, enviá el mensaje desde tu nueva cuenta de WhatsApp. Se actualizará automáticamente.
+              </p>
+            </div>
+          )}
+
+          {loading ? (
+            <div className={styles.twoColGrid} aria-hidden="true" style={{ opacity: 0.85 }}>
+              <div className={styles.qrCol}>
+                <div className={styles.qrContainer}>
+                  <Skeleton variant="rounded" width="100%" height={200} borderRadius={16} style={{ maxWidth: 200, aspectRatio: '1/1' }} />
+                  <div style={{ marginTop: 12, width: '100%', display: 'flex', justifyContent: 'center' }}>
+                    <Skeleton variant="text" width="85%" height={12} style={{ maxWidth: 220 }} />
+                  </div>
+                </div>
               </div>
-            ) : (
-              <div className={`${styles.timerBadge} ${styles.timerExpired}`}>
-                <AlertCircle size={14} />
-                <span>El código expiró. Pedí uno nuevo para continuar.</span>
+              <div className={styles.detailsCol}>
+                <div className={styles.codeCard}>
+                  <Skeleton variant="text" width="70%" height={13} style={{ maxWidth: 160 }} />
+                  <div style={{ margin: '10px 0' }}>
+                    <Skeleton variant="text" width="60%" height={32} style={{ maxWidth: 140 }} />
+                  </div>
+                  <Skeleton variant="text" width="90%" height={12} />
+                </div>
+                <Skeleton variant="rounded" width="100%" height={44} borderRadius={12} />
               </div>
-            )}
-
-            <div className={styles.actionsWrap}>
-              {countdown > 0 ? (
-                <>
-                  <ButtonLink
-                    href={codigoData.link_whatsapp}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    variant="primary"
-                    size="md"
-                    fullWidth
-                    leftIcon={<MessageCircle size={18} />}
-                    className={styles.whatsappBrand}
-                  >
-                    Abrir en WhatsApp
-                  </ButtonLink>
-
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    fullWidth
-                    leftIcon={copied ? <Check size={16} color="var(--success)" /> : <Copy size={16} />}
-                    onClick={handleCopiarEnlace}
-                  >
-                    {copied ? '¡Enlace copiado!' : 'Copiar enlace directo'}
+            </div>
+          ) : apiError && !codigoData ? (
+            <div className={styles.errorBox}>
+              <p>{apiError}</p>
+              <Button
+                variant="secondary"
+                size="sm"
+                loading={loading}
+                leftIcon={<RefreshCw size={15} />}
+                onClick={cargarCodigo}
+                style={{ marginTop: 12 }}
+              >
+                Reintentar
+              </Button>
+              {showSkipButton && onSkip && (
+                <div className={styles.skipWrap}>
+                  <Button variant="ghost" size="sm" onClick={onSkip}>
+                    {skipLabel}
                   </Button>
-                </>
-              ) : (
-                <Button
-                  variant="primary"
-                  size="md"
-                  fullWidth
-                  loading={loading}
-                  leftIcon={<RefreshCw size={16} />}
-                  onClick={cargarCodigo}
-                >
-                  Generar nuevo código
-                </Button>
+                </div>
               )}
             </div>
-
-            {countdown > 0 && (
-              <div className={styles.waitingIndicator}>
-                <LunarLoader size={14} />
-                <span>Esperando que envíes el mensaje en WhatsApp...</span>
+          ) : codigoData ? (
+            <div className={styles.twoColGrid}>
+              {/* Columna Izquierda: QR */}
+              <div className={styles.qrCol}>
+                <div className={styles.qrContainer}>
+                  {qrDataUrl ? (
+                    <img
+                      src={qrDataUrl}
+                      alt="Código QR para vincular WhatsApp"
+                      className={styles.qrImage}
+                      loading="eager"
+                    />
+                  ) : (
+                    <div
+                      className={styles.qrImage}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        background: 'var(--surface-alt)',
+                      }}
+                    >
+                      <LunarLoader size={24} color="var(--primary)" />
+                    </div>
+                  )}
+                  <span className={styles.qrHint}>
+                    Escaneá el código QR con la cámara de tu celular para abrir WhatsApp
+                  </span>
+                </div>
               </div>
-            )}
 
-            {showSkipButton && onSkip && (
-              <div className={styles.skipWrap}>
-                <Button variant="ghost" size="sm" onClick={onSkip}>
-                  {skipLabel}
-                </Button>
+              {/* Columna Derecha: Código, temporizador, acciones */}
+              <div className={styles.detailsCol}>
+                <div className={styles.codeCard}>
+                  <div className={styles.codeLabel}>Código de vinculación único</div>
+                  <div className={styles.codeValue}>{codigoData.codigo}</div>
+                  <p className={styles.codeExplanation}>
+                    Al abrir el enlace, el mensaje ya incluirá este código. Solo tenés que presionar enviar.
+                  </p>
+                </div>
+
+                {countdown > 0 ? (
+                  <div className={styles.timerBadge}>
+                    <Clock size={14} />
+                    <span>Expira en {formatCountdown(countdown)}</span>
+                  </div>
+                ) : (
+                  <div className={`${styles.timerBadge} ${styles.timerExpired}`}>
+                    <AlertCircle size={14} />
+                    <span>El código expiró. Pedí uno nuevo para continuar.</span>
+                  </div>
+                )}
+
+                <div className={styles.actionsWrap}>
+                  {countdown > 0 ? (
+                    <>
+                      <ButtonLink
+                        href={codigoData.link_whatsapp}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        variant="primary"
+                        size="md"
+                        fullWidth
+                        leftIcon={<MessageCircle size={18} />}
+                        className={styles.whatsappBrand}
+                      >
+                        Abrir en WhatsApp
+                      </ButtonLink>
+
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        fullWidth
+                        leftIcon={
+                          <span key={copied ? 'copied' : 'copy'} className={styles.copyIconSwap}>
+                            {copied ? <Check size={16} color="var(--success)" /> : <Copy size={16} />}
+                          </span>
+                        }
+                        onClick={handleCopiarEnlace}
+                      >
+                        {copied ? '¡Enlace copiado!' : 'Copiar enlace directo'}
+                      </Button>
+                    </>
+                  ) : (
+                    <Button
+                      variant="primary"
+                      size="md"
+                      fullWidth
+                      loading={loading}
+                      leftIcon={<RefreshCw size={16} />}
+                      onClick={cargarCodigo}
+                    >
+                      Generar nuevo código
+                    </Button>
+                  )}
+                </div>
+
+                {countdown > 0 && (
+                  <div className={styles.waitingIndicator}>
+                    <LunarLoader size={14} />
+                    <span>Esperando que envíes el mensaje en WhatsApp...</span>
+                  </div>
+                )}
+
+                {showSkipButton && onSkip && (
+                  <div className={styles.skipWrap}>
+                    <Button variant="ghost" size="sm" onClick={onSkip}>
+                      {skipLabel}
+                    </Button>
+                  </div>
+                )}
               </div>
-            )}
-          </div>
+            </div>
+          ) : null}
         </div>
-      ) : null}
-    </div>
+      )}
+    </StepTransition>
   )
 }

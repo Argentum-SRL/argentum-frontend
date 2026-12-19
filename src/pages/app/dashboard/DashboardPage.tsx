@@ -36,7 +36,7 @@ import { sortBilleteras } from '@/lib/utils/billeteras.utils'
 import { nombreCuenta } from '@/lib/utils/cuentas.utils'
 import MovimientoAvatar from '@/components/ui/MovimientoAvatar'
 import MovimientoIconos from '@/components/transacciones/MovimientoIconos'
-import { EmptyState, WidgetErrorBoundary, BalanceCardSkeleton, DashboardListSkeleton, Button, ButtonLink, IconButton } from '@/components/ui'
+import { EmptyState, WidgetErrorBoundary, BalanceCardSkeleton, DashboardListSkeleton, Button, ButtonLink, IconButton, Collapsible } from '@/components/ui'
 import AvisosConfianza from '@/components/dashboard/AvisosConfianza/AvisosConfianza'
 import PlazosFijosVencidos from '@/components/billeteras/PlazosFijosVencidos'
 
@@ -554,40 +554,42 @@ export default function DashboardPage() {
 
   const bannersContent = (
     <>
-      {!usuario?.telefono_verificado && !bannerDismissed && (
-        <div className={`${styles.whatsappBanner} ${esCelular ? styles.whatsappBannerHero : ''}`}>
-          <Link to="/auth/verificar-telefono" className={styles.whatsappBannerMainLink}>
-            <div className={`${styles.whatsappBannerIconBox} ${esCelular ? styles.whatsappBannerIconBoxHero : ''}`}>
-              <MessageSquare size={esCelular ? 14 : 16} className={styles.whatsappBannerIcon} />
-            </div>
-            <div className={styles.whatsappBannerText}>
-              <div className={styles.whatsappBannerTitleRow}>
-                <span className={styles.whatsappBannerTitle} title="Vinculá tu WhatsApp">Vinculá tu WhatsApp</span>
-                <span className={styles.whatsappBannerBadge}>Nuevo</span>
+      {!usuario?.telefono_verificado && (
+        <Collapsible open={!bannerDismissed}>
+          <div className={`${styles.whatsappBanner} ${esCelular ? styles.whatsappBannerHero : ''}`}>
+            <Link to="/auth/verificar-telefono" className={styles.whatsappBannerMainLink}>
+              <div className={`${styles.whatsappBannerIconBox} ${esCelular ? styles.whatsappBannerIconBoxHero : ''}`}>
+                <MessageSquare size={esCelular ? 14 : 16} className={styles.whatsappBannerIcon} />
               </div>
-              <p className={styles.whatsappBannerSubtitle}>
-                Registrá gastos al instante enviando audios o mensajes a tu asistente inteligente.
-              </p>
+              <div className={styles.whatsappBannerText}>
+                <div className={styles.whatsappBannerTitleRow}>
+                  <span className={styles.whatsappBannerTitle} title="Vinculá tu WhatsApp">Vinculá tu WhatsApp</span>
+                  <span className={styles.whatsappBannerBadge}>Nuevo</span>
+                </div>
+                <p className={styles.whatsappBannerSubtitle}>
+                  Registrá gastos al instante enviando audios o mensajes a tu asistente inteligente.
+                </p>
+              </div>
+              <div className={styles.whatsappBannerActionMobile}>
+                <span className={styles.whatsappBannerActionMobileText}>Vincular</span>
+                <ChevronRight size={14} className={styles.whatsappBannerArrow} />
+              </div>
+            </Link>
+            <div className={styles.whatsappBannerActionsDesktop}>
+              <ButtonLink to="/auth/verificar-telefono" variant="primary" size="sm" shape="pill">
+                Vincular ahora
+              </ButtonLink>
             </div>
-            <div className={styles.whatsappBannerActionMobile}>
-              <span className={styles.whatsappBannerActionMobileText}>Vincular</span>
-              <ChevronRight size={14} className={styles.whatsappBannerArrow} />
-            </div>
-          </Link>
-          <div className={styles.whatsappBannerActionsDesktop}>
-            <ButtonLink to="/auth/verificar-telefono" variant="primary" size="sm" shape="pill">
-              Vincular ahora
-            </ButtonLink>
+            <IconButton
+              variant="close"
+              size="sm"
+              className={esCelular ? styles.whatsappBannerDismissHero : styles.whatsappBannerDismiss}
+              onClick={handleDismissBanner}
+              aria-label="Cerrar aviso"
+              title="Cerrar aviso"
+            />
           </div>
-          <IconButton
-            variant="close"
-            size="sm"
-            className={esCelular ? styles.whatsappBannerDismissHero : styles.whatsappBannerDismiss}
-            onClick={handleDismissBanner}
-            aria-label="Cerrar aviso"
-            title="Cerrar aviso"
-          />
-        </div>
+        </Collapsible>
       )}
 
       <AvisosConfianza
@@ -701,34 +703,38 @@ export default function DashboardPage() {
                 loadingSubcategorias ? (
                   <DashboardListSkeleton variant="categoria" count={4} />
                 ) : (
-                  <SubcategoriasChart 
-                    data={subcategoriasData} 
-                    showPercent={showChartPercent} 
-                    parentCategoryName={selectedCategoria.nombre}
-                    parentCategoryId={selectedCategoria.id}
-                    moneda={moneda}
-                  />
+                  <div key={`sub-${selectedCategoria.id}-${moneda}-${showChartPercent}`} className={styles.contentIn}>
+                    <SubcategoriasChart 
+                      data={subcategoriasData} 
+                      showPercent={showChartPercent} 
+                      parentCategoryName={selectedCategoria.nombre}
+                      parentCategoryId={selectedCategoria.id}
+                      moneda={moneda}
+                    />
+                  </div>
                 )
               ) : (
                 loading ? (
                   <DashboardListSkeleton variant="categoria" count={4} />
                 ) : (
-                  <CategoriasChart
-                    data={data?.gastos_por_categoria?.[moneda === 'ARS' ? 'ars' : 'usd'] ?? []}
-                    totalServidor={
-                      moneda === 'ARS'
-                        ? data?.gastos_por_categoria?.total_ars
-                        : data?.gastos_por_categoria?.total_usd
-                    }
-                    restoServidor={
-                      moneda === 'ARS'
-                        ? data?.gastos_por_categoria?.resto_ars
-                        : data?.gastos_por_categoria?.resto_usd
-                    }
-                    showPercent={showChartPercent}
-                    moneda={moneda}
-                    onSelectCategory={(id, nombre) => setSelectedCategoria({ id, nombre })}
-                  />
+                  <div key={`cat-${moneda}-${showChartPercent}`} className={styles.contentIn}>
+                    <CategoriasChart
+                      data={data?.gastos_por_categoria?.[moneda === 'ARS' ? 'ars' : 'usd'] ?? []}
+                      totalServidor={
+                        moneda === 'ARS'
+                          ? data?.gastos_por_categoria?.total_ars
+                          : data?.gastos_por_categoria?.total_usd
+                      }
+                      restoServidor={
+                        moneda === 'ARS'
+                          ? data?.gastos_por_categoria?.resto_ars
+                          : data?.gastos_por_categoria?.resto_usd
+                      }
+                      showPercent={showChartPercent}
+                      moneda={moneda}
+                      onSelectCategory={(id, nombre) => setSelectedCategoria({ id, nombre })}
+                    />
+                  </div>
                 )
               )}
             </div>
@@ -762,7 +768,7 @@ export default function DashboardPage() {
                 }
                 const topPagos = pagosFiltrados.length <= 6 ? pagosFiltrados : pagosFiltrados.slice(0, 5)
                 return (
-                  <div ref={pagosListRef} className={styles.list}>
+                  <div key={`pagos-${moneda}`} ref={pagosListRef} className={`${styles.list} ${styles.contentIn}`}>
                     {topPagos.map((p) => {
                       const isFactura = p.tipo === 'factura'
                       const isFacturaPagada = isFactura && p.estado_factura === 'pagada'
@@ -895,7 +901,7 @@ export default function DashboardPage() {
                   )
                 }
                 return (
-                  <div ref={movsListRef} className={styles.list}>
+                  <div key={`movs-${moneda}`} ref={movsListRef} className={`${styles.list} ${styles.contentIn}`}>
                     {movsFiltrados.map((m) => {
                       const isMeta = Boolean(
                         m.movimiento_meta_id ||

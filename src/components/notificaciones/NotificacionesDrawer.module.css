@@ -136,6 +136,7 @@
 /* ── Agrupadores de Fecha ────────────────────────────────────────────────── */
 .group {
   margin-bottom: 8px;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 .groupTitle {
@@ -585,6 +586,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .scrollArea,
+  .group,
   .actionTextBtn,
   .cardCollapseWrap,
   .card,

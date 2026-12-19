@@ -739,7 +739,7 @@ export default function PresupuestoDetailModal({
                       />
                     </div>
                   ) : (
-                    <div className={styles.txList}>
+                    <div key="tx-loaded" className={styles.txList}>
                       {transacciones.map(t => {
                         const catName = categorias.find(c => c.id === t.categoria_id)?.nombre || t.subcategoria?.nombre || 'Gasto'
                         const billeteraName = billeteras
@@ -804,7 +804,7 @@ export default function PresupuestoDetailModal({
                       />
                     </div>
                   ) : (
-                    <div className={styles.historyList}>
+                    <div key="history-loaded" className={styles.historyList}>
                       {presupuesto?.sugerencia_limite && (
                         <div className={styles.suggestionBanner}>
                           <AlertCircle size={20} className={styles.suggestionIcon} />

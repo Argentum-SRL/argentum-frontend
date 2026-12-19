@@ -142,6 +142,12 @@
   flex-direction: column;
 }
 
+.dayGroupsList {
+  display: flex;
+  flex-direction: column;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
+}
+
 .loadingMore {
   padding: var(--space-lg) var(--space-xl);
   text-align: center;
@@ -180,6 +186,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .tabContent,
+  .dayGroupsList,
   .pendientesBanner,
   .pendientesLink {
     transition: none;

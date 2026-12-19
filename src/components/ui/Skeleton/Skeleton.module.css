@@ -415,7 +415,7 @@
   padding: 16px 20px;
   min-height: 72px;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--summary-cols, 3), minmax(0, 1fr));
   gap: 16px;
   width: 100%;
   max-width: 100%;
@@ -429,7 +429,7 @@
   padding: var(--space-md) var(--space-lg);
   min-height: 72px;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--summary-cols, 3), minmax(0, 1fr));
   gap: 12px;
   align-items: center;
   width: 100%;
@@ -440,8 +440,9 @@
 .summaryBarMobileCard {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 18px;
-  padding: var(--space-lg) var(--space-xl);
+  border-radius: 20px;
+  padding: var(--space-lg);
+  box-shadow: var(--elevation-sm);
   min-height: 108px;
   display: flex;
   flex-direction: column;
@@ -691,17 +692,9 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: var(--space-md);
   padding-bottom: 8px;
   border-bottom: 1px solid var(--border);
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 100%;
-}
-
-.tarjetaSummaryDates {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
   box-sizing: border-box;
   width: 100%;
   max-width: 100%;

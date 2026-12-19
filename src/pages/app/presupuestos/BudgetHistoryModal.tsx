@@ -83,7 +83,7 @@ export default function BudgetHistoryModal({
               description="Aún no hay historial para este presupuesto."
             />
           ) : (
-            <div className={styles.historyList}>
+            <div key="history-loaded" className={styles.historyList}>
               {historial.map(h => (
                 <HistoryItem 
                   key={h.id} 

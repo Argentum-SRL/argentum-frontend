@@ -1228,12 +1228,13 @@ Para todas las tarjetas, secciones o bloques de informe que admitan plegado o de
 - **Cancelaciones limpias:** Los bloques `catch` de peticiones cancelables filtran `isRequestCanceled(err)` antes de mostrar error o disparar `sileo.error`.
 
 ### 29.3 Skeletons y Cero CLS (`ui/Skeleton`)
-- **Geometría fiel sin CLS:** Todo estado de carga inicial usa primitivas de `src/components/ui/Skeleton/` espejando la estructura real del contenido por rango (`celular`, `tablet`, `escritorio`) para evitar saltos de layout:
-  - `SummaryBarSkeleton` en pantallas con `PageSummaryBar` (`Billeteras`, `Presupuestos`, `Metas`, `NumerosPrincipales` en Análisis).
-  - `CardsGridSkeleton` en 2 columnas en Tablet (`768px–1023.98px`) y 3 en Escritorio (`>= 1024px`).
-  - `GoalsSkeleton` y `PresupuestosSkeleton` alineados al layout real mobile/desktop.
-  - Nunca mostrar el estado vacío full-bleed durante `loading` sin datos previos (`SuscripcionesPage`), ni retornar `null` o texto plano `"Cargando..."` en secciones con altura estructural.
-- **Contraste Dark Mode del shimmer:** El shimmer de `Skeleton.module.css` mantiene paridad dual `.dark` + `[data-theme="dark"]` iluminando hacia `--surface-3`, con cobertura completa de `@media (prefers-reduced-motion: reduce)`.
+- **Geometría fiel sin CLS (58 pantallas/bloques verificados 1:1):** Todo estado de carga inicial usa primitivas centralizadas en `src/components/ui/Skeleton/` (`Skeleton.tsx`, `SkeletonModulos.tsx` con `InsightsCardSkeleton`, `PresionFuturaSkeleton` e `InformeVisorSkeleton`, y `SkeletonAdmin.tsx`), espejando la estructura real del contenido por rango (`celular`, `tablet`, `escritorio`) para evitar saltos de layout:
+  - `SummaryBarSkeleton` con columnas dinámicas vía `--summary-cols` según `items` y `.summaryBarMobileCard` alineado a `.mobileSummaryCard` (`20px`, `var(--space-lg)`, `--elevation-sm`), usado en `Billeteras`, `Presupuestos`, `Metas`, `Transacciones`, `Suscripciones` y `NumerosPrincipales`.
+  - `CardsGridSkeleton` en 2 columnas en Tablet (`768px–1023.98px`), 3 en Escritorio (`>= 1024px`), variante `overlap` en móvil y `columns={1}` para secciones de columna única.
+  - `GoalsSkeleton`, `PresupuestosSkeleton`, `BilleteraDetalleSkeleton`, `TarjetaSummarySkeleton` y `OnboardingSkeleton` alineados 1:1 al layout real mobile/tablet/desktop.
+  - Nunca mostrar el estado vacío full-bleed durante `loading` sin datos previos (`SuscripcionesPage`), ni retornar `null` o texto plano `"Cargando..."` en secciones con altura estructural (`ConsejoCard` entra con `<Collapsible>` sin salto brusco).
+- **Regla anti-overflow 320px en skeletons:** Quedan prohibidos los anchos fijos `> 100px` tanto en CSS (`width: Npx`) como en props JSX (`width={N}` / `width="Npx"`) dentro de `Skeleton.tsx`, `SkeletonModulos.tsx` y `SkeletonAdmin.tsx`; usar porcentajes relativos con `maxWidth` o layouts fluidos.
+- **Entrada suave y contraste Dark Mode:** La salida de skeleton hacia contenido real usa `argentumContentIn` (`var(--motion-content) var(--ease-out)` con `animation: none` en `prefers-reduced-motion: reduce`), y el shimmer de `Skeleton.module.css` mantiene paridad dual `.dark` + `[data-theme="dark"]` iluminando hacia `--surface-3`.
 
 ### 29.4 Anti Doble Envío y Bloqueo de Cierre en Modales
 - **Guarda en toda mutación y descarga:** Tanto `<form onSubmit>` (`R44.4`) como handlers `onClick` asíncronos (exportaciones, pagos, toggles de fila/tarjeta y descargas) mantienen estado `loading`/por-ítem y guarda temprana `if (loading) return` para evitar doble envío o doble tap.

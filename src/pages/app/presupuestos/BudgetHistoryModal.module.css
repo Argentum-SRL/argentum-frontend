@@ -87,6 +87,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--modal-field-gap);
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 .historyItem {
@@ -195,6 +196,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .historyBody,
+  .historyList,
   .historyItem,
   .progressBar {
     transition: none;

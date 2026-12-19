@@ -25,5 +25,9 @@ export {
 } from './Skeleton'
 export {
   InsightsCardSkeleton,
+  PresionFuturaSkeleton,
+  InformeVisorSkeleton,
   type InsightsCardSkeletonProps,
+  type PresionFuturaSkeletonProps,
+  type InformeVisorSkeletonProps,
 } from './SkeletonModulos'

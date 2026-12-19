@@ -185,7 +185,11 @@ export {
   PerfilSeguridadSkeleton,
   PerfilNotificacionesSkeleton,
   InsightsCardSkeleton,
+  PresionFuturaSkeleton,
+  InformeVisorSkeleton,
   type InsightsCardSkeletonProps,
+  type PresionFuturaSkeletonProps,
+  type InformeVisorSkeletonProps,
   type SkeletonProps,
 } from './Skeleton'
 export {

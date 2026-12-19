@@ -10,7 +10,7 @@ import {
   HelpCircle,
   Edit3,
 } from '@/components/ui/icons';
-import { Button, MontoInput, StepTransition, Switch, TextoConAyuda, type StepTransitionDirection } from '@/components/ui';
+import { Button, MontoInput, Skeleton, StepTransition, Switch, TextoConAyuda, type StepTransitionDirection } from '@/components/ui';
 import SegmentedControl from '@/components/ui/SegmentedControl';
 import type { InflacionEsperadaData, ConvenienciaResult as IConvenienciaResult } from '@/types/tools';
 import { MAX_MONTO_INTEGRIDAD } from '@/lib/constants/limits';
@@ -686,11 +686,13 @@ export const ConvenienciaForm: React.FC<ConvenienciaFormProps> = ({
                         </div>
                       ) : (
                         <span className={cStyles.fieldHint}>
-                          {ipcLoading
-                            ? 'Cargando proyección mensual…'
-                            : ipcData?.meses?.length
-                            ? `Usamos la proyección mes a mes (${formatPorcentaje(ipcData.valor_mensual)} el primer mes).`
-                            : 'Usamos la proyección mensual automática.'}
+                          {ipcLoading ? (
+                            <Skeleton variant="text" width="60%" height={14} />
+                          ) : ipcData?.meses?.length ? (
+                            `Usamos la proyección mes a mes (${formatPorcentaje(ipcData.valor_mensual)} el primer mes).`
+                          ) : (
+                            'Usamos la proyección mensual automática.'
+                          )}
                         </span>
                       )}
                     </div>

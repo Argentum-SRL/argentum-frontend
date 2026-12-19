@@ -1,6 +1,7 @@
 import { memo } from 'react'
-import { Skeleton } from './Skeleton'
+import { Skeleton, SummaryBarSkeleton } from './Skeleton'
 import styles from './Skeleton.module.css'
+import modulosStyles from './SkeletonModulos.module.css'
 
 export interface InsightsCardSkeletonProps {
   variant?: 'finDeMes' | 'perfilFinanciero'
@@ -82,3 +83,70 @@ export const InsightsCardSkeleton = memo(function InsightsCardSkeleton({
   )
 })
 InsightsCardSkeleton.displayName = 'InsightsCardSkeleton'
+
+export interface PresionFuturaSkeletonProps {
+  className?: string
+}
+
+/**
+ * Esqueleto estructural para PresionFuturaCard (proyección de cuotas futuras).
+ */
+export const PresionFuturaSkeleton = memo(function PresionFuturaSkeleton({
+  className = '',
+}: PresionFuturaSkeletonProps) {
+  return (
+    <div
+      role="status"
+      aria-label="Cargando proyección de cuotas..."
+      className={`${modulosStyles.presionFuturaWrapper} ${className}`.trim()}
+    >
+      <span className={styles.srOnly}>Cargando proyección de cuotas...</span>
+      <div className={modulosStyles.presionFuturaCard} aria-hidden="true">
+        <div className={modulosStyles.presionFuturaHeader}>
+          <div className={modulosStyles.presionFuturaHeaderLeft}>
+            <Skeleton variant="text" width="45%" height={14} />
+            <Skeleton variant="text" width="65%" height={11} />
+          </div>
+          <div className={modulosStyles.presionFuturaHeaderRight}>
+            <Skeleton variant="text" width={70} height={10} />
+            <Skeleton variant="text" width={80} height={14} />
+          </div>
+        </div>
+        <div className={modulosStyles.presionFuturaMonths}>
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className={modulosStyles.presionFuturaMonthRow}>
+              <Skeleton variant="text" width={50} height={12} />
+              <Skeleton variant="rounded" width="100%" height={7} borderRadius={9999} style={{ flex: 1 }} />
+              <Skeleton variant="text" width={65} height={12} />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+})
+PresionFuturaSkeleton.displayName = 'PresionFuturaSkeleton'
+
+export interface InformeVisorSkeletonProps {
+  className?: string
+}
+
+/**
+ * Esqueleto estructural para el visor de bloques de MisInformesTab.
+ */
+export const InformeVisorSkeleton = memo(function InformeVisorSkeleton({
+  className = '',
+}: InformeVisorSkeletonProps) {
+  return (
+    <div
+      role="status"
+      aria-label="Cargando bloques del informe..."
+      className={`${modulosStyles.informeVisorSkeleton} ${className}`.trim()}
+    >
+      <span className={styles.srOnly}>Cargando bloques del informe...</span>
+      <SummaryBarSkeleton items={3} mobileVariant="strip" />
+      <Skeleton variant="rounded" width="100%" height={240} borderRadius={18} />
+    </div>
+  )
+})
+InformeVisorSkeleton.displayName = 'InformeVisorSkeleton'

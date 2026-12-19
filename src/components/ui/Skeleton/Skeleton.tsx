@@ -1,6 +1,7 @@
 import React, { memo } from 'react'
 import { useViewport } from '@/hooks/useViewport'
 import styles from './Skeleton.module.css'
+import modulosStyles from './SkeletonModulos.module.css'
 
 export interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
   variant?: 'text' | 'circular' | 'rounded' | 'rectangular'
@@ -467,12 +468,15 @@ export const SummaryBarSkeleton = memo(function SummaryBarSkeleton({
     )
   }
 
+  const summaryColsStyle = { '--summary-cols': items } as React.CSSProperties
+
   if (esCelular && mobileVariant === 'strip') {
     return (
       <div
         role="status"
         aria-label="Cargando resumen..."
         className={`${styles.summaryBarMobileStrip} ${className}`.trim()}
+        style={summaryColsStyle}
       >
         <span className={styles.srOnly}>Cargando resumen...</span>
         {Array.from({ length: items }).map((_, i) => (
@@ -490,6 +494,7 @@ export const SummaryBarSkeleton = memo(function SummaryBarSkeleton({
       role="status"
       aria-label="Cargando resumen..."
       className={`${styles.summaryBarSkeleton} ${className}`.trim()}
+      style={summaryColsStyle}
     >
       <span className={styles.srOnly}>Cargando resumen...</span>
       {Array.from({ length: items }).map((_, i) => (
@@ -656,35 +661,40 @@ export const TarjetaSummarySkeleton = memo(function TarjetaSummarySkeleton({
     >
       <span className={styles.srOnly}>Cargando resumen de tarjeta...</span>
 
-      {/* Navegador de mes */}
-      <div className={styles.tarjetaSummaryNav}>
+      {/* Navegador de mes con bloque de fechas centrado */}
+      <div className={styles.tarjetaSummaryNav} aria-hidden="true">
         <Skeleton variant="circular" width={28} height={28} />
-        <Skeleton variant="text" width="50%" height={16} />
+        <div className={modulosStyles.tarjetaSummaryNavCenter}>
+          <Skeleton variant="text" width="50%" height={16} />
+          <div className={modulosStyles.tarjetaSummaryFechasBlock}>
+            <Skeleton variant="text" width="76%" height={12} />
+            <Skeleton variant="text" width="54%" height={11} />
+          </div>
+        </div>
         <Skeleton variant="circular" width={28} height={28} />
       </div>
 
-      {/* Total a pagar */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', alignItems: 'center', padding: '12px 0' }}>
+      {/* Total a pagar y acción principal */}
+      <div className={modulosStyles.tarjetaSummaryTotal} aria-hidden="true">
         <Skeleton variant="text" width="35%" height={12} />
         <Skeleton variant="text" width="60%" height={28} />
         <Skeleton variant="text" width="40%" height={14} />
       </div>
-
-      {/* Fechas de cierre y vencimiento */}
-      <div className={styles.tarjetaSummaryDates}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', background: 'var(--surface-alt)', padding: '12px', borderRadius: '12px' }}>
-          <Skeleton variant="text" width="50%" height={11} />
-          <Skeleton variant="text" width="75%" height={14} />
-        </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', background: 'var(--surface-alt)', padding: '12px', borderRadius: '12px' }}>
-          <Skeleton variant="text" width="50%" height={11} />
-          <Skeleton variant="text" width="75%" height={14} />
-        </div>
+      <div className={styles.tarjetaSummaryActions} aria-hidden="true">
+        <Skeleton variant="rounded" width="100%" height={40} borderRadius={10} />
       </div>
 
-      {/* Botones de acción */}
-      <div className={styles.tarjetaSummaryActions}>
-        <Skeleton variant="rounded" width="100%" height={40} borderRadius={10} />
+      {/* Filas de consumos al pie */}
+      <div className={modulosStyles.tarjetaSummaryConsumos} aria-hidden="true">
+        {[0, 1].map((i) => (
+          <div key={i} className={modulosStyles.tarjetaSummaryConsumoRow}>
+            <div className={styles.txInfoSkeleton}>
+              <Skeleton variant="text" width={i === 0 ? '58%' : '46%'} height={14} />
+              <Skeleton variant="text" width={i === 0 ? '36%' : '30%'} height={12} />
+            </div>
+            <Skeleton variant="text" width="64px" height={14} />
+          </div>
+        ))}
       </div>
     </div>
   )

@@ -4,7 +4,7 @@ import tarjetaService from '@/services/tarjeta.service'
 import { CreditCard, Calendar } from '@/components/ui/icons'
 import { formatMonto, formatMontoCorto } from '@/utils/format'
 import { MontoFit } from '@/components/ui/MontoFit/MontoFit'
-import { Skeleton } from '@/components/ui'
+import { PresionFuturaSkeleton } from '@/components/ui/Skeleton'
 import styles from './PresionFuturaCard.module.css'
 
 interface Props {
@@ -187,33 +187,3 @@ export const PresionFuturaCard: React.FC<Props> = ({
     </div>
   )
 }
-
-const PresionFuturaSkeleton: React.FC = () => (
-  <div
-    role="status"
-    aria-label="Cargando proyección de cuotas..."
-    className={styles.summaryContainer}
-  >
-    <div className={styles.skeletonCard} aria-hidden="true">
-      <div className={styles.cardHeader}>
-        <div className={styles.headerLeft}>
-          <Skeleton variant="text" width="45%" height={14} />
-          <Skeleton variant="text" width="65%" height={11} />
-        </div>
-        <div className={styles.headerRight}>
-          <Skeleton variant="text" width={70} height={10} />
-          <Skeleton variant="text" width={80} height={14} />
-        </div>
-      </div>
-      <div className={styles.monthsList}>
-        {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className={styles.monthRow}>
-            <Skeleton variant="text" width={50} height={12} />
-            <Skeleton variant="rounded" width="100%" height={7} borderRadius={9999} style={{ flex: 1 }} />
-            <Skeleton variant="text" width={65} height={12} />
-          </div>
-        ))}
-      </div>
-    </div>
-  </div>
-)

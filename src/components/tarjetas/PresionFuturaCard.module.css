@@ -7,6 +7,7 @@
   flex-direction: column;
   gap: 12px;
   width: 100%;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 .summaryContainerMulti {
@@ -239,19 +240,6 @@
   line-height: 1.35;
 }
 
-/* ── Skeleton Loading ───────────────────────────────────────────── */
-.skeletonCard {
-  background: var(--surface);
-  border-radius: 16px;
-  border: 1px solid var(--border);
-  padding: var(--space-lg);
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  width: 100%;
-  box-sizing: border-box;
-}
-
 @media (max-width: 767.98px) {
   .card {
     padding: var(--space-lg);
@@ -277,13 +265,12 @@
   }
 }
 
-.summaryContainerMulti,
 .emptyCard {
   animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .summaryContainerMulti,
+  .summaryContainer,
   .emptyCard,
   .card,
   .monthRow,

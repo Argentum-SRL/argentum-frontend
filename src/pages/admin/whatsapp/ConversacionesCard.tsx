@@ -6,10 +6,12 @@ import {
   Collapsible,
   EmptyState,
   SelectInput,
+  Skeleton,
   TableSkeleton,
   type SelectOption,
 } from '@/components/ui'
 import { useScrollFade } from '@/hooks/useScrollFade'
+import { useViewport } from '@/hooks/useViewport'
 import {
   formatearFechaHoraCortaAr,
   rangoPagina,
@@ -93,6 +95,7 @@ export const ConversacionesCard: React.FC<ConversacionesCardProps> = ({
 }) => {
   const [expandida, setExpandida] = useState(true)
   const tableWrapRef = useRef<HTMLDivElement>(null)
+  const { esCelular } = useViewport()
 
   const itemsConv = convs?.items ?? []
   const cantidadConvs = convs?.total ?? 0
@@ -135,7 +138,29 @@ export const ConversacionesCard: React.FC<ConversacionesCardProps> = ({
           </div>
 
           {loadingConvs ? (
-            <TableSkeleton rows={5} cols={6} />
+            esCelular ? (
+              <div
+                role="status"
+                aria-label="Cargando historial de conversaciones"
+                className={styles.mobileList}
+              >
+                <span className={styles.srOnly}>Cargando historial de conversaciones</span>
+                {[0, 1, 2, 3].map((i) => (
+                  <div key={i} className={styles.mobileConvItem} aria-hidden="true">
+                    <div className={styles.mobileConvTop}>
+                      <Skeleton variant="text" width="52%" height={14} />
+                      <Skeleton variant="text" width="26%" height={12} />
+                    </div>
+                    <div className={styles.mobileConvMeta}>
+                      <Skeleton variant="text" width="70%" height={12} />
+                    </div>
+                    <Skeleton variant="text" width="88%" height={13} />
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <TableSkeleton rows={5} cols={6} />
+            )
           ) : itemsConv.length === 0 ? (
             <EmptyState
               variant="compact"

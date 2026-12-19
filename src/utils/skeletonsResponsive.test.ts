@@ -264,12 +264,12 @@ describe('Skeletons responsive y mirroring (fase_g3_skeletons_responsive)', () =
 
     const presionTsx = fs.readFileSync(path.resolve(rootDir, 'src/components/tarjetas/PresionFuturaCard.tsx'), 'utf-8')
     const presionCss = fs.readFileSync(path.resolve(rootDir, 'src/components/tarjetas/PresionFuturaCard.module.css'), 'utf-8')
-    expect(presionTsx).toContain('<Skeleton')
+    expect(presionTsx).toContain('<PresionFuturaSkeleton')
     expect(presionCss).not.toContain('@keyframes skeletonPulse')
 
     const informesTsx = fs.readFileSync(path.resolve(rootDir, 'src/pages/app/analisis/MisInformesTab.tsx'), 'utf-8')
     expect(informesTsx).toContain('<CardsGridSkeleton')
-    expect(informesTsx).toContain('<SummaryBarSkeleton')
+    expect(informesTsx).toContain('<InformeVisorSkeleton')
     expect(informesTsx).not.toContain('>Cargando bloques del informe...<')
     expect(informesTsx).not.toContain('>Cargando tus informes...<')
 
@@ -495,5 +495,105 @@ describe('Skeletons responsive y mirroring (fase_g3_skeletons_responsive)', () =
 
     const adminCss = fs.readFileSync(path.resolve(rootDir, 'src/components/ui/Skeleton/SkeletonAdmin.module.css'), 'utf-8')
     expect(adminCss).not.toContain('.filtersGrid')
+  })
+
+  it('SummaryBarSkeleton usa --summary-cols dinámico y .summaryBarMobileCard alinea radio 20px, padding --space-lg y --elevation-sm', () => {
+    const skTsx = fs.readFileSync(path.resolve(rootDir, 'src/components/ui/Skeleton/Skeleton.tsx'), 'utf-8')
+    expect(skTsx).toContain("'--summary-cols': items")
+
+    const skCss = fs.readFileSync(path.resolve(rootDir, 'src/components/ui/Skeleton/Skeleton.module.css'), 'utf-8')
+    const barBlock = skCss.match(/\.summaryBarSkeleton\s*\{([^}]+)\}/)
+    expect(barBlock).not.toBeNull()
+    expect(barBlock![1]).toContain('repeat(var(--summary-cols, 3), minmax(0, 1fr))')
+
+    const mobileCardBlock = skCss.match(/\.summaryBarMobileCard\s*\{([^}]+)\}/)
+    expect(mobileCardBlock).not.toBeNull()
+    expect(mobileCardBlock![1]).toContain('border-radius: 20px')
+    expect(mobileCardBlock![1]).toContain('padding: var(--space-lg)')
+    expect(mobileCardBlock![1]).toContain('box-shadow: var(--elevation-sm)')
+  })
+
+  it('PresionFuturaCard importa PresionFuturaSkeleton desde ui/Skeleton y MisInformesTab usa InformeVisorSkeleton consolidado', () => {
+    const modulos = fs.readFileSync(path.resolve(rootDir, 'src/components/ui/Skeleton/SkeletonModulos.tsx'), 'utf-8')
+    expect(modulos).toContain('export const PresionFuturaSkeleton')
+    expect(modulos).toContain('export const InformeVisorSkeleton')
+
+    const skIndex = fs.readFileSync(path.resolve(rootDir, 'src/components/ui/Skeleton/index.ts'), 'utf-8')
+    expect(skIndex).toContain('PresionFuturaSkeleton')
+    expect(skIndex).toContain('InformeVisorSkeleton')
+
+    const uiIndex = fs.readFileSync(path.resolve(rootDir, 'src/components/ui/index.ts'), 'utf-8')
+    expect(uiIndex).toContain('PresionFuturaSkeleton')
+    expect(uiIndex).toContain('InformeVisorSkeleton')
+
+    const presion = fs.readFileSync(path.resolve(rootDir, 'src/components/tarjetas/PresionFuturaCard.tsx'), 'utf-8')
+    expect(presion).toMatch(/import\s*\{[^}]*PresionFuturaSkeleton[^}]*\}\s*from\s*['"]@\/components\/ui\/Skeleton['"]/)
+    expect(presion).not.toContain('const PresionFuturaSkeleton')
+
+    const informes = fs.readFileSync(path.resolve(rootDir, 'src/pages/app/analisis/MisInformesTab.tsx'), 'utf-8')
+    expect(informes).toContain('<InformeVisorSkeleton')
+    expect(informes).toContain('loadingList || informes.length > 0')
+  })
+
+  it('ConvenienciaForm.tsx ya no contiene el literal Cargando proyección mensual y usa Skeleton', () => {
+    const conv = fs.readFileSync(path.resolve(rootDir, 'src/components/tools/ConvenienciaForm.tsx'), 'utf-8')
+    expect(conv).not.toContain('Cargando proyección mensual')
+    expect(conv).toContain('<Skeleton variant="text" width="60%" height={14} />')
+  })
+
+  it('Pulido P2: TarjetaSummarySkeleton, ConsejoCard Collapsible, CategoriaSelector subcatSkeleton y ConversacionesCard móvil', () => {
+    const skTsx = fs.readFileSync(path.resolve(rootDir, 'src/components/ui/Skeleton/Skeleton.tsx'), 'utf-8')
+    expect(skTsx).toContain('tarjetaSummaryFechasBlock')
+    expect(skTsx).toContain('tarjetaSummaryConsumos')
+
+    const consejo = fs.readFileSync(path.resolve(rootDir, 'src/components/dashboard/ConsejoCard/ConsejoCard.tsx'), 'utf-8')
+    expect(consejo).toContain('<Collapsible open={Boolean(consejo)}>')
+
+    const catSel = fs.readFileSync(path.resolve(rootDir, 'src/components/ui/CategoriaSelector/CategoriaSelector.tsx'), 'utf-8')
+    expect(catSel).toContain('className={styles.subcatSkeleton}')
+
+    const convs = fs.readFileSync(path.resolve(rootDir, 'src/pages/admin/whatsapp/ConversacionesCard.tsx'), 'utf-8')
+    expect(convs).toContain('useViewport')
+    expect(convs).toContain('esCelular ?')
+    expect(convs).toContain('<Skeleton variant="text"')
+  })
+
+  it('argentumContentIn está aplicado en TransaccionesPage, BudgetHistoryModal, PresupuestoDetailModal, NotificacionesDrawer y PresionFuturaCard', () => {
+    const txCss = fs.readFileSync(path.resolve(rootDir, 'src/pages/app/transacciones/TransaccionesPage.module.css'), 'utf-8')
+    expect(txCss).toMatch(/\.dayGroupsList\s*\{[^}]*argentumContentIn/)
+
+    const histCss = fs.readFileSync(path.resolve(rootDir, 'src/pages/app/presupuestos/BudgetHistoryModal.module.css'), 'utf-8')
+    expect(histCss).toMatch(/\.historyList\s*\{[^}]*argentumContentIn/)
+
+    const detCss = fs.readFileSync(path.resolve(rootDir, 'src/components/presupuestos/PresupuestoDetailModal.module.css'), 'utf-8')
+    expect(detCss).toMatch(/\.txList,\s*\.historyList\s*\{[^}]*argentumContentIn/)
+
+    const notifCss = fs.readFileSync(path.resolve(rootDir, 'src/components/notificaciones/NotificacionesDrawer.module.css'), 'utf-8')
+    expect(notifCss).toMatch(/\.group\s*\{[^}]*argentumContentIn/)
+
+    const presionCss = fs.readFileSync(path.resolve(rootDir, 'src/components/tarjetas/PresionFuturaCard.module.css'), 'utf-8')
+    expect(presionCss).toMatch(/\.summaryContainer\s*\{[^}]*argentumContentIn/)
+  })
+
+  it('SkeletonModulos.tsx y SkeletonModulos.module.css cumplen la regla de 0 width > 100 fijo', () => {
+    const tsx = fs.readFileSync(path.resolve(rootDir, 'src/components/ui/Skeleton/SkeletonModulos.tsx'), 'utf-8')
+    const regexAnchoFijoJsx = /\bwidth\s*=\s*(?:\{\s*(\d+)\s*\}|["'](\d+)px["'])/g
+    const hallazgosJsx: number[] = []
+    let mJsx
+    while ((mJsx = regexAnchoFijoJsx.exec(tsx)) !== null) {
+      const px = parseInt(mJsx[1] ?? mJsx[2], 10)
+      if (px > 100) hallazgosJsx.push(px)
+    }
+    expect(hallazgosJsx).toEqual([])
+
+    const css = fs.readFileSync(path.resolve(rootDir, 'src/components/ui/Skeleton/SkeletonModulos.module.css'), 'utf-8')
+    const regexCss = /(?:^|[^-])\bwidth:\s*(\d+)px/g
+    const hallazgosCss: number[] = []
+    let mCss
+    while ((mCss = regexCss.exec(css)) !== null) {
+      const px = parseInt(mCss[1], 10)
+      if (px > 100) hallazgosCss.push(px)
+    }
+    expect(hallazgosCss).toEqual([])
   })
 })

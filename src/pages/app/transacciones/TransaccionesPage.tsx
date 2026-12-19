@@ -791,7 +791,7 @@ export default function TransaccionesPage() {
                     onActionClick={hasActiveFilters ? handleClearFilters : openNewTransaccion}
                   />
                 ) : (
-                  <>
+                  <div className={styles.dayGroupsList}>
                     {grupos.map(([fecha, movs]) => (
                       <DayGroup
                         key={fecha}
@@ -821,7 +821,7 @@ export default function TransaccionesPage() {
                         Llegaste al final de las transacciones
                       </div>
                     )}
-                  </>
+                  </div>
                 )}
               </>
             )}

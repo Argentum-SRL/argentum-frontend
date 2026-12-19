@@ -10,7 +10,7 @@ import { getErrorMessage } from '@/utils/errorMessages'
 import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
 import { useBorrador } from '@/hooks/useBorrador'
 import modalStyles from '@/components/ui/Modal/Modal.module.css'
-import { DateInput, EmptyState, MontoFit, Button, IconButton, ModalFooter, Input } from '@/components/ui'
+import { DateInput, EmptyState, MontoFit, Button, IconButton, ModalFooter, Input, StepTransition, type StepTransitionDirection } from '@/components/ui'
 import { useSimularSuscripcion } from './useSimularSuscripcion'
 import MontoInput from '@/components/ui/MontoInput/MontoInput'
 import SegmentedControl from '@/components/ui/SegmentedControl'
@@ -319,6 +319,7 @@ export default function SuscripcionModal({
 
   const {
     step,
+    slideDirection,
     searchQuery,
     servicioId,
     nombre,
@@ -335,6 +336,7 @@ export default function SuscripcionModal({
     isSubmitting,
     isEditingName,
   } = state
+  const stepDirection: StepTransitionDirection = slideDirection === 'back' ? 'backward' : 'forward'
 
   const [prevOpen, setPrevOpen] = useState(open)
   const [prevSuscripcion, setPrevSuscripcion] = useState(suscripcion)
@@ -538,12 +540,6 @@ export default function SuscripcionModal({
     dispatch({ type: 'SET_STEP', step: 3, direction: 'forward' })
   }
 
-  const getSlideClass = (slideStep: 1 | 2 | 3) => {
-    if (step === slideStep) return styles.slideVisible
-    if (slideStep < step) return styles.slideExitLeft
-    return styles.slideEnterRight
-  }
-
   const handleCommitName = async (newName: string) => {
     const trimmed = newName.trim()
     if (!trimmed) {
@@ -678,10 +674,8 @@ export default function SuscripcionModal({
         {/* Contenedor con transición de slides y altura adaptativa */}
         <div ref={slidesRef} className={styles.slidesContainer} data-modal-frame>
           {/* ── PASO 1: PICKER (Catálogo de Servicios) ── */}
-          <div
-            className={`${styles.slide} ${getSlideClass(1)}`}
-            data-modal-frame
-          >
+          {step === 1 && (
+          <StepTransition stepKey={1} direction={stepDirection} className={styles.slide} data-modal-frame>
             <div className={styles.pickerBody}>
               {/* Header del picker */}
               <div className={styles.pickerHeader}>
@@ -804,13 +798,12 @@ export default function SuscripcionModal({
                 </>
               )}
             </div>
-          </div>
+          </StepTransition>
+          )}
 
           {/* ── PASO 2: MONTO Y MÉTODO DE COBRO ── */}
-          <div
-            className={`${styles.slide} ${getSlideClass(2)}`}
-            data-modal-frame
-          >
+          {step === 2 && (
+          <StepTransition stepKey={2} direction={stepDirection} className={styles.slide} data-modal-frame>
             <form onSubmit={handleGoToStep3} noValidate className={styles.formContainer} data-modal-frame>
               {/* Cuerpo scrolleable del paso 2 que incluye el header */}
               <div className={styles.formBody}>
@@ -1093,13 +1086,12 @@ export default function SuscripcionModal({
                 />
               </div>
             </form>
-          </div>
+          </StepTransition>
+          )}
 
           {/* ── PASO 3: FRECUENCIA Y FECHA DE PRÓXIMO COBRO ── */}
-          <div
-            className={`${styles.slide} ${getSlideClass(3)}`}
-            data-modal-frame
-          >
+          {step === 3 && (
+          <StepTransition stepKey={3} direction={stepDirection} className={styles.slide} data-modal-frame>
             <form onSubmit={handleSubmit} noValidate className={styles.formContainer} data-modal-frame>
               {/* Cuerpo scrolleable del paso 3 que incluye el header */}
               <div className={styles.formBody}>
@@ -1289,7 +1281,8 @@ export default function SuscripcionModal({
                 />
               </div>
             </form>
-          </div>
+          </StepTransition>
+          )}
         </div>
       </div>
     </Modal>

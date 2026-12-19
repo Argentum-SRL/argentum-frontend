@@ -6,6 +6,7 @@ import type { Billetera } from '@/types'
 import { TransferenciasFilterMobileModal } from './TransferenciasFilterMobileModal'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import styles from './TransferenciasFilterBar.module.css'
+import { useAnimatedPresence } from '@/hooks/useAnimatedPresence'
 import { useViewport } from '@/hooks/useViewport'
 
 function useClickOutside(
@@ -78,6 +79,11 @@ export const TransferenciasFilterBar: React.FC<TransferenciasFilterBarProps> = (
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false)
   const [datePopoverOpen, setDatePopoverOpen] = useState(false)
+  const {
+    shouldRender: shouldRenderDatePopover,
+    isClosing: isClosingDatePopover,
+    onAnimationEnd: onDatePopoverAnimationEnd,
+  } = useAnimatedPresence(datePopoverOpen && !esCelular, 160)
   const searchInputRef = useRef<HTMLInputElement>(null)
   const dateRef = useRef<HTMLDivElement>(null)
   const datePopoverRef = useRef<HTMLDivElement | null>(null)
@@ -101,6 +107,7 @@ export const TransferenciasFilterBar: React.FC<TransferenciasFilterBarProps> = (
     const top = Math.max(margin, Math.min(rawTop, window.innerHeight - margin - popHeight))
     const left = Math.max(margin, Math.min(triggerRect.left, window.innerWidth - margin - popWidth))
 
+    datePopoverRef.current.dataset.placement = openUp ? 'top' : 'bottom'
     datePopoverRef.current.style.top = `${top}px`
     datePopoverRef.current.style.left = `${left}px`
   }, [esCelular])
@@ -272,10 +279,12 @@ export const TransferenciasFilterBar: React.FC<TransferenciasFilterBarProps> = (
                 </IconButton>
               )}
 
-              {datePopoverOpen && typeof document !== 'undefined' && createPortal(
+              {shouldRenderDatePopover && typeof document !== 'undefined' && createPortal(
                 <div
                   ref={datePopoverCallbackRef}
                   className={`${styles.popover} ${styles.popoverDate}`}
+                  data-closing={isClosingDatePopover ? 'true' : undefined}
+                  onAnimationEnd={onDatePopoverAnimationEnd}
                 >
                   <div className={styles.popoverTitle}>Período</div>
                   <div className={styles.desktopPresetsRow}>

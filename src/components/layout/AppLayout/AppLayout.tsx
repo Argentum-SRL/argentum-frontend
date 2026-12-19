@@ -20,6 +20,7 @@ import { IconButton } from '@/components/ui'
 import { useAuth } from '@/hooks/useAuth'
 import { useTheme } from '@/hooks/useTheme'
 import { useNotificaciones } from '@/hooks/useNotificaciones'
+import { useAnimatedPresence } from '@/hooks/useAnimatedPresence'
 import { useViewport } from '@/hooks/useViewport'
 import { PanelNotificacionesContext } from '@/context/PanelNotificacionesContext'
 import NotificacionesDrawer from '@/components/notificaciones/NotificacionesDrawer'
@@ -91,6 +92,11 @@ export default function AppLayout({ children }: AppLayoutProps) {
   const navigate = useNavigate()
   const [isMoreOpen, setIsMoreOpen] = useState(false)
   const [isProfileOpen, setIsProfileOpen] = useState(false)
+  const {
+    shouldRender: shouldRenderProfile,
+    isClosing: isClosingProfile,
+    onAnimationEnd: onProfileAnimationEnd,
+  } = useAnimatedPresence(isProfileOpen, 160)
   const profileRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
   const [desktopScrolled, setDesktopScrolled] = useState(false)
@@ -521,8 +527,13 @@ export default function AppLayout({ children }: AppLayoutProps) {
               />
             </button>
             
-            {isProfileOpen && (
-              <div className={styles.profileDropdown}>
+            {shouldRenderProfile && (
+              <div
+                className={styles.profileDropdown}
+                data-placement="bottom"
+                data-closing={isClosingProfile ? 'true' : undefined}
+                onAnimationEnd={onProfileAnimationEnd}
+              >
                 <Link to="/app/perfil" className={styles.dropdownItem} onClick={() => setIsProfileOpen(false)}>
                   <User size={16} />
                   <span>Mi perfil</span>

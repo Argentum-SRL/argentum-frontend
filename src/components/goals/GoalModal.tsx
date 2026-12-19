@@ -12,7 +12,7 @@ import goalsService from '@/services/goals.service'
 import styles from './GoalModal.module.css'
 import MontoInput from '@/components/ui/MontoInput/MontoInput'
 import { sileo } from 'sileo'
-import { DateInput, ColorPicker, Button, IconButton, ModalFooter, Textarea } from '@/components/ui'
+import { DateInput, ColorPicker, Button, IconButton, ModalFooter, Textarea, StepTransition, type StepTransitionDirection } from '@/components/ui'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
 import { useAuth } from '@/hooks/useAuth'
@@ -103,7 +103,6 @@ export default function GoalModal({
   const { usuario } = useAuth()
   const isEdit = !!goal
   const [state, dispatch] = useReducer(formReducer, initialState)
-  const [animClass, setAnimClass] = useState('')
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const slidesRef = useRef<HTMLDivElement>(null)
   const uid = useId()
@@ -112,8 +111,9 @@ export default function GoalModal({
   const estadoLabelId = `${uid}-estado-label`
 
   const {
-    step, nombre, monto_objetivo, moneda, fecha_limite, color, nota, estado, localError, isSubmitting
+    step, slideDirection, nombre, monto_objetivo, moneda, fecha_limite, color, nota, estado, localError, isSubmitting
   } = state
+  const stepDirection: StepTransitionDirection = slideDirection === 'back' ? 'backward' : 'forward'
 
   const setField = useCallback(<K extends keyof FormState>(field: K, value: FormState[K]) => {
     dispatch({ type: 'SET_FIELD', field, value } as FormAction)
@@ -126,7 +126,6 @@ export default function GoalModal({
       const timer = setTimeout(() => {
         setFieldErrors({})
         dispatch({ type: 'RESET', goal: goal || null, defaultMoneda, sugerencia })
-        setAnimClass('')
       }, 0)
       return () => clearTimeout(timer)
     }
@@ -178,12 +177,10 @@ export default function GoalModal({
       return
     }
     dispatch({ type: 'SET_FIELD', field: 'localError', value: null })
-    setAnimClass(styles.slideForward)
     dispatch({ type: 'SET_STEP', step: 2, direction: 'forward' })
   }
 
   const goBack = () => {
-    setAnimClass(styles.slideBack)
     dispatch({ type: 'SET_STEP', step: 1, direction: 'back' })
   }
 
@@ -272,7 +269,7 @@ export default function GoalModal({
       >
         {/* ──── STEP 1: Nombre y Monto Objetivo ──── */}
         {step === 1 && (
-          <div className={`${styles.slide} ${animClass}`} data-modal-frame>
+          <StepTransition stepKey={1} direction={stepDirection} className={styles.slide} data-modal-frame>
             <form
               className={styles.formContainer}
               noValidate
@@ -387,12 +384,12 @@ export default function GoalModal({
                 />
               </div>
             </form>
-          </div>
+          </StepTransition>
         )}
 
         {/* ──── STEP 2: Detalles Finales ──── */}
         {step === 2 && (
-          <div className={`${styles.slide} ${animClass}`} data-modal-frame>
+          <StepTransition stepKey={2} direction={stepDirection} className={styles.slide} data-modal-frame>
             <form
               className={styles.formContainer}
               noValidate
@@ -521,7 +518,7 @@ export default function GoalModal({
                 />
               </div>
             </form>
-          </div>
+          </StepTransition>
         )}
       </div>
     </Modal>

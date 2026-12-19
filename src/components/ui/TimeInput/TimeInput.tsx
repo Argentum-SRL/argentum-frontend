@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { Clock, AlertCircle } from '@/components/ui/icons'
 import { WheelPicker, type WheelPickerOption } from '@/components/ui/WheelPicker'
 import Modal from '@/components/ui/Modal/Modal'
+import { useAnimatedPresence } from '@/hooks/useAnimatedPresence'
 import { useDevolverFoco } from '@/hooks/useDevolverFoco'
 import { useViewport } from '@/hooks/useViewport'
 import styles from './TimeInput.module.css'
@@ -47,6 +48,11 @@ export const TimeInput: React.FC<TimeInputProps> = ({
   const [open, setOpen] = useState(false)
   useDevolverFoco(open)
   const { esCelular: isMobile } = useViewport()
+  const {
+    shouldRender: shouldRenderPopover,
+    isClosing: isClosingPopover,
+    onAnimationEnd: onPopoverAnimationEnd,
+  } = useAnimatedPresence(open && !isMobile, 160)
   const [selectedHour, setSelectedHour] = useState<number>(horaNum)
   const [selectedMinute, setSelectedMinute] = useState<number>(minutoNum)
   const [prevValue, setPrevValue] = useState(value)
@@ -84,12 +90,14 @@ export const TimeInput: React.FC<TimeInputProps> = ({
 
     const spaceBelow = window.innerHeight - triggerRect.bottom - VIEWPORT_MARGIN
     const spaceAbove = triggerRect.top - VIEWPORT_MARGIN
-    const rawTop = (spaceBelow >= popoverHeight || spaceBelow >= spaceAbove)
+    const opensBelow = spaceBelow >= popoverHeight || spaceBelow >= spaceAbove
+    const rawTop = opensBelow
       ? triggerRect.bottom + 6
       : triggerRect.top - popoverHeight - 6
     const maxTop = Math.max(VIEWPORT_MARGIN, window.innerHeight - VIEWPORT_MARGIN - popoverHeight)
     const top = Math.max(VIEWPORT_MARGIN, Math.min(rawTop, maxTop))
 
+    popover.dataset.placement = opensBelow ? 'bottom' : 'top'
     popover.style.top = `${top}px`
     popover.style.left = `${left}px`
     popover.style.visibility = 'visible'
@@ -266,11 +274,13 @@ export const TimeInput: React.FC<TimeInputProps> = ({
       {name && <input type="hidden" name={name} value={displayText} />}
 
       {/* Popover Desktop */}
-      {open && !isMobile && typeof document !== 'undefined' &&
+      {shouldRenderPopover && !isMobile && typeof document !== 'undefined' &&
         createPortal(
           <div
             ref={popoverRef}
             className={styles.popover}
+            data-closing={isClosingPopover ? 'true' : undefined}
+            onAnimationEnd={onPopoverAnimationEnd}
             role="dialog"
             aria-label="Seleccionar hora"
           >
@@ -280,7 +290,7 @@ export const TimeInput: React.FC<TimeInputProps> = ({
         )}
 
       {/* Bottom Sheet Mobile */}
-      {open && isMobile && (
+      {isMobile && (
         <Modal
           isOpen={open}
           onClose={() => setOpen(false)}

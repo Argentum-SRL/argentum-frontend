@@ -321,6 +321,13 @@
   gap: 2px;
   z-index: var(--z-dropdown);
   min-width: 180px;
+  transform-origin: top right;
+  animation: argentumPopoverIn var(--motion-fast) var(--ease-out);
+}
+
+.profileDropdown[data-closing="true"] {
+  pointer-events: none;
+  animation: argentumPopoverOut var(--motion-instant) var(--ease-out) forwards;
 }
 :global([data-theme="dark"]) .profileDropdown,
 :global(.dark) .profileDropdown {
@@ -701,6 +708,8 @@
   .desktopIndicator,
   .desktopIndicatorDragging,
   .profilePill,
+  .profileDropdown,
+  .profileDropdown[data-closing="true"],
   .dropdownItem,
   .navItem {
     transition: none;

@@ -20,6 +20,7 @@ import {
   Wallet,
 } from '@/components/ui/icons'
 import { useNotificaciones } from '@/hooks/useNotificaciones'
+import { useAnimatedPresence } from '@/hooks/useAnimatedPresence'
 import type { Notificacion, TipoNotificacion } from '@/types'
 import Modal from '@/components/ui/Modal/Modal'
 import { EmptyState, IconButton, Skeleton } from '@/components/ui'
@@ -225,8 +226,31 @@ const NotificacionesDrawer: React.FC<NotificacionesDrawerProps> = ({ open, onClo
   const activeSilenceNotif = activeSilenceId
     ? notificaciones.find((item) => item.id === activeSilenceId) ?? null
     : null
-  const menuEstilo: React.CSSProperties = menuPos
-    ? { top: menuPos.top, left: menuPos.left }
+
+  const silencePresence = useAnimatedPresence(open && Boolean(activeSilenceNotif), 160)
+  const mobileMenuPresence = useAnimatedPresence(open && Boolean(activeMobileNotif), 160)
+
+  const [lastSilenceNotif, setLastSilenceNotif] = useState<Notificacion | null>(null)
+  const [lastMobileNotif, setLastMobileNotif] = useState<Notificacion | null>(null)
+  const [lastMenuPos, setLastMenuPos] = useState<PosicionMenuAviso | null>(null)
+
+  if (activeSilenceNotif && activeSilenceNotif !== lastSilenceNotif) {
+    setLastSilenceNotif(activeSilenceNotif)
+  }
+  if (activeMobileNotif && activeMobileNotif !== lastMobileNotif) {
+    setLastMobileNotif(activeMobileNotif)
+  }
+  if (menuPos && menuPos !== lastMenuPos) {
+    setLastMenuPos(menuPos)
+  }
+
+  const displaySilenceNotif = activeSilenceNotif ?? (silencePresence.isClosing ? lastSilenceNotif : null)
+  const displayMobileNotif = activeMobileNotif ?? (mobileMenuPresence.isClosing ? lastMobileNotif : null)
+  const isAnyMenuClosing = silencePresence.isClosing || mobileMenuPresence.isClosing
+  const effectiveMenuPos = menuPos ?? (isAnyMenuClosing ? lastMenuPos : null)
+
+  const menuEstilo: React.CSSProperties = effectiveMenuPos
+    ? { top: effectiveMenuPos.top, left: effectiveMenuPos.left }
     : { top: 0, left: 0, visibility: 'hidden', animation: 'none' }
 
   return (
@@ -426,63 +450,71 @@ const NotificacionesDrawer: React.FC<NotificacionesDrawerProps> = ({ open, onClo
           </div>
         </div>
       </Modal>
-      {open &&
-        (activeMobileNotif || activeSilenceNotif) &&
+      {(silencePresence.shouldRender || mobileMenuPresence.shouldRender) &&
+        (displayMobileNotif || displaySilenceNotif) &&
         typeof document !== 'undefined' &&
         createPortal(
           <>
-            <div
-              className={styles.menuBackdrop}
-              role="presentation"
-              tabIndex={-1}
-              onClick={(e) => {
-                e.stopPropagation()
-                cerrarMenus()
-              }}
-            />
-            {activeSilenceNotif && (
+            {(activeMobileNotif || activeSilenceNotif) && (
+              <div
+                className={styles.menuBackdrop}
+                role="presentation"
+                tabIndex={-1}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  cerrarMenus()
+                }}
+              />
+            )}
+            {silencePresence.shouldRender && displaySilenceNotif && (
               <div
                 ref={menuElRef}
                 className={styles.silenceMenu}
+                data-placement={effectiveMenuPos?.arriba ? 'top' : 'bottom'}
+                data-closing={silencePresence.isClosing ? 'true' : undefined}
+                onAnimationEnd={silencePresence.onAnimationEnd}
                 style={menuEstilo}
                 onClick={(e) => e.stopPropagation()}
               >
                 <button
                   type="button"
                   className={styles.silenceOption}
-                  onClick={(e) => handleSelectSilence(activeSilenceNotif.id, 1, e)}
+                  onClick={(e) => handleSelectSilence(displaySilenceNotif.id, 1, e)}
                 >
                   1 hora
                 </button>
                 <button
                   type="button"
                   className={styles.silenceOption}
-                  onClick={(e) => handleSelectSilence(activeSilenceNotif.id, 24, e)}
+                  onClick={(e) => handleSelectSilence(displaySilenceNotif.id, 24, e)}
                 >
                   24 horas
                 </button>
                 <button
                   type="button"
                   className={styles.silenceOption}
-                  onClick={(e) => handleSelectSilence(activeSilenceNotif.id, 168, e)}
+                  onClick={(e) => handleSelectSilence(displaySilenceNotif.id, 168, e)}
                 >
                   7 días
                 </button>
               </div>
             )}
-            {activeMobileNotif && (
+            {mobileMenuPresence.shouldRender && displayMobileNotif && (
               <div
                 ref={menuElRef}
                 className={styles.mobileMenu}
+                data-placement={effectiveMenuPos?.arriba ? 'top' : 'bottom'}
+                data-closing={mobileMenuPresence.isClosing ? 'true' : undefined}
+                onAnimationEnd={mobileMenuPresence.onAnimationEnd}
                 style={menuEstilo}
                 onClick={(e) => e.stopPropagation()}
               >
-                {!activeMobileNotif.leida ? (
+                {!displayMobileNotif.leida ? (
                   <button
                     type="button"
                     className={styles.mobileMenuOption}
                     onClick={() => {
-                      marcarLeida(activeMobileNotif.id)
+                      marcarLeida(displayMobileNotif.id)
                       cerrarMenus()
                     }}
                   >
@@ -493,7 +525,7 @@ const NotificacionesDrawer: React.FC<NotificacionesDrawerProps> = ({ open, onClo
                     type="button"
                     className={styles.mobileMenuOption}
                     onClick={() => {
-                      marcarNoLeida(activeMobileNotif.id)
+                      marcarNoLeida(displayMobileNotif.id)
                       cerrarMenus()
                     }}
                   >
@@ -508,7 +540,7 @@ const NotificacionesDrawer: React.FC<NotificacionesDrawerProps> = ({ open, onClo
                     type="button"
                     className={styles.mobilePillBtn}
                     onClick={(e) => {
-                      handleSelectSilence(activeMobileNotif.id, 1, e)
+                      handleSelectSilence(displayMobileNotif.id, 1, e)
                       cerrarMenus()
                     }}
                   >
@@ -518,7 +550,7 @@ const NotificacionesDrawer: React.FC<NotificacionesDrawerProps> = ({ open, onClo
                     type="button"
                     className={styles.mobilePillBtn}
                     onClick={(e) => {
-                      handleSelectSilence(activeMobileNotif.id, 24, e)
+                      handleSelectSilence(displayMobileNotif.id, 24, e)
                       cerrarMenus()
                     }}
                   >
@@ -528,7 +560,7 @@ const NotificacionesDrawer: React.FC<NotificacionesDrawerProps> = ({ open, onClo
                     type="button"
                     className={styles.mobilePillBtn}
                     onClick={(e) => {
-                      handleSelectSilence(activeMobileNotif.id, 168, e)
+                      handleSelectSilence(displayMobileNotif.id, 168, e)
                       cerrarMenus()
                     }}
                   >
@@ -541,7 +573,7 @@ const NotificacionesDrawer: React.FC<NotificacionesDrawerProps> = ({ open, onClo
                   type="button"
                   className={`${styles.mobileMenuOption} ${styles.mobileMenuOptionDanger}`}
                   onClick={() => {
-                    eliminar(activeMobileNotif.id)
+                    eliminar(displayMobileNotif.id)
                     cerrarMenus()
                   }}
                 >

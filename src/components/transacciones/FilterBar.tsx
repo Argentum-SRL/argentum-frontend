@@ -12,6 +12,7 @@ import { DateInput, IconButton } from '@/components/ui'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import { toISODateString } from '@/utils/format'
 import { useViewport } from '@/hooks/useViewport'
+import { useAnimatedPresence } from '@/hooks/useAnimatedPresence'
 import { nombreCuenta } from '@/lib/utils/cuentas.utils'
 import { useScrollFade } from '@/hooks/useScrollFade'
 
@@ -101,6 +102,10 @@ export default function FilterBar({
   const [catSearch, setCatSearch] = useState('')
   const [datePopoverOpen, setDatePopoverOpen] = useState(false)
   const [monedaPopoverOpen, setMonedaPopoverOpen] = useState(false)
+  const walletPresence = useAnimatedPresence(walletPopoverOpen, 160)
+  const catPresence = useAnimatedPresence(catPopoverOpen, 160)
+  const datePresence = useAnimatedPresence(datePopoverOpen, 160)
+  const monedaPresence = useAnimatedPresence(monedaPopoverOpen, 160)
   const [localSearch, setLocalSearch] = useState(filters.busqueda || '')
   const [mobileSearchOpen, setMobileSearchOpen] = useState(Boolean(filters.busqueda))
   const searchInputRef = useRef<HTMLInputElement>(null)
@@ -703,8 +708,14 @@ export default function FilterBar({
                 <X size={13} aria-hidden="true" />
               </IconButton>
             )}
-            {walletPopoverOpen && (
-              <div ref={walletPopoverRef} className={`${styles.popover} ${styles.popoverDesktopOnly}`}>
+            {walletPresence.shouldRender && (
+              <div
+                ref={walletPopoverRef}
+                className={`${styles.popover} ${styles.popoverDesktopOnly}`}
+                data-placement="bottom"
+                data-closing={walletPresence.isClosing ? 'true' : undefined}
+                onAnimationEnd={walletPresence.onAnimationEnd}
+              >
                 <div className={styles.popoverTitle}>Billetera / Cuenta</div>
                 {renderBilleterasList()}
               </div>
@@ -757,8 +768,14 @@ export default function FilterBar({
                 <X size={13} aria-hidden="true" />
               </IconButton>
             )}
-            {catPopoverOpen && (
-              <div ref={catPopoverRef} className={`${styles.popover} ${styles.popoverDesktopOnly} ${styles.catPopover}`}>
+            {catPresence.shouldRender && (
+              <div
+                ref={catPopoverRef}
+                className={`${styles.popover} ${styles.popoverDesktopOnly} ${styles.catPopover}`}
+                data-placement="bottom"
+                data-closing={catPresence.isClosing ? 'true' : undefined}
+                onAnimationEnd={catPresence.onAnimationEnd}
+              >
                 <div className={styles.popoverTitleRow}>
                   <div className={styles.popoverTitle}>
                     {filters.tipo === 'egreso' ? 'Categorías de gasto' : filters.tipo === 'ingreso' ? 'Categorías de ingreso' : 'Categorías'}
@@ -805,8 +822,14 @@ export default function FilterBar({
                 <X size={13} aria-hidden="true" />
               </IconButton>
             )}
-            {datePopoverOpen && (
-              <div ref={datePopoverRef} className={`${styles.popover} ${styles.popoverDesktopOnly} ${styles.popoverRight}`}>
+            {datePresence.shouldRender && (
+              <div
+                ref={datePopoverRef}
+                className={`${styles.popover} ${styles.popoverDesktopOnly} ${styles.popoverRight}`}
+                data-placement="bottom"
+                data-closing={datePresence.isClosing ? 'true' : undefined}
+                onAnimationEnd={datePresence.onAnimationEnd}
+              >
                 <div className={styles.popoverTitle}>Rango de fechas</div>
                 {renderDateForm()}
               </div>
@@ -844,8 +867,14 @@ export default function FilterBar({
                   <X size={13} aria-hidden="true" />
                 </IconButton>
               )}
-              {monedaPopoverOpen && (
-                <div ref={monedaPopoverRef} className={`${styles.popover} ${styles.popoverDesktopOnly} ${styles.popoverRight}`}>
+              {monedaPresence.shouldRender && (
+                <div
+                  ref={monedaPopoverRef}
+                  className={`${styles.popover} ${styles.popoverDesktopOnly} ${styles.popoverRight}`}
+                  data-placement="bottom"
+                  data-closing={monedaPresence.isClosing ? 'true' : undefined}
+                  onAnimationEnd={monedaPresence.onAnimationEnd}
+                >
                   <div className={styles.popoverTitle}>Moneda</div>
                   <div ref={monedaListRef} className={styles.popoverList}>
                     <button

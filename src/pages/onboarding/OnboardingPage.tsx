@@ -12,7 +12,7 @@ import { useViewport } from '@/hooks/useViewport'
 import { useScrollFade } from '@/hooks/useScrollFade'
 import { registerSystemBarSurface } from '@/utils/systemTheme'
 import { Check } from '@/components/ui/icons'
-import { AtmosphericBackground, AtmosphericMoonIcon, ThemeToggle, Button, OnboardingSkeleton } from '@/components/ui'
+import { AtmosphericBackground, AtmosphericMoonIcon, ThemeToggle, Button, OnboardingSkeleton, StepTransition } from '@/components/ui'
 import { DesktopStarfield, DesktopLiveMoon } from '@/components/auth/AuthLayout/DesktopAuthStage'
 import styles from './OnboardingPage.module.css'
 import { useTituloPagina } from '@/hooks/useTituloPagina'
@@ -347,9 +347,9 @@ export default function OnboardingPage() {
                 .filter(Boolean)
                 .join(' ')}
             >
-              <div key={pasoActual} className={styles.stepWrap}>
+              <StepTransition stepKey={pasoActual} direction="forward">
                 {stepContent}
-              </div>
+              </StepTransition>
             </div>
           </div>
 
@@ -373,9 +373,9 @@ export default function OnboardingPage() {
         <StepIndicator total={totalPasos} current={pasoActual} />
 
         <div className={styles.card}>
-          <div key={pasoActual} className={styles.stepWrap}>
+          <StepTransition stepKey={pasoActual} direction="forward">
             {stepContent}
-          </div>
+          </StepTransition>
         </div>
 
         <p className={styles.footer}>

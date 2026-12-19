@@ -3,6 +3,7 @@ import type { Categoria, Subcategoria } from '@/types'
 import { CategoriaIcon } from '@/components/ui/CategoriaIcon'
 import { SubcategoriaIcon } from '@/components/ui/SubcategoriaIcon'
 import { Skeleton } from '../Skeleton'
+import { useAnimatedPresence } from '@/hooks/useAnimatedPresence'
 import categoriaService from '@/services/categoria.service'
 import CategoriaBuscador from './CategoriaBuscador'
 import styles from './CategoriaSelector.module.css'
@@ -29,6 +30,12 @@ export const CategoriaSelector: React.FC<CategoriaSelectorProps> = ({
   const subcatLabelId = useId()
   const [subcategorias, setSubcategorias] = useState<Subcategoria[]>([])
   const [loadingSubcats, setLoadingSubcats] = useState(false)
+  const {
+    shouldRender: shouldRenderSubcats,
+    isClosing: isClosingSubcats,
+    onAnimationEnd: onSubcatsAnimationEnd,
+  } = useAnimatedPresence(Boolean(categoriaId), 160)
+  const [lastCat, setLastCat] = useState<Categoria | undefined>(undefined)
 
   const displayCategorias = useMemo(() => {
     const filtered = categorias.filter(c => (!tipo || c.tipo === tipo) && normText(c.nombre) !== 'ahorro')
@@ -62,6 +69,12 @@ export const CategoriaSelector: React.FC<CategoriaSelectorProps> = ({
     [categorias, categoriaId]
   )
 
+  if (currentCat && currentCat !== lastCat) {
+    setLastCat(currentCat)
+  }
+
+  const displayCat = currentCat ?? lastCat
+
   const sortedSubcategorias = useMemo(() => {
     const currentSubcats = categoriaId ? subcategorias : []
     return [...currentSubcats]
@@ -74,7 +87,7 @@ export const CategoriaSelector: React.FC<CategoriaSelectorProps> = ({
       .sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0))
   }, [categoriaId, subcategorias, subcategoriaId])
 
-  if (!categoriaId) {
+  if (!shouldRenderSubcats) {
     return (
       <div className={styles.container}>
         <CategoriaBuscador
@@ -118,15 +131,20 @@ export const CategoriaSelector: React.FC<CategoriaSelectorProps> = ({
   const isOtrosActive = !subcategoriaId
 
   return (
-    <div className={styles.container}>
+    <div
+      className={`${styles.container} ${styles.subcatPanel}`}
+      data-placement="bottom"
+      data-closing={isClosingSubcats ? 'true' : undefined}
+      onAnimationEnd={onSubcatsAnimationEnd}
+    >
       <div className={styles.selectedCatBanner}>
         <div className={styles.selectedCatInfo}>
           <div className={styles.selectedCatIconWrap}>
-            <CategoriaIcon nombre={currentCat?.nombre} size={32} />
+            <CategoriaIcon nombre={displayCat?.nombre} size={32} />
           </div>
           <div className={styles.selectedCatText}>
             <span className={styles.selectedCatLabel}>Categoría</span>
-            <span className={styles.selectedCatName}>{currentCat?.nombre}</span>
+            <span className={styles.selectedCatName}>{displayCat?.nombre}</span>
           </div>
         </div>
         <button
@@ -166,7 +184,7 @@ export const CategoriaSelector: React.FC<CategoriaSelectorProps> = ({
                     className={`${styles.subcatChip} ${isSubActive ? styles.subcatChipActive : ''}`}
                     onClick={() => onSelectSubcategoria(sub.id)}
                   >
-                    <SubcategoriaIcon nombre={sub.nombre} parentCategory={currentCat?.nombre} size={28} />
+                    <SubcategoriaIcon nombre={sub.nombre} parentCategory={displayCat?.nombre} size={28} />
                     <span>{sub.nombre}</span>
                   </button>
                 )
@@ -179,7 +197,7 @@ export const CategoriaSelector: React.FC<CategoriaSelectorProps> = ({
                 className={`${styles.subcatChip} ${isOtrosActive ? styles.subcatChipActive : ''}`}
                 onClick={() => onSelectSubcategoria('')}
               >
-                <CategoriaIcon nombre={currentCat?.nombre} size={28} />
+                <CategoriaIcon nombre={displayCat?.nombre} size={28} />
                 <span>Otros</span>
               </button>
             </>

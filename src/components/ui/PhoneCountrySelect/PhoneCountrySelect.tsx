@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect, useCallback, useId } from 'react'
 import { createPortal } from 'react-dom'
 import { ChevronDown, Check } from '@/components/ui/icons'
 import Modal from '@/components/ui/Modal/Modal'
+import { useAnimatedPresence } from '@/hooks/useAnimatedPresence'
 import { useDevolverFoco } from '@/hooks/useDevolverFoco'
 import { useViewport } from '@/hooks/useViewport'
 import { useScrollFade } from '@/hooks/useScrollFade'
@@ -30,6 +31,11 @@ export const PhoneCountrySelect: React.FC<PhoneCountrySelectProps> = ({
   const [open, setOpen] = useState(false)
   useDevolverFoco(open)
   const { esCelular: isMobile } = useViewport()
+  const {
+    shouldRender: shouldRenderPanel,
+    isClosing: isClosingPanel,
+    onAnimationEnd: onPanelAnimationEnd,
+  } = useAnimatedPresence(open && !isMobile, 160)
   const wrapperRef = useRef<HTMLDivElement>(null)
   const panelElRef = useRef<HTMLDivElement | null>(null)
   const optionsListRef = useRef<HTMLDivElement | null>(null)
@@ -47,7 +53,8 @@ export const PhoneCountrySelect: React.FC<PhoneCountrySelectProps> = ({
     const panelHeight = Math.min(countries.length * 44 + 8, 280)
     const spaceBelow = window.innerHeight - rect.bottom
     const spaceAbove = rect.top
-    const rawTop = spaceBelow >= panelHeight || spaceBelow >= spaceAbove
+    const opensBelow = spaceBelow >= panelHeight || spaceBelow >= spaceAbove
+    const rawTop = opensBelow
       ? rect.bottom + 4
       : rect.top - panelHeight - 4
     const top = Math.max(8, Math.min(rawTop, window.innerHeight - 8 - panelHeight))
@@ -56,6 +63,7 @@ export const PhoneCountrySelect: React.FC<PhoneCountrySelectProps> = ({
     if (left + panelWidth > window.innerWidth - 8) left = window.innerWidth - panelWidth - 8
     if (left < 8) left = 8
 
+    panelElRef.current.dataset.placement = opensBelow ? 'bottom' : 'top'
     panelElRef.current.style.top = `${top}px`
     panelElRef.current.style.left = `${left}px`
     panelElRef.current.style.width = `${panelWidth}px`
@@ -138,25 +146,26 @@ export const PhoneCountrySelect: React.FC<PhoneCountrySelectProps> = ({
     </div>
   )
 
-  const panel = open ? (
-    isMobile ? (
-      <Modal
-        isOpen={open}
-        onClose={closePanel}
-        variant="sheet"
-        title="Código de país"
-        size="sm"
-      >
-        {optionsList}
-      </Modal>
-    ) : (
-      typeof document !== 'undefined' ? createPortal(
-        <div ref={panelRef} className={styles.panel}>
-          {optionsList}
-        </div>,
-        document.body,
-      ) : null
-    )
+  const panel = isMobile ? (
+    <Modal
+      isOpen={open}
+      onClose={closePanel}
+      variant="sheet"
+      title="Código de país"
+      size="sm"
+    >
+      {optionsList}
+    </Modal>
+  ) : shouldRenderPanel && typeof document !== 'undefined' ? createPortal(
+    <div
+      ref={panelRef}
+      className={styles.panel}
+      data-closing={isClosingPanel ? 'true' : undefined}
+      onAnimationEnd={onPanelAnimationEnd}
+    >
+      {optionsList}
+    </div>,
+    document.body,
   ) : null
 
   return (

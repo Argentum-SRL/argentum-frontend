@@ -25,36 +25,6 @@
   overflow: hidden;
 }
 
-.slideForward {
-  animation: slideInRight var(--motion-base) var(--ease-out);
-}
-
-.slideBack {
-  animation: slideInLeft var(--motion-base) var(--ease-out);
-}
-
-@keyframes slideInRight {
-  from {
-    opacity: 0;
-    transform: translateX(28px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes slideInLeft {
-  from {
-    opacity: 0;
-    transform: translateX(-28px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
 /* ── Formulario Base ─────────────────────────────────────────────────────── */
 .formContainer {
   display: flex;
@@ -451,8 +421,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .formBody,
-  .slideForward,
-  .slideBack,
   .pencilIcon,
   .inlineNameInput,
   .fieldInput,

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Pencil, Trash2 } from '@/components/ui/icons'
 import Modal from '@/components/ui/Modal/Modal'
-import { Button, IconButton, ModalFooter } from '@/components/ui'
+import { Button, IconButton, ModalFooter, StepTransition, type StepTransitionDirection } from '@/components/ui'
 import { useViewport } from '@/hooks/useViewport'
 import { useModal } from '@/hooks/useModal'
 import { useBorrador } from '@/hooks/useBorrador'
@@ -45,7 +45,7 @@ export default function InformeEditor({
   const { confirm } = useModal()
 
   const [step, setStep] = useState<1 | 2>(1)
-  const [animClass, setAnimClass] = useState('')
+  const [stepDirection, setStepDirection] = useState<StepTransitionDirection>('forward')
   const [formNombre, setFormNombre] = useState(NOMBRE_POR_DEFECTO)
   const [isEditingName, setIsEditingName] = useState(false)
   const [formDesc, setFormDesc] = useState('')
@@ -66,7 +66,7 @@ export default function InformeEditor({
   const resetForm = useCallback((inf: InformePersonalizadoItem | null | undefined) => {
     const cfg = inf?.configuracion
     setStep(1)
-    setAnimClass('')
+    setStepDirection('forward')
     setFormNombre(inf?.nombre ?? NOMBRE_POR_DEFECTO)
     setIsEditingName(false)
     setFormDesc(inf?.descripcion ?? '')
@@ -138,13 +138,13 @@ export default function InformeEditor({
       return
     }
     setFieldErrors({})
-    setAnimClass(styles.slideForward)
+    setStepDirection('forward')
     setStep(2)
   }
 
   const goBack = () => {
     setFieldErrors({})
-    setAnimClass(styles.slideBack)
+    setStepDirection('backward')
     setStep(1)
   }
 
@@ -190,7 +190,7 @@ export default function InformeEditor({
     if (Object.keys(nuevos).length > 0) {
       setFieldErrors(nuevos)
       if (nuevos.nombre || nuevos.descripcion) {
-        setAnimClass(styles.slideBack)
+        setStepDirection('backward')
         setStep(1)
         if (nuevos.nombre) setIsEditingName(true)
       }
@@ -223,7 +223,7 @@ export default function InformeEditor({
       if (Object.keys(campos).length > 0) {
         setFieldErrors(campos)
         if (campos.nombre || campos.descripcion) {
-          setAnimClass(styles.slideBack)
+          setStepDirection('backward')
           setStep(1)
           if (campos.nombre) setIsEditingName(true)
         }
@@ -258,7 +258,7 @@ export default function InformeEditor({
     >
       <div ref={modalFormRef} className={styles.slidesContainer}>
         {step === 1 && (
-          <div className={`${styles.slide} ${animClass}`} data-modal-frame>
+          <StepTransition stepKey={1} direction={stepDirection} className={styles.slide} data-modal-frame>
             <form className={styles.formContainer} noValidate onSubmit={(e) => { e.preventDefault(); goNext() }}>
               <div className={styles.formHeader}>
                 <div className={styles.headerLeft}>
@@ -382,12 +382,12 @@ export default function InformeEditor({
                 />
               </div>
             </form>
-          </div>
+          </StepTransition>
         )}
 
         {step === 2 && (
           <InformeModulosPaso
-            animClass={animClass} bloques={formBloques} errorBloques={fieldErrors.bloques}
+            direction={stepDirection} bloques={formBloques} errorBloques={fieldErrors.bloques}
             saving={saving} submitLabel={submitLabel} onToggleBloque={handleToggleBloque}
             onBack={goBack} onClose={handleClose} onSubmit={() => void handleGuardarInforme()}
           />

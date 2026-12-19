@@ -387,24 +387,20 @@
   z-index: var(--z-raised);
   min-width: min(220px, 100%);
   max-width: 340px;
-  animation: popoverFadeIn 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: top left;
+  animation: argentumPopoverIn var(--motion-fast) var(--ease-out);
   box-sizing: border-box;
 }
 
-@keyframes popoverFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.popover[data-closing="true"] {
+  pointer-events: none;
+  animation: argentumPopoverOut var(--motion-instant) var(--ease-out) forwards;
 }
 
 .popover.popoverRight {
   left: auto;
   right: 0;
+  transform-origin: top right;
 }
 
 .popoverDesktopOnly {
@@ -618,6 +614,7 @@
   .searchContainerDesktop,
   .searchInput,
   .popover,
+  .popover[data-closing="true"],
   .popoverList {
     transition: none;
     animation: none;

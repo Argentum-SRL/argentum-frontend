@@ -87,7 +87,22 @@
   box-shadow: var(--elevation-md);
   /* Permite alojar la elevación y anillo de foco de los botones de color sin recortes */
   overflow: visible;
-  animation: popoverFadeIn 160ms cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: top center;
+  animation: argentumPopoverIn var(--motion-fast) var(--ease-out);
+}
+
+.panel[data-placement="top"] {
+  transform-origin: bottom center;
+  animation: argentumPopoverInUp var(--motion-fast) var(--ease-out);
+}
+
+.panel[data-closing="true"] {
+  pointer-events: none;
+  animation: argentumPopoverOut var(--motion-instant) var(--ease-out) forwards;
+}
+
+.panel[data-placement="top"][data-closing="true"] {
+  animation: argentumPopoverOutUp var(--motion-instant) var(--ease-out) forwards;
 }
 
 :global([data-theme="dark"]) .panel,
@@ -126,7 +141,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out);
   position: relative;
   box-shadow: var(--elevation-none);
 }
@@ -198,7 +213,7 @@
   outline: none;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out);
 }
 
 :global([data-theme="dark"]) .hexInput,
@@ -239,7 +254,7 @@
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: opacity 0.12s ease, transform 0.1s ease;
+  transition: opacity var(--motion-fast) var(--ease-out), transform var(--motion-instant) var(--ease-out);
 }
 
 .doneBtn:hover {
@@ -307,36 +322,9 @@
   }
 }
 
-/* ─── ANIMATIONS ──────────────────────────────────── */
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes slideUpMobile {
-  from {
-    transform: translateY(100%);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
-
-@keyframes popoverFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(-6px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .panel {
+  .panel,
+  .panel[data-closing="true"] {
     animation: none;
   }
   .trigger,

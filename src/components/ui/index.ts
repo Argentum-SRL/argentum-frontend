@@ -129,6 +129,11 @@ export { PageErrorBoundary } from './ErrorBoundary/PageErrorBoundary'
 export { RootErrorBoundary } from './ErrorBoundary/RootErrorBoundary'
 export { ModalErrorBoundary } from './ErrorBoundary/ModalErrorBoundary'
 export {
+  StepTransition,
+  type StepTransitionProps,
+  type StepTransitionDirection,
+} from './StepTransition'
+export {
   AtmosphericBackground,
   AtmosphericCard,
   AtmosphericLoading,

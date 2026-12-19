@@ -6,6 +6,7 @@ import { Calendar, AlertCircle, Keyboard } from '@/components/ui/icons'
 import { IconButton } from '@/components/ui/IconButton/IconButton'
 import { WheelPicker, type WheelPickerOption } from '@/components/ui/WheelPicker'
 import Modal from '@/components/ui/Modal/Modal'
+import { useAnimatedPresence } from '@/hooks/useAnimatedPresence'
 import { useDevolverFoco } from '@/hooks/useDevolverFoco'
 import { useViewport } from '@/hooks/useViewport'
 import {
@@ -79,6 +80,11 @@ export const DateInput: React.FC<DateInputProps> = ({
   const [open, setOpen] = useState(false)
   useDevolverFoco(open)
   const { esCelular: isMobile } = useViewport()
+  const {
+    shouldRender: shouldRenderPopover,
+    isClosing: isClosingPopover,
+    onAnimationEnd: onPopoverAnimationEnd,
+  } = useAnimatedPresence(open && !isMobile, 160)
   const [isFocused, setIsFocused] = useState(false)
   const [inputText, setInputText] = useState(
     parsedValueDate
@@ -160,7 +166,8 @@ export const DateInput: React.FC<DateInputProps> = ({
     const spaceBelow = window.innerHeight - wrapperRect.bottom - VIEWPORT_MARGIN
     const spaceAbove = wrapperRect.top - VIEWPORT_MARGIN
 
-    const rawTop = (spaceBelow >= popoverHeight || spaceBelow >= spaceAbove)
+    const opensBelow = spaceBelow >= popoverHeight || spaceBelow >= spaceAbove
+    const rawTop = opensBelow
       ? wrapperRect.bottom + 6
       : wrapperRect.top - popoverHeight - 6
     const maxTop = Math.max(VIEWPORT_MARGIN, window.innerHeight - VIEWPORT_MARGIN - popoverHeight)
@@ -174,6 +181,7 @@ export const DateInput: React.FC<DateInputProps> = ({
       left = VIEWPORT_MARGIN
     }
 
+    popoverRef.current.dataset.placement = opensBelow ? 'bottom' : 'top'
     popoverRef.current.style.top = `${top}px`
     popoverRef.current.style.left = `${left}px`
     popoverRef.current.style.visibility = 'visible'
@@ -615,7 +623,7 @@ export const DateInput: React.FC<DateInputProps> = ({
             <span>{error}</span>
           </span>
         )}
-        {open && isMobile && (
+        {isMobile && (
           <Modal
             isOpen={open}
             onClose={closePicker}
@@ -629,10 +637,12 @@ export const DateInput: React.FC<DateInputProps> = ({
             {renderFooter(true)}
           </Modal>
         )}
-        {open && !isMobile && createPortal(
+        {shouldRenderPopover && !isMobile && createPortal(
           <div
             ref={popoverRef}
             className={styles.popover}
+            data-closing={isClosingPopover ? 'true' : undefined}
+            onAnimationEnd={onPopoverAnimationEnd}
             role="dialog"
             aria-label="Seleccionar fecha"
             data-portal="date-picker"
@@ -744,7 +754,7 @@ export const DateInput: React.FC<DateInputProps> = ({
           <span>{error}</span>
         </span>
       )}
-      {open && isMobile && (
+      {isMobile && (
         <Modal
           isOpen={open}
           onClose={closePicker}
@@ -758,10 +768,12 @@ export const DateInput: React.FC<DateInputProps> = ({
           {renderFooter(true)}
         </Modal>
       )}
-      {open && !isMobile && createPortal(
+      {shouldRenderPopover && !isMobile && createPortal(
         <div
           ref={popoverRef}
           className={styles.popover}
+          data-closing={isClosingPopover ? 'true' : undefined}
+          onAnimationEnd={onPopoverAnimationEnd}
           role="dialog"
           aria-label="Seleccionar fecha"
           data-portal="date-picker"

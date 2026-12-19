@@ -16,7 +16,7 @@ import {
   TrendingUp,
   Bell,
 } from '@/components/ui/icons'
-import { Button, IconButton, ModalFooter } from '@/components/ui'
+import { Button, IconButton, ModalFooter, StepTransition, type StepTransitionDirection } from '@/components/ui'
 import Modal from '@/components/ui/Modal/Modal'
 import modalStyles from '@/components/ui/Modal/Modal.module.css'
 import presupuestoService from '@/services/presupuesto.service'
@@ -55,7 +55,7 @@ export default function PresupuestoDetailModal({
   const { open: openModal, confirm } = useModal()
   const [freshPresupuesto, setFreshPresupuesto] = useState<Presupuesto | null>(null)
   const [step, setStep] = useState<1 | 2>(1)
-  const [animClass, setAnimClass] = useState('')
+  const [stepDirection, setStepDirection] = useState<StepTransitionDirection>('forward')
   const [activeTab, setActiveTab] = useState<'gastos' | 'historial'>('gastos')
   const [transacciones, setTransacciones] = useState<Transaccion[]>([])
   const [loadingTx, setLoadingTx] = useState(false)
@@ -78,14 +78,14 @@ export default function PresupuestoDetailModal({
     if (step !== 1) {
       setStep(1)
     }
-    if (animClass !== '') {
-      setAnimClass('')
+    if (stepDirection !== 'forward') {
+      setStepDirection('forward')
     }
   }
 
   const handleGoStep = (targetStep: 1 | 2) => {
     if (targetStep === step) return
-    setAnimClass(targetStep > step ? styles.slideForward : styles.slideBack)
+    setStepDirection(targetStep > step ? 'forward' : 'backward')
     setStep(targetStep)
   }
 
@@ -388,7 +388,7 @@ export default function PresupuestoDetailModal({
       >
         {/* ──── SOLAPA 1: Resumen y métricas del presupuesto ──── */}
         {step === 1 && (
-          <div className={`${styles.slide} ${animClass}`} data-modal-frame>
+          <StepTransition stepKey={1} direction={stepDirection} className={styles.slide} data-modal-frame>
             {/* Header integrado */}
             <div className={styles.formHeader}>
               <div className={styles.headerLeft}>
@@ -646,12 +646,12 @@ export default function PresupuestoDetailModal({
                 }
               />
             </div>
-          </div>
+          </StepTransition>
         )}
 
         {/* ──── SOLAPA 2: Movimientos de Gastos e Historial de Ciclos ──── */}
         {step === 2 && (
-          <div className={`${styles.slide} ${animClass}`} data-modal-frame>
+          <StepTransition stepKey={2} direction={stepDirection} className={styles.slide} data-modal-frame>
             {/* Header integrado con botón volver y cerrar */}
             <div className={styles.formHeader}>
               <div className={styles.headerLeft}>
@@ -877,7 +877,7 @@ export default function PresupuestoDetailModal({
                 }
               />
             </div>
-          </div>
+          </StepTransition>
         )}
       </div>
     </Modal>

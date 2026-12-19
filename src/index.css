@@ -359,6 +359,51 @@ body {
   }
 }
 
+/* Keyframes canónicos compartidos para popovers, dropdowns y menús flotantes */
+@keyframes argentumPopoverIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes argentumPopoverInUp {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes argentumPopoverOut {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.96) translateY(-4px);
+  }
+}
+
+@keyframes argentumPopoverOutUp {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.96) translateY(4px);
+  }
+}
+
 /* Sistema centralizado de fundido sumamente fino (4px-6px) gobernado por detección real de overflow */
 [data-scroll-fade="y"],
 [data-scroll-fade="y-sm"] {

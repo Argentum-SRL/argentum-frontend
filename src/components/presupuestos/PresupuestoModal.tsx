@@ -14,7 +14,7 @@ import {
   Trash2,
 } from '@/components/ui/icons'
 import Modal from '@/components/ui/Modal/Modal'
-import { Button, IconButton, ModalFooter, Input } from '@/components/ui'
+import { Button, IconButton, ModalFooter, Input, StepTransition, type StepTransitionDirection } from '@/components/ui'
 import type { Presupuesto, Categoria, Subcategoria, SugerenciaPresupuesto } from '@/types'
 import presupuestoService from '@/services/presupuesto.service'
 import categoriaService from '@/services/categoria.service'
@@ -132,7 +132,7 @@ export default function PresupuestoModal({
   const [fallbackCategorias, setFallbackCategorias] = useState<Categoria[]>([])
   const [allSubcategorias, setAllSubcategorias] = useState<Subcategoria[]>([])
   const [expandedCats, setExpandedCats] = useState<Set<string>>(new Set())
-  const [animClass, setAnimClass] = useState('')
+  const [stepDirection, setStepDirection] = useState<StepTransitionDirection>('forward')
   const [alertasExpanded, setAlertasExpanded] = useState(false)
   const [alertasSubmitAttempted, setAlertasSubmitAttempted] = useState(false)
   const alertasTocadasRef = useRef(false)
@@ -181,7 +181,7 @@ export default function PresupuestoModal({
       const timer = setTimeout(() => {
         dispatch({ type: 'RESET', presupuesto: presupuesto || null, defaultMoneda, sugerencia })
         setExpandedCats(new Set())
-        setAnimClass('')
+        setStepDirection('forward')
         setAlertasExpanded(false)
         setAlertasSubmitAttempted(false)
         void loadData()
@@ -311,13 +311,13 @@ export default function PresupuestoModal({
 
     setFieldErrors({})
     dispatch({ type: 'SET_FIELD', field: 'localError', value: null })
-    setAnimClass(styles.slideForward)
+    setStepDirection('forward')
     dispatch({ type: 'SET_STEP', step: (step + 1) as 1 | 2 | 3 })
   }
 
   const goBack = () => {
     dispatch({ type: 'SET_FIELD', field: 'localError', value: null })
-    setAnimClass(styles.slideBack)
+    setStepDirection('backward')
     dispatch({ type: 'SET_STEP', step: (step - 1) as 1 | 2 | 3 })
   }
 
@@ -624,7 +624,7 @@ export default function PresupuestoModal({
       >
         {/* ──── STEP 1: Nombre y Monto Límite ──── */}
         {step === 1 && (
-          <div className={`${styles.slide} ${animClass}`} data-modal-frame>
+          <StepTransition stepKey={1} direction={stepDirection} className={styles.slide} data-modal-frame>
             <form
               className={styles.formContainer}
               noValidate
@@ -761,12 +761,12 @@ export default function PresupuestoModal({
                 />
               </div>
             </form>
-          </div>
+          </StepTransition>
         )}
 
         {/* ──── STEP 2: Selección de Categorías de Egreso ──── */}
         {step === 2 && (
-          <div className={`${styles.slide} ${animClass}`} data-modal-frame>
+          <StepTransition stepKey={2} direction={stepDirection} className={styles.slide} data-modal-frame>
             <form
               className={styles.formContainer}
               noValidate
@@ -1009,12 +1009,12 @@ export default function PresupuestoModal({
                 />
               </div>
             </form>
-          </div>
+          </StepTransition>
         )}
 
         {/* ──── STEP 3: Frecuencia y Renovación ──── */}
         {step === 3 && (
-          <div className={`${styles.slide} ${animClass}`} data-modal-frame>
+          <StepTransition stepKey={3} direction={stepDirection} className={styles.slide} data-modal-frame>
             <form
               className={styles.formContainer}
               noValidate
@@ -1161,7 +1161,7 @@ export default function PresupuestoModal({
                 />
               </div>
             </form>
-          </div>
+          </StepTransition>
         )}
       </div>
     </Modal>

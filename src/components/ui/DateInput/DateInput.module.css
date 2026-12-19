@@ -155,7 +155,7 @@
   box-shadow: var(--elevation-sm);
   pointer-events: none;
   z-index: var(--z-sticky);
-  animation: fadeInHint 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: fadeInHint var(--motion-fast) var(--ease-out);
   letter-spacing: 0.04em;
   white-space: nowrap; /* nowrap-ok: texto fijo corto DD/MM/AAAA */
 }
@@ -218,7 +218,7 @@
   border-radius: 10px;
   background: transparent;
   cursor: pointer;
-  transition: background 0.15s ease, opacity 0.15s ease;
+  transition: background-color var(--motion-fast) var(--ease-out), opacity var(--motion-fast) var(--ease-out);
   -webkit-user-select: none;
   -moz-user-select: none;
   user-select: none;
@@ -296,6 +296,22 @@
   overflow: hidden;
   box-sizing: border-box;
   visibility: hidden;
+  transform-origin: top center;
+  animation: argentumPopoverIn var(--motion-fast) var(--ease-out);
+}
+
+.popover[data-placement="top"] {
+  transform-origin: bottom center;
+  animation: argentumPopoverInUp var(--motion-fast) var(--ease-out);
+}
+
+.popover[data-closing="true"] {
+  pointer-events: none;
+  animation: argentumPopoverOut var(--motion-instant) var(--ease-out) forwards;
+}
+
+.popover[data-placement="top"][data-closing="true"] {
+  animation: argentumPopoverOutUp var(--motion-instant) var(--ease-out) forwards;
 }
 
 :global([data-theme="dark"]) .popover,
@@ -534,7 +550,9 @@
   .compactRow {
     transition: none;
   }
-  .formatHintBadge {
+  .formatHintBadge,
+  .popover,
+  .popover[data-closing="true"] {
     animation: none;
   }
 }

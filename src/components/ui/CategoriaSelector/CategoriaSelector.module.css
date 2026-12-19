@@ -5,6 +5,16 @@
   width: 100%;
 }
 
+.subcatPanel {
+  transform-origin: top center;
+  animation: argentumPopoverIn var(--motion-fast) var(--ease-out);
+}
+
+.subcatPanel[data-closing="true"] {
+  pointer-events: none;
+  animation: argentumPopoverOut var(--motion-instant) var(--ease-out) forwards;
+}
+
 .fieldLabel {
   font-size: 11px;
   font-weight: 700;
@@ -440,6 +450,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .subcatPanel,
+  .subcatPanel[data-closing="true"] {
+    animation: none;
+  }
   .catBtn,
   .catIconWrapper,
   .catName,

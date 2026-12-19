@@ -4,6 +4,7 @@ import { ChevronDown, Check, AlertCircle, Search, X } from '@/components/ui/icon
 import { IconButton } from '@/components/ui/IconButton/IconButton'
 import Modal from '@/components/ui/Modal/Modal'
 import { useViewport } from '@/hooks/useViewport'
+import { useAnimatedPresence } from '@/hooks/useAnimatedPresence'
 import { useScrollFade } from '@/hooks/useScrollFade'
 import styles from './SelectInput.module.css'
 
@@ -65,6 +66,11 @@ export const SelectInput: React.FC<SelectInputProps> = ({
   const [searchQuery, setSearchQuery] = useState('')
   const [activeIndex, setActiveIndex] = useState<number>(-1)
   const { esCelular: isMobile } = useViewport()
+  const {
+    shouldRender: shouldRenderPanel,
+    isClosing: isClosingPanel,
+    onAnimationEnd: onPanelAnimationEnd,
+  } = useAnimatedPresence(open && !isMobile, 160)
   const wrapperRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const panelElRef = useRef<HTMLDivElement | null>(null)
@@ -102,7 +108,8 @@ export const SelectInput: React.FC<SelectInputProps> = ({
     const panelHeight = Math.min(filteredOptions.length * 44 + 8 + extraSearchHeight, 320)
     const spaceBelow = window.innerHeight - rect.bottom
     const spaceAbove = rect.top
-    const top = spaceBelow >= panelHeight || spaceBelow >= spaceAbove
+    const opensBelow = spaceBelow >= panelHeight || spaceBelow >= spaceAbove
+    const top = opensBelow
       ? rect.bottom + 4
       : Math.max(8, rect.top - panelHeight - 4)
 
@@ -113,6 +120,7 @@ export const SelectInput: React.FC<SelectInputProps> = ({
     }
     if (left < 8) left = 8
 
+    panelElRef.current.dataset.placement = opensBelow ? 'bottom' : 'top'
     panelElRef.current.style.top = `${top}px`
     panelElRef.current.style.left = `${left}px`
     panelElRef.current.style.width = `${panelWidth}px`
@@ -389,32 +397,30 @@ export const SelectInput: React.FC<SelectInputProps> = ({
     </div>
   )
 
-  const panel = open ? (
-    isMobile ? (
-      <Modal
-        isOpen={open}
-        onClose={() => closePanel(true)}
-        variant="sheet"
-        title={sheetTitle || label || 'Seleccionar opción'}
-        size="sm"
-      >
-        <div className={styles.optionsWrap} data-modal-block>
-          {searchBar}
-          {optionsList}
-        </div>
-      </Modal>
-    ) : (
-      typeof document !== 'undefined' ? createPortal(
-        <div
-          ref={panelRef}
-          className={styles.panel}
-        >
-          {searchBar}
-          {optionsList}
-        </div>,
-        document.body
-      ) : null
-    )
+  const panel = isMobile ? (
+    <Modal
+      isOpen={open}
+      onClose={() => closePanel(true)}
+      variant="sheet"
+      title={sheetTitle || label || 'Seleccionar opción'}
+      size="sm"
+    >
+      <div className={styles.optionsWrap} data-modal-block>
+        {searchBar}
+        {optionsList}
+      </div>
+    </Modal>
+  ) : shouldRenderPanel && typeof document !== 'undefined' ? createPortal(
+    <div
+      ref={panelRef}
+      className={styles.panel}
+      data-closing={isClosingPanel ? 'true' : undefined}
+      onAnimationEnd={onPanelAnimationEnd}
+    >
+      {searchBar}
+      {optionsList}
+    </div>,
+    document.body
   ) : null
 
   return (

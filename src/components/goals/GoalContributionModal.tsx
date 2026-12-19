@@ -21,7 +21,7 @@ import SegmentedControl from '@/components/ui/SegmentedControl'
 import styles from './GoalContributionModal.module.css'
 import MontoInput from '@/components/ui/MontoInput/MontoInput'
 import { sileo } from 'sileo'
-import { TextoConAyuda, DateInput, Button, IconButton, ModalFooter } from '@/components/ui'
+import { TextoConAyuda, DateInput, Button, IconButton, ModalFooter, StepTransition, type StepTransitionDirection } from '@/components/ui'
 import { AYUDAS } from '@/data/ayudas'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
@@ -123,7 +123,6 @@ function AporteORetiroModal({
   open, onClose, goal, billeteras, onSuccess
 }: GoalContributionModalProps) {
   const [state, dispatch] = useReducer(formReducer, initialState)
-  const [animClass, setAnimClass] = useState('')
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const formStep2Ref = useRef<HTMLFormElement>(null)
   const cardRefs = useRef<Map<string, HTMLDivElement>>(new Map())
@@ -134,8 +133,9 @@ function AporteORetiroModal({
   const cotizacionInputId = `${uid}-cotizacion`
 
   const {
-    step, tipo, monto, moneda, billetera_id, fecha, cotizacion_usada, isSubmitting, localError
+    step, slideDirection, tipo, monto, moneda, billetera_id, fecha, cotizacion_usada, isSubmitting, localError
   } = state
+  const stepDirection: StepTransitionDirection = slideDirection === 'back' ? 'backward' : 'forward'
 
   const setField = useCallback(<K extends keyof FormState>(field: K, value: FormState[K]) => {
     dispatch({ type: 'SET_FIELD', field, value } as FormAction)
@@ -219,7 +219,6 @@ function AporteORetiroModal({
         setSimulacion(null)
         setFieldErrors({})
         dispatch({ type: 'RESET', goal, billeteras })
-        setAnimClass('')
       }, 0)
       return () => clearTimeout(timer)
     }
@@ -315,12 +314,10 @@ function AporteORetiroModal({
     }
 
     dispatch({ type: 'SET_FIELD', field: 'localError', value: null })
-    setAnimClass(styles.slideForward)
     dispatch({ type: 'SET_STEP', step: 2, direction: 'forward' })
   }
 
   const goBack = () => {
-    setAnimClass(styles.slideBack)
     dispatch({ type: 'SET_STEP', step: 1, direction: 'back' })
   }
 
@@ -385,7 +382,7 @@ function AporteORetiroModal({
       >
         {/* ──── PASO 1: Monto, Tipo y Billetera ──── */}
         {step === 1 && (
-          <div className={`${styles.slide} ${animClass}`} data-modal-frame>
+          <StepTransition stepKey={1} direction={stepDirection} className={styles.slide} data-modal-frame>
             <form
               className={styles.formContainer}
               noValidate
@@ -535,12 +532,12 @@ function AporteORetiroModal({
                 />
               </div>
             </form>
-          </div>
+          </StepTransition>
         )}
 
         {/* ──── PASO 2: Confirmación, Fecha y Conversión ──── */}
         {step === 2 && (
-          <div className={`${styles.slide} ${animClass}`} data-modal-frame>
+          <StepTransition stepKey={2} direction={stepDirection} className={styles.slide} data-modal-frame>
             <form
               ref={formStep2Ref}
               className={styles.formContainer}
@@ -703,7 +700,7 @@ function AporteORetiroModal({
                 />
               </div>
             </form>
-          </div>
+          </StepTransition>
         )}
       </div>
     </Modal>

@@ -297,19 +297,9 @@
   border-radius: 12px;
   border: none;
   background: var(--surface-alt);
-  animation: dropdownFadeIn 0.16s ease-out;
+  transform-origin: top center;
+  animation: argentumPopoverIn var(--motion-fast) var(--ease-out);
   box-sizing: border-box;
-}
-
-@keyframes dropdownFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 .dropdownHeader {

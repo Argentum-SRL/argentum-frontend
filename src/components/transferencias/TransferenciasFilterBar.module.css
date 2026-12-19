@@ -292,19 +292,23 @@
   z-index: var(--z-popover-top);
   min-width: min(220px, 100%);
   max-width: min(340px, calc(100% - 16px));
-  animation: popoverFadeIn 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: top left;
+  animation: argentumPopoverIn var(--motion-fast) var(--ease-out);
   box-sizing: border-box;
 }
 
-@keyframes popoverFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.popover[data-placement="top"] {
+  transform-origin: bottom left;
+  animation: argentumPopoverInUp var(--motion-fast) var(--ease-out);
+}
+
+.popover[data-closing="true"] {
+  pointer-events: none;
+  animation: argentumPopoverOut var(--motion-instant) var(--ease-out) forwards;
+}
+
+.popover[data-placement="top"][data-closing="true"] {
+  animation: argentumPopoverOutUp var(--motion-instant) var(--ease-out) forwards;
 }
 
 .popoverDate {
@@ -523,18 +527,8 @@
   border-radius: 12px;
   border: none;
   background: var(--surface-alt);
-  animation: dropdownFadeIn 0.16s ease-out;
-}
-
-@keyframes dropdownFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  transform-origin: top center;
+  animation: argentumPopoverIn var(--motion-fast) var(--ease-out);
 }
 
 .dropdownHeader {
@@ -769,6 +763,7 @@
   .mobileExpandedSearch,
   .pillChevron,
   .popover,
+  .popover[data-closing="true"],
   .searchContainerDesktop,
   .searchInput,
   .accountsTrigger,

@@ -110,7 +110,7 @@
   pointer-events: none;
   display: flex;
   align-items: center;
-  transition: transform 0.15s, color 0.15s;
+  transition: transform var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
 }
 
 .chevronOpen {
@@ -169,6 +169,22 @@
   overflow: hidden;
   padding: 4px;
   box-sizing: border-box;
+  transform-origin: top center;
+  animation: argentumPopoverIn var(--motion-fast) var(--ease-out);
+}
+
+.panel[data-placement="top"] {
+  transform-origin: bottom center;
+  animation: argentumPopoverInUp var(--motion-fast) var(--ease-out);
+}
+
+.panel[data-closing="true"] {
+  pointer-events: none;
+  animation: argentumPopoverOut var(--motion-instant) var(--ease-out) forwards;
+}
+
+.panel[data-placement="top"][data-closing="true"] {
+  animation: argentumPopoverOutUp var(--motion-instant) var(--ease-out) forwards;
 }
 
 /* ─── BUSCADOR INLINE (Misma estética que CategoriaBuscador) ── */
@@ -276,7 +292,7 @@
   border: none;
   cursor: pointer;
   text-align: left;
-  transition: background 0.1s, border-radius 0.1s;
+  transition: background-color var(--motion-instant) var(--ease-out), border-radius var(--motion-instant) var(--ease-out);
   width: 100%;
   border-radius:8px;
 }
@@ -346,7 +362,9 @@
     transition: none;
   }
 
-  .optionsList {
+  .optionsList,
+  .panel,
+  .panel[data-closing="true"] {
     animation: none;
   }
 }

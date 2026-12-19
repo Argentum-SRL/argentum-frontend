@@ -666,13 +666,13 @@
   }
 
   .equivalenteLabel {
-    font-size: clamp(11px, calc(10.2857px + 0.2232vw), 12px);
+    font-size: clamp(0.6875rem, 0.6429rem + 0.2232vw, 0.75rem);
     letter-spacing: -0.2px;
     flex-shrink: 0;
   }
 
   .equivalenteMonto {
-    font-size: clamp(12px, calc(9.5714px + 0.4464vw), 13px);
+    font-size: clamp(0.75rem, 0.5982rem + 0.4464vw, 0.8125rem);
     letter-spacing: -0.2px;
     text-align: right;
     flex: 1 1 120px;

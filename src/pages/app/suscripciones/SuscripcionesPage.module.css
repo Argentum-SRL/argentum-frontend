@@ -505,7 +505,7 @@
   }
 
   .emptySubtitle {
-    font-size: clamp(12.5px, calc(11.7857px + 0.2232vw), 13.5px);
+    font-size: clamp(0.78125rem, 0.7366rem + 0.2232vw, 0.84375rem);
     line-height: 1.45;
     margin-bottom: 20px;
     max-width: 100%;

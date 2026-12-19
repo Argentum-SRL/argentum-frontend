@@ -7,7 +7,7 @@
 
 /* ── ¿Me lo puedo permitir? Nuevo diseño F-B ── */
 .tituloResultado {
-  font-size: clamp(26px, calc(20.7059px + 1.4706vw), 32px);
+  font-size: clamp(1.625rem, 1.2941rem + 1.4706vw, 2rem);
   font-weight: 800;
   letter-spacing: -0.02em;
   margin: 0;

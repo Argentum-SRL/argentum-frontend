@@ -377,7 +377,7 @@
   }
 
   .formActions {
-    flex-direction: column-reverse;
+    flex-direction: column;
     width: 100%;
   }
 

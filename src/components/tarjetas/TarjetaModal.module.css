@@ -552,7 +552,7 @@
 }
 
 .walletNamePreview {
-  font-size: clamp(12px, 3.8cqi, 13px);
+  font-size: clamp(0.75rem, 0.55rem + 1.1cqi, 0.8125rem);
   font-weight: 800;
   letter-spacing: 0.05em;
   line-height: 1.2;
@@ -597,7 +597,7 @@
 
 .cardNumber {
   font-family: 'SF Mono', 'Courier New', monospace;
-  font-size: clamp(12px, 4.1cqi, 16px);
+  font-size: clamp(0.75rem, 0.5rem + 1.8cqi, 1rem);
   font-weight: 700;
   letter-spacing: clamp(0.04em, 0.1cqi, 0.12em);
   margin-bottom: clamp(2px, 1cqi, 4px);
@@ -633,7 +633,7 @@
 }
 
 .cardInfoValue {
-  font-size: clamp(0.75rem, 3.2cqi, 0.875rem);
+  font-size: clamp(0.75rem, 0.5rem + 1.2cqi, 0.875rem);
   font-weight: 700;
   white-space: nowrap; /* nowrap-ok: fecha dd/mm corta en maqueta de tarjeta */
 }

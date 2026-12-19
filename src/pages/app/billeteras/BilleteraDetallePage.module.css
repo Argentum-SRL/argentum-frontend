@@ -315,7 +315,7 @@
 }
 
 .ghostInner span {
-  font-size: clamp(11px, 3.6cqi, 13px);
+  font-size: clamp(0.6875rem, 0.55rem + 1cqi, 0.8125rem);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;

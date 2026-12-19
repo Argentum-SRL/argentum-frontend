@@ -98,7 +98,7 @@
   }
   .modal .title {
     white-space: normal;
-    font-size: clamp(16.64px, calc(15.3829px + 0.3929vw), 18.4px);
+    font-size: clamp(1.04rem, 0.9614rem + 0.3929vw, 1.15rem);
     letter-spacing: -0.015em;
     text-wrap: balance;
     margin-bottom: 8px;

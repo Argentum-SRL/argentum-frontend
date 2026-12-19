@@ -596,7 +596,7 @@
   }
 
   .heroTotalValue {
-    font-size: clamp(16px, calc(15.2857px + 0.2232vw), 17px);
+    font-size: clamp(1rem, 0.9554rem + 0.2232vw, 1.0625rem);
   }
 }
 

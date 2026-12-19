@@ -257,7 +257,7 @@
 }
 
 .selectedCatName {
-  font-size: clamp(14px, 2vw, 15px);
+  font-size: clamp(0.875rem, 0.8125rem + 0.2vw, 0.9375rem);
   font-weight: 700;
   color: var(--text);
   line-height: 1.2;
@@ -265,7 +265,7 @@
 
 .changeCatBtn {
   position: relative;
-  font-size: clamp(12px, 2vw, 13px);
+  font-size: clamp(0.75rem, 0.6875rem + 0.2vw, 0.8125rem);
   font-weight: 700;
   color: var(--primary);
   background: var(--page);
@@ -323,7 +323,7 @@
   background: var(--page);
   border: 1px solid var(--border-control);
   border-radius: clamp(10px, 1.8vw, 12px);
-  font-size: clamp(12px, 2vw, 13px);
+  font-size: clamp(0.75rem, 0.6875rem + 0.2vw, 0.8125rem);
   font-weight: 600;
   color: var(--text);
   cursor: pointer;
@@ -388,7 +388,7 @@
 }
 
 .buscadorTitulo {
-  font-size: clamp(12px, 2vw, 13px);
+  font-size: clamp(0.75rem, 0.6875rem + 0.2vw, 0.8125rem);
   font-weight: 600;
   color: inherit;
   line-height: 1.2;

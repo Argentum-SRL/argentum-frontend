@@ -386,8 +386,10 @@ function parsearPx(val: string): number | null {
   if (pxM) return Number(pxM[1]);
   const remM = v.match(/^(\d+(?:\.\d+)?)rem$/);
   if (remM) return Number((Number(remM[1]) * 16).toFixed(2));
-  const clampM = v.match(/^clamp\(\s*(\d+(?:\.\d+)?)px/);
-  if (clampM) return Number(clampM[1]);
+  const clampPxM = v.match(/^clamp\(\s*(\d+(?:\.\d+)?)px/);
+  if (clampPxM) return Number(clampPxM[1]);
+  const clampRemM = v.match(/^clamp\(\s*(\d+(?:\.\d+)?)rem/);
+  if (clampRemM) return Number((Number(clampRemM[1]) * 16).toFixed(2));
   return null;
 }
 

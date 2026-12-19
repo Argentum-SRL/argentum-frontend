@@ -23,6 +23,7 @@ import usuarioService from '@/services/usuario.service'
 import authService from '@/services/auth.service'
 import { nombreArchivoMisDatos } from '@/utils/misDatos'
 import { useAuth } from '@/hooks/useAuth'
+import { useViewport } from '@/hooks/useViewport'
 import { sileo } from 'sileo'
 import { useModal } from '@/hooks/useModal'
 import { getErrorMessage } from '@/utils/errorMessages'
@@ -54,6 +55,7 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
   const navigate = useNavigate()
   const { logout } = useAuth()
   const { confirm } = useModal()
+  const { esCelular } = useViewport()
 
   // ── Password Editing & State ─────────────────────────────────────────────
   const [isEditingPassword, setIsEditingPassword] = useState(false)
@@ -295,6 +297,32 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
   if (loadingMetodos && !metodosLogin) {
     return <PerfilSeguridadSkeleton />
   }
+
+  // Orden DOM alineado al orden visual en móvil (primario arriba) y escritorio (primario a la derecha)
+  const btnCancelarPassword = (
+    <Button
+      variant="secondary"
+      size="sm"
+      onClick={handleCancelPassword}
+      disabled={isSavingPw}
+    >
+      Cancelar
+    </Button>
+  )
+  const btnGuardarPassword = (
+    <Button
+      type="submit"
+      variant="primary"
+      size="sm"
+      disabled={!isPwValid}
+      loading={isSavingPw}
+      leftIcon={<Save size={14} />}
+    >
+      {usuario?.password_configurada
+        ? 'Actualizar contraseña'
+        : 'Crear contraseña'}
+    </Button>
+  )
 
   return (
     <div className={localStyles.tabContainer}>
@@ -544,26 +572,17 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
                     )}
 
                     <div className={localStyles.formActions}>
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        onClick={handleCancelPassword}
-                        disabled={isSavingPw}
-                      >
-                        Cancelar
-                      </Button>
-                      <Button
-                        type="submit"
-                        variant="primary"
-                        size="sm"
-                        disabled={!isPwValid}
-                        loading={isSavingPw}
-                        leftIcon={<Save size={14} />}
-                      >
-                        {usuario?.password_configurada
-                          ? 'Actualizar contraseña'
-                          : 'Crear contraseña'}
-                      </Button>
+                      {esCelular ? (
+                        <>
+                          {btnGuardarPassword}
+                          {btnCancelarPassword}
+                        </>
+                      ) : (
+                        <>
+                          {btnCancelarPassword}
+                          {btnGuardarPassword}
+                        </>
+                      )}
                     </div>
                   </form>
                 </Collapsible>

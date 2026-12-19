@@ -285,7 +285,7 @@
 }
 
 .cardTitleSingleLine {
-  font-size: clamp(15px, 4.5vw, 18px);
+  font-size: clamp(0.9375rem, 0.75rem + 1vw, 1.125rem);
   line-height: var(--leading-snug);
 }
 

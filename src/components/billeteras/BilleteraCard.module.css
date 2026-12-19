@@ -494,7 +494,7 @@
 }
 
 .selectName {
-  font-size: clamp(12px, 5.8cqi, 14px);
+  font-size: clamp(0.75rem, 0.5rem + 2.4cqi, 0.875rem);
   font-weight: 700;
   line-height: 1.2;
   white-space: nowrap;
@@ -567,7 +567,7 @@
 }
 
 .selectSaldo {
-  font-size: clamp(15px, 7.5cqi, 18px);
+  font-size: clamp(0.9375rem, 0.5625rem + 3.5cqi, 1.125rem);
   font-weight: 800;
   line-height: 1.15;
   letter-spacing: -0.02em;

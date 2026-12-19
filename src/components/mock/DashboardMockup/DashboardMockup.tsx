@@ -120,7 +120,7 @@ export default function DashboardMockup() {
 
           {/* Transactions */}
           {showTx && (
-            <div className="flex flex-col gap-3">
+            <div className={styles.txList}>
               {TRANSACTIONS.map((tx, i) => (
                 <TxRow key={tx.name} {...tx} delay={TX_DELAYS[i]} />
               ))}

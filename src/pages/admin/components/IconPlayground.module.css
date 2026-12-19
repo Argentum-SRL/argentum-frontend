@@ -4,6 +4,7 @@
   width: 100%;
   max-height: 85dvh;
   overflow-y: auto;
+  padding-top: calc(env(safe-area-inset-top, 0px) + var(--mobile-top-clearance, 48px));
   padding-inline: 24px;
   padding-bottom: 32px;
   background: var(--page);
@@ -467,6 +468,10 @@
 }
 
 @media (min-width: 768px) {
+  .root {
+    padding-top: var(--space-3xl);
+  }
+
   .metricsGrid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }

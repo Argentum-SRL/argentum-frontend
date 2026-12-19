@@ -30,7 +30,7 @@
 .dayGroupList {
   background: var(--surface);
   border-radius: 20px;
-  overflow: hidden;
+  overflow: clip;
   border: 1px solid var(--border);
   box-shadow: var(--elevation-sm);
 }

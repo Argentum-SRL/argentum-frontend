@@ -289,7 +289,7 @@ export default function VerificarEmail() {
           Si trae un código de 6 dígitos, escribilo acá. Revisá también la carpeta de spam.
         </p>
 
-        <div className="mb-6">
+        <div className={styles.codeFieldGroup}>
           <label htmlFor="verificar-email-codigo" className={styles.label}>
             Código de verificación
           </label>

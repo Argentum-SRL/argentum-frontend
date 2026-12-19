@@ -207,21 +207,6 @@
   min-width: 0;
 }
 
-.mobilePendingBadge {
-  display: inline-flex;
-  align-items: center;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: var(--warning-text);
-  background: var(--warning-bg);
-  border: 1px solid var(--warning-border);
-  padding: var(--space-2xs) var(--space-xs);
-  border-radius: 4px;
-  flex-shrink: 0;
-}
-
 .mobileCategoryText {
   font-size: 12px;
   font-weight: 500;
@@ -285,21 +270,6 @@
 
 .amount.amountNada {
   color: var(--text-3);
-}
-
-.saldoDespues {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text-3);
-  font-variant-numeric: tabular-nums;
-  margin-top: var(--space-2xs);
-}
-
-.paymentMethod {
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--text-3);
-  letter-spacing: 0.01em;
 }
 
 .mobileWalletName {

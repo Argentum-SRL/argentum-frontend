@@ -299,7 +299,7 @@
   background: var(--page);
   border: 1.5px solid var(--surface-alt);
   border-radius: 14px;
-  overflow: hidden;
+  overflow: clip;
   transition: border-color var(--motion-fast) var(--ease-out), background var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out);
   display: flex;
   flex-direction: column;

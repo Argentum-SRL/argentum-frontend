@@ -10,6 +10,10 @@
   color: var(--text);
 }
 
+.codeFieldGroup {
+  margin-bottom: var(--space-2xl);
+}
+
 .label {
   font-size: 0.8125rem;
   font-weight: 500;

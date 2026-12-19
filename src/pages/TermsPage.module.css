@@ -212,7 +212,7 @@
   position: sticky;
   top: calc(var(--alto-sin-conexion, 0px) + 76px);
   max-height: calc(100dvh - 100px);
-  overflow: hidden;
+  overflow: clip;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 16px;

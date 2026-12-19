@@ -209,14 +209,6 @@
   color: var(--text-3);
 }
 
-.saldoDespues {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text-3);
-  font-variant-numeric: tabular-nums;
-  margin-top: var(--space-2xs);
-}
-
 .desktopOnly {
   display: flex;
 }

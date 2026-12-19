@@ -277,6 +277,15 @@
   color: var(--text-3);
 }
 
+.loadErrorWrap {
+  text-align: center;
+}
+
+.loadErrorText {
+  color: var(--error);
+  margin-bottom: var(--space-lg);
+}
+
 /* ── Loading ─────────────────────────────────── */
 .loading {
   min-height: 100dvh;

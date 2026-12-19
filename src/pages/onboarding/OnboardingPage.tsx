@@ -185,8 +185,8 @@ export default function OnboardingPage() {
   const isStepWide = pasoActual === 4
 
   const stepContent = errorCarga ? (
-    <div className="text-center">
-      <p className="text-[var(--error)] mb-4">
+    <div className={styles.loadErrorWrap}>
+      <p className={styles.loadErrorText}>
         Hubo un problema al cargar tu cuenta. Probá de nuevo.
       </p>
       <Button

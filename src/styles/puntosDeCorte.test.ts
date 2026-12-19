@@ -198,20 +198,19 @@ describe('Trinquete de puntos de corte y defectos (FS2B)', () => {
     expect(timePopover).not.toMatch(/\bwidth\s*:\s*\d{3}px/)
   })
 
-  it('T-A7: ningún TSX ni tailwind.config.js usa prefijos responsive de Tailwind fuera de md/lg (xs:, sm:, xl:, 2xl:)', () => {
-    // Verificar que tailwind.config.js solo declara pantallas oficiales (md y lg)
-    const twConfig = fs.readFileSync(path.join(ROOT_DIR, 'tailwind.config.js'), 'utf-8')
-    const screensBlock = twConfig.match(/screens\s*:\s*\{([^}]*)\}/)?.[1] ?? ''
-    expect(screensBlock).toMatch(/['"]?md['"]?\s*:\s*['"]768px['"]/)
-    expect(screensBlock).toMatch(/['"]?lg['"]?\s*:\s*['"]1024px['"]/)
-    expect(screensBlock).not.toMatch(/['"]?(?:xs|sm|xl|2xl)['"]?\s*:/)
+  it('T-A7: Tailwind CSS retirado (sin config ni imports) y ningún TSX usa prefijos responsive de Tailwind', () => {
+    // Verificar que tailwind.config.js y postcss.config.js fueron retirados y index.css no importa tailwindcss
+    expect(fs.existsSync(path.join(ROOT_DIR, 'tailwind.config.js'))).toBe(false)
+    expect(fs.existsSync(path.join(ROOT_DIR, 'postcss.config.js'))).toBe(false)
+    const indexCss = fs.readFileSync(path.join(SRC_DIR, 'index.css'), 'utf-8')
+    expect(indexCss).not.toMatch(/@import\s+["']tailwindcss\//)
 
-    // Verificar que ningún TSX (no test) usa prefijos Tailwind no oficiales
+    // Verificar que ningún TSX (no test) usa prefijos responsive de Tailwind
     const tsxFiles = walkFiles(SRC_DIR, ['.tsx'])
       .filter((f) => !f.endsWith('.test.tsx') && !f.endsWith('.spec.tsx'))
       .sort()
     const prohibidos: string[] = []
-    const twPrefixRe = /(?:^|[\s"'`])(?:xs|sm|xl|2xl):[a-z[!]/g
+    const twPrefixRe = /(?:^|[\s"'`])(?:xs|sm|md|lg|xl|2xl):[a-z[!]/g
 
     for (const abs of tsxFiles) {
       const rel = path.relative(ROOT_DIR, abs).replace(/\\/g, '/')

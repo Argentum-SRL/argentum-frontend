@@ -69,7 +69,7 @@
   flex-shrink: 0;
   box-shadow: var(--elevation-sm);
   display: block;
-  overflow: hidden;
+  overflow: clip;
   width: 100%;
   transition: border-color var(--motion-content) var(--ease-out), box-shadow var(--motion-content) var(--ease-out);
 }
@@ -250,12 +250,6 @@
   background: var(--warning-bg);
   color: var(--warning-text);
   border: 1px solid rgba(var(--warning-rgb), 0.2);
-}
-
-.chipSub {
-  font-size: 11px;
-  color: var(--text-3);
-  margin-left: 2px;
 }
 
 /* ── Financial Glance Snapshot (Meta-línea limpia e integrada) ───── */

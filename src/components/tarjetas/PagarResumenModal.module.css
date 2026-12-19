@@ -334,39 +334,6 @@
   color: var(--text);
 }
 
-.inlineInputWrapper {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12.5px;
-  color: var(--text-2);
-  font-weight: 600;
-}
-
-.inlineInput {
-  background: var(--surface-alt);
-  border: 1px solid var(--border-control);
-  border-radius: 8px;
-  padding: 4px 8px;
-  color: var(--text);
-  font-size: 12.5px;
-  font-weight: 700;
-  text-align: right;
-  width: 100px;
-  outline: none;
-  font-family: 'Figtree', sans-serif;
-}
-
-.inlineInput:focus {
-  border-color: var(--primary);
-  box-shadow: none;
-}
-
-.inlineInput:focus-visible {
-  border-color: var(--primary);
-  box-shadow: var(--focus-ring);
-}
-
 .pesificacionTotalRow {
   display: flex;
   justify-content: space-between;
@@ -527,13 +494,6 @@
 
 /* ── Responsive Mobile ───────────────────────────────────────────────────── */
 @media (max-width: 767.98px) {
-  .inlineInput {
-    font-size: var(--control-font-mobile);
-    width: 136px;
-    max-width: 100%;
-    min-height: var(--control-h);
-  }
-
   .modalHeader {
     padding: var(--space-lg) var(--modal-pad-x) 0; /* Sin bottom para respetar --modal-header-gap */
   }
@@ -567,19 +527,6 @@
 .excedenteLegend {
   padding: 0;
   margin: 0 0 8px;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--primary);
-  line-height: 1.35;
-}
-
-.excedenteHeader {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.excedenteTitulo {
   font-size: 13px;
   font-weight: 700;
   color: var(--primary);

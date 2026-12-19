@@ -540,7 +540,7 @@ describe('systemTheme — sincronización de barras del sistema en móviles y PW
       'src/pages/onboarding/OnboardingPage.module.css',
       'src/components/auth/CrearPasswordBloqueo/CrearPasswordBloqueo.module.css',
       'src/pages/admin/AnimacionPreviewPage.module.css',
-      'src/pages/admin/components/IconPlayground.tsx',
+      'src/pages/admin/components/IconPlayground.module.css',
       'src/components/ui/AtmosphericBackground/AtmosphericBackground.module.css',
       'src/components/ui/AtmosphericBackground/LunarLoading.module.css',
       'src/components/ui/Modal/Modal.module.css',

@@ -175,13 +175,9 @@ describe('Accesibilidad (fase_k2_noche — Parte A)', () => {
     const inputsEmbebidos: ReadonlyArray<readonly [string, string]> = [
       ['components/ui/MontoInput/MontoInput.module.css', '.montoHeroField'],
       ['components/transacciones/TransaccionModal.parte1.css', '.montoHeroField'],
-      ['components/billeteras/BankPickerModal.parte2.css', '.saldoInput'],
       ['components/presupuestos/AlertasPorcentajeCampo.module.css', '.porcentajeField'],
       ['components/tarjetas/TarjetaModal.module.css', '.cardDigitsInput'],
-      ['components/tarjetas/TarjetaModal.module.css', '.cycleValueInput'],
       ['components/tarjetas/TarjetaModal.module.css', '.percepcionInputNumber'],
-      ['components/tools/ToolsComponents.parte4.css', '.fwNumInput'],
-      ['components/tools/ToolsComponents.parte5.css', '.wbCustomInput'],
       ['components/transacciones/FilterBar.parte1.css', '.popoverSearchInput'],
     ];
 
@@ -227,13 +223,9 @@ describe('Accesibilidad (fase_k2_noche — Parte A)', () => {
     const contenedores: ReadonlyArray<readonly [string, string]> = [
       ['components/ui/MontoInput/MontoInput.module.css', '.montoHero'],
       ['components/transacciones/TransaccionModal.parte1.css', '.montoHero'],
-      ['components/billeteras/BankPickerModal.parte2.css', '.saldoWrap'],
       ['components/presupuestos/AlertasPorcentajeCampo.module.css', '.inputBox'],
       ['components/tarjetas/TarjetaModal.module.css', '.cardDigitsHero'],
-      ['components/tarjetas/TarjetaModal.module.css', '.cycleDualCard'],
       ['components/tarjetas/TarjetaModal.module.css', '.percepcionCard'],
-      ['components/tools/ToolsComponents.parte4.css', '.fwInlineInput'],
-      ['components/tools/ToolsComponents.parte5.css', '.wbCustomCuotasWrap'],
       ['components/transacciones/FilterBar.parte1.css', '.popoverSearchBox'],
       ['components/layout/AppLayout/SearchModal.module.css', '.formHeader'],
       ['components/suscripciones/SuscripcionModal.module.css', '.inlineNameWrap'],

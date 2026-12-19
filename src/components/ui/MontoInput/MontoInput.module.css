@@ -106,10 +106,6 @@
   display: block;
 }
 
-.monedaChipCode {
-  display: none;
-}
-
 .monedaChipLabel {
   font-size: 12px;
   font-weight: 700;
@@ -204,10 +200,6 @@
   padding: 4px 6px;
   border-radius: 6px;
   gap: 4px;
-}
-
-.montoHeroCompact .monedaChipCode {
-  font-size: 11px;
 }
 
 .montoHeroCompact .monedaChipLabel {

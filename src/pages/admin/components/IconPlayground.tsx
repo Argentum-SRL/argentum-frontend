@@ -236,7 +236,7 @@ export function IconPlayground() {
   return (
     <div
       ref={rootRef}
-      className={`${styles.root} pt-[calc(env(safe-area-inset-top,0px)+var(--mobile-top-clearance,48px))] md:pt-8`}
+      className={styles.root}
       data-reduced-motion={forceReducedMotion ? 'true' : undefined}
     >
       {/* ── Coherence & Quality Assurance Banner ────────────────────────────── */}

@@ -1,20 +1,3 @@
-.distLegend {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px 16px;
-}
-
-.distLegendLabel {
-  font-size: 11px;
-  color: var(--text-3);
-  font-weight: 500;
-}
-
-.distLegendPct {
-  font-size: 11px;
-  color: var(--text-3);
-}
-
 /* ── Chart container ──────────────────────────────────────────────────────── */
 .chartContainer {
   display: flex;
@@ -87,7 +70,7 @@
 .accordion {
   border: 1px solid var(--border);
   border-radius:14px;
-  overflow: hidden;
+  overflow: clip;
 }
 
 .accordionSummary {
@@ -159,103 +142,9 @@
   background: var(--warning-bg);
 }
 
-/* ── Pre-calculation Preview Cards ────────────────────────────────────────── */
-
-/* ══════════════════════════════════════════════════════════════════════════
-   FINANCIAL WIZARD — fw* design system — Single Column / Apple style
-   ══════════════════════════════════════════════════════════════════════════ */
-
-/* ── Shell ────────────────────────────────────────────────────────────── */
-
-/* ── Step dots ────────────────────────────────────────────────────────── */
-
-.fwDot {
-  position: relative;
-  width: 30px;
-  height: 30px;
-  border-radius:50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 11px;
-  font-weight: 800;
-  background: var(--surface-alt);
-  color: var(--text-3);
-  border: 1.5px solid var(--border);
-  cursor: pointer;
-  transition: transform var(--motion-sheet) var(--ease-out), opacity var(--motion-sheet) var(--ease-out), background-color var(--motion-sheet) var(--ease-out), border-color var(--motion-sheet) var(--ease-out), box-shadow var(--motion-sheet) var(--ease-out), color var(--motion-sheet) var(--ease-out);
-  font-family: inherit;
-  flex-shrink: 0;
-  outline: none;
-  line-height: 1;
-}
-
-.fwDot::before {
-  content: '';
-  position: absolute;
-  inset: -9px;
-}
-
-.fwDot:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 1px;
-  box-shadow: var(--elevation-none);
-}
-
-.fwDot:disabled { cursor: not-allowed; }
-
-.fwDotLabel {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--text);
-  margin-left: var(--space-sm);
-}
-
-/* ── Single column container ─────────────────────────────────────────── */
-
-/* ── Hero block ───────────────────────────────────────────────────────── */
-
-.fwEyebrow {
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--primary);
-  margin: 0;
-  opacity: 0.75;
-}
-
-:global([data-theme="dark"]) .fwEyebrow,
-:global(.dark) .fwEyebrow {
-  color: var(--primary);
-}
-
-/* ── Stage 2 top row ─────────────────────────────────────────────────── */
-
-.fwRecapLabel {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--text-3);
-}
-
-/* ── Sections ─────────────────────────────────────────────────────────── */
-
-/* Cuota live */
-
-/* ── Chips ────────────────────────────────────────────────────────────── */
-
-/* ── Toggle ───────────────────────────────────────────────────────────── */
-
-@media (min-width: 768px) {
-  .distLegend {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .accordionSummary,
-.accordionContent,
-.fwDot {
+  .accordionContent {
     transition: none;
     animation: none;
   }

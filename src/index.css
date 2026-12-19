@@ -1,15 +1,36 @@
-@import "tailwindcss/base";
-@import "tailwindcss/components";
-@import "tailwindcss/utilities";
 @import "./styles/elevation.css";
 @import "./styles/tokens.css";
 
+/* ── Reset base mínimo (reemplazo explícito de Tailwind Preflight) ── */
 *,
 *::before,
 *::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+  border: 0 solid var(--border);
+}
+
+h1, h2, h3, h4, h5, h6,
+p, figure, blockquote, dl, dd {
+  margin: 0;
+}
+
+ol, ul, menu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: inherit;
+}
+
+table {
+  text-indent: 0;
+  border-color: inherit;
+  border-collapse: collapse;
 }
 
 html {
@@ -28,13 +49,31 @@ body {
   background-color: var(--system-bar-bg, var(--html-bg));
 }
 
-img, svg, video {
+img, svg, video, canvas, audio, iframe, embed, object {
   display: block;
+}
+
+img, svg, video {
   max-width: 100%;
 }
 
-input, button, textarea, select {
+img, video {
+  height: auto;
+}
+
+button,
+input,
+optgroup,
+select,
+textarea {
   font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+
+button {
+  background-color: transparent;
+  background-image: none;
 }
 
 p, h1, h2, h3, h4, h5, h6 {

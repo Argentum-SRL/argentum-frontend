@@ -31,7 +31,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  overflow: hidden;
+  overflow: clip;
   background: var(--wc-bg, var(--primary-dark));
 }
 
@@ -411,7 +411,7 @@
   height: 100%;
   aspect-ratio: 1.65 / 1;
   border-radius: inherit;
-  overflow: hidden;
+  overflow: clip;
   box-sizing: border-box;
   container-type: inline-size;
   user-select: none;
@@ -419,8 +419,7 @@
 }
 
 /* Elevación contextual de tarjeta seleccionada en variante select sin recorte */
-.wcSelect[data-selected="true"],
-.wcSelect.wcSelected {
+.wcSelect[data-selected="true"] {
   box-shadow: var(--elevation-selection-carousel);
   transform: translateY(-2px);
 }

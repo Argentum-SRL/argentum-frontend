@@ -13,7 +13,7 @@
   margin-top: 0;
   box-sizing: border-box;
   container-type: inline-size;
-  overflow: hidden; /* Garantía absoluta: ningún contenido puede salirse del contenedor */
+  overflow: clip; /* Garantía absoluta: ningún contenido puede salirse del contenedor */
 
   /* Contenedores compactos (< 768px): Grilla responsiva de 2 columnas */
   display: grid;

@@ -765,6 +765,19 @@
   box-sizing: border-box;
 }
 
+.onboardingWrapperPlain {
+  align-items: stretch;
+  gap: 0;
+}
+
+.onboardingCardPlain {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: var(--elevation-none);
+}
+
 /* ── 14. Balance Card Skeleton (Dashboard) ────────────────────────────────── */
 .balanceCardSkeleton {
   background: var(--dashboard-hero-gradient, var(--dashboard-hero-bg));

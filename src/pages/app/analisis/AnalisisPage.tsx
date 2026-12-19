@@ -1,6 +1,6 @@
-import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
+import { useState, useEffect, useCallback, useMemo, useRef, type ReactNode } from 'react'
 import { Download, SlidersHorizontal } from '@/components/ui/icons'
-import { ErrorState, IconButton } from '@/components/ui'
+import { ErrorState, IconButton, Skeleton } from '@/components/ui'
 import { sileo } from 'sileo'
 import { getErrorMessage, isRequestCanceled } from '@/utils/errorMessages'
 import SegmentedControl, { type SegmentedControlOption } from '@/components/ui/SegmentedControl'
@@ -173,13 +173,21 @@ export default function AnalisisPage() {
   const esInformes = vistaActiva === 'informes'
   const cantOps = data?.kpis.cantidad_operaciones ?? 0
   const textoMovimientos = cantOps === 1 ? '1 movimiento' : `${cantOps} movimientos`
-  const subtituloDesktop = loadError && !data
+  // Reemplazar texto plano mientras carga el primer resumen para evitar salto visual
+  const subtituloSkeleton = (
+    <Skeleton variant="text" width="55%" height={13} style={{ maxWidth: 180 }} />
+  )
+  const subtituloDesktop: ReactNode = loadError && !data
     ? 'No se pudo cargar el período'
-    : `${data?.periodo_seleccionado.etiqueta ?? 'Cargando...'} · ${textoMovimientos}`
+    : (loading && !data) || !data
+      ? subtituloSkeleton
+      : `${data.periodo_seleccionado.etiqueta} · ${textoMovimientos}`
   const rangoMobile = data?.periodo_seleccionado.etiqueta.match(/\(([^)]+)\)/)?.[1]
-  const subtituloMobile = loadError && !data
+  const subtituloMobile: ReactNode = loadError && !data
     ? 'No se pudo cargar el período'
-    : `${rangoMobile ?? data?.periodo_seleccionado.etiqueta ?? 'Cargando...'} · ${textoMovimientos}`
+    : (loading && !data) || !data
+      ? subtituloSkeleton
+      : `${rangoMobile ?? data.periodo_seleccionado.etiqueta} · ${textoMovimientos}`
   const mostrarSidebar = sidebarOpen && !esInformes
 
   const nombresParaDescarga = useMemo(() => {

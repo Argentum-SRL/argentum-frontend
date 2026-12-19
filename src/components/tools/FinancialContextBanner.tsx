@@ -20,11 +20,11 @@ export const FinancialContextBanner: React.FC<FinancialContextBannerProps> = ({
 }) => {
   if (loading) {
     return (
-      <div className={styles.contextSkeleton}>
+      <div className={styles.contextSkeleton} role="status" aria-label="Cargando situación financiera">
         <Skeleton variant="text" width="50%" height={16} style={{ maxWidth: 180 }} />
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '16px 20px', marginTop: '12px' }}>
+        <div className={styles.contextGrid}>
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <div key={i} className={styles.contextStat}>
               <Skeleton variant="text" width="60%" height={12} />
               <Skeleton variant="text" width="80%" height={20} />
               <Skeleton variant="text" width="40%" height={11} />

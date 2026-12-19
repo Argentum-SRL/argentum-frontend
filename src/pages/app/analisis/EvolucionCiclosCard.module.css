@@ -162,6 +162,7 @@
 .chartContainer {
   position: relative;
   width: 100%;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 .tooltipCard {
@@ -383,7 +384,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .chartContainer,
   .legendChip {
     transition: none;
+    animation: none;
   }
 }

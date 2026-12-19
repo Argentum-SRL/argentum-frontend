@@ -430,4 +430,70 @@ describe('Skeletons responsive y mirroring (fase_g3_skeletons_responsive)', () =
     expect(modalEntrada).not.toMatch(/if\s*\(\s*cargandoCompra\s*\|\|\s*!compraPadre\s*\)\s*\{[\s\S]*?return\s+null/)
     expect(modalEntrada).toMatch(/if\s*\(\s*cargandoCompra\s*\)\s*\{[\s\S]*?<Modal[\s\S]*?<Skeleton/)
   })
+
+  it('AnalisisPage.tsx usa Skeleton en el subtítulo y ya no renderiza el literal "Cargando..."', () => {
+    const analisisPage = fs.readFileSync(path.resolve(rootDir, 'src/pages/app/analisis/AnalisisPage.tsx'), 'utf-8')
+    expect(analisisPage).not.toContain('Cargando... · 0 movimientos')
+    expect(analisisPage).not.toContain("'Cargando...'")
+    expect(analisisPage).toContain('<Skeleton variant="text"')
+
+    const analisisHeader = fs.readFileSync(path.resolve(rootDir, 'src/pages/app/analisis/AnalisisHeader.tsx'), 'utf-8')
+    expect(analisisHeader).toContain('subtituloDesktop: ReactNode')
+    expect(analisisHeader).toContain('subtituloMobile: ReactNode')
+  })
+
+  it('ChartLoadingState.module.css define min-height en .standaloneRoot (260px base y 300px en >= 768px)', () => {
+    const css = fs.readFileSync(path.resolve(rootDir, 'src/pages/app/analisis/ChartLoadingState.module.css'), 'utf-8')
+    const baseBlock = css.match(/\.standaloneRoot\s*\{([^}]+)\}/)
+    expect(baseBlock).not.toBeNull()
+    expect(baseBlock![1]).toContain('min-height: 260px')
+
+    const desktopBlock = css.match(/@media\s*\(min-width:\s*768px\)\s*\{([\s\S]*?)\n\}/)
+    expect(desktopBlock).not.toBeNull()
+    expect(desktopBlock![1]).toMatch(/\.standaloneRoot\s*\{[^}]*min-height:\s*300px/)
+  })
+
+  it('FinancialContextBanner.tsx usa styles.contextGrid en su skeleton sin repeat(2, ...) inline y .contextCard entra con argentumContentIn', () => {
+    const banner = fs.readFileSync(path.resolve(rootDir, 'src/components/tools/FinancialContextBanner.tsx'), 'utf-8')
+    expect(banner).not.toMatch(/gridTemplateColumns:\s*['"]repeat\(2,/)
+    const loadingBlock = banner.match(/if\s*\(\s*loading\s*\)\s*\{([\s\S]*?)\n\s+\}/)
+    expect(loadingBlock).not.toBeNull()
+    expect(loadingBlock![1]).toContain('className={styles.contextGrid}')
+
+    const toolsCss = fs.readFileSync(path.resolve(rootDir, 'src/components/tools/ToolsComponents.parte2.css'), 'utf-8')
+    const cardBlock = toolsCss.match(/\.contextCard\s*\{([^}]+)\}/)
+    expect(cardBlock).not.toBeNull()
+    expect(cardBlock![1]).toContain('argentumContentIn')
+  })
+
+  it('TabSeguridad.tsx chequea loadingMetodos contra !metodosLogin (no !usuario) y aplica argentumContentIn', () => {
+    const tab = fs.readFileSync(path.resolve(rootDir, 'src/pages/app/perfil/components/TabSeguridad.tsx'), 'utf-8')
+    expect(tab).not.toMatch(/if\s*\(\s*loadingMetodos\s*&&\s*!usuario\s*\)/)
+    expect(tab).toMatch(/if\s*\(\s*loadingMetodos\s*&&\s*!metodos/)
+
+    const tabCss = fs.readFileSync(path.resolve(rootDir, 'src/pages/app/perfil/components/TabSeguridad.module.css'), 'utf-8')
+    const containerBlock = tabCss.match(/\.tabContainer\s*\{([^}]+)\}/)
+    expect(containerBlock).not.toBeNull()
+    expect(containerBlock![1]).toContain('argentumContentIn')
+  })
+
+  it('OnboardingPage.tsx pasa desktopPlain a OnboardingSkeleton en >= 768px para no duplicar logo, pasos ni card', () => {
+    const page = fs.readFileSync(path.resolve(rootDir, 'src/pages/onboarding/OnboardingPage.tsx'), 'utf-8')
+    expect(page).toContain('<OnboardingSkeleton desktopPlain')
+
+    const sk = fs.readFileSync(path.resolve(rootDir, 'src/components/ui/Skeleton/Skeleton.tsx'), 'utf-8')
+    expect(sk).toContain('desktopPlain = false')
+    expect(sk).toContain('styles.onboardingCardPlain')
+
+    const css = fs.readFileSync(path.resolve(rootDir, 'src/components/ui/Skeleton/Skeleton.module.css'), 'utf-8')
+    expect(css).toContain('.onboardingCardPlain')
+  })
+
+  it('AdminUsuariosListaSkeleton no renderiza .filtersGrid ni buscador duplicado', () => {
+    const adminTsx = fs.readFileSync(path.resolve(rootDir, 'src/components/ui/Skeleton/SkeletonAdmin.tsx'), 'utf-8')
+    expect(adminTsx).not.toContain('styles.filtersGrid')
+
+    const adminCss = fs.readFileSync(path.resolve(rootDir, 'src/components/ui/Skeleton/SkeletonAdmin.module.css'), 'utf-8')
+    expect(adminCss).not.toContain('.filtersGrid')
+  })
 })

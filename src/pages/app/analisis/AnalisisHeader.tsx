@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Download, SlidersHorizontal, FileSpreadsheet, ChevronLeft } from '@/components/ui/icons'
 import { IconButton } from '@/components/ui'
 import type { InformeActivoHeader } from './MisInformesTab'
@@ -6,8 +7,8 @@ import styles from './AnalisisPage.module.css'
 interface AnalisisHeaderProps {
   headerInforme: InformeActivoHeader | null
   esInformes: boolean
-  subtituloDesktop: string
-  subtituloMobile: string
+  subtituloDesktop: ReactNode
+  subtituloMobile: ReactNode
   mostrarSidebar: boolean
   onToggleSidebar: () => void
   onToggleInformes: () => void
@@ -51,15 +52,26 @@ export default function AnalisisHeader({
           <h1 title={esInformes ? 'Mis Informes Personalizados' : 'Análisis'}>
             {esInformes ? 'Mis Informes Personalizados' : 'Análisis'}
           </h1>
-          <p
-            className={styles.subtitle}
-            title={esInformes ? 'Reportes a medida exportables a Excel o PDF' : subtituloDesktop}
-          >
-            <span className={styles.subtitleDesktop}>
-              {esInformes ? 'Reportes a medida exportables a Excel o PDF' : subtituloDesktop}
-            </span>
-            {!esInformes && <span className={styles.subtitleMobile}>{subtituloMobile}</span>}
-          </p>
+          {esInformes ? (
+            <p
+              className={styles.subtitle}
+              title="Reportes a medida exportables a Excel o PDF"
+            >
+              <span className={styles.subtitleDesktop}>
+                Reportes a medida exportables a Excel o PDF
+              </span>
+            </p>
+          ) : typeof subtituloDesktop === 'string' && typeof subtituloMobile === 'string' ? (
+            <p className={styles.subtitle} title={subtituloDesktop}>
+              <span className={styles.subtitleDesktop}>{subtituloDesktop}</span>
+              <span className={styles.subtitleMobile}>{subtituloMobile}</span>
+            </p>
+          ) : (
+            <div className={styles.subtitle} role="status" aria-label="Cargando período">
+              <span className={styles.subtitleDesktop}>{subtituloDesktop}</span>
+              <span className={styles.subtitleMobile}>{subtituloMobile}</span>
+            </div>
+          )}
         </div>
       )}
 

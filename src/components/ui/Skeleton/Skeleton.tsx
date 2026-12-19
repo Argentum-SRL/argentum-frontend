@@ -734,30 +734,37 @@ FacturaPanelSkeleton.displayName = 'FacturaPanelSkeleton'
  * Template de Onboarding (OnboardingPage)
  */
 export const OnboardingSkeleton = memo(function OnboardingSkeleton({
+  desktopPlain = false,
   className = '',
 }: {
+  desktopPlain?: boolean
   className?: string
 }) {
   return (
     <div
       role="status"
       aria-label="Cargando asistente de bienvenida..."
-      className={`${styles.onboardingWrapper} ${className}`.trim()}
+      className={`${styles.onboardingWrapper} ${desktopPlain ? styles.onboardingWrapperPlain : ''} ${className}`.trim()}
     >
       <span className={styles.srOnly}>Cargando asistente de bienvenida...</span>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-        <Skeleton variant="circular" width={32} height={32} />
-        <Skeleton variant="text" width="35%" height={20} />
-      </div>
+      {/* En Tablet/Desktop el shell ya dibuja el logo y los pasos */}
+      {!desktopPlain && (
+        <>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <Skeleton variant="circular" width={32} height={32} />
+            <Skeleton variant="text" width="35%" height={20} />
+          </div>
 
-      <div style={{ display: 'flex', gap: '8px' }}>
-        <Skeleton variant="rounded" width={24} height={6} borderRadius={3} />
-        <Skeleton variant="rounded" width={24} height={6} borderRadius={3} />
-        <Skeleton variant="rounded" width={24} height={6} borderRadius={3} />
-        <Skeleton variant="rounded" width={24} height={6} borderRadius={3} />
-      </div>
+          <div style={{ display: 'flex', gap: '8px' }}>
+            <Skeleton variant="rounded" width={24} height={6} borderRadius={3} />
+            <Skeleton variant="rounded" width={24} height={6} borderRadius={3} />
+            <Skeleton variant="rounded" width={24} height={6} borderRadius={3} />
+            <Skeleton variant="rounded" width={24} height={6} borderRadius={3} />
+          </div>
+        </>
+      )}
 
-      <div className={styles.onboardingCardSkeleton}>
+      <div className={`${styles.onboardingCardSkeleton} ${desktopPlain ? styles.onboardingCardPlain : ''}`.trim()}>
         <Skeleton variant="text" width="60%" height={24} />
         <Skeleton variant="text" width="85%" height={14} />
 

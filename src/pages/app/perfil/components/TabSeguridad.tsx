@@ -45,6 +45,7 @@ interface TabSeguridadProps {
 
 export const TabSeguridad: React.FC<TabSeguridadProps> = ({
   usuario,
+  metodosLogin,
   loadingMetodos = false,
   updateUsuario,
   onEditEmail,
@@ -290,7 +291,8 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
     }
   }
 
-  if (loadingMetodos && !usuario) {
+  // Mostrar skeleton mientras cargan los métodos de acceso por primera vez
+  if (loadingMetodos && !metodosLogin) {
     return <PerfilSeguridadSkeleton />
   }
 

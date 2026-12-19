@@ -5,6 +5,7 @@
 .tabContainer {
   width: 100%;
   box-sizing: border-box;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 .tabForm {
@@ -398,6 +399,7 @@
 
 /* ── 10. Prefers Reduced Motion ──────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
+  .tabContainer,
   .securityRow,
   .reqItem,
   .passwordExpandPanel {

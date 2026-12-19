@@ -84,6 +84,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 /* ── Lista de Categorías (Barras / Ranking — Patrón TransferenciaRow) ── */
@@ -712,6 +713,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .bodyContentWrap,
   .catRow,
   .barFill,
   .donutLegendItem,

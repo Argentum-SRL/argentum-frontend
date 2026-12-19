@@ -256,7 +256,7 @@ export default function OnboardingPage() {
             </div>
             <div className={styles.desktopSurfaceBody}>
               <div className={styles.desktopFormWrap}>
-                <OnboardingSkeleton />
+                <OnboardingSkeleton desktopPlain />
               </div>
             </div>
           </main>

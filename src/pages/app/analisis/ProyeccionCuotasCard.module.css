@@ -195,6 +195,7 @@
   display: flex;
   flex-direction: column;
   width: 100%;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 .plansList {
@@ -375,5 +376,11 @@
 
   .chartWrap {
     height: clamp(260px, 34dvh, 400px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bodyContentWrap {
+    animation: none;
   }
 }

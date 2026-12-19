@@ -1103,7 +1103,7 @@ const DetalleDeCuenta: React.FC = () => {
 
             {loadingData ? (
               <div style={{ padding: '8px 0' }}>
-                <CardsGridSkeleton count={1} />
+                <CardsGridSkeleton count={1} columns={1} />
               </div>
             ) : (
               <>

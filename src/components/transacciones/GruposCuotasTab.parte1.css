@@ -7,6 +7,7 @@
   flex-direction: column;
   gap: 16px;
   width: 100%;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 /* ── 2. Controles de Filtro y Búsqueda ──────────────────────────────── */
@@ -510,6 +511,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .container,
   .mobileExpandedSearch,
   .listContainer,
   .row,

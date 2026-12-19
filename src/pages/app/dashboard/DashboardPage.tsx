@@ -528,7 +528,7 @@ export default function DashboardPage() {
       ) : (
         data && (
           <BalanceCard
-            className={esCelular ? styles.balanceCardInHero : styles.balanceCardTopRow}
+            className={`${esCelular ? styles.balanceCardInHero : styles.balanceCardTopRow} ${styles.contentIn}`}
             moneda={moneda}
             onToggleMoneda={handleToggleMoneda}
             tieneBilleterasUsd={tieneBilleterasUsd}

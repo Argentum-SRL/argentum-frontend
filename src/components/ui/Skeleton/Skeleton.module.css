@@ -212,6 +212,27 @@
   box-sizing: border-box;
 }
 
+.cuotasControlsSkeleton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  width: 100%;
+}
+
+.cuotasFilterSkeleton {
+  flex: 1;
+  min-width: 0;
+}
+
+.cuotasSearchBtnSkeleton {
+  flex-shrink: 0;
+}
+
+.cuotasSearchInputSkeleton {
+  display: none;
+}
+
 .cuotasList {
   display: flex;
   flex-direction: column;
@@ -247,23 +268,34 @@
 .transferenciasWrapper {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: var(--space-lg);
   width: 100%;
-  max-width: 100%;
-  box-sizing: border-box;
 }
 
-.transferRowSkeleton {
+.transferDayHeaderSkeleton {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: var(--space-md) var(--space-lg);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  box-sizing: border-box;
+  padding: 0 var(--space-2xs);
   width: 100%;
-  max-width: 100%;
+}
+
+.transferDualAvatarSkeleton {
+  position: relative;
+  width: 44px;
+  height: 34px;
+  flex-shrink: 0;
+}
+
+.transferAvatarBack {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.transferAvatarFront {
+  position: absolute;
+  bottom: 0;
+  right: 0;
 }
 
 /* ── 5. Importación de Resumen Skeleton ──────────────────────────────────── */
@@ -440,7 +472,7 @@
 .suscripcionCardSkeleton {
   position: relative;
   overflow: hidden;
-  height: 120px;
+  height: 150px;
   border-radius: 16px;
   background: var(--surface-alt);
   box-sizing: border-box;
@@ -735,9 +767,9 @@
 
 /* ── 14. Balance Card Skeleton (Dashboard) ────────────────────────────────── */
 .balanceCardSkeleton {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 20px;
+  background: var(--dashboard-hero-gradient, var(--dashboard-hero-bg));
+  border: 1px solid var(--on-dark-border);
+  border-radius: var(--radius-modal);
   padding: 16px 20px;
   display: flex;
   flex-direction: column;
@@ -747,8 +779,23 @@
   max-width: 100%;
   min-width: 0;
   box-sizing: border-box;
-  box-shadow: var(--elevation-sm);
+  box-shadow: var(--elevation-md);
   overflow: hidden;
+  --surface: var(--on-dark-surface);
+  --surface-alt: var(--on-dark-surface);
+  --border: var(--on-dark-border);
+  --skeleton-shimmer-color: var(--on-dark-surface-hover);
+}
+
+:global([data-theme="dark"]) .balanceCardSkeleton,
+:global(.dark) .balanceCardSkeleton {
+  background: var(--dashboard-hero-bg);
+}
+
+:global([data-theme="dark"]) .balanceCardSkeleton .skeleton,
+:global(.dark) .balanceCardSkeleton .skeleton {
+  background: var(--on-dark-surface);
+  --skeleton-shimmer-color: var(--on-dark-surface-hover);
 }
 
 /* ── 15. Dashboard List Skeleton (Dashboard rows) ─────────────────────────── */
@@ -1101,6 +1148,10 @@
     padding-bottom: 0;
   }
 
+  .cardsGrid.cardsGridSingle {
+    grid-template-columns: 1fr;
+  }
+
   .cardsGridOverlap > * {
     margin-bottom: 0;
   }
@@ -1117,6 +1168,25 @@
     gap: 16px;
   }
 
+  .cuotasFilterSkeleton,
+  .cuotasSearchInputSkeleton {
+    display: block;
+    flex: 0 1 260px;
+    max-width: 260px;
+  }
+
+  .cuotasSearchBtnSkeleton {
+    display: none;
+  }
+
+  .transferenciasWrapper {
+    gap: var(--space-2xl);
+  }
+
+  .transferDayHeaderSkeleton {
+    padding: 0 var(--space-xl);
+  }
+
   .billeteraHeroCard {
     height: 80px;
   }
@@ -1126,8 +1196,8 @@
   }
 
   .suscripcionesGrid {
-    grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+    gap: 20px;
   }
 
   .goalsMobileChartSkeleton,

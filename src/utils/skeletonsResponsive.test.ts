@@ -367,4 +367,67 @@ describe('Skeletons responsive y mirroring (fase_g3_skeletons_responsive)', () =
     expect(css).toContain(':global([data-theme="dark"]) .insightsCardSkeleton')
     expect(css).toContain(':global(.dark) .insightsCardSkeleton')
   })
+
+  it('BalanceCardSkeleton usa superficie hero oscura tokenizada y DashboardPage aplica contentIn en BalanceCard', () => {
+    const css = fs.readFileSync(path.resolve(rootDir, 'src/components/ui/Skeleton/Skeleton.module.css'), 'utf-8')
+    const block = css.match(/\.balanceCardSkeleton\s*\{([^}]+)\}/)
+    expect(block).not.toBeNull()
+    expect(block![1]).toContain('var(--dashboard-hero-gradient, var(--dashboard-hero-bg))')
+    expect(block![1]).toContain('border-radius: var(--radius-modal)')
+    expect(block![1]).toContain('box-shadow: var(--elevation-md)')
+    expect(css).toContain(':global([data-theme="dark"]) .balanceCardSkeleton')
+    expect(css).toContain(':global(.dark) .balanceCardSkeleton')
+
+    const dash = fs.readFileSync(path.resolve(rootDir, 'src/pages/app/dashboard/DashboardPage.tsx'), 'utf-8')
+    expect(dash).toMatch(/<BalanceCard[\s\S]*?styles\.contentIn/)
+  })
+
+  it('BilleteraDetallePage.tsx usa columns={1} en el skeleton de tarjetas y CardsGridSkeleton define cardsGridSingle', () => {
+    const detalle = fs.readFileSync(path.resolve(rootDir, 'src/pages/app/billeteras/BilleteraDetallePage.tsx'), 'utf-8')
+    expect(detalle).toMatch(/<CardsGridSkeleton\b[^>]*columns=\{1\}/)
+
+    const tsx = fs.readFileSync(path.resolve(rootDir, 'src/components/ui/Skeleton/Skeleton.tsx'), 'utf-8')
+    expect(tsx).toContain('columns?: 1')
+    expect(tsx).toContain('styles.cardsGridSingle')
+
+    const css = fs.readFileSync(path.resolve(rootDir, 'src/components/ui/Skeleton/Skeleton.module.css'), 'utf-8')
+    expect(css).toMatch(/\.cardsGrid\.cardsGridSingle\s*\{[^}]*grid-template-columns:\s*1fr/)
+  })
+
+  it('GruposCuotasSkeleton incluye barra de controles y GruposCuotasTab aplica argentumContentIn en .container', () => {
+    const tsx = fs.readFileSync(path.resolve(rootDir, 'src/components/ui/Skeleton/Skeleton.tsx'), 'utf-8')
+    expect(tsx).toContain('styles.cuotasControlsSkeleton')
+
+    const css = fs.readFileSync(path.resolve(rootDir, 'src/components/ui/Skeleton/Skeleton.module.css'), 'utf-8')
+    expect(css).toContain('.cuotasControlsSkeleton')
+
+    const cuotasCss = fs.readFileSync(path.resolve(rootDir, 'src/components/transacciones/GruposCuotasTab.parte1.css'), 'utf-8')
+    const containerBlock = cuotasCss.match(/\.container\s*\{([^}]+)\}/)
+    expect(containerBlock).not.toBeNull()
+    expect(containerBlock![1]).toContain('argentumContentIn')
+  })
+
+  it('TransferenciasListSkeleton agrupa por día con card contenedora única y avatar dual', () => {
+    const tsx = fs.readFileSync(path.resolve(rootDir, 'src/components/ui/Skeleton/Skeleton.tsx'), 'utf-8')
+    expect(tsx).toContain('styles.transferDayHeaderSkeleton')
+    expect(tsx).toContain('styles.transferDualAvatarSkeleton')
+
+    const tabCss = fs.readFileSync(path.resolve(rootDir, 'src/components/transferencias/TransferenciasTab.module.css'), 'utf-8')
+    expect(tabCss).toContain('argentumContentIn')
+  })
+
+  it('SuscripcionesSkeleton usa SummaryBarSkeleton mobileVariant="card", grid minmax(min(300px, 100%), 1fr) y altura 150px', () => {
+    const tsx = fs.readFileSync(path.resolve(rootDir, 'src/components/ui/Skeleton/Skeleton.tsx'), 'utf-8')
+    expect(tsx).toMatch(/<SummaryBarSkeleton\s+items=\{3\}\s+mobileVariant="card"\s*\/>/)
+
+    const css = fs.readFileSync(path.resolve(rootDir, 'src/components/ui/Skeleton/Skeleton.module.css'), 'utf-8')
+    expect(css).toMatch(/\.suscripcionesGrid\s*\{[^}]*repeat\(auto-fill,\s*minmax\(min\(300px,\s*100%\),\s*1fr\)\)/)
+    expect(css).toMatch(/\.suscripcionCardSkeleton\s*\{[^}]*height:\s*150px/)
+  })
+
+  it('TransaccionModalEntrada.tsx muestra Modal con Skeleton cuando cargandoCompra es true en lugar de retornar null', () => {
+    const modalEntrada = fs.readFileSync(path.resolve(rootDir, 'src/components/transacciones/TransaccionModalEntrada.tsx'), 'utf-8')
+    expect(modalEntrada).not.toMatch(/if\s*\(\s*cargandoCompra\s*\|\|\s*!compraPadre\s*\)\s*\{[\s\S]*?return\s+null/)
+    expect(modalEntrada).toMatch(/if\s*\(\s*cargandoCompra\s*\)\s*\{[\s\S]*?<Modal[\s\S]*?<Skeleton/)
+  })
 })

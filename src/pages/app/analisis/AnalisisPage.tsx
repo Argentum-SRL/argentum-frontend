@@ -266,7 +266,7 @@ export default function AnalisisPage() {
           )}
 
           {/* Barra de Controles Mobile (Filtros + Descargar, como en Transacciones) */}
-          {vistaActiva !== 'informes' && (
+          {esCelular && vistaActiva !== 'informes' && (
             <div className={styles.mobileControlsBar}>
               <div className={styles.mobileLeftActions}>
                 <button
@@ -376,7 +376,7 @@ export default function AnalisisPage() {
               <MisInformesTab
                 onPedidoInformeChange={setPedidoInforme}
                 onInformeActivoChange={setInformeActivo}
-                mobileActionsSlot={pedidoDescarga !== null ? (
+                mobileActionsSlot={esCelular && pedidoDescarga !== null ? (
                   <div className={styles.mobileControlsBar}>
                     <div className={styles.mobileLeftActions} />
                     <IconButton variant="subtle" size="md" onClick={() => setDescargarModalOpen(true)} aria-label="Descargar análisis" title="Descargar">

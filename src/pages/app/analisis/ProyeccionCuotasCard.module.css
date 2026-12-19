@@ -63,14 +63,6 @@
   line-height: 1.35;
 }
 
-.subtitleDesktop {
-  display: inline;
-}
-
-.subtitleMobile {
-  display: none;
-}
-
 .controlsRow {
   display: flex;
   align-items: center;
@@ -332,14 +324,6 @@
     font-size: 12px;
     line-height: var(--leading-normal);
     overflow-wrap: break-word;
-  }
-
-  .subtitleDesktop {
-    display: none;
-  }
-
-  .subtitleMobile {
-    display: inline;
   }
 
   .chartWrap {

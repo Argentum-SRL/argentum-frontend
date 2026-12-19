@@ -100,25 +100,15 @@
 }
 
 .desktopTableWrap {
-  display: none;
+  display: block;
+  width: 100%;
+  overflow-x: auto;
 }
 
 .mobileList {
   display: flex;
   flex-direction: column;
   gap: 8px;
-}
-
-@media (min-width: 1024px) {
-  .desktopTableWrap {
-    display: block;
-    width: 100%;
-    overflow-x: auto;
-  }
-
-  .mobileList {
-    display: none;
-  }
 }
 
 .table {

@@ -261,14 +261,6 @@
   color: var(--text-3);
 }
 
-.labelDesktopOnly {
-  display: none;
-}
-
-.labelMobileOnly {
-  display: inline;
-}
-
 .contextStatValue {
   font-size: 15px;
   font-weight: 800;
@@ -344,14 +336,6 @@
   .contextGrid {
     grid-template-columns: repeat(4, 1fr);
     gap: 16px 24px;
-  }
-
-  .labelDesktopOnly {
-    display: inline;
-  }
-
-  .labelMobileOnly {
-    display: none;
   }
 
   .contextStatValue {

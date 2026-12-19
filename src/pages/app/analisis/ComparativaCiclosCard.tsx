@@ -194,12 +194,9 @@ export default function ComparativaCiclosCard({
             )}
           </div>
           <p className={styles.subtitle}>
-            <span className={styles.subtitleDesktop}>
-              Qué cambió entre dos ciclos, rubro por rubro.
-            </span>
-            <span className={styles.subtitleMobile}>
-              Qué cambió rubro por rubro
-            </span>
+            {isMobile
+              ? 'Qué cambió rubro por rubro'
+              : 'Qué cambió entre dos ciclos, rubro por rubro.'}
           </p>
         </div>
 
@@ -252,8 +249,7 @@ export default function ComparativaCiclosCard({
         <div className={styles.selectorBar}>
           <div className={styles.selectBox}>
             <label htmlFor="comp-ciclo-a" className={styles.selectLabel}>
-              <span className={styles.labelDesktop}>Ciclo evaluado (A)</span>
-              <span className={styles.labelMobile}>Ciclo (A)</span>
+              {isMobile ? 'Ciclo (A)' : 'Ciclo evaluado (A)'}
             </label>
             <SelectInput
               id="comp-ciclo-a"
@@ -276,8 +272,7 @@ export default function ComparativaCiclosCard({
 
           <div className={styles.selectBox}>
             <label htmlFor="comp-ciclo-b" className={styles.selectLabel}>
-              <span className={styles.labelDesktop}>Ciclo de referencia (B)</span>
-              <span className={styles.labelMobile}>Ciclo (B)</span>
+              {isMobile ? 'Ciclo (B)' : 'Ciclo de referencia (B)'}
             </label>
             <SelectInput
               id="comp-ciclo-b"

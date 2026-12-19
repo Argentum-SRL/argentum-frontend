@@ -216,10 +216,10 @@
   color: var(--success);
 }
 
-/* ─── MOBILE CARDS VIEW (Responsive, max-width: 768px) ─── */
+/* ─── MOBILE CARDS VIEW ─── */
 
 .cardsList {
-  display: none;
+  display: flex;
   flex-direction: column;
   gap: 12px;
   width: 100%;
@@ -316,15 +316,6 @@
   font-weight: 800;
   text-align: right;
   font-variant-numeric: tabular-nums;
-}
-
-@media (max-width: 767.98px) {
-  .tableResponsive {
-    display: none;
-  }
-  .cardsList {
-    display: flex;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

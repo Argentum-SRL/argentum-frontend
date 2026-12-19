@@ -95,13 +95,13 @@ export const ConversacionesCard: React.FC<ConversacionesCardProps> = ({
 }) => {
   const [expandida, setExpandida] = useState(true)
   const tableWrapRef = useRef<HTMLDivElement>(null)
-  const { esCelular } = useViewport()
+  const { esCelular, esEscritorio } = useViewport()
 
   const itemsConv = convs?.items ?? []
   const cantidadConvs = convs?.total ?? 0
   const paginasConvs = Math.max(1, Math.ceil(cantidadConvs / 50))
 
-  useScrollFade(tableWrapRef, 'x', 'sm', expandida && !loadingConvs && itemsConv.length > 0)
+  useScrollFade(tableWrapRef, 'x', 'sm', esEscritorio && expandida && !loadingConvs && itemsConv.length > 0)
 
   return (
     <section className={styles.sectionCard} aria-label="Conversaciones">
@@ -169,7 +169,8 @@ export const ConversacionesCard: React.FC<ConversacionesCardProps> = ({
             />
           ) : (
             <>
-              <div ref={tableWrapRef} className={styles.desktopTableWrap}>
+              {esEscritorio ? (
+                <div ref={tableWrapRef} className={styles.desktopTableWrap}>
                 <table className={styles.table}>
                   <thead>
                     <tr>
@@ -232,8 +233,8 @@ export const ConversacionesCard: React.FC<ConversacionesCardProps> = ({
                   </tbody>
                 </table>
               </div>
-
-              <div className={styles.mobileList}>
+              ) : (
+                <div className={styles.mobileList}>
                 {itemsConv.map((c: ConversacionMonitorItem, idx: number) => {
                   const res = resultadoConversacion(c.categoria)
                   const tiempoTexto =
@@ -279,6 +280,7 @@ export const ConversacionesCard: React.FC<ConversacionesCardProps> = ({
                   )
                 })}
               </div>
+              )}
 
               <div className={styles.paginationFooter}>
                 <span className={styles.rangeText}>{rangoPagina(pagina, 50, cantidadConvs)}</span>

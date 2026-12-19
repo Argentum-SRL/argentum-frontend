@@ -173,12 +173,9 @@ export default function ProyeccionCuotasCard({
             )}
           </div>
           <p className={styles.subtitle}>
-            <span className={styles.subtitleDesktop}>
-              Tus cuotas y suscripciones activas, y cuándo se liberan.
-            </span>
-            <span className={styles.subtitleMobile}>
-              Cuotas y suscripciones futuras
-            </span>
+            {esCelular
+              ? 'Cuotas y suscripciones futuras'
+              : 'Tus cuotas y suscripciones activas, y cuándo se liberan.'}
           </p>
         </div>
 

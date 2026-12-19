@@ -71,14 +71,6 @@
   min-width: 0;
 }
 
-.subtitleDesktop {
-  display: block;
-}
-
-.subtitleMobile {
-  display: none;
-}
-
 /* ── Contenedor de Cuerpo con soporte de Overlay ── */
 .bodyContentWrap {
   position: relative;
@@ -686,14 +678,6 @@
   .subtitle {
     font-size: 0.75rem;
     min-width: 0;
-  }
-
-  .subtitleDesktop {
-    display: none;
-  }
-
-  .subtitleMobile {
-    display: block;
   }
 
   .subcatsHeading {

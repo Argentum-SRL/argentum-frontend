@@ -3,6 +3,7 @@ import { AlertTriangle, Info } from '@/components/ui/icons';
 import { conSigno, formatMonto } from '@/utils/format';
 import type { FinancialContext } from '@/types/tools';
 import { ErrorState, Skeleton } from '@/components/ui';
+import { useViewport } from '@/hooks/useViewport';
 import styles from './ToolsComponents.module.css';
 
 interface FinancialContextBannerProps {
@@ -18,6 +19,8 @@ export const FinancialContextBanner: React.FC<FinancialContextBannerProps> = ({
   error,
   onRetry,
 }) => {
+  const { esCelular } = useViewport();
+
   if (loading) {
     return (
       <div className={styles.contextSkeleton} role="status" aria-label="Cargando situación financiera">
@@ -82,7 +85,7 @@ export const FinancialContextBanner: React.FC<FinancialContextBannerProps> = ({
         {/* Carga mensual comprometida */}
         <div className={styles.contextStat}>
           <span className={styles.contextStatLabel}>
-            Carga mensual<span className={styles.labelDesktopOnly}> comprometida</span>
+            {esCelular ? 'Carga mensual' : 'Carga mensual comprometida'}
           </span>
           <span className={styles.contextStatValue}>
             {formatMonto(carga_mensual_comprometida, 'ARS')}
@@ -129,7 +132,7 @@ export const FinancialContextBanner: React.FC<FinancialContextBannerProps> = ({
         {/* Margen libre */}
         <div className={styles.contextStat}>
           <span className={styles.contextStatLabel}>
-            Margen libre<span className={styles.labelDesktopOnly}> mensual</span>
+            {esCelular ? 'Margen libre' : 'Margen libre mensual'}
           </span>
           {margen_libre_mensual !== null ? (
             <span className={`${styles.contextStatValue} ${margen_libre_mensual >= 0 ? styles.contextStatValuePositive : styles.contextStatValueNegative}`}>
@@ -147,8 +150,11 @@ export const FinancialContextBanner: React.FC<FinancialContextBannerProps> = ({
       {showPocoHistorial && (
         <div className={styles.contextWarn}>
           <AlertTriangle size={14} className={styles.contextWarnIcon} />
-          <span className={styles.labelDesktopOnly}>Tenés poco historial en Argentum. El análisis financiero puede ser menos preciso hasta que registres más ciclos.</span>
-          <span className={styles.labelMobileOnly}>Poco historial: análisis estimado.</span>
+          <span>
+            {esCelular
+              ? 'Poco historial: análisis estimado.'
+              : 'Tenés poco historial en Argentum. El análisis financiero puede ser menos preciso hasta que registres más ciclos.'}
+          </span>
         </div>
       )}
     </div>

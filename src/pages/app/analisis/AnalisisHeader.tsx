@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Download, SlidersHorizontal, FileSpreadsheet, ChevronLeft } from '@/components/ui/icons'
 import { IconButton } from '@/components/ui'
+import { useViewport } from '@/hooks/useViewport'
 import type { InformeActivoHeader } from './MisInformesTab'
 import styles from './AnalisisPage.module.css'
 
@@ -30,6 +31,9 @@ export default function AnalisisHeader({
   puedeDescargar,
   onAbrirDescarga,
 }: AnalisisHeaderProps) {
+  const { esCelular } = useViewport()
+  const subtituloActivo = esCelular ? subtituloMobile : subtituloDesktop
+
   return (
     <header className={styles.pageHeader}>
       {headerInforme ? (
@@ -53,23 +57,21 @@ export default function AnalisisHeader({
             {esInformes ? 'Mis Informes Personalizados' : 'Análisis'}
           </h1>
           {esInformes ? (
-            <p
-              className={styles.subtitle}
-              title="Reportes a medida exportables a Excel o PDF"
-            >
-              <span className={styles.subtitleDesktop}>
+            !esCelular && (
+              <p
+                className={styles.subtitle}
+                title="Reportes a medida exportables a Excel o PDF"
+              >
                 Reportes a medida exportables a Excel o PDF
-              </span>
-            </p>
-          ) : typeof subtituloDesktop === 'string' && typeof subtituloMobile === 'string' ? (
-            <p className={styles.subtitle} title={subtituloDesktop}>
-              <span className={styles.subtitleDesktop}>{subtituloDesktop}</span>
-              <span className={styles.subtitleMobile}>{subtituloMobile}</span>
+              </p>
+            )
+          ) : typeof subtituloActivo === 'string' ? (
+            <p className={styles.subtitle} title={typeof subtituloDesktop === 'string' ? subtituloDesktop : subtituloActivo}>
+              {subtituloActivo}
             </p>
           ) : (
             <div className={styles.subtitle} role="status" aria-label="Cargando período">
-              <span className={styles.subtitleDesktop}>{subtituloDesktop}</span>
-              <span className={styles.subtitleMobile}>{subtituloMobile}</span>
+              {subtituloActivo}
             </div>
           )}
         </div>

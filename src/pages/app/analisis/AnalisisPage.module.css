@@ -55,14 +55,6 @@
   overflow-wrap: break-word;
 }
 
-.subtitleDesktop {
-  display: none;
-}
-
-.subtitleMobile {
-  display: inline;
-}
-
 .headerActions {
   display: flex;
   align-items: center;
@@ -145,14 +137,6 @@
   min-width: 0;
   box-sizing: border-box;
   animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
-}
-
-.fraseDesktop {
-  display: none;
-}
-
-.fraseMobile {
-  display: block;
 }
 
 /* ── Mobile Controls Bar (Filtros + Descargar, como en Transacciones) ── */
@@ -239,36 +223,12 @@
     font-size: 26px;
   }
 
-  .subtitleDesktop {
-    display: inline;
-  }
-
-  .subtitleMobile {
-    display: none;
-  }
-
   .layoutGrid {
     gap: var(--module-gap-desktop, 24px);
   }
 
-  .tabsMobileOnly {
-    display: none;
-  }
-
   .stageColumn {
     gap: var(--module-gap-desktop, 24px);
-  }
-
-  .fraseDesktop {
-    display: block;
-  }
-
-  .fraseMobile {
-    display: none;
-  }
-
-  .mobileControlsBar {
-    display: none;
   }
 }
 

@@ -182,18 +182,18 @@ export default function DesgloseCategoriasCard({
 
           {selectedCat && (
             <p className={styles.subtitle}>
-              <span className={styles.subtitleDesktop}>
-                <MontoFit
-                  completo={`${formatMonto(selectedCat.monto, monedaVisual)} (${formatPorcentaje(selectedCat.porcentaje_del_total)} del total)`}
-                  corto={`${formatMontoCorto(selectedCat.monto, monedaVisual)} (${formatPorcentaje(selectedCat.porcentaje_del_total)} del total)`}
-                />
-              </span>
-              <span className={styles.subtitleMobile}>
-                <MontoFit
-                  completo={`${formatMonto(selectedCat.monto, monedaVisual)} · ${formatPorcentaje(selectedCat.porcentaje_del_total)}`}
-                  corto={`${formatMontoCorto(selectedCat.monto, monedaVisual)} · ${formatPorcentaje(selectedCat.porcentaje_del_total)}`}
-                />
-              </span>
+              <MontoFit
+                completo={
+                  esCelular
+                    ? `${formatMonto(selectedCat.monto, monedaVisual)} · ${formatPorcentaje(selectedCat.porcentaje_del_total)}`
+                    : `${formatMonto(selectedCat.monto, monedaVisual)} (${formatPorcentaje(selectedCat.porcentaje_del_total)} del total)`
+                }
+                corto={
+                  esCelular
+                    ? `${formatMontoCorto(selectedCat.monto, monedaVisual)} · ${formatPorcentaje(selectedCat.porcentaje_del_total)}`
+                    : `${formatMontoCorto(selectedCat.monto, monedaVisual)} (${formatPorcentaje(selectedCat.porcentaje_del_total)} del total)`
+                }
+              />
             </p>
           )}
         </div>

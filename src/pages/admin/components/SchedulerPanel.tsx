@@ -3,6 +3,7 @@ import { sileo } from 'sileo'
 import { AlertTriangle, Clock } from '@/components/ui/icons'
 import { AdminTareasSkeleton, Button, EmptyState } from '@/components/ui'
 import { useScrollFade } from '@/hooks/useScrollFade'
+import { useViewport } from '@/hooks/useViewport'
 import adminService, { type JobSchedulerItem } from '@/services/adminService'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { ordenarTareas, tiempoHasta, tiempoRelativo } from '@/utils/admin'
@@ -35,8 +36,9 @@ export const SchedulerPanel: React.FC<SchedulerPanelProps> = ({ refreshKey }) =>
   const [detallesAbiertos, setDetallesAbiertos] = useState<Record<string, boolean>>({})
   const [reloadSeq, setReloadSeq] = useState(0)
   const tableWrapRef = useRef<HTMLDivElement>(null)
+  const { esEscritorio } = useViewport()
 
-  useScrollFade(tableWrapRef, 'x', 'sm', !loading && !error && jobs.length > 0)
+  useScrollFade(tableWrapRef, 'x', 'sm', esEscritorio && !loading && !error && jobs.length > 0)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -126,8 +128,7 @@ export const SchedulerPanel: React.FC<SchedulerPanelProps> = ({ refreshKey }) =>
           icon={Clock}
           title="No hay tareas registradas."
         />
-      ) : (
-        <>
+      ) : esEscritorio ? (
           <div ref={tableWrapRef} className={styles.desktopTableWrap}>
             <table className={styles.table}>
               <thead>
@@ -224,7 +225,7 @@ export const SchedulerPanel: React.FC<SchedulerPanelProps> = ({ refreshKey }) =>
               </tbody>
             </table>
           </div>
-
+      ) : (
           <div className={styles.mobileList}>
             {jobs.map((job) => {
               const abierto = Boolean(detallesAbiertos[job.job_id])
@@ -309,7 +310,6 @@ export const SchedulerPanel: React.FC<SchedulerPanelProps> = ({ refreshKey }) =>
               )
             })}
           </div>
-        </>
       )}
     </section>
   )

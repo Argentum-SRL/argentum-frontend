@@ -70,14 +70,6 @@
   line-height: 1.35;
 }
 
-.subtitleDesktop {
-  display: inline;
-}
-
-.subtitleMobile {
-  display: none;
-}
-
 .selectorBar {
   display: flex;
   align-items: flex-end;
@@ -103,14 +95,6 @@
   letter-spacing: 0.04em;
   color: var(--text-3);
   overflow-wrap: break-word;
-}
-
-.labelDesktop {
-  display: inline;
-}
-
-.labelMobile {
-  display: none;
 }
 
 .vsBadge {
@@ -494,14 +478,6 @@
     overflow-wrap: break-word;
   }
 
-  .subtitleDesktop {
-    display: none;
-  }
-
-  .subtitleMobile {
-    display: inline;
-  }
-
   .chartWrap {
     height: 260px;
     min-height: 260px;
@@ -531,14 +507,6 @@
   .selectLabel {
     font-size: 11px;
     letter-spacing: 0.02em;
-  }
-
-  .labelDesktop {
-    display: none;
-  }
-
-  .labelMobile {
-    display: inline;
   }
 
   .vsBadge {

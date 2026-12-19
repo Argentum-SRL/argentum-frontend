@@ -4,6 +4,7 @@ import { ScrollText } from 'lucide-react'
 import { Button, EmptyState, SelectInput, type SelectOption } from '@/components/ui'
 import { AdminRegistroSkeleton } from '@/components/ui'
 import { useScrollFade } from '@/hooks/useScrollFade'
+import { useViewport } from '@/hooks/useViewport'
 import adminService from '@/services/adminService'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { formatearFechaHoraAr, rangoPagina } from '@/utils/admin'
@@ -36,6 +37,7 @@ export const RegistroPanel: React.FC<RegistroPanelProps> = ({ refreshKey }) => {
   const [error, setError] = useState<string | null>(null)
   const [reloadSeq, setReloadSeq] = useState(0)
   const tableWrapRef = useRef<HTMLDivElement>(null)
+  const { esEscritorio } = useViewport()
 
   useEffect(() => {
     const controller = new AbortController()
@@ -70,7 +72,7 @@ export const RegistroPanel: React.FC<RegistroPanelProps> = ({ refreshKey }) => {
   const total = data?.total ?? 0
   const pages = data?.pages ?? 1
 
-  useScrollFade(tableWrapRef, 'x', 'sm', !loading && !error && items.length > 0)
+  useScrollFade(tableWrapRef, 'x', 'sm', esEscritorio && !loading && !error && items.length > 0)
 
   return (
     <section className={styles.sectionCard} aria-label="Registro de acciones">
@@ -120,7 +122,8 @@ export const RegistroPanel: React.FC<RegistroPanelProps> = ({ refreshKey }) => {
         />
       ) : (
         <>
-          <div ref={tableWrapRef} className={styles.desktopTableWrap}>
+          {esEscritorio ? (
+            <div ref={tableWrapRef} className={styles.desktopTableWrap}>
             <table className={styles.table}>
               <thead>
                 <tr>
@@ -146,8 +149,8 @@ export const RegistroPanel: React.FC<RegistroPanelProps> = ({ refreshKey }) => {
               </tbody>
             </table>
           </div>
-
-          <div className={styles.mobileList}>
+          ) : (
+            <div className={styles.mobileList}>
             {items.map((item, idx) => (
               <div key={`${item.fecha}-${item.accion}-${idx}`} className={styles.mobileItem}>
                 <div className={styles.mobileMain}>
@@ -160,6 +163,7 @@ export const RegistroPanel: React.FC<RegistroPanelProps> = ({ refreshKey }) => {
               </div>
             ))}
           </div>
+          )}
 
           <div className={styles.paginationFooter}>
             <span className={styles.rangeText}>{rangoPagina(page, 20, total)}</span>

@@ -242,26 +242,47 @@ export const BilleteraDetalleSkeleton = memo(function BilleteraDetalleSkeleton({
       {/* Hero Card grande de la cuenta bancaria */}
       <div className={styles.billeteraHeroCard} />
 
-      {/* Tabs placeholder */}
-      <div style={{ display: 'flex', gap: '8px', padding: '4px 0', width: '100%' }}>
+      {/* Tabs móviles (ocultas en >= 768px igual que .tabsMobileOnly) */}
+      <div className={styles.billeteraTabsSkeleton}>
         <Skeleton variant="rounded" width="50%" height={36} borderRadius={10} style={{ maxWidth: 110 }} />
         <Skeleton variant="rounded" width="40%" height={36} borderRadius={10} style={{ maxWidth: 90 }} />
       </div>
 
-      {/* Filas de movimientos */}
-      <div className={styles.txContainerCard}>
-        {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className={styles.txRowSkeleton}>
-            <Skeleton variant="rounded" width={40} height={40} borderRadius={12} />
-            <div className={styles.txInfoSkeleton}>
-              <Skeleton variant="text" width="50%" height={15} />
-              <Skeleton variant="text" width="25%" height={12} />
+      {/* Grilla de contenido: 1 col en móvil/tablet, 2 cols en escritorio (>= 1024px) */}
+      <div className={styles.billeteraContentGrid}>
+        {/* Columna principal: movimientos */}
+        <div className={styles.txContainerCard}>
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className={styles.txRowSkeleton}>
+              <Skeleton variant="rounded" width={40} height={40} borderRadius={12} />
+              <div className={styles.txInfoSkeleton}>
+                <Skeleton variant="text" width="50%" height={15} />
+                <Skeleton variant="text" width="25%" height={12} />
+              </div>
+              <div className={styles.txAmountSkeleton}>
+                <Skeleton variant="text" width="60px" height={16} />
+              </div>
             </div>
-            <div className={styles.txAmountSkeleton}>
-              <Skeleton variant="text" width="60px" height={16} />
-            </div>
+          ))}
+        </div>
+
+        {/* Columna secundaria en escritorio: espeja sección tarjetas/resumen */}
+        <div className={styles.billeteraSecondaryCol} aria-hidden="true">
+          <div className={styles.cardSkeleton} />
+          <div className={styles.txContainerCard}>
+            {Array.from({ length: 2 }).map((_, i) => (
+              <div key={i} className={styles.txRowSkeleton}>
+                <div className={styles.txInfoSkeleton}>
+                  <Skeleton variant="text" width="45%" height={14} />
+                  <Skeleton variant="text" width="30%" height={12} />
+                </div>
+                <div className={styles.txAmountSkeleton}>
+                  <Skeleton variant="text" width="60px" height={15} />
+                </div>
+              </div>
+            ))}
           </div>
-        ))}
+        </div>
       </div>
     </div>
   )
@@ -1196,15 +1217,15 @@ export const PerfilNotificacionesSkeleton = memo(function PerfilNotificacionesSk
               <Skeleton variant="text" width="35%" height={14} />
               <Skeleton variant="text" width="55%" height={12} />
             </div>
-            <Skeleton variant="rounded" width={110} height={36} borderRadius={10} />
+            <Skeleton variant="rounded" width="38%" height={36} borderRadius={10} style={{ maxWidth: 110 }} />
           </div>
         </div>
       </div>
 
       {/* Barra de acción inferior */}
       <div className={styles.seguridadRowSkeleton} style={{ marginTop: '16px', padding: '14px 20px', borderRadius: '12px' }}>
-        <Skeleton variant="text" width="120px" height={14} />
-        <Skeleton variant="rounded" width={140} height={38} borderRadius={19} />
+        <Skeleton variant="text" width="42%" height={14} style={{ maxWidth: 120 }} />
+        <Skeleton variant="rounded" width="46%" height={38} borderRadius={19} style={{ maxWidth: 140 }} />
       </div>
     </div>
   )

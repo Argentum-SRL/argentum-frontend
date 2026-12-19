@@ -36,7 +36,7 @@ import { sortBilleteras } from '@/lib/utils/billeteras.utils'
 import { nombreCuenta } from '@/lib/utils/cuentas.utils'
 import MovimientoAvatar from '@/components/ui/MovimientoAvatar'
 import MovimientoIconos from '@/components/transacciones/MovimientoIconos'
-import { EmptyState, WidgetErrorBoundary, BalanceCardSkeleton, DashboardListSkeleton, Button, ButtonLink, IconButton, Collapsible } from '@/components/ui'
+import { EmptyState, WidgetErrorBoundary, BalanceCardSkeleton, DashboardListSkeleton, InsightsCardSkeleton, Button, ButtonLink, IconButton, Collapsible } from '@/components/ui'
 import AvisosConfianza from '@/components/dashboard/AvisosConfianza/AvisosConfianza'
 import PlazosFijosVencidos from '@/components/billeteras/PlazosFijosVencidos'
 
@@ -135,6 +135,7 @@ export default function DashboardPage() {
   const [error, setError] = useState(false)
   const customRange = null
   const [finDeMes, setFinDeMes] = useState<FinDeMesResponse | null>(null)
+  const [loadingFinDeMes, setLoadingFinDeMes] = useState(!customRange)
   const { open } = useModal()
 
   // Trigger de primera vez para el modal explicativo si la proyección lo indica
@@ -330,6 +331,10 @@ export default function DashboardPage() {
       sileo.error({
         title: getErrorMessage(err, 'No se pudieron cargar los datos. Probá de nuevo.'),
       })
+    } finally {
+      if (!signal?.aborted) {
+        setLoadingFinDeMes(false)
+      }
     }
   }, [])
 
@@ -867,13 +872,17 @@ export default function DashboardPage() {
         </WidgetErrorBoundary>
 
         {/* Col 2: ¿Cómo llegás a fin de mes? */}
-        {mostrarColumnaProyeccion && finDeMes?.tarjeta && (
+        {moneda === 'ARS' && !customRange && (loading || loadingFinDeMes) && !finDeMes ? (
+          <div className={styles.proyeccionSection}>
+            <InsightsCardSkeleton variant="finDeMes" />
+          </div>
+        ) : mostrarColumnaProyeccion && finDeMes?.tarjeta ? (
           <div className={styles.proyeccionSection}>
             <WidgetErrorBoundary title="¿Cómo llegás a fin de mes?">
               <FinDeMesCard tarjeta={finDeMes.tarjeta} />
             </WidgetErrorBoundary>
           </div>
-        )}
+        ) : null}
       </div>
 
       {/* ── Bottom Row: Últimos Movimientos (ancho completo) ─────────────── */}

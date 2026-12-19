@@ -23,3 +23,7 @@ export {
   PerfilNotificacionesSkeleton,
   type SkeletonProps,
 } from './Skeleton'
+export {
+  InsightsCardSkeleton,
+  type InsightsCardSkeletonProps,
+} from './SkeletonModulos'

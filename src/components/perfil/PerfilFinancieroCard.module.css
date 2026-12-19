@@ -11,7 +11,7 @@
   width: 100%;
   min-width: 0;
   height: auto;
-  animation: argentumContentIn var(--motion-modal) var(--ease-out) backwards;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 .pfCardHeader {

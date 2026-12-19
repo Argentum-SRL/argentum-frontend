@@ -548,7 +548,7 @@ export default function BilleterasPage() {
 
           {/* ── Grid / Skeleton / Error / Estado vacío ───────────────────────── */}
           {isLoading && billeteras.length === 0 ? (
-            <CardsGridSkeleton count={4} />
+            <CardsGridSkeleton count={4} overlap />
           ) : loadError && billeteras.length === 0 ? (
             <ErrorState
               title="No se pudieron cargar tus billeteras."

@@ -184,6 +184,8 @@ export {
   ComerciosRecordadosSkeleton,
   PerfilSeguridadSkeleton,
   PerfilNotificacionesSkeleton,
+  InsightsCardSkeleton,
+  type InsightsCardSkeletonProps,
   type SkeletonProps,
 } from './Skeleton'
 export {

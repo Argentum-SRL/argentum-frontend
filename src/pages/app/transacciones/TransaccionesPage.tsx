@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Plus, ArrowLeftRight, Download, AlertCircle, ArrowRight, CreditCard, Target } from '@/components/ui/icons'
-import { LunarLoader, TransactionsListSkeleton, Skeleton } from '@/components/ui'
+import { LunarLoader, TransactionsListSkeleton, SummaryBarSkeleton, Skeleton } from '@/components/ui'
 import styles from './TransaccionesPage.module.css'
 import transaccionService from '@/services/transaccion.service'
 import movimientoService from '@/services/movimiento.service'
@@ -88,7 +88,11 @@ export default function TransaccionesPage() {
   // Sincronizar filtros por defecto cuando el usuario cargue o cambie su ciclo
   const periodoKey = periodoActual ? `${periodoActual.fecha_inicio}_${periodoActual.fecha_fin}` : ''
   const [lastPeriodoKey, setLastPeriodoKey] = useState<string>('')
+  const [hasLoadedResumen, setHasLoadedResumen] = useState(false)
   if (periodoKey && periodoKey !== lastPeriodoKey) {
+    if (lastPeriodoKey) {
+      setHasLoadedResumen(false)
+    }
     setLastPeriodoKey(periodoKey)
     setFilters(defaultFilters)
   }
@@ -140,6 +144,7 @@ export default function TransaccionesPage() {
         setMovimientos(resp.items)
         hasMovimientosRef.current = resp.items.length > 0
         setTotalesServidor(resp.totales)
+        setHasLoadedResumen(true)
         setTotalItems(resp.total_items)
         setHasMore(resp.hay_mas)
         setProximos(resp.proximos ?? [])
@@ -656,66 +661,70 @@ export default function TransaccionesPage() {
       {activeTab === 'historial' ? (
         <div key="tab-historial" className={styles.tabContent}>
           {/* ── Resumen Unificado (Mobile Strip + Desktop Summary Bar) ── */}
-          <PageSummaryBar
-            mobileVariant="strip"
-            items={[
-              {
-                label: 'Balance del ciclo',
-                value: `${resumen.balance < 0 ? '-' : '+'}${balanceFmt.completo}`,
-                valorCorto: `${resumen.balance < 0 ? '-' : '+'}${balanceFmt.corto}`,
-                highlight: true,
-                tone: resumen.balance < 0 ? 'negative' : 'default',
-                notice: metasInfo
+          {(loading || loadingPeriodo) && !hasLoadedResumen ? (
+            <SummaryBarSkeleton items={3} mobileVariant="strip" />
+          ) : (
+            <PageSummaryBar
+              mobileVariant="strip"
+              items={[
+                {
+                  label: 'Balance del ciclo',
+                  value: `${resumen.balance < 0 ? '-' : '+'}${balanceFmt.completo}`,
+                  valorCorto: `${resumen.balance < 0 ? '-' : '+'}${balanceFmt.corto}`,
+                  highlight: true,
+                  tone: resumen.balance < 0 ? 'negative' : 'default',
+                  notice: metasInfo
+                    ? {
+                        icon: <Target size={13} />,
+                        tooltip: metasInfo.tooltip,
+                        text: renderMetasTexto(metasInfo.textoDesktop, metasInfo.monto),
+                      }
+                    : undefined,
+                },
+                {
+                  label: 'Ingresos',
+                  value: `+${ingresosFmt.completo}`,
+                  valorCorto: `+${ingresosFmt.corto}`,
+                  tone: 'positive',
+                },
+                {
+                  label: 'Egresos',
+                  value: `-${egresosFmt.completo}`,
+                  valorCorto: `-${egresosFmt.corto}`,
+                  tone: 'negative',
+                },
+              ]}
+              mobileItems={[
+                {
+                  label: 'Balance',
+                  value: `${resumen.balance < 0 ? '-' : '+'}${balanceFmt.completo}`,
+                  valorCorto: `${resumen.balance < 0 ? '-' : '+'}${balanceFmt.corto}`,
+                  tone: resumen.balance < 0 ? 'negative' : 'positive',
+                },
+                {
+                  label: 'Ingresos',
+                  value: `+${ingresosFmt.completo}`,
+                  valorCorto: `+${ingresosFmt.corto}`,
+                  tone: 'positive',
+                },
+                {
+                  label: 'Egresos',
+                  value: `-${egresosFmt.completo}`,
+                  valorCorto: `-${egresosFmt.corto}`,
+                  tone: 'negative',
+                },
+              ]}
+              mobileNotice={
+                metasInfo
                   ? {
-                      icon: <Target size={13} />,
+                      icon: <Target size={12} />,
                       tooltip: metasInfo.tooltip,
-                      text: renderMetasTexto(metasInfo.textoDesktop, metasInfo.monto),
+                      text: metasInfo.textoMobile,
                     }
-                  : undefined,
-              },
-              {
-                label: 'Ingresos',
-                value: `+${ingresosFmt.completo}`,
-                valorCorto: `+${ingresosFmt.corto}`,
-                tone: 'positive',
-              },
-              {
-                label: 'Egresos',
-                value: `-${egresosFmt.completo}`,
-                valorCorto: `-${egresosFmt.corto}`,
-                tone: 'negative',
-              },
-            ]}
-            mobileItems={[
-              {
-                label: 'Balance',
-                value: `${resumen.balance < 0 ? '-' : '+'}${balanceFmt.completo}`,
-                valorCorto: `${resumen.balance < 0 ? '-' : '+'}${balanceFmt.corto}`,
-                tone: resumen.balance < 0 ? 'negative' : 'positive',
-              },
-              {
-                label: 'Ingresos',
-                value: `+${ingresosFmt.completo}`,
-                valorCorto: `+${ingresosFmt.corto}`,
-                tone: 'positive',
-              },
-              {
-                label: 'Egresos',
-                value: `-${egresosFmt.completo}`,
-                valorCorto: `-${egresosFmt.corto}`,
-                tone: 'negative',
-              },
-            ]}
-            mobileNotice={
-              metasInfo
-                ? {
-                    icon: <Target size={12} />,
-                    tooltip: metasInfo.tooltip,
-                    text: metasInfo.textoMobile,
-                  }
-                : undefined
-            }
-          />
+                  : undefined
+              }
+            />
+          )}
 
           {/* ── Filter Bar ───────────────────────────────────────────────────── */}
           <FilterBar

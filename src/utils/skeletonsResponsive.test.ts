@@ -284,4 +284,87 @@ describe('Skeletons responsive y mirroring (fase_g3_skeletons_responsive)', () =
     const repiteTsx = fs.readFileSync(path.resolve(rootDir, 'src/pages/app/lo-que-se-repite/LoQueSeRepitePage.tsx'), 'utf-8')
     expect(repiteTsx).toContain('<LoQueSeRepiteSkeleton')
   })
+
+  it('Skeleton.tsx, SkeletonModulos.tsx y SkeletonAdmin.tsx no declaran props JSX width fijos mayores a 100px', () => {
+    const archivos = [
+      'src/components/ui/Skeleton/Skeleton.tsx',
+      'src/components/ui/Skeleton/SkeletonModulos.tsx',
+      'src/components/ui/Skeleton/SkeletonAdmin.tsx',
+    ]
+    const hallazgos: { archivo: string; coincidencia: string; px: number }[] = []
+    const regexAnchoFijoJsx = /\bwidth\s*=\s*(?:\{\s*(\d+)\s*\}|["'](\d+)px["'])/g
+
+    for (const rel of archivos) {
+      const content = fs.readFileSync(path.resolve(rootDir, rel), 'utf-8')
+      let match
+      while ((match = regexAnchoFijoJsx.exec(content)) !== null) {
+        const px = parseInt(match[1] ?? match[2], 10)
+        if (px > 100) {
+          hallazgos.push({ archivo: rel, coincidencia: match[0], px })
+        }
+      }
+    }
+
+    expect(hallazgos).toEqual([])
+  })
+
+  it('BilleterasPage.tsx pasa overlap a CardsGridSkeleton para espejar el apilado móvil sin CLS', () => {
+    const filePath = path.resolve(rootDir, 'src/pages/app/billeteras/BilleterasPage.tsx')
+    const content = fs.readFileSync(filePath, 'utf-8')
+
+    expect(content).toMatch(/<CardsGridSkeleton\b[^>]*\boverlap\b/)
+  })
+
+  it('BilleteraDetalleSkeleton espeja hero 80px y oculta tabs en >= 768px, y usa 2 columnas en >= 1024px', () => {
+    const cssPath = path.resolve(rootDir, 'src/components/ui/Skeleton/Skeleton.module.css')
+    const css = fs.readFileSync(cssPath, 'utf-8')
+
+    const tabletDesktopBlock = css.match(/@media\s*\(min-width:\s*768px\)\s*\{([\s\S]*?)\n\}/)
+    expect(tabletDesktopBlock).not.toBeNull()
+    expect(tabletDesktopBlock![1]).toMatch(/\.billeteraHeroCard\s*\{[^}]*height:\s*80px/)
+    expect(tabletDesktopBlock![1]).toMatch(/\.billeteraTabsSkeleton\s*\{[^}]*display:\s*none/)
+
+    const desktopBlock = css.match(/@media\s*\(min-width:\s*1024px\)\s*\{([\s\S]*?)\n\}/)
+    expect(desktopBlock).not.toBeNull()
+    expect(desktopBlock![1]).toMatch(/\.billeteraContentGrid\s*\{[^}]*repeat\(2,\s*minmax\(0,\s*1fr\)\)/)
+    expect(desktopBlock![1]).toMatch(/\.billeteraSecondaryCol\s*\{[^}]*display:\s*flex/)
+  })
+
+  it('TransaccionesPage.tsx renderiza SummaryBarSkeleton durante carga inicial para evitar flash de $0', () => {
+    const filePath = path.resolve(rootDir, 'src/pages/app/transacciones/TransaccionesPage.tsx')
+    const content = fs.readFileSync(filePath, 'utf-8')
+
+    expect(content).toContain('SummaryBarSkeleton')
+    expect(content).toMatch(/<SummaryBarSkeleton\b[^>]*mobileVariant="strip"/)
+  })
+
+  it('PerfilFinancieroCard.tsx y DashboardPage.tsx usan InsightsCardSkeleton durante carga sin colapso', () => {
+    const perfilPath = path.resolve(rootDir, 'src/components/perfil/PerfilFinancieroCard.tsx')
+    const perfilContent = fs.readFileSync(perfilPath, 'utf-8')
+    expect(perfilContent).toContain('InsightsCardSkeleton')
+    expect(perfilContent).toMatch(/if\s*\(\s*loading\s*\)\s*\{\s*return\s*<InsightsCardSkeleton/)
+    expect(perfilContent).not.toMatch(/if\s*\(\s*loading\s*\|\|\s*error\s*\)\s*\{\s*return\s+null/)
+
+    const dashPath = path.resolve(rootDir, 'src/pages/app/dashboard/DashboardPage.tsx')
+    const dashContent = fs.readFileSync(dashPath, 'utf-8')
+    expect(dashContent).toContain('InsightsCardSkeleton')
+    expect(dashContent).toMatch(/<InsightsCardSkeleton\s+variant="finDeMes"/)
+  })
+
+  it('InsightsCardSkeleton vive en SkeletonModulos.tsx y se re-exporta desde Skeleton y ui', () => {
+    const modulosPath = path.resolve(rootDir, 'src/components/ui/Skeleton/SkeletonModulos.tsx')
+    const modulos = fs.readFileSync(modulosPath, 'utf-8')
+    expect(modulos).toContain('export const InsightsCardSkeleton')
+
+    const skIndex = fs.readFileSync(path.resolve(rootDir, 'src/components/ui/Skeleton/index.ts'), 'utf-8')
+    expect(skIndex).toContain('InsightsCardSkeleton')
+
+    const uiIndex = fs.readFileSync(path.resolve(rootDir, 'src/components/ui/index.ts'), 'utf-8')
+    expect(uiIndex).toContain('InsightsCardSkeleton')
+
+    const css = fs.readFileSync(path.resolve(rootDir, 'src/components/ui/Skeleton/Skeleton.module.css'), 'utf-8')
+    expect(css).toContain('.insightsCardSkeleton')
+    expect(css).toContain(':global([data-theme="dark"]) .insightsCardSkeleton')
+    expect(css).toContain(':global(.dark) .insightsCardSkeleton')
+  })
 })

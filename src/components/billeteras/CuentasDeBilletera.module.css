@@ -80,17 +80,6 @@
 
 /* ── Panel flotante Desktop (Cerámica / Obsidiana esmerilada) ───────────── */
 
-@keyframes panelEntrada {
-  from {
-    opacity: 0;
-    transform: translateY(-4px) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
 .panel {
   position: fixed;
   z-index: var(--z-popover-top);
@@ -111,7 +100,22 @@
   backdrop-filter: blur(24px) saturate(160%);
   overflow: hidden;
   box-sizing: border-box;
-  animation: panelEntrada var(--motion-fast) var(--ease-out);
+  transform-origin: top left;
+  animation: argentumPopoverIn var(--motion-popover) var(--ease-out);
+}
+
+.panel[data-placement="top"] {
+  transform-origin: bottom left;
+  animation: argentumPopoverInUp var(--motion-popover) var(--ease-out);
+}
+
+.panel[data-closing="true"] {
+  pointer-events: none;
+  animation: argentumPopoverOut var(--motion-popover-exit) var(--ease-out) forwards;
+}
+
+.panel[data-placement="top"][data-closing="true"] {
+  animation: argentumPopoverOutUp var(--motion-popover-exit) var(--ease-out) forwards;
 }
 
 .panel::before {
@@ -559,6 +563,7 @@
   .trigger,
   .chevron,
   .panel,
+  .panel[data-closing="true"],
   .opcion,
   .btnAgregar,
   .btnSecundario {

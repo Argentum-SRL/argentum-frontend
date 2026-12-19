@@ -11,7 +11,7 @@ import {
 } from 'recharts'
 import { ArrowLeftRight, TrendingDown, TrendingUp } from '@/components/ui/icons'
 import SegmentedControl from '@/components/ui/SegmentedControl'
-import { SelectInput, CollapseToggle, Button, EmptyState, ErrorState, type SelectOption } from '@/components/ui'
+import { SelectInput, Collapsible, CollapseToggle, Button, EmptyState, ErrorState, type SelectOption } from '@/components/ui'
 import { sileo } from 'sileo'
 import { getErrorMessage, isRequestCanceled } from '@/utils/errorMessages'
 import { CategoriaIcon } from '@/components/ui/CategoriaIcon'
@@ -231,7 +231,7 @@ export default function ComparativaCiclosCard({
         )}
       </header>
 
-      {isExpanded && (
+      <Collapsible open={isExpanded}>
         <>
           {!ocultarControlesHeader && onPesosDeHoyChange ? (
             <SelectorMontos
@@ -639,7 +639,7 @@ export default function ComparativaCiclosCard({
         </div>
       )}
         </>
-      )}
+      </Collapsible>
     </section>
   )
 }

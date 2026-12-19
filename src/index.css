@@ -453,6 +453,18 @@ body {
   }
 }
 
+/* Entrada suave de buscadores móviles expandibles (100% GPU) */
+@keyframes argentumSearchIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .argentum-content-in {
   animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }

@@ -161,7 +161,7 @@
     /* r03-ok: solapamiento intencional para pila de tarjetas tipo billetera real */
     margin-bottom: -100px; /* space-ok: solapamiento geometrico de pila de tarjetas movil */
     position: relative;
-    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1), margin 0.4s cubic-bezier(0.175, 0.885, 0.32, 1);
+    transition: transform var(--motion-modal) var(--ease-move);
   }
 }
 

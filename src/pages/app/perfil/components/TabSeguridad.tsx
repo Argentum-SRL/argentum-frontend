@@ -32,7 +32,7 @@ import { getPasswordRequirements, validatePassword, validatePasswordConfirmation
 import { EliminarCuentaModal } from './EliminarCuentaModal'
 import perfilStyles from '../PerfilPage.module.css'
 import localStyles from './TabSeguridad.module.css'
-import { Button, Field, IconButton, Switch, PerfilSeguridadSkeleton } from '@/components/ui'
+import { Button, Collapsible, Field, IconButton, Switch, PerfilSeguridadSkeleton } from '@/components/ui'
 
 interface TabSeguridadProps {
   usuario: Usuario | null
@@ -393,7 +393,7 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
                 </div>
 
                 {/* Formulario Expandible de Contraseña */}
-                {isEditingPassword && (
+                <Collapsible open={isEditingPassword}>
                   <form
                     ref={pwFormRef}
                     onSubmit={handleSavePassword}
@@ -564,7 +564,7 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
                       </Button>
                     </div>
                   </form>
-                )}
+                </Collapsible>
               </div>
 
               {/* Row: Cuenta vinculada de Google */}

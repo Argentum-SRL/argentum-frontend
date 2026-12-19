@@ -5,7 +5,7 @@ import {
 } from 'recharts'
 import { TrendingUp, Activity, Sparkles } from '@/components/ui/icons'
 import SegmentedControl from '@/components/ui/SegmentedControl'
-import { Button, CollapseToggle, EmptyState, MontoFit } from '@/components/ui'
+import { Button, Collapsible, CollapseToggle, EmptyState, MontoFit } from '@/components/ui'
 import type {
   AnalisisCicloPunto,
   AnalisisPesosDeHoy,
@@ -302,7 +302,7 @@ export default function EvolucionCiclosCard({
         </div>
       </header>
 
-      {isExpanded && (
+      <Collapsible open={isExpanded}>
         <>
           {!ocultarControlesHeader && onPesosDeHoyChange ? (
             <SelectorMontos
@@ -699,7 +699,7 @@ export default function EvolucionCiclosCard({
         promedioHistoricoGastos={promedioHistoricoGastos}
       />
         </>
-      )}
+      </Collapsible>
     </section>
   )
 }

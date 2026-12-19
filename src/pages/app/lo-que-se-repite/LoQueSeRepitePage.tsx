@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { sileo } from 'sileo'
 import { AlertCircle, RefreshCw, ChevronDown } from '@/components/ui/icons'
-import { EmptyState, LoQueSeRepiteSkeleton, Skeleton, Button } from '@/components/ui'
+import { EmptyState, LoQueSeRepiteSkeleton, Skeleton, Button, Collapsible } from '@/components/ui'
 import { Inbox } from 'lucide-react'
 import { getErrorMessage } from '@/utils/errorMessages'
 import patronesService from '@/services/patrones.service'
@@ -280,19 +280,21 @@ export const LoQueSeRepitePage: React.FC = () => {
       </header>
 
       {/* ── Aviso Undo En Página (dura 10 segundos tras descartar) ───────────── */}
-      {descarteReciente && (
-        <div className={styles.undoBanner} role="status">
-          <span>{TEXTOS.AVISOS.DESCARTADO}</span>
-          <Button
-            variant="secondary"
-            size="sm"
-            shape="pill"
-            onClick={() => void handleDeshacer(descarteReciente.clave_item)}
-          >
-            {TEXTOS.BOTONES.DESHACER}
-          </Button>
-        </div>
-      )}
+      <Collapsible open={Boolean(descarteReciente)}>
+        {descarteReciente && (
+          <div className={styles.undoBanner} role="status">
+            <span>{TEXTOS.AVISOS.DESCARTADO}</span>
+            <Button
+              variant="secondary"
+              size="sm"
+              shape="pill"
+              onClick={() => void handleDeshacer(descarteReciente.clave_item)}
+            >
+              {TEXTOS.BOTONES.DESHACER}
+            </Button>
+          </div>
+        )}
+      </Collapsible>
 
       {/* ── Estado Todo Vacío ────────────────────────────────────────────────── */}
       {totalItems === 0 ? (

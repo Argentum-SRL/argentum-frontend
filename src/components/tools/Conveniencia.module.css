@@ -1072,24 +1072,30 @@
 }
 
 .barFillContado {
+  width: 100%;
   height: 100%;
   border-radius: 9999px;
   background: var(--text-2);
-  transition: width 300ms ease;
+  transform: translateX(-100%);
+  transition: transform var(--motion-sheet) var(--ease-out);
 }
 
 .barFillSuccess {
+  width: 100%;
   height: 100%;
   border-radius: 9999px;
   background: var(--success);
-  transition: width 300ms ease;
+  transform: translateX(-100%);
+  transition: transform var(--motion-sheet) var(--ease-out);
 }
 
 .barFillWarning {
+  width: 100%;
   height: 100%;
   border-radius: 9999px;
   background: var(--warning-text);
-  transition: width 300ms ease;
+  transform: translateX(-100%);
+  transition: transform var(--motion-sheet) var(--ease-out);
 }
 
 .noteCard {

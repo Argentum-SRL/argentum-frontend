@@ -13,6 +13,8 @@ import {
 import { esPlazoFijo, nombreCuenta, tipoDeCuenta } from '@/lib/utils/cuentas.utils'
 import { formatMonto, formatMontoCorto } from '@/utils/format'
 import { useViewport } from '@/hooks/useViewport'
+import { useAnimatedPresence } from '@/hooks/useAnimatedPresence'
+import { POPOVER_EXIT_MS } from '@/utils/motionTimings'
 import { IconButton, MontoFit } from '@/components/ui'
 import styles from './BilleteraCard.module.css'
 
@@ -72,6 +74,11 @@ const BilleteraCard = memo(({
   const navigate = useNavigate()
   const { esCelular } = useViewport()
   const [menuOpen, setMenuOpen] = useState(false)
+  const {
+    shouldRender: shouldRenderMenu,
+    isClosing: isClosingMenu,
+    onAnimationEnd: onMenuAnimationEnd,
+  } = useAnimatedPresence(menuOpen, POPOVER_EXIT_MS + 60)
   const [logoErr, setLogoErr] = useState(false)
   const kebabRef = useRef<HTMLDivElement>(null)
   const kebabBtnRef = useRef<HTMLButtonElement>(null)
@@ -244,7 +251,7 @@ const BilleteraCard = memo(({
 
   return (
     <div 
-      className={`${styles.wc} wc ${menuOpen ? styles.wcMenuOpen : ''} ${billetera.estado === 'archivada' ? styles.archived : ''} ${isFront ? styles.frontCard : ''} ${className || ''}`}
+      className={`${styles.wc} wc ${menuOpen || shouldRenderMenu ? styles.wcMenuOpen : ''} ${billetera.estado === 'archivada' ? styles.archived : ''} ${isFront ? styles.frontCard : ''} ${className || ''}`}
       data-icon-parent
     >
       {/* Fondo clipeado */}
@@ -359,8 +366,13 @@ const BilleteraCard = memo(({
               </span>
             </IconButton>
 
-            {menuOpen && (
-              <div className={styles.dropdown} role="menu">
+            {shouldRenderMenu && (
+              <div
+                className={styles.dropdown}
+                role="menu"
+                data-closing={isClosingMenu ? 'true' : undefined}
+                onAnimationEnd={onMenuAnimationEnd}
+              >
                 {junta ? (
                   <button type="button" className={styles.dropdownItem} role="menuitem"
                     onClick={(e) => {

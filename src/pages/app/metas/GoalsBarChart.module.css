@@ -138,8 +138,10 @@
   bottom: 0;
   left: 0;
   width: 100%;
+  height: 100%;
   z-index: 2;
-  transition: height 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translateY(100%);
+  transition: transform var(--motion-chart) var(--ease-out);
   box-sizing: border-box;
 }
 

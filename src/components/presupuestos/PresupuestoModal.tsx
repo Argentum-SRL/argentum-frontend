@@ -14,7 +14,7 @@ import {
   Trash2,
 } from '@/components/ui/icons'
 import Modal from '@/components/ui/Modal/Modal'
-import { Button, IconButton, ModalFooter, Input, StepTransition, type StepTransitionDirection } from '@/components/ui'
+import { Button, IconButton, ModalFooter, Input, Collapsible, StepTransition, type StepTransitionDirection } from '@/components/ui'
 import type { Presupuesto, Categoria, Subcategoria, SugerenciaPresupuesto } from '@/types'
 import presupuestoService from '@/services/presupuesto.service'
 import categoriaService from '@/services/categoria.service'
@@ -951,37 +951,39 @@ export default function PresupuestoModal({
                           </div>
 
                           {/* Bandeja de Subcategorías (Chips compactos) */}
-                          {isExpanded && subs.length > 0 && (
-                            <div className={styles.subcatTray}>
-                              <div className={styles.subcatTrayHeader}>
-                                <span className={styles.subcatTrayTitle}>Subcategorías</span>
-                                <button
-                                  type="button"
-                                  className={styles.subcatSelectAllBtn}
-                                  onClick={() => toggleSelection(cat.id, null)}
-                                >
-                                  {isFull ? 'Deseleccionar todas' : 'Seleccionar todas'}
-                                </button>
-                              </div>
+                          {subs.length > 0 && (
+                            <Collapsible open={isExpanded}>
+                              <div className={styles.subcatTray}>
+                                <div className={styles.subcatTrayHeader}>
+                                  <span className={styles.subcatTrayTitle}>Subcategorías</span>
+                                  <button
+                                    type="button"
+                                    className={styles.subcatSelectAllBtn}
+                                    onClick={() => toggleSelection(cat.id, null)}
+                                  >
+                                    {isFull ? 'Deseleccionar todas' : 'Seleccionar todas'}
+                                  </button>
+                                </div>
 
-                              <div className={styles.subcatChipsGrid}>
-                                {subs.map(sub => {
-                                  const isSubSelected = isFull || selectedCategorias.some(s => s.subcategoria_id === sub.id)
-                                  return (
-                                    <button
-                                      type="button"
-                                      key={sub.id}
-                                      className={`${styles.subcatChip} ${isSubSelected ? styles.subcatChipActive : ''}`}
-                                      onClick={() => toggleSelection(cat.id, sub.id)}
-                                    >
-                                      <SubcategoriaIcon nombre={sub.nombre} parentCategory={cat.nombre} size={15} />
-                                      <span className={styles.subcatChipName}>{sub.nombre}</span>
-                                      {isSubSelected && <Check size={11} strokeWidth={3} className={styles.subcatCheck} />}
-                                    </button>
-                                  )
-                                })}
+                                <div className={styles.subcatChipsGrid}>
+                                  {subs.map(sub => {
+                                    const isSubSelected = isFull || selectedCategorias.some(s => s.subcategoria_id === sub.id)
+                                    return (
+                                      <button
+                                        type="button"
+                                        key={sub.id}
+                                        className={`${styles.subcatChip} ${isSubSelected ? styles.subcatChipActive : ''}`}
+                                        onClick={() => toggleSelection(cat.id, sub.id)}
+                                      >
+                                        <SubcategoriaIcon nombre={sub.nombre} parentCategory={cat.nombre} size={15} />
+                                        <span className={styles.subcatChipName}>{sub.nombre}</span>
+                                        {isSubSelected && <Check size={11} strokeWidth={3} className={styles.subcatCheck} />}
+                                      </button>
+                                    )
+                                  })}
+                                </div>
                               </div>
-                            </div>
+                            </Collapsible>
                           )}
                         </div>
                       )

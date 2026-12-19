@@ -9,7 +9,7 @@ import styles from './BankPickerModal.module.css'
 import MontoInput from '@/components/ui/MontoInput/MontoInput'
 import Modal from '@/components/ui/Modal/Modal'
 import modalStyles from '@/components/ui/Modal/Modal.module.css'
-import { TextoConAyuda, Button, EmptyState, IconButton, ModalFooter, Input, Switch } from '@/components/ui'
+import { TextoConAyuda, Button, EmptyState, IconButton, ModalFooter, Input, Switch, StepTransition } from '@/components/ui'
 import { AYUDAS } from '@/data/ayudas'
 import billeteraService from '@/services/billetera.service'
 import { formatFechaCorta, formatMonto } from '@/utils/format'
@@ -401,21 +401,17 @@ export default function BankPickerModal({
           <div className={`${styles.dot} ${step === 'form' ? styles.dotActive : styles.dotInactive}`} />
         </div>
 
-        {/* Contenedor con transición de slides y altura adaptativa */}
+        {/* Contenedor con transición de pasos y altura adaptativa */}
         <div className={styles.slidesContainer} data-modal-frame>
-        {/* ── PASO 1: PICKER ── */}
-        <div
-          className={`${styles.slide} ${
-            step === 'picker'
-              ? styles.slideVisible
-              : slideDirection === 'forward'
-              ? styles.slideExitLeft
-              : styles.slideExitRight
-          }`}
-          data-modal-frame
-        >
-          {/* Cuerpo scrolleable que incluye el header */}
-          <div className={styles.pickerBody}>
+          <StepTransition
+            stepKey={step}
+            direction={slideDirection === 'forward' ? 'forward' : 'backward'}
+            className={styles.stepFrame}
+            data-modal-frame
+          >
+            {step === 'picker' ? (
+              /* ── PASO 1: PICKER ── */
+              <div className={styles.pickerBody}>
             {/* Header del picker */}
             <div className={styles.pickerHeader}>
               <div className={styles.headerTopRow}>
@@ -535,20 +531,9 @@ export default function BankPickerModal({
               </>
             )}
           </div>
-        </div>
-
-        {/* ── PASO 2: FORMULARIO ── */}
-        <div
-          className={`${styles.slide} ${
-            step === 'form'
-              ? styles.slideVisible
-              : slideDirection === 'forward'
-              ? styles.slideEnterRight
-              : styles.slideEnterLeft
-          }`}
-          data-modal-frame
-        >
-          {bankSeleccionado && (
+            ) : (
+              /* ── PASO 2: FORMULARIO ── */
+              bankSeleccionado && (
             <form ref={formRef} onSubmit={handleSubmit} noValidate className={styles.formContainer} data-modal-frame>
               {/* Cuerpo scrolleable que incluye el header */}
               <div className={styles.formBody}>
@@ -861,9 +846,10 @@ export default function BankPickerModal({
                 />
               </div>
             </form>
-          )}
+              )
+            )}
+          </StepTransition>
         </div>
-      </div>
       </div>
     </Modal>
   )

@@ -12,7 +12,7 @@ import { getBankById, findBankByNombre, getBankLogoUrl, getInitials } from '@/li
 import type { BankDefinition } from '@/lib/constants/banks'
 import styles from './EditBilleteraModal.module.css'
 import Modal from '@/components/ui/Modal/Modal'
-import { TextoConAyuda, Field, SelectInput, Button, IconButton, ModalFooter, Switch, type SelectOption } from '@/components/ui'
+import { TextoConAyuda, Field, SelectInput, Button, IconButton, ModalFooter, Switch, Collapsible, type SelectOption } from '@/components/ui'
 import { AYUDAS } from '@/data/ayudas'
 import billeteraService, { type DatosDeCuenta } from '@/services/billetera.service'
 import { todayLocal } from '@/components/transacciones/pasosTransaccion'
@@ -597,8 +597,9 @@ export default function EditBilleteraModal({
             </div>
 
             {/* Contenido desplegable de Opciones avanzadas */}
-            {!billetera.es_efectivo && !cuenta.plazoFijo && opcionesAvanzadasOpen && (
-              <div className={styles.opcionesAvanzadasContent} data-modal-block>
+            {!billetera.es_efectivo && !cuenta.plazoFijo && (
+              <Collapsible open={opcionesAvanzadasOpen}>
+                <div className={styles.opcionesAvanzadasContent} data-modal-block>
                 {/* 1. Selector Nivel de tasa (solo si la entidad tiene niveles) */}
                 {tieneNiveles && (
                   <div className={styles.advancedField} data-modal-field>
@@ -664,6 +665,7 @@ export default function EditBilleteraModal({
                   )}
                 </div>
               </div>
+              </Collapsible>
             )}
 
             {/* Advertencia si ya hay una principal */}

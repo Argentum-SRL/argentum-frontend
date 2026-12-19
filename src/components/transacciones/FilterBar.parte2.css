@@ -302,6 +302,11 @@
   box-sizing: border-box;
 }
 
+.accountsDropdown[data-closing="true"] {
+  pointer-events: none;
+  animation: argentumPopoverOut var(--motion-popover-exit) var(--ease-out) forwards;
+}
+
 .dropdownHeader {
   display: flex;
   align-items: center;
@@ -500,6 +505,7 @@
 .accountsTrigger,
 .chevron,
 .accountsDropdown,
+.accountsDropdown[data-closing="true"],
 .resetBtn,
 .accountRow,
 .checkbox {

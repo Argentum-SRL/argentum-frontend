@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, type FormEvent } from 'react'
 import { esPunteroFino } from '@/utils/foco'
 import { Wallet, Check, AlertTriangle, CheckCircle2, ArrowLeft, ChevronLeft } from '@/components/ui/icons'
-import { TextoConAyuda, Button, IconButton, ModalFooter, Checkbox } from '@/components/ui'
+import { TextoConAyuda, Button, IconButton, ModalFooter, Checkbox, StepTransition, type StepTransitionDirection } from '@/components/ui'
 import { AYUDAS } from '@/data/ayudas'
 import type { Billetera, ControlSaldoPreview } from '@/types'
 import Modal from '@/components/ui/Modal/Modal'
@@ -36,6 +36,7 @@ export default function ActualizarSaldoModal({
 }: ActualizarSaldoModalProps) {
   const [prevIsOpen, setPrevIsOpen] = useState(isOpen)
   const [step, setStep] = useState<1 | 2>(1)
+  const [stepDirection, setStepDirection] = useState<StepTransitionDirection>('forward')
   const [monto, setMonto] = useState<number | null>(null)
   const [preview, setPreview] = useState<ControlSaldoPreview | null>(null)
   const [incluirRendimiento, setIncluirRendimiento] = useState<boolean>(true)
@@ -56,6 +57,7 @@ export default function ActualizarSaldoModal({
     setPrevIsOpen(isOpen)
     if (isOpen) {
       setStep(1)
+      setStepDirection('forward')
       setMonto(null)
       setPreview(null)
       setIncluirRendimiento(true)
@@ -86,6 +88,7 @@ export default function ActualizarSaldoModal({
       const data = await billeteraService.getControlSaldo(billetera.id, monto)
       setPreview(data)
       setIncluirRendimiento(true)
+      setStepDirection('forward')
       setStep(2)
     } catch (err: unknown) {
       const campos = erroresPorCampo(err)
@@ -183,7 +186,7 @@ export default function ActualizarSaldoModal({
               variant="secondary"
               fullWidth
               leftIcon={<ArrowLeft size={16} />}
-              onClick={() => setStep(1)}
+              onClick={() => { setStepDirection('backward'); setStep(1) }}
               disabled={isSubmitting}
             >
               Volver
@@ -279,7 +282,7 @@ export default function ActualizarSaldoModal({
               <IconButton
                 variant="subtle"
                 size="md"
-                onClick={() => setStep(1)}
+                onClick={() => { setStepDirection('backward'); setStep(1) }}
                 disabled={isSubmitting}
                 title="Volver"
                 aria-label="Volver"
@@ -314,6 +317,7 @@ export default function ActualizarSaldoModal({
 
         {/* Body */}
         <div className={styles.modalBody}>
+          <StepTransition stepKey={step} direction={stepDirection}>
           {/* Paso 1: Ingreso de monto */}
           {step === 1 && (
             <form
@@ -472,6 +476,7 @@ export default function ActualizarSaldoModal({
               )}
             </div>
           )}
+          </StepTransition>
         </div>
       </div>
     </Modal>

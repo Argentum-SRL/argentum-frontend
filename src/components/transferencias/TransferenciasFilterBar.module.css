@@ -110,18 +110,7 @@
   width: 100%;
   position: relative;
   align-items: center;
-  animation: expandSearch 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@keyframes expandSearch {
-  from {
-    opacity: 0;
-    transform: translateY(-4px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+  animation: argentumSearchIn var(--motion-base) var(--ease-out);
 }
 
 .mobileExpandedSearch.mobileExpandedSearchActive {
@@ -531,6 +520,11 @@
   animation: argentumPopoverIn var(--motion-popover) var(--ease-out);
 }
 
+.accountsDropdown[data-closing="true"] {
+  pointer-events: none;
+  animation: argentumPopoverOut var(--motion-popover-exit) var(--ease-out) forwards;
+}
+
 .dropdownHeader {
   display: flex;
   align-items: center;
@@ -713,7 +707,6 @@
     align-items: center;
     width: 105px;
     flex-shrink: 0;
-    transition: width 0.22s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .searchContainerDesktop:focus-within,
@@ -753,6 +746,7 @@
   .desktopPresetBtn,
   .chevron,
   .accountsDropdown,
+  .accountsDropdown[data-closing="true"],
   .resetBtn,
   .accountRow {
     transition: none;

@@ -390,7 +390,7 @@
 .dot {
   height: 6px;
   border-radius: 3px;
-  transition: width 300ms ease, background 300ms ease;
+  transition: background-color var(--motion-sheet) var(--ease-out), transform var(--motion-sheet) var(--ease-out);
 }
 
 .dotActive {

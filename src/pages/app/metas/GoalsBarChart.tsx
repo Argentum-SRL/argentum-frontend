@@ -175,7 +175,7 @@ export default function GoalsBarChart({
                   <div
                     className={`${styles.solidFill} ${isOverLimit ? styles.solidFillOverflow : ''} ${isCompleted ? styles.solidFillCompleted : ''}`}
                     style={{
-                      height: `${visualFillHeight}px`,
+                      transform: `translateY(calc(100% - ${isOverLimit ? 100 : Math.max(0, Math.min(porcentaje, 100))}%))`,
                       backgroundColor: barBgColor,
                       opacity: porcentaje <= 0 ? 0 : 1
                     }}

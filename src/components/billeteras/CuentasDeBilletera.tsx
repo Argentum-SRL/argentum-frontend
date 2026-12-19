@@ -17,8 +17,10 @@ import {
 import { MontoFit } from '@/components/ui'
 import Modal from '@/components/ui/Modal/Modal'
 import { useDevolverFoco } from '@/hooks/useDevolverFoco'
+import { useAnimatedPresence } from '@/hooks/useAnimatedPresence'
 import { useScrollFade } from '@/hooks/useScrollFade'
 import { useViewport } from '@/hooks/useViewport'
+import { POPOVER_EXIT_MS } from '@/utils/motionTimings'
 import type { Billetera, Contenedor } from '@/types'
 import {
   esPlazoFijo,
@@ -119,6 +121,11 @@ export default function CuentasDeBilletera({
 }: CuentasDeBilleteraProps) {
   const [open, setOpen] = useState(false)
   const { esCelular } = useViewport()
+  const {
+    shouldRender: shouldRenderPanel,
+    isClosing: isClosingPanel,
+    onAnimationEnd: onPanelAnimationEnd,
+  } = useAnimatedPresence(open && !esCelular, POPOVER_EXIT_MS + 60)
   useDevolverFoco(open && !esCelular)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const panelElRef = useRef<HTMLDivElement | null>(null)
@@ -166,10 +173,12 @@ export default function CuentasDeBilletera({
       el.style.top = `${cardRect.bottom + 8}px`
       el.style.bottom = 'auto'
       el.style.transformOrigin = 'top left'
+      el.dataset.placement = 'bottom'
     } else {
       el.style.top = 'auto'
       el.style.bottom = `${viewportH - cardRect.top + 8}px`
       el.style.transformOrigin = 'bottom left'
+      el.dataset.placement = 'top'
     }
   }, [esCelular, headerCardElRef, accentColor])
 
@@ -400,12 +409,14 @@ export default function CuentasDeBilletera({
         />
       </button>
 
-      {open &&
+      {shouldRenderPanel &&
         !esCelular &&
         createPortal(
           <div
             ref={panelRef}
             className={styles.panel}
+            data-closing={isClosingPanel ? 'true' : undefined}
+            onAnimationEnd={onPanelAnimationEnd}
             role="dialog"
             aria-label={`Cuentas de ${contenedor.nombre}`}
           >

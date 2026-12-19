@@ -6,7 +6,7 @@ import {
   ChevronRight,
 } from '@/components/ui/icons'
 import SegmentedControl from '@/components/ui/SegmentedControl'
-import { Button, CollapseToggle, EmptyState, IconButton, MontoFit, Skeleton } from '@/components/ui'
+import { Button, Collapsible, CollapseToggle, EmptyState, IconButton, MontoFit, Skeleton } from '@/components/ui'
 import { CategoriaIcon } from '@/components/ui/CategoriaIcon'
 import { SubcategoriaIcon } from '@/components/ui/SubcategoriaIcon'
 import { MovimientoAvatar } from '@/components/ui/MovimientoAvatar'
@@ -227,7 +227,7 @@ export default function DesgloseCategoriasCard({
         )}
       </header>
 
-      {isExpanded && (
+      <Collapsible open={isExpanded}>
         <>
           {!ocultarControlesHeader && !selectedCat && (
             <div className={comerciosStyles.selectorRow}>
@@ -619,7 +619,7 @@ export default function DesgloseCategoriasCard({
         </div>
       )}
         </>
-      )}
+      </Collapsible>
     </section>
   )
 }

@@ -5,6 +5,8 @@ import { Button, ModalFooter } from '@/components/ui'
 import type { Billetera } from '@/types'
 import { getBankLogoUrl, sortBilleteras, bancoDeCuenta } from '@/lib/utils/billeteras.utils'
 import { formatMonto } from '@/utils/format'
+import { useAnimatedPresence } from '@/hooks/useAnimatedPresence'
+import { POPOVER_EXIT_MS } from '@/utils/motionTimings'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import type { TipoOperacionFilter, PeriodoPresetFilter } from './TransferenciasFilterBar'
 import styles from './TransferenciasFilterBar.module.css'
@@ -41,6 +43,11 @@ export const TransferenciasFilterMobileModal: React.FC<TransferenciasFilterMobil
   const [localBilleteraId, setLocalBilleteraId] = useState<string | undefined>(billeteraId)
   const [localPeriodoPreset, setLocalPeriodoPreset] = useState<PeriodoPresetFilter>(periodoPreset)
   const [isAccountsOpen, setIsAccountsOpen] = useState(false)
+  const {
+    shouldRender: shouldRenderAccounts,
+    isClosing: isClosingAccounts,
+    onAnimationEnd: onAccountsAnimationEnd,
+  } = useAnimatedPresence(isAccountsOpen, POPOVER_EXIT_MS + 60)
 
   // Sincronizar estado local al abrir el modal sin causar renders en cascada
   const [prevIsOpen, setPrevIsOpen] = useState(isOpen)
@@ -176,8 +183,12 @@ export const TransferenciasFilterMobileModal: React.FC<TransferenciasFilterMobil
             </button>
 
             {/* Panel Desplegable */}
-            {isAccountsOpen && (
-              <div className={styles.accountsDropdown}>
+            {shouldRenderAccounts && (
+              <div
+                className={styles.accountsDropdown}
+                data-closing={isClosingAccounts ? 'true' : undefined}
+                onAnimationEnd={onAccountsAnimationEnd}
+              >
                 <div className={styles.dropdownHeader}>
                   <span className={styles.dropdownTitle}>Filtrar cuentas</span>
                   <button

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import { AlertTriangle, ChevronLeft, ShieldAlert } from '@/components/ui/icons'
-import { IconButton, LunarLoader, ImportacionResumenSkeleton, TableSkeleton } from '@/components/ui'
+import { IconButton, LunarLoader, ImportacionResumenSkeleton, TableSkeleton, StepTransition, type StepTransitionDirection } from '@/components/ui'
 import { useAuth } from '@/hooks/useAuth'
 import { sileo } from 'sileo'
 import { getErrorMessage } from '@/utils/errorMessages'
@@ -40,6 +40,7 @@ export const ImportacionResumenSection: React.FC = () => {
 
   // Estados del flujo
   const [step, setStep] = useState<1 | 2 | 3>(1)
+  const [stepDirection, setStepDirection] = useState<StepTransitionDirection>('forward')
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [isProcessing, setIsProcessing] = useState(false)
   const [loadingText, setLoadingText] = useState('Procesando el archivo de resumen...')
@@ -118,6 +119,7 @@ export const ImportacionResumenSection: React.FC = () => {
             sileo.success({
         title: 'Resumen leído. Revisá las transacciones antes de importarlas.',
       })
+      setStepDirection('forward')
       setStep(2)
     } catch (err: unknown) {
       console.error('Error al procesar resumen:', err)
@@ -173,6 +175,7 @@ export const ImportacionResumenSection: React.FC = () => {
       } else {
         // Ningún modal requerido, avanzar directo a Step 3
         setCurrentModalIndex(null)
+        setStepDirection('forward')
         setStep(3)
       }
     } catch (err: unknown) {
@@ -193,6 +196,7 @@ export const ImportacionResumenSection: React.FC = () => {
     if (currentModalIndex === null) return
     if (currentModalIndex === modalQueue.length - 1) {
       setCurrentModalIndex(null)
+      setStepDirection('forward')
       setStep(3)
     } else {
       setCurrentModalIndex(currentModalIndex + 1)
@@ -203,6 +207,7 @@ export const ImportacionResumenSection: React.FC = () => {
     if (currentModalIndex === null) return
     if (currentModalIndex === 0) {
       setCurrentModalIndex(null)
+      setStepDirection('backward')
       setStep(2)
     } else {
       setCurrentModalIndex(currentModalIndex - 1)
@@ -230,6 +235,7 @@ export const ImportacionResumenSection: React.FC = () => {
     setCurrentModalIndex(null)
     setTransaccionesFinales([])
     setResultadoConfirmacion(null)
+    setStepDirection('backward')
     setStep(1)
   }
 
@@ -333,6 +339,10 @@ export const ImportacionResumenSection: React.FC = () => {
 
   return (
     <div className={`${styles.container} ${step === 3 && !resultadoConfirmacion ? styles.containerStep3 : ''}`}>
+      <StepTransition
+        stepKey={resultadoConfirmacion ? 'resultado' : 'wizard'}
+        direction={resultadoConfirmacion ? 'forward' : 'backward'}
+      >
       {resultadoConfirmacion ? (
         <ResultadoImportacion
           resultado={resultadoConfirmacion}
@@ -353,7 +363,7 @@ export const ImportacionResumenSection: React.FC = () => {
                 variant="subtle"
                 size="md"
                 className={styles.headerBackGap}
-                onClick={() => setStep(1)}
+                onClick={() => { setStepDirection('backward'); setStep(1) }}
                 title="Atrás"
                 aria-label="Atrás"
               >
@@ -369,6 +379,7 @@ export const ImportacionResumenSection: React.FC = () => {
           </div>
 
           <div className={styles.formBody}>
+            <StepTransition stepKey={step} direction={stepDirection}>
             {step === 1 && (
               <UploadPdfResumen
                 selectedFile={selectedFile}
@@ -428,6 +439,7 @@ export const ImportacionResumenSection: React.FC = () => {
                 />
               </div>
             )}
+            </StepTransition>
           </div>
 
           <div className={styles.formFooter}>
@@ -457,7 +469,7 @@ export const ImportacionResumenSection: React.FC = () => {
                 <Button
                   variant="ghost"
                   size="md"
-                  onClick={() => setStep(1)}
+                  onClick={() => { setStepDirection('backward'); setStep(1) }}
                 >
                   Atrás
                 </Button>
@@ -494,6 +506,7 @@ export const ImportacionResumenSection: React.FC = () => {
           </div>
         </div>
       )}
+      </StepTransition>
 
       {/* Renders secuenciales de los Modales de Decisión (Parte 2A) */}
       {currentModalIndex !== null && modalQueue[currentModalIndex] === 'titulares' && (

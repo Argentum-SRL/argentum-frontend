@@ -177,7 +177,7 @@ export default function BudgetBarChart({
                   <div
                     className={`${styles.solidFill} ${isOverLimit ? styles.solidFillOverflow : ''}`}
                     style={{
-                      height: `${visualFillHeight}px`,
+                      transform: `translateY(calc(100% - ${isOverLimit ? 100 : Math.max(0, Math.min(porcentaje, 100))}%))`,
                       backgroundColor: fillBg,
                       opacity: porcentaje <= 0 ? 0 : 1
                     }}

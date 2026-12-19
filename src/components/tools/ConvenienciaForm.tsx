@@ -10,7 +10,7 @@ import {
   HelpCircle,
   Edit3,
 } from '@/components/ui/icons';
-import { Button, MontoInput, Switch, TextoConAyuda } from '@/components/ui';
+import { Button, MontoInput, StepTransition, Switch, TextoConAyuda, type StepTransitionDirection } from '@/components/ui';
 import SegmentedControl from '@/components/ui/SegmentedControl';
 import type { InflacionEsperadaData, ConvenienciaResult as IConvenienciaResult } from '@/types/tools';
 import { MAX_MONTO_INTEGRIDAD } from '@/lib/constants/limits';
@@ -96,7 +96,13 @@ export const ConvenienciaForm: React.FC<ConvenienciaFormProps> = ({
   onReset,
 }) => {
   const [step3View, setStep3View] = useState<'resultado' | 'grafico'>('resultado');
-  const [slideDirection, setSlideDirection] = useState<'forward' | 'backward'>('forward');
+  const [slideDirection, setSlideDirection] = useState<StepTransitionDirection>('forward');
+  const [prevStep, setPrevStep] = useState<1 | 2 | 3>(currentStep);
+  const [stepDirection, setStepDirection] = useState<StepTransitionDirection>('forward');
+  if (currentStep !== prevStep) {
+    setStepDirection(currentStep > prevStep ? 'forward' : 'backward');
+    setPrevStep(currentStep);
+  }
   const uid = useId();
   const cuotasLabelId = `${uid}-cuotas`;
   const investSwitchId = `${uid}-invest-switch`;
@@ -287,6 +293,7 @@ export const ConvenienciaForm: React.FC<ConvenienciaFormProps> = ({
 
       {/* ── CUERPO DEL PASO ACTIVO (Altura natural sin vacíos) ── */}
       <div className={cStyles.stepBody}>
+        <StepTransition stepKey={currentStep} direction={stepDirection}>
         {/* ═══════════════════════════════════════════════════════════════
             PASO 1: PRECIO DE CONTADO
            ═══════════════════════════════════════════════════════════════ */}
@@ -738,11 +745,10 @@ export const ConvenienciaForm: React.FC<ConvenienciaFormProps> = ({
               </>
             ) : (
               /* Si el cálculo ya fue realizado: ALTERNANCIA ENTRE RESULTADO Y GRÁFICO */
-              <div
-                key={step3View}
-                className={`${styles.viewContainer} ${
-                  slideDirection === 'forward' ? styles.slideFromRight : styles.slideFromLeft
-                }`}
+              <StepTransition
+                stepKey={step3View}
+                direction={slideDirection}
+                className={styles.viewContainer}
               >
                 {step3View === 'resultado' ? (
                   /* ── VISTA A: RESULTADO DEL ANÁLISIS ── */
@@ -867,10 +873,11 @@ export const ConvenienciaForm: React.FC<ConvenienciaFormProps> = ({
                     </div>
                   </div>
                 )}
-              </div>
+              </StepTransition>
             )}
           </div>
         )}
+        </StepTransition>
       </div>
 
       {/* ── BARRA INFERIOR DE ACCIONES ── */}

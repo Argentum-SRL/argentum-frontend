@@ -46,7 +46,6 @@
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
-  animation: slideDown 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 /* ── Secciones ────────────────────────────────────────────────────────────── */
@@ -241,7 +240,8 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  animation: slideDown 0.18s ease-out both;
+  transform-origin: top left;
+  animation: argentumPopoverIn var(--motion-popover) var(--ease-out);
 }
 
 .moverOption {
@@ -312,19 +312,6 @@
   color: var(--text-2);
   margin: 0;
   line-height: 1.45;
-}
-
-/* ── Animaciones ──────────────────────────────────────────────────────────── */
-
-@keyframes slideDown {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 @media (min-width: 768px) {

@@ -43,7 +43,7 @@
   background: var(--surface-alt);
 }
 
-/* ── Slides container con altura adaptativa ────────────────────────────────── */
+/* ── Contenedor de pasos con altura adaptativa ──────────────────────────────── */
 .slidesContainer {
   position: relative;
   width: 100%;
@@ -55,50 +55,12 @@
   max-height: var(--modal-max-h);
 }
 
-.slide {
-  position: absolute;
-  inset: 0;
+.stepFrame {
   display: flex;
   flex-direction: column;
-  transition: transform var(--motion-base) var(--ease-out), opacity var(--motion-base) var(--ease-out), visibility var(--motion-base);
-}
-
-.slideVisible {
-  position: relative;
   flex: 1 1 auto;
   min-height: 0;
-  transform: translateX(0);
-  opacity: 1;
-  pointer-events: all;
-  visibility: visible;
-}
-
-.slideExitLeft {
-  transform: translateX(-100%);
-  opacity: 0;
-  pointer-events: none;
-  visibility: hidden;
-}
-
-.slideExitRight {
-  transform: translateX(100%);
-  opacity: 0;
-  pointer-events: none;
-  visibility: hidden;
-}
-
-.slideEnterRight {
-  transform: translateX(100%);
-  opacity: 0;
-  pointer-events: none;
-  visibility: hidden;
-}
-
-.slideEnterLeft {
-  transform: translateX(-100%);
-  opacity: 0;
-  pointer-events: none;
-  visibility: hidden;
+  width: 100%;
 }
 
 /* ─────────────────────────────────────────────────────────────────────────── */
@@ -575,7 +537,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .dot,
-  .slide,
   .categoryChipsWrap,
   .pickerBody,
   .formBody,

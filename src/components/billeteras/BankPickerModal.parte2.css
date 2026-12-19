@@ -415,7 +415,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .modal, .overlay, .slide, .dot, .colorSwatch, .pickerCard, .categoryChip, .bankLogoImg, .otraBtn, .customBtn, .pencilIconWrapper, .inlineNameInput, .bankPreviewNombreInput, .saldoWrap, .settingCard, .settingIconBox, .settingSub {
+  .modal, .overlay, .dot, .colorSwatch, .pickerCard, .categoryChip, .bankLogoImg, .otraBtn, .customBtn, .pencilIconWrapper, .inlineNameInput, .bankPreviewNombreInput, .saldoWrap, .settingCard, .settingIconBox, .settingSub {
     transition: none;
     transform: none;
     animation: none;

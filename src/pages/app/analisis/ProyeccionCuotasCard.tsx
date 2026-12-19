@@ -11,7 +11,7 @@ import {
 } from 'recharts'
 import { Calendar, CreditCard, Sparkles } from '@/components/ui/icons'
 import SegmentedControl from '@/components/ui/SegmentedControl'
-import { Button, CollapseToggle, EmptyState, ErrorState } from '@/components/ui'
+import { Button, Collapsible, CollapseToggle, EmptyState, ErrorState } from '@/components/ui'
 import { sileo } from 'sileo'
 import { getErrorMessage, isRequestCanceled } from '@/utils/errorMessages'
 import analisisService, {
@@ -225,7 +225,7 @@ export default function ProyeccionCuotasCard({
         )}
       </header>
 
-      {isExpanded && (
+      <Collapsible open={isExpanded}>
         <>
           {/* Mini números de compromiso futuro */}
           {data && (
@@ -507,7 +507,7 @@ export default function ProyeccionCuotasCard({
             </div>
           )}
         </>
-      )}
+      </Collapsible>
     </section>
   )
 }

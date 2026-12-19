@@ -541,10 +541,10 @@
   .chevronIcon,
   .cicloSummaryRow,
   .cicloValuePill {
-    transition: none !important;
+    transition: none;
   }
 
   .cicloExpandedContent {
-    animation: none !important;
+    animation: none;
   }
 }

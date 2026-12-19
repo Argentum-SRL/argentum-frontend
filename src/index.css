@@ -13,7 +13,6 @@
 }
 
 html {
-  font-size: 16px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -599,14 +598,15 @@ body {
 
 /* Hide scrollbars globally across all browsers while retaining scroll functionality */
 ::-webkit-scrollbar {
-  display: none !important;
+  display: none;
 }
 html, body, * {
-  -ms-overflow-style: none !important;
+  -ms-overflow-style: none;
 }
 
 @supports (scrollbar-width: none) {
   html, body, * {
+    /* Cubre BalanceCard (excepción intocable) para mantener scrollbars 100% invisibles */
     scrollbar-width: none !important;
   }
 }
@@ -638,13 +638,13 @@ select:-webkit-autofill:focus,
 select:-webkit-autofill:active {
   -webkit-box-shadow: 0 0 0 1000px var(--autofill-bg) inset !important;
   -webkit-text-fill-color: var(--text) !important;
-  caret-color: var(--text) !important;
+  caret-color: var(--text);
   transition: background-color 5000s var(--ease-move) 0s;
 }
 
 @media (max-width: 767.98px) {
   html, body {
-    overflow-x: hidden;
+    overflow-x: clip;
     max-width: 100%;
   }
 

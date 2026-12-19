@@ -314,7 +314,7 @@
 /* ── Fallbacks de Accesibilidad ─────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   .card {
-    animation: none !important;
+    animation: none;
   }
   .container,
   .lightSourceGlow,

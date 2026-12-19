@@ -101,7 +101,6 @@
   flex: 1;
   padding: var(--modal-header-gap) var(--modal-pad-x) var(--modal-footer-gap); /* Separación oficial v3 */
   min-height: 0;
-  scrollbar-width: thin;
   scrollbar-color: var(--surface-alt) transparent;
 }
 

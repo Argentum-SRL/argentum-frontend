@@ -244,14 +244,14 @@
   border-radius: 9999px;
   font-size: 12px;
   font-weight: 700;
-  background: rgba(var(--gold-rgb), 0.14);
+  background: color-mix(in srgb, var(--gold) 14%, transparent);
   color: var(--warning-text);
   font-variant-numeric: tabular-nums;
 }
 
 :global([data-theme="dark"]) .tasaPill,
 :global(.dark) .tasaPill {
-  background: rgba(var(--gold-rgb), 0.18);
+  background: color-mix(in srgb, var(--gold) 18%, transparent);
   color: var(--warning-text);
 }
 

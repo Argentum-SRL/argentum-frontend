@@ -331,7 +331,7 @@
 
 .stepDot {
   position: relative;
-  width: var(--stepdot-active-width);
+  width: var(--stepdot-inactive-width);
   height: var(--stepdot-height);
   border-radius: 99px;
   background: var(--surface-alt);
@@ -352,6 +352,7 @@
 }
 
 .stepDotActive {
+  width: var(--stepdot-active-width);
   opacity: 1;
 }
 

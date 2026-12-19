@@ -2,7 +2,7 @@
 .modalRoot {
   width: 100%;
   max-width: 100%;
-  max-height: var(--modal-max-h);
+  max-height: 100%;
   background: var(--surface);
   display: flex;
   flex-direction: column;

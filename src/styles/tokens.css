@@ -56,7 +56,6 @@
   --radius-selector-pill: 8px; /* Radio concéntrico de la píldora activa del selector cápsula */
 
   /* ── Capas de Apilamiento (Z-Index) ── */
-  --z-base: 0; /* Contenido base en el flujo normal */
   --z-raised: 1; /* Elementos ligeramente elevados sobre la base */
   --z-sticky: 20; /* Barras de filtros, encabezados y elementos sticky de página (debajo de blends y navbar) */
   --z-blend: 35; /* Velos y difuminados perimetrales del shell (debajo de la navbar) */
@@ -181,10 +180,15 @@
   --border-control: #65758D; /* Borde de control interactivo conforme WCAG 1.4.11 en modo oscuro (>= 3:1 sobre --surface y --page) */
 }
 
+/* Tamaño raíz en porcentaje para respetar preferencias de fuente del navegador (WCAG 1.4.4) */
+html {
+  font-size: 100%;
+}
+
 /* Escala adaptativa para monitores grandes */
 @media (min-width: 1920px) {
   html {
-    font-size: 16.75px;
+    font-size: 104.6875%;
   }
 
   :root {
@@ -196,7 +200,7 @@
 /* Escala adaptativa para monitores muy grandes */
 @media (min-width: 2560px) {
   html {
-    font-size: 17.5px;
+    font-size: 109.375%;
   }
 
   :root {

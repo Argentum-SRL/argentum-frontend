@@ -226,7 +226,7 @@
 }
 
 .searchInput {
-  width: 256px;
+  width: min(256px, 100%);
   max-width: 100%;
   height: var(--control-h-sm);
   padding: 0 var(--control-pad-x);

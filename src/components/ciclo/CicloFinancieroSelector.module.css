@@ -286,7 +286,7 @@
   .contingencyControlWrap {
     width: auto;
     flex-shrink: 0;
-    min-width: 270px;
+    min-width: min(270px, 100%);
   }
 }
 

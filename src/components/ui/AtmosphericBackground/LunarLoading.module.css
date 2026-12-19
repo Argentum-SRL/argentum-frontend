@@ -208,16 +208,17 @@
 /* ── Accesibilidad: prefers-reduced-motion ───────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   .container {
-    animation: none !important;
+    animation: none;
   }
   .container,
   .topSafeBlend,
   .bottomSafeBlend,
   .coronaHalo,
   .brandSignature,
-  .tagline {
-    transition: none !important;
-    transform: none !important;
+  .tagline,
+  .taglineFading {
+    transition: none;
+    transform: none;
   }
 }
 

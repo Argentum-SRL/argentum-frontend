@@ -194,9 +194,9 @@
 /* Harmonic Drift Animation maintaining center coordinate offset */
 @keyframes drift {
   0%   { transform: translate(calc(-50% + 0px), calc(-50% + 0px)) rotate(0deg) scale(1); }
-  25%  { transform: translate(calc(-50% + var(--dx1, 0px)), calc(-50% + var(--dy1, 0px))) rotate(var(--r1, 0deg)) scale(var(--s1, 1)); }
+  25%  { transform: translate(calc(-50% + var(--dx1, 0px)), calc(-50% + var(--dy1, 0px))) rotate(var(--r1, 0deg)) scale(1); }
   50%  { transform: translate(calc(-50% + var(--dx2, 0px)), calc(-50% + var(--dy2, 0px))) rotate(var(--r2, 0deg)) scale(1); }
-  75%  { transform: translate(calc(-50% + var(--dx3, 0px)), calc(-50% + var(--dy3, 0px))) rotate(var(--r3, 0deg)) scale(var(--s1, 1)); }
+  75%  { transform: translate(calc(-50% + var(--dx3, 0px)), calc(-50% + var(--dy3, 0px))) rotate(var(--r3, 0deg)) scale(1); }
   100% { transform: translate(calc(-50% + 0px), calc(-50% + 0px)) rotate(0deg) scale(1); }
 }
 
@@ -270,7 +270,7 @@
   margin-bottom: 20px;
   line-height: 1.15;
   letter-spacing: -0.03em;
-  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-solid-hover) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;

@@ -405,7 +405,7 @@
 
   .modalRoot {
     width: 100%;
-    max-height: var(--modal-max-h);
+    max-height: 100%;
   }
 }
 

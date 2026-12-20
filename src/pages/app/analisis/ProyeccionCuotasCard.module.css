@@ -142,7 +142,7 @@
 }
 
 .tooltipCard {
-  background: var(--surface-3);
+  background: var(--surface-elevated);
   border: 1px solid var(--border);
   border-radius: 14px;
   padding: 12px;
@@ -152,6 +152,13 @@
   gap: 6px;
   min-width: 190px;
   pointer-events: none;
+}
+
+:global([data-theme="dark"]) .tooltipCard,
+:global(.dark) .tooltipCard {
+  background: var(--surface-elevated);
+  border: none;
+  box-shadow: var(--elevation-lg);
 }
 
 .tooltipTitle {

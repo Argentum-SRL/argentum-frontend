@@ -25,11 +25,18 @@
 }
 
 .chartTooltip {
-  background: var(--surface);
+  background: var(--surface-elevated);
   border: 1px solid var(--border);
   padding: var(--space-md) var(--space-lg);
-  border-radius:10px;
+  border-radius: 10px;
   box-shadow: var(--elevation-md);
+}
+
+:global([data-theme="dark"]) .chartTooltip,
+:global(.dark) .chartTooltip {
+  background: var(--surface-elevated);
+  border: none;
+  box-shadow: var(--elevation-lg);
 }
 
 .tooltipLabel {
@@ -59,11 +66,36 @@
 }
 
 .tooltipKey {
-  color: var(--text-3);
+  color: var(--text-2);
+}
+
+.tooltipKeyWithSwatch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-icon);
+  color: var(--text-2);
 }
 
 .tooltipVal {
   color: var(--text);
+}
+
+.chartLegend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-md);
+  padding-top: var(--space-sm);
+}
+
+.chartLegendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-icon);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--text-2);
 }
 
 /* ── Accordion (ExplicacionCalculo) ──────────────────────────────────────── */

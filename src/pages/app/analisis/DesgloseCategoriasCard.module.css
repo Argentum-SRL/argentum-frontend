@@ -286,7 +286,7 @@
 }
 
 .donutTooltip {
-  background: var(--surface-3);
+  background: var(--surface-elevated);
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 8px 12px;
@@ -294,6 +294,13 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
+}
+
+:global([data-theme="dark"]) .donutTooltip,
+:global(.dark) .donutTooltip {
+  background: var(--surface-elevated);
+  border: none;
+  box-shadow: var(--elevation-lg);
 }
 
 .donutTooltipTitle {

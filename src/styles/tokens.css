@@ -156,6 +156,40 @@
   --selector-pill-bg-active: var(--primary-solid); /* Fondo del botón de selección activo (>= 4.5:1 con texto blanco) */
   --selector-pill-text-active: var(--primary-contrast); /* Color del texto del botón de selección activo */
 
+  /* ── Paleta Centralizada de Gráficos (Light Mode — WCAG 1.4.11 >= 3:1 sobre #FFFFFF) ── */
+  --chart-bar-1-bg: #D46F3A;
+  --chart-bar-1-border: #B45309;
+  --chart-bar-1-text: #1A0A03;
+  --chart-bar-2-bg: #3B8CC4;
+  --chart-bar-2-border: #1D6FA8;
+  --chart-bar-2-text: #071926;
+  --chart-bar-3-bg: #8B6CE0;
+  --chart-bar-3-border: #6D48C7;
+  --chart-bar-3-text: #160933;
+  --chart-bar-4-bg: #2D9B78;
+  --chart-bar-4-border: #1E7A5D;
+  --chart-bar-4-text: #051F16;
+  --chart-bar-5-bg: #D15B88;
+  --chart-bar-5-border: #AD3B67;
+  --chart-bar-5-text: #290614;
+  --chart-bar-6-bg: #B58118;
+  --chart-bar-6-border: #8F640E;
+  --chart-bar-6-text: #1F1403;
+  --chart-bar-7-bg: #4E86BF;
+  --chart-bar-7-border: #3268A0;
+  --chart-bar-7-text: #071321;
+
+  --chart-series-1: #2563EB;
+  --chart-series-2: #0F766E;
+  --chart-series-3: #B45309;
+  --chart-series-4: #7C3AED;
+  --chart-series-5: #BE185D;
+  --chart-series-6: #0E7490;
+  --chart-series-7: #C2410C;
+  --chart-series-8: #15803D;
+  --chart-series-9: #4338CA;
+  --chart-series-10: #4D7C0F;
+
   /* ── Escala de Pantalla y Anchos Adaptativos ── */
   --screen-scale: 1; /* Factor de escala base para pantallas estándar */
   --modal-w-sm: calc(400px * var(--screen-scale)); /* Ancho de modal pequeño adaptativo */
@@ -178,6 +212,40 @@
   --error-solid: #DC2626; /* Fondo sólido destructivo en modo oscuro (4.83:1 con #FFFFFF) */
   --error-solid-hover: #B91C1C; /* Hover de fondo sólido destructivo en modo oscuro (6.47:1 con #FFFFFF) */
   --border-control: #647088; /* Borde de control interactivo conforme WCAG 1.4.11 en modo oscuro (>= 3.2:1 sobre --surface-2, --surface-modal y --surface) */
+
+  /* ── Paleta Centralizada de Gráficos (Dark Mode "Tinta Nocturna y Plata" — >= 4.5:1 sobre #12151E) ── */
+  --chart-bar-1-bg: #E08E5A;
+  --chart-bar-1-border: #E8A579;
+  --chart-bar-1-text: #0B0D13;
+  --chart-bar-2-bg: #6FB4E6;
+  --chart-bar-2-border: #8EC5EC;
+  --chart-bar-2-text: #0B0D13;
+  --chart-bar-3-bg: #A78BFA;
+  --chart-bar-3-border: #BDA6FC;
+  --chart-bar-3-text: #0B0D13;
+  --chart-bar-4-bg: #5AC4A0;
+  --chart-bar-4-border: #7DD3B6;
+  --chart-bar-4-text: #0B0D13;
+  --chart-bar-5-bg: #E584A8;
+  --chart-bar-5-border: #EEA0BD;
+  --chart-bar-5-text: #0B0D13;
+  --chart-bar-6-bg: #DFB354;
+  --chart-bar-6-border: #E8C578;
+  --chart-bar-6-text: #0B0D13;
+  --chart-bar-7-bg: #7AA8D9;
+  --chart-bar-7-border: #97BCE3;
+  --chart-bar-7-text: #0B0D13;
+
+  --chart-series-1: #60A5FA;
+  --chart-series-2: #34D399;
+  --chart-series-3: #FBBF24;
+  --chart-series-4: #A78BFA;
+  --chart-series-5: #F472B6;
+  --chart-series-6: #38BDF8;
+  --chart-series-7: #FB923C;
+  --chart-series-8: #4ADE80;
+  --chart-series-9: #818CF8;
+  --chart-series-10: #A3E635;
 }
 
 /* Tamaño raíz en porcentaje para respetar preferencias de fuente del navegador (WCAG 1.4.4) */

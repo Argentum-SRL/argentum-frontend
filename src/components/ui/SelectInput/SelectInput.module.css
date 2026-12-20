@@ -160,7 +160,7 @@
 .panel {
   position: fixed;
   z-index: var(--z-popover-top);
-  background: var(--surface-3);
+  background: var(--surface-elevated);
   border: none;
   border-radius: 12px;
   box-shadow: var(--elevation-md);

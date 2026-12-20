@@ -314,7 +314,7 @@
 /* Dropdown Menu styling for silence settings (Desktop) */
 .silenceMenu {
   position: fixed;
-  background: var(--surface-3);
+  background: var(--surface-elevated);
   border: none;
   border-radius: 8px;
   box-shadow: var(--elevation-md);
@@ -325,6 +325,13 @@
   flex-direction: column;
   transform-origin: top right;
   animation: argentumPopoverIn var(--motion-popover) var(--ease-out);
+}
+
+:global([data-theme="dark"]) .silenceMenu,
+:global(.dark) .silenceMenu {
+  background: var(--surface-elevated);
+  border: none;
+  box-shadow: var(--elevation-lg);
 }
 
 .silenceMenu[data-placement="top"] {
@@ -378,7 +385,7 @@
 
 .mobileMenu {
   position: fixed;
-  background: var(--surface-3);
+  background: var(--surface-elevated);
   border: none;
   border-radius: 12px;
   box-shadow: var(--elevation-md);
@@ -390,6 +397,13 @@
   gap: var(--space-sm);
   transform-origin: top right;
   animation: argentumPopoverIn var(--motion-popover) var(--ease-out);
+}
+
+:global([data-theme="dark"]) .mobileMenu,
+:global(.dark) .mobileMenu {
+  background: var(--surface-elevated);
+  border: none;
+  box-shadow: var(--elevation-lg);
 }
 
 .mobileMenu[data-placement="top"] {

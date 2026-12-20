@@ -98,7 +98,7 @@
 
 :global([data-theme="dark"]) .titleIcon,
 :global(.dark) .titleIcon {
-  color: var(--gold);
+  color: var(--warning-text);
 }
 
 .title {

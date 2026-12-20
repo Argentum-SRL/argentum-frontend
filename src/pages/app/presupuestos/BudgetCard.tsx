@@ -68,7 +68,7 @@ export default function BudgetCard({
     if (isAlerta) {
       return {
         backgroundColor: 'rgba(var(--warning-rgb), 0.12)',
-        color: 'var(--warning)',
+        color: 'var(--warning-text)',
         borderColor: 'rgba(var(--warning-rgb), 0.25)'
       }
     }
@@ -93,7 +93,7 @@ export default function BudgetCard({
 
   const percentBadgeColor = useMemo(() => {
     if (isSuperado) return 'var(--error)'
-    if (isAlerta) return 'var(--warning)'
+    if (isAlerta) return 'var(--warning-text)'
     return 'var(--text)'
   }, [isSuperado, isAlerta])
 

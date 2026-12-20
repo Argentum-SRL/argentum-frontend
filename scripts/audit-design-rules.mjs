@@ -77,7 +77,7 @@ export const RULE_DEFS = {
   R39: 'Botón icon-only con border-radius distinto de 50% o botón estándar con borde (border != none/0) fuera de Button.module.css (.outline), SegmentedControl, SelectInput y controles especializados',
   R40: 'Elemento <button> nativo sin atributo type explícito ("button", "submit" o "reset") en TSX',
   R41: 'Reglas anti-recorte y contención (R41.1 flex+ellipsis, R41.2 overflow-y:visible y padding/scroll-padding en scrollers horizontales, R41.3 popovers absolutos en overflow y portales UI con --z-popover-top, R41.4 íconos SVG animados y avatares canónicos con overflow visible y flex-shrink: 0)',
-  R42: 'Sincronización de selectores dark (.dark + [data-theme="dark"]) y prohibición de colores literales o clases Tailwind de color hardcodeados fuera de tokens semánticos',
+  R42: 'Sincronización de selectores dark (R42.1: .dark + [data-theme="dark"]), prohibición de colores literales CSS (R42.2, R42.2b funciones oklch/oklab/lch/lab/hwb y color-mix literal, R42.2c palabras clave de color) y colores literales/Tailwind en TSX (R42.3)',
   R43: 'Escala rítmica estricta en padding/margin (R43.1), interlineado jerárquico sin px fijos (R43.2), proximidad Gestalt en modales (R43.3) y aire táctil Thumb Room >= 8px en controles (R43.4)',
   R44: 'Integridad de formularios e inputs (R44.1 labels y controles accesibles, R44.2 ARIA de error y auth, R44.3 teclados móviles y noValidate, R44.4 bordes WCAG --border-control, variables fantasma y doble submit)',
   R45: 'Tokens obligatorios de duración (--motion-*) y curva (--ease-*) en transition* y animation* (cero literales ms/s, ease* o cubic-bezier fuera de tokens.css)',
@@ -1920,9 +1920,9 @@ function checkR42Css(normRel, content) {
       }
     }
 
-    // R42.2: prohibir colores literales UI en propiedades de color CSS
+    // R42.2, R42.2b y R42.2c: prohibir colores literales UI, funciones modernas y palabras clave en CSS
     if (!exemptColorLiterals) {
-      if (/\[data-bank=|\[data-color-hex=/.test(b.selector)) continue;
+      if (/\[data-color-hex=/.test(b.selector)) continue;
       const decls = b.cleanBody.split(';');
       for (const rawDecl of decls) {
         const decl = rawDecl.trim();
@@ -1934,11 +1934,18 @@ function checkR42Css(normRel, content) {
         if (!val) continue;
         if (!R42_COLOR_PROPS.has(prop) && !prop.startsWith('--')) continue;
 
+        // R42.2: hex, rgb/rgba numérico y hsl/hsla numérico (incluyendo dentro de color-mix)
         const hasHex = /#[0-9a-fA-F]{3,8}\b/.test(val);
         const hasNumericRgb = /\brgba?\s*\(\s*\d/.test(val);
         const hasNumericHsl = /\bhsla?\s*\(\s*\d/.test(val);
-        const hasNamedBlackWhite = /(?<![-\w])(?:white|black)(?![-\w])/i.test(val);
-        if (hasHex || hasNumericRgb || hasNumericHsl || hasNamedBlackWhite) {
+        // R42.2b: funciones de color modernas (oklch, oklab, lch, lab, hwb)
+        const hasModernColorFn = /\b(?:oklch|oklab|lch|lab|hwb)\s*\(/i.test(val);
+        // R42.2c: palabras clave de color CSS (conservando transparent, currentColor, inherit, initial, unset)
+        const hasNamedColor =
+          /(?<![-\w])(?:white|black|red|green|blue|yellow|orange|gray|grey|purple|pink|cyan|magenta|lime|teal|navy|maroon|olive|silver|aqua|fuchsia|brown|gold|violet|indigo|coral|crimson|salmon|tomato|khaki|beige|ivory|snow)(?![-\w])/i.test(
+            val,
+          );
+        if (hasHex || hasNumericRgb || hasNumericHsl || hasModernColorFn || hasNamedColor) {
           count++;
         }
       }
@@ -1950,6 +1957,36 @@ function checkR42Css(normRel, content) {
 
 const R42_TAILWIND_COLOR_RE =
   /(?:^|[\s"'`])(?:(?:hover|focus|focus-visible|active|disabled|dark|sm|md|lg|xl|2xl|group-hover(?:\/[a-zA-Z0-9_-]+)?):)*(?:(?:bg|text|border|ring|from|to|via|placeholder|fill|stroke)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-(?:50|100|200|300|400|500|600|700|800|900|950)(?:\/\d{1,3})?|(?:bg|text|border|ring)-(?:white|black)(?:\/\d{1,3})?)(?=[\s"'`}]|$)/g;
+
+// Excepciones permanentes para R42.3 (literales de color en JSX/SVG de ilustraciones/banderas/chip EMV)
+const R42_3_TSX_LITERAL_EXEMPT = [
+  'components/dashboard/BalanceCard/BalanceCard.tsx',
+  'components/mock/WppChatMockup/WppChatMockup.tsx',
+  'components/ui/LunarLoader/LunarLoader.tsx',
+  'components/ui/MontoInput/MontoInput.tsx',
+  'components/tarjetas/RealCardPreview.tsx',
+];
+
+const R42_3_JSX_COLOR_ATTRS = new Set(['floodColor', 'fill', 'stroke', 'stopColor']);
+
+const R42_3_STYLE_COLOR_PROPS = new Set([
+  'color',
+  'background',
+  'backgroundColor',
+  'borderColor',
+  'borderTopColor',
+  'borderRightColor',
+  'borderBottomColor',
+  'borderLeftColor',
+  'outlineColor',
+  'fill',
+  'stroke',
+  'stopColor',
+  'floodColor',
+]);
+
+const R42_3_LITERAL_COLOR_RE =
+  /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\s*\(\s*\d|\b(?:oklch|oklab|lch|lab|hwb)\s*\(/i;
 
 function checkR42Tsx(normRel, content) {
   if (normRel.includes('.test.')) return 0;
@@ -1970,6 +2007,66 @@ function checkR42Tsx(normRel, content) {
       count += matches.length;
     }
   }
+
+  // R42.3: prohibir colores literales (#hex, rgb/rgba/hsl/oklch) en style={{...}} y atributos SVG JSX
+  const exemptR42_3 = R42_3_TSX_LITERAL_EXEMPT.some((ex) => normRel === ex || normRel.endsWith(`/${ex}`));
+  if (!exemptR42_3 && R42_3_LITERAL_COLOR_RE.test(content)) {
+    const sf = ts.createSourceFile(normRel, content, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+
+    const hasColorLiteralNode = (node) => {
+      let found = false;
+      const walk = (n) => {
+        if (found) return;
+        if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) {
+          if (R42_3_LITERAL_COLOR_RE.test(n.text)) {
+            found = true;
+            return;
+          }
+        } else if (ts.isTemplateExpression(n)) {
+          if (R42_3_LITERAL_COLOR_RE.test(n.head.text)) {
+            found = true;
+            return;
+          }
+          for (const span of n.templateSpans) {
+            if (R42_3_LITERAL_COLOR_RE.test(span.literal.text)) {
+              found = true;
+              return;
+            }
+          }
+        }
+        ts.forEachChild(n, walk);
+      };
+      walk(node);
+      return found;
+    };
+
+    const visit = (node) => {
+      if (ts.isJsxAttribute(node) && node.initializer) {
+        const attrName = node.name.getText(sf);
+        if (R42_3_JSX_COLOR_ATTRS.has(attrName)) {
+          if (hasColorLiteralNode(node.initializer)) {
+            count++;
+          }
+        } else if (attrName === 'style' && ts.isJsxExpression(node.initializer) && node.initializer.expression) {
+          const expr = node.initializer.expression;
+          if (ts.isObjectLiteralExpression(expr)) {
+            for (const prop of expr.properties) {
+              if (ts.isPropertyAssignment(prop)) {
+                const propName = prop.name.getText(sf).replace(/^['"]|['"]$/g, '');
+                if (R42_3_STYLE_COLOR_PROPS.has(propName) && hasColorLiteralNode(prop.initializer)) {
+                  count++;
+                }
+              }
+            }
+          }
+        }
+      }
+      ts.forEachChild(node, visit);
+    };
+
+    visit(sf);
+  }
+
   return count;
 }
 

@@ -69,7 +69,7 @@ export default function BudgetBarChart({
           <span className={styles.chartTitle}>Presupuestos del ciclo</span>
           <span className={styles.chartSubtitle}>Sin periodos activos</span>
         </div>
-        <p style={{ padding: '32px 16px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.9rem' }}>
+        <p style={{ padding: '32px 16px', textAlign: 'center', color: 'var(--text-3)', fontSize: '0.9rem' }}>
           No hay presupuestos con periodos activos para mostrar en la gráfica comparativa.
         </p>
       </div>

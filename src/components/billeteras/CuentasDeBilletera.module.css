@@ -555,7 +555,7 @@
 
   :global([data-theme="dark"]) .panel,
   :global(.dark) .panel {
-    background: rgb(var(--surface-rgb));
+    background: var(--surface);
   }
 }
 

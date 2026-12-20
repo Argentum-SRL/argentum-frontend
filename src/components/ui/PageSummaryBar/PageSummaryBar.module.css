@@ -3,7 +3,6 @@
   --text-value: var(--on-dark-text);
   --text-sub: var(--on-dark-subtle);
   --text-notice: var(--on-dark-notice);
-  --border-color: var(--on-dark-border);
 
   background: var(--primary);
   border-radius: 16px;
@@ -28,7 +27,6 @@
   --text-label: var(--on-dark-muted);
   --text-sub: var(--on-dark-subtle);
   --text-notice: var(--on-dark-notice);
-  --border-color: var(--on-dark-border);
   background: var(--primary-dark);
 }
 
@@ -141,7 +139,7 @@
   gap: 2px;
   margin-top: var(--space-md);
   padding-top: var(--space-md);
-  border-top: 1px solid var(--border-color);
+  border-top: 1px solid var(--on-dark-border);
   font-size: 12px;
   font-weight: 400;
   color: var(--text-notice);
@@ -312,18 +310,18 @@
 /* Divisores en modo grilla compacto (< 768px) */
 @media (max-width: 767.98px) {
   .container .item:nth-child(odd) {
-    border-right: 1px solid var(--border-color);
+    border-right: 1px solid var(--on-dark-border);
   }
 
   .container .item:nth-child(1):nth-last-child(n+3),
   .container .item:nth-child(2):nth-last-child(n+2) {
-    border-bottom: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--on-dark-border);
   }
 
   .container .item.itemWithNotice {
     grid-column: 1 / -1;
     border-right: none;
-    border-bottom: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--on-dark-border);
     gap: var(--space-sm);
   }
 }
@@ -334,7 +332,7 @@
     grid-column: 1 / -1;
     grid-row: 1;
     border-right: none;
-    border-bottom: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--on-dark-border);
     padding: var(--space-md) var(--space-lg);
   }
 }
@@ -351,7 +349,7 @@
   }
 
   .container .item:not(:last-child) {
-    border-bottom: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--on-dark-border);
   }
 }
 
@@ -405,7 +403,7 @@
 
   /* Divisor vertical entre ítems horizontales */
   .container .item:not(.itemFirst) {
-    border-left: 1px solid var(--border-color);
+    border-left: 1px solid var(--on-dark-border);
   }
 
   .container .item.itemFirst {

@@ -25,7 +25,7 @@
 .gastosLabel {
   font-size: 0.875rem;
   font-weight: 500;
-  color: var(--text-1);
+  color: var(--text);
   margin: 0;
 }
 
@@ -83,13 +83,13 @@
 }
 
 .avatarIcon {
-  color: var(--text-1);
+  color: var(--text);
 }
 
 .gastoTitulo {
   font-size: 0.875rem;
   font-weight: 500;
-  color: var(--text-1);
+  color: var(--text);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap; /* nowrap-ok: fecha y monto corto de gasto */
@@ -135,7 +135,7 @@
 .modalTexto {
   margin: 0;
   font-size: 0.9375rem;
-  color: var(--text-1);
+  color: var(--text);
   line-height: 1.5;
 }
 

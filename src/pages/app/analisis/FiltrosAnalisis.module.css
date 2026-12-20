@@ -127,8 +127,8 @@
 }
 
 .viewTileBtnActive {
-  background: var(--selector-pill-bg-active);
-  color: var(--selector-pill-text-active);
+  background: var(--primary-solid);
+  color: var(--primary-contrast);
   border-color: transparent;
   font-weight: 700;
   box-shadow: var(--elevation-pill);

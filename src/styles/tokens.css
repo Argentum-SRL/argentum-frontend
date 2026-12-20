@@ -152,10 +152,6 @@
   --selector-pill-h-stacked: 44px; /* Altura visual de la píldora apilada con descripción o ícono superior */
   --selector-touch: 44px; /* Altura mínima de la zona de toque extendida por ::before */
 
-  /* ── Colores del Selector Cápsula ── */
-  --selector-pill-bg-active: var(--primary-solid); /* Fondo del botón de selección activo (>= 4.5:1 con texto blanco) */
-  --selector-pill-text-active: var(--primary-contrast); /* Color del texto del botón de selección activo */
-
   /* ── Paleta Centralizada de Gráficos (Light Mode — WCAG 1.4.11 >= 3:1 sobre #FFFFFF) ── */
   --chart-bar-1-bg: #D46F3A;
   --chart-bar-1-border: #B45309;

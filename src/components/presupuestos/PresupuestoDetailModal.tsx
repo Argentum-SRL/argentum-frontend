@@ -264,7 +264,7 @@ export default function PresupuestoDetailModal({
     if (isAlerta) {
       return {
         backgroundColor: 'rgba(var(--warning-rgb), 0.12)',
-        color: 'var(--warning)',
+        color: 'var(--warning-text)',
         borderColor: 'rgba(var(--warning-rgb), 0.25)'
       }
     }

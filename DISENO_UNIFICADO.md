@@ -1107,35 +1107,61 @@ Para todas las tarjetas, secciones o bloques de informe que admitan plegado o de
 
 ---
 
-## 26. Sistema de Color, Modo Claro y Modo Oscuro (*Midnight Slate* — 12/12/2026)
+## 26. Sistema de Color, Modo Claro y Modo Oscuro (*Tinta Nocturna y Plata* — cierre Bloque 5, 20/12/2026)
 
 ### 26.1 Arquitectura de Tokens Semánticos Unificados
-- **Fuente única de verdad:** `src/index.css` define todos los tokens cromáticos Light (`:root`) y Dark (`:root.dark, .dark, [data-theme="dark"]`), y `src/styles/tokens.css` declara los tokens estructurales, de control y spacing. Ningún componente ni página puede declarar colores UI literales (`#hex`, `rgb()`/`rgba()` numéricos, `hsl()`, `white`/`black`) ni clases Tailwind de color hardcodeadas (`bg-white`, `text-white`, `text-gray-*`, `bg-emerald-*`, etc.).
-- **Escala Dark Mode *Midnight Slate* (sin negro puro `#000000`):**
-  - `--page`: `#0B0F17` (base del lienzo)
-  - `--surface`: `#131924` (tarjetas y paneles primarios)
-  - `--surface-2`: `#192130` (sub-superficies y filas agrupadas)
-  - `--surface-elevated`: `#1D2535` (popovers, menús flotantes, dropdowns, tooltips)
-  - `--surface-alt`: `#20293A` (controles secundarios, chips, pills)
-  - `--surface-3`: `#263145` (superficie terciaria / estado activo elevado)
-- **Canales RGB componibles:** `--primary-rgb`, `--success-rgb`, `--warning-rgb`, `--error-rgb`, `--info-rgb`, `--white-rgb`, `--ink-rgb`, `--surface-rgb`, `--page-rgb`, `--auth-hero-rgb`, `--dashboard-hero-rgb` permiten construir fondos y bordes translúcidos adaptativos mediante `rgba(var(--*-rgb), <alpha>)`.
-- **Tokens sobre superficies de color fijo:** `--on-dark-*` (`text`, `muted`, `subtle`, `notice`, `surface`, `surface-hover`, `border`, `success`, `warning`, `error`) y `--on-light-*` para headers bancarios, héroes nocturnos (`AuthLayout`, `DashboardPage`), tarjetas y badges sobre color de entidad.
-- **Placas de contraste para logos externos:** Todo logo de banco, marca de tarjeta o servicio externo con trazos oscuros o fondo transparente renderiza sobre `--logo-plate-bg` y `--logo-plate-border` (`#FFFFFF` en modo claro; placa clara controlada en modo oscuro) para mantener legibilidad garantizada sin inversión destructiva.
+- **Fuente única de verdad:** `src/index.css` define los tokens cromáticos Light (`:root`) y Dark (`:root.dark, :root[data-theme="dark"], .dark, [data-theme="dark"]`), `src/styles/tokens.css` declara las escalas estructurales, bordes de control (`--border-control`), destructivos (`--error-solid`) y paletas centralizadas de gráficos (`--chart-bar-1..7-*`, `--chart-series-1..10`), y `src/styles/elevation.css` gobierna las sombras y `--shadow-color-rgb`.
+- **Paleta Light Mode (identidad cálida marfil):**
+  - Superficies: `--page: #F5F4F0`, `--surface: #FFFFFF`, `--surface-modal: #FFFFFF`, `--surface-2: #F9F8F5`, `--surface-alt: #ECEAE4`, `--surface-elevated: #FFFFFF`.
+  - Textos: `--text: #0A0D12`, `--text-2: #52565F`, `--text-3: #5C6069`, `--silver: #5B6678`.
+  - Acentos y semánticos: `--primary: #0D2045`, `--primary-solid: #0D2045`, `--success: #167343`, `--error: #C0392B`, `--warning: #7A5900`, `--warning-text: #7A5900`, `--info: #1D4ED8`, `--on-light-success: #046C4E`, `--on-light-warning: #92400E`.
+- **Paleta Dark Mode *"Tinta Nocturna y Plata"* (definitiva, sin negro puro `#000000` ni `#171F2E`):**
+  - Superficies escalonadas: `--page: #0B0D13`, `--surface: #12151E`, `--surface-alt: #151923`, `--surface-modal: #161A24`, `--surface-2: #1B202D`, `--surface-elevated: #1D2230` (`--surface-3: #1D2230`), `--surface-hover: #242A3B`, `--surface-active: #2B3246`.
+  - Textos: `--text: #F0F3F8`, `--text-2: #A3AEBF`, `--text-3: #8692A6`, `--silver: #A3AEBF`.
+  - Acentos y semánticos: `--primary: #7AA8F8`, `--primary-solid: #376FD1` (hover `#2F63BF`), `--success: #34C78A`, `--error: #F27474`, `--warning: #EAB64D`, `--warning-text: #EAB64D`, `--info: #69B3F8`.
+  - Barra superior flotante: vidrio esmerilado nocturno (`--glass-surface: rgba(18, 21, 30, 0.78)`, `--glass-border: transparent`) con sombras ambientales amplias, suaves y difuminadas teñidas de tinta nocturna (`rgba(2, 4, 10, ...)`, sin manchas negras densas `>= 0.70` ni biseles blancos).
+- **Política única de superficies elevadas:** Modales y bottom sheets (`Modal.module.css`) usan `var(--surface-modal)`; popovers, menús, dropdowns, tooltips de gráficos y toasts Sileo (`sileo.css`) usan exclusivamente `var(--surface-elevated)`.
+- **Textos de alerta (`--warning-text`):** Todo texto o ícono funcional de advertencia en `.css` y `.tsx` (incluyendo `BudgetCard.tsx`, `PresupuestoDetailModal.tsx` y `LaboratorioAvisos.module.css`) usa `var(--warning-text)` (`>= 4.5:1` sobre todas las superficies en Light y Dark). `var(--warning)` y `var(--gold)` quedan restringidos a acentos gráficos, barras y bordes (`>= 3.0:1`).
+- **Canales RGB componibles:** `--primary-rgb`, `--success-rgb`, `--warning-rgb`, `--error-rgb`, `--info-rgb`, `--white-rgb`, `--ink-rgb`, `--surface-rgb`, `--page-rgb`, `--auth-hero-rgb`, `--dashboard-hero-rgb` permiten construir velos translúcidos adaptativos con `rgba(var(--*-rgb), <alpha>)`.
+- **Tokens sobre superficies fijas:** `--on-dark-*` y `--on-light-*` para héroes, barras de resumen y tarjetas sobre color de entidad.
+- **Fuente única de colores bancarios, efectivo y placas de logos:**
+  - `src/lib/constants/banks.ts` es la única fuente de verdad para colores de marca bancaria (cero tablas `[data-bank=...]` duplicadas en CSS).
+  - `EFECTIVO_BG` centralizado en `billeteras.utils.ts` garantiza coherencia exacta entre `BilleteraCard` y `BilleteraDetallePage`.
+  - Todo logo bancario, de red o de servicio externo en UI general aplica conjuntamente `background: var(--logo-plate-bg)` y `border: 1px solid var(--logo-plate-border)` (`transparent` en Light; `rgba(255, 255, 255, 0.92)` + `rgba(255, 255, 255, 0.16)` en Dark).
+- **Gráficos Recharts y daltonismo (WCAG 1.4.1 y 1.4.11):** Todas las series y barras cumplen `>= 3.0:1` (`--chart-*`, `--chart-bar-1..7-*`, `--chart-series-1..10`) con diferenciación redundante no dependiente solo del color (tramas, guiones y marcadores diferenciados en `EvolucionCiclosCard` y `DetalleCuotasChart`) y sombras SVG tokenizadas con `--chart-shadow-color`.
 
-### 26.2 Paridad Dual de Selectores Dark (`.dark` + `[data-theme="dark"]`)
-- `ThemeProvider.tsx` sincroniza simultáneamente la clase `.dark` y el atributo `data-theme="dark"` sobre `document.documentElement` y `document.body`.
-- Todo bloque CSS con overrides de modo oscuro debe emparejar ambos selectores en la misma regla (`:global([data-theme="dark"]) .clase, :global(.dark) .clase` en CSS Modules; `[data-theme="dark"], .dark` en CSS global). Excepciones permanentes: `BalanceCard.module.css` y `WppChatMockup.module.css`.
+### 26.2 Prohibiciones Permanentes y Saneamiento de Tokens (Bloque 5)
+- **Prohibiciones cromáticas permanentes:**
+  - Cero `#171F2E` en todo `src/`.
+  - Cero negro puro `#000000` / `#000` en superficies Dark Mode y cero sombras negras densas (`rgba(0, 0, 0, 0.70+)`).
+  - Cero `filter: invert(...)` sobre logos o elementos de UI.
+  - Cero rebordes finos blancos/celestes perimetrales en categorías, subcategorías o contenedores de Dark Mode.
+  - Cero colores literales (`#hex`, `rgb/rgba`, `hsl/hsla`, `oklch/oklab/lch/lab/hwb`, palabras clave de color ni clases Tailwind de color) fuera de `src/index.css`, `src/styles/tokens.css`, `src/styles/elevation.css`, `src/lib/constants/banks.ts`, catálogos de dominio y excepciones documentadas (`BalanceCard.*`, `SegmentedControl.*`, `WppChatMockup.*`, `AtmosphericBackground.*`, `LunarLoader.*`, banderas de `MontoInput.tsx` y chip EMV de `RealCardPreview.tsx`).
+- **Retiro definitivo de aliases residuales, tokens muertos y assets obsoletos (Tanda 5):**
+  - **7 aliases retirados (19 usos migrados a tokens canónicos):** `--text-1` (`-> --text`), `--text-secondary` (`-> --text-2`), `--text-muted` (`-> --text-3`), `--danger` (`-> --error`), `--border-color` (`-> --on-dark-border` / `--border`), `--silver-dark` (`-> --text-3`), `--selector-pill-bg-active` / `--selector-pill-text-active` (`-> --primary-solid` / `--primary-contrast`).
+  - **11 tokens muertos eliminados de `src/index.css`:** `--bg`, `--surface-card`, `--bg-card`, `--amber`, `--info-border`, `--chart-real`, `--chart-track`, `--indigo`, `--purple-bg`, `--purple-border`, `--loading-text`.
+  - **Asset obsoleto eliminado:** `src/assets/vite.svg` (0 referencias en el repositorio).
 
-### 26.3 Transición Radial de Tema con View Transitions API
-- El cambio entre Modo Claro y Modo Oscuro utiliza `document.startViewTransition` con `flushSync` en `ThemeProvider.tsx` para revelar el nuevo tema en un barrido circular GPU (`clip-path: circle(...)`) desde el origen del botón presionado, eliminando el repintado asincrónico por wildcard `* { transition: background-color }`.
-- En navegadores sin `startViewTransition` o con `prefers-reduced-motion: reduce`, el cambio aplica en forma instantánea (0 ms) sin animación.
+### 26.3 Paridad Dual de Selectores Dark (`.dark` + `[data-theme="dark"]`) y View Transitions
+- `ThemeProvider.tsx` sincroniza atómicamente la clase `.dark` y el atributo `data-theme="dark"` sobre `document.documentElement` y `document.body`, y `index.html` ejecuta anti-FOUC síncrono antes del primer pintado.
+- Todo bloque CSS con overrides de modo oscuro empareja ambos selectores en la misma regla (`:global([data-theme="dark"]) .clase, :global(.dark) .clase` en CSS Modules; `[data-theme="dark"], .dark` en CSS global). Excepciones permanentes: `BalanceCard.module.css` y `WppChatMockup.module.css`.
+- El cambio entre Light y Dark usa `document.startViewTransition` + `flushSync` (barrido circular GPU desde el origen del disparador) y aplica en `0 ms` bajo `prefers-reduced-motion: reduce`.
 
-### 26.4 Contraste WCAG 2.2 AA y Candado Automático `R42 = 0`
-- **Validación WCAG 2.2 AA (`AC.11` y `AC.12` en `src/styles/accesibilidad.test.ts`):** Verifica matemáticamente en cada corrida de `npm test` que todos los pares de texto/superficie alcanzan `>= 4.5:1` y todos los bordes/anillos de control alcanzan `>= 3.0:1` tanto en Modo Claro como en Modo Oscuro.
-- **Regla anti-regresión `R42` (`scripts/audit-design-rules.mjs`, línea base `0`, verificada por `AC.13`):**
-  - `R42.1`: bloquea cualquier regla CSS con `[data-theme="dark"]` sin `.dark` o viceversa.
-  - `R42.2`: bloquea colores literales UI en CSS (fuera de `index.css`, `tokens.css`, `elevation.css`, escenas atmosféricas/lunares verificadas por `systemTheme.test.ts`, `SegmentedControl.module.css`, `BalanceCard.module.css`, `WppChatMockup.module.css` y selectores de entidad `[data-bank]`/`[data-color-hex]`) y clases Tailwind de color hardcodeadas en `.tsx`.
-  - **Catálogos de dominio preservados:** `categoriaColores.ts`, `banks.ts`, `tarjetas.utils.ts`, `ColorPicker.tsx`, `cards.ts`, gradientes de tarjetas, paletas de series en gráficos y banderas de `MontoInput.tsx` mantienen sus colores de identidad de dominio intactos.
+### 26.4 Contraste WCAG 2.2 AA y los 10 Candados Automáticos del Bloque 5
+- **Regla anti-regresión `R42 = 0` (`scripts/audit-design-rules.mjs`, verificada por `AC.13`):**
+  1. `R42.1`: paridad dual obligatoria `.dark` + `[data-theme="dark"]`.
+  2. `R42.2`: bloqueo de `#hex`, `rgb/rgba` y `hsl/hsla` numéricos en propiedades de color CSS.
+  3. **`R42.2b`** (`scripts/audit-design-rules.mjs`): bloqueo de funciones de color modernas (`oklch`, `oklab`, `lch`, `lab`, `hwb`) y literales dentro de `color-mix(...)`.
+  4. **`R42.2c`** (`scripts/audit-design-rules.mjs`): bloqueo de palabras clave de color CSS (`white`, `black`, `red`, `green`, `blue`, `yellow`, `orange`, `gray`, `grey`, `purple`, `pink`, etc.), preservando `transparent`, `currentColor`, `inherit`, `initial`, `unset`.
+  5. **`R42.3`** (`scripts/audit-design-rules.mjs`): análisis AST en `.tsx` bloqueando colores literales en `style={{...}}` y atributos SVG JSX (`floodColor`, `fill`, `stroke`, `stopColor`), además de clases Tailwind de color.
+- **Suites Vitest de accesibilidad y color (`src/styles/accesibilidad.test.ts` y `src/styles/contraste.test.ts`):**
+  6. **`AC.11b`** (`src/styles/accesibilidad.test.ts`): matriz matemática WCAG 2.2 AA ampliada para superficies elevadas (`--surface-modal`, `--surface-elevated`, `--surface-3`), `--warning-text`, `--silver` sobre `--surface-alt`, `--info` sobre `--info-bg`, `--on-light-*`/`--on-dark-*` y todos los tokens gráficos `--chart-*`, `--chart-bar-1..7-*` y `--chart-series-1..10` (`>= 3.0:1`).
+  7. **`CO.3b`** (`src/styles/contraste.test.ts`): extiende `CO.3` a todos los `.css` y `.tsx` de `src/` (incluyendo `pages/admin/diseno/`) prohibiendo `var(--warning)` y `var(--gold)` en `color`.
+  8. **`CO.4`** (`src/styles/contraste.test.ts`): fuente única de colores bancarios en `banks.ts` (cero `[data-bank=...]` duplicados en CSS) y contrastes AA clave.
+  9. **`CO.5`** (`src/styles/contraste.test.ts`): placeholders WCAG (`::placeholder` sin `var(--border)` ni `opacity < 0.75`) y guardas de contraste en `ColorPicker`/metas.
+  10. **`CO.6`** (`src/styles/contraste.test.ts`): placas de logos (`--logo-plate-bg` + `--logo-plate-border`), cero `filter: invert(...)`, cero `#171F2E`, cero `#000000` en superficies y contraste integral *Tinta Nocturna y Plata*.
+  11. **`CO.7`** (`src/styles/contraste.test.ts`): paridad `:root`/dark en `src/index.css`, cero tokens muertos (100% con consumidor vivo en `src/`) y cero reintroducción de los 7 aliases y 11 tokens retirados.
+  12. **`CO.8`** (`src/styles/contraste.test.ts`): política única de superficies elevadas (`Modal` en `--surface-modal`; popovers, dropdowns, tooltips y Sileo en `--surface-elevated`).
 
 ---
 

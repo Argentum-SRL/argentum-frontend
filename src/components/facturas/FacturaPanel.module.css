@@ -27,11 +27,11 @@
   align-items: center;
   gap: 8px;
   font-size: 0.875rem;
-  color: var(--text-secondary);
+  color: var(--text-2);
 }
 
 .divider {
-  color: var(--text-muted);
+  color: var(--text-3);
   opacity: 0.6;
 }
 
@@ -50,7 +50,7 @@
 .fieldLabel {
   font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--text-secondary);
+  color: var(--text-2);
 }
 
 .btnBorrar {
@@ -91,7 +91,7 @@
 .autoPagadaText {
   font-size: 0.9375rem;
   line-height: 1.45;
-  color: var(--text-secondary);
+  color: var(--text-2);
 }
 
 .errorBox {

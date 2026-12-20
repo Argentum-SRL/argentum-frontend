@@ -234,13 +234,13 @@ export default function AnimacionPreviewPage() {
               </h3>
               <div className={styles.sizesRow}>
                 <div className={styles.sizeItem}>
-                  <div className={styles.sizeIconBox} style={{ background: '#FAF7F2', borderRadius: '10px', padding: '6px' }}>
+                  <div className={styles.sizeIconBox} style={{ background: 'var(--card-preview-light-bg)', borderRadius: '10px', padding: '6px' }}>
                     <LunarLoader size={28} variant="brand" themeMode="light" />
                   </div>
                   <span className={styles.sizeLabel}>Modo Claro (Naranja)</span>
                 </div>
                 <div className={styles.sizeItem}>
-                  <div className={styles.sizeIconBox} style={{ background: '#060B14', borderRadius: '10px', padding: '6px' }}>
+                  <div className={styles.sizeIconBox} style={{ background: 'var(--auth-hero-bg)', borderRadius: '10px', padding: '6px' }}>
                     <LunarLoader size={28} variant="brand" themeMode="dark" />
                   </div>
                   <span className={styles.sizeLabel}>Modo Oscuro (Azul/Plata)</span>

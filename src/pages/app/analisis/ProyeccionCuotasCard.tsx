@@ -24,8 +24,8 @@ import {
   CHART_ANIMATION_EASING,
   usePrefersReducedMotion,
 } from '@/utils/chartMotion'
-import { useTheme } from '@/hooks/useTheme'
 import { useViewport } from '@/hooks/useViewport'
+import ChartBarShadowFilter from '@/components/ui/ChartShadowFilter/ChartShadowFilter'
 import ChartLoadingState from './ChartLoadingState'
 import styles from './ProyeccionCuotasCard.module.css'
 
@@ -54,14 +54,11 @@ export default function ProyeccionCuotasCard({
   ocultarControlesHeader = false,
   collapsible = false,
 }: ProyeccionCuotasCardProps) {
-  const { theme } = useTheme()
   const { esCelular } = useViewport()
-  const isDark = theme === 'dark'
   const svgIdPrefix = useId().replace(/:/g, '')
   const cuotasGradId = `${svgIdPrefix}-cuotasGrad`
   const subsGradId = `${svgIdPrefix}-subsGrad`
   const barDepthId = `${svgIdPrefix}-barDepthEffect`
-  const subsDepthId = `${svgIdPrefix}-subsDepthEffect`
   const cuotasBarColor = 'var(--chart-accent-a-end)'
   const subsBarColor = 'var(--chart-subs)'
   const [horizonteInterno, setHorizonteInterno] = useState<'6' | '12'>('6')
@@ -320,13 +317,8 @@ export default function ProyeccionCuotasCard({
                             <stop offset="100%" stopColor="var(--chart-subs)" stopOpacity={1} />
                           </linearGradient>
 
-                          {/* Sombra neutra limpia para barra activa (sin glows decorativos de color) */}
-                          <filter id={barDepthId} x="-30%" y="-20%" width="160%" height="150%">
-                            <feDropShadow dx="0" dy="4" stdDeviation="4" floodColor="var(--chart-shadow-color)" floodOpacity={isDark ? '0.35' : '0.14'} />
-                          </filter>
-                          <filter id={subsDepthId} x="-30%" y="-20%" width="160%" height="150%">
-                            <feDropShadow dx="0" dy="4" stdDeviation="4" floodColor="var(--chart-shadow-color)" floodOpacity={isDark ? '0.35' : '0.14'} />
-                          </filter>
+                          {/* Sombra neutra limpia centralizada para barra activa (tokens de elevation.css) */}
+                          <ChartBarShadowFilter id={barDepthId} />
                         </defs>
 
                         <CartesianGrid
@@ -423,7 +415,7 @@ export default function ProyeccionCuotasCard({
                                 fill={`url(#${subsGradId})`}
                                 style={{
                                   opacity: isAnyHovered ? (isHovered ? 1 : 0.38) : 1,
-                                  filter: isHovered ? `url(#${subsDepthId})` : undefined,
+                                  filter: isHovered ? `url(#${barDepthId})` : undefined,
                                   transform: isHovered ? 'translateY(-2px)' : 'none',
                                   transformOrigin: 'bottom',
                                   transition: prefersReducedMotion ? 'none' : 'opacity 0.2s ease, transform 0.2s ease, filter 0.2s ease',

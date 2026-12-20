@@ -476,6 +476,12 @@
   container-type: inline-size;
 }
 
+/* Cuando vive dentro de SelectableSurface o con flat, la elevación la gestiona el contenedor */
+.realCardFlat,
+:global([data-selectable-surface]) .realCard {
+  box-shadow: var(--elevation-none);
+}
+
 .cardTop {
   display: flex;
   justify-content: flex-start;

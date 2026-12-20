@@ -58,6 +58,10 @@ Todos los tokens de elevación están centralizados y controlados en [elevation.
   --drop-shadow-md:                   drop-shadow(0 4px 12px rgba(var(--shadow-color-rgb), 0.14));
   --drop-shadow-contrast:             drop-shadow(0 1px 2px rgba(var(--shadow-color-rgb), 0.45));
 
+  /* Sombra SVG canónica para gráficos activos (<feDropShadow>) */
+  --svg-shadow-color:                 rgb(var(--shadow-color-rgb));
+  --svg-shadow-opacity:               0.14;
+
   /* Tokens especiales y de estado */
   --elevation-focus-error:            0 0 0 2px color-mix(in srgb, var(--error) 70%, transparent);
   --elevation-atmospheric:            0 24px 60px -12px rgba(20, 22, 29, 0.08), 0 6px 18px -4px rgba(194, 94, 46, 0.05);
@@ -93,6 +97,10 @@ Todos los tokens de elevación están centralizados y controlados en [elevation.
   --drop-shadow-sm:                   drop-shadow(0 2px 6px rgba(var(--shadow-color-rgb), 0.22));
   --drop-shadow-md:                   drop-shadow(0 4px 12px rgba(var(--shadow-color-rgb), 0.28));
   --drop-shadow-contrast:             drop-shadow(0 1px 2px rgba(var(--shadow-color-rgb), 0.56));
+
+  /* Sombra SVG canónica para gráficos activos (Dark Mode — Tinta Nocturna) */
+  --svg-shadow-color:                 rgb(var(--shadow-color-rgb));
+  --svg-shadow-opacity:               0.28;
 
   --elevation-focus-error:            0 0 0 2px color-mix(in srgb, var(--error) 72%, transparent);
   --elevation-atmospheric:            0 24px 60px -10px rgba(var(--shadow-color-rgb), 0.40), 0 8px 24px -4px rgba(122, 168, 248, 0.05);

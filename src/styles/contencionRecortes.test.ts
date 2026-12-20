@@ -184,4 +184,33 @@ describe('Contención visual, anti-recortes y regla R41 (Tanda 3)', () => {
     expect(debitoCss).toMatch(/\.unifiedCard:has\(:focus-visible\)\s*\{[^}]*box-shadow\s*:\s*var\(--focus-ring\)/s)
     expect(debitoCss).toMatch(/\.inputArea\s+\.montoOverride\s*>\s*div:focus-within\s*\{[^}]*box-shadow\s*:\s*none/s)
   })
+
+  it('evita doble sombra en RealCardPreview dentro de SelectableSurface (P0-01)', () => {
+    const selectableTsx = fs.readFileSync(
+      path.join(SRC_DIR, 'components', 'ui', 'SelectableSurface', 'SelectableSurface.tsx'),
+      'utf-8',
+    )
+    const realCardTsx = fs.readFileSync(
+      path.join(SRC_DIR, 'components', 'tarjetas', 'RealCardPreview.tsx'),
+      'utf-8',
+    )
+    const tarjetaModalCss = fs.readFileSync(
+      path.join(SRC_DIR, 'components', 'tarjetas', 'TarjetaModal.module.css'),
+      'utf-8',
+    )
+    const modalesConCarrusel = [
+      path.join(SRC_DIR, 'components', 'suscripciones', 'SuscripcionModal.tsx'),
+      path.join(SRC_DIR, 'components', 'transacciones', 'TransaccionModal.tsx'),
+      path.join(SRC_DIR, 'components', 'transacciones', 'GrupoCuotasEditarModal.tsx'),
+    ]
+
+    expect(selectableTsx).toContain('data-selectable-surface')
+    expect(realCardTsx).toMatch(/flat\?:\s*boolean/)
+    expect(tarjetaModalCss).toMatch(/\.realCardFlat[\s\S]*?:global\(\[data-selectable-surface\]\)\s*\.realCard\s*\{[^}]*box-shadow\s*:\s*var\(--elevation-none\)/s)
+
+    for (const archivo of modalesConCarrusel) {
+      const tsx = fs.readFileSync(archivo, 'utf-8')
+      expect(tsx, `${path.basename(archivo)} debe pasar flat a RealCardPreview`).toMatch(/<RealCardPreview\b[^>]*\bflat\b/s)
+    }
+  })
 })

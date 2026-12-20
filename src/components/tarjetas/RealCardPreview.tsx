@@ -27,6 +27,8 @@ interface RealCardPreviewProps {
   billeteraNombre: string
   proximoCierre?: string
   proximoVencimiento?: string
+  /** Suprime la sombra propia cuando la tarjeta vive dentro de SelectableSurface */
+  flat?: boolean
   className?: string
 }
 
@@ -40,6 +42,7 @@ export const RealCardPreview: React.FC<RealCardPreviewProps> = ({
   billeteraNombre,
   proximoCierre,
   proximoVencimiento,
+  flat = false,
   className = '',
 }) => {
   const chipClipId = useId()
@@ -132,7 +135,7 @@ export const RealCardPreview: React.FC<RealCardPreviewProps> = ({
   
   return (
     <div 
-      className={`${styles.realCard} ${className}`.trim()} 
+      className={`${styles.realCard} ${flat ? styles.realCardFlat : ''} ${className}`.trim()} 
       style={{ background: compositeBackground }}
     >
       {/* ── Contenido de la Tarjeta ── */}

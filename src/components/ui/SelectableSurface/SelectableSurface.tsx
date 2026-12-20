@@ -81,6 +81,7 @@ export const SelectableSurface = forwardRef<HTMLDivElement, SelectableSurfacePro
     <Component
       ref={ref}
       className={composedClassName}
+      data-selectable-surface=""
       data-selected={selected}
       data-context={context}
       data-disabled={disabled}

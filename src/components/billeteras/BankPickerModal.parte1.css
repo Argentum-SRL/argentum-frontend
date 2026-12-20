@@ -343,6 +343,7 @@
 
 .bankPreviewIcon {
   position: relative;
+  isolation: isolate;
   width: 36px;
   height: 36px;
   border-radius: 50%;
@@ -350,7 +351,6 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  z-index: 1;
 }
 
 .bankPreviewIcon::before {
@@ -360,7 +360,13 @@
   border-radius: 50%;
   background: var(--custom-color, transparent);
   opacity: 0.14;
-  z-index: -1;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.bankPreviewIcon > * {
+  position: relative;
+  z-index: 1;
 }
 
 .bankPreviewIconInitials {

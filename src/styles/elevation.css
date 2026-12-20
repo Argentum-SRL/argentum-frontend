@@ -82,6 +82,10 @@
   --drop-shadow-md: drop-shadow(0 4px 12px rgba(var(--shadow-color-rgb), 0.14));
   --drop-shadow-contrast: drop-shadow(0 1px 2px rgba(var(--shadow-color-rgb), 0.45));
 
+  /* ── Sombra SVG canónica para gráficos activos (<feDropShadow>) ── */
+  --svg-shadow-color: rgb(var(--shadow-color-rgb));
+  --svg-shadow-opacity: 0.14;
+
   /* ── Tokens Semánticos Específicos ── */
   /* Contraste >= 3.0:1 contra --surface y --surface-2 en modo claro (WCAG 1.4.11) */
   --elevation-focus-error: 0 0 0 2px color-mix(in srgb, var(--error) 70%, transparent);
@@ -152,6 +156,10 @@
   --drop-shadow-sm: drop-shadow(0 2px 6px rgba(var(--shadow-color-rgb), 0.22));
   --drop-shadow-md: drop-shadow(0 4px 12px rgba(var(--shadow-color-rgb), 0.28));
   --drop-shadow-contrast: drop-shadow(0 1px 2px rgba(var(--shadow-color-rgb), 0.56));
+
+  /* ── Sombra SVG canónica para gráficos activos (Modo Oscuro — Tinta Nocturna) ── */
+  --svg-shadow-color: rgb(var(--shadow-color-rgb));
+  --svg-shadow-opacity: 0.28;
 
   /* Contraste >= 3.0:1 contra --surface y --surface-2 en modo oscuro (WCAG 1.4.11) */
   --elevation-focus-error: 0 0 0 2px color-mix(in srgb, var(--error) 72%, transparent);

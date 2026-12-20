@@ -108,6 +108,7 @@ El apilamiento z-index está estructurado por capas semánticas fijas. Todo cont
 | `--z-sticky` | `20` | Barras de filtros, encabezados y elementos sticky de página (debajo de blends y navbar). |
 | `--z-blend` | `35` | Velos y difuminados perimetrales del shell (debajo de la navbar). |
 | `--z-nav` | `40` | Barra de navegación principal (`AppLayout` desktopHeader y `MobileBottomNav`). |
+| `--z-floating` | `50` | Controles flotantes fijos sobre la navegación (ej. `ThemeToggle`). |
 | `--z-dropdown` | `100` | Menús desplegables y autocompletados sobre el contenido. |
 | `--z-modal` | `500` | Diálogos modales y hojas deslizantes (`Modal`, drawers y sheets). |
 | `--z-popover-top` | `550` | Desplegable o popover portalizado (encima de navbar y modales). |

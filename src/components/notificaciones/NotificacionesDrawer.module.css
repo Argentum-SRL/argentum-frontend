@@ -505,7 +505,7 @@
 }
 
 .card.cardActiveMenu {
-  z-index: var(--z-dropdown);
+  z-index: var(--z-raised);
 }
 
 .menuBackdrop {

@@ -381,7 +381,7 @@
   box-shadow: var(--elevation-md);
   border: none;
   padding: 12px;
-  z-index: var(--z-raised);
+  z-index: var(--z-dropdown);
   min-width: min(220px, 100%);
   max-width: 340px;
   transform-origin: top left;

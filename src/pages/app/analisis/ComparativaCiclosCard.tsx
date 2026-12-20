@@ -25,9 +25,9 @@ import {
   CHART_ANIMATION_EASING,
   usePrefersReducedMotion,
 } from '@/utils/chartMotion'
-import { useTheme } from '@/hooks/useTheme'
 import { useViewport } from '@/hooks/useViewport'
 import { MontoFit } from '@/components/ui'
+import ChartBarShadowFilter from '@/components/ui/ChartShadowFilter/ChartShadowFilter'
 import { mostrarAtajoAnioPasado } from './analisisAgregados'
 import { etiquetaOpcionCiclo, mostrarNotaInflacion } from './comparativaVista'
 import ChartLoadingState from './ChartLoadingState'
@@ -62,13 +62,10 @@ export default function ComparativaCiclosCard({
   pesosDeHoy = false,
   onPesosDeHoyChange,
 }: ComparativaCiclosCardProps) {
-  const { theme } = useTheme()
-  const isDark = theme === 'dark'
   const svgIdPrefix = useId().replace(/:/g, '')
   const cicloAGradId = `${svgIdPrefix}-compCicloAGrad`
   const cicloBGradId = `${svgIdPrefix}-compCicloBGrad`
-  const barADepthId = `${svgIdPrefix}-compBarADepth`
-  const barBDepthId = `${svgIdPrefix}-compBarBDepth`
+  const barDepthId = `${svgIdPrefix}-compBarDepth`
   const [activeIndex, setActiveIndex] = useState<number | null>(null)
   const [vistaModoInterno, setVistaModoInterno] = useState<'diferencias' | 'grafico'>('diferencias')
   const vistaModo = vistaModoExterno ?? vistaModoInterno
@@ -437,13 +434,8 @@ export default function ComparativaCiclosCard({
                       <stop offset="0%" stopColor="var(--chart-accent-b-start)" />
                       <stop offset="100%" stopColor="var(--chart-accent-b-end)" />
                     </linearGradient>
-                    {/* Sombra neutra limpia para barra activa (sin glows decorativos de color) */}
-                    <filter id={barADepthId} x="-30%" y="-20%" width="160%" height="150%">
-                      <feDropShadow dx="0" dy="4" stdDeviation="4" floodColor="var(--chart-shadow-color)" floodOpacity={isDark ? '0.35' : '0.14'} />
-                    </filter>
-                    <filter id={barBDepthId} x="-30%" y="-20%" width="160%" height="150%">
-                      <feDropShadow dx="0" dy="4" stdDeviation="4" floodColor="var(--chart-shadow-color)" floodOpacity={isDark ? '0.35' : '0.14'} />
-                    </filter>
+                    {/* Sombra neutra limpia centralizada para barra activa (tokens de elevation.css) */}
+                    <ChartBarShadowFilter id={barDepthId} />
                   </defs>
 
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--chart-grid)" />
@@ -507,7 +499,7 @@ export default function ComparativaCiclosCard({
                           fill={`url(#${cicloAGradId})`}
                           style={{
                             opacity: isAnyHovered ? (isHovered ? 1 : 0.38) : 1,
-                            filter: isHovered ? `url(#${barADepthId})` : undefined,
+                            filter: isHovered ? `url(#${barDepthId})` : undefined,
                             transform: isHovered ? 'translateY(-2px)' : 'none',
                             transformOrigin: 'bottom',
                             transition: prefersReducedMotion ? 'none' : 'opacity 0.2s ease, transform 0.2s ease, filter 0.2s ease',
@@ -534,7 +526,7 @@ export default function ComparativaCiclosCard({
                           fill={`url(#${cicloBGradId})`}
                           style={{
                             opacity: isAnyHovered ? (isHovered ? 1 : 0.38) : 1,
-                            filter: isHovered ? `url(#${barBDepthId})` : undefined,
+                            filter: isHovered ? `url(#${barDepthId})` : undefined,
                             transform: isHovered ? 'translateY(-2px)' : 'none',
                             transformOrigin: 'bottom',
                             transition: prefersReducedMotion ? 'none' : 'opacity 0.2s ease, transform 0.2s ease, filter 0.2s ease',

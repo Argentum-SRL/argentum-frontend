@@ -15,7 +15,7 @@
   );
   pointer-events: none;
   transition: none;
-  z-index: 39;
+  z-index: var(--z-blend);
 }
 
 .bottomScrim::after {

@@ -971,6 +971,7 @@ export default function TransaccionModal({
                                   aria-label={`Seleccionar tarjeta ${t.nombre}`}
                                 >
                                   <RealCardPreview
+                                    flat
                                     ultimos4={t.nombre.replace('•••• ', '').slice(-4)}
                                     red={t.red}
                                     titular={t.nombre}

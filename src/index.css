@@ -155,7 +155,6 @@ p, h1, h2, h3, h4, h5, h6 {
   --chart-accent-b-start: #94A3B8;
   --chart-accent-b-end: #64748B;
   --chart-subs: #7C3AED;
-  --chart-shadow-color: #0D192D;
 
   /* ── Bordes Light ── */
   --border: #E2E0D8;
@@ -287,7 +286,6 @@ p, h1, h2, h3, h4, h5, h6 {
   --chart-accent-b-start: #64748B;
   --chart-accent-b-end: #64748B;
   --chart-subs: #A78BFA;
-  --chart-shadow-color: #0B0D13;
 
   /* ── Bordes Dark (divisores internos sutiles, sin marcos perimetrales claros) ── */
   --border: rgba(210, 224, 248, 0.08);

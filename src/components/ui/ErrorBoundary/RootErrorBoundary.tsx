@@ -51,7 +51,7 @@ export function RootErrorBoundary() {
     <AtmosphericBackground
       role="alert"
       ariaLive="assertive"
-      zIndex={100}
+      zIndex="var(--z-dropdown)"
       compensateBottomNav={false}
     >
       <AtmosphericCard>

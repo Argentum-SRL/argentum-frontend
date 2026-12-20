@@ -240,7 +240,7 @@ export interface AtmosphericBackgroundProps {
   fullScreen?: boolean
   centered?: boolean
   compensateBottomNav?: boolean
-  zIndex?: number
+  zIndex?: number | string
   className?: string
   style?: React.CSSProperties
   role?: string

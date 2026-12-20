@@ -285,7 +285,7 @@
 .popover {
   position: fixed;
   z-index: var(--z-popover-top);
-  background: var(--surface);
+  background: var(--surface-elevated);
   border: none;
   border-radius: 20px;
   box-shadow: var(--elevation-md);
@@ -317,7 +317,6 @@
 
 :global([data-theme="dark"]) .popover,
 :global(.dark) .popover {
-  background: var(--surface-elevated);
   border: none;
   box-shadow: var(--elevation-lg);
   --wheel-highlight-bg: var(--surface-active);

@@ -357,4 +357,12 @@
     transition: none;
     animation: none;
   }
+
+  .card,
+  :global([data-theme="dark"]) .card,
+  :global(.dark) .card {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--surface);
+  }
 }

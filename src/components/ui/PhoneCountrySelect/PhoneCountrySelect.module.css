@@ -68,7 +68,7 @@
 .panel {
   position: fixed;
   z-index: var(--z-popover-top);
-  background: var(--surface);
+  background: var(--surface-elevated);
   border: none;
   border-radius: 12px;
   box-shadow: var(--elevation-md);
@@ -98,7 +98,6 @@
 
 :global([data-theme="dark"]) .panel,
 :global(.dark) .panel {
-  background: var(--surface-elevated);
   border: none;
   box-shadow: var(--elevation-lg);
 }

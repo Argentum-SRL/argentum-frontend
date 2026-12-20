@@ -8,6 +8,7 @@
   border: 1px solid var(--border);
   border-left: 3px solid var(--primary);
   border-radius: 12px;
+  box-shadow: var(--elevation-sm);
   box-sizing: border-box;
   transition: border-color var(--motion-content) var(--ease-out), background-color var(--motion-content) var(--ease-out);
 }

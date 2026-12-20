@@ -583,4 +583,15 @@
     transition: none;
     animation: none;
   }
+
+  .controlDock,
+  :global([data-theme="dark"]) .controlDock,
+  :global(.dark) .controlDock,
+  .ambientDemoCard,
+  :global([data-theme="dark"]) .ambientDemoCard,
+  :global(.dark) .ambientDemoCard {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--surface);
+  }
 }

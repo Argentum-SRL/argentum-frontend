@@ -361,7 +361,6 @@
 }
 :global([data-theme="dark"]) .profileDropdown,
 :global(.dark) .profileDropdown {
-  background: var(--surface-elevated);
   border: none;
   box-shadow: var(--elevation-lg);
 }

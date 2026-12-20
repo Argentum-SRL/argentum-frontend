@@ -15,7 +15,7 @@
   background: var(--surface);
   border-radius: 20px;
   border: 1px solid var(--border);
-  box-shadow: var(--elevation-xs);
+  box-shadow: var(--elevation-sm);
   gap: 12px;
 }
 

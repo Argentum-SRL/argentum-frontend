@@ -29,7 +29,7 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 18px;
-  box-shadow: var(--elevation-xs);
+  box-shadow: var(--elevation-sm);
   cursor: pointer;
   transition: border-color var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out);
   min-width: 0;
@@ -39,7 +39,7 @@
 .reportCard:hover,
 .templateCard:hover {
   border-color: var(--primary);
-  box-shadow: var(--elevation-sm);
+  box-shadow: var(--elevation-md);
 }
 
 .reportCard:focus-visible,

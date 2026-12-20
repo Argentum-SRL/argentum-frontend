@@ -182,7 +182,7 @@
   border: 1px solid var(--border);
   border-radius: 16px;
   padding: var(--space-md) var(--space-lg);
-  box-shadow: var(--elevation-xs);
+  box-shadow: var(--elevation-sm);
   gap: var(--space-sm);
   width: 100%;
   max-width: 100%;

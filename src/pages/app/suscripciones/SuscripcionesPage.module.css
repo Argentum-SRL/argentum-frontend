@@ -568,4 +568,12 @@
     transition: none;
     animation: none;
   }
+
+  .emptyContent,
+  :global([data-theme="dark"]) .emptyContent,
+  :global(.dark) .emptyContent {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--surface);
+  }
 }

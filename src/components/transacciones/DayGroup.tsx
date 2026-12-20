@@ -1,6 +1,7 @@
 import { memo, useMemo } from 'react'
 import { Calendar } from '@/components/ui/icons'
 import type { MovimientoItem, Billetera, Categoria } from '@/types'
+import { useViewport } from '@/hooks/useViewport'
 import MovimientoRow from './MovimientoRow'
 import styles from './DayGroup.module.css'
 
@@ -84,6 +85,7 @@ const DayGroup = memo(({
   hideWallet = false,
   modo = 'general',
 }: DayGroupProps) => {
+  const { esCelular } = useViewport()
   const dayInfo = useMemo(() => getFormattedDayInfo(fecha), [fecha])
 
   if (movimientos.length === 0) return null
@@ -122,6 +124,7 @@ const DayGroup = memo(({
               onOpenCuotasGroup={onOpenCuotasGroup}
               hideWallet={hideWallet}
               modo={modo}
+              isMobile={esCelular}
             />
           )
         })}

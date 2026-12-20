@@ -17,17 +17,18 @@ describe('Skeletons responsive y mirroring (fase_g3_skeletons_responsive)', () =
     expect(skeletonRules).toContain('box-sizing: border-box')
   })
 
-  it('Skeleton.module.css oculta cuotasMetricsBar en mobile y usa minmax(0, 1fr) en desktop para evitar desbordes', () => {
+  it('GruposCuotasSkeleton monta cuotasMetricsBar solo en >= 768px con useViewport y usa minmax(0, 1fr) para evitar desbordes', () => {
     const cssPath = path.resolve(rootDir, 'src/components/ui/Skeleton/Skeleton.module.css')
     const content = fs.readFileSync(cssPath, 'utf-8')
+    const tsxPath = path.resolve(rootDir, 'src/components/ui/Skeleton/Skeleton.tsx')
+    const tsx = fs.readFileSync(tsxPath, 'utf-8')
 
-    // cuotasMetricsBar debe ser display: none por defecto (mobile) y display: grid solo en min-width: 768px
+    // cuotasMetricsBar se monta condicionalmente con !esCelular y usa display: grid + repeat(3, minmax(0, 1fr))
+    expect(tsx).toMatch(/!esCelular\s*&&\s*\(\s*<div className=\{styles\.cuotasMetricsBar\}>/)
     const cuotasBlock = content.match(/\.cuotasMetricsBar\s*\{([^}]+)\}/)
     expect(cuotasBlock).not.toBeNull()
-    expect(cuotasBlock![1]).toContain('display: none')
-
-    // Desktop media query con repeat(3, minmax(0, 1fr))
-    expect(content).toContain('grid-template-columns: repeat(3, minmax(0, 1fr))')
+    expect(cuotasBlock![1]).toContain('display: grid')
+    expect(cuotasBlock![1]).toContain('grid-template-columns: repeat(3, minmax(0, 1fr))')
   })
 
   it('Skeleton.module.css define min-width: 0 y overflow: hidden en cuotasMetricItem', () => {
@@ -315,19 +316,23 @@ describe('Skeletons responsive y mirroring (fase_g3_skeletons_responsive)', () =
     expect(content).toMatch(/<CardsGridSkeleton\b[^>]*\boverlap\b/)
   })
 
-  it('BilleteraDetalleSkeleton espeja hero 80px y oculta tabs en >= 768px, y usa 2 columnas en >= 1024px', () => {
+  it('BilleteraDetalleSkeleton espeja hero 80px, monta tabs solo en celular y columna secundaria solo en >= 1024px', () => {
     const cssPath = path.resolve(rootDir, 'src/components/ui/Skeleton/Skeleton.module.css')
     const css = fs.readFileSync(cssPath, 'utf-8')
+    const tsxPath = path.resolve(rootDir, 'src/components/ui/Skeleton/Skeleton.tsx')
+    const tsx = fs.readFileSync(tsxPath, 'utf-8')
 
     const tabletDesktopBlock = css.match(/@media\s*\(min-width:\s*768px\)\s*\{([\s\S]*?)\n\}/)
     expect(tabletDesktopBlock).not.toBeNull()
     expect(tabletDesktopBlock![1]).toMatch(/\.billeteraHeroCard\s*\{[^}]*height:\s*80px/)
-    expect(tabletDesktopBlock![1]).toMatch(/\.billeteraTabsSkeleton\s*\{[^}]*display:\s*none/)
 
     const desktopBlock = css.match(/@media\s*\(min-width:\s*1024px\)\s*\{([\s\S]*?)\n\}/)
     expect(desktopBlock).not.toBeNull()
     expect(desktopBlock![1]).toMatch(/\.billeteraContentGrid\s*\{[^}]*repeat\(2,\s*minmax\(0,\s*1fr\)\)/)
-    expect(desktopBlock![1]).toMatch(/\.billeteraSecondaryCol\s*\{[^}]*display:\s*flex/)
+
+    expect(tsx).toMatch(/esCelular\s*&&\s*\(\s*<div className=\{styles\.billeteraTabsSkeleton\}>/)
+    expect(tsx).toMatch(/esEscritorio\s*&&\s*\(\s*<div className=\{styles\.billeteraSecondaryCol\}/)
+    expect(css).toMatch(/\.billeteraSecondaryCol\s*\{[^}]*display:\s*flex/)
   })
 
   it('TransaccionesPage.tsx renderiza SummaryBarSkeleton durante carga inicial para evitar flash de $0', () => {

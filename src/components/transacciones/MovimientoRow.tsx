@@ -13,6 +13,7 @@ import { resolverBilleterasTransferencia } from '@/lib/utils/transferenciaVisual
 import MovimientoIconos from './MovimientoIconos'
 import { formatMonto } from '@/utils/format'
 import { formatFechaCorta } from '@/utils/format'
+import { useViewport } from '@/hooks/useViewport'
 import styles from './MovimientoRow.module.css'
 
 interface MovimientoRowProps {
@@ -25,13 +26,18 @@ interface MovimientoRowProps {
   onOpenCuotasGroup?: (grupoId: string) => void
   hideWallet?: boolean
   modo?: 'general' | 'billetera'
+  isMobile?: boolean
+}
+
+type MovimientoRowInnerProps = Omit<MovimientoRowProps, 'isMobile'> & {
+  isMobile: boolean
 }
 
 function formatDDMM(fechaIso?: string | null): string {
   return formatFechaCorta(fechaIso)
 }
 
-const MovimientoRow = memo(({
+const MovimientoRowInner = memo(({
   movimiento,
   categoria,
   billetera,
@@ -41,7 +47,8 @@ const MovimientoRow = memo(({
   onOpenCuotasGroup,
   hideWallet = false,
   modo = 'general',
-}: MovimientoRowProps) => {
+  isMobile,
+}: MovimientoRowInnerProps) => {
   if (movimiento.clase === 'transaccion' && movimiento.transaccion) {
     const hasCuotasGroup = Boolean(movimiento.grupo_cuotas_id) && !movimiento.transaccion.reintegro_de_id
     return (
@@ -60,6 +67,7 @@ const MovimientoRow = memo(({
         saldoDespues={movimiento.saldo_despues}
         cuotaTexto={movimiento.cuota_texto}
         modo={modo}
+        isMobile={isMobile}
       />
     )
   }
@@ -171,19 +179,21 @@ const MovimientoRow = memo(({
           </span>
         </div>
 
-        {/* Desktop metadata */}
-        <div className={`${styles.metaRow} ${styles.desktopOnly}`}>
-          {subtitle && (
-            <span className={styles.metaText} title={subtitle}>{subtitle}</span>
-          )}
-        </div>
-
-        {/* Mobile metadata */}
-        <div className={`${styles.mobileSubtitleRow} ${styles.mobileOnly}`} title={subtitle || undefined}>
-          {subtitle && (
-            <span className={styles.mobileSubtitleText} title={subtitle}>{subtitle}</span>
-          )}
-        </div>
+        {!isMobile ? (
+          /* Metadatos en tablet/escritorio */
+          <div className={styles.metaRow}>
+            {subtitle && (
+              <span className={styles.metaText} title={subtitle}>{subtitle}</span>
+            )}
+          </div>
+        ) : (
+          /* Metadatos en celular */
+          <div className={styles.mobileSubtitleRow} title={subtitle || undefined}>
+            {subtitle && (
+              <span className={styles.mobileSubtitleText} title={subtitle}>{subtitle}</span>
+            )}
+          </div>
+        )}
       </div>
 
       <div className={styles.amountArea}>
@@ -218,6 +228,21 @@ const MovimientoRow = memo(({
       </div>
     </div>
   )
+})
+
+MovimientoRowInner.displayName = 'MovimientoRowInner'
+
+// Respaldo con useViewport solo si no se recibe isMobile desde la lista padre
+function MovimientoRowWithViewport(props: Omit<MovimientoRowProps, 'isMobile'>) {
+  const { esCelular } = useViewport()
+  return <MovimientoRowInner {...props} isMobile={esCelular} />
+}
+
+const MovimientoRow = memo((props: MovimientoRowProps) => {
+  if (props.isMobile === undefined) {
+    return <MovimientoRowWithViewport {...props} />
+  }
+  return <MovimientoRowInner {...props} isMobile={props.isMobile} />
 })
 
 MovimientoRow.displayName = 'MovimientoRow'

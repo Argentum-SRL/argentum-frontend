@@ -90,9 +90,26 @@
   right: 5px;
 }
 
-/* Desktop Controls */
+/* Controles de tablet y escritorio (montados condicionalmente con useViewport) */
 .desktopControlsContainer {
-  display: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.searchBoxDesktop {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: min(260px, 100%);
+}
+
+.searchIcon {
+  position: absolute;
+  left: 10px;
+  color: var(--text-3);
+  pointer-events: none;
 }
 
 .searchInput {
@@ -411,32 +428,6 @@
 }
 
 @media (min-width: 768px) {
-  .mobileControlsBar,
-  .mobileExpandedSearch {
-    display: none;
-  }
-
-  .desktopControlsContainer {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    width: 100%;
-  }
-
-  .searchBoxDesktop {
-    position: relative;
-    display: flex;
-    align-items: center;
-    width: 260px;
-  }
-
-  .searchIcon {
-    position: absolute;
-    left: 10px;
-    color: var(--text-3);
-    pointer-events: none;
-  }
-
   .listContainer {
     gap: 8px;
   }

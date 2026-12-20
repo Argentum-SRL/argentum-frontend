@@ -7,6 +7,7 @@ import { Field, Button, ButtonLink } from '@/components/ui'
 import { verificarCodigoEmail, enviarCodigoEmail } from '@/services/auth.service'
 import { manejarRespuestaAuth } from '@/utils/authRedirect'
 import { useAuth } from '@/hooks/useAuth'
+import { useViewport } from '@/hooks/useViewport'
 import { sileo } from 'sileo'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
@@ -17,6 +18,7 @@ const EMAIL_REGEX = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
 
 export default function VerificarEmail() {
   useTituloPagina('Verificar email')
+  const { esCelular } = useViewport()
   const { login } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
@@ -201,10 +203,12 @@ export default function VerificarEmail() {
         mobileBackLabel={fromPath ? 'Volver al perfil' : 'Volver al login'}
       >
         <form ref={formRef} onSubmit={handlePedirCodigo} noValidate>
-          <button type="button" onClick={() => navigate(fromPath || '/login')} className={styles.backBtn}>
-            <ArrowLeft size={14} />
-            {fromPath ? 'Volver al perfil' : 'Volver al login'}
-          </button>
+          {!esCelular && (
+            <button type="button" onClick={() => navigate(fromPath || '/login')} className={styles.backBtn}>
+              <ArrowLeft size={14} />
+              {fromPath ? 'Volver al perfil' : 'Volver al login'}
+            </button>
+          )}
 
           <p className={styles.subtitle}>
             Ingresá tu correo electrónico para recibir un código de verificación de 6 dígitos.
@@ -264,10 +268,12 @@ export default function VerificarEmail() {
       mobileBackLabel={fromPath ? 'Volver al perfil' : 'Volver al login'}
     >
       <form ref={formRef} onSubmit={handleVerificar} noValidate>
-        <button type="button" onClick={() => navigate(fromPath || '/login')} className={styles.backBtn}>
-          <ArrowLeft size={14} />
-          {fromPath ? 'Volver al perfil' : 'Volver al login'}
-        </button>
+        {!esCelular && (
+          <button type="button" onClick={() => navigate(fromPath || '/login')} className={styles.backBtn}>
+            <ArrowLeft size={14} />
+            {fromPath ? 'Volver al perfil' : 'Volver al login'}
+          </button>
+        )}
 
         <p className={styles.subtitle}>
           Se envió un mail a{' '}

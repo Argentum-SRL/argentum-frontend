@@ -759,92 +759,96 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
 
       {/* ── 2. Controles de Búsqueda y Filtro de Estado ────────────────── */}
       <div className={styles.controlsRow}>
-        {/* Mobile controls bar (hidden when search expanded) */}
-        <div className={`${styles.mobileControlsBar} ${mobileSearchOpen ? styles.mobileControlsHidden : ''}`}>
-          <div className={styles.filterTabsWrapperMobile}>
-            <SegmentedControl<'activas' | 'completadas' | 'todas'>
-              options={[
-                { value: 'activas', label: 'Activas' },
-                { value: 'completadas', label: 'Finalizadas' },
-                { value: 'todas', label: 'Todas' },
-              ]}
-              value={statusFilter}
-              onChange={setStatusFilter}
-              fullWidth
-              size="sm"
-              ariaLabel="Filtrar cuotas por estado"
-            />
+        {esCelular ? (
+          <>
+            {/* Barra móvil de controles (oculta cuando se expande la búsqueda) */}
+            <div className={`${styles.mobileControlsBar} ${mobileSearchOpen ? styles.mobileControlsHidden : ''}`}>
+              <div className={styles.filterTabsWrapperMobile}>
+                <SegmentedControl<'activas' | 'completadas' | 'todas'>
+                  options={[
+                    { value: 'activas', label: 'Activas' },
+                    { value: 'completadas', label: 'Finalizadas' },
+                    { value: 'todas', label: 'Todas' },
+                  ]}
+                  value={statusFilter}
+                  onChange={setStatusFilter}
+                  fullWidth
+                  size="sm"
+                  ariaLabel="Filtrar cuotas por estado"
+                />
+              </div>
+
+              <span>
+                <TextoConAyuda texto="" ayuda={AYUDAS.compraEnCuotas} />
+              </span>
+              <IconButton
+                variant="subtle"
+                size="md"
+                onClick={handleOpenMobileSearch}
+                aria-label="Buscar cuotas"
+              >
+                <Search size={16} aria-hidden="true" />
+              </IconButton>
+            </div>
+
+            {/* Buscador expandido móvil */}
+            <div className={`${styles.mobileExpandedSearch} ${mobileSearchOpen ? styles.mobileExpandedSearchActive : ''}`}>
+              <Search size={16} className={styles.mobileExpandedSearchIcon} />
+              <input
+                ref={searchInputRef}
+                type="search"
+                enterKeyHint="search"
+                autoComplete="off"
+                className={styles.mobileExpandedSearchInput}
+                aria-label="Buscar cuotas"
+                placeholder="Buscar cuotas..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+              <IconButton
+                variant="close"
+                size="sm"
+                className={styles.mobileExpandedSearchDismissPos}
+                onClick={handleCloseMobileSearch}
+                aria-label="Cerrar búsqueda"
+              />
+            </div>
+          </>
+        ) : (
+          /* Controles de tablet y escritorio */
+          <div className={styles.desktopControlsContainer}>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+              <SegmentedControl<'activas' | 'completadas' | 'todas'>
+                options={[
+                  { value: 'activas', label: `Activas (${metricas.cuotasActivas})` },
+                  { value: 'completadas', label: 'Finalizadas' },
+                  { value: 'todas', label: `Todas (${grupos.length})` },
+                ]}
+                value={statusFilter}
+                onChange={setStatusFilter}
+                size="sm"
+                ariaLabel="Filtrar cuotas por estado"
+              />
+              <span>
+                <TextoConAyuda texto="" ayuda={AYUDAS.compraEnCuotas} />
+              </span>
+            </div>
+
+            <div className={styles.searchBoxDesktop}>
+              <Search size={15} className={styles.searchIcon} />
+              <input
+                type="search"
+                enterKeyHint="search"
+                autoComplete="off"
+                className={styles.searchInput}
+                aria-label="Buscar cuotas"
+                placeholder="Buscar cuotas..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
           </div>
-
-          <span>
-            <TextoConAyuda texto="" ayuda={AYUDAS.compraEnCuotas} />
-          </span>
-          <IconButton
-            variant="subtle"
-            size="md"
-            onClick={handleOpenMobileSearch}
-            aria-label="Buscar cuotas"
-          >
-            <Search size={16} aria-hidden="true" />
-          </IconButton>
-        </div>
-
-        {/* Mobile Expanded Search Bar */}
-        <div className={`${styles.mobileExpandedSearch} ${mobileSearchOpen ? styles.mobileExpandedSearchActive : ''}`}>
-          <Search size={16} className={styles.mobileExpandedSearchIcon} />
-          <input
-            ref={searchInputRef}
-            type="search"
-            enterKeyHint="search"
-            autoComplete="off"
-            className={styles.mobileExpandedSearchInput}
-            aria-label="Buscar cuotas"
-            placeholder="Buscar cuotas..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-          <IconButton
-            variant="close"
-            size="sm"
-            className={styles.mobileExpandedSearchDismissPos}
-            onClick={handleCloseMobileSearch}
-            aria-label="Cerrar búsqueda"
-          />
-        </div>
-
-        {/* Desktop Controls */}
-        <div className={styles.desktopControlsContainer}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-            <SegmentedControl<'activas' | 'completadas' | 'todas'>
-              options={[
-                { value: 'activas', label: `Activas (${metricas.cuotasActivas})` },
-                { value: 'completadas', label: 'Finalizadas' },
-                { value: 'todas', label: `Todas (${grupos.length})` },
-              ]}
-              value={statusFilter}
-              onChange={setStatusFilter}
-              size="sm"
-              ariaLabel="Filtrar cuotas por estado"
-            />
-            <span>
-              <TextoConAyuda texto="" ayuda={AYUDAS.compraEnCuotas} />
-            </span>
-          </div>
-
-          <div className={styles.searchBoxDesktop}>
-            <Search size={15} className={styles.searchIcon} />
-            <input
-              type="search"
-              enterKeyHint="search"
-              autoComplete="off"
-              className={styles.searchInput}
-              aria-label="Buscar cuotas"
-              placeholder="Buscar cuotas..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </div>
-        </div>
+        )}
       </div>
 
       {/* ── 3. Listado de Cuotas (TransaccionRow-Style) ─────────────────── */}

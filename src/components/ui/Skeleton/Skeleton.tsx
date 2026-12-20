@@ -143,6 +143,8 @@ export const GruposCuotasSkeleton = memo(function GruposCuotasSkeleton({
   count?: number
   className?: string
 }) {
+  const { esCelular } = useViewport()
+
   return (
     <div
       role="status"
@@ -151,27 +153,32 @@ export const GruposCuotasSkeleton = memo(function GruposCuotasSkeleton({
     >
       <span className={styles.srOnly}>Cargando compras en cuotas...</span>
 
-      {/* Barra de métricas superior */}
-      <div className={styles.cuotasMetricsBar}>
-        <div className={styles.cuotasMetricItem}>
-          <Skeleton variant="text" width="60%" height={12} />
-          <Skeleton variant="text" width="40%" height={20} />
+      {/* Barra de métricas superior (tablet y escritorio) */}
+      {!esCelular && (
+        <div className={styles.cuotasMetricsBar}>
+          <div className={styles.cuotasMetricItem}>
+            <Skeleton variant="text" width="60%" height={12} />
+            <Skeleton variant="text" width="40%" height={20} />
+          </div>
+          <div className={styles.cuotasMetricItem}>
+            <Skeleton variant="text" width="70%" height={12} />
+            <Skeleton variant="text" width="50%" height={20} />
+          </div>
+          <div className={styles.cuotasMetricItem}>
+            <Skeleton variant="text" width="65%" height={12} />
+            <Skeleton variant="text" width="45%" height={20} />
+          </div>
         </div>
-        <div className={styles.cuotasMetricItem}>
-          <Skeleton variant="text" width="70%" height={12} />
-          <Skeleton variant="text" width="50%" height={20} />
-        </div>
-        <div className={styles.cuotasMetricItem}>
-          <Skeleton variant="text" width="65%" height={12} />
-          <Skeleton variant="text" width="45%" height={20} />
-        </div>
-      </div>
+      )}
 
       {/* Fila de controles (filtro segmentado + buscador) */}
       <div className={styles.cuotasControlsSkeleton} aria-hidden="true">
         <Skeleton variant="rounded" width="100%" height={36} borderRadius={10} className={styles.cuotasFilterSkeleton} />
-        <Skeleton variant="rounded" width={36} height={36} borderRadius={10} className={styles.cuotasSearchBtnSkeleton} />
-        <Skeleton variant="rounded" width="100%" height={36} borderRadius={10} className={styles.cuotasSearchInputSkeleton} />
+        {esCelular ? (
+          <Skeleton variant="rounded" width={36} height={36} borderRadius={10} className={styles.cuotasSearchBtnSkeleton} />
+        ) : (
+          <Skeleton variant="rounded" width="100%" height={36} borderRadius={10} className={styles.cuotasSearchInputSkeleton} />
+        )}
       </div>
 
       {/* Listado de tarjetas de cuotas */}
@@ -259,6 +266,8 @@ export const BilleteraDetalleSkeleton = memo(function BilleteraDetalleSkeleton({
 }: {
   className?: string
 }) {
+  const { esCelular, esEscritorio } = useViewport()
+
   return (
     <div
       role="status"
@@ -269,11 +278,13 @@ export const BilleteraDetalleSkeleton = memo(function BilleteraDetalleSkeleton({
       {/* Hero Card grande de la cuenta bancaria */}
       <div className={styles.billeteraHeroCard} />
 
-      {/* Tabs móviles (ocultas en >= 768px igual que .tabsMobileOnly) */}
-      <div className={styles.billeteraTabsSkeleton}>
-        <Skeleton variant="rounded" width="50%" height={36} borderRadius={10} style={{ maxWidth: 110 }} />
-        <Skeleton variant="rounded" width="40%" height={36} borderRadius={10} style={{ maxWidth: 90 }} />
-      </div>
+      {/* Tabs móviles (solo en celular, igual que BilleteraDetallePage) */}
+      {esCelular && (
+        <div className={styles.billeteraTabsSkeleton}>
+          <Skeleton variant="rounded" width="50%" height={36} borderRadius={10} style={{ maxWidth: 110 }} />
+          <Skeleton variant="rounded" width="40%" height={36} borderRadius={10} style={{ maxWidth: 90 }} />
+        </div>
+      )}
 
       {/* Grilla de contenido: 1 col en móvil/tablet, 2 cols en escritorio (>= 1024px) */}
       <div className={styles.billeteraContentGrid}>
@@ -294,22 +305,24 @@ export const BilleteraDetalleSkeleton = memo(function BilleteraDetalleSkeleton({
         </div>
 
         {/* Columna secundaria en escritorio: espeja sección tarjetas/resumen */}
-        <div className={styles.billeteraSecondaryCol} aria-hidden="true">
-          <div className={styles.cardSkeleton} />
-          <div className={styles.txContainerCard}>
-            {Array.from({ length: 2 }).map((_, i) => (
-              <div key={i} className={styles.txRowSkeleton}>
-                <div className={styles.txInfoSkeleton}>
-                  <Skeleton variant="text" width="45%" height={14} />
-                  <Skeleton variant="text" width="30%" height={12} />
+        {esEscritorio && (
+          <div className={styles.billeteraSecondaryCol} aria-hidden="true">
+            <div className={styles.cardSkeleton} />
+            <div className={styles.txContainerCard}>
+              {Array.from({ length: 2 }).map((_, i) => (
+                <div key={i} className={styles.txRowSkeleton}>
+                  <div className={styles.txInfoSkeleton}>
+                    <Skeleton variant="text" width="45%" height={14} />
+                    <Skeleton variant="text" width="30%" height={12} />
+                  </div>
+                  <div className={styles.txAmountSkeleton}>
+                    <Skeleton variant="text" width="60px" height={15} />
+                  </div>
                 </div>
-                <div className={styles.txAmountSkeleton}>
-                  <Skeleton variant="text" width="60px" height={15} />
-                </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   )

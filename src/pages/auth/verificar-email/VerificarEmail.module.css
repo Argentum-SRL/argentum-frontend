@@ -170,10 +170,6 @@
 }
 
 @media (max-width: 767.98px) {
-  .backBtn {
-    display: none;
-  }
-
   .subtitle {
     font-size: 0.8125rem;
     margin-bottom: var(--space-lg);

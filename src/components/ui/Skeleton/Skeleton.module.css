@@ -193,7 +193,9 @@
 }
 
 .cuotasMetricsBar {
-  display: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 16px;
@@ -230,7 +232,8 @@
 }
 
 .cuotasSearchInputSkeleton {
-  display: none;
+  flex: 0 1 260px;
+  max-width: 260px;
 }
 
 .cuotasList {
@@ -389,7 +392,7 @@
 }
 
 .billeteraSecondaryCol {
-  display: none;
+  display: flex;
   flex-direction: column;
   gap: var(--space-lg);
   min-width: 0;
@@ -1168,21 +1171,9 @@
     aspect-ratio: 1.75 / 1;
   }
 
-  .cuotasMetricsBar {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
-  }
-
-  .cuotasFilterSkeleton,
-  .cuotasSearchInputSkeleton {
-    display: block;
+  .cuotasFilterSkeleton {
     flex: 0 1 260px;
     max-width: 260px;
-  }
-
-  .cuotasSearchBtnSkeleton {
-    display: none;
   }
 
   .transferenciasWrapper {
@@ -1195,10 +1186,6 @@
 
   .billeteraHeroCard {
     height: 80px;
-  }
-
-  .billeteraTabsSkeleton {
-    display: none;
   }
 
   .suscripcionesGrid {
@@ -1263,10 +1250,6 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
     gap: var(--space-xl);
-  }
-
-  .billeteraSecondaryCol {
-    display: flex;
   }
 }
 

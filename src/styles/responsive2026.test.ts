@@ -243,4 +243,27 @@ describe('Prácticas responsive 2026 (cierre Bloque 1)', () => {
 
     expect(hallazgos).toEqual([])
   })
+
+  it('R26.6: cero selectores de ocultamiento cruzado por viewport (.desktopOnly, .mobileOnly, .onlyDesktop, .onlyMobile, .hideOnMobile, .hideOnDesktop) en src/**/*.css', () => {
+    const CLASE_DOBLE_MONTAJE_RE =
+      /\.(?:desktopOnly|mobileOnly|onlyDesktop|onlyMobile|hideOnMobile|hideOnDesktop)(?![a-zA-Z0-9_-])/i
+    const hallazgos: string[] = []
+
+    for (const abs of cssFiles) {
+      const rel = path.relative(ROOT_DIR, abs).replace(/\\/g, '/')
+      const css = fs.readFileSync(abs, 'utf-8')
+      const root = postcss.parse(css, { from: rel })
+
+      root.walkRules((rule) => {
+        for (const sel of rule.selectors) {
+          if (CLASE_DOBLE_MONTAJE_RE.test(sel)) {
+            const line = rule.source?.start?.line ?? 0
+            hallazgos.push(`${rel}:${line} usa selector de doble montaje prohibido: ${sel.trim()}`)
+          }
+        }
+      })
+    }
+
+    expect(hallazgos).toEqual([])
+  })
 })

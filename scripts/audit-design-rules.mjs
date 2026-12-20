@@ -36,11 +36,11 @@ export const R10_ARCHIVOS_PERMITIDOS = new Set([
 
 // Nombres y descripciones de reglas fijas
 export const RULE_DEFS = {
-  R01: 'z-index con literal >= 100 fuera de var(--z-*) o negativo (0-99 permitido para orden local)',
+  R01: 'z-index con literal >= 100 fuera de var(--z-*) o negativo (< 0) en CSS o TSX (0-99 permitido para orden local)',
   R02: 'border-radius con 24px en cualquier forma',
   R03: 'Margen negativo sin comentario r03-ok válido (solapamiento, sangrado, alineación óptica)',
-  R04: 'box-shadow con valor propio (distinto de var(--elevation-*), var(--focus-ring), none, inherit o unset) o filter: drop-shadow(...) literal fuera de var(--drop-shadow-*)',
-  R05: 'box-shadow con !important',
+  R04: 'box-shadow con alguna capa fuera de var(--elevation-*), var(--focus-ring), none, inherit o unset (evaluado capa por capa) o filter: drop-shadow(...) literal fuera de var(--drop-shadow-*)',
+  R05: 'box-shadow, -webkit-box-shadow (fuera de autofill en src/index.css) o filter con --drop-shadow- usando !important',
   R06: 'cubic-bezier con rebote (y1 o y2 mayor a 1)',
   R07: 'border-top distinto de none/0 dentro de selector footer',
   R08: 'gap, row-gap o column-gap en px fuera de la escala {0,2,4,6,8,12,16,20,24,32,40,48}',
@@ -116,8 +116,39 @@ function parseCssBlocks(css) {
   return blocks;
 }
 
+// Divide una lista CSS por comas de nivel superior respetando paréntesis anidados (B-06)
+function splitTopLevelCommasCss(value) {
+  const parts = [];
+  let current = '';
+  let depth = 0;
+  for (let i = 0; i < value.length; i++) {
+    const ch = value[i];
+    if (ch === '(') depth++;
+    else if (ch === ')' && depth > 0) depth--;
+    if (ch === ',' && depth === 0) {
+      parts.push(current.trim());
+      current = '';
+    } else {
+      current += ch;
+    }
+  }
+  if (current.trim()) parts.push(current.trim());
+  return parts;
+}
+
+// Valida que una capa individual de box-shadow sea token canónico o alias local con respaldo canónico (B-06)
+function isValidR04BoxShadowLayer(layer) {
+  if (/^var\(\s*(?:--elevation-[a-zA-Z0-9_-]+|--focus-ring)\s*\)$/.test(layer)) {
+    return true;
+  }
+  if (/^var\(\s*--[a-zA-Z0-9_-]+\s*,\s*var\(\s*(?:--elevation-[a-zA-Z0-9_-]+|--focus-ring)\s*\)\s*\)$/.test(layer)) {
+    return true;
+  }
+  return false;
+}
+
 // Analizar archivo CSS
-function auditCssFile(filePath, relPath, content) {
+export function auditCssFile(filePath, relPath, content) {
   const violations = {
     R01: 0, R02: 0, R03: 0, R04: 0, R05: 0,
     R06: 0, R07: 0, R08: 0, R09: 0, R10: 0,
@@ -246,15 +277,15 @@ function auditCssFile(filePath, relPath, content) {
       const prop = decl.substring(0, colonIdx).trim().toLowerCase();
       const val = decl.substring(colonIdx + 1).trim();
 
-      // R01: z-index (Decisión 7: 0-99 permitido para orden local; >= 100 requiere var(--z-*); negativos fuera de escala)
+      // R01 (B-07): z-index estricto (solo enteros 0..99 locales; < 0 o >= 100 requiere var(--z-*))
       if (prop === 'z-index') {
         const cleanVal = val.replace(/!important/g, '').trim();
         const isVarZ = /^var\(--z-[a-z0-9-]+\)$/i.test(cleanVal);
         const standardKeywords = new Set(['auto', 'inherit', 'initial', 'unset']);
         if (!isVarZ && !standardKeywords.has(cleanVal)) {
           const num = Number(cleanVal);
-          if (Number.isInteger(num) && num >= -1 && num <= 99) {
-            // Válido: entero -1 a 99 para orden local
+          if (Number.isInteger(num) && num >= 0 && num <= 99) {
+            // Válido: entero 0 a 99 para orden local
           } else {
             violations.R01++;
           }
@@ -268,26 +299,42 @@ function auditCssFile(filePath, relPath, content) {
         }
       }
 
-      // R04 & R05: box-shadow y filter: drop-shadow(...)
+      // R04 (B-06 capa por capa) & R05 (B-09 ampliado a -webkit-box-shadow y filter con --drop-shadow-)
       if (prop === 'box-shadow') {
         // R05: con !important
         if (/!important/i.test(decl)) {
           violations.R05++;
         }
-        // R04: valor propio
-        const cleanVal = val.replace(/!important/g, '').trim();
-        const isAllowed = cleanVal.includes('var(--elevation-') ||
-                          cleanVal.includes('var(--focus-ring') ||
-                          ['none', 'inherit', 'initial', 'unset'].includes(cleanVal);
-        if (!isAllowed) {
-          violations.R04++;
+        // R04: validar 100% de las capas separadas por coma de nivel superior
+        const cleanVal = val.replace(/!important/gi, '').replace(/\s+/g, ' ').trim();
+        const isKeyword = ['none', 'inherit', 'initial', 'unset'].includes(cleanVal);
+        if (!isKeyword) {
+          const layers = splitTopLevelCommasCss(cleanVal);
+          const allValidLayers = layers.length > 0 && layers.every(isValidR04BoxShadowLayer);
+          if (!allValidLayers) {
+            violations.R04++;
+          }
+        }
+      }
+
+      if (prop === '-webkit-box-shadow') {
+        const isIndexAutofill =
+          (relPath === 'index.css' || relPath.endsWith('/index.css')) &&
+          /autofill/i.test(selector) &&
+          val.includes('1000px') &&
+          val.includes('inset');
+        if (!isIndexAutofill && /!important/i.test(decl)) {
+          violations.R05++;
         }
       }
 
       if (prop === 'filter' || prop === '-webkit-filter') {
-        const cleanVal = val.replace(/!important/g, '').trim();
+        const cleanVal = val.replace(/!important/gi, '').trim();
         if (/drop-shadow\s*\(/i.test(cleanVal)) {
           violations.R04++;
+        }
+        if (/!important/i.test(decl) && /--drop-shadow-/i.test(val)) {
+          violations.R05++;
         }
       }
 
@@ -789,7 +836,9 @@ function hasContainClipping(body) {
 
 function checkOverflowShadowClipping(blocks) {
   let count = 0;
-  const elevatedShadowRe = /(?:^|[;\s])box-shadow\s*:[^;]*var\(\s*--elevation-(?:sm|md|lg|xl|pill|selection[a-z-]*)\s*\)/i;
+  // B-08: cubrir toda la escala --elevation-* (incluyendo xs, sheet, floating-* y atmospheric)
+  const elevatedShadowRe =
+    /(?:^|[;\s])box-shadow\s*:[^;]*var\(\s*--elevation-(?:xs|sm|md|lg|xl|sheet|pill|selection[a-z-]*|floating-nav|floating-pill(?:-dragging)?|atmospheric)\s*\)/i;
   const overflowAllRe = /(?:^|[;\s])overflow\s*:\s*(?:hidden|auto|scroll|clip)(?=[;\s;!}]|$)/i;
   const overflowXRe = /(?:^|[;\s])overflow-x\s*:\s*(?:hidden|auto|scroll|clip)(?=[;\s;!}]|$)/i;
   const overflowYRe = /(?:^|[;\s])overflow-y\s*:\s*(?:hidden|auto|scroll|clip)(?=[;\s;!}]|$)/i;
@@ -1121,7 +1170,12 @@ function buildCssClassMetadata(cssContents) {
   const overflowAllRe = /(?:^|[;\s])overflow\s*:\s*(?:hidden|auto|scroll|clip)(?=[;\s;!}]|$)/i;
   const overflowXRe = /(?:^|[;\s])overflow-x\s*:\s*(?:hidden|auto|scroll|clip)(?=[;\s;!}]|$)/i;
   const overflowYRe = /(?:^|[;\s])overflow-y\s*:\s*(?:hidden|auto|scroll|clip)(?=[;\s;!}]|$)/i;
-  const selectionOrPillShadowRe = /(?:^|[;\s])box-shadow\s*:[^;]*var\(\s*--elevation-(?:selection[a-z-]*|pill)\s*\)/i;
+  const selectionOrPillShadowRe =
+    /(?:^|[;\s])box-shadow\s*:[^;]*var\(\s*(?:--elevation-(?:selection[a-z-]*|pill)|--focus-ring)\s*\)/i;
+  const elevatedCardShadowRe =
+    /(?:^|[;\s])box-shadow\s*:[^;]*var\(\s*--elevation-(?:sm|md|lg)\s*\)/i;
+  const viewportShellRe =
+    /(?:^|[;\s])min-height\s*:\s*100d?vh\b|(?:^|[;\s])inset\s*:\s*0(?=[;\s!}]|$)/i;
   const posAbsoluteRe = /(?:^|[;\s])position\s*:\s*absolute(?=[;\s!}]|$)/i;
   const posFixedRe = /(?:^|[;\s])position\s*:\s*fixed(?=[;\s!}]|$)/i;
 
@@ -1132,11 +1186,14 @@ function buildCssClassMetadata(cssContents) {
         clipsX: false,
         clipsY: false,
         hasOverflowOrContain: false,
+        hasContain: false,
+        isViewportShell: false,
         padX: false,
         padY: false,
         marginX: false,
         marginY: false,
         hasSelectionOrPillShadow: false,
+        hasElevatedCardShadow: false,
         isAbsolute: false,
         isFixed: false,
       };
@@ -1151,12 +1208,15 @@ function buildCssClassMetadata(cssContents) {
     for (const b of blocks) {
       const pad = getBoxSpacingByAxis(b.body, 'padding');
       const margin = getBoxSpacingByAxis(b.body, 'margin');
-      const clipsAll = overflowAllRe.test(b.body) || hasContainClipping(b.body);
+      const hasContain = hasContainClipping(b.body);
+      const clipsAll = overflowAllRe.test(b.body) || hasContain;
       const clipsX = clipsAll || overflowXRe.test(b.body);
       const clipsY = clipsAll || overflowYRe.test(b.body);
       const hasShadow = selectionOrPillShadowRe.test(b.body);
+      const hasCardShadow = elevatedCardShadowRe.test(b.body);
       const isAbs = posAbsoluteRe.test(b.body);
       const isFix = posFixedRe.test(b.body);
+      const isViewportShell = viewportShellRe.test(b.body);
 
       for (const rawSel of b.selector.split(',')) {
         const sel = rawSel.trim();
@@ -1174,6 +1234,8 @@ function buildCssClassMetadata(cssContents) {
             if (clipsX) info.clipsX = true;
             if (clipsY) info.clipsY = true;
             if (clipsX || clipsY) info.hasOverflowOrContain = true;
+            if (hasContain) info.hasContain = true;
+            if (isViewportShell) info.isViewportShell = true;
             if (pad.hasX) info.padX = true;
             if (pad.hasY) info.padY = true;
             if (margin.hasX) info.marginX = true;
@@ -1183,6 +1245,9 @@ function buildCssClassMetadata(cssContents) {
           }
           if (hasShadow) {
             info.hasSelectionOrPillShadow = true;
+          }
+          if (hasCardShadow) {
+            info.hasElevatedCardShadow = true;
           }
         }
       }
@@ -1278,13 +1343,20 @@ function checkTsxCssContainment(filePath, normRel, content) {
         }
       }
 
-      // Evaluar R21 (cruce clases planas): hijo con --elevation-selection* o --elevation-pill (o <SegmentedControl>)
+      // Evaluar R21 (cruce clases planas, B-08): hijo con <SelectableSurface>, <SegmentedControl>,
+      // --elevation-selection*, --elevation-pill, --elevation-sm/md/lg o --focus-ring
       // dentro de ancestro con overflow/contain y padding 0 sin ancestro intermedio con padding en ese eje
-      const childHasSelectionOrPill =
+      const childHasStrictInteractiveShadow =
         tag === 'SegmentedControl' ||
+        tag === 'SelectableSurface' ||
         Array.from(clsSet).some((cls) => classInfo.get(cls)?.hasSelectionOrPillShadow);
+      const childHasElevatedCardShadow = Array.from(clsSet).some(
+        (cls) => classInfo.get(cls)?.hasElevatedCardShadow,
+      );
+      const childHasSelectionOrPill = childHasStrictInteractiveShadow || childHasElevatedCardShadow;
 
       if (childHasSelectionOrPill) {
+        const childIsFixed = Array.from(clsSet).some((cls) => classInfo.get(cls)?.isFixed);
         const childMarginX = Array.from(clsSet).some((cls) => classInfo.get(cls)?.marginX);
         const childMarginY = Array.from(clsSet).some((cls) => classInfo.get(cls)?.marginY);
 
@@ -1300,19 +1372,26 @@ function checkTsxCssContainment(filePath, normRel, content) {
           }
           let ancPadX = false;
           let ancPadY = false;
+          let ancIsViewportShell = false;
           for (const ancCls of anc.classes) {
             const ancInfo = classInfo.get(ancCls);
             if (!ancInfo) continue;
             if (ancInfo.padX) ancPadX = true;
             if (ancInfo.padY) ancPadY = true;
+            if (ancInfo.isViewportShell) ancIsViewportShell = true;
           }
           for (const ancCls of anc.classes) {
             const ancInfo = classInfo.get(ancCls);
             if (!ancInfo || !ancInfo.hasOverflowOrContain) continue;
+            if (childIsFixed && !ancInfo.hasContain) continue;
+            if (!childHasStrictInteractiveShadow && ancIsViewportShell) continue;
             const clipsXZero = ancInfo.clipsX && !ancPadX && !shieldedX;
             const clipsYZero = ancInfo.clipsY && !ancPadY && !shieldedY;
             if (clipsXZero || clipsYZero) {
-              const childLabel = tag === 'SegmentedControl' ? 'SegmentedControl' : Array.from(clsSet).join('.');
+              const childLabel =
+                tag === 'SegmentedControl' || tag === 'SelectableSurface'
+                  ? tag
+                  : Array.from(clsSet).join('.');
               const key = `${ancCls}=>${childLabel}`;
               if (!flaggedR21.has(key)) {
                 flaggedR21.add(key);
@@ -1472,7 +1551,68 @@ function checkHoverTransformOutsideMedia(css) {
 }
 
 // Analizar archivo TSX
-function auditTsxFile(filePath, relPath, content) {
+// Helper R01 (B-07): detecta atributos JSX o estilos zIndex con literales numéricos < 0 o >= 100
+function checkR01Tsx(filePath, normRel, content) {
+  if (normRel.includes('.test.') || normRel.includes('.spec.')) return 0;
+  if (!content.includes('zIndex')) return 0;
+
+  const sf = ts.createSourceFile(filePath, content, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  let count = 0;
+
+  const isInvalidZIndexLiteral = (node) => {
+    if (!node) return false;
+    if (ts.isParenthesizedExpression(node) || ts.isAsExpression(node) || ts.isSatisfiesExpression(node)) {
+      return isInvalidZIndexLiteral(node.expression);
+    }
+    if (ts.isJsxExpression(node)) {
+      return isInvalidZIndexLiteral(node.expression);
+    }
+    if (ts.isNumericLiteral(node)) {
+      const n = Number(node.text);
+      return Number.isFinite(n) && (n < 0 || n >= 100);
+    }
+    if (
+      ts.isPrefixUnaryExpression(node) &&
+      node.operator === ts.SyntaxKind.MinusToken &&
+      ts.isNumericLiteral(node.operand)
+    ) {
+      const n = -Number(node.operand.text);
+      return Number.isFinite(n) && (n < 0 || n >= 100);
+    }
+    if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
+      const trimmed = node.text.trim();
+      if (/^var\(\s*--z-[a-z0-9-]+\s*\)$/i.test(trimmed)) return false;
+      if (/^-?\d+$/.test(trimmed)) {
+        const n = Number(trimmed);
+        return n < 0 || n >= 100;
+      }
+      return false;
+    }
+    if (ts.isConditionalExpression(node)) {
+      return isInvalidZIndexLiteral(node.whenTrue) || isInvalidZIndexLiteral(node.whenFalse);
+    }
+    return false;
+  };
+
+  const visit = (node) => {
+    if (ts.isJsxAttribute(node) && node.name && node.name.getText(sf) === 'zIndex' && node.initializer) {
+      if (isInvalidZIndexLiteral(node.initializer)) {
+        count++;
+      }
+    } else if (ts.isPropertyAssignment(node)) {
+      const propName = node.name.getText(sf).replace(/^['"]|['"]$/g, '');
+      if (propName === 'zIndex' && isInvalidZIndexLiteral(node.initializer)) {
+        count++;
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+
+  visit(sf);
+  return count;
+}
+
+export function auditTsxFile(filePath, relPath, content) {
   const violations = {
     R01: 0, R02: 0, R03: 0, R04: 0, R05: 0,
     R06: 0, R07: 0, R08: 0, R09: 0, R10: 0,
@@ -1830,6 +1970,9 @@ function auditTsxFile(filePath, relPath, content) {
     };
     checkR40(sf);
   }
+
+  // R01 (parte TSX, B-07): atributos JSX o propiedades style zIndex con literales numéricos < 0 o >= 100
+  violations.R01 += checkR01Tsx(filePath, normRel, content);
 
   // R21 (cruce clases planas TSX <-> CSS Modules) y R41.3 (popovers en overflow / portales UI)
   const containment = checkTsxCssContainment(filePath, normRel, content);

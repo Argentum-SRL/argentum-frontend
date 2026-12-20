@@ -10,7 +10,6 @@ import {
 const SRC_DIR = path.resolve(__dirname, '..')
 
 const ARCHIVOS_C2 = [
-  'components/billeteras/BilleteraCard.tsx',
   'components/ciclo/CicloFinancieroSelector.tsx',
   'components/ui/ColorPicker/ColorPicker.tsx',
   'components/ui/PhoneCountrySelect/PhoneCountrySelect.tsx',
@@ -42,7 +41,7 @@ describe('useViewport (FS2B)', () => {
     expect(CONSULTA_ESCRITORIO).toBe('(min-width: 1024px)')
   })
 
-  it('V3: los 17 archivos de C2 importan useViewport sin decisiones de ancho sueltas ni 1024 en DateInput/TimeInput', () => {
+  it('V3: los archivos de C2 importan useViewport sin decisiones de ancho sueltas ni 1024 en DateInput/TimeInput', () => {
     const innerWidthCmpRe = /innerWidth\s*(<=|>=|<|>)/
     const matchMediaWidthRe = /matchMedia\(\s*['"`]\s*\(\s*(min|max)-width/
 

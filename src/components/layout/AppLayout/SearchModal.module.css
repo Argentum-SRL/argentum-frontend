@@ -167,7 +167,8 @@
 :global(.dark) .gridCard:hover,
 :global([data-theme="dark"]) .gridCardActive,
 :global(.dark) .gridCardActive {
-  background: var(--surface-3);
+  background: var(--surface-hover);
+  border-color: transparent;
 }
 
 /* Iconos de tarjeta */

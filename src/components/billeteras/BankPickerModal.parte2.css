@@ -73,8 +73,8 @@
 
 :global([data-theme="dark"]) .settingCardClickable:hover,
 :global(.dark) .settingCardClickable:hover {
-  background: var(--surface-3);
-  border-color: var(--border-control);
+  background: var(--surface-hover);
+  border-color: transparent;
 }
 
 .settingCardClickable:active {
@@ -236,18 +236,18 @@
 
 :global([data-theme="dark"]) .pickerCard,
 :global(.dark) .pickerCard {
-  background: var(--surface-alt);
+  background: var(--surface-2);
   border-color: transparent;
 }
 
 :global([data-theme="dark"]) .pickerCard:hover,
 :global(.dark) .pickerCard:hover {
-  background: var(--surface);
+  background: var(--surface-hover);
 }
 
 :global([data-theme="dark"]) .categoryChip,
 :global(.dark) .categoryChip {
-  background: var(--surface-elevated);
+  background: var(--surface-2);
   border: none;
   color: var(--text-2);
   box-shadow: var(--elevation-xs);
@@ -255,7 +255,7 @@
 
 :global([data-theme="dark"]) .categoryChip:hover,
 :global(.dark) .categoryChip:hover {
-  background: var(--surface-alt);
+  background: var(--surface-hover);
   color: var(--text);
   box-shadow: var(--elevation-sm);
 }

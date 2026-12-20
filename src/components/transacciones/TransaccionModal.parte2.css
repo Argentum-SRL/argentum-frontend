@@ -113,8 +113,8 @@
 
 :global([data-theme="dark"]) .planOptionCard.planOptionCardActive,
 :global(.dark) .planOptionCard.planOptionCardActive {
-  background: var(--surface-elevated);
-  border-color: var(--primary-border);
+  background: var(--primary-subtle);
+  border-color: transparent;
   box-shadow: var(--elevation-selection-modal);
 }
 

@@ -220,8 +220,8 @@
 
 :global([data-theme="dark"]) .settingCardClickable:hover,
 :global(.dark) .settingCardClickable:hover {
-  background: var(--surface-3);
-  border-color: var(--border-control);
+  background: var(--surface-hover);
+  border-color: transparent;
 }
 
 .settingCard.settingCardActiveGold {

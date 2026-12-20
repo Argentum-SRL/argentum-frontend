@@ -537,7 +537,7 @@
 
 :global([data-theme="dark"]) .currencyToggle,
 :global(.dark) .currencyToggle {
-  background: var(--surface-alt);
+  background: var(--surface-2);
 }
 
 :global([data-theme="dark"]) .currencyBtn,

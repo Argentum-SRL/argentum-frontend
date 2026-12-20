@@ -58,8 +58,17 @@
 
 :global([data-theme="dark"]) .mobileNav,
 :global(.dark) .mobileNav {
-  background: var(--nav-surface-bg, color-mix(in srgb, var(--surface) 88%, transparent));
+  background: var(--nav-surface-bg, var(--glass-surface));
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
   border: none;
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  :global([data-theme="dark"]) .mobileNav,
+  :global(.dark) .mobileNav {
+    background: var(--surface);
+  }
 }
 
 .itemsWrapper {

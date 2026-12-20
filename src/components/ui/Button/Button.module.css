@@ -190,6 +190,11 @@
   border: none;
 }
 
+:global([data-theme="dark"]) .secondary,
+:global(.dark) .secondary {
+  background: var(--surface-2);
+}
+
 .outline {
   background: transparent;
   border: 1px solid var(--border-control);
@@ -236,7 +241,7 @@
 
   :global([data-theme="dark"]) .secondary:not(:disabled):not([aria-disabled="true"]):hover,
   :global(.dark) .secondary:not(:disabled):not([aria-disabled="true"]):hover {
-    background: var(--surface-3);
+    background: var(--surface-hover);
   }
 
   .outline:not(:disabled):not([aria-disabled="true"]):hover {
@@ -245,8 +250,21 @@
     color: var(--text);
   }
 
+  :global([data-theme="dark"]) .outline:not(:disabled):not([aria-disabled="true"]):hover,
+  :global(.dark) .outline:not(:disabled):not([aria-disabled="true"]):hover {
+    background: var(--surface-hover);
+    border-color: var(--primary);
+    color: var(--text);
+  }
+
   .ghost:not(:disabled):not([aria-disabled="true"]):hover {
     background: var(--surface-alt);
+    color: var(--text);
+  }
+
+  :global([data-theme="dark"]) .ghost:not(:disabled):not([aria-disabled="true"]):hover,
+  :global(.dark) .ghost:not(:disabled):not([aria-disabled="true"]):hover {
+    background: var(--surface-hover);
     color: var(--text);
   }
 

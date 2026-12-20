@@ -75,8 +75,8 @@
 
 :global([data-theme="dark"]) .unifiedCard,
 :global(.dark) .unifiedCard {
-  background: var(--surface-alt);
-  border-color: var(--border);
+  background: var(--surface-2);
+  border-color: transparent;
 }
 
 .unifiedCard:focus-within {

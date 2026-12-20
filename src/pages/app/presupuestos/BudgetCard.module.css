@@ -25,7 +25,8 @@
 
 :global([data-theme="dark"]) .card:hover,
 :global(.dark) .card:hover {
-  border-color: rgba(var(--primary-rgb), 0.38);
+  border-color: transparent;
+  box-shadow: var(--elevation-md);
 }
 
 .card:focus-visible {

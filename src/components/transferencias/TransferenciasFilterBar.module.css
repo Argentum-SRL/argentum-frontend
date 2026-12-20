@@ -462,6 +462,18 @@
   border-color: var(--primary);
 }
 
+:global([data-theme="dark"]) .accountsTrigger,
+:global(.dark) .accountsTrigger {
+  background: var(--surface-2);
+  border-color: transparent;
+}
+
+:global([data-theme="dark"]) .accountsTrigger:hover,
+:global(.dark) .accountsTrigger:hover {
+  background: var(--surface-hover);
+  border-color: transparent;
+}
+
 .triggerActive {
   border-color: transparent;
 }
@@ -518,6 +530,12 @@
   background: var(--surface-alt);
   transform-origin: top center;
   animation: argentumPopoverIn var(--motion-popover) var(--ease-out);
+}
+
+:global([data-theme="dark"]) .accountsDropdown,
+:global(.dark) .accountsDropdown {
+  background: var(--surface-elevated);
+  box-shadow: var(--elevation-lg);
 }
 
 .accountsDropdown[data-closing="true"] {

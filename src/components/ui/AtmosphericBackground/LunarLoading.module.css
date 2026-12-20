@@ -24,9 +24,9 @@
 
 :global([data-theme="dark"]) .container,
 :global(.dark) .container {
-  /* Modo Oscuro: Base obsidiana lunar (#060B14) exactamente idéntica en bordes y barras */
-  background-color: #060B14;
-  background-image: radial-gradient(ellipse 90% 44% at 50% 48%, #0C172B 0%, #080F1E 48%, #060B14 82%, #060B14 100%);
+  /* Modo Oscuro: Base tinta nocturna (#0B0D13) exactamente idéntica en bordes y barras */
+  background-color: #0B0D13;
+  background-image: radial-gradient(ellipse 90% 44% at 50% 48%, #151923 0%, #10131C 48%, #0B0D13 82%, #0B0D13 100%);
   color: var(--text);
 }
 
@@ -52,10 +52,10 @@
 :global(.dark) .topSafeBlend {
   background: linear-gradient(
     to bottom,
-    #060B14 0%,
-    #060B14 env(safe-area-inset-top, 0px),
-    rgba(6, 11, 20, 0.94) calc(env(safe-area-inset-top, 0px) + 14px),
-    rgba(6, 11, 20, 0) 100%
+    #0B0D13 0%,
+    #0B0D13 env(safe-area-inset-top, 0px),
+    rgba(11, 13, 19, 0.94) calc(env(safe-area-inset-top, 0px) + 14px),
+    rgba(11, 13, 19, 0) 100%
   );
 }
 
@@ -80,10 +80,10 @@
 :global(.dark) .bottomSafeBlend {
   background: linear-gradient(
     to top,
-    #060B14 0%,
-    #060B14 env(safe-area-inset-bottom, 0px),
-    rgba(6, 11, 20, 0.92) calc(env(safe-area-inset-bottom, 0px) + 12px),
-    rgba(6, 11, 20, 0) 100%
+    #0B0D13 0%,
+    #0B0D13 env(safe-area-inset-bottom, 0px),
+    rgba(11, 13, 19, 0.92) calc(env(safe-area-inset-bottom, 0px) + 12px),
+    rgba(11, 13, 19, 0) 100%
   );
 }
 

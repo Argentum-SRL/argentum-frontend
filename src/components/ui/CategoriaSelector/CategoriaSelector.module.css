@@ -69,6 +69,11 @@
   transition: border-color var(--motion-fast) var(--ease-out);
 }
 
+:global([data-theme="dark"]) .inlineSearchInput,
+:global(.dark) .inlineSearchInput {
+  background: var(--surface-2);
+}
+
 .inlineSearchInput::placeholder {
   color: var(--text-3);
 }
@@ -130,8 +135,8 @@
 
 :global([data-theme="dark"]) .catBtn,
 :global(.dark) .catBtn {
-  background: var(--surface-elevated);
-  box-shadow: var(--elevation-sm);
+  background: var(--surface-2);
+  box-shadow: var(--elevation-xs);
 }
 
 .catBtn:focus-visible {
@@ -153,7 +158,7 @@
 :global([data-theme="dark"]) .catBtn.catBtnActive,
 :global(.dark) .catBtn[data-active="true"],
 :global(.dark) .catBtn.catBtnActive {
-  background: color-mix(in srgb, var(--primary) 18%, var(--surface-3));
+  background: var(--primary-subtle);
   border: none;
   box-shadow: var(--elevation-sm);
 }
@@ -224,7 +229,7 @@
 
 :global([data-theme="dark"]) .selectedCatBanner,
 :global(.dark) .selectedCatBanner {
-  background: var(--surface-3);
+  background: var(--surface-2);
   border: none;
 }
 
@@ -344,8 +349,8 @@
 
 :global([data-theme="dark"]) .subcatChip,
 :global(.dark) .subcatChip {
-  background: var(--surface-elevated);
-  box-shadow: var(--elevation-sm);
+  background: var(--surface-2);
+  box-shadow: var(--elevation-xs);
 }
 
 .subcatChip::before {
@@ -431,6 +436,18 @@
     background: var(--surface-alt);
   }
 
+  :global([data-theme="dark"]) .catBtn:hover:not([data-active="true"]):not(.catBtnActive),
+  :global(.dark) .catBtn:hover:not([data-active="true"]):not(.catBtnActive) {
+    background: var(--surface-hover);
+  }
+
+  :global([data-theme="dark"]) .catBtn[data-active="true"]:hover,
+  :global([data-theme="dark"]) .catBtn.catBtnActive:hover,
+  :global(.dark) .catBtn[data-active="true"]:hover,
+  :global(.dark) .catBtn.catBtnActive:hover {
+    background: var(--primary-subtle-hover);
+  }
+
   .catBtn:hover .catIconWrapper {
     transform: scale(1.06);
   }
@@ -444,6 +461,11 @@
     color: var(--text);
     box-shadow: var(--elevation-sm);
     transform: translateY(-1px);
+  }
+
+  :global([data-theme="dark"]) .subcatChip:hover:not([data-active="true"]):not(.subcatChipActive),
+  :global(.dark) .subcatChip:hover:not([data-active="true"]):not(.subcatChipActive) {
+    background: var(--surface-hover);
   }
 }
 

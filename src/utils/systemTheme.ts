@@ -15,10 +15,10 @@ export type SystemBarSurface = 'app' | 'loading' | 'atmospheric' | 'surface' | '
  * - `dashboardHero`: coincide 1:1 con el borde superior del hero inmersivo de saldos móvil.
  */
 export const SYSTEM_BAR_COLORS: Record<SystemBarSurface, { light: string; dark: string }> = {
-  app: { light: '#F5F4F0', dark: '#0B0F17' },
-  loading: { light: '#FAF7F2', dark: '#060B14' },
+  app: { light: '#F5F4F0', dark: '#0B0D13' },
+  loading: { light: '#FAF7F2', dark: '#0B0D13' },
   atmospheric: { light: '#FAF4EC', dark: '#020408' },
-  surface: { light: '#FFFFFF', dark: '#131924' },
+  surface: { light: '#FFFFFF', dark: '#12151E' },
   authHero: { light: '#0A1938', dark: '#060D1D' },
   dashboardHero: { light: '#0C1728', dark: '#08101E' },
 }

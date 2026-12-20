@@ -66,12 +66,12 @@ export function esColorClaro(hex: string | null | undefined): boolean {
 
 const SUPERFICIE_TEMA = {
   light: '#FFFFFF',
-  dark: '#131924',
+  dark: '#12151E',
 } as const;
 
 const TRACK_TEMA = {
   light: '#ECEAE4',
-  dark: '#20293A',
+  dark: '#1B202D',
 } as const;
 
 /**

@@ -95,6 +95,7 @@
 :global(.dark) .container {
   background: var(--surface-modal);
   border: none;
+  box-shadow: var(--elevation-xl);
 }
 
 .sheetHandle {
@@ -188,6 +189,17 @@
 
 .closeButton:hover {
   background: var(--border);
+  color: var(--text);
+}
+
+:global([data-theme="dark"]) .closeButton,
+:global(.dark) .closeButton {
+  background: var(--surface-2);
+}
+
+:global([data-theme="dark"]) .closeButton:hover,
+:global(.dark) .closeButton:hover {
+  background: var(--surface-hover);
   color: var(--text);
 }
 
@@ -428,6 +440,11 @@
   color: var(--text-2);
 }
 
+:global([data-theme="dark"]) .borradorBanner,
+:global(.dark) .borradorBanner {
+  background: var(--surface-2);
+}
+
 .borradorText {
   line-height: 1.35;
 }
@@ -489,6 +506,7 @@
   :global([data-theme="dark"]) .container,
   :global(.dark) .container {
     border: none;
+    box-shadow: var(--elevation-sheet);
   }
 }
 

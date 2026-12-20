@@ -100,6 +100,7 @@
 :global(.dark) .panel {
   background: var(--surface-elevated);
   border: none;
+  box-shadow: var(--elevation-lg);
 }
 
 /* ─── OPCIONES ────────────────────────────────────── */
@@ -139,6 +140,13 @@
   outline: 2px solid var(--primary);
   outline-offset: -2px;
   background: var(--surface-alt);
+}
+
+:global([data-theme="dark"]) .option:hover,
+:global(.dark) .option:hover,
+:global([data-theme="dark"]) .option:focus-visible,
+:global(.dark) .option:focus-visible {
+  background: var(--surface-hover);
 }
 .optionSelected { color: var(--primary); }
 .optionFlag { font-size: 16px; flex-shrink: 0; }

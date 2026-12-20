@@ -204,7 +204,7 @@
 
 :global([data-theme="dark"]) .contextCard,
 :global(.dark) .contextCard {
-  border-color: var(--primary-border);
+  border-color: transparent;
   background: var(--primary-subtle);
 }
 

@@ -663,12 +663,14 @@ describe('Accesibilidad (fase_k2_noche — Parte A)', () => {
     expect(indexCss).toContain('::view-transition-new(root)');
     expect(indexCss).toContain('mix-blend-mode: normal;');
 
-    // 3. Escala Dark Midnight Slate escalonada sin negro puro #000000
-    expect(indexCss).toContain('--page: #0B0F17;');
-    expect(indexCss).toContain('--surface: #131924;');
-    expect(indexCss).toContain('--surface-2: #192130;');
-    expect(indexCss).toContain('--surface-alt: #20293A;');
-    expect(indexCss).toContain('--surface-3: #263145;');
+    // 3. Escala Dark "Tinta Nocturna y Plata" escalonada sin negro puro ni azul grisáceo anterior
+    expect(indexCss).toContain('--page: #0B0D13;');
+    expect(indexCss).toContain('--surface: #12151E;');
+    expect(indexCss).toContain('--surface-alt: #151923;');
+    expect(indexCss).toContain('--surface-modal: #161A24;');
+    expect(indexCss).toContain('--surface-2: #1B202D;');
+    expect(indexCss).toContain('--surface-elevated: #1D2230;');
+    expect(indexCss).toContain('--surface-3: #1D2230;');
 
     // 4. ThemeProvider usa startViewTransition, flushSync, respeta prefers-reduced-motion y sincroniza document.body
     expect(themeProviderTsx).toContain('startViewTransition');

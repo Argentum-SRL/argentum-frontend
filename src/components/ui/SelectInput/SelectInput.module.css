@@ -188,6 +188,12 @@
   animation: argentumPopoverOutUp var(--motion-popover-exit) var(--ease-out) forwards;
 }
 
+:global([data-theme="dark"]) .panel,
+:global(.dark) .panel {
+  background: var(--surface-elevated);
+  box-shadow: var(--elevation-lg);
+}
+
 /* ─── BUSCADOR INLINE (Misma estética que CategoriaBuscador) ── */
 
 .optionsWrap {
@@ -236,6 +242,11 @@
   box-sizing: border-box;
   outline: none;
   transition: border-color var(--motion-fast) var(--ease-out);
+}
+
+:global([data-theme="dark"]) .inlineSearchInput,
+:global(.dark) .inlineSearchInput {
+  background: var(--surface-2);
 }
 
 .inlineSearchInput::placeholder {

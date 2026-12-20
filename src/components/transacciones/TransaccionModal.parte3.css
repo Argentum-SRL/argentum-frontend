@@ -358,7 +358,7 @@
 
 :global([data-theme="dark"]) .heroFinancingCard,
 :global(.dark) .heroFinancingCard {
-  background: var(--surface-alt);
+  background: var(--surface-2);
   border: none;
 }
 

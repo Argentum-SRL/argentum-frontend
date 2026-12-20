@@ -35,12 +35,12 @@
   --sb-active-text: var(--primary-contrast);
   --sb-sep: var(--border);
 
-  /* ── Tokens compartidos de Navegación Flotante (Dark Mode — Obsidiana Mate + Azul Nocturno) ── */
-  --nav-surface-bg: color-mix(in srgb, var(--surface) 88%, transparent);
+  /* ── Tokens compartidos de Navegación Flotante (Dark Mode — Vidrio Esmerilado Nocturno) ── */
+  --nav-surface-bg: var(--glass-surface);
   --nav-surface-solid: var(--surface);
-  --nav-surface-border: var(--border);
-  --nav-surface-border-hover: var(--border-control);
-  --nav-pill-bg: var(--primary-dark);
+  --nav-surface-border: transparent;
+  --nav-surface-border-hover: transparent;
+  --nav-pill-bg: var(--primary-solid);
   --nav-icon-muted: var(--text-2);
   --nav-icon-hover: var(--text);
   --nav-icon-active: var(--primary-contrast);
@@ -139,6 +139,28 @@
   user-select: none;
   -webkit-backdrop-filter: blur(20px) saturate(140%);
   backdrop-filter: blur(20px) saturate(140%);
+}
+
+:global([data-theme="dark"]) .topNavPill,
+:global(.dark) .topNavPill,
+:global([data-theme="dark"]) .actionPill,
+:global(.dark) .actionPill,
+:global([data-theme="dark"]) .profilePill,
+:global(.dark) .profilePill {
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  border: none;
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  :global([data-theme="dark"]) .topNavPill,
+  :global(.dark) .topNavPill,
+  :global([data-theme="dark"]) .actionPill,
+  :global(.dark) .actionPill,
+  :global([data-theme="dark"]) .profilePill,
+  :global(.dark) .profilePill {
+    background: var(--surface);
+  }
 }
 
 .topNavPillScrubbing {
@@ -348,8 +370,9 @@
 }
 :global([data-theme="dark"]) .profileDropdown,
 :global(.dark) .profileDropdown {
-  background: var(--surface-3);
+  background: var(--surface-elevated);
   border: none;
+  box-shadow: var(--elevation-lg);
 }
 
 .dropdownItem {

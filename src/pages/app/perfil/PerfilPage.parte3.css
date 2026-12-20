@@ -121,7 +121,7 @@
 
 :global([data-theme="dark"]) .fieldInput,
 :global(.dark) .fieldInput {
-  background: var(--surface-hover);
+  background: var(--surface-2);
   border-color: var(--border-control);
 }
 

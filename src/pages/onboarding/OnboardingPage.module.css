@@ -261,7 +261,7 @@
 :global([data-theme="dark"]) .card,
 :global(.dark) .card {
   background: var(--glass-surface);
-  border: 1px solid var(--glass-border);
+  border: none;
 }
 
 /* ── Footer ──────────────────────────────────── */

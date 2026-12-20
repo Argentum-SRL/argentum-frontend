@@ -162,9 +162,9 @@
 
 :global([data-theme="dark"]) .formatHintBadge,
 :global(.dark) .formatHintBadge {
-  background: var(--surface-alt);
+  background: var(--surface-elevated);
   border: none;
-  box-shadow: var(--elevation-sm);
+  box-shadow: var(--elevation-lg);
 }
 
 .formatHintIcon {
@@ -317,8 +317,9 @@
 
 :global([data-theme="dark"]) .popover,
 :global(.dark) .popover {
-  background: var(--surface-3);
+  background: var(--surface-elevated);
   border: none;
+  box-shadow: var(--elevation-lg);
   --wheel-highlight-bg: var(--surface-active);
 }
 
@@ -465,6 +466,17 @@
 .todayBtn:hover {
   background: var(--border);
   color: var(--text, var(--primary));
+}
+
+:global([data-theme="dark"]) .todayBtn,
+:global(.dark) .todayBtn {
+  background: var(--surface-2);
+}
+
+:global([data-theme="dark"]) .todayBtn:hover,
+:global(.dark) .todayBtn:hover {
+  background: var(--surface-hover);
+  color: var(--text);
 }
 
 .confirmBtn {

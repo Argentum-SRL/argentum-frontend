@@ -389,6 +389,11 @@
   box-sizing: border-box;
 }
 
+:global([data-theme="dark"]) .popover,
+:global(.dark) .popover {
+  box-shadow: var(--elevation-lg);
+}
+
 .popover[data-closing="true"] {
   pointer-events: none;
   animation: argentumPopoverOut var(--motion-popover-exit) var(--ease-out) forwards;
@@ -457,6 +462,11 @@
   border: 1px solid var(--border-control);
   border-radius: 8px;
   position: relative;
+}
+
+:global([data-theme="dark"]) .popoverSearchBox,
+:global(.dark) .popoverSearchBox {
+  background: var(--surface-2);
 }
 
 .popoverSearchBox:focus-within {

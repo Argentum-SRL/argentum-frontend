@@ -35,6 +35,11 @@
   box-sizing: border-box;
 }
 
+:global([data-theme="dark"]) .montoHero,
+:global(.dark) .montoHero {
+  background: var(--surface-2);
+}
+
 .montoHero:hover:not(.montoHeroDisabled):not(.montoHeroError):not(:focus-within) {
   border-color: var(--border-hover);
 }

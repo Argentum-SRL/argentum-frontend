@@ -304,7 +304,8 @@
 
 :global([data-theme="dark"]) .catCardSelected,
 :global(.dark) .catCardSelected {
-  border-color: rgba(var(--primary-rgb), 0.5);
+  background: var(--primary-subtle);
+  border-color: transparent;
 }
 
 .catCardExpanded {
@@ -613,7 +614,7 @@
 :global([data-theme="dark"]) .renewalCard.renewalCardActive,
 :global(.dark) .renewalCard.renewalCardActive {
   background: var(--primary-subtle);
-  border-color: var(--primary-border);
+  border-color: transparent;
 }
 
 .renewalLeft {
@@ -653,7 +654,7 @@
 :global([data-theme="dark"]) .renewalCardActive .renewalIconWrap,
 :global(.dark) .renewalCardActive .renewalIconWrap {
   background: var(--primary-subtle);
-  border-color: var(--primary-border);
+  border-color: transparent;
   color: var(--primary);
 }
 
@@ -767,7 +768,7 @@
   :global([data-theme="dark"]) .renewalCard:hover:not(.renewalCardActive),
   :global(.dark) .renewalCard:hover:not(.renewalCardActive) {
     background: var(--surface-hover);
-    border-color: var(--border-hover);
+    border-color: transparent;
   }
 }
 

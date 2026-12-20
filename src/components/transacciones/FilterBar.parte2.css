@@ -219,19 +219,19 @@
 
 :global([data-theme="dark"]) .accountsTrigger,
 :global(.dark) .accountsTrigger {
-  background: var(--surface-hover);
+  background: var(--surface-2);
   border-color: transparent;
 }
 
 :global([data-theme="dark"]) .accountsTrigger:hover,
 :global(.dark) .accountsTrigger:hover {
-  background: var(--surface-active);
+  background: var(--surface-hover);
   border-color: transparent;
 }
 
 :global([data-theme="dark"]) .accountsTrigger.triggerActive,
 :global(.dark) .accountsTrigger.triggerActive {
-  background: var(--surface-elevated);
+  background: var(--primary-subtle);
   border-color: transparent;
 }
 

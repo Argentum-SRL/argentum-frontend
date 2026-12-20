@@ -177,7 +177,7 @@
   --search-focus-outline: color-mix(in srgb, var(--primary) 70%, transparent); /* Aro exterior accesible al enfocar buscadores en modo oscuro (>= 3:1) */
   --error-solid: #DC2626; /* Fondo sólido destructivo en modo oscuro (4.83:1 con #FFFFFF) */
   --error-solid-hover: #B91C1C; /* Hover de fondo sólido destructivo en modo oscuro (6.47:1 con #FFFFFF) */
-  --border-control: #65758D; /* Borde de control interactivo conforme WCAG 1.4.11 en modo oscuro (>= 3:1 sobre --surface y --page) */
+  --border-control: #647088; /* Borde de control interactivo conforme WCAG 1.4.11 en modo oscuro (>= 3.2:1 sobre --surface-2, --surface-modal y --surface) */
 }
 
 /* Tamaño raíz en porcentaje para respetar preferencias de fuente del navegador (WCAG 1.4.4) */

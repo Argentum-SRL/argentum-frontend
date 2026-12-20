@@ -59,6 +59,20 @@
   box-shadow: var(--focus-ring);
 }
 
+:global([data-theme="dark"]) .trigger:hover,
+:global(.dark) .trigger:hover {
+  background: var(--surface-hover);
+}
+
+:global([data-theme="dark"]) .trigger:focus,
+:global(.dark) .trigger:focus,
+:global([data-theme="dark"]) .triggerOpen,
+:global(.dark) .triggerOpen,
+:global([data-theme="dark"]) .trigger:focus-visible,
+:global(.dark) .trigger:focus-visible {
+  background: var(--surface-2);
+}
+
 .swatch {
   width: 22px;
   height: 22px;
@@ -107,8 +121,9 @@
 
 :global([data-theme="dark"]) .panel,
 :global(.dark) .panel {
-  background: var(--surface-3);
+  background: var(--surface-elevated);
   border: none;
+  box-shadow: var(--elevation-lg);
 }
 
 .panelInner {
@@ -240,6 +255,13 @@
   box-shadow: var(--focus-ring);
   border-color: var(--primary);
   background: var(--surface);
+}
+
+:global([data-theme="dark"]) .hexInput:focus,
+:global(.dark) .hexInput:focus,
+:global([data-theme="dark"]) .hexInput:focus-visible,
+:global(.dark) .hexInput:focus-visible {
+  background: var(--surface-2);
 }
 
 /* ─── DONE BUTTON ─────────────────────────────────── */

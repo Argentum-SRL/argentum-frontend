@@ -49,6 +49,11 @@
   background: var(--surface-alt);
 }
 
+:global([data-theme="dark"]) .input:hover:not(:disabled):not(:focus):not(.inputError),
+:global(.dark) .input:hover:not(:disabled):not(:focus):not(.inputError) {
+  background: var(--surface-hover);
+}
+
 .input:focus {
   outline: none;
   border-color: var(--primary);
@@ -147,8 +152,9 @@
 
 :global([data-theme="dark"]) .popover,
 :global(.dark) .popover {
-  background: var(--surface-3);
+  background: var(--surface-elevated);
   border: none;
+  box-shadow: var(--elevation-lg);
   --wheel-highlight-bg: var(--surface-active);
 }
 
@@ -240,6 +246,12 @@
 
 .nowBtn:hover {
   background: var(--surface-alt);
+  color: var(--text);
+}
+
+:global([data-theme="dark"]) .nowBtn:hover,
+:global(.dark) .nowBtn:hover {
+  background: var(--surface-hover);
   color: var(--text);
 }
 

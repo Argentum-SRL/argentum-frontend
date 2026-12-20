@@ -52,7 +52,7 @@
 
 :global([data-theme="dark"]) .circle,
 :global(.dark) .circle {
-  background: var(--surface-hover);
+  background: var(--surface-2);
   border-color: var(--border);
 }
 

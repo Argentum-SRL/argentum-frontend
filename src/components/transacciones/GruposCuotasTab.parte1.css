@@ -171,15 +171,15 @@
 :global([data-theme="dark"]) .row,
 :global(.dark) .row {
   background: var(--surface);
-  border-color: var(--border);
-  box-shadow: var(--elevation-xs);
+  border-color: transparent;
+  box-shadow: var(--elevation-sm);
 }
 
 :global([data-theme="dark"]) .row:hover,
 :global(.dark) .row:hover {
   background: var(--surface-alt);
-  border-color: var(--border-hover);
-  box-shadow: var(--elevation-sm);
+  border-color: transparent;
+  box-shadow: var(--elevation-md);
 }
 
 .row:active {
@@ -213,8 +213,8 @@
 
 :global([data-theme="dark"]) .rowAvatar,
 :global(.dark) .rowAvatar {
-  background: var(--surface-hover);
-  border-color: var(--border);
+  background: var(--surface-2);
+  border-color: transparent;
 }
 
 .rowAvatarIcon {

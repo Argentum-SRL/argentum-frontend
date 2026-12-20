@@ -76,7 +76,7 @@
 :global([data-theme="dark"]) .cardContainer,
 :global(.dark) .cardContainer {
   background: var(--surface);
-  border-color: var(--border);
+  border-color: transparent;
 }
 
 @media (max-width: 767.98px) {

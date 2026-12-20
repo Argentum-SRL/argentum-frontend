@@ -141,6 +141,7 @@
 :global(.dark) .pickerPanel {
   background: var(--surface-elevated);
   border: none;
+  box-shadow: var(--elevation-lg);
 }
 
 .pickerOptionsList {
@@ -302,7 +303,7 @@
 
 :global([data-theme="dark"]) .previewLine,
 :global(.dark) .previewLine {
-  background: var(--surface-hover);
+  background: var(--surface-2);
 }
 
 .previewContent {
@@ -394,6 +395,13 @@
 
   .pickerOption:hover:not(.pickerOptionSelected) {
     background: var(--surface-alt);
+  }
+
+  :global([data-theme="dark"]) .businessOptionRow:hover:not(:disabled),
+  :global(.dark) .businessOptionRow:hover:not(:disabled),
+  :global([data-theme="dark"]) .pickerOption:hover:not(.pickerOptionSelected),
+  :global(.dark) .pickerOption:hover:not(.pickerOptionSelected) {
+    background: var(--surface-hover);
   }
 }
 

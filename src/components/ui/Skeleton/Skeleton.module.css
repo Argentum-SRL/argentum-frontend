@@ -484,7 +484,7 @@
   max-width: 100%;
 }
 
-/* Shimmer en Modo Oscuro: brilla desde --surface-alt hacia el escalón elevado --surface-3 */
+/* Shimmer en Modo Oscuro: armonizado con #12151E / #1B202D / #242A3B sin destellos blancos */
 :global([data-theme="dark"]) .skeleton,
 :global(.dark) .skeleton,
 :global([data-theme="dark"]) .cardSkeleton,
@@ -493,7 +493,8 @@
 :global(.dark) .billeteraHeroCard,
 :global([data-theme="dark"]) .suscripcionCardSkeleton,
 :global(.dark) .suscripcionCardSkeleton {
-  --skeleton-shimmer-color: var(--surface-3);
+  background: var(--skeleton-base, var(--surface-2));
+  --skeleton-shimmer-color: var(--skeleton-shimmer, var(--surface-3));
 }
 
 /* ── 8. Table Skeleton (Admin / Data Views) ───────────────────────────────── */

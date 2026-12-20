@@ -111,10 +111,39 @@ describe('Contraste WCAG 2.2 (fase_k2_noche — Parte C)', () => {
     expect(esColorClaro('#EAB308')).toBe(true);
     expect(esColorClaro('#0D2045')).toBe(false);
     expect(tieneContrasteMetaSuficiente('#FFFFFF', false)).toBe(false);
-    expect(tieneContrasteMetaSuficiente('#0B0F17', true)).toBe(false);
+    expect(tieneContrasteMetaSuficiente('#0B0D13', true)).toBe(false);
     expect(colorMetaSeguro('#FFFFFF', false)).toBe('var(--primary)');
-    expect(colorMetaSeguro('#0B0F17', true)).toBe('var(--primary)');
+    expect(colorMetaSeguro('#0B0D13', true)).toBe('var(--primary)');
     expect(colorMetaSeguro('#3B82F6', false)).toBe('#3B82F6');
     expect(colorMetaSeguro('#3B82F6', true)).toBe('#3B82F6');
+  });
+
+  it('CO.6: sistema Dark Mode "Tinta Nocturna y Plata" cumple WCAG 2.2 AA en todas las superficies', () => {
+    const tokensCss = fs.readFileSync(path.join(SRC_DIR, 'styles/tokens.css'), 'utf-8');
+    const tokensDark = extraerTokensTema(tokensCss).oscuro;
+    const superficies = [
+      oscuro['--page'],
+      oscuro['--surface'],
+      oscuro['--surface-modal'],
+      oscuro['--surface-2'],
+      oscuro['--surface-elevated'],
+    ];
+
+    for (const bg of superficies) {
+      expect(ratioContraste(oscuro['--text'], bg)).toBeGreaterThanOrEqual(4.5);
+      expect(ratioContraste(oscuro['--text-2'], bg)).toBeGreaterThanOrEqual(4.5);
+      expect(ratioContraste(oscuro['--text-3'], bg)).toBeGreaterThanOrEqual(4.5);
+      expect(ratioContraste(oscuro['--text-muted'], bg)).toBeGreaterThanOrEqual(4.5);
+      expect(ratioContraste(oscuro['--primary'], bg)).toBeGreaterThanOrEqual(4.5);
+      expect(ratioContraste(oscuro['--success'], bg)).toBeGreaterThanOrEqual(4.5);
+      expect(ratioContraste(oscuro['--error'], bg)).toBeGreaterThanOrEqual(4.5);
+      expect(ratioContraste(oscuro['--warning'], bg)).toBeGreaterThanOrEqual(4.5);
+      expect(ratioContraste(oscuro['--info'], bg)).toBeGreaterThanOrEqual(4.5);
+      expect(ratioContraste(tokensDark['--border-control'], bg)).toBeGreaterThanOrEqual(3.0);
+    }
+
+    expect(ratioContraste(oscuro['--primary-contrast'], oscuro['--primary-solid'])).toBeGreaterThanOrEqual(4.5);
+    expect(ratioContraste(oscuro['--primary-contrast'], oscuro['--primary-solid-hover'])).toBeGreaterThanOrEqual(4.5);
+    expect(ratioContraste(oscuro['--primary-solid'], oscuro['--surface-elevated'])).toBeGreaterThanOrEqual(3.0);
   });
 });

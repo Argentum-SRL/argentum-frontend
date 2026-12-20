@@ -39,6 +39,11 @@
   color: var(--text-2);
 }
 
+:global([data-theme="dark"]) .subtle,
+:global(.dark) .subtle {
+  background: var(--surface-2);
+}
+
 .dangerGhost {
   background: transparent;
   color: var(--error);
@@ -50,6 +55,11 @@
   border-radius: 50%;
   background: var(--surface-alt);
   color: var(--text-2);
+}
+
+:global([data-theme="dark"]) .close,
+:global(.dark) .close {
+  background: var(--surface-2);
 }
 
 .close::before {
@@ -119,6 +129,12 @@
     color: var(--text);
   }
 
+  :global([data-theme="dark"]) .ghost:not(:disabled):not([aria-disabled="true"]):hover,
+  :global(.dark) .ghost:not(:disabled):not([aria-disabled="true"]):hover {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+
   .subtle:not(:disabled):not([aria-disabled="true"]):hover {
     background: var(--border);
     color: var(--text);
@@ -126,7 +142,7 @@
 
   :global([data-theme="dark"]) .subtle:not(:disabled):not([aria-disabled="true"]):hover,
   :global(.dark) .subtle:not(:disabled):not([aria-disabled="true"]):hover {
-    background: var(--surface-3);
+    background: var(--surface-hover);
     color: var(--text);
   }
 
@@ -141,7 +157,7 @@
 
   :global([data-theme="dark"]) .close:not(:disabled):not([aria-disabled="true"]):hover,
   :global(.dark) .close:not(:disabled):not([aria-disabled="true"]):hover {
-    background: var(--surface-3);
+    background: var(--surface-hover);
     color: var(--text);
   }
 }

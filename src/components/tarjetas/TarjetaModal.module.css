@@ -160,8 +160,8 @@
 
 :global([data-theme="dark"]) .redTile[data-active="true"],
 :global(.dark) .redTile[data-active="true"] {
-  background: var(--surface-3);
-  border-color: var(--primary-border);
+  background: var(--primary-subtle);
+  border-color: transparent;
 }
 
 /* Subtle reflection overlay */

@@ -61,8 +61,6 @@ export default function BilleterasPage() {
   const { open, confirm } = useModal()
   const { lastDataUpdate } = useNotificaciones()
   const [billeteras, setBilleteras] = useState<Billetera[]>([])
-  const [frontCardId, setFrontCardId] = useState<string | null>(null)
-  const [prevBilleteras, setPrevBilleteras] = useState<Billetera[]>([])
   const [contenedores, setContenedores] = useState<Contenedor[]>([])
   const [agregandoEn, setAgregandoEn] = useState<Contenedor | null>(null)
   const [renombrando, setRenombrando] = useState<Contenedor | null>(null)
@@ -248,13 +246,18 @@ export default function BilleterasPage() {
     () => tarjetasPorBilletera(billeterasActivas, contenedores),
     [billeterasActivas, contenedores]
   )
-  // En celular la pila tipo Apple Wallet muestra la tarjeta activa al frente (última en el DOM para alinear orden visual y foco)
+  // En celular la pila tipo Apple Wallet muestra la billetera principal al frente (última en el DOM)
   const tarjetasVisibles = useMemo(() => {
-    if (!esCelular || !frontCardId) return tarjetas
-    const idx = tarjetas.findIndex((t) => t.cuenta.id === frontCardId)
-    if (idx === -1 || idx === tarjetas.length - 1) return tarjetas
-    return [...tarjetas.slice(0, idx), ...tarjetas.slice(idx + 1), tarjetas[idx]]
-  }, [tarjetas, esCelular, frontCardId])
+    if (!esCelular || tarjetas.length <= 1) return tarjetas
+    const idx = tarjetas.findIndex(
+      (t) =>
+        t.cuenta.es_principal ||
+        Boolean(t.contenedor?.cuentas.some((c) => c.estado === 'activa' && c.es_principal))
+    )
+    const frontIdx = idx !== -1 ? idx : 0
+    if (frontIdx === tarjetas.length - 1) return tarjetas
+    return [...tarjetas.slice(0, frontIdx), ...tarjetas.slice(frontIdx + 1), tarjetas[frontIdx]]
+  }, [tarjetas, esCelular])
   const avisosDeUnion = contenedores.filter(
     (c) => c.aviso_union_pendiente && c.puede_separar
   )
@@ -263,14 +266,6 @@ export default function BilleterasPage() {
   const totalUSD = Number(totalesServidor?.total_usd ?? 0)
 
   const formatCurrency = (monto: number) => formatMonto(monto, 'ARS')
-
-  // Ajustar frontCardId durante el render cuando la lista de billeteras cambia
-  if (billeterasActivas !== prevBilleteras) {
-    setPrevBilleteras(billeterasActivas)
-    const principal = billeterasActivas.find(b => b.es_principal)
-    const targetId = principal ? principal.id : (billeterasActivas[0]?.id || null)
-    setFrontCardId(targetId)
-  }
 
   const handleArchivar = useCallback(async (id: string) => {
     const b = billeteras.find((b) => b.id === id)
@@ -572,8 +567,6 @@ export default function BilleterasPage() {
                   key={contenedor?.id ?? b.id}
                   billetera={b}
                   contenedor={contenedor}
-                  isFront={frontCardId === b.id}
-                  onSetFront={() => setFrontCardId(b.id)}
                   onArchivar={handleArchivar}
                   onDesarchivar={handleDesarchivar}
                   onEliminar={handleEliminar}

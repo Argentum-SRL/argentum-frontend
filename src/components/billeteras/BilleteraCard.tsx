@@ -12,7 +12,6 @@ import {
 } from '@/lib/utils/billeteras.utils'
 import { esPlazoFijo, nombreCuenta, tipoDeCuenta } from '@/lib/utils/cuentas.utils'
 import { formatMonto, formatMontoCorto } from '@/utils/format'
-import { useViewport } from '@/hooks/useViewport'
 import { useAnimatedPresence } from '@/hooks/useAnimatedPresence'
 import { POPOVER_EXIT_MS } from '@/utils/motionTimings'
 import { IconButton, MontoFit } from '@/components/ui'
@@ -22,8 +21,6 @@ export interface BilleteraCardProps {
   billetera: Billetera
   variant?: 'full' | 'select'
   slotBadge?: React.ReactNode
-  isFront?: boolean
-  onSetFront?: () => void
   onArchivar?: (id: string) => void
   onDesarchivar?: (id: string) => void
   desarchivando?: boolean
@@ -56,8 +53,6 @@ const BilleteraCard = memo(({
   billetera, 
   variant = 'full',
   slotBadge,
-  isFront,
-  onSetFront,
   onArchivar, 
   onDesarchivar,
   desarchivando,
@@ -72,7 +67,6 @@ const BilleteraCard = memo(({
   onArchivarTodo,
 }: BilleteraCardProps) => {
   const navigate = useNavigate()
-  const { esCelular } = useViewport()
   const [menuOpen, setMenuOpen] = useState(false)
   const {
     shouldRender: shouldRenderMenu,
@@ -251,7 +245,7 @@ const BilleteraCard = memo(({
 
   return (
     <div 
-      className={`${styles.wc} wc ${menuOpen || shouldRenderMenu ? styles.wcMenuOpen : ''} ${billetera.estado === 'archivada' ? styles.archived : ''} ${isFront ? styles.frontCard : ''} ${className || ''}`}
+      className={`${styles.wc} wc ${menuOpen || shouldRenderMenu ? styles.wcMenuOpen : ''} ${billetera.estado === 'archivada' ? styles.archived : ''} ${className || ''}`}
       data-icon-parent
     >
       {/* Fondo clipeado */}
@@ -277,15 +271,6 @@ const BilleteraCard = memo(({
               return
             }
             if (disableNavigation) return
-            // En mobile, el primer tap trae la tarjeta al frente si no lo está.
-            // El segundo tap (cuando ya está al frente) navega al detalle.
-            if (esCelular) {
-              if (!isFront) {
-                e.preventDefault()
-                onSetFront?.()
-                return
-              }
-            }
             navigate(`/app/billeteras/${billetera.id}`)
           }}
           aria-label={`Ver detalles de ${nombre}`}

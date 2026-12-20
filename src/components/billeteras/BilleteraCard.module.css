@@ -16,8 +16,7 @@
   outline-offset: 2px;
 }
 
-.wc.wcMenuOpen,
-.wc.frontCard.wcMenuOpen {
+.wc.wcMenuOpen {
   z-index: var(--z-sticky);
 }
 
@@ -599,13 +598,6 @@
 @media (max-width: 767.98px) {
   .wc {
     height: clamp(185px, 46vw, 220px);
-  }
-
-  .wc.frontCard {
-    transform: translateY(-16px);
-    /* r03-ok: solapamiento intencional de tarjeta activa en la pila móvil */
-    margin-bottom: -84px; /* space-ok: solapamiento geometrico de pila de tarjetas tipo Apple Wallet */
-    z-index: 10;
   }
 
   .wcInner {

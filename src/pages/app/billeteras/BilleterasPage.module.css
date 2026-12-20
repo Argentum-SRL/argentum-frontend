@@ -167,6 +167,10 @@
     position: relative;
     transition: transform var(--motion-modal) var(--ease-move);
   }
+
+  .grid > div:last-of-type {
+    margin-bottom: 0;
+  }
 }
 
 @media (min-width: 768px) {

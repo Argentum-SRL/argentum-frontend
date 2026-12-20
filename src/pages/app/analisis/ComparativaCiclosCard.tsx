@@ -439,10 +439,10 @@ export default function ComparativaCiclosCard({
                     </linearGradient>
                     {/* Sombra neutra limpia para barra activa (sin glows decorativos de color) */}
                     <filter id={barADepthId} x="-30%" y="-20%" width="160%" height="150%">
-                      <feDropShadow dx="0" dy="4" stdDeviation="4" floodColor={isDark ? '#000000' : '#0D192D'} floodOpacity={isDark ? '0.35' : '0.14'} />
+                      <feDropShadow dx="0" dy="4" stdDeviation="4" floodColor="var(--chart-shadow-color)" floodOpacity={isDark ? '0.35' : '0.14'} />
                     </filter>
                     <filter id={barBDepthId} x="-30%" y="-20%" width="160%" height="150%">
-                      <feDropShadow dx="0" dy="4" stdDeviation="4" floodColor={isDark ? '#000000' : '#0D192D'} floodOpacity={isDark ? '0.35' : '0.14'} />
+                      <feDropShadow dx="0" dy="4" stdDeviation="4" floodColor="var(--chart-shadow-color)" floodOpacity={isDark ? '0.35' : '0.14'} />
                     </filter>
                   </defs>
 

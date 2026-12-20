@@ -7,7 +7,7 @@
 .modalRoot {
   width: 100%;
   max-width: 100%;
-  background: var(--surface);
+  background: var(--surface-modal);
   display: flex;
   flex-direction: column;
   position: relative;
@@ -22,7 +22,7 @@
   gap: var(--stepdot-gap);
   padding: var(--space-lg) var(--modal-pad-x) var(--space-xs);
   flex-shrink: 0;
-  background: var(--surface);
+  background: var(--surface-modal);
   position: relative;
   z-index: 10;
 }
@@ -120,12 +120,18 @@
   line-height: 1.2;
   white-space: nowrap; /* nowrap-ok: chip de filtro en tira horizontal desplazable */
   cursor: pointer;
-  border: 1px solid transparent;
+  border: none;
   background: var(--surface-alt);
   color: var(--text-2);
   font-family: inherit;
   flex-shrink: 0;
-  transition: background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out);
+  box-shadow: var(--elevation-none);
+  transition: background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out);
+}
+
+.categoryChip:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 .categoryChip::before {
@@ -136,22 +142,22 @@
 }
 
 .categoryChip:hover {
-  background: var(--surface);
+  background: var(--surface-2);
   color: var(--text);
-  border-color: var(--border);
+  box-shadow: var(--elevation-xs);
 }
 
 .categoryChipActive {
   background: var(--primary-solid);
   color: var(--primary-contrast);
-  border-color: var(--primary-solid);
   font-weight: 600;
+  box-shadow: var(--elevation-sm);
 }
 
 .categoryChipActive:hover {
   background: var(--primary-solid-hover);
   color: var(--primary-contrast);
-  border-color: var(--primary-solid-hover);
+  box-shadow: var(--elevation-sm);
 }
 
 /* Cuerpo scrolleable del picker */

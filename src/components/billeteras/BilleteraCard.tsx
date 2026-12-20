@@ -172,7 +172,7 @@ const BilleteraCard = memo(({
             <div className={styles.selectLogoGroup}>
               <div className={styles.selectLogo}>
                 {billetera.es_efectivo ? (
-                  <DollarSign size={16} strokeWidth={2} color="white" />
+                  <DollarSign size={16} strokeWidth={2} color="var(--on-dark-text)" />
                 ) : bankLogoUrl && !logoErr ? (
                   <img
                     src={bankLogoUrl}
@@ -279,7 +279,7 @@ const BilleteraCard = memo(({
         <div className={`${styles.wcTop} wcTop`}>
           <div className={`${styles.wcLogo} wcLogo`}>
             {billetera.es_efectivo ? (
-              <DollarSign size={18} strokeWidth={1.75} color="white" />
+              <DollarSign size={18} strokeWidth={1.75} color="var(--on-dark-text)" />
             ) : bankLogoUrl && !logoErr ? (
               <img src={bankLogoUrl} alt={bank?.nombre} onError={() => setLogoErr(true)} />
             ) : (

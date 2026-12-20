@@ -741,8 +741,8 @@ const DetalleDeCuenta: React.FC = () => {
             <div className={styles.headerLogo}>
               {billetera.es_efectivo ? (
                 billetera.moneda === 'ARS'
-                  ? <CreditCard size={20} strokeWidth={1.75} color="white" />
-                  : <DollarSign size={20} strokeWidth={1.75} color="white" />
+                  ? <CreditCard size={20} strokeWidth={1.75} color="var(--on-dark-text)" />
+                  : <DollarSign size={20} strokeWidth={1.75} color="var(--on-dark-text)" />
               ) : logoUrl && !logoErr ? (
                 <img src={logoUrl} alt={bank?.nombre} onError={() => setLogoErr(true)} />
               ) : (

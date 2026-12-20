@@ -125,7 +125,7 @@
 }
 
 .porcentajeField::placeholder {
-  color: var(--border);
+  color: var(--text-3);
 }
 
 .porcentajeDivider {

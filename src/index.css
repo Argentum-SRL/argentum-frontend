@@ -94,6 +94,7 @@ p, h1, h2, h3, h4, h5, h6 {
   --surface: #FFFFFF;
   --surface-card: var(--surface);
   --bg-card: var(--surface);
+  --surface-modal: #FFFFFF;
   --surface-2: #F9F8F5;
   --surface-alt: #ECEAE4;
   --surface-3: #FFFFFF;
@@ -116,7 +117,7 @@ p, h1, h2, h3, h4, h5, h6 {
   --primary-contrast: #FFFFFF;
   --primary-subtle: rgba(13, 32, 69, 0.08);
   --primary-border: rgba(13, 32, 69, 0.22);
-  --silver: #606C80;
+  --silver: #5B6678;
   --silver-dark: var(--text-3);
   --secondary: #1A3D28;
   --gold: #8A6500;
@@ -159,12 +160,13 @@ p, h1, h2, h3, h4, h5, h6 {
   --chart-real: #167343;
   --chart-cursor: rgba(13, 32, 69, 0.05);
   --chart-track: #ECEAE4;
-  --chart-muted-bar: #94A3B8;
-  --chart-accent-a-start: #FF8A65;
+  --chart-muted-bar: #64748B;
+  --chart-accent-a-start: #EA580C;
   --chart-accent-a-end: #E65100;
   --chart-accent-b-start: #94A3B8;
   --chart-accent-b-end: #64748B;
   --chart-subs: #7C3AED;
+  --chart-shadow-color: #0D192D;
 
   /* ── Bordes Light ── */
   --border: #E2E0D8;
@@ -200,9 +202,10 @@ p, h1, h2, h3, h4, h5, h6 {
   --on-light-text: #0F172A;
   --on-light-muted: rgba(15, 23, 42, 0.70);
   --on-light-surface: rgba(15, 23, 42, 0.12);
+  --on-light-surface-hover: rgba(15, 23, 42, 0.18);
   --on-light-border: rgba(15, 23, 42, 0.14);
-  --on-light-success: #059669;
-  --on-light-warning: #D97706;
+  --on-light-success: #046C4E;
+  --on-light-warning: #92400E;
   --glass-surface: rgba(255, 255, 255, 0.86);
   --glass-border: rgba(13, 32, 69, 0.10);
   --indigo: #4F46E5;
@@ -237,10 +240,11 @@ p, h1, h2, h3, h4, h5, h6 {
   --surface: #131924;
   --surface-card: var(--surface);
   --bg-card: var(--surface);
+  --surface-modal: #171F2E;
   --surface-2: #192130;
+  --surface-elevated: #1D2535;
   --surface-alt: #20293A;
   --surface-3: #263145;
-  --surface-elevated: #1D2535;
   --surface-hover: rgba(255, 255, 255, 0.05);
   --surface-active: rgba(255, 255, 255, 0.09);
   --overlay-backdrop: rgba(4, 7, 13, 0.72);
@@ -250,15 +254,15 @@ p, h1, h2, h3, h4, h5, h6 {
   --logo-plate-border: rgba(255, 255, 255, 0.16);
 
   /* ── Acentos y marca Dark (WCAG 2.2 AA) ── */
-  --primary: #5E97E8;
+  --primary: #6EA4F0;
   --primary-light: #7EB0F2;
   --primary-dark: #2B518A;
-  --primary-rgb: 94, 151, 232;
-  --primary-solid: #2563EB;
-  --primary-solid-hover: #1D4ED8;
+  --primary-rgb: 110, 164, 240;
+  --primary-solid: #2F66D0;
+  --primary-solid-hover: #2555B5;
   --primary-contrast: #FFFFFF;
-  --primary-subtle: rgba(94, 151, 232, 0.14);
-  --primary-border: rgba(94, 151, 232, 0.34);
+  --primary-subtle: rgba(110, 164, 240, 0.14);
+  --primary-border: rgba(110, 164, 240, 0.34);
   --silver: #A8B4C5;
   --silver-dark: var(--text-3);
   --secondary: #38B86A;
@@ -286,28 +290,29 @@ p, h1, h2, h3, h4, h5, h6 {
   --error-border: rgba(248, 113, 113, 0.34);
   --error-rgb: 248, 113, 113;
   --danger: var(--error);
-  --success: #2ECC71;
+  --success: #34C77B;
   --success-solid: #047857;
-  --success-bg: rgba(46, 204, 113, 0.14);
-  --success-border: rgba(46, 204, 113, 0.34);
+  --success-bg: rgba(52, 199, 123, 0.14);
+  --success-border: rgba(52, 199, 123, 0.34);
 
   /* ── Gráficos y visualización de datos Dark ── */
   --chart-grid: rgba(203, 213, 225, 0.14);
   --chart-axis: #B2BDCE;
   --chart-income: #34D399;
   --chart-expense: #F87171;
-  --chart-balance: #5E97E8;
+  --chart-balance: #6EA4F0;
   --chart-avg: #E5B82A;
   --chart-nominal: #94A3B8;
   --chart-real: #34D399;
   --chart-cursor: rgba(255, 255, 255, 0.07);
   --chart-track: #1E2738;
-  --chart-muted-bar: #475569;
+  --chart-muted-bar: #64748B;
   --chart-accent-a-start: #FFAB91;
   --chart-accent-a-end: #FF7043;
   --chart-accent-b-start: #64748B;
-  --chart-accent-b-end: #475569;
+  --chart-accent-b-end: #64748B;
   --chart-subs: #A78BFA;
+  --chart-shadow-color: #0B0F17;
 
   /* ── Bordes Dark ── */
   --border: rgba(148, 163, 184, 0.08);
@@ -317,7 +322,7 @@ p, h1, h2, h3, h4, h5, h6 {
   --border-hover: rgba(203, 213, 225, 0.22);
 
   /* ── Canales RGB, switches, superficies sobre fondos oscuros/claros y héroes Dark ── */
-  --success-rgb: 46, 204, 113;
+  --success-rgb: 52, 199, 123;
   --warning-rgb: 229, 184, 42;
   --info-rgb: 96, 165, 250;
   --white-rgb: 255, 255, 255;
@@ -343,9 +348,10 @@ p, h1, h2, h3, h4, h5, h6 {
   --on-light-text: #0F172A;
   --on-light-muted: rgba(15, 23, 42, 0.70);
   --on-light-surface: rgba(15, 23, 42, 0.12);
+  --on-light-surface-hover: rgba(15, 23, 42, 0.18);
   --on-light-border: rgba(15, 23, 42, 0.14);
-  --on-light-success: #059669;
-  --on-light-warning: #D97706;
+  --on-light-success: #046C4E;
+  --on-light-warning: #92400E;
   --glass-surface: rgba(19, 25, 36, 0.86);
   --glass-border: rgba(255, 255, 255, 0.10);
   --indigo: #818CF8;

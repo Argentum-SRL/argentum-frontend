@@ -52,3 +52,56 @@ export function ratioContraste(hexA: string, hexB: string): number {
   const menor = Math.min(lumA, lumB);
   return Number(((mayor + 0.05) / (menor + 0.05)).toFixed(2));
 }
+
+const HEX_VALIDO_RE = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
+
+/**
+ * Determina si un color hexadecimal es claro (luminancia > 0.179, umbral WCAG
+ * donde el contraste con tinta oscura supera al contraste con tinta blanca).
+ */
+export function esColorClaro(hex: string | null | undefined): boolean {
+  if (!hex || !HEX_VALIDO_RE.test(hex.trim())) return false;
+  return luminanciaRelativa(hex) > 0.179;
+}
+
+const SUPERFICIE_TEMA = {
+  light: '#FFFFFF',
+  dark: '#131924',
+} as const;
+
+const TRACK_TEMA = {
+  light: '#ECEAE4',
+  dark: '#20293A',
+} as const;
+
+/**
+ * Evalúa si un color hexadecimal elegido por el usuario alcanza contraste mínimo
+ * WCAG 1.4.11 (>= 3:1) contra las superficies de la tarjeta de meta en el tema activo.
+ */
+export function tieneContrasteMetaSuficiente(
+  hex: string | null | undefined,
+  esOscuro: boolean,
+  minRatio = 3
+): boolean {
+  if (!hex || !HEX_VALIDO_RE.test(hex.trim())) return false;
+  const fondoSuperficie = esOscuro ? SUPERFICIE_TEMA.dark : SUPERFICIE_TEMA.light;
+  const fondoTrack = esOscuro ? TRACK_TEMA.dark : TRACK_TEMA.light;
+  return (
+    ratioContraste(hex, fondoSuperficie) >= minRatio &&
+    ratioContraste(hex, fondoTrack) >= minRatio
+  );
+}
+
+/**
+ * Devuelve el color hexadecimal original si cumple contraste mínimo en el tema activo;
+ * en caso contrario devuelve el token semántico seguro `var(--primary)`.
+ */
+export function colorMetaSeguro(
+  hex: string | null | undefined,
+  esOscuro: boolean,
+  fallback = 'var(--primary)',
+  minRatio = 3
+): string {
+  if (!hex || !HEX_VALIDO_RE.test(hex.trim())) return fallback;
+  return tieneContrasteMetaSuficiente(hex, esOscuro, minRatio) ? hex.trim() : fallback;
+}

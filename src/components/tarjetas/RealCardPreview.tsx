@@ -78,11 +78,11 @@ export const RealCardPreview: React.FC<RealCardPreviewProps> = ({
   
   // Resolver degradé refinado con iluminación ambiental sutil
   const { background, isDarkText, isGoldOrLight } = resolveModernCardBackground(color, billeteraNombre)
-  const textColor = isDarkText ? '#0F172A' : '#FFFFFF'
-  const labelColor = isDarkText ? 'rgba(15, 23, 42, 0.65)' : 'rgba(255, 255, 255, 0.7)'
+  const textColor = isDarkText ? 'var(--on-light-text)' : 'var(--on-dark-text)'
+  const labelColor = isDarkText ? 'var(--on-light-muted)' : 'var(--on-dark-muted)'
 
-  // Reglas de color para el logo de red
-  let shouldInvertNetworkLogo = false
+  // Reglas de contraste para el logo de red (placa semántica en lugar de filter: invert(1))
+  let shouldUseNetworkLightPlate = false
   let shouldApplyGrayscaleFilter = false
   if (red === 'visa') {
     const colorLower = (color || '').toLowerCase()
@@ -95,13 +95,13 @@ export const RealCardPreview: React.FC<RealCardPreviewProps> = ({
     const isGaliciaNormal = isGalicia && !isGoldCard && !isSilverCard && !isBlackCard
     
     if (isGaliciaNormal) {
-      shouldInvertNetworkLogo = true
+      shouldUseNetworkLightPlate = true
     } else if (isGoldCard || isSilverCard) {
-      shouldInvertNetworkLogo = false
+      shouldUseNetworkLightPlate = false
     } else if (isBlackCard) {
-      shouldInvertNetworkLogo = true
+      shouldUseNetworkLightPlate = true
     } else {
-      shouldInvertNetworkLogo = !isDarkText
+      shouldUseNetworkLightPlate = !isDarkText
     }
   } else if (red === 'mastercard') {
     const colorLower = (color || '').toLowerCase()
@@ -112,8 +112,8 @@ export const RealCardPreview: React.FC<RealCardPreviewProps> = ({
     }
   }
 
-  // Reglas de color para el logo de banco
-  let shouldInvertBankLogo = false
+  // Reglas de contraste para el logo de banco sobre tarjetas claras
+  let shouldDarkenBankLogo = false
   if (bankBrand?.id === 'galicia') {
     const colorLower = (color || '').toLowerCase()
     const nameLower = (titular || '').toLowerCase()
@@ -121,14 +121,14 @@ export const RealCardPreview: React.FC<RealCardPreviewProps> = ({
     const isSilverCard = colorLower.includes('#e5e4e2') || colorLower.includes('#b4b4b4') || colorLower.includes('#e2e8f0') || nameLower.includes('silver') || nameLower.includes('platinum') || nameLower.includes('platino')
     
     if (isGoldCard || isSilverCard) {
-      shouldInvertBankLogo = true
+      shouldDarkenBankLogo = true
     } else {
-      shouldInvertBankLogo = false
+      shouldDarkenBankLogo = false
     }
   }
 
   // Fondo con iluminación ambiental fina
-  const compositeBackground = `radial-gradient(ellipse at 25% 0%, rgba(255, 255, 255, 0.16) 0%, transparent 65%), ${background}`
+  const compositeBackground = `radial-gradient(ellipse at 25% 0%, var(--on-dark-surface) 0%, transparent 65%), ${background}`
   
   return (
     <div 
@@ -141,10 +141,7 @@ export const RealCardPreview: React.FC<RealCardPreviewProps> = ({
           <img
             src={bankLogoUrl}
             alt={billeteraNombre}
-            className={styles.bankLogoImg}
-            style={{
-              filter: shouldInvertBankLogo ? 'invert(1)' : 'none'
-            }}
+            className={`${styles.bankLogoImg}${shouldDarkenBankLogo ? ` ${styles.bankLogoOnLight}` : ''}`}
           />
         ) : (
           <div 
@@ -256,22 +253,17 @@ export const RealCardPreview: React.FC<RealCardPreviewProps> = ({
             <img 
               src={logo} 
               alt={red} 
-              className={`${styles.networkLogo}${red === 'amex' ? ` ${styles.networkLogoAmex}` : ''}`} 
-              style={{
-                filter: shouldInvertNetworkLogo 
-                  ? 'invert(1) brightness(2)' 
-                  : shouldApplyGrayscaleFilter 
-                    ? 'grayscale(1) brightness(2.2) contrast(1.4)' 
-                    : 'none'
-              }} 
+              className={[
+                styles.networkLogo,
+                red === 'amex' ? styles.networkLogoAmex : '',
+                shouldUseNetworkLightPlate ? styles.networkLogoPlate : '',
+                shouldApplyGrayscaleFilter ? styles.networkLogoMono : '',
+              ].filter(Boolean).join(' ')}
             />
           ) : (
             <span 
-              style={{
-                fontSize: '11px',
-                fontWeight: '800',
-                color: textColor
-              }}
+              className={styles.networkLogoFallback}
+              style={{ color: textColor }}
             >
               {(red || '').toUpperCase()}
             </span>

@@ -105,8 +105,8 @@
   position: relative;
   min-height: clamp(52px, 11vw, 64px);
   border-radius: clamp(11px, 2vw, 13px);
-  border: 1px solid var(--border-control);
-  background: var(--page);
+  border: none;
+  background: var(--surface-2);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -118,10 +118,9 @@
   -webkit-tap-highlight-color: transparent;
   opacity: 1;
   filter: none;
-  box-shadow: var(--elevation-none);
+  box-shadow: var(--elevation-xs);
   transition: transform var(--motion-popover) var(--ease-out),
               box-shadow var(--motion-popover) var(--ease-out),
-              border-color var(--motion-content) var(--ease-out),
               background var(--motion-content) var(--ease-out);
   font-family: 'Figtree', sans-serif;
   user-select: none;
@@ -129,28 +128,34 @@
   touch-action: manipulation;
 }
 
+:global([data-theme="dark"]) .catBtn,
+:global(.dark) .catBtn {
+  background: var(--surface-elevated);
+  box-shadow: var(--elevation-sm);
+}
+
 .catBtn:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: -2px;
 }
 
-/* Active Tile: elevación contenida sin distorsión de escala */
+/* Active Tile: relleno tintado elegante y elevación tonal sin aro perimetral */
 .catBtn[data-active="true"],
 .catBtn.catBtnActive {
   transform: translateY(-2px);
-  background: var(--surface);
-  border-color: var(--primary-border);
+  background: color-mix(in srgb, var(--primary) 12%, var(--surface));
+  border: none;
   z-index: 8;
-  box-shadow: var(--elevation-selection-carousel);
+  box-shadow: var(--elevation-sm);
 }
 
 :global([data-theme="dark"]) .catBtn[data-active="true"],
 :global([data-theme="dark"]) .catBtn.catBtnActive,
 :global(.dark) .catBtn[data-active="true"],
 :global(.dark) .catBtn.catBtnActive {
-  background: var(--surface-3);
-  border-color: var(--primary-border);
-  box-shadow: var(--elevation-selection-carousel);
+  background: color-mix(in srgb, var(--primary) 18%, var(--surface-3));
+  border: none;
+  box-shadow: var(--elevation-sm);
 }
 
 /* Tactile Spring Press */
@@ -320,8 +325,8 @@
   box-sizing: border-box;
   gap: clamp(4px, 0.95vw, 6px);
   padding: clamp(6px, 1vw, 8px) clamp(12px, 1.8vw, 16px);
-  background: var(--page);
-  border: 1px solid var(--border-control);
+  background: var(--surface-2);
+  border: none;
   border-radius: clamp(10px, 1.8vw, 12px);
   font-size: clamp(0.75rem, 0.6875rem + 0.2vw, 0.8125rem);
   font-weight: 600;
@@ -329,12 +334,18 @@
   cursor: pointer;
   outline: none;
   font-family: 'Figtree', sans-serif;
-  box-shadow: var(--elevation-none);
+  box-shadow: var(--elevation-xs);
   transition: transform var(--motion-popover) var(--ease-out), box-shadow var(--motion-popover) var(--ease-out), background var(--motion-popover) var(--ease-out), color var(--motion-popover) var(--ease-out);
   -webkit-tap-highlight-color: transparent;
   user-select: none;
   -webkit-user-select: none;
   touch-action: manipulation;
+}
+
+:global([data-theme="dark"]) .subcatChip,
+:global(.dark) .subcatChip {
+  background: var(--surface-elevated);
+  box-shadow: var(--elevation-sm);
 }
 
 .subcatChip::before {
@@ -351,7 +362,7 @@
 .subcatChip.subcatChipActive,
 .subcatChip[data-active="true"] {
   background: var(--primary-solid);
-  border-color: var(--primary-solid);
+  border: none;
   color: var(--primary-contrast);
   font-weight: 700;
   box-shadow: var(--elevation-sm);
@@ -416,9 +427,8 @@
 @media (hover: hover) and (pointer: fine) {
   .catBtn:hover:not([data-active="true"]):not(.catBtnActive) {
     transform: translateY(-1px);
-    border-color: var(--silver);
-    box-shadow: var(--elevation-xs);
-    background: var(--surface);
+    box-shadow: var(--elevation-sm);
+    background: var(--surface-alt);
   }
 
   .catBtn:hover .catIconWrapper {
@@ -430,10 +440,9 @@
   }
 
   .subcatChip:hover:not([data-active="true"]):not(.subcatChipActive) {
-    background: var(--surface);
+    background: var(--surface-alt);
     color: var(--text);
-    border-color: var(--silver);
-    box-shadow: var(--elevation-xs);
+    box-shadow: var(--elevation-sm);
     transform: translateY(-1px);
   }
 }

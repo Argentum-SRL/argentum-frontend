@@ -24,6 +24,8 @@ import type { Billetera } from '@/types'
 import { formatMonto, formatFecha, formatFechaCorta } from '@/utils/format'
 import { sileo } from 'sileo'
 import { useModal } from '@/hooks/useModal'
+import { useTheme } from '@/hooks/useTheme'
+import { colorMetaSeguro } from '@/styles/contraste'
 import { getErrorMessage } from '@/utils/errorMessages'
 import styles from './GoalDetailModal.module.css'
 import { nombreCuenta } from '@/lib/utils/cuentas.utils'
@@ -47,6 +49,8 @@ export default function GoalDetailModal({
   onSuccess
 }: GoalDetailModalProps) {
   const { open: openModal, confirm } = useModal()
+  const { theme } = useTheme()
+  const isDark = theme === 'dark'
   const [freshGoal, setFreshGoal] = useState<Goal | null>(null)
   const [showAllMovements, setShowAllMovements] = useState(false)
   const [togglingStatus, setTogglingStatus] = useState(false)
@@ -95,7 +99,8 @@ export default function GoalDetailModal({
   const excedente = Number(goal?.excedente ?? 0)
   const isCompleted = porcentaje >= 100 || goal?.estado === EstadoMeta.COMPLETADA
   const isPaused = goal?.estado === EstadoMeta.PAUSADA
-  const goalColor = goal?.color || 'var(--primary)'
+  const goalColor = colorMetaSeguro(goal?.color, isDark)
+  const esHexSeguro = goalColor.startsWith('#')
 
   // Sort movements newest first
   const sortedMovements = goal?.movimientos && goal.movimientos.length > 0
@@ -299,11 +304,11 @@ export default function GoalDetailModal({
               style={{
                 backgroundColor: isCompleted 
                   ? 'rgba(var(--success-rgb), 0.12)' 
-                  : (goal.color ? `${goal.color}15` : 'var(--surface-alt)'),
-                color: isCompleted ? 'var(--success)' : (goal.color || 'var(--primary)'),
+                  : (esHexSeguro ? `color-mix(in srgb, ${goalColor} 12%, transparent)` : 'var(--primary-subtle)'),
+                color: isCompleted ? 'var(--success)' : goalColor,
                 borderColor: isCompleted 
                   ? 'rgba(var(--success-rgb), 0.25)' 
-                  : (goal.color ? `${goal.color}30` : 'var(--border)')
+                  : (esHexSeguro ? `color-mix(in srgb, ${goalColor} 25%, transparent)` : 'var(--primary-border)')
               }}
             >
               {isCompleted ? (

@@ -6,6 +6,7 @@ import { useAnimatedPresence } from '@/hooks/useAnimatedPresence'
 import { POPOVER_EXIT_MS } from '@/utils/motionTimings'
 import { useDevolverFoco } from '@/hooks/useDevolverFoco'
 import { useViewport } from '@/hooks/useViewport'
+import { esColorClaro } from '@/styles/contraste'
 import styles from './ColorPicker.module.css'
 
 const VIEWPORT_MARGIN = 8
@@ -157,7 +158,7 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
                 <Check
                   size={size === 'mobile' ? 14 : 12}
                   strokeWidth={3}
-                  className={styles.checkIcon}
+                  className={esColorClaro(c) ? styles.checkIconOnLight : styles.checkIconOnDark}
                   aria-hidden="true"
                 />
               )}

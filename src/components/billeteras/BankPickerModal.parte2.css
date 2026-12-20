@@ -247,23 +247,25 @@
 
 :global([data-theme="dark"]) .categoryChip,
 :global(.dark) .categoryChip {
-  background: var(--surface-alt);
-  border-color: transparent;
+  background: var(--surface-elevated);
+  border: none;
   color: var(--text-2);
+  box-shadow: var(--elevation-xs);
 }
 
 :global([data-theme="dark"]) .categoryChip:hover,
 :global(.dark) .categoryChip:hover {
-  background: var(--surface);
+  background: var(--surface-alt);
   color: var(--text);
-  border-color: var(--border);
+  box-shadow: var(--elevation-sm);
 }
 
 :global([data-theme="dark"]) .categoryChipActive,
 :global(.dark) .categoryChipActive {
   background: var(--primary-solid);
   color: var(--primary-contrast);
-  border-color: var(--primary-solid);
+  border: none;
+  box-shadow: var(--elevation-sm);
 }
 
 /* ── Bank Color Mappings ───────────────────────────────────────────────────── */

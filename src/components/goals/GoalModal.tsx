@@ -17,6 +17,8 @@ import { getErrorMessage } from '@/utils/errorMessages'
 import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
 import { useAuth } from '@/hooks/useAuth'
 import { useBorrador } from '@/hooks/useBorrador'
+import { useTheme } from '@/hooks/useTheme'
+import { tieneContrasteMetaSuficiente } from '@/styles/contraste'
 import modalStyles from '@/components/ui/Modal/Modal.module.css'
 import fieldStyles from '@/components/ui/Field/Field.module.css'
 
@@ -101,6 +103,8 @@ export default function GoalModal({
   open, onClose, goal, sugerencia, onSuccess
 }: GoalModalProps) {
   const { usuario } = useAuth()
+  const { theme } = useTheme()
+  const isDark = theme === 'dark'
   const isEdit = !!goal
   const [state, dispatch] = useReducer(formReducer, initialState)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
@@ -441,6 +445,11 @@ export default function GoalModal({
                         value={color}
                         onChange={val => setField('color', val)}
                       />
+                      {!tieneContrasteMetaSuficiente(color, isDark) && (
+                        <p className={styles.fieldHint}>
+                          Ese color se ve poco en este tema; vamos a usar un tono legible al mostrar la meta.
+                        </p>
+                      )}
                     </div>
                   </div>
                 </div>

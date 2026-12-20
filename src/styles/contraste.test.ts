@@ -1,7 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ratioContraste } from './contraste';
+import {
+  colorMetaSeguro,
+  esColorClaro,
+  ratioContraste,
+  tieneContrasteMetaSuficiente,
+} from './contraste';
 
 const SRC_DIR = path.resolve(__dirname, '..');
 const INDEX_CSS = path.join(SRC_DIR, 'index.css');
@@ -93,5 +98,23 @@ describe('Contraste WCAG 2.2 (fase_k2_noche — Parte C)', () => {
     }
 
     expect(fallos).toEqual([]);
+  });
+
+  it('CO.4: paleta 2026 cumple WCAG AA en --primary Dark sobre --surface-3 y --silver Light sobre --surface-alt', () => {
+    expect(ratioContraste(oscuro['--primary'], oscuro['--surface-3'])).toBeGreaterThanOrEqual(4.5);
+    expect(ratioContraste(claro['--silver'], claro['--surface-alt'])).toBeGreaterThanOrEqual(4.5);
+    expect(ratioContraste(claro['--on-light-success'], '#FFFFFF')).toBeGreaterThanOrEqual(4.5);
+    expect(ratioContraste(claro['--on-light-warning'], '#FFFFFF')).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('CO.5: guardas de contraste para ColorPicker y metas protegen colores extremos', () => {
+    expect(esColorClaro('#EAB308')).toBe(true);
+    expect(esColorClaro('#0D2045')).toBe(false);
+    expect(tieneContrasteMetaSuficiente('#FFFFFF', false)).toBe(false);
+    expect(tieneContrasteMetaSuficiente('#0B0F17', true)).toBe(false);
+    expect(colorMetaSeguro('#FFFFFF', false)).toBe('var(--primary)');
+    expect(colorMetaSeguro('#0B0F17', true)).toBe('var(--primary)');
+    expect(colorMetaSeguro('#3B82F6', false)).toBe('#3B82F6');
+    expect(colorMetaSeguro('#3B82F6', true)).toBe('#3B82F6');
   });
 });

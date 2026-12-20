@@ -54,7 +54,7 @@ section[data-sileo-viewport][data-position] [data-sileo-toast] {
   box-sizing: border-box;
   border: none;
   border-radius: 22px;
-  background: var(--surface-3);
+  background: var(--surface-elevated);
   color: var(--text);
   font-family: inherit;
   text-align: center;
@@ -75,13 +75,6 @@ section[data-sileo-viewport][data-position] [data-sileo-toast][data-ready="true"
 section[data-sileo-viewport][data-position] [data-sileo-toast]:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
-}
-
-:root.dark section[data-sileo-viewport][data-position] [data-sileo-toast],
-:root[data-theme="dark"] section[data-sileo-viewport][data-position] [data-sileo-toast],
-.dark section[data-sileo-viewport][data-position] [data-sileo-toast],
-[data-theme="dark"] section[data-sileo-viewport][data-position] [data-sileo-toast] {
-  border: none;
 }
 
 /* Cabecera en flujo normal (anula posicionamiento absoluto y recorte de sileo) */

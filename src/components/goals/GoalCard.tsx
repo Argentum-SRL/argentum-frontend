@@ -10,6 +10,8 @@ import { Button } from '@/components/ui'
 import type { Goal } from '@/types/goals'
 import { EstadoMeta } from '@/types/goals'
 import { formatMonto, formatFechaCorta } from '@/utils/format'
+import { useTheme } from '@/hooks/useTheme'
+import { colorMetaSeguro } from '@/styles/contraste'
 import styles from './GoalCard.module.css'
 import { ahorradoDeMeta } from '@/lib/utils/metas.utils'
 
@@ -22,13 +24,15 @@ interface GoalCardProps {
 }
 
 export default function GoalCard({ goal, onContribute, onDetails }: GoalCardProps) {
+  const { theme } = useTheme()
+  const isDark = theme === 'dark'
   const objetivo = Number(goal.monto_objetivo || 1)
   const actual = ahorradoDeMeta(goal)
   const porcentaje = objetivo > 0 ? (actual / objetivo) * 100 : 0
   const restante = Number(goal.restante ?? 0)
   const isCompleted = porcentaje >= 100 || goal.estado === EstadoMeta.COMPLETADA
   const isPaused = goal.estado === EstadoMeta.PAUSADA
-  const goalColor = goal.color || 'var(--primary)'
+  const goalColor = colorMetaSeguro(goal.color, isDark)
   const [prevCompleted, setPrevCompleted] = useState(isCompleted)
   const [pulseComplete, setPulseComplete] = useState(false)
 
@@ -48,7 +52,7 @@ export default function GoalCard({ goal, onContribute, onDetails }: GoalCardProp
     }
   }, [porcentaje, isCompleted, goalColor])
 
-  // Avatar tint styling
+  // Avatar tint styling con guarda de contraste WCAG 2.2 AA
   const avatarStyle = useMemo(() => {
     if (isCompleted) {
       return {
@@ -57,12 +61,13 @@ export default function GoalCard({ goal, onContribute, onDetails }: GoalCardProp
         borderColor: 'rgba(var(--success-rgb), 0.25)'
       }
     }
+    const esHexSeguro = goalColor.startsWith('#')
     return {
-      backgroundColor: goal.color ? `${goal.color}15` : 'var(--surface-alt)',
-      color: goal.color || 'var(--primary)',
-      borderColor: goal.color ? `${goal.color}30` : 'var(--border)'
+      backgroundColor: esHexSeguro ? `color-mix(in srgb, ${goalColor} 12%, transparent)` : 'var(--primary-subtle)',
+      color: goalColor,
+      borderColor: esHexSeguro ? `color-mix(in srgb, ${goalColor} 25%, transparent)` : 'var(--primary-border)'
     }
-  }, [isCompleted, goal.color])
+  }, [isCompleted, goalColor])
 
   return (
     <div 

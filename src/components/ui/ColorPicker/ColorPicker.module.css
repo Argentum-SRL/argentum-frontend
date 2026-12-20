@@ -165,7 +165,17 @@
 }
 
 .checkIcon {
-  color: var(--primary-contrast);
+  color: var(--on-dark-text);
+  filter: var(--drop-shadow-xs);
+}
+
+.checkIconOnLight {
+  color: var(--on-light-text);
+  filter: none;
+}
+
+.checkIconOnDark {
+  color: var(--on-dark-text);
   filter: var(--drop-shadow-xs);
 }
 

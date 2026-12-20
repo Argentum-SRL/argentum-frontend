@@ -19,7 +19,7 @@
   min-height: 0;
   overflow: hidden;
   max-height: var(--modal-max-h);
-  background: var(--surface);
+  background: var(--surface-modal);
 }
 
 .slide {
@@ -280,7 +280,6 @@
 
 .cardDigitsInput::placeholder {
   color: var(--text-3);
-  opacity: 0.4;
 }
 
 .fieldHeader {
@@ -343,7 +342,6 @@
   color: var(--text-3);
   font-weight: 400;
   letter-spacing: normal;
-  opacity: 0.55;
 }
 
 .dateInput:focus {
@@ -492,6 +490,11 @@
   object-fit: contain;
 }
 
+.bankLogoOnLight {
+  filter: brightness(0);
+  opacity: 0.88;
+}
+
 .walletNamePreview {
   font-size: clamp(0.75rem, 0.55rem + 1.1cqi, 0.8125rem);
   font-weight: 800;
@@ -596,6 +599,22 @@
 
 .networkLogoAmex {
   height: clamp(22px, 9.5cqi, 34px);
+}
+
+.networkLogoPlate {
+  background: var(--card-preview-light-bg);
+  padding: 2px 6px;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+.networkLogoMono {
+  filter: grayscale(1) brightness(1.8) contrast(1.2);
+}
+
+.networkLogoFallback {
+  font-size: var(--text-xs);
+  font-weight: 800;
 }
 
 /* Swatches Grid */

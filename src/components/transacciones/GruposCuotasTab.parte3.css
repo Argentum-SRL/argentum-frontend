@@ -109,15 +109,6 @@
   scroll-padding-block: var(--scroll-fade-v);
 }
 
-.formBody::-webkit-scrollbar {
-  width: 4px;
-}
-
-.formBody::-webkit-scrollbar-thumb {
-  background: var(--surface-alt);
-  border-radius: 4px;
-}
-
 .formFields {
   padding: var(--modal-header-gap) var(--modal-pad-x) var(--modal-footer-gap); /* Separación oficial v3 */
   display: flex;

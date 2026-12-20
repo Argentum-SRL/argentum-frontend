@@ -183,4 +183,64 @@ describe('Prácticas responsive 2026 (cierre Bloque 1)', () => {
 
     expect(hallazgos).toEqual([])
   })
+
+  it('R26.5: scrollbars 100% invisibles en todo src/**/*.css (única excepción solo lectura: BalanceCard.module.css)', () => {
+    const hallazgos: string[] = []
+    const ceroCssRe = /^0(?:px|rem|em|%)?$/i
+
+    for (const abs of cssFiles) {
+      const rel = path.relative(ROOT_DIR, abs).replace(/\\/g, '/')
+      // Excepción explícita única: archivo de solo lectura intocable.
+      if (rel === BALANCE_CARD_CSS) continue
+
+      const css = fs.readFileSync(abs, 'utf-8')
+      const root = postcss.parse(css, { from: rel })
+
+      root.walkDecls((decl) => {
+        const prop = decl.prop.trim().toLowerCase()
+        const val = decl.value.trim().toLowerCase()
+        const line = decl.source?.start?.line ?? 0
+
+        if (prop === 'scrollbar-width' && val !== 'none') {
+          hallazgos.push(`${rel}:${line} declara scrollbar-width: ${decl.value.trim()} (solo se permite none)`)
+        }
+        if (prop === 'scrollbar-color') {
+          hallazgos.push(`${rel}:${line} declara scrollbar-color: ${decl.value.trim()} (prohibido)`)
+        }
+      })
+
+      root.walkRules((rule) => {
+        const line = rule.source?.start?.line ?? 0
+        const tieneThumbOTrack = rule.selectors.some((sel) =>
+          /::-webkit-scrollbar-(?:thumb|track)\b/i.test(sel),
+        )
+        if (tieneThumbOTrack) {
+          hallazgos.push(`${rel}:${line} usa selector prohibido ${rule.selector}`)
+          return
+        }
+
+        const esWebkitScrollbar = rule.selectors.some((sel) =>
+          /::-webkit-scrollbar(?![a-zA-Z0-9_-])/i.test(sel),
+        )
+        if (!esWebkitScrollbar) return
+
+        rule.walkDecls((decl) => {
+          const prop = decl.prop.trim().toLowerCase()
+          const val = decl.value.trim().toLowerCase()
+          const esPermitida =
+            (prop === 'display' && val === 'none') ||
+            ((prop === 'width' || prop === 'height') && ceroCssRe.test(val))
+
+          if (!esPermitida) {
+            const declLine = decl.source?.start?.line ?? line
+            hallazgos.push(
+              `${rel}:${declLine} [${rule.selector}] declara ${decl.prop}: ${decl.value.trim()} (solo se permite display: none o width/height: 0)`,
+            )
+          }
+        })
+      })
+    }
+
+    expect(hallazgos).toEqual([])
+  })
 })

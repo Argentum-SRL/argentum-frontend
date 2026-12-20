@@ -101,24 +101,6 @@
   flex: 1;
   padding: var(--modal-header-gap) var(--modal-pad-x) var(--modal-footer-gap); /* Separación oficial v3 */
   min-height: 0;
-  scrollbar-color: var(--surface-alt) transparent;
-}
-
-.formBody::-webkit-scrollbar {
-  width: 4px;
-}
-
-.formBody::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.formBody::-webkit-scrollbar-thumb {
-  background: var(--surface-alt);
-  border-radius: 4px;
-}
-
-.formBody::-webkit-scrollbar-thumb:hover {
-  background: var(--border);
 }
 
 .formBodyStep1,

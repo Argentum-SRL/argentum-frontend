@@ -208,15 +208,6 @@
   scroll-padding-block: var(--scroll-fade-v);
 }
 
-.content::-webkit-scrollbar {
-  width: 4px;
-}
-
-.content::-webkit-scrollbar-thumb {
-  background: var(--surface-alt);
-  border-radius: 4px;
-}
-
 .footer {
   padding: var(--modal-footer-pad-top) var(--modal-pad-x) var(--modal-footer-pad-bottom);
   display: flex;

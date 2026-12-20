@@ -404,29 +404,6 @@
   cursor: pointer;
 }
 
-/* Premium scrollbars */
-.list::-webkit-scrollbar,
-.barChartWrap::-webkit-scrollbar {
-  width: 6px;
-}
-.list::-webkit-scrollbar-track,
-.barChartWrap::-webkit-scrollbar-track {
-  background: transparent;
-}
-.list::-webkit-scrollbar-thumb,
-.barChartWrap::-webkit-scrollbar-thumb {
-  background: transparent;
-  border-radius:3px;
-}
-.list:hover::-webkit-scrollbar-thumb,
-.barChartWrap:hover::-webkit-scrollbar-thumb {
-  background: var(--border);
-}
-.list::-webkit-scrollbar-thumb:hover,
-.barChartWrap::-webkit-scrollbar-thumb:hover {
-  background: var(--text-3);
-}
-
 /* Bottom Sheet / Profile Menu for Mobile */
 .mobileAvatarBtn {
   background: none;

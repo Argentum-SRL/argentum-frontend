@@ -32,10 +32,7 @@ function listarArchivosFuente(dir: string, acc: string[] = []): string[] {
 }
 
 // Variables CSS externas o excepciones explícitas documentadas con motivo.
-const EXCEPCIONES_VARS_NO_DEFINIDAS: Record<string, string> = {
-  '--preview-color': 'Preexistente en BankPickerModal.parte1/2.css (usa fallback y data-color-hex define --custom-color)',
-  '--swatch-color': 'Preexistente en BankPickerModal.parte2.css (usa fallback y data-color-hex define --custom-color)',
-}
+const EXCEPCIONES_VARS_NO_DEFINIDAS: Record<string, string> = {}
 
 // Recolecta todas las variables CSS --* definidas en archivos de src/ (CSS y estilos inline/setProperty en TS/TSX).
 function recolectarVariablesDefinidas(archivos: string[]): Set<string> {

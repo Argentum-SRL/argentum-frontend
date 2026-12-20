@@ -165,15 +165,6 @@
   scroll-padding-block: var(--scroll-fade-v);
 }
 
-.pickerBody::-webkit-scrollbar {
-  width: 4px;
-}
-
-.pickerBody::-webkit-scrollbar-thumb {
-  background: var(--surface-alt);
-  border-radius: 4px;
-}
-
 /* Secciones de catálogo */
 .section {
   margin-bottom: var(--modal-block-gap);
@@ -393,15 +384,6 @@
   flex-direction: column;
   padding: 0;
   scroll-padding-block: var(--scroll-fade-v);
-}
-
-.formBody::-webkit-scrollbar {
-  width: 4px;
-}
-
-.formBody::-webkit-scrollbar-thumb {
-  background: var(--surface-alt);
-  border-radius: 4px;
 }
 
 /* Header del form */

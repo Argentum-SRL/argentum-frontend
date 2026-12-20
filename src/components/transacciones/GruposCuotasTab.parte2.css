@@ -12,15 +12,6 @@
   scroll-padding-block: var(--scroll-fade-v);
 }
 
-.detailScrollBody::-webkit-scrollbar {
-  width: 4px;
-}
-
-.detailScrollBody::-webkit-scrollbar-thumb {
-  background: var(--surface-alt);
-  border-radius: 4px;
-}
-
 .detailScrollBodyNoFooter {
   padding-bottom: var(--modal-footer-pad-bottom);
 }

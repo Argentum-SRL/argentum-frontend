@@ -407,33 +407,6 @@
   flex-direction: column;
 }
 
-/* Premium scrollbars */
-.movimientosList::-webkit-scrollbar,
-.tarjetasSection::-webkit-scrollbar {
-  width: 6px;
-}
-
-.movimientosList::-webkit-scrollbar-track,
-.tarjetasSection::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.movimientosList::-webkit-scrollbar-thumb,
-.tarjetasSection::-webkit-scrollbar-thumb {
-  background: transparent;
-  border-radius: 3px;
-}
-
-.movimientosList:hover::-webkit-scrollbar-thumb,
-.tarjetasSection:hover::-webkit-scrollbar-thumb {
-  background: var(--border);
-}
-
-.movimientosList::-webkit-scrollbar-thumb:hover,
-.tarjetasSection::-webkit-scrollbar-thumb:hover {
-  background: var(--text-3);
-}
-
 /* ── Botón Editar en Header (superficie translúcida sobre color del banco) ─ */
 .headerActions .headerEditSurface {
   background: var(--on-dark-surface);

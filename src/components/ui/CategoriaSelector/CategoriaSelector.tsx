@@ -99,7 +99,7 @@ export const CategoriaSelector: React.FC<CategoriaSelectorProps> = ({
             onSelectSubcategoria(res.subcategoria_id ?? '')
           }}
         >
-          <div className={styles.catGrid} role="group" aria-label="Categorías">
+          <div className={styles.categoriaGrid} role="group" aria-label="Categorías">
             {displayCategorias.map(cat => {
               const isActive = categoriaId === cat.id
               return (

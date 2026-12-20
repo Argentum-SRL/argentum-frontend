@@ -62,13 +62,6 @@
   border: none;
 }
 
-@media (min-width: 768px) {
-  .bottomScrim,
-  .mobileNav {
-    display: none;
-  }
-}
-
 .itemsWrapper {
   display: flex;
   align-items: center;
@@ -151,6 +144,13 @@
 }
 
 /* ── Accesibilidad: Transparencia Reducida, Alto Contraste y Movimiento Reducido ── */
+@media (min-width: 768px) {
+  .bottomScrim,
+  .mobileNav {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-transparency: reduce) {
   .mobileNav {
     background: var(--surface);

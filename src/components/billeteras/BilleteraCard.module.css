@@ -602,7 +602,6 @@
   }
 
   .wc.frontCard {
-    order: 99;
     transform: translateY(-16px);
     /* r03-ok: solapamiento intencional de tarjeta activa en la pila móvil */
     margin-bottom: -84px; /* space-ok: solapamiento geometrico de pila de tarjetas tipo Apple Wallet */

@@ -85,7 +85,7 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  overflow-x: hidden;
+  overflow-x: clip;
   padding: 16px 4px;
   scroll-padding-block: var(--scroll-fade-v);
   display: flex;
@@ -119,18 +119,6 @@
   margin: 0;
   padding: 0;
   width: 100%;
-}
-
-@media (min-width: 768px) {
-  .grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 1024px) {
-  .grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
 }
 
 /* Tarjeta horizontal compacta */
@@ -322,6 +310,18 @@
 
   .input {
     font-size: var(--control-font-mobile);
+  }
+}
+
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 

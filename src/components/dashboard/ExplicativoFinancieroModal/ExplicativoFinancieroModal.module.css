@@ -13,14 +13,6 @@
   max-height: var(--modal-max-h);
 }
 
-@media (max-width: 767.98px) {
-  .modalRoot {
-    max-width: 100%;
-    border-radius:20px 20px 0 0;
-    max-height: var(--modal-max-h);
-  }
-}
-
 /* ── Header ── */
 .header {
   display: flex;
@@ -180,6 +172,14 @@
   border-radius:8px;
   background: var(--surface-alt);
   border: 1px dashed var(--border);
+}
+
+@media (max-width: 767.98px) {
+  .modalRoot {
+    max-width: 100%;
+    border-radius:20px 20px 0 0;
+    max-height: var(--modal-max-h);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

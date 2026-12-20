@@ -21,13 +21,6 @@
   min-width: 0;
 }
 
-@media (min-width: 768px) {
-  .aviso {
-    padding: 16px 20px;
-    border-radius: 16px;
-  }
-}
-
 .icono {
   flex-shrink: 0;
   margin-top: 2px;
@@ -42,4 +35,11 @@
   color: var(--text-2);
   white-space: pre-line;
   overflow-wrap: anywhere;
+}
+
+@media (min-width: 768px) {
+  .aviso {
+    padding: 16px 20px;
+    border-radius: 16px;
+  }
 }

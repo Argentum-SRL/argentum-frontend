@@ -103,13 +103,6 @@
   box-shadow: var(--elevation-xs);
 }
 
-@media (hover: hover) and (pointer: fine) {
-
-  .historyItem:hover {
-  transform: translateY(-2px);
-  }
-}
-
 .itemHeader {
   display: flex;
   justify-content: space-between;
@@ -192,6 +185,12 @@
   font-weight: 900;
   line-height: var(--leading-tight);
   color: var(--text);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .historyItem:hover {
+    transform: translateY(-2px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

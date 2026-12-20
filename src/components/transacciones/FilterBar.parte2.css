@@ -211,13 +211,6 @@
   outline-offset: 2px;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .accountsTrigger:hover {
-    background: var(--surface);
-    border-color: transparent;
-  }
-}
-
 .accountsTrigger.triggerActive {
   background: var(--surface);
   border-color: transparent;
@@ -495,6 +488,13 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .accountsTrigger:hover {
+    background: var(--surface);
+    border-color: transparent;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

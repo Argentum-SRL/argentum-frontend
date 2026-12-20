@@ -110,7 +110,7 @@
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
-  overflow-x: hidden;
+  overflow-x: clip;
   padding: 12px 4px;
   scroll-padding-block: var(--scroll-fade-v-sm);
   box-sizing: border-box;

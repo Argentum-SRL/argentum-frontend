@@ -23,14 +23,6 @@
   box-shadow: var(--elevation-sm);
 }
 
-@media (max-width: 767.98px) {
-  .sectionCard {
-    padding: 16px;
-    border-radius: 16px;
-    gap: 12px;
-  }
-}
-
 .headerRow {
   display: flex;
   flex-direction: column;
@@ -84,19 +76,6 @@
 
 .filterWrap {
   width: 100%;
-}
-
-@media (min-width: 768px) {
-  .headerRow {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .filterWrap {
-    width: min(280px, 100%);
-    flex-shrink: 0;
-  }
 }
 
 .desktopTableWrap {
@@ -193,4 +172,25 @@
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+@media (max-width: 767.98px) {
+  .sectionCard {
+    padding: 16px;
+    border-radius: 16px;
+    gap: 12px;
+  }
+}
+
+@media (min-width: 768px) {
+  .headerRow {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .filterWrap {
+    width: min(280px, 100%);
+    flex-shrink: 0;
+  }
 }

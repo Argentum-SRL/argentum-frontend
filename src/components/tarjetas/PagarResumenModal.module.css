@@ -91,7 +91,7 @@
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
-  overflow-x: hidden;
+  overflow-x: clip;
   scroll-padding-block: var(--scroll-fade-v);
   padding: var(--modal-header-gap) var(--modal-pad-x) var(--modal-footer-gap); /* Separación oficial v3 */
   width: 100%;
@@ -492,17 +492,6 @@
   margin-top: var(--space-2xs);
 }
 
-/* ── Responsive Mobile ───────────────────────────────────────────────────── */
-@media (max-width: 767.98px) {
-  .modalHeader {
-    padding: var(--space-lg) var(--modal-pad-x) 0; /* Sin bottom para respetar --modal-header-gap */
-  }
-  
-  .montoHeroAmountDisplay {
-    font-size: 26px;
-  }
-}
-
 /* ── Excedente / Pago Mayor que Total ────────────────────────────────────── */
 .excedenteCard {
   background: var(--surface-alt);
@@ -595,6 +584,17 @@
 .excedenteCategoriaSelectorWrap {
   padding-top: 8px;
   border-top: 1px dashed var(--border);
+}
+
+/* ── Responsive Mobile ───────────────────────────────────────────────────── */
+@media (max-width: 767.98px) {
+  .modalHeader {
+    padding: var(--space-lg) var(--modal-pad-x) 0; /* Sin bottom para respetar --modal-header-gap */
+  }
+
+  .montoHeroAmountDisplay {
+    font-size: 26px;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {

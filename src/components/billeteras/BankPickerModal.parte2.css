@@ -30,12 +30,6 @@
   border-color: var(--border-control);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .colorSwatch:hover {
-  transform: scale(1.15);
-  }
-}
-
 /* ── Panel de configuración inteligente & interactivo ─────────────────────── */
 .settingsCardsList {
   display: flex;
@@ -368,6 +362,12 @@
 
   .bankInitialText {
     font-size: clamp(0.6875rem, 0.5982rem + 0.4464vw, 0.8125rem);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .colorSwatch:hover {
+    transform: scale(1.15);
   }
 }
 

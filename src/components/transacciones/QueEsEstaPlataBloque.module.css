@@ -125,12 +125,6 @@
   background: var(--error-bg);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .deleteBodyBtn {
-    transition: none;
-  }
-}
-
 .modalBody {
   display: flex;
   flex-direction: column;
@@ -143,5 +137,11 @@
   font-size: 0.9375rem;
   color: var(--text-1);
   line-height: 1.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deleteBodyBtn {
+    transition: none;
+  }
 }
 

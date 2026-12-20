@@ -198,32 +198,71 @@ describe('Trinquete de puntos de corte y defectos (FS2B)', () => {
     expect(timePopover).not.toMatch(/\bwidth\s*:\s*\d{3}px/)
   })
 
-  it('T-A7: Tailwind CSS retirado (sin config ni imports) y ningún TSX usa prefijos responsive de Tailwind', () => {
+  it('T-A7: Tailwind CSS retirado (sin config ni imports) y ningún TSX usa prefijos responsive ni clases utilitarias sueltas de Tailwind', () => {
     // Verificar que tailwind.config.js y postcss.config.js fueron retirados y index.css no importa tailwindcss
     expect(fs.existsSync(path.join(ROOT_DIR, 'tailwind.config.js'))).toBe(false)
     expect(fs.existsSync(path.join(ROOT_DIR, 'postcss.config.js'))).toBe(false)
     const indexCss = fs.readFileSync(path.join(SRC_DIR, 'index.css'), 'utf-8')
     expect(indexCss).not.toMatch(/@import\s+["']tailwindcss\//)
 
-    // Verificar que ningún TSX (no test) usa prefijos responsive de Tailwind
+    // Verificar que ningún TSX (no test) usa prefijos responsive ni clases utilitarias Tailwind sueltas en className
     const tsxFiles = walkFiles(SRC_DIR, ['.tsx'])
       .filter((f) => !f.endsWith('.test.tsx') && !f.endsWith('.spec.tsx'))
       .sort()
     const prohibidos: string[] = []
     const twPrefixRe = /(?:^|[\s"'`])(?:xs|sm|md|lg|xl|2xl):[a-z[!]/g
 
+    // Patrón de clases utilitarias típicas de Tailwind que quedarían como clases muertas sin motor Tailwind
+    const TW_UTILITY_TOKEN_RE = new RegExp(
+      '^(?:' +
+        'flex|inline-flex|grid|inline-grid|block|inline-block|hidden|' +
+        'flex-(?:row|col|wrap|nowrap|1|auto|initial|none)|' +
+        'items-(?:start|end|center|baseline|stretch)|' +
+        'justify-(?:start|end|center|between|around|evenly)|' +
+        '(?:gap|gap-x|gap-y|space-x|space-y)-(?:\\d+(?:\\.5)?|px|\\[.+\\])|' +
+        '(?:p|px|py|pt|pr|pb|pl|m|mx|my|mt|mr|mb|ml)-(?:auto|\\d+(?:\\.5)?|px|\\[.+\\])|' +
+        '(?:w|h|min-w|min-h|max-w|max-h)-(?:full|screen|auto|fit|min|max|\\d+(?:\\/\\d+)?|\\[.+\\])|' +
+        'text-(?:xs|sm|base|lg|xl|[2-9]xl|left|center|right|justify|\\[.+\\])|' +
+        'font-(?:thin|extralight|light|normal|medium|semibold|bold|extrabold|black)|' +
+        'rounded(?:-(?:none|sm|md|lg|xl|2xl|3xl|full))?|' +
+        'border-(?:\\d+|t|r|b|l|x|y|solid|dashed|dotted|none)|' +
+        'bg-(?:white|black|transparent|current|slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)(?:-\\d{2,3})?|' +
+        'overflow-(?:auto|hidden|clip|visible|scroll)|' +
+        'overflow-[xy]-(?:auto|hidden|clip|visible|scroll)|' +
+        'cursor-(?:pointer|default|not-allowed|grab|grabbing)' +
+      ')$'
+    )
+
+    // Extrae los literales estáticos dentro de className="..." o className={`...`} (excluyendo ${...} de CSS Modules)
+    const classNameStaticRe = /\bclassName\s*=\s*(?:"([^"]*)"|'([^']*)'|\{\s*`([^`]*)`\s*\})/g
+
     for (const abs of tsxFiles) {
       const rel = path.relative(ROOT_DIR, abs).replace(/\\/g, '/')
-      const lines = fs.readFileSync(abs, 'utf-8').split(/\r?\n/)
+      const content = fs.readFileSync(abs, 'utf-8')
+      const lines = content.split(/\r?\n/)
       lines.forEach((line, idx) => {
         const trimmed = line.trim()
         if (trimmed.startsWith('//') || trimmed.startsWith('*') || trimmed.startsWith('/*')) return
         twPrefixRe.lastIndex = 0
         const match = twPrefixRe.exec(line)
         if (match) {
-          prohibidos.push(`${rel}:${idx + 1} -> ${match[0].trim()}`)
+          prohibidos.push(`${rel}:${idx + 1} -> prefijo Tailwind ${match[0].trim()}`)
         }
       })
+
+      // Revisar tokens literales dentro de className (ignorando expresiones ${...} de CSS Modules)
+      classNameStaticRe.lastIndex = 0
+      let cm: RegExpExecArray | null
+      while ((cm = classNameStaticRe.exec(content)) !== null) {
+        const raw = cm[1] ?? cm[2] ?? (cm[3] ?? '').replace(/\$\{[^}]*\}/g, ' ')
+        const tokens = raw.split(/\s+/).filter(Boolean)
+        const lineNum = content.slice(0, cm.index).split(/\r?\n/).length
+        for (const tok of tokens) {
+          if (TW_UTILITY_TOKEN_RE.test(tok)) {
+            prohibidos.push(`${rel}:${lineNum} -> clase utilitaria Tailwind suelta "${tok}"`)
+          }
+        }
+      }
     }
 
     expect(prohibidos).toEqual([])

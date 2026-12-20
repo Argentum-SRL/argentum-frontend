@@ -143,22 +143,6 @@
   opacity: 1;
 }
 
-@media (hover: hover) {
-  .row .rowDeleteAction {
-    opacity: 0;
-  }
-
-  .row:hover .rowDeleteAction,
-  .row .rowDeleteAction:focus-visible {
-    opacity: 0.7;
-  }
-
-  .row:hover .rowDeleteAction:hover,
-  .row .rowDeleteAction:focus-visible {
-    opacity: 1;
-  }
-}
-
 /* ── Cross-currency & Exchange Styles ── */
 .exchangeBadge {
   font-size: 11px;
@@ -289,6 +273,23 @@
     line-height: var(--leading-normal);
   }
 }
+
+@media (hover: hover) {
+  .row .rowDeleteAction {
+    opacity: 0;
+  }
+
+  .row:hover .rowDeleteAction,
+  .row .rowDeleteAction:focus-visible {
+    opacity: 0.7;
+  }
+
+  .row:hover .rowDeleteAction:hover,
+  .row .rowDeleteAction:focus-visible {
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .row,
   .rowClickable {

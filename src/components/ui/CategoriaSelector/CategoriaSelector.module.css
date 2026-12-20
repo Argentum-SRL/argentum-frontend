@@ -91,7 +91,7 @@
 }
 
 /* ── Category Grid & Brand Tiles (Vibrant & High Contrast) ───────────────── */
-.catGrid {
+.categoriaGrid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   grid-auto-rows: 1fr;

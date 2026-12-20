@@ -9,6 +9,123 @@ const SRC_DIR = path.join(ROOT_DIR, 'src')
 // Lista cerrada de excepciones de cascada con motivo (esperada vacía).
 const EXCEPCIONES_CASCADA: Record<string, string> = {}
 
+// Archivos de solo lectura intocables eximidos del orden estricto de @media al final.
+const ARCHIVOS_SOLO_LECTURA_MEDIA = new Set([
+  'src/components/dashboard/BalanceCard/BalanceCard.module.css',
+  'src/components/ui/SegmentedControl.module.css',
+])
+
+/**
+ * Escanea un archivo CSS mediante conteo real de llaves (ignorando comentarios /* ... * /
+ * y bloques @keyframes/@supports/@container/@property/@font-face/@import) y reporta si
+ * aparece alguna regla base top-level DESPUÉS de un bloque @media dentro del mismo archivo.
+ */
+function detectarReglasBasePostMedia(css: string, rel: string): string[] {
+  // Reemplazar comentarios preservando saltos de línea para mantener números de línea exactos
+  const limpio = css.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '))
+  const hallazgos: string[] = []
+
+  let i = 0
+  const n = limpio.length
+  let line = 1
+  let primerMediaLinea: number | null = null
+  let primerMediaCabecera = ''
+
+  while (i < n) {
+    // Saltar espacios en blanco y punto y coma sueltos
+    while (i < n && (/\s/.test(limpio[i]) || limpio[i] === ';')) {
+      if (limpio[i] === '\n') line++
+      i++
+    }
+    if (i >= n) break
+
+    const startLine = line
+    let header = ''
+    let inString: string | null = null
+
+    // Leer cabecera de la sentencia o regla hasta '{' o ';'
+    while (i < n) {
+      const ch = limpio[i]
+      if (ch === '\n') line++
+      if (inString) {
+        header += ch
+        if (ch === '\\' && i + 1 < n) {
+          i++
+          header += limpio[i]
+        } else if (ch === inString) {
+          inString = null
+        }
+        i++
+        continue
+      }
+      if (ch === '"' || ch === "'") {
+        inString = ch
+        header += ch
+        i++
+        continue
+      }
+      if (ch === ';' || ch === '{') {
+        break
+      }
+      header += ch
+      i++
+    }
+
+    const trimmedHeader = header.replace(/\s+/g, ' ').trim()
+
+    if (i >= n) break
+
+    if (limpio[i] === ';') {
+      // At-rule sin bloque (ej. @import, @charset)
+      i++
+      continue
+    }
+
+    // Bloque delimitado por llaves con conteo real de profundidad
+    if (limpio[i] === '{') {
+      i++
+      let depth = 1
+      inString = null
+      while (i < n && depth > 0) {
+        const ch = limpio[i]
+        if (ch === '\n') line++
+        if (inString) {
+          if (ch === '\\' && i + 1 < n) {
+            i++
+          } else if (ch === inString) {
+            inString = null
+          }
+          i++
+          continue
+        }
+        if (ch === '"' || ch === "'") {
+          inString = ch
+        } else if (ch === '{') {
+          depth++
+        } else if (ch === '}') {
+          depth--
+        }
+        i++
+      }
+
+      if (/^@media\b/i.test(trimmedHeader)) {
+        if (primerMediaLinea === null) {
+          primerMediaLinea = startLine
+          primerMediaCabecera = trimmedHeader
+        }
+      } else if (/^@(?:(?:-webkit-)?keyframes|supports|container|property|font-face|layer)\b/i.test(trimmedHeader)) {
+        // At-rules top-level ignoradas para el control de reglas base post-@media
+      } else if (trimmedHeader.length > 0 && primerMediaLinea !== null) {
+        hallazgos.push(
+          `${rel}:${startLine} regla base [${trimmedHeader}] después de ${primerMediaCabecera} (L${primerMediaLinea})`,
+        )
+      }
+    }
+  }
+
+  return hallazgos
+}
+
 function walkCssFiles(dir: string, acc: string[] = []): string[] {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     if (entry.name === 'node_modules' || entry.name === 'dist' || entry.name === '.git') continue
@@ -188,5 +305,19 @@ describe('Cascada de @media en CSS (FC1)', () => {
 
   it('EXCEPCIONES_CASCADA se mantiene vacía', () => {
     expect(Object.keys(EXCEPCIONES_CASCADA)).toEqual([])
+  })
+
+  it('B6: ningún archivo CSS editable declara reglas base top-level después de un bloque @media', () => {
+    const todosCss = walkCssFiles(SRC_DIR)
+    const hallazgos: string[] = []
+
+    for (const absPath of todosCss) {
+      const rel = path.relative(ROOT_DIR, absPath).replace(/\\/g, '/')
+      if (ARCHIVOS_SOLO_LECTURA_MEDIA.has(rel)) continue
+      const css = fs.readFileSync(absPath, 'utf-8')
+      hallazgos.push(...detectarReglasBasePostMedia(css, rel))
+    }
+
+    expect(hallazgos).toEqual([])
   })
 })

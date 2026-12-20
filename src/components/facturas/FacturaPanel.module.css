@@ -81,12 +81,6 @@
   cursor: not-allowed;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .btnBorrar {
-    transition: none;
-  }
-}
-
 .autoPagadaBox {
   display: flex;
   flex-direction: column;
@@ -124,4 +118,10 @@
   justify-content: center;
   letter-spacing: 0.02em;
   line-height: 1.2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btnBorrar {
+    transition: none;
+  }
 }

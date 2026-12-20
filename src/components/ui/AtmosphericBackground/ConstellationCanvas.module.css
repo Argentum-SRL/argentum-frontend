@@ -33,21 +33,6 @@
   opacity: 0.85;
 }
 
-@media (max-width: 767.98px) {
-  .ambientGlow {
-    top: 10%;
-    right: -12%;
-    width: 68vw;
-    height: 68vw;
-    min-width: 240px;
-    min-height: 240px;
-    opacity: 0.4;
-  }
-  .ambientGlowHero {
-    opacity: 0.5;
-  }
-}
-
 /* ── Lienzo Vectorial de Precisión ───────────────────────────────────────── */
 .skySvg {
   position: absolute;
@@ -72,17 +57,6 @@
   display: block;
   overflow: visible;
   shape-rendering: geometricPrecision;
-}
-
-@media (max-width: 1023.98px) {
-  .constellationAuthPanel {
-    top: auto;
-    left: 24px;
-    right: 24px;
-    bottom: 16px;
-    width: calc(100% - 48px);
-    height: clamp(76px, calc(50% - 224px), 176px);
-  }
 }
 
 /* ── Micro-titileo astronómico desincronizado (muy sutil) ───────────────── */
@@ -141,6 +115,33 @@
   100% {
     opacity: 0.85;
     transform: scale(1.1);
+  }
+}
+
+/* ── Media queries consolidadas ─────────────────────────────────────────── */
+@media (max-width: 1023.98px) {
+  .constellationAuthPanel {
+    top: auto;
+    left: 24px;
+    right: 24px;
+    bottom: 16px;
+    width: calc(100% - 48px);
+    height: clamp(76px, calc(50% - 224px), 176px);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .ambientGlow {
+    top: 10%;
+    right: -12%;
+    width: 68vw;
+    height: 68vw;
+    min-width: 240px;
+    min-height: 240px;
+    opacity: 0.4;
+  }
+  .ambientGlowHero {
+    opacity: 0.5;
   }
 }
 

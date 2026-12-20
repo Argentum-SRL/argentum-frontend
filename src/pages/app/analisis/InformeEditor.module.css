@@ -162,7 +162,7 @@
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
   scroll-padding-block: var(--scroll-fade-v);
@@ -286,12 +286,6 @@
   transition: background-color var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out);
 }
 
-@media (hover: hover) {
-  .moduloOption:hover {
-    background: var(--surface);
-  }
-}
-
 .moduloOption:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: -2px;
@@ -405,6 +399,12 @@
 
   .moduloOption {
     padding: var(--space-md);
+  }
+}
+
+@media (hover: hover) {
+  .moduloOption:hover {
+    background: var(--surface);
   }
 }
 

@@ -156,12 +156,6 @@
   z-index: 1;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .presetBtn:hover {
-    transform: translateY(-0.5px) scale(1.03);
-  }
-}
-
 .presetBtnActive {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
@@ -319,6 +313,12 @@
     content: '';
     position: absolute;
     inset: -6px;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .presetBtn:hover {
+    transform: translateY(-0.5px) scale(1.03);
   }
 }
 

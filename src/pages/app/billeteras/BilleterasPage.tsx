@@ -248,6 +248,13 @@ export default function BilleterasPage() {
     () => tarjetasPorBilletera(billeterasActivas, contenedores),
     [billeterasActivas, contenedores]
   )
+  // En celular la pila tipo Apple Wallet muestra la tarjeta activa al frente (última en el DOM para alinear orden visual y foco)
+  const tarjetasVisibles = useMemo(() => {
+    if (!esCelular || !frontCardId) return tarjetas
+    const idx = tarjetas.findIndex((t) => t.cuenta.id === frontCardId)
+    if (idx === -1 || idx === tarjetas.length - 1) return tarjetas
+    return [...tarjetas.slice(0, idx), ...tarjetas.slice(idx + 1), tarjetas[idx]]
+  }, [tarjetas, esCelular, frontCardId])
   const avisosDeUnion = contenedores.filter(
     (c) => c.aviso_union_pendiente && c.puede_separar
   )
@@ -560,7 +567,7 @@ export default function BilleterasPage() {
             <EstadoVacio onCrear={openCrearModal} />
           ) : (
             <div className={`${styles.grid} ${styles.contentIn}`}>
-              {tarjetas.map(({ cuenta: b, contenedor }) => (
+              {tarjetasVisibles.map(({ cuenta: b, contenedor }) => (
                 <BilleteraCard
                   key={contenedor?.id ?? b.id}
                   billetera={b}

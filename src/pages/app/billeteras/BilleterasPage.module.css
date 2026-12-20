@@ -156,6 +156,10 @@
   flex-shrink: 0;
 }
 
+.contentIn {
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
+}
+
 @media (max-width: 767.98px) {
   .grid > *:not(button) {
     /* r03-ok: solapamiento intencional para pila de tarjetas tipo billetera real */
@@ -207,10 +211,6 @@
   .grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-}
-
-.contentIn {
-  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 /* ── Reduced motion ────────────────────────────────────────────────────────── */

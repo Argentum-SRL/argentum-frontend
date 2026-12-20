@@ -17,13 +17,6 @@
   width: 100%;
 }
 
-@media (min-width: 1024px) {
-  .summaryContainerMulti {
-    flex-direction: row;
-    align-items: stretch;
-  }
-}
-
 /* ── Tarjeta Principal (Design System Card) ─────────────────────── */
 .card {
   background: var(--surface);
@@ -205,6 +198,7 @@
   border-radius: 14px;
   padding: var(--space-lg);
   box-shadow: var(--elevation-none);
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 .emptyIconCircle {
@@ -265,8 +259,11 @@
   }
 }
 
-.emptyCard {
-  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
+@media (min-width: 1024px) {
+  .summaryContainerMulti {
+    flex-direction: row;
+    align-items: stretch;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

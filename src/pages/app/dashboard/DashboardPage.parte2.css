@@ -276,6 +276,10 @@
   white-space: nowrap;
 }
 
+.itemLeader {
+  display: none;
+}
+
 .pagoRight {
   display: flex;
   flex-direction: column;
@@ -482,15 +486,13 @@
   /* Guía visual discreta en escritorio entre concepto y monto para eliminar el abismo blanco */
   .listItem .itemMeta,
   .pagoItem .itemMeta {
-    order: 1;
     flex: 0 1 auto;
     min-width: 0;
   }
 
-  .listItem::after,
-  .pagoItem::after {
-    content: '';
-    order: 2;
+  .listItem .itemLeader,
+  .pagoItem .itemLeader {
+    display: block;
     flex: 1 1 16px;
     min-width: 16px;
     height: 1px;
@@ -501,7 +503,6 @@
 
   .listItem .itemAmount,
   .pagoItem .pagoRight {
-    order: 3;
     flex-shrink: 0;
   }
 }

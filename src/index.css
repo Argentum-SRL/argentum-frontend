@@ -76,6 +76,11 @@ button {
   background-image: none;
 }
 
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]) {
+  cursor: pointer;
+}
+
 p, h1, h2, h3, h4, h5, h6 {
   overflow-wrap: break-word;
 }
@@ -681,20 +686,6 @@ select:-webkit-autofill:active {
   transition: background-color 5000s var(--ease-move) 0s;
 }
 
-@media (max-width: 767.98px) {
-  html, body {
-    overflow-x: clip;
-    max-width: 100%;
-  }
-
-  /* Prevenir auto-zoom de iOS Safari en campos de formulario (requiere mínimo 16px, excluyendo inputs de monto hero) */
-  input:not([type="checkbox"]):not([type="radio"]):not([class*="montoHero"]):not([class*="Hero"]),
-  select,
-  textarea {
-    font-size: 16px !important;
-  }
-}
-
 /* ── Crisp, High-Definition SVG Vector Rendering & Micro-interactions ── */
 
 /* 1. Force crisp subpixel geometric precision for all vector icons */
@@ -709,6 +700,20 @@ svg {
 /* 2. Base transform-origin para SVGs estáticos */
 svg:not(.animate-spin):not([data-no-animate]) {
   transform-origin: center center;
+}
+
+@media (max-width: 767.98px) {
+  html, body {
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
+  /* Prevenir auto-zoom de iOS Safari en campos de formulario (requiere mínimo 16px, excluyendo inputs de monto hero) */
+  input:not([type="checkbox"]):not([type="radio"]):not([class*="montoHero"]):not([class*="Hero"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

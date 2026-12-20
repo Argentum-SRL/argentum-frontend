@@ -8,12 +8,6 @@
   box-sizing: border-box;
 }
 
-@media (min-width: 768px) {
-  .container {
-    gap: var(--module-gap-desktop, 24px);
-  }
-}
-
 /* ── Form wrapper styled like Modal ── */
 .formContainer {
   background: var(--surface);
@@ -122,13 +116,6 @@
 
 .dropzone:hover .uploadIcon {
   color: var(--primary);
-}
-
-@media (hover: hover) and (pointer: fine) {
-
-  .dropzone:hover .uploadIcon {
-  transform: translateY(-2px);
-  }
 }
 
 .uploadTitle {
@@ -479,6 +466,18 @@
   }
   .blockingCard {
     padding: 20px 16px;
+  }
+}
+
+@media (min-width: 768px) {
+  .container {
+    gap: var(--module-gap-desktop, 24px);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dropzone:hover .uploadIcon {
+    transform: translateY(-2px);
   }
 }
 

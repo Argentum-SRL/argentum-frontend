@@ -23,12 +23,6 @@
   gap: 16px;
 }
 
-@media (min-width: 768px) {
-  .columnsGrid {
-    grid-template-columns: 1.15fr 1fr;
-  }
-}
-
 .catalogColumn,
 .dropColumn {
   display: flex;
@@ -162,36 +156,6 @@
   content: '';
   position: absolute;
   inset: -5px 0;
-}
-
-@media (max-width: 767.98px) {
-  .introBanner {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 8px;
-  }
-
-  .catHeaderBar {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 8px;
-  }
-
-  .catQuickBtns {
-    width: 100%;
-    display: flex;
-    gap: 8px;
-  }
-
-  .addWholeCatBtn,
-  .splitSubsBtn {
-    min-height: 44px;
-    height: 44px;
-    flex: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
 }
 
 .addWholeCatBtn:hover,
@@ -362,6 +326,42 @@
 .chipSubType {
   font-size: 0.6875rem;
   color: var(--text-3);
+}
+
+@media (max-width: 767.98px) {
+  .introBanner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .catHeaderBar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .catQuickBtns {
+    width: 100%;
+    display: flex;
+    gap: 8px;
+  }
+
+  .addWholeCatBtn,
+  .splitSubsBtn {
+    min-height: 44px;
+    height: 44px;
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+@media (min-width: 768px) {
+  .columnsGrid {
+    grid-template-columns: 1.15fr 1fr;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

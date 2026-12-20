@@ -588,18 +588,6 @@
   font-weight: 600;
 }
 
-@media (max-width: 767.98px) {
-  .summaryCard {
-    padding: var(--space-lg);
-    border-radius: 14px;
-    gap: var(--space-md);
-  }
-
-  .heroTotalValue {
-    font-size: clamp(1rem, 0.9554rem + 0.2232vw, 1.0625rem);
-  }
-}
-
 .summarySlideNext {
   animation: summarySlideNext var(--motion-content) var(--ease-out) backwards;
 }
@@ -627,6 +615,18 @@
   to {
     opacity: 1;
     transform: translateX(0);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .summaryCard {
+    padding: var(--space-lg);
+    border-radius: 14px;
+    gap: var(--space-md);
+  }
+
+  .heroTotalValue {
+    font-size: clamp(1rem, 0.9554rem + 0.2232vw, 1.0625rem);
   }
 }
 

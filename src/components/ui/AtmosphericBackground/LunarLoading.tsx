@@ -32,7 +32,7 @@ export interface LunarLoadingProps {
   autoRotate?: boolean
   /** Intervalo en milisegundos entre rotaciones (por defecto 3600ms) */
   rotationInterval?: number
-  /** Ocupar pantalla completa (100vw × 100vh) */
+  /** Ocupar pantalla completa (position: fixed con inset: 0 al 100% del viewport) */
   fullScreen?: boolean
   /** Nivel de z-index del contenedor */
   zIndex?: number

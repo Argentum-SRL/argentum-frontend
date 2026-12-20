@@ -712,7 +712,7 @@ export default function FilterBar({
             {walletPresence.shouldRender && (
               <div
                 ref={walletPopoverRef}
-                className={`${styles.popover} ${styles.popoverDesktopOnly}`}
+                className={styles.popover}
                 data-placement="bottom"
                 data-closing={walletPresence.isClosing ? 'true' : undefined}
                 onAnimationEnd={walletPresence.onAnimationEnd}
@@ -772,7 +772,7 @@ export default function FilterBar({
             {catPresence.shouldRender && (
               <div
                 ref={catPopoverRef}
-                className={`${styles.popover} ${styles.popoverDesktopOnly} ${styles.catPopover}`}
+                className={`${styles.popover} ${styles.catPopover}`}
                 data-placement="bottom"
                 data-closing={catPresence.isClosing ? 'true' : undefined}
                 onAnimationEnd={catPresence.onAnimationEnd}
@@ -826,7 +826,7 @@ export default function FilterBar({
             {datePresence.shouldRender && (
               <div
                 ref={datePopoverRef}
-                className={`${styles.popover} ${styles.popoverDesktopOnly} ${styles.popoverRight}`}
+                className={`${styles.popover} ${styles.popoverRight}`}
                 data-placement="bottom"
                 data-closing={datePresence.isClosing ? 'true' : undefined}
                 onAnimationEnd={datePresence.onAnimationEnd}
@@ -871,7 +871,7 @@ export default function FilterBar({
               {monedaPresence.shouldRender && (
                 <div
                   ref={monedaPopoverRef}
-                  className={`${styles.popover} ${styles.popoverDesktopOnly} ${styles.popoverRight}`}
+                  className={`${styles.popover} ${styles.popoverRight}`}
                   data-placement="bottom"
                   data-closing={monedaPresence.isClosing ? 'true' : undefined}
                   onAnimationEnd={monedaPresence.onAnimationEnd}
@@ -921,7 +921,7 @@ export default function FilterBar({
           )}
 
           {hasActiveFilters && (
-            <button type="button" className={`${styles.clearBtn} ${styles.desktopOnlyBtn}`} onClick={onClear}>
+            <button type="button" className={styles.clearBtn} onClick={onClear}>
               Limpiar filtros
             </button>
           )}

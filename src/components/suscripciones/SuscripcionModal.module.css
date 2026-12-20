@@ -160,7 +160,7 @@
 .pickerBody {
   flex: 1;
   overflow-y: auto;
-  overflow-x: hidden;
+  overflow-x: clip;
   padding: 16px var(--modal-pad-x) var(--modal-footer-gap);
   scroll-padding-block: var(--scroll-fade-v);
 }
@@ -222,12 +222,6 @@
 .pickerCard:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 1px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .pickerCard:hover {
-    transform: translateY(-1px);
-  }
 }
 
 .pickerCard:active {
@@ -379,7 +373,7 @@
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
-  overflow-x: hidden;
+  overflow-x: clip;
   display: flex;
   flex-direction: column;
   padding: 0;
@@ -572,6 +566,39 @@
   width: 100%;
 }
 
+/* ── Dark Mode ──────────────────────────────────────────────────────────────── */
+:global([data-theme="dark"]) .pickerCard,
+:global(.dark) .pickerCard {
+  background: var(--surface-alt);
+  border-color: transparent;
+}
+
+:global([data-theme="dark"]) .pickerCard:hover,
+:global(.dark) .pickerCard:hover {
+  background: var(--surface);
+}
+
+:global([data-theme="dark"]) .categoryChip,
+:global(.dark) .categoryChip {
+  background: var(--surface-alt);
+  border-color: transparent;
+  color: var(--text-2);
+}
+
+:global([data-theme="dark"]) .categoryChip:hover,
+:global(.dark) .categoryChip:hover {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+:global([data-theme="dark"]) .categoryChipActive,
+:global(.dark) .categoryChipActive {
+  background: var(--primary-solid);
+  color: var(--primary-contrast);
+  border-color: var(--primary-solid);
+}
+
 /* ── Mobile ─────────────────────────────────────────────────────────────────── */
 @media (max-width: 767.98px) {
   .modal {
@@ -666,37 +693,10 @@
   }
 }
 
-/* ── Dark Mode ──────────────────────────────────────────────────────────────── */
-:global([data-theme="dark"]) .pickerCard,
-:global(.dark) .pickerCard {
-  background: var(--surface-alt);
-  border-color: transparent;
-}
-
-:global([data-theme="dark"]) .pickerCard:hover,
-:global(.dark) .pickerCard:hover {
-  background: var(--surface);
-}
-
-:global([data-theme="dark"]) .categoryChip,
-:global(.dark) .categoryChip {
-  background: var(--surface-alt);
-  border-color: transparent;
-  color: var(--text-2);
-}
-
-:global([data-theme="dark"]) .categoryChip:hover,
-:global(.dark) .categoryChip:hover {
-  background: var(--surface);
-  color: var(--text);
-  border-color: var(--border);
-}
-
-:global([data-theme="dark"]) .categoryChipActive,
-:global(.dark) .categoryChipActive {
-  background: var(--primary-solid);
-  color: var(--primary-contrast);
-  border-color: var(--primary-solid);
+@media (hover: hover) and (pointer: fine) {
+  .pickerCard:hover:not(:active) {
+    transform: translateY(-1px);
+  }
 }
 
 /* ── Reduced motion ─────────────────────────────────────────────────────────── */

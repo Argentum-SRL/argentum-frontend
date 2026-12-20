@@ -33,14 +33,6 @@
   box-sizing: border-box;
 }
 
-@media (max-width: 767.98px) {
-  .card {
-    padding: var(--space-lg);
-    border-radius: 16px;
-    gap: var(--space-md);
-  }
-}
-
 .rowsStack {
   display: flex;
   flex-direction: column;
@@ -91,6 +83,14 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-lg);
   width: 100%;
+}
+
+@media (max-width: 767.98px) {
+  .card {
+    padding: var(--space-lg);
+    border-radius: 16px;
+    gap: var(--space-md);
+  }
 }
 
 @media (min-width: 768px) {

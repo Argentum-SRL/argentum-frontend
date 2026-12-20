@@ -55,7 +55,6 @@ export default function PageSummaryBar({
   className = '',
 }: PageSummaryBarProps) {
   const { esCelular } = useViewport();
-  const hideOnMobile = mobileVariant === 'none' || mobileVariant === 'strip';
   const stripItems = mobileItems ?? items;
   const stripNotice = mobileNotice ?? items.find((i) => i.notice)?.notice;
   const stripFooter = mobileFooter ?? footer;
@@ -106,7 +105,11 @@ export default function PageSummaryBar({
     );
   }
 
-  const desktopItems = items.map((item, index) => {
+  const orderedItems = esCelular
+    ? [...items.filter((item) => item.highlight), ...items.filter((item) => !item.highlight)]
+    : items;
+
+  const desktopItems = orderedItems.map((item, index) => {
     const colorClass = getDesktopToneClass(item.tone ?? 'default');
     const hasNotice = Boolean(item.notice);
 
@@ -161,8 +164,8 @@ export default function PageSummaryBar({
   return (
     <div
       className={`${styles.container} ${
-        hideOnMobile ? styles.hideMobile : ''
-      } ${footer ? styles.containerWithFooter : ''} ${className}`.trim()}
+        footer ? styles.containerWithFooter : ''
+      } ${className}`.trim()}
     >
       {footer ? (
         <>

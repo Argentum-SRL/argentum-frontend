@@ -47,12 +47,6 @@
   background: var(--primary);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .reopenControlsBtn:hover {
-    transform: translateY(-1px);
-  }
-}
-
 /* ── Floating Control Dock (Glassmorphism sobrio) ───────────────────────── */
 .controlDock {
   position: fixed;
@@ -571,6 +565,12 @@
     /* space-ok: despeje inferior de 140px para dock flotante movil de controles admin */
     padding: calc(env(safe-area-inset-top, 0px) + var(--mobile-top-clearance, 48px)) 16px calc(env(safe-area-inset-bottom, 0px) + 140px);
     align-items: flex-start;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .reopenControlsBtn:hover {
+    transform: translateY(-1px);
   }
 }
 

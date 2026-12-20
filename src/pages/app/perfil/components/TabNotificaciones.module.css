@@ -88,15 +88,6 @@
   box-sizing: border-box;
 }
 
-@media (min-width: 1024px) {
-  .mainGrid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: stretch;
-    gap: var(--space-xl);
-  }
-}
-
 .cardStack {
   display: flex;
   flex-direction: column;
@@ -370,6 +361,15 @@
 
   .timeInputWrapper :global(input) {
     font-size: 16px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .mainGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: var(--space-xl);
   }
 }
 

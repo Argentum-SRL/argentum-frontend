@@ -149,56 +149,6 @@
   text-align: left;
 }
 
-/* Divisores en modo grilla compacto (< 768px) */
-@media (max-width: 767.98px) {
-  .container.hideMobile {
-    display: none;
-  }
-
-  .container .item:nth-child(odd) {
-    border-right: 1px solid var(--border-color);
-  }
-
-  .container .item:nth-child(1):nth-last-child(n+3),
-  .container .item:nth-child(2):nth-last-child(n+2) {
-    border-bottom: 1px solid var(--border-color);
-  }
-
-  .container .item.itemWithNotice {
-    grid-column: 1 / -1;
-    border-right: none;
-    border-bottom: 1px solid var(--border-color);
-    gap: var(--space-sm);
-  }
-}
-
-/* Si hay ítem destacado en grilla compacta, ocupa el ancho completo arriba */
-@container (max-width: 679px) {
-  .container .item.itemHighlight {
-    grid-column: 1 / -1;
-    order: -1;
-    border-right: none;
-    border-bottom: 1px solid var(--border-color);
-    padding: var(--space-md) var(--space-lg);
-  }
-}
-
-/* Contenedor ultra-compacto (< 360px): 1 columna vertical */
-@container (max-width: 359px) {
-  .container {
-    grid-template-columns: 1fr;
-    padding: 0;
-  }
-
-  .container .item {
-    border-right: none;
-  }
-
-  .container .item:not(:last-child) {
-    border-bottom: 1px solid var(--border-color);
-  }
-}
-
 .colorGreen {
   color: var(--on-dark-success);
 }
@@ -359,6 +309,52 @@
   color: var(--error);
 }
 
+/* Divisores en modo grilla compacto (< 768px) */
+@media (max-width: 767.98px) {
+  .container .item:nth-child(odd) {
+    border-right: 1px solid var(--border-color);
+  }
+
+  .container .item:nth-child(1):nth-last-child(n+3),
+  .container .item:nth-child(2):nth-last-child(n+2) {
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .container .item.itemWithNotice {
+    grid-column: 1 / -1;
+    border-right: none;
+    border-bottom: 1px solid var(--border-color);
+    gap: var(--space-sm);
+  }
+}
+
+/* Si hay ítem destacado en grilla compacta, ocupa el ancho completo arriba */
+@container (max-width: 679px) {
+  .container .item.itemHighlight {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    border-right: none;
+    border-bottom: 1px solid var(--border-color);
+    padding: var(--space-md) var(--space-lg);
+  }
+}
+
+/* Contenedor ultra-compacto (< 360px): 1 columna vertical */
+@container (max-width: 359px) {
+  .container {
+    grid-template-columns: 1fr;
+    padding: 0;
+  }
+
+  .container .item {
+    border-right: none;
+  }
+
+  .container .item:not(:last-child) {
+    border-bottom: 1px solid var(--border-color);
+  }
+}
+
 /* Contenedores amplios (>= 768px): Fila horizontal fluida con divisores verticales */
 @media (min-width: 768px) {
   .container {
@@ -388,7 +384,6 @@
     padding: 0 clamp(8px, 1.8cqi, 24px);
     border-right: none;
     border-bottom: none;
-    order: 0;
     justify-content: flex-start;
   }
 

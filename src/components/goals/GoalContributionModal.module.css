@@ -80,19 +80,19 @@
   flex-direction: column;
   min-height: 0;
   overflow-y: auto;
-  overflow-x: hidden;
+  overflow-x: clip;
   scroll-padding-block: var(--scroll-fade-v);
 }
 
 .formBodyStep1 {
   overflow-y: auto;
-  overflow-x: hidden;
+  overflow-x: clip;
   scroll-padding-block: var(--scroll-fade-v);
 }
 
 .formBodyStep2 {
   overflow-y: auto;
-  overflow-x: hidden;
+  overflow-x: clip;
   padding-right: var(--modal-pad-x);
   scroll-padding-block: var(--scroll-fade-v);
 }

@@ -298,6 +298,7 @@ const SuscripcionesPage: React.FC = () => {
           {/* Capa 1: Logos Flotantes con profundidad */}
           <div className={styles.logosLayer}>
             {FLOATING_ITEMS.map((item, i) => {
+              if (esCelular && !item.mt) return null
               const src = item.subcatName
                 ? getSubcategoriaVisual(item.subcatName)?.iconSrc
                 : item.brandId
@@ -319,7 +320,7 @@ const SuscripcionesPage: React.FC = () => {
                   src={src}
                   alt={item.label}
                   style={style}
-                  className={`${styles.logoFlotante} ${styles[item.size]} ${!item.mt ? styles.hideMobile : ''}`}
+                  className={`${styles.logoFlotante} ${styles[item.size]}`}
                   onError={(e) => {
                     e.currentTarget.style.display = 'none'
                   }}

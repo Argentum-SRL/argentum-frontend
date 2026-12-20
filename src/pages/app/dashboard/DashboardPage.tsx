@@ -838,6 +838,7 @@ export default function DashboardPage() {
                               <p className={styles.itemSub}>{fechaTxt}</p>
                             )}
                           </div>
+                          <span className={styles.itemLeader} aria-hidden="true" />
                           <div className={styles.pagoRight}>
                             <div className={styles.itemAmount}>{formatMonto(p.monto, p.moneda)}</div>
                             {isFacturaPagada ? (
@@ -969,6 +970,7 @@ export default function DashboardPage() {
                               </span>
                             </p>
                           </div>
+                          <span className={styles.itemLeader} aria-hidden="true" />
                           {(() => {
                             const isEspejoReintegro = Boolean(
                               m.iconos?.includes('reintegro') ||

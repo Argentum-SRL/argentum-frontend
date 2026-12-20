@@ -446,10 +446,6 @@
     --dy3: -2px;
   }
 
-  .logosLayer .hideMobile {
-    display: none;
-  }
-
   .far {
     width: clamp(20px, calc(17.1429px + 0.8929vw), 24px);
     height: clamp(20px, calc(17.1429px + 0.8929vw), 24px);

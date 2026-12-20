@@ -25,7 +25,7 @@
   flex-direction: column;
   max-height: 280px;
   overflow-y: auto;
-  overflow-x: hidden;
+  overflow-x: clip;
   scroll-padding-block: var(--scroll-fade-v-sm);
   width: 100%;
   box-sizing: border-box;

@@ -4,7 +4,7 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  overflow-x: hidden;
+  overflow-x: clip;
   padding: var(--modal-header-gap) var(--modal-pad-x) var(--modal-footer-gap);
   display: flex;
   flex-direction: column;

@@ -300,6 +300,10 @@
   color: var(--text);
 }
 
+.contentIn {
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
+}
+
 @media (max-width: 767.98px) {
   .page {
     padding-top: calc(
@@ -337,10 +341,6 @@
   .desktopSurface {
     padding: calc(24px + var(--alto-sin-conexion, 0px)) 48px 20px;
   }
-}
-
-.contentIn {
-  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 @media (prefers-reduced-motion: reduce) {

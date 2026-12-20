@@ -45,7 +45,7 @@
   gap: var(--modal-field-gap); /* Separación estándar entre campos */
   min-height: 0;
   overflow-y: auto;
-  overflow-x: hidden;
+  overflow-x: clip;
   scroll-padding-block: var(--scroll-fade-v);
 }
 

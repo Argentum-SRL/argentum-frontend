@@ -79,20 +79,6 @@
   user-select: none;
 }
 
-@media (hover: hover) {
-  .barItem.clickable:hover {
-    background-color: var(--surface-alt);
-  }
-
-  .barItem.clickable:hover .barName {
-    color: var(--text);
-  }
-
-  .barItem.clickable:hover .barIconWrap {
-    transform: scale(1.08);
-  }
-}
-
 .barItem.clickable:active {
   background-color: var(--surface-alt);
   transform: scale(0.985);
@@ -352,6 +338,20 @@
 
   .whatsappBannerHero .whatsappBannerArrow {
     color: var(--primary-light);
+  }
+}
+
+@media (hover: hover) {
+  .barItem.clickable:hover {
+    background-color: var(--surface-alt);
+  }
+
+  .barItem.clickable:hover .barName {
+    color: var(--text);
+  }
+
+  .barItem.clickable:hover .barIconWrap {
+    transform: scale(1.08);
   }
 }
 

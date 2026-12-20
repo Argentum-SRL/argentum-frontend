@@ -312,11 +312,11 @@ describe('Reglas responsive de componentes compartidos src/components/ui (F1)', 
     expect(fallos).toEqual([])
   })
 
-  it('U8: CategoriaSelector.module.css .catGrid define grid-auto-rows: 1fr', () => {
+  it('U8: CategoriaSelector.module.css .categoriaGrid define grid-auto-rows: 1fr', () => {
     const catCss = stripCssComments(
       fs.readFileSync(path.join(UI_DIR, 'CategoriaSelector/CategoriaSelector.module.css'), 'utf-8')
     )
-    const gridMatch = catCss.match(/\.catGrid\s*\{([^}]*)\}/)
+    const gridMatch = catCss.match(/\.categoriaGrid\s*\{([^}]*)\}/)
     expect(gridMatch).not.toBeNull()
     expect(gridMatch![1]).toMatch(/grid-auto-rows\s*:\s*1fr\b/)
   })

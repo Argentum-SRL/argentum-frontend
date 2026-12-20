@@ -237,7 +237,7 @@
   flex-direction: column;
   gap: var(--space-sm);
   overflow-y: auto;
-  overflow-x: hidden;
+  overflow-x: clip;
   min-height: 0;
   scroll-padding-block: var(--scroll-fade-v-sm);
 }

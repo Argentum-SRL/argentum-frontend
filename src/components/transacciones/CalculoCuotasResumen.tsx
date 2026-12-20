@@ -144,7 +144,7 @@ export const CalculoCuotasResumen = memo(function CalculoCuotasResumen({
       {/* 1. Selector de Cantidad de Cuotas (Presets primarios + Otra) */}
       <div className={styles.planSelectorSection} role="group" aria-labelledby={cuotasLabelId}>
         <span id={cuotasLabelId} className={styles.fieldLabel}>¿En cuántas cuotas?</span>
-        <div className={styles.planGrid}>
+        <div className={styles.cuotasGrid}>
           {[1, 3, 6, 12].map((n) => {
             const isSelected = !isCustomCuotas && cantidadCuotas === n
             const planN = planMap.get(n)

@@ -244,9 +244,11 @@ describe('Prácticas responsive 2026 (cierre Bloque 1)', () => {
     expect(hallazgos).toEqual([])
   })
 
-  it('R26.6: cero selectores de ocultamiento cruzado por viewport (.desktopOnly, .mobileOnly, .onlyDesktop, .onlyMobile, .hideOnMobile, .hideOnDesktop) en src/**/*.css', () => {
+  it('R26.6: cero selectores de ocultamiento cruzado por viewport (.desktopOnly*, .mobileOnly*, .onlyDesktop*, .onlyMobile*, .hideMobile*, .hideOnMobile*, .hideDesktop*, .hideOnDesktop*) en src/**/*.css', () => {
     const CLASE_DOBLE_MONTAJE_RE =
-      /\.(?:desktopOnly|mobileOnly|onlyDesktop|onlyMobile|hideOnMobile|hideOnDesktop)(?![a-zA-Z0-9_-])/i
+      /\.(?:desktopOnly|mobileOnly|onlyDesktop|onlyMobile|hideMobile|hideOnMobile|hideDesktop|hideOnDesktop)[a-zA-Z0-9_-]*/i
+    const CLASE_OCULTAMIENTO_SUFIJO_RE =
+      /\.[a-zA-Z0-9_-]*(?:desktopOnly|mobileOnly|onlyDesktop|onlyMobile|hideMobile|hideOnMobile|hideDesktop|hideOnDesktop)[a-zA-Z0-9_-]*/i
     const hallazgos: string[] = []
 
     for (const abs of cssFiles) {
@@ -255,10 +257,69 @@ describe('Prácticas responsive 2026 (cierre Bloque 1)', () => {
       const root = postcss.parse(css, { from: rel })
 
       root.walkRules((rule) => {
+        let ocultaConDisplayNone = false
+        rule.walkDecls(/^display$/i, (decl) => {
+          if (decl.value.trim().toLowerCase() === 'none') {
+            ocultaConDisplayNone = true
+          }
+        })
+
         for (const sel of rule.selectors) {
-          if (CLASE_DOBLE_MONTAJE_RE.test(sel)) {
+          if (CLASE_DOBLE_MONTAJE_RE.test(sel) || (ocultaConDisplayNone && CLASE_OCULTAMIENTO_SUFIJO_RE.test(sel))) {
             const line = rule.source?.start?.line ?? 0
             hallazgos.push(`${rel}:${line} usa selector de doble montaje prohibido: ${sel.trim()}`)
+          }
+        }
+      })
+    }
+
+    expect(hallazgos).toEqual([])
+  })
+
+  it('R26.7: cero usos de la propiedad CSS order: en src/**/*.css (WCAG 2.4.3 — orden visual alineado con DOM/foco)', () => {
+    // Excepción explícita únicamente para archivos de solo lectura intocables (ninguno la usa hoy).
+    const SOLO_LECTURA = new Set([
+      BALANCE_CARD_CSS,
+      'src/components/ui/SegmentedControl.module.css',
+    ])
+    const hallazgos: string[] = []
+
+    for (const abs of cssFiles) {
+      const rel = path.relative(ROOT_DIR, abs).replace(/\\/g, '/')
+      if (SOLO_LECTURA.has(rel)) continue
+      const css = fs.readFileSync(abs, 'utf-8')
+      const root = postcss.parse(css, { from: rel })
+
+      root.walkDecls(/^order$/i, (decl) => {
+        const line = decl.source?.start?.line ?? 0
+        const rule = decl.parent && decl.parent.type === 'rule' ? decl.parent.selector : ''
+        hallazgos.push(`${rel}:${line} [${rule}] order: ${decl.value.trim()}`)
+      })
+    }
+
+    expect(hallazgos).toEqual([])
+  })
+
+  it('R26.8: todo clamp(...) en font-size o custom properties tipográficas (--*-size, --text-*, --fs-*) incluye rem en el término preferido (WCAG 1.4.4)', () => {
+    const PROP_TIPOGRAFICA_RE = /^(?:font-size|--[a-z0-9_-]*-size|--text-[a-z0-9_-]+|--fs-[a-z0-9_-]+)$/i
+    const hallazgos: string[] = []
+
+    for (const abs of cssFiles) {
+      const rel = path.relative(ROOT_DIR, abs).replace(/\\/g, '/')
+      // Excepción permanente solo lectura.
+      if (rel === BALANCE_CARD_CSS) continue
+      const css = fs.readFileSync(abs, 'utf-8')
+      const root = postcss.parse(css, { from: rel })
+
+      root.walkDecls(PROP_TIPOGRAFICA_RE, (decl) => {
+        if (!/clamp\s*\(/i.test(decl.value)) return
+        const clamps = extraerArgumentosClamp(decl.value)
+        for (const [, preferido] of clamps) {
+          if (!/\d(?:\.\d+)?rem\b/i.test(preferido)) {
+            const line = decl.source?.start?.line ?? 0
+            hallazgos.push(
+              `${rel}:${line} -> ${decl.prop}: ${decl.value.trim()} (término preferido sin rem: ${preferido})`,
+            )
           }
         }
       })

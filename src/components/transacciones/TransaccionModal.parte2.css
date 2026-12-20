@@ -75,7 +75,7 @@
   gap: 4px;
 }
 
-.planGrid {
+.cuotasGrid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
   gap: var(--space-sm);
@@ -103,12 +103,6 @@
   border-color: var(--border);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .planOptionCard:not(.planOptionCardActive):hover {
-    transform: translateY(-1px);
-  }
-}
-
 .planOptionCard.planOptionCardActive {
   background: var(--surface);
   border-color: var(--primary-border);
@@ -132,8 +126,14 @@
 }
 
 @media (max-width: 767.98px) {
-  .planGrid {
+  .cuotasGrid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .planOptionCard:not(.planOptionCardActive):hover {
+    transform: translateY(-1px);
   }
 }
 

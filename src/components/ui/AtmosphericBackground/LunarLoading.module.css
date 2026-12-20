@@ -131,21 +131,6 @@
   transition: opacity var(--motion-chart) var(--ease-out), transform var(--motion-chart) var(--ease-out), background 0.5s var(--ease-out); /* motion-ok: transicion atmosferica lenta de corona lunar */
 }
 
-@media (max-width: 767.98px) {
-  .container {
-    padding-top: calc(env(safe-area-inset-top, 0px) + var(--mobile-top-clearance, 48px));
-  }
-  .moonFrame {
-    width: 150px;
-    height: 150px;
-    margin-bottom: 20px;
-  }
-  .coronaHalo {
-    width: 130px;
-    height: 130px;
-  }
-}
-
 /* ── Contenedor de la Luna Principal ─────────────────────────────────────── */
 .moonWrapper {
   position: relative;
@@ -203,6 +188,21 @@
 .taglineFading {
   opacity: 0;
   transform: translateY(-4px);
+}
+
+@media (max-width: 767.98px) {
+  .container {
+    padding-top: calc(env(safe-area-inset-top, 0px) + var(--mobile-top-clearance, 48px));
+  }
+  .moonFrame {
+    width: 150px;
+    height: 150px;
+    margin-bottom: 20px;
+  }
+  .coronaHalo {
+    width: 130px;
+    height: 130px;
+  }
 }
 
 /* ── Accesibilidad: prefers-reduced-motion ───────────────────────────────── */

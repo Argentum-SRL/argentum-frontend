@@ -309,10 +309,6 @@
   text-decoration: underline;
 }
 
-.desktopOnlyBtn {
-  display: none;
-}
-
 /* ── Search Container (Desktop) ──────────────────────── */
 .searchContainerDesktop {
   display: none;
@@ -402,10 +398,6 @@
   left: auto;
   right: 0;
   transform-origin: top right;
-}
-
-.popoverDesktopOnly {
-  display: none;
 }
 
 .popoverTitleRow {
@@ -531,10 +523,6 @@
     min-width: 0;
   }
 
-  .desktopOnlyBtn {
-    display: inline-block;
-  }
-
   .searchContainerDesktop {
     position: relative;
     display: flex;
@@ -547,10 +535,6 @@
   .searchContainerDesktop:focus-within,
   .searchContainerDesktop[data-has-value="true"] {
     width: 195px;
-  }
-
-  .popoverDesktopOnly {
-    display: block;
   }
 }
 

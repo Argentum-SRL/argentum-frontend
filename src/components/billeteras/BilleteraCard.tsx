@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, memo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Edit2, Archive, DollarSign, Plus, Trash2, RotateCcw, TrendingUp, Star } from '@/components/ui/icons'
 import type { Billetera, Contenedor } from '@/types'
+import { DEFAULT_WALLET_BG, EFECTIVO_BG } from '@/lib/constants/banks'
 import {
   bancoDeCuenta,
   getBankById,
@@ -42,11 +43,6 @@ function tipoVisible(b: Billetera): string {
   if (tipo === 'apartado') return 'Apartado'
   if (tipo === 'inversion') return 'Inversión'
   return b.es_efectivo ? 'Efectivo' : 'Cuenta'
-}
-
-const EFECTIVO_BG: Record<'ARS' | 'USD', string> = {
-  ARS: 'linear-gradient(135deg, #1A3D28 0%, #0D2A1A 100%)',
-  USD: 'linear-gradient(135deg, #0C3D48 0%, #051E26 100%)',
 }
 
 const BilleteraCard = memo(({ 
@@ -107,7 +103,7 @@ const BilleteraCard = memo(({
   } else if (bank?.colorPrimario) {
     background = bank.colorPrimario
   } else {
-    background = 'linear-gradient(135deg, #0D2045 0%, #061228 100%)'
+    background = DEFAULT_WALLET_BG
   }
 
   const isLight = !bank || bank.colorTexto === 'white'

@@ -16,6 +16,7 @@ import { useAuth } from '@/hooks/useAuth'
 import tarjetaService from '@/services/tarjeta.service'
 import { RED_LABEL } from '@/lib/utils/tarjeta.utils'
 import { nombreTarjetaAGuardar, ultimos4DesdeNombre } from '@/utils/tarjetas'
+import { EFECTIVO_BG } from '@/lib/constants/banks'
 import { sortBilleteras, bancoDeCuenta } from '@/lib/utils/billeteras.utils'
 import type { Billetera, TarjetaCredito, TarjetaCreditoCreate } from '@/types'
 import BilleteraCard from '@/components/billeteras/BilleteraCard'
@@ -75,11 +76,6 @@ const PREMIUM_COLORS_HEX: Record<string, string> = {
   'linear-gradient(135deg, #1A1A1B 0%, #000000 100%)': '#1A1A1B',
   'linear-gradient(135deg, #0D2045 0%, #061228 100%)': '#1E3A8A',
   'linear-gradient(135deg, #EC0000 0%, #B30000 100%)': '#BE123C',
-}
-
-const EFECTIVO_BG: Record<'ARS' | 'USD', string> = {
-  ARS: 'linear-gradient(135deg, #166534 0%, #14532D 100%)',
-  USD: 'linear-gradient(135deg, #155E75 0%, #164E63 100%)',
 }
 
 function getBilleteraColor(billetera: Billetera | undefined): string {

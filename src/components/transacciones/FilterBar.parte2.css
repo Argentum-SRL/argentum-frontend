@@ -423,6 +423,13 @@
   color: var(--text-2);
 }
 
+img.bankIconMini {
+  background: var(--logo-plate-bg);
+  border: 1px solid var(--logo-plate-border);
+  padding: var(--space-2xs);
+  box-sizing: border-box;
+}
+
 .accountName {
   font-size: 13px;
   font-weight: 500;

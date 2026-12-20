@@ -262,7 +262,7 @@
   border-radius: 8px;
   display: block;
   background: var(--logo-plate-bg);
-  border: none;
+  border: 1px solid var(--logo-plate-border);
   padding: 2px;
   box-sizing: border-box;
 }
@@ -281,8 +281,13 @@
 .bankInitialText {
   font-size: 13px;
   font-weight: 700;
-  color: var(--bank-color, var(--primary));
+  color: var(--bank-color-light, var(--primary));
   line-height: 1;
+}
+
+:global([data-theme="dark"]) .bankInitialText,
+:global(.dark) .bankInitialText {
+  color: var(--bank-color-dark, var(--primary));
 }
 
 /* Botón "Otra billetera" */

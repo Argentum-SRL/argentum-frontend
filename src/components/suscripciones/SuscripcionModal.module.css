@@ -254,7 +254,7 @@
   justify-content: center;
   flex-shrink: 0;
   background: var(--logo-plate-bg);
-  border: none;
+  border: 1px solid var(--logo-plate-border);
   border-radius: 10px;
   padding: 2px;
   box-sizing: border-box;

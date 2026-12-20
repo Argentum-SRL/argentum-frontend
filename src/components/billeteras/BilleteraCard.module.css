@@ -85,6 +85,7 @@
   padding: 2px;
   border-radius: 50%;
   background: var(--logo-plate-bg);
+  border: 1px solid var(--logo-plate-border);
   box-sizing: border-box;
   display: block;
 }
@@ -472,6 +473,7 @@
   padding: 2px;
   border-radius: 50%;
   background: var(--logo-plate-bg);
+  border: 1px solid var(--logo-plate-border);
   box-sizing: border-box;
   display: block;
 }

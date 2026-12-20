@@ -31,6 +31,7 @@ import RegistrarRendimientoModal from '@/components/billeteras/RegistrarRendimie
 import PlazosFijosVencidos from '@/components/billeteras/PlazosFijosVencidos'
 import AvisosDeCuenta from '@/components/billeteras/AvisosDeCuenta'
 import ActualizarSaldoModal from '@/components/billeteras/ActualizarSaldoModal'
+import { DEFAULT_WALLET_BG, EFECTIVO_BG } from '@/lib/constants/banks'
 import {
   bancoDeCuenta,
   getBankById,
@@ -64,12 +65,6 @@ import styles from './BilleteraDetallePage.module.css'
 
 function formatDiaMesAnio(fechaStr: string | null | undefined): string {
   return formatFechaCorta(fechaStr)
-}
-
-
-const EFECTIVO_BG: Record<'ARS' | 'USD', string> = {
-  ARS: 'linear-gradient(135deg, #1A3D28 0%, #0D2A1A 100%)',
-  USD: 'linear-gradient(135deg, #0D2045 0%, #070f24 100%)',
 }
 
 const DetalleDeCuenta: React.FC = () => {
@@ -141,15 +136,15 @@ const DetalleDeCuenta: React.FC = () => {
   }, [bank])
 
   const background = useMemo(() => {
-    if (!billetera) return 'linear-gradient(135deg, #0D2045 0%, #061228 100%)'
+    if (!billetera) return DEFAULT_WALLET_BG
     if (billetera.es_efectivo) {
-      return EFECTIVO_BG[billetera.moneda] || 'linear-gradient(135deg, #0D2045 0%, #061228 100%)'
+      return EFECTIVO_BG[billetera.moneda] || DEFAULT_WALLET_BG
     } else if (bank?.gradiente) {
-      return bank.gradiente || 'linear-gradient(135deg, #0D2045 0%, #061228 100%)'
+      return bank.gradiente || DEFAULT_WALLET_BG
     } else if (bank?.colorPrimario) {
-      return bank.colorPrimario || 'linear-gradient(135deg, #0D2045 0%, #061228 100%)'
+      return bank.colorPrimario || DEFAULT_WALLET_BG
     } else {
-      return 'linear-gradient(135deg, #0D2045 0%, #061228 100%)'
+      return DEFAULT_WALLET_BG
     }
   }, [billetera, bank])
 

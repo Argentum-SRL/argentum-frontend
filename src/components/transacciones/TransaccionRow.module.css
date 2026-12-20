@@ -180,6 +180,7 @@
   object-fit: contain;
   border-radius: 3px;
   background: var(--logo-plate-bg);
+  border: 1px solid var(--logo-plate-border);
   padding: var(--space-2xs);
   box-sizing: border-box;
   flex-shrink: 0;

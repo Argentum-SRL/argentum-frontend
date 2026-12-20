@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect, useReducer, useRef, useId } from 'react'
 import { esPunteroFino } from '@/utils/foco'
 import { X, ChevronLeft, Search, Check, Pencil, TrendingUp, Star, Landmark, AlertTriangle } from '@/components/ui/icons'
-import { BANKS, BANK_SECTIONS, CUSTOM_COLORS } from '@/lib/constants/banks'
+import { BANKS, BANK_SECTIONS, CUSTOM_COLORS, getBankAccentColors } from '@/lib/constants/banks'
 import type { BankDefinition } from '@/lib/constants/banks'
 import type { Billetera, EntidadTasa, EstimacionRendimiento } from '@/types'
 import { getBankLogoUrl, getInitials } from '@/lib/utils/billeteras.utils'
@@ -78,10 +78,16 @@ function PickerLogo({
     )
   }
 
+  const accent = getBankAccentColors(bank.id)
+  const accentStyle = {
+    '--bank-color-light': accent.light,
+    '--bank-color-dark': accent.dark,
+  } as React.CSSProperties
+
   return (
-    <div 
-      className={`${styles.bankIconSlot} ${slotClass}`} 
-      data-bank={bank.id}
+    <div
+      className={`${styles.bankIconSlot} ${slotClass}`}
+      style={accentStyle}
     >
       <div className={styles.bankGenericBox}>
         <span className={styles.bankInitialText}>
@@ -122,6 +128,8 @@ const BANK_CUSTOM: BankDefinition = {
   tipo: 'billetera_virtual',
   colorPrimario: '#8A95A8',
   colorTexto: 'white',
+  colorAcento: '#475569',
+  colorAcentoDark: '#94A3B8',
   logoPath: '',
 }
 
@@ -553,7 +561,7 @@ export default function BankPickerModal({
                     {isCustom ? (
                       <div
                         className={styles.bankPreviewIcon}
-                        data-color-hex={colorCustom}
+                        style={{ '--custom-color': colorCustom } as React.CSSProperties}
                       >
                         <span className={styles.bankPreviewIconInitials}>
                           {getInitials(nombre || 'Mi')}
@@ -790,7 +798,7 @@ export default function BankPickerModal({
                           key={color}
                           type="button"
                           className={styles.colorSwatch}
-                          data-color-hex={color}
+                          style={{ '--custom-color': color } as React.CSSProperties}
                           onClick={() => dispatch({ type: 'SET_FIELD', field: 'colorCustom', value: color })}
                           aria-label={`Color ${color}`}
                         >

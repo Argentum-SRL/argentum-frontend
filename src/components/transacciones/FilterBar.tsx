@@ -405,7 +405,7 @@ export default function FilterBar({
                 src={logoUrl}
                 alt=""
                 aria-hidden="true"
-                style={{ width: 15, height: 15, objectFit: 'contain' }}
+                className={styles.bankIconMini}
               />
             ) : (
               <Wallet size={15} />

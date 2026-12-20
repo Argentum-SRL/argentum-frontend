@@ -268,47 +268,6 @@
   box-shadow: var(--elevation-sm);
 }
 
-/* ── Bank Color Mappings ───────────────────────────────────────────────────── */
-[data-bank="mercadopago"] { --bank-color: #009EE3; }
-[data-bank="uala"] { --bank-color: #5C2D91; }
-[data-bank="naranjax"] { --bank-color: #FF6200; }
-[data-bank="personalpay"] { --bank-color: #6A0DAD; }
-[data-bank="prex"] { --bank-color: #FF3366; }
-[data-bank="paypal"] { --bank-color: #003087; }
-[data-bank="brubank"] { --bank-color: #00C9B1; }
-[data-bank="lemon"] { --bank-color: #C6F135; }
-[data-bank="cuentadni"] { --bank-color: #004B9D; }
-[data-bank="galicia"] { --bank-color: #FF8C00; }
-[data-bank="santander"] { --bank-color: #EC0000; }
-[data-bank="bbva"] { --bank-color: #004481; }
-[data-bank="macro"] { --bank-color: #F7A800; }
-[data-bank="nacion"] { --bank-color: #009B3A; }
-[data-bank="provincia"] { --bank-color: #004B9D; }
-[data-bank="hipotecario"] { --bank-color: #003DA5; }
-[data-bank="icbc"] { --bank-color: #C8102E; }
-[data-bank="hsbc"] { --bank-color: #DB0011; }
-[data-bank="supervielle"] { --bank-color: #E4002B; }
-[data-bank="bancosantafe"] { --bank-color: #005BA1; }
-[data-bank="credicoop"] { --bank-color: #005696; }
-[data-bank="cocos"] { --bank-color: #14D883; }
-[data-bank="arq"] { --bank-color: #18181B; }
-:global([data-theme="dark"]) [data-bank="arq"],
-:global(.dark) [data-bank="arq"] { --bank-color: #E4E4E7; }
-[data-bank="astropay"] { --bank-color: #FF2D55; }
-[data-bank="balanz"] { --bank-color: #004A8F; }
-[data-bank="iol"] { --bank-color: #00A3E0; }
-[data-bank="custom"] { --bank-color: #8A95A8; }
-
-/* ── Custom Colors for "Otra" ─────────────────────────────────────────────── */
-[data-color-hex="#0D2045"] { --custom-color: #0D2045; }
-[data-color-hex="#1A3D28"] { --custom-color: #1A3D28; }
-[data-color-hex="#8A95A8"] { --custom-color: #8A95A8; }
-[data-color-hex="#C9A227"] { --custom-color: #C9A227; }
-[data-color-hex="#00C9B1"] { --custom-color: #00C9B1; }
-[data-color-hex="#5C2D91"] { --custom-color: #5C2D91; }
-[data-color-hex="#EC0000"] { --custom-color: #EC0000; }
-[data-color-hex="#009EE3"] { --custom-color: #009EE3; }
-
 /* ── Estilos de Rendimiento (Fase 4a_4) ─────────────────────────────────── */
 .tasaDatoSmall {
   font-size: 12px;

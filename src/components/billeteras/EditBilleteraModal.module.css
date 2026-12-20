@@ -58,7 +58,7 @@
   display: block;
   border-radius: 8px;
   background: var(--logo-plate-bg);
-  border: none;
+  border: 1px solid var(--logo-plate-border);
   padding: 2px;
   box-sizing: border-box;
 }
@@ -73,13 +73,14 @@
   background: var(--surface-alt);
   font-size: 15px;
   font-weight: 800;
-  color: var(--bank-color, var(--text));
+  color: var(--bank-color-light, var(--text));
   letter-spacing: -0.3px;
 }
 
 :global([data-theme="dark"]) .bankPreviewLogoInitials,
 :global(.dark) .bankPreviewLogoInitials {
   background: var(--surface-3);
+  color: var(--bank-color-dark, var(--text));
 }
 
 .bankPreviewInfo {
@@ -468,41 +469,6 @@
   line-height: 1.45;
 }
 
-/* ── Colores de marca ─────────────────────────────────────────────────────── */
-[data-bank="mercadopago"] { --bank-color: #009EE3; }
-[data-bank="uala"] { --bank-color: #EC0000; }
-[data-bank="naranjax"] { --bank-color: #FF6600; }
-[data-bank="personalpay"] { --bank-color: #00C9B1; }
-[data-bank="prex"] { --bank-color: #5C2D91; }
-[data-bank="paypal"] { --bank-color: #003087; }
-[data-bank="lemon"] { --bank-color: #10D876; }
-[data-bank="cuentadni"] { --bank-color: #008752; }
-[data-bank="galicia"] { --bank-color: #C43B00; }
-[data-bank="santander"] { --bank-color: #CC0000; }
-[data-bank="bbva"] { --bank-color: #004481; }
-[data-bank="macro"] { --bank-color: #00386B; }
-[data-bank="nacion"] { --bank-color: #005A9C; }
-[data-bank="provincia"] { --bank-color: #005B94; }
-[data-bank="hipotecario"] { --bank-color: #003865; }
-[data-bank="icbc"] { --bank-color: #C8102E; }
-[data-bank="hsbc"] { --bank-color: #DB0011; }
-[data-bank="supervielle"] { --bank-color: #E4002B; }
-[data-bank="bancosantafe"] { --bank-color: #005BA1; }
-[data-bank="credicoop"] { --bank-color: #005696; }
-[data-bank="cocos"] { --bank-color: #14D883; }
-[data-bank="arq"] { --bank-color: #18181B; }
-:global([data-theme="dark"]) [data-bank="arq"],
-:global(.dark) [data-bank="arq"] { --bank-color: #E4E4E7; }
-[data-bank="ieb"] { --bank-color: #002F6C; }
-[data-bank="n1u"] { --bank-color: #6C5CE7; }
-[data-bank="astropay"] { --bank-color: #FF2D55; }
-[data-bank="letsbit"] { --bank-color: #7B2CBF; }
-[data-bank="fiwind"] { --bank-color: #00D1B2; }
-[data-bank="balanz"] { --bank-color: #004A8F; }
-[data-bank="iol"] { --bank-color: #00A3E0; }
-[data-bank="ppi"] { --bank-color: #1E293B; }
-[data-bank="cohen"] { --bank-color: #1B365D; }
-[data-bank="custom"] { --bank-color: #8A95A8; }
 @media (prefers-reduced-motion: reduce) {
 
   .pencilIconWrapper,

@@ -146,7 +146,8 @@
   height: 38px;
   opacity: 0.35;
   z-index: 1;
-  filter: var(--drop-shadow-xs);
+  --logo-shadow: var(--drop-shadow-xs);
+  filter: var(--logo-shadow);
 }
 
 .mid {
@@ -154,7 +155,8 @@
   height: 50px;
   opacity: 0.58;
   z-index: 2;
-  filter: var(--drop-shadow-sm);
+  --logo-shadow: var(--drop-shadow-sm);
+  filter: var(--logo-shadow);
 }
 
 .near {
@@ -162,7 +164,8 @@
   height: 64px;
   opacity: 0.85;
   z-index: 4;
-  filter: var(--drop-shadow-md);
+  --logo-shadow: var(--drop-shadow-md);
+  filter: var(--logo-shadow);
 }
 
 /* Organic floating physics for 24 service icons */
@@ -295,7 +298,7 @@
 /* ── MODO OSCURO ── */
 :global([data-theme="dark"]) .logoFlotante,
 :global(.dark) .logoFlotante {
-  filter: var(--drop-shadow-sm) brightness(0.9);
+  filter: var(--logo-shadow) brightness(0.9);
 }
 
 :global([data-theme="dark"]) .far,

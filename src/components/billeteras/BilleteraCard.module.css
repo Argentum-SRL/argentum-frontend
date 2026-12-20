@@ -333,20 +333,6 @@
   max-width: 90%;
 }
 
-.card {
-  position: relative;
-  background: var(--surface);
-  border-radius: 20px;
-  padding: 24px;
-  border: 1px solid var(--surface-alt);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  min-height: 180px;
-  transition: transform var(--motion-sheet) var(--ease-move), opacity var(--motion-sheet) var(--ease-move), background-color var(--motion-sheet) var(--ease-move), border-color var(--motion-sheet) var(--ease-move), box-shadow var(--motion-sheet) var(--ease-move), color var(--motion-sheet) var(--ease-move);
-  cursor: pointer;
-}
-
 /* Mobile: circle icon */
 .addIcon {
   width: 28px; height: 28px;
@@ -416,12 +402,6 @@
   container-type: inline-size;
   user-select: none;
   transition: transform var(--motion-base) var(--ease-out), box-shadow var(--motion-base) var(--ease-out);
-}
-
-/* Elevación contextual de tarjeta seleccionada en variante select sin recorte */
-.wcSelect[data-selected="true"] {
-  box-shadow: var(--elevation-selection-carousel);
-  transform: translateY(-2px);
 }
 
 .selectInner {
@@ -733,7 +713,6 @@
   .dropdown[data-closing="true"],
   .archived,
   .dropdownItem,
-  .card,
   .addIcon,
   .addTitle {
     transition: none;

@@ -85,10 +85,6 @@
   filter: var(--drop-shadow-xs);
 }
 
-:global([data-theme="light"]) .heroLineGlow {
-  filter: var(--drop-shadow-xs);
-}
-
 /* ── Estrella Guía (Puntero de Alta Relojería) ───────────────────────────── */
 .guideStarCore {
   transition: opacity var(--motion-modal) var(--ease-out);

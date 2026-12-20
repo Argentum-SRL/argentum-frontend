@@ -181,7 +181,7 @@
 
 .checkIcon {
   color: var(--on-dark-text);
-  filter: var(--drop-shadow-xs);
+  filter: var(--drop-shadow-contrast);
 }
 
 .checkIconOnLight {
@@ -191,7 +191,7 @@
 
 .checkIconOnDark {
   color: var(--on-dark-text);
-  filter: var(--drop-shadow-xs);
+  filter: var(--drop-shadow-contrast);
 }
 
 /* ─── HEX ROW ─────────────────────────────────────── */

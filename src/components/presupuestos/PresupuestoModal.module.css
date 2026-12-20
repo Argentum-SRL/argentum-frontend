@@ -258,7 +258,7 @@
   flex-direction: column;
   gap: var(--modal-option-gap);
   /* Aloja el alcance vertical de --elevation-selection-carousel sin desplazar el eje lateral */
-  padding: var(--space-md) 0 var(--elevation-reach-selection-carousel);
+  padding: var(--space-md) 0 var(--carousel-reach-bottom);
   box-sizing: border-box;
   width: 100%;
 }

@@ -72,25 +72,25 @@ Fórmula conservadora de cálculo:
 $$\text{alcance} = |\text{offset-x}| + |\text{offset-y}| + \text{blur} + \max(\text{spread}, 0)$$  
 Para sombras compuestas por múltiples capas, rige el valor máximo entre capas.
 
-| Nivel Semántico | Token de Sombra | Alcance Light | Alcance Dark | Token de Alcance Máximo |
+| Nivel Semántico | Token de Sombra | Alcance Light | Alcance Dark (*Tinta Nocturna y Plata*) | Alcance Máximo / Referencia |
 | :--- | :--- | :--- | :--- | :--- |
-| Píldora Activa | `--elevation-pill` | 8px | 10px | `--elevation-reach-pill`: `10px` |
-| Nivel 1 (Micro) | `--elevation-xs` | 3px | 3px | `--elevation-reach-xs`: `3px` |
-| Nivel 2 (Baja) | `--elevation-sm` | 8px | 8px | `--elevation-reach-sm`: `8px` |
-| Nivel 3 (Media) | `--elevation-md` | 22px | 22px | `--elevation-reach-md`: `22px` |
-| Nivel 4 (Alta) | `--elevation-lg` | 46px | 46px | `--elevation-reach-lg`: `46px` |
-| Nivel 4 (Sheet móvil) | `--elevation-sheet` | 34px | 34px | `--elevation-reach-sheet`: `34px` |
-| Nivel 5 (Máxima) | `--elevation-xl` | 66px | 66px | `--elevation-reach-xl`: `66px` |
-| Selección Tarjeta | `--elevation-selection` | 34px | 38px | `--elevation-reach-selection`: `38px` |
-| Selección en Modal | `--elevation-selection-modal` | 38px | 44px | `--elevation-reach-selection-modal`: `44px` |
-| Selección en Carrusel | `--elevation-selection-carousel` | 18px | 20px | `--elevation-reach-selection-carousel`: `20px` |
-| Foco de Error | `--elevation-focus-error` | 3px | 3px | `--elevation-reach-focus-error`: `3px` |
-| Navegación Flotante | `--elevation-floating-nav` | 44px | 60px | `--elevation-reach-floating-nav`: `60px` |
-| Píldora Flotante | `--elevation-floating-pill` | 10px | 12px | `--elevation-reach-floating-pill`: `12px` |
-| Píldora Flotante (Arrastre) | `--elevation-floating-pill-dragging` | 22px | 28px | `--elevation-reach-floating-pill-dragging`: `28px` |
-| Panel Atmosférico | `--elevation-atmospheric` | 84px | 100px | `--elevation-reach-atmospheric`: `100px` |
+| Píldora Activa | `--elevation-pill` | 8px | 10px | `10px` |
+| Nivel 1 (Micro) | `--elevation-xs` | 3px | 5px | `5px` |
+| Nivel 2 (Baja) | `--elevation-sm` | 8px | 20px | `20px` |
+| Nivel 3 (Media) | `--elevation-md` | 22px | 38px | `38px` |
+| Nivel 4 (Alta) | `--elevation-lg` | 46px | 56px | `56px` |
+| Nivel 4 (Sheet móvil) | `--elevation-sheet` | 38px | 48px | `48px` |
+| Nivel 5 (Máxima) | `--elevation-xl` | 66px | 80px | `80px` |
+| Selección Tarjeta | `--elevation-selection` | 34px | 44px | `44px` |
+| Selección en Modal | `--elevation-selection-modal` | 38px | 50px | `50px` |
+| Selección en Carrusel | `--elevation-selection-carousel` | 18px | 20px | `20px` (`--carousel-reach-bottom` en `tokens.css`) |
+| Foco de Error | `--elevation-focus-error` | 2px | 2px | `2px` |
+| Navegación Flotante | `--elevation-floating-nav` | 44px | 38px | `44px` |
+| Píldora Flotante | `--elevation-floating-pill` | 10px | 12px | `12px` |
+| Píldora Flotante (Arrastre) | `--elevation-floating-pill-dragging` | 22px | 30px | `30px` |
+| Panel Atmosférico | `--elevation-atmospheric` | 84px | 84px | `84px` |
 
-Para filtros SVG/PNG sobre superficies coloreadas, rigen exclusivamente los tokens `--drop-shadow-xs`, `--drop-shadow-sm`, `--drop-shadow-md` y `--drop-shadow-lg` definidos en `src/styles/elevation.css` (prohibidos `filter: drop-shadow(...)` y `text-shadow` literales). El componente `Modal.tsx` emite automáticamente `data-elevation-context="modal"` para resolver `--elevation-selection-modal` en sus hijos `SelectableSurface`.
+Todos los tokens de sombra consumen `var(--shadow-color-rgb)` en Light (`13, 25, 45`) y en Dark Mode *"Tinta Nocturna y Plata"* (`2, 4, 10`, sombras amplias, suaves y difuminadas sin manchas negras densas ni biseles blancos). Para filtros SVG/PNG rigen exclusivamente los tokens monotónicos `--drop-shadow-xs`, `--drop-shadow-sm`, `--drop-shadow-md` y el token semántico de alto contraste `--drop-shadow-contrast` definidos en `src/styles/elevation.css` (prohibidos `filter: drop-shadow(...)` y `text-shadow` literales). El aire vertical de carruseles de selección se define en `src/styles/tokens.css` (`--carousel-reach-top: 10px`, `--carousel-reach-bottom: 20px`). El componente `Modal.tsx` emite automáticamente `data-elevation-context="modal"` para resolver `--elevation-selection-modal` en sus hijos `SelectableSurface`.
 
 ### Regla Fundamental de Contención
 Un contenedor con `overflow: hidden`, `overflow: auto` o `overflow: clip` **debe tener un padding mayor o igual al alcance de la sombra mayor de sus hijos en ese eje**.  
@@ -104,16 +104,14 @@ El apilamiento z-index está estructurado por capas semánticas fijas. Todo cont
 
 | Token | Valor | Propósito y Contexto de Apilamiento |
 | :--- | :--- | :--- |
-| `--z-base` | `0` | Flujo normal y base del documento. |
-| `--z-raised` | `1` | Elementos interactivos sobre la base con leve elevación. |
-| `--z-dropdown` | `100` | Menús desplegables estándar y autocompletados en página. |
-| `--z-sticky` | `200` | Encabezados fijos al scroll (`position: sticky`). |
-| `--z-fixed` | `300` | Barras de navegación persistentes y controles flotantes fijos. |
-| `--z-overlay` | `400` | Telón de fondo oscuro (backdrop) para modales y drawers. |
-| `--z-modal` | `500` | Diálogos modales y hojas inferiores (drawers/sheets). |
-| `--z-popover-top` | `550` | Desplegables, selectores o datepickers abiertos desde adentro de un modal vía portal. |
-| `--z-toast` | `600` | Notificaciones flotantes globales y toasts de feedback. |
-| `--z-tooltip` | `700` | Capa superior absoluta para información contextual de ayuda. |
+| `--z-raised` | `1` | Elementos ligeramente elevados sobre la base. |
+| `--z-sticky` | `20` | Barras de filtros, encabezados y elementos sticky de página (debajo de blends y navbar). |
+| `--z-blend` | `35` | Velos y difuminados perimetrales del shell (debajo de la navbar). |
+| `--z-nav` | `40` | Barra de navegación principal (`AppLayout` desktopHeader y `MobileBottomNav`). |
+| `--z-dropdown` | `100` | Menús desplegables y autocompletados sobre el contenido. |
+| `--z-modal` | `500` | Diálogos modales y hojas deslizantes (`Modal`, drawers y sheets). |
+| `--z-popover-top` | `550` | Desplegable o popover portalizado (encima de navbar y modales). |
+| `--z-toast` | `600` | Notificaciones flotantes tipo toast y avisos críticos (`Sileo`, banner offline). |
 
 > **Política de Z-Index (Regla R01):**  
 > - Los valores enteros literales de `0` a `99` son **VÁLIDOS** para control de orden y apilamiento local dentro de un componente o subárbol aislado.  

@@ -33,83 +33,73 @@ Todos los tokens de elevación están centralizados y controlados en [elevation.
   /* Tinte azul noche (#0D192D) para un despegue ambiental armónico y suave */
   --shadow-color-rgb: 13, 25, 45;
 
-  --elevation-none:                none;
-  --elevation-xs:                  0 1px 2px rgba(var(--shadow-color-rgb), 0.04), 0 1px 1px rgba(var(--shadow-color-rgb), 0.02);
-  --elevation-sm:                  0 2px 6px -1px rgba(var(--shadow-color-rgb), 0.06), 0 1px 3px rgba(var(--shadow-color-rgb), 0.03);
-  --elevation-md:                  0 6px 16px -3px rgba(var(--shadow-color-rgb), 0.09), 0 2px 6px -1px rgba(var(--shadow-color-rgb), 0.04);
-  --elevation-lg:                  0 14px 32px -6px rgba(var(--shadow-color-rgb), 0.12), 0 4px 12px -2px rgba(var(--shadow-color-rgb), 0.05);
-  --elevation-xl:                  0 22px 44px -8px rgba(var(--shadow-color-rgb), 0.15), 0 8px 18px -3px rgba(var(--shadow-color-rgb), 0.06);
-  --elevation-sheet:               0 -10px 28px -6px rgba(var(--shadow-color-rgb), 0.12), 0 -2px 8px -2px rgba(var(--shadow-color-rgb), 0.04);
+  --elevation-none:                   none;
+  --elevation-xs:                     0 1px 2px rgba(var(--shadow-color-rgb), 0.04), 0 1px 1px rgba(var(--shadow-color-rgb), 0.02);
+  --elevation-sm:                     0 2px 6px -1px rgba(var(--shadow-color-rgb), 0.06), 0 1px 3px rgba(var(--shadow-color-rgb), 0.03);
+  --elevation-md:                     0 6px 16px -3px rgba(var(--shadow-color-rgb), 0.09), 0 2px 6px -1px rgba(var(--shadow-color-rgb), 0.04);
+  --elevation-lg:                     0 14px 32px -6px rgba(var(--shadow-color-rgb), 0.12), 0 4px 12px -2px rgba(var(--shadow-color-rgb), 0.05);
+  --elevation-xl:                     0 22px 44px -8px rgba(var(--shadow-color-rgb), 0.15), 0 8px 18px -3px rgba(var(--shadow-color-rgb), 0.06);
+  --elevation-sheet:                  0 -10px 28px -6px rgba(var(--shadow-color-rgb), 0.12), 0 -2px 8px -2px rgba(var(--shadow-color-rgb), 0.04);
 
   /* Selección contextual de tarjetas, carruseles y cápsula */
-  --elevation-selection:           0 10px 24px -3px rgba(var(--shadow-color-rgb), 0.22), 0 4px 8px -1px rgba(var(--shadow-color-rgb), 0.10);
-  --elevation-selection-modal:     0 12px 26px -3px rgba(var(--shadow-color-rgb), 0.24), 0 4px 8px -1px rgba(var(--shadow-color-rgb), 0.12);
-  --elevation-selection-carousel:  0 6px 12px -3px rgba(var(--shadow-color-rgb), 0.22);
-  --elevation-pill:                0 2px 6px -1px rgba(var(--shadow-color-rgb), 0.14), 0 1px 2px rgba(var(--shadow-color-rgb), 0.08);
+  --elevation-selection:              0 10px 24px -3px rgba(var(--shadow-color-rgb), 0.22), 0 4px 8px -1px rgba(var(--shadow-color-rgb), 0.10);
+  --elevation-selection-modal:        0 12px 26px -3px rgba(var(--shadow-color-rgb), 0.24), 0 4px 8px -1px rgba(var(--shadow-color-rgb), 0.12);
+  --elevation-selection-carousel:     0 6px 12px -3px rgba(var(--shadow-color-rgb), 0.22);
+  --elevation-pill:                   0 2px 6px -1px rgba(var(--shadow-color-rgb), 0.14), 0 1px 2px rgba(var(--shadow-color-rgb), 0.08);
 
   /* Navegación flotante */
-  --elevation-floating-nav:        0 12px 32px -6px rgba(var(--shadow-color-rgb), 0.14), 0 2px 8px -2px rgba(var(--shadow-color-rgb), 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.85);
-  --elevation-floating-pill:       0 2px 8px -1px rgba(var(--shadow-color-rgb), 0.24), 0 1px 2px rgba(var(--shadow-color-rgb), 0.12);
+  --elevation-floating-nav:           0 12px 32px -6px rgba(var(--shadow-color-rgb), 0.14), 0 2px 8px -2px rgba(var(--shadow-color-rgb), 0.06);
+  --elevation-floating-pill:          0 2px 8px -1px rgba(var(--shadow-color-rgb), 0.24), 0 1px 2px rgba(var(--shadow-color-rgb), 0.12);
   --elevation-floating-pill-dragging: 0 6px 16px -2px rgba(var(--shadow-color-rgb), 0.30), 0 2px 4px rgba(var(--shadow-color-rgb), 0.14);
 
-  /* Filtros canónicos drop-shadow para íconos SVG/PNG */
-  --drop-shadow-xs:                drop-shadow(0 1px 2px rgba(var(--shadow-color-rgb), 0.45));
-  --drop-shadow-sm:                drop-shadow(0 2px 6px rgba(var(--shadow-color-rgb), 0.10));
-  --drop-shadow-md:                drop-shadow(0 4px 12px rgba(var(--shadow-color-rgb), 0.14));
-  --drop-shadow-lg:                drop-shadow(0 8px 18px rgba(var(--shadow-color-rgb), 0.18));
+  /* Filtros canónicos drop-shadow para íconos SVG/PNG (progresión monotónica xs < sm < md + contraste) */
+  --drop-shadow-xs:                   drop-shadow(0 1px 2px rgba(var(--shadow-color-rgb), 0.07));
+  --drop-shadow-sm:                   drop-shadow(0 2px 6px rgba(var(--shadow-color-rgb), 0.10));
+  --drop-shadow-md:                   drop-shadow(0 4px 12px rgba(var(--shadow-color-rgb), 0.14));
+  --drop-shadow-contrast:             drop-shadow(0 1px 2px rgba(var(--shadow-color-rgb), 0.45));
 
   /* Tokens especiales y de estado */
-  --elevation-focus-error:         0 0 0 3px color-mix(in srgb, var(--error) 35%, transparent);
-  --elevation-atmospheric:         0 24px 60px -12px rgba(20, 22, 29, 0.08), 0 6px 18px -4px rgba(194, 94, 46, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.85);
-
-  /* Alcances máximos (Light y Dark) */
-  --elevation-reach-xs:            3px;
-  --elevation-reach-sm:            8px;
-  --elevation-reach-md:            22px;
-  --elevation-reach-lg:            46px;
-  --elevation-reach-xl:            66px;
-  --elevation-reach-sheet:         34px;
-  --elevation-reach-pill:          10px;
-  --elevation-reach-selection:     38px;
-  --elevation-reach-selection-modal: 44px;
-  --elevation-reach-selection-carousel: 20px;
-  --elevation-reach-floating-nav:  60px;
-  --elevation-reach-floating-pill: 12px;
-  --elevation-reach-floating-pill-dragging: 28px;
-  --elevation-reach-focus-error:   3px;
-  --elevation-reach-atmospheric:   100px;
+  --elevation-focus-error:            0 0 0 2px color-mix(in srgb, var(--error) 70%, transparent);
+  --elevation-atmospheric:            0 24px 60px -12px rgba(20, 22, 29, 0.08), 0 6px 18px -4px rgba(194, 94, 46, 0.05);
 }
 
 :root.dark, :root[data-theme="dark"], .dark, [data-theme="dark"] {
-  /* Escala calibrada específicamente para Dark Mode:
-     Opacidades progresivas y monotónicas (sm < md < lg < xl) que integran
-     la sombra con el fondo oscuro sin manchas negras pesadas. */
-  --shadow-color-rgb: 0, 0, 0;
+  /* Dark Mode "Tinta Nocturna y Plata":
+     Sombras amplias, suaves y difuminadas teñidas de tinta nocturna (rgba(2, 4, 10, ...))
+     consumiendo var(--shadow-color-rgb), sin manchas negras densas ni inset blancos. */
+  --shadow-color-rgb: 2, 4, 10;
 
-  --elevation-none:                none;
-  --elevation-xs:                  0 1px 2px rgba(0, 0, 0, 0.18);
-  --elevation-sm:                  0 2px 6px -1px rgba(0, 0, 0, 0.24), 0 1px 3px rgba(0, 0, 0, 0.14);
-  --elevation-md:                  0 6px 16px -3px rgba(0, 0, 0, 0.30), 0 2px 6px -1px rgba(0, 0, 0, 0.18);
-  --elevation-lg:                  0 14px 32px -6px rgba(0, 0, 0, 0.36), 0 4px 12px -2px rgba(0, 0, 0, 0.22);
-  --elevation-xl:                  0 22px 44px -8px rgba(0, 0, 0, 0.42), 0 8px 18px -3px rgba(0, 0, 0, 0.25);
-  --elevation-sheet:               0 -10px 28px -6px rgba(0, 0, 0, 0.36), 0 -2px 8px -2px rgba(0, 0, 0, 0.22);
+  --elevation-none:                   none;
+  --elevation-xs:                     0 1px 4px rgba(var(--shadow-color-rgb), 0.16), 0 1px 2px rgba(var(--shadow-color-rgb), 0.10);
+  --elevation-sm:                     0 4px 16px -2px rgba(var(--shadow-color-rgb), 0.22), 0 2px 6px -1px rgba(var(--shadow-color-rgb), 0.12);
+  --elevation-md:                     0 10px 28px -4px rgba(var(--shadow-color-rgb), 0.28), 0 4px 12px -2px rgba(var(--shadow-color-rgb), 0.14);
+  --elevation-lg:                     0 16px 40px -6px rgba(var(--shadow-color-rgb), 0.34), 0 6px 16px -4px rgba(var(--shadow-color-rgb), 0.18);
+  --elevation-xl:                     0 24px 56px -10px rgba(var(--shadow-color-rgb), 0.40), 0 10px 24px -6px rgba(var(--shadow-color-rgb), 0.20);
+  --elevation-sheet:                  0 -12px 36px -6px rgba(var(--shadow-color-rgb), 0.34), 0 -4px 12px -2px rgba(var(--shadow-color-rgb), 0.16);
 
   /* Selección contextual y cápsula Dark Mode */
-  --elevation-selection:           0 12px 26px -3px rgba(0, 0, 0, 0.70), 0 4px 9px -1px rgba(0, 0, 0, 0.40);
-  --elevation-selection-modal:     0 14px 30px -3px rgba(0, 0, 0, 0.75), 0 4px 10px -1px rgba(0, 0, 0, 0.45);
-  --elevation-selection-carousel:  0 6px 14px -3px rgba(0, 0, 0, 0.60);
-  --elevation-pill:                0 2px 8px -1px rgba(0, 0, 0, 0.55), 0 1px 3px rgba(0, 0, 0, 0.35);
+  --elevation-selection:              0 12px 32px -4px rgba(var(--shadow-color-rgb), 0.38), 0 4px 12px -2px rgba(var(--shadow-color-rgb), 0.20);
+  --elevation-selection-modal:        0 14px 36px -4px rgba(var(--shadow-color-rgb), 0.42), 0 4px 14px -2px rgba(var(--shadow-color-rgb), 0.22);
+  --elevation-selection-carousel:     0 6px 14px -3px rgba(var(--shadow-color-rgb), 0.34);
+  --elevation-pill:                   0 2px 8px -1px rgba(var(--shadow-color-rgb), 0.28), 0 1px 3px rgba(var(--shadow-color-rgb), 0.16);
 
-  /* Filtros canónicos drop-shadow Dark Mode */
-  --drop-shadow-xs:                drop-shadow(0 1px 2px rgba(0, 0, 0, 0.65));
-  --drop-shadow-sm:                drop-shadow(0 2px 6px rgba(0, 0, 0, 0.32));
-  --drop-shadow-md:                drop-shadow(0 4px 12px rgba(0, 0, 0, 0.42));
-  --drop-shadow-lg:                drop-shadow(0 8px 18px rgba(0, 0, 0, 0.52));
+  /* Navegación flotante Dark Mode (vidrio esmerilado nocturno) */
+  --elevation-floating-nav:           0 10px 28px -4px rgba(var(--shadow-color-rgb), 0.32), 0 4px 12px -2px rgba(var(--shadow-color-rgb), 0.16);
+  --elevation-floating-pill:          0 2px 10px -1px rgba(var(--shadow-color-rgb), 0.28), 0 1px 3px rgba(var(--shadow-color-rgb), 0.16);
+  --elevation-floating-pill-dragging: 0 8px 22px -2px rgba(var(--shadow-color-rgb), 0.38), 0 2px 8px rgba(var(--shadow-color-rgb), 0.20);
 
-  --elevation-focus-error:         0 0 0 3px color-mix(in srgb, var(--error) 35%, transparent);
-  --elevation-atmospheric:         0 28px 72px -12px rgba(0, 0, 0, 0.70), 0 6px 20px -4px rgba(56, 189, 248, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  /* Filtros canónicos drop-shadow Dark Mode (progresión monotónica xs < sm < md + contraste) */
+  --drop-shadow-xs:                   drop-shadow(0 1px 2px rgba(var(--shadow-color-rgb), 0.16));
+  --drop-shadow-sm:                   drop-shadow(0 2px 6px rgba(var(--shadow-color-rgb), 0.22));
+  --drop-shadow-md:                   drop-shadow(0 4px 12px rgba(var(--shadow-color-rgb), 0.28));
+  --drop-shadow-contrast:             drop-shadow(0 1px 2px rgba(var(--shadow-color-rgb), 0.56));
+
+  --elevation-focus-error:            0 0 0 2px color-mix(in srgb, var(--error) 72%, transparent);
+  --elevation-atmospheric:            0 24px 60px -10px rgba(var(--shadow-color-rgb), 0.40), 0 8px 24px -4px rgba(122, 168, 248, 0.05);
 }
 ```
+
+> **Alcance de carruseles (`src/styles/tokens.css`):** Los tokens estructurales de aire vertical para carruseles de selección se centralizan en `src/styles/tokens.css`: `--carousel-reach-top: 10px` y `--carousel-reach-bottom: 20px`.
 
 ---
 
@@ -261,14 +251,14 @@ El sistema está validado en los 5 breakpoints canónicos:
 
 ---
 
-## 9. LIGHT MODE VS DARK MODE
+## 9. LIGHT MODE VS DARK MODE (*Tinta Nocturna y Plata*)
 
-| Característica | Light Mode | Dark Mode |
+| Característica | Light Mode | Dark Mode (*Tinta Nocturna y Plata*) |
 | :--- | :--- | :--- |
-| **Color Base de Sombra** | `rgba(13, 25, 45, ...)` (Tinte azul noche profundo) | `rgba(0, 0, 0, ...)` (Negro puro suave) |
-| **Opacidad Key Shadow** | Progresiva y discreta (0.04 a 0.15) | Progresiva y controlada (0.18 a 0.42) |
-| **Luz Ambiental** | Amplia dispersión para separar del fondo claro | Sombra compacta que resalta superficies contra fondos oscuros |
-| **Efecto Mancha Negra** | Inexistente (sombra luminosa) | Evitado mediante spread negativo y blur extendido |
+| **Color Base de Sombra (`--shadow-color-rgb`)** | `13, 25, 45` (`rgba(13, 25, 45, ...)`, azul noche profundo) | `2, 4, 10` (`rgba(2, 4, 10, ...)`, tinta nocturna difuminada) |
+| **Opacidad Key Shadow** | Progresiva y discreta (`0.04` a `0.15`) | Progresiva, amplia y suave (`0.16` a `0.40`, sin manchas densas `>= 0.70`) |
+| **Luz Ambiental** | Amplia dispersión para separar del fondo marfil | Sombras amplias y difuminadas con radio generoso, sin biseles blancos |
+| **Filtros `drop-shadow`** | Monotónicos `0.07 -> 0.10 -> 0.14` + `--drop-shadow-contrast` (`0.45`) | Monotónicos `0.16 -> 0.22 -> 0.28` + `--drop-shadow-contrast` (`0.56`) |
 
 ---
 
@@ -279,7 +269,7 @@ El sistema está validado en los 5 breakpoints canónicos:
 3. **Indicadores de estado o Badges:** Para badges de estado ("Pagado", "Pendiente"), usar fondo suave y color tipográfico, jamás `box-shadow: 0 0 8px #10b981`.
 4. **Barras de progreso y medidores:** No aplicar sombras internas (`box-shadow: inset ...`) para simular volumen o relieve.
 5. **Divisores y separadores:** Usar bordes semánticos de 1px.
-6. **Prohibición de `text-shadow` y `drop-shadow(...)` literales:** Queda prohibido declarar `text-shadow` distinto de `none` o `filter: drop-shadow(...)` con valores literales (usar únicamente `var(--drop-shadow-xs|sm|md|lg)` cuando se requiera contraste de íconos/logos sobre color). Tampoco se permiten clases Tailwind de sombra no tokenizadas (`shadow`, `shadow-inner`, `shadow-2xl`, `shadow-[...]`, `drop-shadow-*`, `shadow-primary/*`).
+6. **Prohibición de `text-shadow` y `drop-shadow(...)` literales:** Queda prohibido declarar `text-shadow` distinto de `none` o `filter: drop-shadow(...)` con valores literales (usar únicamente `var(--drop-shadow-xs|sm|md|contrast)` cuando se requiera contraste de íconos/logos sobre color). Tampoco se permiten clases Tailwind de sombra no tokenizadas (`shadow`, `shadow-inner`, `shadow-2xl`, `shadow-[...]`, `drop-shadow-*`, `shadow-primary/*`).
 
 ---
 

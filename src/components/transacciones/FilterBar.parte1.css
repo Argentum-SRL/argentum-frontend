@@ -29,66 +29,6 @@
   gap: 8px;
 }
 
-.mobileFilterBtn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 36px;
-  padding: 0 var(--control-pad-x);
-  border-radius: 9999px;
-  color: var(--primary);
-  background: var(--surface-alt);
-  border: none;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: var(--elevation-xs);
-  transition: transform var(--motion-fast) var(--ease-out), opacity var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
-  user-select: none;
-}
-
-.mobileFilterBtn::before {
-  content: '';
-  position: absolute;
-  inset: -5px 0;
-}
-
-.mobileFilterBtn:hover {
-  background: var(--surface-alt);
-}
-
-.mobileFilterBtn:active {
-  transform: scale(0.97);
-}
-
-.clearBtnMobileInline {
-  position: relative;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-3);
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  text-decoration: underline;
-  padding: 4px 6px;
-  transition: color var(--motion-fast) var(--ease-out);
-}
-
-.clearBtnMobileInline::before {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  min-width: max(100%, 44px);
-  min-height: max(100%, 44px);
-}
-
-.clearBtnMobileInline:hover {
-  color: var(--text);
-}
-
 /* ── Mobile Expanded Search Bar ── */
 .mobileExpandedSearch {
   display: none;
@@ -216,15 +156,17 @@
 
 .pillIconFlex {
   position: relative;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 4px;
+  justify-content: center;
+  gap: var(--space-icon);
   width: 100%;
   height: 100%;
   background: transparent;
   border: none;
   padding: 0;
   font: inherit;
+  line-height: 1;
   color: inherit;
   cursor: pointer;
   text-align: inherit;
@@ -254,10 +196,12 @@
 }
 
 .pillIcon {
+  display: block;
   flex-shrink: 0;
 }
 
 .pillChevron {
+  display: block;
   flex-shrink: 0;
   opacity: 0.65;
   transition: transform var(--motion-content) var(--ease-out);
@@ -285,32 +229,6 @@
 .pill .pillRemoveTone:hover {
   background: var(--on-dark-surface-hover);
   color: var(--primary-contrast);
-}
-
-/* ── Clear Filters Button ─────────────────────────────── */
-.clearBtn {
-  position: relative;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--warning-text);
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  padding: var(--space-icon) var(--space-md);
-  white-space: nowrap; /* nowrap-ok: botón limpiar filtros en escritorio */
-  border-radius: 8px;
-  transition: background var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
-}
-
-.clearBtn::before {
-  content: '';
-  position: absolute;
-  inset: -8px 0;
-}
-
-.clearBtn:hover {
-  background: var(--warning-bg);
-  text-decoration: underline;
 }
 
 /* ── Search Container (Desktop) ──────────────────────── */
@@ -423,27 +341,6 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
   margin: 0;
-}
-
-.popoverClearBtn {
-  position: relative;
-  background: transparent;
-  border: none;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--primary);
-  cursor: pointer;
-  padding: 2px 4px;
-}
-
-.popoverClearBtn::before {
-  content: '';
-  position: absolute;
-  inset: -12px -4px;
-}
-
-.popoverClearBtn:hover {
-  text-decoration: underline;
 }
 
 .catPopover {
@@ -564,7 +461,7 @@
   }
 
   .pill {
-    padding: 0 var(--control-pad-x);
+    padding-inline: var(--control-pad-x) var(--space-md);
     height: 38px;
     font-size: 13px;
     gap: 6px;
@@ -572,15 +469,11 @@
   }
 
   .pillIconFlex {
-    gap: 6px;
+    gap: var(--space-icon);
   }
 
   .pillText {
     max-width: 130px;
-  }
-
-  .clearBtn {
-    font-size: 13px;
   }
 
   .searchContainerDesktop {
@@ -603,13 +496,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   .mobileControlsBar,
-  .mobileFilterBtn,
-  .clearBtnMobileInline,
   .mobileExpandedSearch,
   .pill,
   .pillActive,
   .pillChevron,
-  .clearBtn,
   .searchContainerDesktop,
   .searchInput,
   .popover,

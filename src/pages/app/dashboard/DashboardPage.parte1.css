@@ -484,78 +484,6 @@
   flex-shrink: 0;
 }
 
-.currencyToggle {
-  display: inline-flex;
-  align-items: center;
-  background: var(--surface-alt);
-  padding: 2px;
-  border-radius: 999px;
-  border: none;
-  flex-shrink: 0;
-}
-
-.currencyBtn {
-  position: relative;
-  background: transparent;
-  border: none;
-  padding: var(--space-xs) var(--space-sm);
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text-2);
-  cursor: pointer;
-  border-radius: 999px;
-  transition: background var(--motion-popover) var(--ease-out),
-              color var(--motion-popover) var(--ease-out),
-              box-shadow var(--motion-popover) var(--ease-out);
-  line-height: 1.2;
-  font-family: inherit;
-  white-space: nowrap; /* nowrap-ok: botón corto de unidad ($ / %) */
-}
-
-.currencyBtn::before {
-  content: '';
-  position: absolute;
-  /* toque-ok: botones adyacentes sin gap en selector compacto $ / % */
-  inset: -12px 0;
-}
-
-.currencyBtn:hover:not(.currencyBtnActive) {
-  color: var(--text);
-}
-
-.currencyBtnActive {
-  background: var(--surface);
-  color: var(--text);
-  font-weight: 650;
-  box-shadow: var(--elevation-xs);
-}
-
-.currencyBtn:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 1px;
-}
-
-:global([data-theme="dark"]) .currencyToggle,
-:global(.dark) .currencyToggle {
-  background: var(--surface-2);
-}
-
-:global([data-theme="dark"]) .currencyBtn,
-:global(.dark) .currencyBtn {
-  color: var(--text-3);
-}
-
-:global([data-theme="dark"]) .currencyBtn:hover:not(.currencyBtnActive),
-:global(.dark) .currencyBtn:hover:not(.currencyBtnActive) {
-  color: var(--text);
-}
-
-:global([data-theme="dark"]) .currencyBtnActive,
-:global(.dark) .currencyBtnActive {
-  background: var(--text);
-  color: var(--page);
-}
-
 .cardTitle {
   font-size: 1rem;
   font-weight: 700;
@@ -760,7 +688,6 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .currencyBtn,
   .headerLeft,
   .contentIn,
   .mobileHero,

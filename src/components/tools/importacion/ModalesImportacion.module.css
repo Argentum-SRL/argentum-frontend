@@ -42,7 +42,6 @@
 .formFooter {
   padding: var(--modal-footer-pad-top) var(--modal-pad-x) var(--modal-footer-pad-bottom); /* Espaciado oficial del pie */
   border-top: none;
-  background: var(--surface);
   display: flex;
   flex-direction: column;
   gap: var(--modal-footer-btn-gap); /* Separación oficial entre botones del pie */

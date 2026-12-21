@@ -8,7 +8,7 @@ import { CategoriaIcon } from '@/components/ui/CategoriaIcon'
 import { useModal } from '@/hooks/useModal'
 import { usePeriodoActual } from '@/hooks/usePeriodoActual'
 import { getBankLogoUrl, sortBilleteras, bancoDeCuenta } from '@/lib/utils/billeteras.utils'
-import { DateInput, IconButton } from '@/components/ui'
+import { Button, DateInput, IconButton } from '@/components/ui'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import { toISODateString } from '@/utils/format'
 import { useViewport } from '@/hooks/useViewport'
@@ -587,9 +587,9 @@ export default function FilterBar({
           value={localHasta}
           onChange={(val) => setLocalHasta(val)}
         />
-        <button type="submit" className={styles.dateSubmitBtn}>
+        <Button type="submit" size="sm" fullWidth>
           Aplicar
-        </button>
+        </Button>
       </form>
     </div>
   )
@@ -602,9 +602,11 @@ export default function FilterBar({
             {/* Mobile Filter Controls Bar (Visible only on mobile when search is NOT expanded) */}
             <div className={`${styles.mobileControlsBar} ${mobileSearchOpen ? styles.mobileControlsHidden : ''}`}>
               <div className={styles.mobileLeftActions}>
-                <button
-                  type="button"
-                  className={styles.mobileFilterBtn}
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  shape="pill"
+                  leftIcon={<Filter size={16} />}
                   onClick={() => open('transaccionFilters', {
                     data: {
                       filters,
@@ -618,14 +620,13 @@ export default function FilterBar({
                   })}
                   aria-label="Abrir filtros"
                 >
-                  <Filter size={16} />
-                  <span>Filtros</span>
-                </button>
+                  Filtros
+                </Button>
 
                 {hasActiveFilters && (
-                  <button type="button" className={styles.clearBtnMobileInline} onClick={onClear}>
+                  <Button variant="ghost" size="sm" shape="pill" onClick={onClear}>
                     Limpiar
-                  </button>
+                  </Button>
                 )}
               </div>
 
@@ -782,13 +783,13 @@ export default function FilterBar({
                     {filters.tipo === 'egreso' ? 'Categorías de gasto' : filters.tipo === 'ingreso' ? 'Categorías de ingreso' : 'Categorías'}
                   </div>
                   {((filters.categoria_ids && filters.categoria_ids.length > 0) || activeCategoria) && (
-                    <button
-                      type="button"
-                      className={styles.popoverClearBtn}
+                    <Button
+                      variant="ghost"
+                      size="sm"
                       onClick={() => handleCategoriaSelect(undefined)}
                     >
                       Limpiar
-                    </button>
+                    </Button>
                   )}
                 </div>
                 {renderCategoriasList()}
@@ -921,9 +922,9 @@ export default function FilterBar({
           )}
 
           {hasActiveFilters && (
-            <button type="button" className={styles.clearBtn} onClick={onClear}>
+            <Button variant="ghost" size="sm" shape="pill" onClick={onClear}>
               Limpiar filtros
-            </button>
+            </Button>
           )}
         </div>
 

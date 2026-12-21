@@ -90,6 +90,19 @@ export const ModalTitulares: React.FC<ModalTitularesProps> = ({
               </div>
             </fieldset>
           </div>
+
+          {/* Acción terciaria de cancelar importación completa fuera del pie (reglas F1 y F3) */}
+          <div data-modal-block>
+            <Button
+              type="button"
+              variant="danger-ghost"
+              size="sm"
+              fullWidth
+              onClick={onCancelImport}
+            >
+              Cancelar importación completa
+            </Button>
+          </div>
         </div>
 
         <div className={styles.formFooter}>
@@ -111,15 +124,6 @@ export const ModalTitulares: React.FC<ModalTitularesProps> = ({
               </Button>
             }
           />
-          <Button
-            type="button"
-            variant="danger-ghost"
-            size="sm"
-            fullWidth
-            onClick={onCancelImport}
-          >
-            Cancelar importación completa
-          </Button>
         </div>
       </div>
     </Modal>

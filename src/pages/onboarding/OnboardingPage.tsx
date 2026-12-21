@@ -192,6 +192,7 @@ export default function OnboardingPage() {
       <Button
         variant="primary"
         size="md"
+        shape="pill"
         fullWidth
         loading={cargandoReintento || cargando}
         onClick={handleReintentar}

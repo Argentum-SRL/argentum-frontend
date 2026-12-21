@@ -331,20 +331,6 @@
   min-width: 0;
 }
 
-/* Botón primario tipo píldora unificado con mobile (especificidad superior a Button.module.css .btn) */
-.surfaceFormContent button[type="submit"] {
-  height: 44px;
-  border-radius: 9999px;
-  font-weight: 600;
-  font-size: 0.9375rem;
-  box-shadow: var(--elevation-xs);
-}
-
-.surfaceFormContent button[type="submit"]:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
 .surfaceBottomLine {
   display: flex;
   align-items: center;

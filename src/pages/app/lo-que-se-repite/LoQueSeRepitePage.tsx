@@ -248,6 +248,7 @@ export const LoQueSeRepitePage: React.FC = () => {
           <Button
             variant="secondary"
             size="sm"
+            shape="pill"
             leftIcon={<RefreshCw size={15} />}
             onClick={() => void loadData()}
           >

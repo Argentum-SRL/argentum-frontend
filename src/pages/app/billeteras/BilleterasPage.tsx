@@ -442,6 +442,7 @@ export default function BilleterasPage() {
             <Button
               variant={activeTab === 'transferencias' ? 'secondary' : 'ghost'}
               size="sm"
+              shape="pill"
               leftIcon={
                 activeTab === 'transferencias' ? (
                   <ArrowLeft size={15} />

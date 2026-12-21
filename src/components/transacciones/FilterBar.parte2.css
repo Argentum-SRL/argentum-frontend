@@ -138,30 +138,6 @@
   gap: 8px;
 }
 
-.dateSubmitBtn {
-  position: relative;
-  padding: 8px;
-  border-radius: 8px;
-  border: none;
-  cursor: pointer;
-  margin-top: 4px;
-  font-weight: 600;
-  background: var(--primary-solid);
-  color: var(--primary-contrast);
-  font-family: inherit;
-  transition: opacity var(--motion-fast) var(--ease-out);
-}
-
-.dateSubmitBtn::before {
-  content: '';
-  position: absolute;
-  inset: -5px 0;
-}
-
-.dateSubmitBtn:hover {
-  opacity: 0.9;
-}
-
 /* ── Mobile Modal Drawer Content Styles ── */
 .mobileDrawerContainer {
   padding: 0 4px;
@@ -508,7 +484,6 @@ img.bankIconMini {
 
   .popoverItem,
 .desktopPresetBtn,
-.dateSubmitBtn,
 .accountsTrigger,
 .chevron,
 .accountsDropdown,

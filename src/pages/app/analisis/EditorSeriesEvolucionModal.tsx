@@ -224,7 +224,6 @@ export default function EditorSeriesEvolucionModal({
             <Button
               variant="secondary"
               size="sm"
-              shape="pill"
               onClick={() => onChangeSeries([])}
             >
               Ver Ingresos y Egresos

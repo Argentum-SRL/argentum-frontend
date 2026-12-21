@@ -350,7 +350,7 @@ export default function MisInformesTab({
       {/* Acción Nuevo Informe estable durante carga y cuando hay informes guardados */}
       {(loadingList || informes.length > 0) && (
         <div className={styles.sectionTopBar}>
-          <Button onClick={handleIniciarNuevo} leftIcon={<Plus size={16} />}>
+          <Button onClick={handleIniciarNuevo} shape="pill" leftIcon={<Plus size={16} />}>
             Nuevo Informe
           </Button>
         </div>

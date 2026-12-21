@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import { Search, X, Filter, Calendar, ChevronDown } from '@/components/ui/icons'
-import { IconButton } from '@/components/ui'
+import { Button, IconButton } from '@/components/ui'
 import type { Billetera } from '@/types'
 import { TransferenciasFilterMobileModal } from './TransferenciasFilterMobileModal'
 import SegmentedControl from '@/components/ui/SegmentedControl'
@@ -168,25 +168,28 @@ export const TransferenciasFilterBar: React.FC<TransferenciasFilterBarProps> = (
             {/* Mobile Filter Controls Bar (Visible only on mobile when search is NOT expanded) */}
             <div className={`${styles.mobileControlsBar} ${mobileSearchOpen ? styles.mobileControlsHidden : ''}`}>
               <div className={styles.mobileLeftActions}>
-                <button
-                  type="button"
-                  className={`${styles.mobileFilterBtn} ${hasActiveFilters ? styles.mobileFilterBtnActive : ''}`}
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  shape="pill"
+                  leftIcon={<Filter size={16} />}
+                  rightIcon={hasActiveFilters ? <span className={styles.filterBadgeDot} /> : undefined}
+                  className={hasActiveFilters ? styles.mobileFilterBtnActive : undefined}
                   onClick={() => setIsFilterModalOpen(true)}
                   aria-label="Abrir filtros"
                 >
-                  <Filter size={16} />
-                  <span>Filtros</span>
-                  {hasActiveFilters && <span className={styles.filterBadgeDot} />}
-                </button>
+                  Filtros
+                </Button>
 
                 {hasActiveFilters && onClearFilters && (
-                  <button
-                    type="button"
-                    className={styles.clearBtnMobileInline}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    shape="pill"
                     onClick={onClearFilters}
                   >
                     Limpiar
-                  </button>
+                  </Button>
                 )}
               </div>
 

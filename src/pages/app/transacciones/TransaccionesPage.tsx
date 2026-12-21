@@ -609,6 +609,7 @@ export default function TransaccionesPage() {
               <Button
                 variant="ghost"
                 size="sm"
+                shape="pill"
                 leftIcon={<Download size={15} />}
                 onClick={handleExportar}
                 loading={exporting}
@@ -622,6 +623,7 @@ export default function TransaccionesPage() {
               <Button
                 variant={activeTab === 'cuotas' ? 'secondary' : 'ghost'}
                 size="sm"
+                shape="pill"
                 leftIcon={<CreditCard size={15} />}
                 className={activeTab === 'cuotas' ? styles.btnTabActive : undefined}
                 onClick={() => setActiveTab(prev => prev === 'cuotas' ? 'historial' : 'cuotas')}

@@ -37,6 +37,7 @@ import { nombreCuenta } from '@/lib/utils/cuentas.utils'
 import MovimientoAvatar from '@/components/ui/MovimientoAvatar'
 import MovimientoIconos from '@/components/transacciones/MovimientoIconos'
 import { EmptyState, WidgetErrorBoundary, BalanceCardSkeleton, DashboardListSkeleton, InsightsCardSkeleton, Button, ButtonLink, IconButton, Collapsible } from '@/components/ui'
+import SegmentedControl from '@/components/ui/SegmentedControl'
 import AvisosConfianza from '@/components/dashboard/AvisosConfianza/AvisosConfianza'
 import PlazosFijosVencidos from '@/components/billeteras/PlazosFijosVencidos'
 
@@ -511,7 +512,7 @@ export default function DashboardPage() {
         <div className={styles.errorState}>
           <AlertCircle size={48} color="var(--error)" />
           <p>No se pudo cargar tu resumen. Probá de nuevo.</p>
-          <Button variant="secondary" size="sm" onClick={handleRetry}>Reintentar</Button>
+          <Button variant="secondary" size="sm" shape="pill" onClick={handleRetry}>Reintentar</Button>
         </div>
       </div>
     )
@@ -686,26 +687,16 @@ export default function DashboardPage() {
                   <h3 className={styles.cardTitle}>Gastos por categoría</h3>
                 )}
               </div>
-              <div className={styles.currencyToggle} role="tablist" aria-label="Unidad de visualización">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={!showChartPercent}
-                  className={`${styles.currencyBtn} ${!showChartPercent ? styles.currencyBtnActive : ''}`}
-                  onClick={() => setShowChartPercent(false)}
-                >
-                  $
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={showChartPercent}
-                  className={`${styles.currencyBtn} ${showChartPercent ? styles.currencyBtnActive : ''}`}
-                  onClick={() => setShowChartPercent(true)}
-                >
-                  %
-                </button>
-              </div>
+              <SegmentedControl<'monto' | 'porcentaje'>
+                options={[
+                  { value: 'monto', label: '$' },
+                  { value: 'porcentaje', label: '%' },
+                ]}
+                value={showChartPercent ? 'porcentaje' : 'monto'}
+                onChange={(val) => setShowChartPercent(val === 'porcentaje')}
+                size="sm"
+                ariaLabel="Unidad de visualización"
+              />
             </div>
             <div className={styles.chartCardContent}>
               {selectedCategoria ? (

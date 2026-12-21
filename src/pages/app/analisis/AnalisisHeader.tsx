@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Download, SlidersHorizontal, FileSpreadsheet, ChevronLeft } from '@/components/ui/icons'
-import { IconButton } from '@/components/ui'
+import { Button, IconButton } from '@/components/ui'
 import { useViewport } from '@/hooks/useViewport'
 import type { InformeActivoHeader } from './MisInformesTab'
 import styles from './AnalisisPage.module.css'
@@ -79,42 +79,43 @@ export default function AnalisisHeader({
 
       <div className={styles.headerActions}>
         {!esInformes && (
-          <button
-            type="button"
-            className={`${styles.btnGhost} ${mostrarSidebar ? styles.btnGhostActive : ''}`}
+          <Button
+            variant={mostrarSidebar ? 'secondary' : 'ghost'}
+            size="sm"
+            shape="pill"
+            leftIcon={<SlidersHorizontal size={16} />}
             onClick={onToggleSidebar}
             aria-label={mostrarSidebar ? 'Ocultar filtros' : 'Filtros'}
             title={mostrarSidebar ? 'Ocultar filtros' : 'Filtros'}
           >
-            <SlidersHorizontal size={16} className={styles.btnIcon} />
-            <span className={styles.btnText}>
-              {mostrarSidebar ? 'Ocultar filtros' : 'Filtros'}
-            </span>
-          </button>
+            {mostrarSidebar ? 'Ocultar filtros' : 'Filtros'}
+          </Button>
         )}
 
-        <button
-          type="button"
-          className={`${styles.btnGhost} ${esInformes ? styles.btnGhostActive : ''}`}
+        <Button
+          variant={esInformes ? 'secondary' : 'ghost'}
+          size="sm"
+          shape="pill"
+          leftIcon={<FileSpreadsheet size={16} />}
           onClick={onToggleInformes}
           aria-label="Mis informes"
           title="Mis informes"
         >
-          <FileSpreadsheet size={16} className={styles.btnIcon} />
-          <span className={styles.btnText}>Mis informes</span>
-        </button>
+          Mis informes
+        </Button>
 
         {puedeDescargar && (
-          <button
-            type="button"
-            className={styles.btnGhost}
+          <Button
+            variant="ghost"
+            size="sm"
+            shape="pill"
+            leftIcon={<Download size={16} />}
             onClick={onAbrirDescarga}
             aria-label="Descargar"
             title="Descargar análisis"
           >
-            <Download size={16} className={styles.btnIcon} />
-            <span className={styles.btnText}>Descargar</span>
-          </button>
+            Descargar
+          </Button>
         )}
       </div>
     </header>

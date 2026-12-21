@@ -31,7 +31,7 @@
   outline-offset: 2px;
 }
 
-/* ── Formas (rounded / pill) ── */
+/* ── Formas (rounded / pill Opción A clásica) ── */
 .shapeRounded {
   border-radius: var(--control-radius);
 }
@@ -69,29 +69,66 @@
   gap: var(--space-icon, 6px);
 }
 
-/* Compensación óptica horizontal (-2px) para el margen interno del viewBox de íconos SVG */
+/* Aire lateral estilizado para forma pill (Opción A) */
+.shapePill.sizeSm {
+  padding-inline: var(--space-lg);
+}
+
+.shapePill.sizeMd {
+  padding-inline: var(--space-xl);
+}
+
+.shapePill.sizeLg {
+  padding-inline: calc(var(--space-2xl) + var(--space-xs));
+}
+
+/* Compensación óptica horizontal (-2px a -4px) para equilibrar peso visual del ícono frente al texto */
 .sizeSm.hasLeftIcon {
-  padding-left: 12px;
+  padding-inline-start: var(--space-md);
 }
 
 .sizeSm.hasRightIcon {
-  padding-right: 12px;
+  padding-inline-end: var(--space-md);
 }
 
 .sizeMd.hasLeftIcon {
-  padding-left: var(--control-pad-x);
+  padding-inline-start: var(--control-pad-x);
 }
 
 .sizeMd.hasRightIcon {
-  padding-right: var(--control-pad-x);
+  padding-inline-end: var(--control-pad-x);
 }
 
 .sizeLg.hasLeftIcon {
-  padding-left: 20px;
+  padding-inline-start: var(--space-xl);
 }
 
 .sizeLg.hasRightIcon {
-  padding-right: 20px;
+  padding-inline-end: var(--space-xl);
+}
+
+.shapePill.sizeSm.hasLeftIcon {
+  padding-inline-start: var(--space-md);
+}
+
+.shapePill.sizeSm.hasRightIcon {
+  padding-inline-end: var(--space-md);
+}
+
+.shapePill.sizeMd.hasLeftIcon {
+  padding-inline-start: var(--space-lg);
+}
+
+.shapePill.sizeMd.hasRightIcon {
+  padding-inline-end: var(--space-lg);
+}
+
+.shapePill.sizeLg.hasLeftIcon {
+  padding-inline-start: var(--space-2xl);
+}
+
+.shapePill.sizeLg.hasRightIcon {
+  padding-inline-end: var(--space-2xl);
 }
 
 .fullWidth {
@@ -112,6 +149,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.icon svg {
+  display: block;
   flex-shrink: 0;
 }
 
@@ -144,18 +187,21 @@
 
 /* Normalización de íconos hijos por tamaño (excluyendo LunarLoader) */
 .sizeSm svg:not([data-no-animate]) {
+  display: block;
   width: 14px;
   height: 14px;
   flex-shrink: 0;
 }
 
 .sizeMd svg:not([data-no-animate]) {
+  display: block;
   width: 16px;
   height: 16px;
   flex-shrink: 0;
 }
 
 .sizeLg svg:not([data-no-animate]) {
+  display: block;
   width: 18px;
   height: 18px;
   flex-shrink: 0;
@@ -299,28 +345,64 @@
     padding: var(--space-md) var(--space-2xl);
   }
 
+  .btn.shapePill.sizeSm {
+    padding-inline: var(--space-lg);
+  }
+
+  .btn.shapePill.sizeMd {
+    padding-inline: var(--space-xl);
+  }
+
+  .btn.shapePill.sizeLg {
+    padding-inline: calc(var(--space-2xl) + var(--space-xs));
+  }
+
   .btn.sizeSm.hasLeftIcon {
-    padding-left: 12px;
+    padding-inline-start: var(--space-md);
   }
 
   .btn.sizeSm.hasRightIcon {
-    padding-right: 12px;
+    padding-inline-end: var(--space-md);
   }
 
   .btn.sizeMd.hasLeftIcon {
-    padding-left: var(--control-pad-x);
+    padding-inline-start: var(--control-pad-x);
   }
 
   .btn.sizeMd.hasRightIcon {
-    padding-right: var(--control-pad-x);
+    padding-inline-end: var(--control-pad-x);
   }
 
   .btn.sizeLg.hasLeftIcon {
-    padding-left: 20px;
+    padding-inline-start: var(--space-xl);
   }
 
   .btn.sizeLg.hasRightIcon {
-    padding-right: 20px;
+    padding-inline-end: var(--space-xl);
+  }
+
+  .btn.shapePill.sizeSm.hasLeftIcon {
+    padding-inline-start: var(--space-md);
+  }
+
+  .btn.shapePill.sizeSm.hasRightIcon {
+    padding-inline-end: var(--space-md);
+  }
+
+  .btn.shapePill.sizeMd.hasLeftIcon {
+    padding-inline-start: var(--space-lg);
+  }
+
+  .btn.shapePill.sizeMd.hasRightIcon {
+    padding-inline-end: var(--space-lg);
+  }
+
+  .btn.shapePill.sizeLg.hasLeftIcon {
+    padding-inline-start: var(--space-2xl);
+  }
+
+  .btn.shapePill.sizeLg.hasRightIcon {
+    padding-inline-end: var(--space-2xl);
   }
 }
 

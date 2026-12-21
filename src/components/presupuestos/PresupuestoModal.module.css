@@ -200,17 +200,22 @@
   min-height: 36px;
   padding: var(--space-icon) var(--space-md);
   border-radius: 99px;
-  border: 1.5px solid var(--surface-alt);
-  background: var(--page);
+  border: none;
+  background: var(--surface-alt);
   color: var(--text-2);
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap; /* nowrap-ok: chip de filtro rápido en barra horizontal desplazable */
   flex-shrink: 0;
-  transition: transform var(--motion-fast) var(--ease-out), opacity var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
+  transition: transform var(--motion-fast) var(--ease-out), opacity var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
   font-family: 'Figtree', sans-serif;
   user-select: none;
+}
+
+:global([data-theme="dark"]) .presetPill,
+:global(.dark) .presetPill {
+  background: var(--surface-2);
 }
 
 .presetPill::before {
@@ -220,10 +225,9 @@
   inset: -6px -4px;
 }
 
-.presetPill:hover {
-  background: var(--surface);
-  border-color: var(--silver);
-  color: var(--text);
+.presetPill:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 .presetPill:active {
@@ -231,24 +235,28 @@
 }
 
 .presetPill.presetPillActive {
-  background: rgba(var(--primary-rgb), 0.12);
+  background: var(--primary-subtle);
   color: var(--primary);
-  border-color: rgba(var(--primary-rgb), 0.35);
   transform: translateY(-1.5px);
   box-shadow: var(--elevation-sm);
   z-index: 5;
 }
 
+:global([data-theme="dark"]) .presetPill.presetPillActive,
+:global(.dark) .presetPill.presetPillActive {
+  background: var(--primary-subtle);
+  color: var(--primary);
+}
+
 .presetPillClear {
   margin-left: auto;
   color: var(--error);
-  border-color: var(--error-border);
   background: var(--error-bg);
 }
 
-.presetPillClear:hover {
+:global([data-theme="dark"]) .presetPillClear,
+:global(.dark) .presetPillClear {
   background: var(--error-bg);
-  border-color: var(--error);
   color: var(--error);
 }
 
@@ -279,24 +287,34 @@
 /* ── Tarjeta de Categoría (Fila Completa, Tactil y Espaciosa) ─────────────── */
 .catCard {
   background: var(--page);
-  border: 1.5px solid var(--surface-alt);
+  border: none;
   border-radius: 14px;
   overflow: clip;
-  transition: border-color var(--motion-fast) var(--ease-out), background var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out);
+  box-shadow: var(--elevation-xs);
+  transition: background-color var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out);
   display: flex;
   flex-direction: column;
   width: 100%;
   box-sizing: border-box;
 }
 
-.catCard:hover {
-  border-color: var(--silver);
-  background: var(--surface);
+:global([data-theme="dark"]) .catCard,
+:global(.dark) .catCard {
+  background: var(--surface-2);
+}
+
+.catCardExpanded {
+  background: var(--surface-alt);
+  box-shadow: var(--elevation-sm);
+}
+
+:global([data-theme="dark"]) .catCardExpanded,
+:global(.dark) .catCardExpanded {
+  background: var(--surface-elevated);
 }
 
 .catCardSelected {
-  border-color: rgba(var(--primary-rgb), 0.4);
-  background: var(--surface);
+  background: var(--primary-subtle);
   box-shadow: var(--elevation-selection-carousel);
   transform: translateY(-2px);
   z-index: 6;
@@ -305,12 +323,6 @@
 :global([data-theme="dark"]) .catCardSelected,
 :global(.dark) .catCardSelected {
   background: var(--primary-subtle);
-  border-color: transparent;
-}
-
-.catCardExpanded {
-  border-color: var(--silver);
-  box-shadow: var(--elevation-xs);
 }
 
 .catCardTop {
@@ -417,8 +429,12 @@
 .customSubcatBtn::before {
   content: '';
   position: absolute;
-  /* toque-ok: limitado horizontalmente por proximidad a .checkCircle */
-  inset: -10px -4px;
+  /* toque-ok: área táctil centrada >= 44x44px sin invadir .checkCircle */
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  min-width: max(100%, 44px);
+  min-height: max(100%, 44px);
 }
 
 .customSubcatBtn:hover {
@@ -523,7 +539,7 @@
   position: relative;
   padding: var(--space-icon) var(--space-md);
   background: var(--page);
-  border: 1px solid transparent;
+  border: none;
   border-radius: 9px;
   font-size: 12px;
   font-weight: 600;
@@ -532,10 +548,15 @@
   align-items: center;
   gap: 6px;
   cursor: pointer;
-  transition: transform var(--motion-fast) var(--ease-out), opacity var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
+  transition: transform var(--motion-fast) var(--ease-out), opacity var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
   user-select: none;
   -webkit-user-select: none;
   font-family: 'Figtree', sans-serif;
+}
+
+:global([data-theme="dark"]) .subcatChip,
+:global(.dark) .subcatChip {
+  background: var(--surface-2);
 }
 
 .subcatChip::before {
@@ -545,19 +566,24 @@
   inset: -9px -4px;
 }
 
-.subcatChip:hover {
-  border-color: var(--silver);
-  color: var(--text);
+.subcatChip:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 .subcatChip.subcatChipActive {
   background: var(--primary-solid);
   color: var(--primary-contrast);
-  border-color: var(--primary-solid);
   font-weight: 700;
   box-shadow: var(--elevation-xs);
   transform: translateY(-1.5px);
   z-index: 5;
+}
+
+:global([data-theme="dark"]) .subcatChip.subcatChipActive,
+:global(.dark) .subcatChip.subcatChipActive {
+  background: var(--primary-solid);
+  color: var(--primary-contrast);
 }
 
 .subcatChipName {
@@ -750,11 +776,33 @@
 
 @media (hover: hover) and (pointer: fine) {
   .presetPill:hover:not(.presetPillActive) {
+    background: var(--surface-2);
+    color: var(--text);
+    box-shadow: var(--elevation-xs);
     transform: translateY(-1px);
   }
 
+  :global([data-theme="dark"]) .presetPill:hover:not(.presetPillActive),
+  :global(.dark) .presetPill:hover:not(.presetPillActive) {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+
+  .presetPillClear:hover {
+    background: var(--error-bg);
+    color: var(--error);
+    box-shadow: var(--elevation-xs);
+  }
+
   .catCard:hover:not(.catCardSelected) {
+    background: var(--surface-alt);
+    box-shadow: var(--elevation-sm);
     transform: translateY(-1px);
+  }
+
+  :global([data-theme="dark"]) .catCard:hover:not(.catCardSelected),
+  :global(.dark) .catCard:hover:not(.catCardSelected) {
+    background: var(--surface-hover);
   }
 
   .customSubcatBtn:hover {
@@ -762,7 +810,16 @@
   }
 
   .subcatChip:hover:not(.subcatChipActive) {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--elevation-xs);
     transform: translateY(-1px);
+  }
+
+  :global([data-theme="dark"]) .subcatChip:hover:not(.subcatChipActive),
+  :global(.dark) .subcatChip:hover:not(.subcatChipActive) {
+    background: var(--surface-hover);
+    color: var(--text);
   }
 
   .renewalCard:hover:not(.renewalCardActive) {

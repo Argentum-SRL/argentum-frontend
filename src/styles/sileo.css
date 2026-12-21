@@ -6,8 +6,8 @@
    ========================================================================== */
 
 :root {
-  --sileo-duration: 320ms;
-  --sileo-spring-easing: cubic-bezier(0.16, 1, 0.3, 1);
+  --sileo-duration: var(--motion-base);
+  --sileo-spring-easing: var(--ease-out);
   --sileo-height: 44px;
   --sileo-width: auto;
 
@@ -54,7 +54,7 @@ section[data-sileo-viewport][data-position] [data-sileo-toast] {
   box-sizing: border-box;
   border: none;
   border-radius: 22px;
-  background: var(--surface-3);
+  background: var(--surface-elevated);
   color: var(--text);
   font-family: inherit;
   text-align: center;
@@ -63,6 +63,15 @@ section[data-sileo-viewport][data-position] [data-sileo-toast] {
   filter: none;
   contain: none;
   overflow: visible;
+}
+
+:root.dark section[data-sileo-viewport][data-position] [data-sileo-toast],
+:root[data-theme="dark"] section[data-sileo-viewport][data-position] [data-sileo-toast],
+.dark section[data-sileo-viewport][data-position] [data-sileo-toast],
+[data-theme="dark"] section[data-sileo-viewport][data-position] [data-sileo-toast] {
+  background: var(--surface-elevated);
+  border: none;
+  box-shadow: var(--elevation-lg);
 }
 
 section[data-sileo-viewport][data-position] [data-sileo-toast][data-ready="true"] {
@@ -75,13 +84,6 @@ section[data-sileo-viewport][data-position] [data-sileo-toast][data-ready="true"
 section[data-sileo-viewport][data-position] [data-sileo-toast]:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
-}
-
-:root.dark section[data-sileo-viewport][data-position] [data-sileo-toast],
-:root[data-theme="dark"] section[data-sileo-viewport][data-position] [data-sileo-toast],
-.dark section[data-sileo-viewport][data-position] [data-sileo-toast],
-[data-theme="dark"] section[data-sileo-viewport][data-position] [data-sileo-toast] {
-  border: none;
 }
 
 /* Cabecera en flujo normal (anula posicionamiento absoluto y recorte de sileo) */
@@ -296,5 +298,6 @@ section[data-sileo-viewport][data-position] [data-sileo-toast] [data-sileo-butto
 @media (prefers-reduced-motion: reduce) {
   section[data-sileo-viewport][data-position] [data-sileo-toast][data-ready="true"] {
     transition: none;
+    animation: none;
   }
 }

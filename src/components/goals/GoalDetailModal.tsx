@@ -16,14 +16,16 @@ import {
   ChevronUp
 } from '@/components/ui/icons'
 import Modal from '@/components/ui/Modal/Modal'
-import { Button, IconButton, ModalFooter } from '@/components/ui'
+import { Button, IconButton, ModalFooter, MontoFit } from '@/components/ui'
 import goalsService from '@/services/goals.service'
 import type { Goal, GoalMovement } from '@/types/goals'
 import { EstadoMeta } from '@/types/goals'
 import type { Billetera } from '@/types'
-import { formatMonto, formatFecha, formatFechaCorta } from '@/utils/format'
+import { formatMonto, formatMontoCorto, formatFecha, formatFechaCorta } from '@/utils/format'
 import { sileo } from 'sileo'
 import { useModal } from '@/hooks/useModal'
+import { useTheme } from '@/hooks/useTheme'
+import { colorMetaSeguro } from '@/styles/contraste'
 import { getErrorMessage } from '@/utils/errorMessages'
 import styles from './GoalDetailModal.module.css'
 import { nombreCuenta } from '@/lib/utils/cuentas.utils'
@@ -47,8 +49,11 @@ export default function GoalDetailModal({
   onSuccess
 }: GoalDetailModalProps) {
   const { open: openModal, confirm } = useModal()
+  const { theme } = useTheme()
+  const isDark = theme === 'dark'
   const [freshGoal, setFreshGoal] = useState<Goal | null>(null)
   const [showAllMovements, setShowAllMovements] = useState(false)
+  const [togglingStatus, setTogglingStatus] = useState(false)
 
   const goalId = initialGoal?.id
 
@@ -94,7 +99,8 @@ export default function GoalDetailModal({
   const excedente = Number(goal?.excedente ?? 0)
   const isCompleted = porcentaje >= 100 || goal?.estado === EstadoMeta.COMPLETADA
   const isPaused = goal?.estado === EstadoMeta.PAUSADA
-  const goalColor = goal?.color || 'var(--primary)'
+  const goalColor = colorMetaSeguro(goal?.color, isDark)
+  const esHexSeguro = goalColor.startsWith('#')
 
   // Sort movements newest first
   const sortedMovements = goal?.movimientos && goal.movimientos.length > 0
@@ -137,8 +143,9 @@ export default function GoalDetailModal({
   }
 
   const handleToggleStatus = async () => {
-    if (!goal) return
+    if (!goal || togglingStatus) return
     const nuevoEstado = goal.estado === EstadoMeta.ACTIVA ? EstadoMeta.PAUSADA : EstadoMeta.ACTIVA
+    setTogglingStatus(true)
     try {
       await goalsService.updateGoal(goal.id, { estado: nuevoEstado })
             sileo.success({
@@ -153,6 +160,8 @@ export default function GoalDetailModal({
             sileo.error({
         title: getErrorMessage(err, 'No se pudo cambiar el estado de la meta. Probá de nuevo.'),
       })
+    } finally {
+      setTogglingStatus(false)
     }
   }
 
@@ -230,6 +239,8 @@ export default function GoalDetailModal({
     <Modal
       isOpen={open}
       onClose={onClose}
+      closeOnOverlayClick={!togglingStatus}
+      closeOnEscape={!togglingStatus}
       showHeader={false}
       noPadding
       autoHeight
@@ -293,11 +304,11 @@ export default function GoalDetailModal({
               style={{
                 backgroundColor: isCompleted 
                   ? 'rgba(var(--success-rgb), 0.12)' 
-                  : (goal.color ? `${goal.color}15` : 'var(--surface-alt)'),
-                color: isCompleted ? 'var(--success)' : (goal.color || 'var(--primary)'),
+                  : (esHexSeguro ? `color-mix(in srgb, ${goalColor} 12%, transparent)` : 'var(--primary-subtle)'),
+                color: isCompleted ? 'var(--success)' : goalColor,
                 borderColor: isCompleted 
                   ? 'rgba(var(--success-rgb), 0.25)' 
-                  : (goal.color ? `${goal.color}30` : 'var(--border)')
+                  : (esHexSeguro ? `color-mix(in srgb, ${goalColor} 25%, transparent)` : 'var(--primary-border)')
               }}
             >
               {isCompleted ? (
@@ -349,14 +360,20 @@ export default function GoalDetailModal({
               <div className={styles.amountBlock}>
                 <span className={styles.amountLabel}>Ahorrado</span>
                 <div className={styles.currentAmount}>
-                  {formatMonto(actual, goal.moneda as 'ARS' | 'USD')}
+                  <MontoFit
+                    completo={formatMonto(actual, goal.moneda as 'ARS' | 'USD')}
+                    corto={formatMontoCorto(actual, goal.moneda as 'ARS' | 'USD')}
+                  />
                 </div>
               </div>
 
               <div className={`${styles.amountBlock} ${styles.targetBlock}`}>
                 <span className={styles.amountLabel}>Objetivo</span>
                 <div className={styles.targetAmount}>
-                  {formatMonto(objetivo, goal.moneda as 'ARS' | 'USD')}
+                  <MontoFit
+                    completo={formatMonto(objetivo, goal.moneda as 'ARS' | 'USD')}
+                    corto={formatMontoCorto(objetivo, goal.moneda as 'ARS' | 'USD')}
+                  />
                 </div>
               </div>
             </div>
@@ -366,7 +383,7 @@ export default function GoalDetailModal({
               <div 
                 className={styles.progressFill}
                 style={{
-                  width: `${Math.min(porcentaje, 100)}%`,
+                  transform: `translateX(calc(-100% + ${Math.max(0, Math.min(porcentaje, 100))}%))`,
                   backgroundColor: isCompleted ? 'var(--success)' : goalColor
                 }}
               />
@@ -459,7 +476,10 @@ export default function GoalDetailModal({
 
                         <div className={styles.movAmountGroup}>
                           <span className={`${styles.movAmount} ${isAporte ? styles.amountPositive : styles.amountNegative}`}>
-                            {isAporte ? '+' : '-'}{formatMonto(m.monto, (m.moneda_movimiento || goal.moneda) as 'ARS' | 'USD')}
+                            <MontoFit
+                              completo={`${isAporte ? '+' : '-'}${formatMonto(m.monto, (m.moneda_movimiento || goal.moneda) as 'ARS' | 'USD')}`}
+                              corto={`${isAporte ? '+' : '-'}${formatMontoCorto(m.monto, (m.moneda_movimiento || goal.moneda) as 'ARS' | 'USD')}`}
+                            />
                           </span>
                           <IconButton
                             variant="danger-ghost"
@@ -510,6 +530,8 @@ export default function GoalDetailModal({
                 type="button"
                 className={styles.bodyActionBtn}
                 onClick={handleToggleStatus}
+                disabled={togglingStatus}
+                aria-busy={togglingStatus}
               >
                 {isPaused ? <Play size={15} /> : <Pause size={15} />}
                 <span>{isPaused ? 'Reanudar meta' : 'Pausar meta'}</span>

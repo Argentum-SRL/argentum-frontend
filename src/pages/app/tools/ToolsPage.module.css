@@ -3,7 +3,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--module-gap-mobile, 16px);
-  animation: pageFadeIn 0.35s ease backwards;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
   width: 100%;
   box-sizing: border-box;
 }
@@ -15,6 +15,7 @@
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 .canAffordFormsGrid {
@@ -45,18 +46,6 @@
   margin: 0 auto;
   min-width: 0;
   box-sizing: border-box;
-}
-
-@keyframes pageFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 /* ── Header (Title left, Segmented Switcher right) ───────────────────────── */
@@ -200,7 +189,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .page {
+  .page,
+  .tabPanel {
     transition: none;
     animation: none;
   }

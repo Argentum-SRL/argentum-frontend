@@ -23,7 +23,34 @@
   line-height: 1.35;
   text-align: center;
   pointer-events: none;
-  transition: opacity 0.2s ease;
+  transition: opacity var(--motion-content) var(--ease-out), border-bottom-color var(--motion-fast) var(--ease-out);
+  animation: sinConexionIn var(--motion-base) var(--ease-out);
+}
+
+.banner[data-closing="true"] {
+  animation: sinConexionOut var(--motion-base) var(--ease-out) forwards;
+}
+
+@keyframes sinConexionIn {
+  from {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes sinConexionOut {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
 }
 
 .bannerOffline {
@@ -51,7 +78,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .banner {
+  .banner,
+  .banner[data-closing="true"] {
     transition: none;
+    animation: none;
   }
 }

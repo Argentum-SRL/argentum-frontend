@@ -9,7 +9,8 @@
   background-image: var(--auth-hero-gradient);
   color: var(--on-dark-text);
   overflow-x: clip;
-  transition: color 0.2s ease;
+  transition: color var(--motion-content) var(--ease-out);
+  animation: argentumShellEnter var(--motion-shell) var(--ease-out) backwards;
 }
 
 :global([data-theme="dark"]) .desktopRoot,
@@ -62,7 +63,7 @@
 }
 
 .desktopSkyTitle {
-  font-size: clamp(1.75rem, 2.5vw, 2.375rem);
+  font-size: clamp(1.75rem, 1rem + 1.35vw, 2.375rem);
   font-weight: 700;
   line-height: 1.08;
   letter-spacing: -0.03em;
@@ -149,7 +150,7 @@
   box-shadow: var(--elevation-lg);
   padding: calc(20px + var(--alto-sin-conexion, 0px)) 32px 20px;
   box-sizing: border-box;
-  transition: color 0.2s ease;
+  transition: color var(--motion-content) var(--ease-out);
 }
 
 .desktopSurfaceTop {
@@ -175,11 +176,17 @@
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: safe center;
   align-items: center;
   min-height: 0;
   overflow-y: auto;
+  overflow-x: clip;
+  scrollbar-width: none;
   padding: 8px 6px;
+}
+
+.desktopSurfaceBody::-webkit-scrollbar {
+  display: none;
 }
 
 .desktopFormWrap {
@@ -211,6 +218,7 @@
     calc(env(safe-area-inset-bottom, 0px) + 32px)
     max(20px, env(safe-area-inset-left, 0px));
   box-sizing: border-box;
+  animation: argentumShellEnter var(--motion-shell) var(--ease-out) backwards;
 }
 
 .inner {
@@ -219,7 +227,6 @@
   position: relative;
   z-index: 10;
   margin: 0 auto;
-  transition: max-width 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* ── Header ──────────────────────────────────── */
@@ -236,7 +243,7 @@
   line-height: var(--leading-tight);
   color: var(--primary);
   letter-spacing: -0.3px;
-  transition: color 0.2s ease;
+  transition: color var(--motion-content) var(--ease-out);
 }
 
 :global([data-theme="dark"]) .logoText,
@@ -254,29 +261,13 @@
   backdrop-filter: blur(24px);
   padding: var(--space-3xl);
   margin-bottom: 16px;
-  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: background var(--motion-content) var(--ease-out), border-color var(--motion-content) var(--ease-out), box-shadow var(--motion-content) var(--ease-out);
 }
 
 :global([data-theme="dark"]) .card,
 :global(.dark) .card {
   background: var(--glass-surface);
-  border: 1px solid var(--glass-border);
-}
-
-/* ── Step transition ─────────────────────────── */
-@keyframes slideIn {
-  from {
-    opacity: 0;
-    transform: translate3d(14px, 0, 0);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-.stepWrap {
-  animation: slideIn var(--motion-base) var(--ease-out) backwards;
+  border: none;
 }
 
 /* ── Footer ──────────────────────────────────── */
@@ -284,12 +275,21 @@
   font-size: 0.8125rem;
   color: var(--text-3);
   text-align: center;
-  transition: color 0.2s ease;
+  transition: color var(--motion-content) var(--ease-out);
 }
 
 :global([data-theme="dark"]) .footer,
 :global(.dark) .footer {
   color: var(--text-3);
+}
+
+.loadErrorWrap {
+  text-align: center;
+}
+
+.loadErrorText {
+  color: var(--error);
+  margin-bottom: var(--space-lg);
 }
 
 /* ── Loading ─────────────────────────────────── */
@@ -304,6 +304,10 @@
 :global([data-theme="dark"]) .loading,
 :global(.dark) .loading {
   color: var(--text);
+}
+
+.contentIn {
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 @media (max-width: 767.98px) {
@@ -350,12 +354,21 @@
   .desktopSurface,
   .desktopStepItem,
   .desktopStepDot,
+  .page,
   .inner,
   .logoText,
   .card,
-  .stepWrap,
+  .contentIn,
   .footer {
     transition: none;
     animation: none;
+  }
+
+  .card,
+  :global([data-theme="dark"]) .card,
+  :global(.dark) .card {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--surface);
   }
 }

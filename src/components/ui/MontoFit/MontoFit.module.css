@@ -4,6 +4,7 @@
   width: 100%;
   min-width: 0;
   max-width: 100%;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap; /* nowrap-ok: contenedor de MontoFit que alterna monto completo o corto */
   overflow: hidden;
   text-align: inherit;

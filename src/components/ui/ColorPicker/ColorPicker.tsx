@@ -2,8 +2,11 @@ import React, { useState, useRef, useEffect, useCallback, useLayoutEffect, useId
 import { createPortal } from 'react-dom'
 import { Check } from '@/components/ui/icons'
 import Modal from '@/components/ui/Modal/Modal'
+import { useAnimatedPresence } from '@/hooks/useAnimatedPresence'
+import { POPOVER_EXIT_MS } from '@/utils/motionTimings'
 import { useDevolverFoco } from '@/hooks/useDevolverFoco'
 import { useViewport } from '@/hooks/useViewport'
+import { esColorClaro } from '@/styles/contraste'
 import styles from './ColorPicker.module.css'
 
 const VIEWPORT_MARGIN = 8
@@ -35,7 +38,13 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
   const [open, setOpen] = useState(false)
   useDevolverFoco(open)
   const { esCelular: isMobile } = useViewport()
+  const {
+    shouldRender: shouldRenderPanel,
+    isClosing: isClosingPanel,
+    onAnimationEnd: onPanelAnimationEnd,
+  } = useAnimatedPresence(open && !isMobile, POPOVER_EXIT_MS + 60)
   const [panelStyle, setPanelStyle] = useState<React.CSSProperties>({})
+  const [placement, setPlacement] = useState<'bottom' | 'top'>('bottom')
   const [prevValue, setPrevValue] = useState(value)
   const [hexInput, setHexInput] = useState(value)
   const wrapperRef = useRef<HTMLDivElement>(null)
@@ -55,7 +64,8 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
     const panelWidth = 240
     const spaceBelow = window.innerHeight - rect.bottom - VIEWPORT_MARGIN
     const spaceAbove = rect.top - VIEWPORT_MARGIN
-    const rawTop = spaceBelow >= panelHeight || spaceBelow >= spaceAbove
+    const opensBelow = spaceBelow >= panelHeight || spaceBelow >= spaceAbove
+    const rawTop = opensBelow
       ? rect.bottom + 4
       : rect.top - panelHeight - 4
     const maxTop = Math.max(VIEWPORT_MARGIN, window.innerHeight - VIEWPORT_MARGIN - panelHeight)
@@ -65,6 +75,7 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
       left = window.innerWidth - panelWidth - VIEWPORT_MARGIN
     }
     if (left < VIEWPORT_MARGIN) left = VIEWPORT_MARGIN
+    setPlacement(opensBelow ? 'bottom' : 'top')
     setPanelStyle({ top, left, width: panelWidth })
   }, [isMobile])
 
@@ -147,7 +158,7 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
                 <Check
                   size={size === 'mobile' ? 14 : 12}
                   strokeWidth={3}
-                  className={styles.checkIcon}
+                  className={esColorClaro(c) ? styles.checkIconOnLight : styles.checkIconOnDark}
                   aria-hidden="true"
                 />
               )}
@@ -210,11 +221,14 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
       </button>
 
       {/* Desktop Popover */}
-      {open && !isMobile && typeof document !== 'undefined' &&
+      {shouldRenderPanel && !isMobile && typeof document !== 'undefined' &&
         createPortal(
           <div 
             ref={panelRef} 
             className={styles.panel}
+            data-placement={placement}
+            data-closing={isClosingPanel ? 'true' : undefined}
+            onAnimationEnd={onPanelAnimationEnd}
             style={{
               top: panelStyle.top !== undefined ? `${panelStyle.top}px` : undefined,
               left: panelStyle.left !== undefined ? `${panelStyle.left}px` : undefined,
@@ -231,7 +245,7 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
         )}
 
       {/* Mobile Bottom Sheet */}
-      {open && isMobile && (
+      {isMobile && (
         <Modal
           isOpen={open}
           onClose={() => setOpen(false)}

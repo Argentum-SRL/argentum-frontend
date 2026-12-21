@@ -1,0 +1,30 @@
+.collapsible {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    grid-template-rows var(--motion-base) var(--ease-move),
+    opacity var(--motion-fast) var(--ease-out);
+}
+
+.open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.innerVisible {
+  overflow: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collapsible {
+    transition: none;
+  }
+}

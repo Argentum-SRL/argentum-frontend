@@ -10,7 +10,8 @@
   background-image: var(--auth-hero-gradient);
   color: var(--on-dark-text);
   overflow-x: clip;
-  transition: color 0.2s ease;
+  transition: color var(--motion-content) var(--ease-out);
+  animation: argentumShellEnter var(--motion-shell) var(--ease-out) backwards;
 }
 
 :global([data-theme="dark"]) .root,
@@ -47,7 +48,7 @@
 }
 
 .desktopStarTwinkle {
-  animation: desktopStarTwinkle 6.5s ease-in-out infinite alternate;
+  animation: desktopStarTwinkle 6.5s var(--ease-move) infinite alternate; /* motion-ok: ciclo ambiental continuo de estrellas desktop */
   will-change: opacity;
 }
 
@@ -94,7 +95,7 @@
   inset: -16px;
   border-radius: 50%;
   pointer-events: none;
-  transition: transform 0.5s var(--ease-out);
+  transition: transform 0.5s var(--ease-out); /* motion-ok: transicion lenta de corona lunar desktop */
 }
 
 .desktopMoonCore {
@@ -132,7 +133,7 @@
 }
 
 .editorialHeadline {
-  font-size: clamp(1.75rem, 2.7vw, 2.5rem);
+  font-size: clamp(1.75rem, 1rem + 1.5vw, 2.5rem);
   font-weight: 700;
   line-height: 1.08;
   letter-spacing: -0.03em;
@@ -183,7 +184,7 @@
   letter-spacing: 0.01em;
   line-height: 1.35;
   margin: 0;
-  transition: opacity 0.38s var(--ease-out), transform 0.38s var(--ease-out);
+  transition: opacity var(--motion-chart) var(--ease-out), transform var(--motion-chart) var(--ease-out);
 }
 
 .desktopPhraseFading {
@@ -206,7 +207,7 @@
   box-shadow: var(--elevation-lg);
   padding: calc(20px + var(--alto-sin-conexion, 0px)) 32px 16px;
   box-sizing: border-box;
-  transition: color 0.2s ease;
+  transition: color var(--motion-content) var(--ease-out);
   --field-mb: 10px;
   --field-label-mb: 3px;
 }
@@ -218,7 +219,7 @@
 }
 
 .rightPanelCompact .surfaceBody {
-  padding: var(--space-md) 0 var(--space-xs);
+  padding: var(--space-md) var(--space-xs) var(--space-xs);
 }
 
 .rightPanelCompact .surfaceHeading {
@@ -261,27 +262,6 @@
   pointer-events: auto;
 }
 
-.surfaceBackLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 0;
-  background: transparent;
-  border: none;
-  color: var(--text-2);
-  font-size: 0.875rem;
-  font-weight: 500;
-  text-decoration: none;
-  cursor: pointer;
-  transition: color var(--motion-fast) var(--ease-out);
-}
-
-.surfaceBackLink:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-  border-radius: 6px;
-}
-
 .surfaceThemeToggle {
   box-shadow: none;
 }
@@ -290,11 +270,17 @@
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: safe center;
   align-items: center;
   min-height: 0;
   overflow-y: auto;
-  padding: var(--space-3xl) 0 var(--space-sm);
+  overflow-x: clip;
+  scrollbar-width: none;
+  padding: var(--space-3xl) var(--space-xs) var(--space-sm);
+}
+
+.surfaceBody::-webkit-scrollbar {
+  display: none;
 }
 
 .surfaceFormWrap {
@@ -330,20 +316,6 @@
   min-width: 0;
 }
 
-/* Botón primario tipo píldora unificado con mobile (especificidad superior a Button.module.css .btn) */
-.surfaceFormContent button[type="submit"] {
-  height: 44px;
-  border-radius: 9999px;
-  font-weight: 600;
-  font-size: 0.9375rem;
-  box-shadow: var(--elevation-xs);
-}
-
-.surfaceFormContent button[type="submit"]:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
 .surfaceBottomLine {
   display: flex;
   align-items: center;
@@ -377,8 +349,9 @@
   flex-direction: column;
   background-color: var(--auth-hero-bg);
   background-image: var(--auth-hero-mobile-gradient);
-  transition: color 0.2s ease;
+  transition: color var(--motion-content) var(--ease-out);
   overflow-x: clip;
+  animation: argentumShellEnter var(--motion-shell) var(--ease-out) backwards;
 }
 
 :global([data-theme="dark"]) .mobile,
@@ -395,7 +368,7 @@
   display: flex;
   flex-direction: column;
   background: transparent;
-  transition: color 0.2s ease;
+  transition: color var(--motion-content) var(--ease-out);
 }
 
 .mobileHeroArt {
@@ -428,7 +401,7 @@
 }
 
 .mobileStarTwinkle {
-  animation: mobileStarTwinkle 6s ease-in-out infinite alternate;
+  animation: mobileStarTwinkle 6s var(--ease-move) infinite alternate; /* motion-ok: ciclo ambiental continuo de estrellas mobile */
   will-change: opacity;
 }
 
@@ -460,7 +433,7 @@
   );
   pointer-events: none;
   transition: none;
-  z-index: 20;
+  z-index: var(--z-blend);
 }
 
 .mobileHeroTopBlend::before {
@@ -503,7 +476,7 @@
   background-color: var(--surface);
   pointer-events: none;
   transition: none;
-  z-index: 20;
+  z-index: var(--z-blend);
 }
 
 .mobileSheetBottomBlend::before {
@@ -603,7 +576,7 @@
   inset: -18px;
   border-radius: 50%;
   pointer-events: none;
-  transition: transform 0.5s var(--ease-out);
+  transition: transform 0.5s var(--ease-out); /* motion-ok: transicion lenta de corona lunar desktop */
 }
 
 .mobileMoonCore {
@@ -632,7 +605,7 @@
   line-height: 1.35;
   min-height: 1.35em;
   margin: 0;
-  transition: opacity 0.38s var(--ease-out), transform 0.38s var(--ease-out);
+  transition: opacity var(--motion-chart) var(--ease-out), transform var(--motion-chart) var(--ease-out);
 }
 
 .mobileBrandTaglineFading {
@@ -710,7 +683,7 @@
   background-color: var(--surface);
   border-radius: 28px 28px 0 0;
   box-shadow: var(--elevation-lg);
-  transition: color 0.2s ease;
+  transition: color var(--motion-content) var(--ease-out);
   display: flex;
   flex-direction: column;
   --field-mb: 8px;
@@ -778,8 +751,8 @@
 }
 
 .mobileSheetBody button[type="submit"]:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 @keyframes authSheetRise {
@@ -797,11 +770,11 @@
 /* `backwards` (sin `forwards`) asegura que al finalizar no quede ningún `transform`
    activo que altere el contexto de posicionamiento `fixed` en hijos. */
 .slideInForward {
-  animation: authSlideForward 240ms var(--ease-out) backwards;
+  animation: authSlideForward var(--motion-modal) var(--ease-out) backwards;
 }
 
 .slideInBack {
-  animation: authSlideBack 240ms var(--ease-out) backwards;
+  animation: authSlideBack var(--motion-modal) var(--ease-out) backwards;
 }
 
 .slideInSubtle {
@@ -809,11 +782,11 @@
 }
 
 .skyGlideForward {
-  animation: authSkyForward 260ms var(--ease-out) backwards;
+  animation: authSkyForward var(--motion-shell) var(--ease-out) backwards;
 }
 
 .skyGlideBack {
-  animation: authSkyBack 260ms var(--ease-out) backwards;
+  animation: authSkyBack var(--motion-shell) var(--ease-out) backwards;
 }
 
 @keyframes authSlideForward {
@@ -875,10 +848,6 @@
   .mobileBackBtn:hover {
     background: var(--on-dark-surface-hover);
     border-color: var(--on-dark-border);
-  }
-
-  .surfaceBackLink:hover {
-    color: var(--text);
   }
 
   .surfaceLegalLink:hover {
@@ -951,10 +920,13 @@
   .desktopStarTwinkle,
   .desktopMoonCorona,
   .desktopPhrase,
-  .surfaceBackLink,
   .surfaceLegalLink,
   .mobile,
   .mobileHero,
+  .mobileHeroTopBlend,
+  .mobileHeroTopBlend::before,
+  .mobileSheetBottomBlend,
+  .mobileSheetBottomBlend::before,
   .mobileSheet,
   .mobileSheetInitial,
   .slideInForward,

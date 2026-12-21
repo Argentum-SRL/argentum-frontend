@@ -35,6 +35,11 @@
   box-sizing: border-box;
 }
 
+:global([data-theme="dark"]) .montoHero,
+:global(.dark) .montoHero {
+  background: var(--surface-2);
+}
+
 .montoHero:hover:not(.montoHeroDisabled):not(.montoHeroError):not(:focus-within) {
   border-color: var(--border-hover);
 }
@@ -99,15 +104,19 @@
   background: var(--surface-alt);
 }
 
+.flagSvg {
+  border-radius: 2px;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 1px solid var(--border-subtle);
+  display: block;
+}
+
 .monedaFlag {
   width: 20px;
   height: 14px;
   flex-shrink: 0;
   display: block;
-}
-
-.monedaChipCode {
-  display: none;
 }
 
 .monedaChipLabel {
@@ -136,7 +145,7 @@
 }
 
 .montoHeroPrefix {
-  font-size: clamp(1.5rem, 7vw, 2.25rem);
+  font-size: clamp(1.5rem, 1rem + 2.5vw, 2.25rem);
   font-weight: 800;
   color: var(--text-3);
   line-height: 1;
@@ -145,7 +154,7 @@
 }
 
 .montoHeroField {
-  font-size: clamp(1.5rem, 7vw, 2.25rem);
+  font-size: clamp(1.5rem, 1rem + 2.5vw, 2.25rem);
   font-weight: 800;
   letter-spacing: -1.5px;
   border: none;
@@ -156,6 +165,7 @@
   min-width: 0;
   padding: 0;
   font-family: 'Figtree', sans-serif;
+  font-variant-numeric: tabular-nums;
   line-height: 1;
 }
 
@@ -185,6 +195,7 @@
   font-size: 12px;
   line-height: var(--leading-normal);
   color: var(--error);
+  animation: argentumErrorIn var(--motion-content) var(--ease-out);
 }
 
 .errorIcon {
@@ -203,10 +214,6 @@
   padding: 4px 6px;
   border-radius: 6px;
   gap: 4px;
-}
-
-.montoHeroCompact .monedaChipCode {
-  font-size: 11px;
 }
 
 .montoHeroCompact .monedaChipLabel {
@@ -369,5 +376,8 @@
   .montoOutlined,
   .montoOutlinedLg {
     transition: none;
+  }
+  .error {
+    animation: none;
   }
 }

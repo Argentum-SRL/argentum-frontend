@@ -719,6 +719,7 @@ export default function TransaccionModal({
           variant="subtle"
           size="md"
           onClick={goBack}
+          disabled={isSubmitting}
           aria-label="Atrás"
         >
           <ChevronLeft size={18} strokeWidth={2} aria-hidden="true" />
@@ -730,6 +731,7 @@ export default function TransaccionModal({
           variant="close"
           size="md"
           onClick={handleClose}
+          disabled={isSubmitting}
           aria-label="Cerrar"
         />
       </div>
@@ -779,20 +781,25 @@ export default function TransaccionModal({
 
   return (
     <>
-    <Modal isOpen={open && !showMemoriaDialog} onClose={handleClose} showHeader={false} noPadding autoHeight ariaLabel="Nueva transacción">
+    <Modal
+      isOpen={open && !showMemoriaDialog}
+      onClose={handleClose}
+      closeOnOverlayClick={!isSubmitting}
+      closeOnEscape={!isSubmitting}
+      showHeader={false}
+      noPadding
+      autoHeight
+      ariaLabel="Nueva transacción"
+      stepDots={
+        activeSteps.length > 1
+          ? {
+              total: activeSteps.length,
+              current: Math.max(0, activeSteps.findIndex((s) => s.step === step)),
+            }
+          : undefined
+      }
+    >
       <div className={styles.modalRoot}>
-        {/* Indicador de pasos superior centrado (estilo Nueva Billetera / BankPickerModal) */}
-        {activeSteps.length > 1 && (
-          <div className={styles.stepIndicator} aria-hidden="true">
-            {activeSteps.map((s) => (
-              <div
-                key={s.key}
-                className={`${styles.dot} ${step === s.step ? styles.dotActive : styles.dotInactive}`}
-              />
-            ))}
-          </div>
-        )}
-
         <div
           ref={slidesContainerRef}
           className={styles.slidesContainer}
@@ -859,13 +866,13 @@ export default function TransaccionModal({
                         <span className={modalStyles.borradorText}>
                           Se recuperó lo que estabas cargando.
                         </span>
-                        <button
-                          type="button"
-                          className={modalStyles.borradorBtn}
+                        <Button
+                          variant="ghost"
+                          size="sm"
                           onClick={descartar}
                         >
                           Descartar
-                        </button>
+                        </Button>
                       </div>
                     )}
                     <MontoInput
@@ -964,6 +971,7 @@ export default function TransaccionModal({
                                   aria-label={`Seleccionar tarjeta ${t.nombre}`}
                                 >
                                   <RealCardPreview
+                                    flat
                                     ultimos4={t.nombre.replace('•••• ', '').slice(-4)}
                                     red={t.red}
                                     titular={t.nombre}

@@ -1,4 +1,6 @@
 import type { SerieEvolucionPersonalizada } from '@/services/analisis.service'
+import { obtenerEstiloSerieDaltonismo } from '@/styles/chartPalette'
+import { SerieIndicadorSvg } from './EvolucionMarcador'
 import styles from './EvolucionCiclosCard.module.css'
 
 interface EvolucionLeyendaProps {
@@ -32,8 +34,9 @@ export default function EvolucionLeyenda({
     <div className={styles.legend}>
       {esModoPersonalizado ? (
         <>
-          {seriesPersonalizadas.map((s) => {
+          {seriesPersonalizadas.map((s, idx) => {
             const isHidden = hiddenKeys.includes(s.key)
+            const estilo = obtenerEstiloSerieDaltonismo(idx)
             const shortLabel = sharedParentName
               ? s.nombre
               : s.categoriaPadreNombre
@@ -52,9 +55,12 @@ export default function EvolucionLeyenda({
                     : `Ocultar serie ${shortLabel}`
                 }
               >
-                <span
-                  className={styles.legendDot}
-                  style={{ backgroundColor: s.color }}
+                <SerieIndicadorSvg
+                  color={s.color}
+                  modo={modoGrafico === 'lineas' ? 'linea' : 'barra'}
+                  forma={estilo.forma}
+                  strokeDasharray={estilo.strokeDasharray}
+                  trama={estilo.patronBarra}
                 />
                 <span>{shortLabel}</span>
               </button>
@@ -64,16 +70,32 @@ export default function EvolucionLeyenda({
       ) : (
         <>
           <div className={styles.legendItemStatic}>
-            <span className={styles.legendDot} style={{ backgroundColor: incomeColor }} />
+            <SerieIndicadorSvg
+              color={incomeColor}
+              modo={modoGrafico === 'lineas' ? 'linea' : 'barra'}
+              forma="circle"
+              trama="solido"
+            />
             <span>Ingresos</span>
           </div>
           <div className={styles.legendItemStatic}>
-            <span className={styles.legendDot} style={{ backgroundColor: expenseColor }} />
+            <SerieIndicadorSvg
+              color={expenseColor}
+              modo={modoGrafico === 'lineas' ? 'linea' : 'barra'}
+              forma="square"
+              strokeDasharray="8 4"
+              trama="diagonal"
+            />
             <span>Gastos</span>
           </div>
           {modoGrafico !== 'barras' && (
             <div className={styles.legendItemStatic}>
-              <span className={styles.legendDot} style={{ backgroundColor: balanceLineColor }} />
+              <SerieIndicadorSvg
+                color={balanceLineColor}
+                modo="linea"
+                forma="diamond"
+                strokeDasharray="6 3 2 3"
+              />
               <span>Te quedó</span>
             </div>
           )}

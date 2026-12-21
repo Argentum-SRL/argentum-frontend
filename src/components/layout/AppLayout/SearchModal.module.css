@@ -15,6 +15,7 @@
   border-bottom: 1px solid transparent;
   flex-shrink: 0;
   gap: 12px;
+  transition: border-color var(--motion-fast) var(--ease-out);
 }
 
 .formHeader:focus-within {
@@ -70,17 +71,6 @@
   gap: 12px;
 }
 
-.shortcutBadge {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--text-2);
-  background: var(--surface-alt);
-  padding: var(--space-xs) var(--space-icon);
-  border-radius: 6px;
-  border: none;
-  font-family: monospace;
-}
-
 /* Cuerpo y Área de Scroll */
 .formBody {
   padding: var(--space-lg) var(--modal-pad-x);
@@ -95,7 +85,7 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  overflow-x: hidden;
+  overflow-x: clip;
   padding: 16px 4px;
   scroll-padding-block: var(--scroll-fade-v);
   display: flex;
@@ -103,20 +93,12 @@
   gap: 20px;
 }
 
-.scrollArea::-webkit-scrollbar {
-  width: 4px;
-}
-
-.scrollArea::-webkit-scrollbar-thumb {
-  background: var(--surface-alt);
-  border-radius: 4px;
-}
-
 /* Empty State */
 
 /* Agrupadores */
 .group {
   margin-bottom: 8px;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 .groupTitle {
@@ -137,18 +119,6 @@
   margin: 0;
   padding: 0;
   width: 100%;
-}
-
-@media (min-width: 768px) {
-  .grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 1024px) {
-  .grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
 }
 
 /* Tarjeta horizontal compacta */
@@ -184,6 +154,10 @@
   transform: translateY(-1px);
 }
 
+.gridCard:active {
+  transform: scale(0.98);
+}
+
 :global([data-theme="dark"]) .gridCard,
 :global(.dark) .gridCard {
   background: var(--surface-2);
@@ -193,7 +167,8 @@
 :global(.dark) .gridCard:hover,
 :global([data-theme="dark"]) .gridCardActive,
 :global(.dark) .gridCardActive {
-  background: var(--surface-3);
+  background: var(--surface-hover);
+  border-color: transparent;
 }
 
 /* Iconos de tarjeta */
@@ -260,6 +235,7 @@
   color: var(--text);
   margin: 0;
   line-height: 1.3;
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -276,6 +252,7 @@
   color: var(--text-2);
   line-height: var(--leading-snug);
   margin-top: var(--space-2xs);
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -288,6 +265,7 @@
   margin: 0;
   line-height: var(--leading-normal);
   margin-top: var(--space-2xs);
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -299,6 +277,7 @@
   color: var(--text-3);
   margin-top: var(--space-2xs);
   line-height: var(--leading-normal);
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -339,6 +318,18 @@
   }
 }
 
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 @media (hover: hover) and (pointer: fine) {
   .gridCard:hover {
     transform: translateY(-1px);
@@ -350,11 +341,17 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .formHeader,
   .scrollArea,
+  .group,
   .gridCard,
   .iconWrapper {
     transition: none;
     animation: none;
+  }
+
+  .gridCard:active {
+    transform: none;
   }
 }
 

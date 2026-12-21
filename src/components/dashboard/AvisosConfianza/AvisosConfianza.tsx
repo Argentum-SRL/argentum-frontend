@@ -13,7 +13,7 @@ import billeteraService from '@/services/billetera.service'
 import categoriaService from '@/services/categoria.service'
 import tarjetaService from '@/services/tarjeta.service'
 import { AlertCircle, ChevronRight, Wallet } from '@/components/ui/icons'
-import { IconButton } from '@/components/ui'
+import { Collapsible, IconButton } from '@/components/ui'
 import styles from './AvisosConfianza.module.css'
 import { nombreCuenta } from '@/lib/utils/cuentas.utils'
 
@@ -98,57 +98,21 @@ export default function AvisosConfianza({ frescura, onActualizado, variant = 'de
 
   // 1. Caso: Datos viejos
   if (frescura?.datos_viejos) {
-    if (oculta) return null
-
     return (
-      <div className={`${styles.container} ${isHero ? styles.containerHero : ''}`}>
-        <button
-          type="button"
-          className={styles.mainAction}
-          onClick={() => void abrirModalMovimiento()}
-          disabled={cargandoForm}
-        >
-          <div className={`${styles.iconBox} ${isHero ? styles.iconBoxHero : ''}`}>
-            <AlertCircle size={isHero ? 14 : 16} />
-          </div>
-          <div className={styles.textGroup}>
-            <p className={`${styles.datosViejosText} ${isHero ? styles.datosViejosTextHero : ''}`}>
-              {textoDatosViejos(frescura.dias_sin_cargar ?? 0)}
-            </p>
-          </div>
-          {isHero && <ChevronRight size={14} className={styles.heroChevron} aria-hidden="true" />}
-        </button>
-        <IconButton
-          variant="close"
-          size="sm"
-          className={isHero ? styles.heroDismiss : styles.bannerDismiss}
-          onClick={() => setOculta(true)}
-          aria-label="Cerrar aviso"
-          title="Cerrar aviso"
-        />
-      </div>
-    )
-  }
-
-  // 2. Caso: Pregunta de saldo (nunca se muestra para billeteras de efectivo)
-  if (billeteraPregunta && esBilleteraElegiblePreguntaSaldo(billeteraPregunta) && !oculta) {
-    return (
-      <>
+      <Collapsible open={!oculta}>
         <div className={`${styles.container} ${isHero ? styles.containerHero : ''}`}>
           <button
             type="button"
             className={styles.mainAction}
-            onClick={() => setModalOpen(true)}
+            onClick={() => void abrirModalMovimiento()}
+            disabled={cargandoForm}
           >
             <div className={`${styles.iconBox} ${isHero ? styles.iconBoxHero : ''}`}>
-              <Wallet size={isHero ? 14 : 16} />
+              <AlertCircle size={isHero ? 14 : 16} />
             </div>
             <div className={styles.textGroup}>
-              <h4 className={`${styles.title} ${isHero ? styles.titleHero : ''}`}>
-                {textoPreguntaSaldo(nombreCuenta(billeteraPregunta))}
-              </h4>
-              <p className={`${styles.subtitle} ${isHero ? styles.subtitleHero : ''}`}>
-                Así tus números quedan al día.
+              <p className={`${styles.datosViejosText} ${isHero ? styles.datosViejosTextHero : ''}`}>
+                {textoDatosViejos(frescura.dias_sin_cargar ?? 0)}
               </p>
             </div>
             {isHero && <ChevronRight size={14} className={styles.heroChevron} aria-hidden="true" />}
@@ -157,11 +121,49 @@ export default function AvisosConfianza({ frescura, onActualizado, variant = 'de
             variant="close"
             size="sm"
             className={isHero ? styles.heroDismiss : styles.bannerDismiss}
-            onClick={() => void handleSaltear()}
+            onClick={() => setOculta(true)}
             aria-label="Cerrar aviso"
             title="Cerrar aviso"
           />
         </div>
+      </Collapsible>
+    )
+  }
+
+  // 2. Caso: Pregunta de saldo (nunca se muestra para billeteras de efectivo)
+  if (billeteraPregunta && esBilleteraElegiblePreguntaSaldo(billeteraPregunta)) {
+    return (
+      <>
+        <Collapsible open={!oculta}>
+          <div className={`${styles.container} ${isHero ? styles.containerHero : ''}`}>
+            <button
+              type="button"
+              className={styles.mainAction}
+              onClick={() => setModalOpen(true)}
+            >
+              <div className={`${styles.iconBox} ${isHero ? styles.iconBoxHero : ''}`}>
+                <Wallet size={isHero ? 14 : 16} />
+              </div>
+              <div className={styles.textGroup}>
+                <h4 className={`${styles.title} ${isHero ? styles.titleHero : ''}`}>
+                  {textoPreguntaSaldo(nombreCuenta(billeteraPregunta))}
+                </h4>
+                <p className={`${styles.subtitle} ${isHero ? styles.subtitleHero : ''}`}>
+                  Así tus números quedan al día.
+                </p>
+              </div>
+              {isHero && <ChevronRight size={14} className={styles.heroChevron} aria-hidden="true" />}
+            </button>
+            <IconButton
+              variant="close"
+              size="sm"
+              className={isHero ? styles.heroDismiss : styles.bannerDismiss}
+              onClick={() => void handleSaltear()}
+              aria-label="Cerrar aviso"
+              title="Cerrar aviso"
+            />
+          </div>
+        </Collapsible>
 
         {modalOpen && (
           <ActualizarSaldoModal

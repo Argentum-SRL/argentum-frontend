@@ -22,7 +22,7 @@
   background: var(--border);
   align-self: center;
   margin-bottom: var(--space-xl);
-  transition: background 0.3s;
+  transition: background var(--motion-sheet);
 }
 
 :global([data-theme="dark"]) .connector,
@@ -46,13 +46,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.2s, border-color 0.2s, color 0.2s;
+  transition: background var(--motion-content), border-color var(--motion-content), color var(--motion-content);
   flex-shrink: 0;
 }
 
 :global([data-theme="dark"]) .circle,
 :global(.dark) .circle {
-  background: var(--surface-hover);
+  background: var(--surface-2);
   border-color: var(--border);
 }
 
@@ -72,7 +72,7 @@
   font-size: 12px;
   color: var(--text-3);
   white-space: nowrap; /* nowrap-ok: etiqueta de un término bajo cada paso del indicador (Datos/Ciclo/Moneda/WhatsApp) */
-  transition: color 0.2s, font-weight 0.2s;
+  transition: color var(--motion-base) var(--ease-out);
 }
 
 .labelActive {

@@ -3,11 +3,15 @@ import { MessageSquare } from '@/components/ui/icons'
 import {
   Button,
   CollapseToggle,
+  Collapsible,
   EmptyState,
   SelectInput,
+  Skeleton,
+  TableSkeleton,
   type SelectOption,
 } from '@/components/ui'
 import { useScrollFade } from '@/hooks/useScrollFade'
+import { useViewport } from '@/hooks/useViewport'
 import {
   formatearFechaHoraCortaAr,
   rangoPagina,
@@ -91,12 +95,13 @@ export const ConversacionesCard: React.FC<ConversacionesCardProps> = ({
 }) => {
   const [expandida, setExpandida] = useState(true)
   const tableWrapRef = useRef<HTMLDivElement>(null)
+  const { esCelular, esEscritorio } = useViewport()
 
   const itemsConv = convs?.items ?? []
   const cantidadConvs = convs?.total ?? 0
   const paginasConvs = Math.max(1, Math.ceil(cantidadConvs / 50))
 
-  useScrollFade(tableWrapRef, 'x', 'sm', expandida && !loadingConvs && itemsConv.length > 0)
+  useScrollFade(tableWrapRef, 'x', 'sm', esEscritorio && expandida && !loadingConvs && itemsConv.length > 0)
 
   return (
     <section className={styles.sectionCard} aria-label="Conversaciones">
@@ -117,9 +122,8 @@ export const ConversacionesCard: React.FC<ConversacionesCardProps> = ({
         />
       </div>
 
-      {expandida && (
-        <>
-          <div className={styles.convToolbar}>
+      <Collapsible open={expandida}>
+        <div className={styles.convToolbar}>
             <div className={styles.convFilterWrap}>
               <label htmlFor="admin-monitor-categoria" className={styles.srOnly}>
                 Filtrar conversaciones por resultado
@@ -134,7 +138,29 @@ export const ConversacionesCard: React.FC<ConversacionesCardProps> = ({
           </div>
 
           {loadingConvs ? (
-            <p className={styles.emptySimple}>Cargando conversaciones...</p>
+            esCelular ? (
+              <div
+                role="status"
+                aria-label="Cargando historial de conversaciones"
+                className={styles.mobileList}
+              >
+                <span className={styles.srOnly}>Cargando historial de conversaciones</span>
+                {[0, 1, 2, 3].map((i) => (
+                  <div key={i} className={styles.mobileConvItem} aria-hidden="true">
+                    <div className={styles.mobileConvTop}>
+                      <Skeleton variant="text" width="52%" height={14} />
+                      <Skeleton variant="text" width="26%" height={12} />
+                    </div>
+                    <div className={styles.mobileConvMeta}>
+                      <Skeleton variant="text" width="70%" height={12} />
+                    </div>
+                    <Skeleton variant="text" width="88%" height={13} />
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <TableSkeleton rows={5} cols={6} />
+            )
           ) : itemsConv.length === 0 ? (
             <EmptyState
               variant="compact"
@@ -143,7 +169,8 @@ export const ConversacionesCard: React.FC<ConversacionesCardProps> = ({
             />
           ) : (
             <>
-              <div ref={tableWrapRef} className={styles.desktopTableWrap}>
+              {esEscritorio ? (
+                <div ref={tableWrapRef} className={styles.desktopTableWrap}>
                 <table className={styles.table}>
                   <thead>
                     <tr>
@@ -206,8 +233,8 @@ export const ConversacionesCard: React.FC<ConversacionesCardProps> = ({
                   </tbody>
                 </table>
               </div>
-
-              <div className={styles.mobileList}>
+              ) : (
+                <div className={styles.mobileList}>
                 {itemsConv.map((c: ConversacionMonitorItem, idx: number) => {
                   const res = resultadoConversacion(c.categoria)
                   const tiempoTexto =
@@ -217,7 +244,9 @@ export const ConversacionesCard: React.FC<ConversacionesCardProps> = ({
                   return (
                     <div key={`${c.fecha}-${idx}`} className={styles.mobileConvItem}>
                       <div className={styles.mobileConvTop}>
-                        <span className={styles.mobileConvWho}>{c.email || 'Sin email'}</span>
+                        <span className={styles.mobileConvWho} title={c.email || 'Sin email'}>
+                          {c.email || 'Sin email'}
+                        </span>
                         <span className={styles.mobileConvWhen}>
                           {formatearFechaHoraCortaAr(c.fecha)}
                         </span>
@@ -253,6 +282,7 @@ export const ConversacionesCard: React.FC<ConversacionesCardProps> = ({
                   )
                 })}
               </div>
+              )}
 
               <div className={styles.paginationFooter}>
                 <span className={styles.rangeText}>{rangoPagina(pagina, 50, cantidadConvs)}</span>
@@ -277,8 +307,7 @@ export const ConversacionesCard: React.FC<ConversacionesCardProps> = ({
               </div>
             </>
           )}
-        </>
-      )}
+      </Collapsible>
     </section>
   )
 }

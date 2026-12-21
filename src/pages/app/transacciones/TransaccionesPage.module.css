@@ -36,6 +36,28 @@
   margin: 0;
 }
 
+.subtitleSkeleton {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 18px;
+  width: 100%;
+  max-width: 220px;
+  min-width: 0;
+}
+
+.subtitleSkeletonPrimary {
+  max-width: 110px;
+}
+
+.subtitleSkeletonSecondary {
+  max-width: 75px;
+}
+
+.subtitleSkeletonDot {
+  color: var(--text-3);
+}
+
 /* " transacción" — oculto en mobile, visible en desktop */
 .btnSuffix {
   display: none;
@@ -72,7 +94,7 @@
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
-  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+  transition: transform var(--motion-content) var(--ease-out), opacity var(--motion-content) var(--ease-out), background-color var(--motion-content) var(--ease-out), border-color var(--motion-content) var(--ease-out), color var(--motion-content) var(--ease-out);
 }
 
 :global([data-theme="dark"]) .pendientesBanner,
@@ -97,42 +119,33 @@
   color: var(--warning-text);
 }
 
-.pendientesLink {
-  position: relative;
+.pendientesLinkTone {
   flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--warning-text);
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  padding: 4px 8px;
-  border-radius: 8px;
-  transition: background-color 0.15s ease, transform 0.15s ease;
-}
-
-.pendientesLink::before {
-  content: '';
-  position: absolute;
-  inset: -9px 0;
-}
-
-:global([data-theme="dark"]) .pendientesLink,
-:global(.dark) .pendientesLink {
   color: var(--warning-text);
 }
 
-.pendientesLink:hover {
-  background: rgba(var(--warning-rgb), 0.14);
+:global([data-theme="dark"]) .pendientesLinkTone,
+:global(.dark) .pendientesLinkTone {
+  color: var(--warning-text);
 }
 
 /* ── Estados de lista ────────────────────────────────────────────────────── */
+.tabContent {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
+}
+
 .listContainer {
   display: flex;
   flex-direction: column;
+}
+
+.dayGroupsList {
+  display: flex;
+  flex-direction: column;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 .loadingMore {
@@ -165,15 +178,10 @@
   }
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .pendientesLink:hover {
-    transform: translateX(2px);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .pendientesBanner,
-  .pendientesLink {
+  .tabContent,
+  .dayGroupsList,
+  .pendientesBanner {
     transition: none;
     animation: none;
   }

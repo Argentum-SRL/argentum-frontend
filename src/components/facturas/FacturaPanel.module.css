@@ -11,14 +11,19 @@
   flex-direction: column;
   gap: 6px;
   padding-bottom: var(--space-lg);
+  min-width: 0;
 }
 
 .monto {
+  width: 100%;
+  min-width: 0;
   font-size: 1.5rem;
   font-weight: 700;
   line-height: var(--leading-tight);
   color: var(--text);
   letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: importe de factura protegido por MontoFit */
 }
 
 .subMeta {
@@ -27,11 +32,13 @@
   align-items: center;
   gap: 8px;
   font-size: 0.875rem;
-  color: var(--text-secondary);
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
 }
 
 .divider {
-  color: var(--text-muted);
+  color: var(--text-3);
   opacity: 0.6;
 }
 
@@ -50,7 +57,7 @@
 .fieldLabel {
   font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--text-secondary);
+  color: var(--text-2);
 }
 
 .btnBorrar {
@@ -81,12 +88,6 @@
   cursor: not-allowed;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .btnBorrar {
-    transition: none;
-  }
-}
-
 .autoPagadaBox {
   display: flex;
   flex-direction: column;
@@ -97,7 +98,7 @@
 .autoPagadaText {
   font-size: 0.9375rem;
   line-height: 1.45;
-  color: var(--text-secondary);
+  color: var(--text-2);
 }
 
 .errorBox {
@@ -124,4 +125,10 @@
   justify-content: center;
   letter-spacing: 0.02em;
   line-height: 1.2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btnBorrar {
+    transition: none;
+  }
 }

@@ -3,6 +3,7 @@
   flex-direction: column;
   gap: 12px;
   width: 100%;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 /* ── Aviso Resumen Impago ── */
@@ -19,7 +20,7 @@
   max-width: 100%;
   box-sizing: border-box;
   box-shadow: var(--elevation-none);
-  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+  transition: transform var(--motion-content) var(--ease-out), opacity var(--motion-content) var(--ease-out), background-color var(--motion-content) var(--ease-out), border-color var(--motion-content) var(--ease-out), color var(--motion-content) var(--ease-out);
 }
 
 .resumenImpagoContent {
@@ -120,7 +121,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
-  transition: transform 0.25s ease, opacity 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
+  transition: transform var(--motion-modal) var(--ease-out), opacity var(--motion-modal) var(--ease-out), background-color var(--motion-modal) var(--ease-out), border-color var(--motion-modal) var(--ease-out), color var(--motion-modal) var(--ease-out);
   box-sizing: border-box;
   width: 100%;
 }
@@ -173,7 +174,7 @@
   margin-inline: calc(-1 * var(--space-sm));
   border-radius: 10px;
   background: transparent;
-  transition: background 0.15s ease;
+  transition: background var(--motion-fast) var(--ease-out);
   gap: var(--space-sm);
 }
 
@@ -245,8 +246,11 @@
 .itemMonto {
   font-size: 13.5px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: monto de cuota protegido por MontoFit */
   color: var(--text);
   text-align: right;
+  min-width: 0;
 }
 
 /* ── Footer y Liquidación ── */
@@ -274,14 +278,20 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
   font-size: 12px;
   color: var(--text-2);
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 
 .debtValue {
   color: var(--warning-text);
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: monto de deuda en desglose de resumen */
 }
 
 /* Total Principal (Hero) */
@@ -291,6 +301,7 @@
   align-items: baseline;
   gap: 8px;
   padding: 0;
+  min-width: 0;
 }
 
 .heroTotalLabel {
@@ -305,6 +316,8 @@
 .heroTotalValue {
   font-size: 17px;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: total a pagar protegido por MontoFit */
   color: var(--text);
   letter-spacing: -0.02em;
   flex: 1;
@@ -345,6 +358,8 @@
 .minimoVal {
   font-size: 12px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: monto de pago mínimo estimado */
   color: var(--text-2);
 }
 
@@ -356,12 +371,14 @@
   background: var(--surface-alt);
   border-radius: 12px;
   padding: var(--space-md);
+  min-width: 0;
 }
 
 .monedaBlock {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
 }
 
 .monedaMainRow {
@@ -369,6 +386,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 8px;
+  min-width: 0;
 }
 
 .monedaBadgeGroup {
@@ -416,6 +434,8 @@
 
 .monedaEstimacionVal {
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: estimación en pesos de resumen en dólares */
   color: var(--text-2);
   font-size: 11px;
 }
@@ -436,7 +456,7 @@
   border-radius: 10px;
   background: var(--surface-alt);
   color: var(--text-2);
-  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+  transition: transform var(--motion-content) var(--ease-out), opacity var(--motion-content) var(--ease-out), background-color var(--motion-content) var(--ease-out), border-color var(--motion-content) var(--ease-out), color var(--motion-content) var(--ease-out);
 }
 
 .vencimientoLeft {
@@ -460,6 +480,7 @@
 .vencimientoValue {
   font-size: 12px;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
   color: var(--text);
   display: flex;
   align-items: center;
@@ -536,43 +557,12 @@
   box-sizing: border-box;
 }
 
-/* Botón Expandir / Contraer */
-.expandBtn {
-  position: relative;
-  background: transparent;
-  border: none;
-  color: var(--primary);
-  font-size: 12px;
-  font-weight: 800;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: var(--space-sm) 0 var(--space-xs);
+/* Contenedor del botón Expandir / Contraer */
+.expandWrap {
   width: 100%;
   border-top: 1px solid var(--surface-alt);
+  padding-top: var(--space-xs);
   margin-top: 2px;
-  transition: color 0.15s ease;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-/* Con -3px inferior en .payBtn y gap 8px + margin-top 2px, -7px superior evita superposición */
-.expandBtn::before {
-  content: '';
-  position: absolute;
-  inset: -7px 0;
-}
-
-.expandBtn:hover {
-  color: var(--text);
-}
-
-@keyframes pulse {
-  0% { opacity: 0.5; }
-  50% { opacity: 1; }
-  100% { opacity: 0.5; }
 }
 
 .errorContainer {
@@ -593,6 +583,36 @@
   font-weight: 600;
 }
 
+.summarySlideNext {
+  animation: summarySlideNext var(--motion-content) var(--ease-out) backwards;
+}
+
+.summarySlidePrev {
+  animation: summarySlidePrev var(--motion-content) var(--ease-out) backwards;
+}
+
+@keyframes summarySlideNext {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes summarySlidePrev {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
 @media (max-width: 767.98px) {
   .summaryCard {
     padding: var(--space-lg);
@@ -601,16 +621,18 @@
   }
 
   .heroTotalValue {
-    font-size: clamp(16px, calc(15.2857px + 0.2232vw), 17px);
+    font-size: clamp(1rem, 0.9554rem + 0.2232vw, 1.0625rem);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .summaryContainer,
+  .summarySlideNext,
+  .summarySlidePrev,
   .resumenImpagoBanner,
   .summaryCard,
   .itemRow,
-  .vencimientoRow,
-  .expandBtn {
+  .vencimientoRow {
     transition: none;
     animation: none;
   }

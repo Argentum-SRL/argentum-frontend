@@ -4,7 +4,7 @@
 }
 
 .iconWrap {
-  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+  transition: transform var(--motion-content) var(--ease-out), opacity var(--motion-content) var(--ease-out), background-color var(--motion-content) var(--ease-out), border-color var(--motion-content) var(--ease-out), color var(--motion-content) var(--ease-out);
 }
 
 .iconAlert {
@@ -28,12 +28,14 @@
   color: var(--text-2);
 }
 
-.descDesktop {
+.descMobile {
   display: block;
+  font-size: 0.85rem;
+  line-height: 1.45;
 }
 
-.descMobile {
-  display: none;
+.descMobile strong {
+  color: var(--error);
 }
 
 .inputWrap {
@@ -98,24 +100,13 @@
   }
   .modal .title {
     white-space: normal;
-    font-size: clamp(16.64px, calc(15.3829px + 0.3929vw), 18.4px);
+    font-size: clamp(1.04rem, 0.9614rem + 0.3929vw, 1.15rem);
     letter-spacing: -0.015em;
     text-wrap: balance;
     margin-bottom: 8px;
   }
   .description {
     margin-bottom: 16px;
-  }
-  .descDesktop {
-    display: none;
-  }
-  .descMobile {
-    display: block;
-    font-size: 0.85rem;
-    line-height: 1.45;
-  }
-  .descMobile strong {
-    color: var(--error);
   }
   .inputWrap {
     margin-bottom: var(--space-md);

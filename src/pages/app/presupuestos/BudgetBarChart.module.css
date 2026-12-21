@@ -48,7 +48,6 @@
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scroll-padding: 0 var(--space-2xl);
-  scroll-padding-left: var(--space-2xl);
   padding: var(--space-2xl) var(--space-2xl) var(--space-lg);
   -ms-overflow-style: none;
 }
@@ -86,7 +85,7 @@
   align-items: center;
   position: relative;
   border-radius:30px;
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform var(--motion-content) var(--ease-out);
 }
 
 .columnWrapper:active .barArea {
@@ -131,8 +130,10 @@
   bottom: 0;
   left: 0;
   width: 100%;
+  height: 100%;
   z-index: 2;
-  transition: height 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translateY(100%);
+  transition: transform var(--motion-chart) var(--ease-out);
   box-sizing: border-box;
 }
 
@@ -172,6 +173,8 @@
   text-align: center;
   font-size: 16px;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: monto de barra protegido por MontoFit */
   color: var(--bar-content-color, var(--text));
   letter-spacing: -0.4px;
   line-height: 1.1;
@@ -180,6 +183,8 @@
 .percentText {
   font-size: 12px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: porcentaje corto de barra */
   color: var(--bar-content-color, var(--text-2));
   opacity: 0.88;
   line-height: 1;
@@ -287,6 +292,7 @@
   align-items: baseline;
   flex-wrap: wrap;
   gap: 8px;
+  min-width: 0;
 }
 
 .sheetSummaryLabel {
@@ -299,13 +305,19 @@
 .sheetSummaryValue {
   font-size: 15px;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: monto en sheet de barra de presupuesto */
   color: var(--text);
+  min-width: 0;
 }
 
 .sheetSummaryLimit {
   font-size: 12px;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: límite en sheet de barra de presupuesto */
   color: var(--text-3);
+  min-width: 0;
 }
 
 .sheetProgressBar {
@@ -316,9 +328,11 @@
 }
 
 .sheetProgressFill {
+  width: 100%;
   height: 100%;
-  border-radius:4px;
-  transition: width 0.6s ease;
+  border-radius: inherit;
+  transform: translateX(-100%);
+  transition: transform var(--motion-sheet) var(--ease-out);
 }
 
 .sheetSummaryMeta {
@@ -328,7 +342,9 @@
   gap: 8px;
   font-size: 12px;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   color: var(--text-2);
+  min-width: 0;
 }
 
 /* Ritmo row in mobile sheet */
@@ -384,7 +400,7 @@
   background: var(--surface);
   cursor: pointer;
   text-align: left;
-  transition: background 0.15s ease;
+  transition: background var(--motion-fast) var(--ease-out);
 }
 
 .sheetActionItem:active {
@@ -470,7 +486,6 @@
     gap: var(--space-2xl);
     padding: var(--space-3xl) var(--space-3xl) var(--space-2xl);
     scroll-padding: 0 var(--space-3xl);
-    scroll-padding-left: var(--space-3xl);
   }
 
   .barArea {
@@ -524,6 +539,7 @@
   }
 
   .chartTitle {
+    min-width: 0;
     max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;

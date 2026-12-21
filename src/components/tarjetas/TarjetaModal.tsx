@@ -16,6 +16,7 @@ import { useAuth } from '@/hooks/useAuth'
 import tarjetaService from '@/services/tarjeta.service'
 import { RED_LABEL } from '@/lib/utils/tarjeta.utils'
 import { nombreTarjetaAGuardar, ultimos4DesdeNombre } from '@/utils/tarjetas'
+import { EFECTIVO_BG } from '@/lib/constants/banks'
 import { sortBilleteras, bancoDeCuenta } from '@/lib/utils/billeteras.utils'
 import type { Billetera, TarjetaCredito, TarjetaCreditoCreate } from '@/types'
 import BilleteraCard from '@/components/billeteras/BilleteraCard'
@@ -24,7 +25,7 @@ import RealCardPreview from './RealCardPreview'
 import { formatMonto, formatMontoCorto } from '@/utils/format'
 import MontoInput from '@/components/ui/MontoInput/MontoInput'
 import { MontoFit } from '@/components/ui/MontoFit/MontoFit'
-import { TextoConAyuda, Button, IconButton, ModalFooter } from '@/components/ui'
+import { TextoConAyuda, Button, IconButton, ModalFooter, StepTransition, type StepTransitionDirection } from '@/components/ui'
 import { AYUDAS } from '@/data/ayudas'
 import styles from './TarjetaModal.module.css'
 
@@ -75,11 +76,6 @@ const PREMIUM_COLORS_HEX: Record<string, string> = {
   'linear-gradient(135deg, #1A1A1B 0%, #000000 100%)': '#1A1A1B',
   'linear-gradient(135deg, #0D2045 0%, #061228 100%)': '#1E3A8A',
   'linear-gradient(135deg, #EC0000 0%, #B30000 100%)': '#BE123C',
-}
-
-const EFECTIVO_BG: Record<'ARS' | 'USD', string> = {
-  ARS: 'linear-gradient(135deg, #166534 0%, #14532D 100%)',
-  USD: 'linear-gradient(135deg, #155E75 0%, #164E63 100%)',
 }
 
 function getBilleteraColor(billetera: Billetera | undefined): string {
@@ -304,7 +300,7 @@ export const TarjetaModal: React.FC = () => {
 
   const [state, dispatch] = useReducer(tarjetaReducer, data, getInitialTarjetaState)
   const [step, setStep] = useState<1 | 2 | 3>(1)
-  const [animClass, setAnimClass] = useState('')
+  const [stepDirection, setStepDirection] = useState<StepTransitionDirection>('forward')
 
   const carouselRef = useRef<HTMLDivElement>(null)
   const cardRefs = useRef<Map<string, HTMLDivElement>>(new Map())
@@ -314,7 +310,7 @@ export const TarjetaModal: React.FC = () => {
     setPrevData(data)
     if (data) {
       setStep(1)
-      setAnimClass('')
+      setStepDirection('forward')
       dispatch({
         type: 'RESET',
         data: {
@@ -478,7 +474,7 @@ export const TarjetaModal: React.FC = () => {
         marcarErrorCampo('red', 'Elegí la red de la tarjeta.')
         return
       }
-      setAnimClass(styles.slideForward)
+      setStepDirection('forward')
       setStep(2)
     } else if (step === 2) {
       if (!state.proximoCierre) {
@@ -566,17 +562,17 @@ export const TarjetaModal: React.FC = () => {
         )
         return
       }
-      setAnimClass(styles.slideForward)
+      setStepDirection('forward')
       setStep(3)
     }
   }
 
   const goBack = () => {
     if (step === 2) {
-      setAnimClass(styles.slideBack)
+      setStepDirection('backward')
       setStep(1)
     } else if (step === 3) {
-      setAnimClass(styles.slideBack)
+      setStepDirection('backward')
       setStep(2)
     }
   }
@@ -682,6 +678,8 @@ export const TarjetaModal: React.FC = () => {
     <Modal
       isOpen={true}
       onClose={cerrarTarjeta}
+      closeOnOverlayClick={!state.loading}
+      closeOnEscape={!state.loading}
       showHeader={false}
       noPadding
       autoHeight
@@ -695,7 +693,7 @@ export const TarjetaModal: React.FC = () => {
       >
         {/* ════════════════════ PASO 1: Identificación y Red ════════════════════ */}
         {step === 1 && (
-          <div className={`${styles.slide} ${animClass}`} data-modal-frame>
+          <StepTransition stepKey={1} direction={stepDirection} className={styles.slide} data-modal-frame>
             <form
               className={styles.formContainer}
               noValidate
@@ -761,13 +759,13 @@ export const TarjetaModal: React.FC = () => {
                       <span className={modalStyles.borradorText}>
                         Se recuperó lo que estabas cargando.
                       </span>
-                      <button
-                        type="button"
-                        className={modalStyles.borradorBtn}
+                      <Button
+                        variant="ghost"
+                        size="sm"
                         onClick={descartar}
                       >
                         Descartar
-                      </button>
+                      </Button>
                     </div>
                   )}
                   <div className={styles.formField} data-modal-field>
@@ -881,12 +879,12 @@ export const TarjetaModal: React.FC = () => {
                 />
               </div>
             </form>
-          </div>
+          </StepTransition>
         )}
 
         {/* ════════════════════ PASO 2: Ciclo y Límites ════════════════════ */}
         {step === 2 && (
-          <div className={`${styles.slide} ${animClass}`} data-modal-frame>
+          <StepTransition stepKey={2} direction={stepDirection} className={styles.slide} data-modal-frame>
             <form
               className={styles.formContainer}
               noValidate
@@ -1099,12 +1097,12 @@ export const TarjetaModal: React.FC = () => {
                 />
               </div>
             </form>
-          </div>
+          </StepTransition>
         )}
 
         {/* ════════════════════ PASO 3: Diseño y Confirmación ════════════════════ */}
         {step === 3 && (
-          <div className={`${styles.slide} ${animClass}`} data-modal-frame>
+          <StepTransition stepKey={3} direction={stepDirection} className={styles.slide} data-modal-frame>
             <form
               className={styles.formContainer}
               noValidate
@@ -1267,7 +1265,7 @@ export const TarjetaModal: React.FC = () => {
                 />
               </div>
             </form>
-          </div>
+          </StepTransition>
         )}
       </div>
     </Modal>

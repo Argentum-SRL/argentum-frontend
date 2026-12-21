@@ -5,6 +5,16 @@
   width: 100%;
 }
 
+.subcatPanel {
+  transform-origin: top center;
+  animation: argentumPopoverIn var(--motion-popover) var(--ease-out);
+}
+
+.subcatPanel[data-closing="true"] {
+  pointer-events: none;
+  animation: argentumPopoverOut var(--motion-popover-exit) var(--ease-out) forwards;
+}
+
 .fieldLabel {
   font-size: 11px;
   font-weight: 700;
@@ -59,6 +69,11 @@
   transition: border-color var(--motion-fast) var(--ease-out);
 }
 
+:global([data-theme="dark"]) .inlineSearchInput,
+:global(.dark) .inlineSearchInput {
+  background: var(--surface-2);
+}
+
 .inlineSearchInput::placeholder {
   color: var(--text-3);
 }
@@ -81,11 +96,11 @@
 }
 
 /* ── Category Grid & Brand Tiles (Vibrant & High Contrast) ───────────────── */
-.catGrid {
+.categoriaGrid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   grid-auto-rows: 1fr;
-  gap: clamp(4px, 0.95vw, 6px);
+  gap: var(--space-sm);
   width: 100%;
   padding: var(--space-icon) 0 var(--space-lg);
   overflow: visible;
@@ -95,8 +110,8 @@
   position: relative;
   min-height: clamp(52px, 11vw, 64px);
   border-radius: clamp(11px, 2vw, 13px);
-  border: 1px solid var(--border-control);
-  background: var(--page);
+  border: none;
+  background: var(--surface-2);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -108,15 +123,20 @@
   -webkit-tap-highlight-color: transparent;
   opacity: 1;
   filter: none;
-  box-shadow: var(--elevation-none);
-  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 200ms ease,
-              background 200ms ease;
+  box-shadow: var(--elevation-xs);
+  transition: transform var(--motion-popover) var(--ease-out),
+              box-shadow var(--motion-popover) var(--ease-out),
+              background var(--motion-content) var(--ease-out);
   font-family: 'Figtree', sans-serif;
   user-select: none;
   -webkit-user-select: none;
   touch-action: manipulation;
+}
+
+:global([data-theme="dark"]) .catBtn,
+:global(.dark) .catBtn {
+  background: var(--surface-2);
+  box-shadow: var(--elevation-xs);
 }
 
 .catBtn:focus-visible {
@@ -124,29 +144,29 @@
   outline-offset: -2px;
 }
 
-/* Active Tile: elevación contenida sin distorsión de escala */
+/* Active Tile: relleno tintado elegante y elevación tonal sin aro perimetral */
 .catBtn[data-active="true"],
 .catBtn.catBtnActive {
   transform: translateY(-2px);
-  background: var(--surface);
-  border-color: var(--primary-border);
+  background: color-mix(in srgb, var(--primary) 12%, var(--surface));
+  border: none;
   z-index: 8;
-  box-shadow: var(--elevation-selection-carousel);
+  box-shadow: var(--elevation-sm);
 }
 
 :global([data-theme="dark"]) .catBtn[data-active="true"],
 :global([data-theme="dark"]) .catBtn.catBtnActive,
 :global(.dark) .catBtn[data-active="true"],
 :global(.dark) .catBtn.catBtnActive {
-  background: var(--surface-3);
-  border-color: var(--primary-border);
-  box-shadow: var(--elevation-selection-carousel);
+  background: var(--primary-subtle);
+  border: none;
+  box-shadow: var(--elevation-sm);
 }
 
 /* Tactile Spring Press */
 .catBtn:active {
   transform: translateY(-0.5px) scale(0.99);
-  transition-duration: 80ms;
+  transition-duration: var(--motion-instant);
 }
 
 .catIconWrapper {
@@ -155,7 +175,7 @@
   align-items: center;
   justify-content: center;
   width: 100%;
-  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform var(--motion-base) var(--ease-out);
 }
 
 .catIconWrapper :global(img),
@@ -177,7 +197,7 @@
   color: var(--text);
   text-align: center;
   line-height: 1.15;
-  transition: color 200ms ease;
+  transition: color var(--motion-content) var(--ease-out);
   overflow-wrap: break-word;
   max-width: 100%;
   display: -webkit-box;
@@ -209,7 +229,7 @@
 
 :global([data-theme="dark"]) .selectedCatBanner,
 :global(.dark) .selectedCatBanner {
-  background: var(--surface-3);
+  background: var(--surface-2);
   border: none;
 }
 
@@ -247,7 +267,7 @@
 }
 
 .selectedCatName {
-  font-size: clamp(14px, 2vw, 15px);
+  font-size: clamp(0.875rem, 0.8125rem + 0.2vw, 0.9375rem);
   font-weight: 700;
   color: var(--text);
   line-height: 1.2;
@@ -255,7 +275,7 @@
 
 .changeCatBtn {
   position: relative;
-  font-size: clamp(12px, 2vw, 13px);
+  font-size: clamp(0.75rem, 0.6875rem + 0.2vw, 0.8125rem);
   font-weight: 700;
   color: var(--primary);
   background: var(--page);
@@ -310,21 +330,27 @@
   box-sizing: border-box;
   gap: clamp(4px, 0.95vw, 6px);
   padding: clamp(6px, 1vw, 8px) clamp(12px, 1.8vw, 16px);
-  background: var(--page);
-  border: 1px solid var(--border-control);
+  background: var(--surface-2);
+  border: none;
   border-radius: clamp(10px, 1.8vw, 12px);
-  font-size: clamp(12px, 2vw, 13px);
+  font-size: clamp(0.75rem, 0.6875rem + 0.2vw, 0.8125rem);
   font-weight: 600;
   color: var(--text);
   cursor: pointer;
   outline: none;
   font-family: 'Figtree', sans-serif;
-  box-shadow: var(--elevation-none);
-  transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease, color 180ms ease;
+  box-shadow: var(--elevation-xs);
+  transition: transform var(--motion-popover) var(--ease-out), box-shadow var(--motion-popover) var(--ease-out), background var(--motion-popover) var(--ease-out), color var(--motion-popover) var(--ease-out);
   -webkit-tap-highlight-color: transparent;
   user-select: none;
   -webkit-user-select: none;
   touch-action: manipulation;
+}
+
+:global([data-theme="dark"]) .subcatChip,
+:global(.dark) .subcatChip {
+  background: var(--surface-2);
+  box-shadow: var(--elevation-xs);
 }
 
 .subcatChip::before {
@@ -341,7 +367,7 @@
 .subcatChip.subcatChipActive,
 .subcatChip[data-active="true"] {
   background: var(--primary-solid);
-  border-color: var(--primary-solid);
+  border: none;
   color: var(--primary-contrast);
   font-weight: 700;
   box-shadow: var(--elevation-sm);
@@ -378,7 +404,7 @@
 }
 
 .buscadorTitulo {
-  font-size: clamp(12px, 2vw, 13px);
+  font-size: clamp(0.75rem, 0.6875rem + 0.2vw, 0.8125rem);
   font-weight: 600;
   color: inherit;
   line-height: 1.2;
@@ -406,9 +432,20 @@
 @media (hover: hover) and (pointer: fine) {
   .catBtn:hover:not([data-active="true"]):not(.catBtnActive) {
     transform: translateY(-1px);
-    border-color: var(--silver);
-    box-shadow: var(--elevation-xs);
-    background: var(--surface);
+    box-shadow: var(--elevation-sm);
+    background: var(--surface-alt);
+  }
+
+  :global([data-theme="dark"]) .catBtn:hover:not([data-active="true"]):not(.catBtnActive),
+  :global(.dark) .catBtn:hover:not([data-active="true"]):not(.catBtnActive) {
+    background: var(--surface-hover);
+  }
+
+  :global([data-theme="dark"]) .catBtn[data-active="true"]:hover,
+  :global([data-theme="dark"]) .catBtn.catBtnActive:hover,
+  :global(.dark) .catBtn[data-active="true"]:hover,
+  :global(.dark) .catBtn.catBtnActive:hover {
+    background: var(--primary-subtle-hover);
   }
 
   .catBtn:hover .catIconWrapper {
@@ -420,11 +457,15 @@
   }
 
   .subcatChip:hover:not([data-active="true"]):not(.subcatChipActive) {
-    background: var(--surface);
+    background: var(--surface-alt);
     color: var(--text);
-    border-color: var(--silver);
-    box-shadow: var(--elevation-xs);
+    box-shadow: var(--elevation-sm);
     transform: translateY(-1px);
+  }
+
+  :global([data-theme="dark"]) .subcatChip:hover:not([data-active="true"]):not(.subcatChipActive),
+  :global(.dark) .subcatChip:hover:not([data-active="true"]):not(.subcatChipActive) {
+    background: var(--surface-hover);
   }
 }
 
@@ -437,9 +478,27 @@
     height: 36px;
     font-size: var(--control-font-mobile);
   }
+
+  .subcatGrid {
+    row-gap: var(--space-md);
+    padding: var(--space-sm) 0;
+  }
+
+  .subcatChip::before {
+    inset: auto;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    min-width: max(100%, 44px);
+    min-height: max(100%, 44px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .subcatPanel,
+  .subcatPanel[data-closing="true"] {
+    animation: none;
+  }
   .catBtn,
   .catIconWrapper,
   .catName,

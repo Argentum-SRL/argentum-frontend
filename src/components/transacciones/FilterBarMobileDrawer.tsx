@@ -5,9 +5,11 @@ import { CategoriaIcon } from '@/components/ui/CategoriaIcon'
 import type { TransaccionFilters } from '@/services/transaccion.service'
 import type { Billetera, Categoria } from '@/types'
 import { usePeriodoActual } from '@/hooks/usePeriodoActual'
+import { useAnimatedPresence } from '@/hooks/useAnimatedPresence'
+import { POPOVER_EXIT_MS } from '@/utils/motionTimings'
 import { getBankLogoUrl, sortBilleteras, bancoDeCuenta } from '@/lib/utils/billeteras.utils'
 import styles from './FilterBar.module.css'
-import { DateInput, Button, IconButton, ModalFooter } from '@/components/ui'
+import { DateInput, Button, IconButton, ModalFooter, Collapsible } from '@/components/ui'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import { toISODateString, formatMonto } from '@/utils/format'
 import { nombreCuenta } from '@/lib/utils/cuentas.utils'
@@ -91,6 +93,8 @@ export default function FilterBarMobileDrawer({
   const [localFilters, setLocalFilters] = useState<TransaccionFilters>(() => ({ ...filters }))
   const [isAccountsOpen, setIsAccountsOpen] = useState(false)
   const [isCategoriesOpen, setIsCategoriesOpen] = useState(false)
+  const accountsPresence = useAnimatedPresence(isAccountsOpen, POPOVER_EXIT_MS + 60)
+  const categoriesPresence = useAnimatedPresence(isCategoriesOpen, POPOVER_EXIT_MS + 60)
 
   // Sincronizar estado local al abrir el modal (render-phase adjustment)
   if (prevIsOpen !== isOpen) {
@@ -357,8 +361,13 @@ export default function FilterBarMobileDrawer({
               </div>
             </button>
 
-            {isAccountsOpen && (
-              <div className={styles.accountsDropdown}>
+            <Collapsible open={isAccountsOpen}>
+              {accountsPresence.shouldRender && (
+              <div
+                className={styles.accountsDropdown}
+                data-closing={accountsPresence.isClosing ? 'true' : undefined}
+                onAnimationEnd={accountsPresence.onAnimationEnd}
+              >
                 <div className={styles.dropdownHeader}>
                   <span className={styles.dropdownTitle}>Filtrar cuentas</span>
                   <button
@@ -423,7 +432,8 @@ export default function FilterBarMobileDrawer({
                   })}
                 </div>
               </div>
-            )}
+              )}
+            </Collapsible>
           </div>
         </div>
 
@@ -452,8 +462,13 @@ export default function FilterBarMobileDrawer({
               </div>
             </button>
 
-            {isCategoriesOpen && (
-              <div className={styles.accountsDropdown}>
+            <Collapsible open={isCategoriesOpen}>
+              {categoriesPresence.shouldRender && (
+              <div
+                className={styles.accountsDropdown}
+                data-closing={categoriesPresence.isClosing ? 'true' : undefined}
+                onAnimationEnd={categoriesPresence.onAnimationEnd}
+              >
                 <div className={styles.dropdownHeader}>
                   <span className={styles.dropdownTitle}>
                     {localFilters.tipo === 'egreso'
@@ -556,7 +571,8 @@ export default function FilterBarMobileDrawer({
                   )}
                 </div>
               </div>
-            )}
+              )}
+            </Collapsible>
           </div>
         </div>
 

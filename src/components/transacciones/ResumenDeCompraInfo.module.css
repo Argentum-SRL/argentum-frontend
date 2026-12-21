@@ -31,7 +31,7 @@
   cursor: pointer;
   text-align: left;
   align-self: flex-start;
-  transition: opacity 150ms ease;
+  transition: opacity var(--motion-fast) var(--ease-out);
   line-height: 1.3;
 }
 

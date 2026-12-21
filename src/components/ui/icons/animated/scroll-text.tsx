@@ -4,16 +4,18 @@ import { useParentHover, mergeRefs, buildIconSvgStyle } from '../core/use-parent
 import type { IconProps } from '../core/types';
 import { EASINGS } from '../motion/easings';
 
-const dotsVariants: Variants = {
-  normal: { x: 0 },
+// Trazado secuencial de las líneas de registro
+const linesVariants: Variants = {
+  normal: { pathLength: 1, opacity: 1 },
   animate: {
-    x: [0, 2, -2, 0],
-    transition: { duration: 0.45, ease: EASINGS.argentum },
+    pathLength: [0, 1],
+    opacity: 1,
+    transition: { duration: 0.4, ease: EASINGS.argentum },
   },
-  reduced: { x: 0 },
+  reduced: { pathLength: 1, opacity: 1 },
 };
 
-export const GripHorizontal = forwardRef<SVGSVGElement, IconProps>(
+export const ScrollText = forwardRef<SVGSVGElement, IconProps>(
   ({ size = 24, strokeWidth = 2, className, isHovered, ...props }, ref) => {
     const { svgRef, controls, handleMouseEnter, handleMouseLeave, handleTouchStart, handleTouchEnd } =
       useParentHover({ isHovered });
@@ -30,6 +32,7 @@ export const GripHorizontal = forwardRef<SVGSVGElement, IconProps>(
         strokeWidth={strokeWidth}
         strokeLinecap="round"
         strokeLinejoin="round"
+        aria-hidden="true"
         className={className}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
@@ -39,18 +42,17 @@ export const GripHorizontal = forwardRef<SVGSVGElement, IconProps>(
         overflow={props.overflow ?? 'visible'}
         style={buildIconSvgStyle(props.style)}
       >
-        <motion.g animate={controls} variants={dotsVariants}>
-          <circle cx="12" cy="9" r="1" />
-          <circle cx="19" cy="9" r="1" />
-          <circle cx="5" cy="9" r="1" />
-          <circle cx="12" cy="15" r="1" />
-          <circle cx="19" cy="15" r="1" />
-          <circle cx="5" cy="15" r="1" />
-        </motion.g>
+        <path d="M19 17V5a2 2 0 0 0-2-2H4" />
+        <path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3" />
+        <motion.path
+          d="M15 8h-5M15 12h-5"
+          animate={controls}
+          variants={linesVariants}
+        />
       </motion.svg>
     );
   }
 );
 
-GripHorizontal.displayName = 'GripHorizontal';
-export const GripHorizontalIcon = GripHorizontal;
+ScrollText.displayName = 'ScrollText';
+export const ScrollTextIcon = ScrollText;

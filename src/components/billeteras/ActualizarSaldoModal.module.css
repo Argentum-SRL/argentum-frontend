@@ -73,7 +73,7 @@
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
-  overflow-x: hidden;
+  overflow-x: clip;
   scroll-padding-block: var(--scroll-fade-v);
   padding: var(--modal-header-gap) var(--modal-pad-x) var(--modal-footer-gap); /* Separación oficial v3 */
   display: flex;
@@ -157,6 +157,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
+  min-width: 0;
   font-size: 13px;
   color: var(--text-2);
   font-weight: 500;
@@ -164,17 +166,28 @@
 
 .diffLabel {
   color: var(--text-2);
+  flex-shrink: 0;
 }
 
 .diffVal {
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: saldo registrado protegido por MontoFit */
   color: var(--text);
+  flex: 1 1 0%;
+  min-width: 0;
+  text-align: right;
 }
 
 .diffValBold {
   font-size: 15px;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: saldo declarado protegido por MontoFit */
   color: var(--text);
+  flex: 1 1 0%;
+  min-width: 0;
+  text-align: right;
 }
 
 .diffDivider {
@@ -187,6 +200,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
+  min-width: 0;
   padding-top: 2px;
 }
 
@@ -196,29 +211,38 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--text-3);
+  flex-shrink: 0;
 }
 
 .diffMissingBadge {
   display: inline-flex;
   align-items: center;
+  min-width: 0;
+  max-width: 100%;
   padding: var(--space-xs) var(--space-md);
   border-radius: 8px;
   background: var(--error-bg);
   color: var(--error);
   font-size: 13px;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: diferencia faltante protegida por MontoFit */
   border: 1px solid var(--error-border);
 }
 
 .diffSurplusBadge {
   display: inline-flex;
   align-items: center;
+  min-width: 0;
+  max-width: 100%;
   padding: var(--space-xs) var(--space-md);
   border-radius: 8px;
   background: var(--success-bg);
   color: var(--success);
   font-size: 13px;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: diferencia sobrante protegida por MontoFit */
   border: 1px solid var(--success-border);
 }
 

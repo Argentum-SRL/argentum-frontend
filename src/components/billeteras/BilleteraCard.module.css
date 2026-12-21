@@ -7,7 +7,7 @@
   isolation: isolate;
   z-index: 1;
   box-shadow: var(--elevation-sm);
-  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease;
+  transition: transform var(--motion-sheet) var(--ease-move), box-shadow var(--motion-sheet) var(--ease-out);
   outline: none;
   -webkit-tap-highlight-color: transparent;
 }
@@ -16,14 +16,9 @@
   outline-offset: 2px;
 }
 
-.wc.wcMenuOpen,
-.wc.frontCard.wcMenuOpen {
-  z-index: var(--z-sticky);
-}
-
 .archived {
   filter: grayscale(0.8) opacity(0.6);
-  transition: filter 0.3s ease;
+  transition: filter var(--motion-sheet) var(--ease-out);
 }
 
 /* ── Fondo clipeado ──────────────────────────────────────────────────────── */
@@ -31,7 +26,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  overflow: hidden;
+  overflow: clip;
   background: var(--wc-bg, var(--primary-dark));
 }
 
@@ -86,6 +81,7 @@
   padding: 2px;
   border-radius: 50%;
   background: var(--logo-plate-bg);
+  border: 1px solid var(--logo-plate-border);
   box-sizing: border-box;
   display: block;
 }
@@ -209,24 +205,46 @@
   background: var(--on-dark-text);
 }
 
-/* ── Dropdown ─────────────────────────────────────────────────────────────── */
+/* ── Dropdown (portalizado a document.body) ──────────────────────────────── */
 .dropdown {
-  position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
-  background: var(--surface-3);
+  position: fixed;
+  background: var(--surface-elevated);
   border-radius: 12px;
   box-shadow: var(--elevation-md);
   border: none;
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: clip;
+  scrollbar-width: none;
   min-width: 148px;
-  z-index: var(--z-dropdown);
-  animation: dropIn 140ms cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: var(--z-popover-top);
+  visibility: hidden;
+  transform-origin: top right;
+  animation: argentumPopoverIn var(--motion-popover) var(--ease-out);
+  box-sizing: border-box;
 }
 
-@keyframes dropIn {
-  from { opacity: 0; transform: translateY(-6px) scale(0.97); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
+.dropdown::-webkit-scrollbar {
+  display: none;
+}
+
+:global([data-theme="dark"]) .dropdown,
+:global(.dark) .dropdown {
+  border: none;
+  box-shadow: var(--elevation-lg);
+}
+
+.dropdown[data-placement="top"] {
+  transform-origin: bottom right;
+  animation: argentumPopoverInUp var(--motion-popover) var(--ease-out);
+}
+
+.dropdown[data-closing="true"] {
+  pointer-events: none;
+  animation: argentumPopoverOut var(--motion-popover-exit) var(--ease-out) forwards;
+}
+
+.dropdown[data-placement="top"][data-closing="true"] {
+  animation: argentumPopoverOutUp var(--motion-popover-exit) var(--ease-out) forwards;
 }
 
 .dropdownItem {
@@ -243,7 +261,7 @@
   border: none;
   cursor: pointer;
   text-align: left;
-  transition: background 100ms ease;
+  transition: background var(--motion-instant) var(--ease-out);
 }
 
 .dropdownItem:hover { background: var(--surface-alt); }
@@ -276,6 +294,7 @@
   letter-spacing: 0.08em;
   margin: 0 0 var(--space-icon);
   line-height: 1;
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -325,25 +344,11 @@
   color: var(--primary-contrast);
   cursor: pointer;
   text-align: left;
-  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+  transition: transform var(--motion-content) var(--ease-out), opacity var(--motion-content) var(--ease-out), background-color var(--motion-content) var(--ease-out), border-color var(--motion-content) var(--ease-out), box-shadow var(--motion-content) var(--ease-out), color var(--motion-content) var(--ease-out);
   z-index: 15;
   box-shadow: none; /* SIN SOMBRA para no romper la ilusión de recorte */
   width: max-content;
   max-width: 90%;
-}
-
-.card {
-  position: relative;
-  background: var(--surface);
-  border-radius: 20px;
-  padding: 24px;
-  border: 1px solid var(--surface-alt);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  min-height: 180px;
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1), color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  cursor: pointer;
 }
 
 /* Mobile: circle icon */
@@ -355,7 +360,7 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: background 0.2s ease;
+  transition: background var(--motion-content) var(--ease-out);
 }
 
 .addIcon .plusIcon {
@@ -373,7 +378,7 @@
   font-size: 14px;
   font-weight: 700;
   color: var(--primary-contrast);
-  transition: color 0.2s ease;
+  transition: color var(--motion-content) var(--ease-out);
 }
 
 /* Subtítulo — oculto en mobile, visible en desktop */
@@ -410,18 +415,11 @@
   height: 100%;
   aspect-ratio: 1.65 / 1;
   border-radius: inherit;
-  overflow: hidden;
+  overflow: clip;
   box-sizing: border-box;
   container-type: inline-size;
   user-select: none;
   transition: transform var(--motion-base) var(--ease-out), box-shadow var(--motion-base) var(--ease-out);
-}
-
-/* Elevación contextual de tarjeta seleccionada en variante select sin recorte */
-.wcSelect[data-selected="true"],
-.wcSelect.wcSelected {
-  box-shadow: var(--elevation-selection-carousel);
-  transform: translateY(-2px);
 }
 
 .selectInner {
@@ -473,6 +471,7 @@
   padding: 2px;
   border-radius: 50%;
   background: var(--logo-plate-bg);
+  border: 1px solid var(--logo-plate-border);
   box-sizing: border-box;
   display: block;
 }
@@ -493,7 +492,7 @@
 }
 
 .selectName {
-  font-size: clamp(12px, 5.8cqi, 14px);
+  font-size: clamp(0.75rem, 0.5rem + 2.4cqi, 0.875rem);
   font-weight: 700;
   line-height: 1.2;
   white-space: nowrap;
@@ -566,7 +565,7 @@
 }
 
 .selectSaldo {
-  font-size: clamp(15px, 7.5cqi, 18px);
+  font-size: clamp(0.9375rem, 0.5625rem + 3.5cqi, 1.125rem);
   font-weight: 800;
   line-height: 1.15;
   letter-spacing: -0.02em;
@@ -580,7 +579,7 @@
   /* Solo en dispositivos que soportan hover (desktop/trackpad) */
   .wcKebab {
     opacity: 0;
-    transition: opacity 150ms ease;
+    transition: opacity var(--motion-fast) var(--ease-out);
   }
 
   .wc:hover .wcKebab,
@@ -599,14 +598,6 @@
 @media (max-width: 767.98px) {
   .wc {
     height: clamp(185px, 46vw, 220px);
-  }
-
-  .wc.frontCard {
-    order: 99;
-    transform: translateY(-16px);
-    /* r03-ok: solapamiento intencional de tarjeta activa en la pila móvil */
-    margin-bottom: -84px; /* space-ok: solapamiento geometrico de pila de tarjetas tipo Apple Wallet */
-    z-index: 10;
   }
 
   .wcInner {
@@ -676,7 +667,7 @@
     text-align: center;
     box-shadow: none;
     color: inherit;
-    transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    transition: border-color var(--motion-content) var(--ease-out), transform var(--motion-content) var(--ease-out), box-shadow var(--motion-content) var(--ease-out), background-color var(--motion-content) var(--ease-out);
   }
 
   .wcAdd:hover {
@@ -737,9 +728,9 @@
   .wcAdd,
   .wcKebab,
   .dropdown,
+  .dropdown[data-closing="true"],
   .archived,
   .dropdownItem,
-  .card,
   .addIcon,
   .addTitle {
     transition: none;

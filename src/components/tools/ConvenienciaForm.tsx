@@ -10,7 +10,7 @@ import {
   HelpCircle,
   Edit3,
 } from '@/components/ui/icons';
-import { Button, MontoInput, Switch, TextoConAyuda } from '@/components/ui';
+import { Button, MontoInput, Skeleton, StepTransition, Switch, TextoConAyuda, type StepTransitionDirection } from '@/components/ui';
 import SegmentedControl from '@/components/ui/SegmentedControl';
 import type { InflacionEsperadaData, ConvenienciaResult as IConvenienciaResult } from '@/types/tools';
 import { MAX_MONTO_INTEGRIDAD } from '@/lib/constants/limits';
@@ -96,7 +96,13 @@ export const ConvenienciaForm: React.FC<ConvenienciaFormProps> = ({
   onReset,
 }) => {
   const [step3View, setStep3View] = useState<'resultado' | 'grafico'>('resultado');
-  const [slideDirection, setSlideDirection] = useState<'forward' | 'backward'>('forward');
+  const [slideDirection, setSlideDirection] = useState<StepTransitionDirection>('forward');
+  const [prevStep, setPrevStep] = useState<1 | 2 | 3>(currentStep);
+  const [stepDirection, setStepDirection] = useState<StepTransitionDirection>('forward');
+  if (currentStep !== prevStep) {
+    setStepDirection(currentStep > prevStep ? 'forward' : 'backward');
+    setPrevStep(currentStep);
+  }
   const uid = useId();
   const cuotasLabelId = `${uid}-cuotas`;
   const investSwitchId = `${uid}-invest-switch`;
@@ -287,6 +293,7 @@ export const ConvenienciaForm: React.FC<ConvenienciaFormProps> = ({
 
       {/* ── CUERPO DEL PASO ACTIVO (Altura natural sin vacíos) ── */}
       <div className={cStyles.stepBody}>
+        <StepTransition stepKey={currentStep} direction={stepDirection}>
         {/* ═══════════════════════════════════════════════════════════════
             PASO 1: PRECIO DE CONTADO
            ═══════════════════════════════════════════════════════════════ */}
@@ -460,23 +467,21 @@ export const ConvenienciaForm: React.FC<ConvenienciaFormProps> = ({
                           size="lg"
                         />
                       )}
-                      <button
-                        type="button"
-                        onClick={() => handleChange('sin_interes', !formData.sin_interes)}
+                      <Button
+                        variant={formData.sin_interes ? 'primary' : 'secondary'}
+                        size="sm"
                         aria-pressed={formData.sin_interes}
-                        className={`${cStyles.sinInteresBtn} ${
-                          formData.sin_interes ? cStyles.sinInteresBtnActive : ''
-                        }`}
+                        onClick={() => handleChange('sin_interes', !formData.sin_interes)}
                       >
                         Sin interés
-                      </button>
-                      <button
-                        type="button"
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
                         onClick={() => setFixedMode(fixedMode === 'cuota' ? 'total' : 'cuota')}
-                        className={cStyles.inlineLinkBtn}
                       >
                         {fixedMode === 'cuota' ? 'Prefiero poner el total' : 'Prefiero poner cada cuota'}
-                      </button>
+                      </Button>
                     </div>
                   </div>
 
@@ -603,14 +608,14 @@ export const ConvenienciaForm: React.FC<ConvenienciaFormProps> = ({
                       Total: <strong>{formatMonto(totalFinanciadoDisplay || 0, monedaCuotasEfectiva)}</strong>
                     </span>
                   </div>
-                  <button
-                    type="button"
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    leftIcon={<Edit3 size={13} />}
                     onClick={() => setCurrentStep(2)}
-                    className={cStyles.recapEditBtn}
                   >
-                    <Edit3 size={13} />
-                    <span>Modificar</span>
-                  </button>
+                    Modificar
+                  </Button>
                 </div>
 
                 {/* Grilla de Supuestos Económicos (oculta con cuotas en dólares, D-V1.7) */}
@@ -679,11 +684,13 @@ export const ConvenienciaForm: React.FC<ConvenienciaFormProps> = ({
                         </div>
                       ) : (
                         <span className={cStyles.fieldHint}>
-                          {ipcLoading
-                            ? 'Cargando proyección mensual…'
-                            : ipcData?.meses?.length
-                            ? `Usamos la proyección mes a mes (${formatPorcentaje(ipcData.valor_mensual)} el primer mes).`
-                            : 'Usamos la proyección mensual automática.'}
+                          {ipcLoading ? (
+                            <Skeleton variant="text" width="60%" height={14} />
+                          ) : ipcData?.meses?.length ? (
+                            `Usamos la proyección mes a mes (${formatPorcentaje(ipcData.valor_mensual)} el primer mes).`
+                          ) : (
+                            'Usamos la proyección mensual automática.'
+                          )}
                         </span>
                       )}
                     </div>
@@ -738,11 +745,10 @@ export const ConvenienciaForm: React.FC<ConvenienciaFormProps> = ({
               </>
             ) : (
               /* Si el cálculo ya fue realizado: ALTERNANCIA ENTRE RESULTADO Y GRÁFICO */
-              <div
-                key={step3View}
-                className={`${styles.viewContainer} ${
-                  slideDirection === 'forward' ? styles.slideFromRight : styles.slideFromLeft
-                }`}
+              <StepTransition
+                stepKey={step3View}
+                direction={slideDirection}
+                className={styles.viewContainer}
               >
                 {step3View === 'resultado' ? (
                   /* ── VISTA A: RESULTADO DEL ANÁLISIS ── */
@@ -822,34 +828,35 @@ export const ConvenienciaForm: React.FC<ConvenienciaFormProps> = ({
 
                     {/* Botón para acceder al Gráfico */}
                     <div>
-                      <button
-                        type="button"
+                      <Button
+                        variant="secondary"
+                        size="md"
+                        fullWidth
+                        rightIcon={<ArrowRight size={16} />}
                         onClick={() => {
                           setSlideDirection('forward');
                           setStep3View('grafico');
                         }}
-                        className={cStyles.chartLinkBtn}
                       >
-                        <span>Ver evolución de las cuotas</span>
-                        <ArrowRight size={16} className={cStyles.chartLinkIcon} />
-                      </button>
+                        Ver evolución de las cuotas
+                      </Button>
                     </div>
                   </div>
                 ) : (
                   /* ── VISTA B: GRÁFICO DE EVOLUCIÓN DEDICADO Y DESGLOSE TÉCNICO ── */
                   <div className={cStyles.resultStack}>
                     <div className={cStyles.chartViewHeader}>
-                      <button
-                        type="button"
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        leftIcon={<ArrowLeft size={14} />}
                         onClick={() => {
                           setSlideDirection('backward');
                           setStep3View('resultado');
                         }}
-                        className={cStyles.backToResultBtn}
                       >
-                        <ArrowLeft size={14} />
-                        <span>Volver al resultado</span>
-                      </button>
+                        Volver al resultado
+                      </Button>
                       <span className={cStyles.chartViewTag}>
                         Evolución del poder adquisitivo
                       </span>
@@ -867,10 +874,11 @@ export const ConvenienciaForm: React.FC<ConvenienciaFormProps> = ({
                     </div>
                   </div>
                 )}
-              </div>
+              </StepTransition>
             )}
           </div>
         )}
+        </StepTransition>
       </div>
 
       {/* ── BARRA INFERIOR DE ACCIONES ── */}

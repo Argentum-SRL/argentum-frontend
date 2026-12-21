@@ -232,7 +232,8 @@ export const PagarResumenModal: React.FC<PagarResumenModalProps> = ({
   }
 
   const handleConfirm = async () => {
-    if (isPaying || !isFormValid) return
+    if (isPaying) return
+    if (!isFormValid) return
     setFieldErrors({})
     const montoFinal = tipoPago === 'total' ? undefined : numMonto
 
@@ -352,6 +353,8 @@ export const PagarResumenModal: React.FC<PagarResumenModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
+      closeOnOverlayClick={!isPaying}
+      closeOnEscape={!isPaying}
       className={styles.modalPagarResumen}
       noPadding
       showHeader={false}
@@ -362,13 +365,6 @@ export const PagarResumenModal: React.FC<PagarResumenModalProps> = ({
       <div
         className={styles.modalContainer}
         data-modal-frame
-        style={{
-          flex: '1 1 auto',
-          minHeight: 0,
-          display: 'flex',
-          flexDirection: 'column',
-          overflow: 'hidden',
-        }}
       >
         {/* Header */}
         <div className={styles.modalHeader}>
@@ -417,13 +413,6 @@ export const PagarResumenModal: React.FC<PagarResumenModalProps> = ({
         <div
           ref={modalBodyRef}
           className={styles.modalBody}
-          style={{
-            flex: '1 1 auto',
-            minHeight: 0,
-            overflowY: 'auto',
-            overflowX: 'hidden',
-            WebkitOverflowScrolling: 'touch',
-          }}
         >
           {/* ═══════════ ETAPA 1 (USD): Modo de pago y Billetera a debitar ═══════════ */}
           {monedaAPagar === 'USD' && step === 1 && (
@@ -460,13 +449,14 @@ export const PagarResumenModal: React.FC<PagarResumenModalProps> = ({
                     <p className={styles.alertDesc}>
                       Podés pesificar tus consumos en dólares para pagarlos en pesos desde tu cuenta bancaria habitual con cotización oficial y percepciones.
                     </p>
-                    <button
-                      type="button"
-                      className={styles.pesificarSwitchBtn}
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      className={styles.pesificarSwitchAlign}
                       onClick={() => handleModoUSDChange('pesificar')}
                     >
                       Cambiar a pesificar
-                    </button>
+                    </Button>
                   </div>
                 )}
               </div>

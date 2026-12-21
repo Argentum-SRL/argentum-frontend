@@ -46,7 +46,7 @@ export default function RenombrarBilleteraModal({
   }
 
   return (
-    <Modal isOpen onClose={onClose} showHeader={false} noPadding autoHeight
+    <Modal isOpen onClose={onClose} closeOnOverlayClick={!enviando} closeOnEscape={!enviando} showHeader={false} noPadding autoHeight
       ariaLabel="Cambiar nombre">
       <form onSubmit={guardar} noValidate className={styles.formContainer} data-modal-frame>
         <div className={`${styles.formBody} ${styles.formBodyWithHeader}`}>
@@ -60,7 +60,7 @@ export default function RenombrarBilleteraModal({
                 <p className={styles.bankPreviewTipo}>{contenedor.nombre}</p>
               </div>
             </div>
-            <IconButton variant="close" size="md" onClick={onClose} aria-label="Cerrar" />
+            <IconButton variant="close" size="md" onClick={onClose} disabled={enviando} aria-label="Cerrar" />
           </div>
 
           <div className={styles.formFields} data-modal-stack>

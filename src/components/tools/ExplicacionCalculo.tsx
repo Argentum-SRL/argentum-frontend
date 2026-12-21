@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ChevronDown, ChevronUp, Info } from '@/components/ui/icons';
+import { Collapsible } from '@/components/ui';
 import styles from './ToolsComponents.module.css';
 
 export const ExplicacionCalculo: React.FC = () => {
@@ -26,7 +27,7 @@ export const ExplicacionCalculo: React.FC = () => {
         {isOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
       </div>
       
-      {isOpen && (
+      <Collapsible open={isOpen}>
         <div className={styles.accordionContent}>
           <p>
             Cuando pagás en cuotas, cada cuota del futuro vale menos que hoy porque la inflación 
@@ -53,7 +54,7 @@ export const ExplicacionCalculo: React.FC = () => {
             </span>
           </div>
         </div>
-      )}
+      </Collapsible>
     </div>
   );
 };

@@ -22,7 +22,7 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  animation: slideUpFadeIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: slideUpFadeIn var(--motion-modal) var(--ease-out) both;
 }
 
 .greeting {
@@ -42,9 +42,8 @@
   font-weight: 400;
 }
 
-@keyframes fadeInDown {
-  from { opacity: 0; transform: translate(-50%, -10px); }
-  to { opacity: 1; transform: translate(-50%, 0); }
+.contentIn {
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 .cotizacion {
@@ -114,7 +113,7 @@
   width: 46px;
   height: 46px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-solid-hover) 100%);
   color: var(--on-dark-text);
   display: flex;
   align-items: center;
@@ -124,7 +123,7 @@
   overflow: hidden;
   border: 2px solid var(--border);
   box-shadow: var(--elevation-xs);
-  transition: transform 0.15s ease;
+  transition: transform var(--motion-fast) var(--ease-out);
 }
 
 .mobileAvatarBtn:active .mobileAvatar {
@@ -189,7 +188,7 @@
   );
   pointer-events: none;
   transition: none;
-  z-index: 25;
+  z-index: var(--z-blend);
 }
 
 .mobileHeroTopBlend::before {
@@ -267,7 +266,7 @@
   border-radius: 0 0 28px 28px;
   box-shadow: var(--elevation-md);
   box-sizing: border-box;
-  transition: color 0.2s ease;
+  transition: color var(--motion-content) var(--ease-out);
 }
 
 /* Extensión silenciosa hacia arriba para absorber overscroll rubber-band en iOS/Android sin flash */
@@ -465,7 +464,7 @@
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
-  overflow: hidden;
+  overflow: clip;
 }
 
 .cardHeader {
@@ -483,78 +482,6 @@
   padding: var(--space-xl) var(--space-xl) var(--space-xs);
   box-sizing: border-box;
   flex-shrink: 0;
-}
-
-.currencyToggle {
-  display: inline-flex;
-  align-items: center;
-  background: var(--surface-alt);
-  padding: 2px;
-  border-radius: 999px;
-  border: none;
-  flex-shrink: 0;
-}
-
-.currencyBtn {
-  position: relative;
-  background: transparent;
-  border: none;
-  padding: var(--space-xs) var(--space-sm);
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text-2);
-  cursor: pointer;
-  border-radius: 999px;
-  transition: background 0.18s cubic-bezier(0.16, 1, 0.3, 1),
-              color 0.18s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.18s cubic-bezier(0.16, 1, 0.3, 1);
-  line-height: 1.2;
-  font-family: inherit;
-  white-space: nowrap; /* nowrap-ok: botón corto de unidad ($ / %) */
-}
-
-.currencyBtn::before {
-  content: '';
-  position: absolute;
-  /* toque-ok: botones adyacentes sin gap en selector compacto $ / % */
-  inset: -12px 0;
-}
-
-.currencyBtn:hover:not(.currencyBtnActive) {
-  color: var(--text);
-}
-
-.currencyBtnActive {
-  background: var(--surface);
-  color: var(--text);
-  font-weight: 650;
-  box-shadow: var(--elevation-xs);
-}
-
-.currencyBtn:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 1px;
-}
-
-:global([data-theme="dark"]) .currencyToggle,
-:global(.dark) .currencyToggle {
-  background: var(--surface-alt);
-}
-
-:global([data-theme="dark"]) .currencyBtn,
-:global(.dark) .currencyBtn {
-  color: var(--text-3);
-}
-
-:global([data-theme="dark"]) .currencyBtn:hover:not(.currencyBtnActive),
-:global(.dark) .currencyBtn:hover:not(.currencyBtnActive) {
-  color: var(--text);
-}
-
-:global([data-theme="dark"]) .currencyBtnActive,
-:global(.dark) .currencyBtnActive {
-  background: var(--text);
-  color: var(--page);
 }
 
 .cardTitle {
@@ -608,10 +535,6 @@
     margin-bottom: 8px;
     padding-top: 0;
     padding-bottom: 4px;
-  }
-
-  .desktopGreeting {
-    display: none;
   }
 
   .cardHeader,
@@ -695,7 +618,7 @@
     min-height: 100%;
     max-height: none;
     overflow: hidden;
-    transition: background 0.25s ease, border-color 0.25s ease;
+    transition: background var(--motion-modal) var(--ease-out), border-color var(--motion-modal) var(--ease-out);
   }
 
   .topRowCompact .balanceCardSkeletonWrap,
@@ -762,12 +685,11 @@
     margin-inline: calc(-1 * var(--space-sm));
     padding: var(--space-sm) 0;
     box-sizing: border-box;
-    scrollbar-width: thin;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .currencyBtn,
   .headerLeft,
+  .contentIn,
   .mobileHero,
   .mobileAvatar,
   .topRow,

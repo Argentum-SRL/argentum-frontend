@@ -1,17 +1,18 @@
 import { memo, useMemo } from 'react'
 import { 
+  BadgePercent,
   Trash2, 
   Wallet,
   Banknote,
   ChevronRight
 } from '@/components/ui/icons'
-import { BadgePercent } from 'lucide-react'
 import type { Transaccion, Billetera, Categoria } from '@/types'
 import MovimientoAvatar from '@/components/ui/MovimientoAvatar'
-import { IconButton } from '@/components/ui'
+import { IconButton, MontoFit } from '@/components/ui'
 import MovimientoIconos from './MovimientoIconos'
-import { formatFechaCorta, formatMonto } from '@/utils/format'
+import { formatFechaCorta, formatMonto, formatMontoCorto } from '@/utils/format'
 import { getBankById, findBankByNombre, getBankLogoUrl } from '@/lib/utils/billeteras.utils'
+import { useViewport } from '@/hooks/useViewport'
 import styles from './TransaccionRow.module.css'
 import { nombreCuenta } from '@/lib/utils/cuentas.utils'
 
@@ -34,9 +35,14 @@ interface TransaccionRowProps {
   saldoDespues?: number | null
   cuotaTexto?: string | null
   modo?: 'general' | 'billetera'
+  isMobile?: boolean
 }
 
-const TransaccionRow = memo(({
+type TransaccionRowInnerProps = Omit<TransaccionRowProps, 'isMobile'> & {
+  isMobile: boolean
+}
+
+const TransaccionRowInner = memo(({
   transaccion,
   titulo,
   iconos = [],
@@ -46,7 +52,8 @@ const TransaccionRow = memo(({
   onDelete,
   hideWallet = false,
   cuentaComo,
-}: TransaccionRowProps) => {
+  isMobile,
+}: TransaccionRowInnerProps) => {
   const isIngreso = transaccion.tipo === 'ingreso'
 
   const isMeta = Boolean(
@@ -141,41 +148,43 @@ const TransaccionRow = memo(({
           </span>
         </div>
 
-        {/* Desktop Metadata Row (Categoría limpia + Chip billetera opcional) */}
-        <div className={`${styles.metaRow} ${styles.desktopOnly}`}>
-          <span className={styles.categoryPath} title={categoryDisplayText}>
-            {categoryDisplayText}
-          </span>
+        {!isMobile ? (
+          /* Fila de metadatos en tablet/escritorio (Categoría limpia + Chip billetera opcional) */
+          <div className={styles.metaRow}>
+            <span className={styles.categoryPath} title={categoryDisplayText}>
+              {categoryDisplayText}
+            </span>
 
-          {!hideWallet && (
-            <>
-              <div className={styles.metaBullet}>•</div>
-              <div className={styles.walletChip} title={walletDisplayName}>
-                {bankInfo?.isCash ? (
-                  <Banknote size={12} className={styles.walletIcon} />
-                ) : bankInfo?.logoUrl ? (
-                  <img
-                    src={bankInfo.logoUrl}
-                    alt=""
-                    aria-hidden="true"
-                    className={styles.bankLogo}
-                    onError={(e) => { e.currentTarget.style.display = 'none' }}
-                  />
-                ) : (
-                  <Wallet size={12} className={styles.walletIcon} />
-                )}
-                <span className={styles.walletText}>{walletDisplayName}</span>
-              </div>
-            </>
-          )}
-        </div>
-
-        {/* Mobile-Only Clean Subtitle */}
-        <div className={`${styles.mobileSubtitleRow} ${styles.mobileOnly}`}>
-          <span className={styles.mobileCategoryText} title={categoryDisplayText}>
-            {categoryDisplayText}
-          </span>
-        </div>
+            {!hideWallet && (
+              <>
+                <div className={styles.metaBullet}>•</div>
+                <div className={styles.walletChip} title={walletDisplayName}>
+                  {bankInfo?.isCash ? (
+                    <Banknote size={12} className={styles.walletIcon} />
+                  ) : bankInfo?.logoUrl ? (
+                    <img
+                      src={bankInfo.logoUrl}
+                      alt=""
+                      aria-hidden="true"
+                      className={styles.bankLogo}
+                      onError={(e) => { e.currentTarget.style.display = 'none' }}
+                    />
+                  ) : (
+                    <Wallet size={12} className={styles.walletIcon} />
+                  )}
+                  <span className={styles.walletText}>{walletDisplayName}</span>
+                </div>
+              </>
+            )}
+          </div>
+        ) : (
+          /* Subtítulo limpio solo en celular */
+          <div className={styles.mobileSubtitleRow}>
+            <span className={styles.mobileCategoryText} title={categoryDisplayText}>
+              {categoryDisplayText}
+            </span>
+          </div>
+        )}
       </div>
 
       {/* ── 3. Amount & Secondary Column ─────────────────────────────────── */}
@@ -198,13 +207,14 @@ const TransaccionRow = memo(({
             ? styles.amountIngreso
             : styles.amountEgreso
           const amountSign = isEspejoReintegro ? '+' : isIngreso ? '+' : '-'
-          const amountNumber = formatMonto(Math.abs(transaccion.monto), transaccion.moneda)
+          const absMonto = Math.abs(transaccion.monto)
+          const amountCompleto = `${amountSign}${formatMonto(absMonto, transaccion.moneda)}`
+          const amountCorto = `${amountSign}${formatMontoCorto(absMonto, transaccion.moneda)}`
 
           return (
             <div className={`${styles.amount} ${amountColorClass}`}>
               <span className={styles.amountValue}>
-                <span className={styles.amountSign}>{amountSign}</span>
-                <span className={styles.amountNumber}>{amountNumber}</span>
+                <MontoFit completo={amountCompleto} corto={amountCorto} />
               </span>
               {!isEspejoReintegro && transaccion.reintegro && (() => {
                 const { monto: rMonto, estado: rEstado, fecha_recibido: rFecha } = transaccion.reintegro
@@ -230,17 +240,17 @@ const TransaccionRow = memo(({
           )
         })()}
 
-        {/* En Mobile: Solo mostrar billetera si no está en la página de la billetera */}
-        {!hideWallet && (
-          <span className={`${styles.mobileWalletName} ${styles.mobileOnly}`} title={walletDisplayName}>
+        {/* En celular: solo mostrar billetera si no está en la página de la billetera */}
+        {isMobile && !hideWallet && (
+          <span className={styles.mobileWalletName} title={walletDisplayName}>
             {walletDisplayName}
           </span>
         )}
       </div>
 
-      {/* ── 4. Desktop Actions (Hover Delete opcional & Chevron opcional) ── */}
-      {(onDelete || isClickable) && (
-        <div className={`${styles.actionsArea} ${styles.desktopOnly}`}>
+      {/* ── 4. Acciones de escritorio/tablet (Eliminar opcional y Chevron opcional) ── */}
+      {!isMobile && (onDelete || isClickable) && (
+        <div className={styles.actionsArea}>
           {onDelete && (
             <IconButton
               variant="danger-ghost"
@@ -266,6 +276,21 @@ const TransaccionRow = memo(({
       )}
     </div>
   )
+})
+
+TransaccionRowInner.displayName = 'TransaccionRowInner'
+
+// Respaldo con useViewport solo si no se recibe isMobile desde la lista padre
+function TransaccionRowWithViewport(props: Omit<TransaccionRowProps, 'isMobile'>) {
+  const { esCelular } = useViewport()
+  return <TransaccionRowInner {...props} isMobile={esCelular} />
+}
+
+const TransaccionRow = memo((props: TransaccionRowProps) => {
+  if (props.isMobile === undefined) {
+    return <TransaccionRowWithViewport {...props} />
+  }
+  return <TransaccionRowInner {...props} isMobile={props.isMobile} />
 })
 
 TransaccionRow.displayName = 'TransaccionRow'

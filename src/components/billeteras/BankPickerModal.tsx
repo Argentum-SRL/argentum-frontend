@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect, useReducer, useRef, useId } from 'react'
 import { esPunteroFino } from '@/utils/foco'
 import { X, ChevronLeft, Search, Check, Pencil, TrendingUp, Star, Landmark, AlertTriangle } from '@/components/ui/icons'
-import { BANKS, BANK_SECTIONS, CUSTOM_COLORS } from '@/lib/constants/banks'
+import { BANKS, BANK_SECTIONS, CUSTOM_COLORS, getBankAccentColors } from '@/lib/constants/banks'
 import type { BankDefinition } from '@/lib/constants/banks'
 import type { Billetera, EntidadTasa, EstimacionRendimiento } from '@/types'
 import { getBankLogoUrl, getInitials } from '@/lib/utils/billeteras.utils'
@@ -9,7 +9,7 @@ import styles from './BankPickerModal.module.css'
 import MontoInput from '@/components/ui/MontoInput/MontoInput'
 import Modal from '@/components/ui/Modal/Modal'
 import modalStyles from '@/components/ui/Modal/Modal.module.css'
-import { TextoConAyuda, Button, IconButton, ModalFooter, Input, Switch } from '@/components/ui'
+import { TextoConAyuda, Button, EmptyState, IconButton, ModalFooter, Input, Switch, StepTransition } from '@/components/ui'
 import { AYUDAS } from '@/data/ayudas'
 import billeteraService from '@/services/billetera.service'
 import { formatFechaCorta, formatMonto } from '@/utils/format'
@@ -78,10 +78,16 @@ function PickerLogo({
     )
   }
 
+  const accent = getBankAccentColors(bank.id)
+  const accentStyle = {
+    '--bank-color-light': accent.light,
+    '--bank-color-dark': accent.dark,
+  } as React.CSSProperties
+
   return (
-    <div 
-      className={`${styles.bankIconSlot} ${slotClass}`} 
-      data-bank={bank.id}
+    <div
+      className={`${styles.bankIconSlot} ${slotClass}`}
+      style={accentStyle}
     >
       <div className={styles.bankGenericBox}>
         <span className={styles.bankInitialText}>
@@ -122,6 +128,8 @@ const BANK_CUSTOM: BankDefinition = {
   tipo: 'billetera_virtual',
   colorPrimario: '#8A95A8',
   colorTexto: 'white',
+  colorAcento: '#475569',
+  colorAcentoDark: '#94A3B8',
   logoPath: '',
 }
 
@@ -401,21 +409,17 @@ export default function BankPickerModal({
           <div className={`${styles.dot} ${step === 'form' ? styles.dotActive : styles.dotInactive}`} />
         </div>
 
-        {/* Contenedor con transición de slides y altura adaptativa */}
+        {/* Contenedor con transición de pasos y altura adaptativa */}
         <div className={styles.slidesContainer} data-modal-frame>
-        {/* ── PASO 1: PICKER ── */}
-        <div
-          className={`${styles.slide} ${
-            step === 'picker'
-              ? styles.slideVisible
-              : slideDirection === 'forward'
-              ? styles.slideExitLeft
-              : styles.slideExitRight
-          }`}
-          data-modal-frame
-        >
-          {/* Cuerpo scrolleable que incluye el header */}
-          <div className={styles.pickerBody}>
+          <StepTransition
+            stepKey={step}
+            direction={slideDirection === 'forward' ? 'forward' : 'backward'}
+            className={styles.stepFrame}
+            data-modal-frame
+          >
+            {step === 'picker' ? (
+              /* ── PASO 1: PICKER ── */
+              <div className={styles.pickerBody}>
             {/* Header del picker */}
             <div className={styles.pickerHeader}>
               <div className={styles.headerTopRow}>
@@ -486,21 +490,19 @@ export default function BankPickerModal({
             </div>
 
             {sinResultados ? (
-              <div className={styles.noResults}>
-                <p className={styles.noResultsText}>
-                  No encontramos ese banco.
-                </p>
-                <p className={styles.noResultsSub}>
-                  Podés agregarlo como billetera personalizada.
-                </p>
-                <button
-                  type="button"
-                  className={styles.customBtn}
-                  onClick={() => handleSelectBank(BANK_CUSTOM)}
-                >
-                  Agregar billetera personalizada
-                </button>
-              </div>
+              <EmptyState
+                variant="compact"
+                icon={Search}
+                title="No encontramos ese banco"
+                description="Podés agregarlo como billetera personalizada o limpiar la búsqueda."
+                actionLabel="Agregar billetera personalizada"
+                onActionClick={() => handleSelectBank(BANK_CUSTOM)}
+                secondaryActionLabel="Limpiar búsqueda"
+                onSecondaryActionClick={() => {
+                  dispatch({ type: 'SET_SEARCH', query: '' })
+                  setCategoriaFiltro(null)
+                }}
+              />
             ) : (
               <>
                 {seccionesAMostrar.map((section) => {
@@ -537,20 +539,9 @@ export default function BankPickerModal({
               </>
             )}
           </div>
-        </div>
-
-        {/* ── PASO 2: FORMULARIO ── */}
-        <div
-          className={`${styles.slide} ${
-            step === 'form'
-              ? styles.slideVisible
-              : slideDirection === 'forward'
-              ? styles.slideEnterRight
-              : styles.slideEnterLeft
-          }`}
-          data-modal-frame
-        >
-          {bankSeleccionado && (
+            ) : (
+              /* ── PASO 2: FORMULARIO ── */
+              bankSeleccionado && (
             <form ref={formRef} onSubmit={handleSubmit} noValidate className={styles.formContainer} data-modal-frame>
               {/* Cuerpo scrolleable que incluye el header */}
               <div className={styles.formBody}>
@@ -570,7 +561,7 @@ export default function BankPickerModal({
                     {isCustom ? (
                       <div
                         className={styles.bankPreviewIcon}
-                        data-color-hex={colorCustom}
+                        style={{ '--custom-color': colorCustom } as React.CSSProperties}
                       >
                         <span className={styles.bankPreviewIconInitials}>
                           {getInitials(nombre || 'Mi')}
@@ -807,7 +798,7 @@ export default function BankPickerModal({
                           key={color}
                           type="button"
                           className={styles.colorSwatch}
-                          data-color-hex={color}
+                          style={{ '--custom-color': color } as React.CSSProperties}
                           onClick={() => dispatch({ type: 'SET_FIELD', field: 'colorCustom', value: color })}
                           aria-label={`Color ${color}`}
                         >
@@ -863,9 +854,10 @@ export default function BankPickerModal({
                 />
               </div>
             </form>
-          )}
+              )
+            )}
+          </StepTransition>
         </div>
-      </div>
       </div>
     </Modal>
   )

@@ -151,7 +151,7 @@ export const ConvenienciaSidebar: React.FC<ConvenienciaSidebarProps> = ({
                   <div className={styles.barTrack}>
                     <div
                       className={styles.barFillContado}
-                      style={{ width: `${contadoVpnBarPct}%` }}
+                      style={{ transform: `translateX(calc(-100% + ${Math.max(0, Math.min(contadoVpnBarPct, 100))}%))` }}
                     />
                   </div>
                 </div>
@@ -160,7 +160,7 @@ export const ConvenienciaSidebar: React.FC<ConvenienciaSidebarProps> = ({
                   <div className={styles.barTrack}>
                     <div
                       className={isCuotas ? styles.barFillSuccess : styles.barFillWarning}
-                      style={{ width: `${cuotasVpnBarPct}%` }}
+                      style={{ transform: `translateX(calc(-100% + ${Math.max(0, Math.min(cuotasVpnBarPct, 100))}%))` }}
                     />
                   </div>
                 </div>
@@ -246,7 +246,7 @@ export const ConvenienciaSidebar: React.FC<ConvenienciaSidebarProps> = ({
                       <div className={styles.barTrack}>
                         <div
                           className={styles.barFillContado}
-                          style={{ width: `${contadoBarPct}%` }}
+                          style={{ transform: `translateX(calc(-100% + ${Math.max(0, Math.min(contadoBarPct, 100))}%))` }}
                         />
                       </div>
                     </div>
@@ -256,7 +256,7 @@ export const ConvenienciaSidebar: React.FC<ConvenienciaSidebarProps> = ({
                       <div className={styles.barTrack}>
                         <div
                           className={recargoNominal.diff > 0 ? styles.barFillWarning : styles.barFillSuccess}
-                          style={{ width: `${cuotasBarPct}%` }}
+                          style={{ transform: `translateX(calc(-100% + ${Math.max(0, Math.min(cuotasBarPct, 100))}%))` }}
                         />
                       </div>
                     </div>

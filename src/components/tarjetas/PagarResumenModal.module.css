@@ -11,6 +11,9 @@
 .modalContainer {
   display: flex;
   flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: clip;
   width: 100%;
   background: var(--surface);
   color: var(--text);
@@ -91,7 +94,7 @@
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
-  overflow-x: hidden;
+  overflow-x: clip;
   scroll-padding-block: var(--scroll-fade-v);
   padding: var(--modal-header-gap) var(--modal-pad-x) var(--modal-footer-gap); /* Separación oficial v3 */
   width: 100%;
@@ -139,7 +142,7 @@
   gap: 4px;
   border: 1px solid transparent;
   box-shadow: var(--elevation-none);
-  transition: border-color 160ms ease, box-shadow 160ms ease;
+  transition: border-color var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out);
   flex-shrink: 0;
 }
 
@@ -162,6 +165,8 @@
   letter-spacing: -0.03em;
   line-height: 1.15;
   font-family: 'Figtree', sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: total a liquidar protegido por MontoFit */
   min-width: 0;
   width: 100%;
 }
@@ -239,6 +244,7 @@
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+  min-width: 0;
   font-size: 12.5px;
   color: var(--text-2);
   font-weight: 500;
@@ -246,12 +252,18 @@
 
 .breakdownVal {
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: importe de desglose en modal de pago */
   color: var(--text);
+  min-width: 0;
 }
 
 .debtValue {
   color: var(--warning-text);
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: deuda vencida o financiada en modal de pago */
+  min-width: 0;
 }
 
 .breakdownDivider {
@@ -274,6 +286,8 @@
 .breakdownTotalVal {
   font-size: 16px;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: total del resumen protegido por MontoFit */
   color: var(--text);
   flex: 1;
   min-width: 0;
@@ -312,6 +326,7 @@
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+  min-width: 0;
   font-size: 12.5px;
   color: var(--text-2);
 }
@@ -320,6 +335,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
+  min-width: 0;
 }
 
 .helpIcon {
@@ -331,40 +347,10 @@
 
 .pesificacionVal {
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: cotización/importe en pesificación */
   color: var(--text);
-}
-
-.inlineInputWrapper {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12.5px;
-  color: var(--text-2);
-  font-weight: 600;
-}
-
-.inlineInput {
-  background: var(--surface-alt);
-  border: 1px solid var(--border-control);
-  border-radius: 8px;
-  padding: 4px 8px;
-  color: var(--text);
-  font-size: 12.5px;
-  font-weight: 700;
-  text-align: right;
-  width: 100px;
-  outline: none;
-  font-family: 'Figtree', sans-serif;
-}
-
-.inlineInput:focus {
-  border-color: var(--primary);
-  box-shadow: none;
-}
-
-.inlineInput:focus-visible {
-  border-color: var(--primary);
-  box-shadow: var(--focus-ring);
+  min-width: 0;
 }
 
 .pesificacionTotalRow {
@@ -372,6 +358,7 @@
   justify-content: space-between;
   align-items: baseline;
   gap: 8px;
+  min-width: 0;
 }
 
 .pesificacionTotalLabel {
@@ -385,6 +372,8 @@
 .pesificacionTotalVal {
   font-size: 17px;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: total pesificado protegido por MontoFit */
   color: var(--primary);
   flex: 1;
   min-width: 0;
@@ -429,23 +418,8 @@
   line-height: 1.4;
 }
 
-.pesificarSwitchBtn {
-  position: relative;
+.pesificarSwitchAlign {
   align-self: flex-start;
-  padding: 6px 12px;
-  background: var(--primary-solid);
-  color: var(--primary-contrast);
-  border: none;
-  border-radius: 8px;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.pesificarSwitchBtn::before {
-  content: '';
-  position: absolute;
-  inset: -9px 0;
 }
 
 /* ── Pago Mínimo Box ─────────────────────────────────────────────────────── */
@@ -464,6 +438,7 @@
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+  min-width: 0;
   font-size: 12.5px;
   font-weight: 600;
   color: var(--text-2);
@@ -473,6 +448,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
+  min-width: 0;
 }
 
 .minimoBadge {
@@ -488,7 +464,10 @@
 .minimoVal {
   font-size: 13.5px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: monto de pago mínimo en modal de pago */
   color: var(--text);
+  min-width: 0;
 }
 
 /* ── Dynamic Alerts ──────────────────────────────────────────────────────── */
@@ -525,24 +504,6 @@
   margin-top: var(--space-2xs);
 }
 
-/* ── Responsive Mobile ───────────────────────────────────────────────────── */
-@media (max-width: 767.98px) {
-  .inlineInput {
-    font-size: var(--control-font-mobile);
-    width: 136px;
-    max-width: 100%;
-    min-height: var(--control-h);
-  }
-
-  .modalHeader {
-    padding: var(--space-lg) var(--modal-pad-x) 0; /* Sin bottom para respetar --modal-header-gap */
-  }
-  
-  .montoHeroAmountDisplay {
-    font-size: 26px;
-  }
-}
-
 /* ── Excedente / Pago Mayor que Total ────────────────────────────────────── */
 .excedenteCard {
   background: var(--surface-alt);
@@ -573,19 +534,6 @@
   line-height: 1.35;
 }
 
-.excedenteHeader {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.excedenteTitulo {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--primary);
-  line-height: 1.35;
-}
-
 .excedenteOpciones {
   display: flex;
   flex-direction: column;
@@ -601,7 +549,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  transition: transform 120ms ease, opacity 120ms ease, background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease, color 120ms ease;
+  transition: transform var(--motion-fast) var(--ease-out), opacity var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
 }
 
 .excedenteOpcion:hover {
@@ -650,6 +598,17 @@
   border-top: 1px dashed var(--border);
 }
 
+/* ── Responsive Mobile ───────────────────────────────────────────────────── */
+@media (max-width: 767.98px) {
+  .modalHeader {
+    padding: var(--space-lg) var(--modal-pad-x) 0; /* Sin bottom para respetar --modal-header-gap */
+  }
+
+  .montoHeroAmountDisplay {
+    font-size: 26px;
+  }
+}
+
 @media (hover: hover) and (pointer: fine) {
   .quickChip:hover:not(.quickChipActive) {
     background: var(--surface-alt);
@@ -661,8 +620,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .quickChip,
-  .pesificarSwitchBtn {
+  .quickChip {
     transition: none;
     transform: none;
   }

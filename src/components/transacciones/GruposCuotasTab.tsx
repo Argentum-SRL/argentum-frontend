@@ -759,99 +759,116 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
 
       {/* ── 2. Controles de Búsqueda y Filtro de Estado ────────────────── */}
       <div className={styles.controlsRow}>
-        {/* Mobile controls bar (hidden when search expanded) */}
-        <div className={`${styles.mobileControlsBar} ${mobileSearchOpen ? styles.mobileControlsHidden : ''}`}>
-          <div className={styles.filterTabsWrapperMobile}>
-            <SegmentedControl<'activas' | 'completadas' | 'todas'>
-              options={[
-                { value: 'activas', label: 'Activas' },
-                { value: 'completadas', label: 'Finalizadas' },
-                { value: 'todas', label: 'Todas' },
-              ]}
-              value={statusFilter}
-              onChange={setStatusFilter}
-              fullWidth
-              size="sm"
-              ariaLabel="Filtrar cuotas por estado"
-            />
+        {esCelular ? (
+          <>
+            {/* Barra móvil de controles (oculta cuando se expande la búsqueda) */}
+            <div className={`${styles.mobileControlsBar} ${mobileSearchOpen ? styles.mobileControlsHidden : ''}`}>
+              <div className={styles.filterTabsWrapperMobile}>
+                <SegmentedControl<'activas' | 'completadas' | 'todas'>
+                  options={[
+                    { value: 'activas', label: 'Activas' },
+                    { value: 'completadas', label: 'Finalizadas' },
+                    { value: 'todas', label: 'Todas' },
+                  ]}
+                  value={statusFilter}
+                  onChange={setStatusFilter}
+                  fullWidth
+                  size="sm"
+                  ariaLabel="Filtrar cuotas por estado"
+                />
+              </div>
+
+              <span>
+                <TextoConAyuda texto="" ayuda={AYUDAS.compraEnCuotas} />
+              </span>
+              <IconButton
+                variant="subtle"
+                size="md"
+                onClick={handleOpenMobileSearch}
+                aria-label="Buscar cuotas"
+              >
+                <Search size={16} aria-hidden="true" />
+              </IconButton>
+            </div>
+
+            {/* Buscador expandido móvil */}
+            <div className={`${styles.mobileExpandedSearch} ${mobileSearchOpen ? styles.mobileExpandedSearchActive : ''}`}>
+              <Search size={16} className={styles.mobileExpandedSearchIcon} />
+              <input
+                ref={searchInputRef}
+                type="search"
+                enterKeyHint="search"
+                autoComplete="off"
+                className={styles.mobileExpandedSearchInput}
+                aria-label="Buscar cuotas"
+                placeholder="Buscar cuotas..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+              <IconButton
+                variant="close"
+                size="sm"
+                className={styles.mobileExpandedSearchDismissPos}
+                onClick={handleCloseMobileSearch}
+                aria-label="Cerrar búsqueda"
+              />
+            </div>
+          </>
+        ) : (
+          /* Controles de tablet y escritorio */
+          <div className={styles.desktopControlsContainer}>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+              <SegmentedControl<'activas' | 'completadas' | 'todas'>
+                options={[
+                  { value: 'activas', label: `Activas (${metricas.cuotasActivas})` },
+                  { value: 'completadas', label: 'Finalizadas' },
+                  { value: 'todas', label: `Todas (${grupos.length})` },
+                ]}
+                value={statusFilter}
+                onChange={setStatusFilter}
+                size="sm"
+                ariaLabel="Filtrar cuotas por estado"
+              />
+              <span>
+                <TextoConAyuda texto="" ayuda={AYUDAS.compraEnCuotas} />
+              </span>
+            </div>
+
+            <div className={styles.searchBoxDesktop}>
+              <Search size={15} className={styles.searchIcon} />
+              <input
+                type="search"
+                enterKeyHint="search"
+                autoComplete="off"
+                className={styles.searchInput}
+                aria-label="Buscar cuotas"
+                placeholder="Buscar cuotas..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
           </div>
-
-          <span>
-            <TextoConAyuda texto="" ayuda={AYUDAS.compraEnCuotas} />
-          </span>
-          <IconButton
-            variant="subtle"
-            size="md"
-            onClick={handleOpenMobileSearch}
-            aria-label="Buscar cuotas"
-          >
-            <Search size={16} aria-hidden="true" />
-          </IconButton>
-        </div>
-
-        {/* Mobile Expanded Search Bar */}
-        <div className={`${styles.mobileExpandedSearch} ${mobileSearchOpen ? styles.mobileExpandedSearchActive : ''}`}>
-          <Search size={16} className={styles.mobileExpandedSearchIcon} />
-          <input
-            ref={searchInputRef}
-            type="search"
-            enterKeyHint="search"
-            autoComplete="off"
-            className={styles.mobileExpandedSearchInput}
-            aria-label="Buscar cuotas"
-            placeholder="Buscar cuotas..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-          <IconButton
-            variant="close"
-            size="sm"
-            className={styles.mobileExpandedSearchDismissPos}
-            onClick={handleCloseMobileSearch}
-            aria-label="Cerrar búsqueda"
-          />
-        </div>
-
-        {/* Desktop Controls */}
-        <div className={styles.desktopControlsContainer}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-            <SegmentedControl<'activas' | 'completadas' | 'todas'>
-              options={[
-                { value: 'activas', label: `Activas (${metricas.cuotasActivas})` },
-                { value: 'completadas', label: 'Finalizadas' },
-                { value: 'todas', label: `Todas (${grupos.length})` },
-              ]}
-              value={statusFilter}
-              onChange={setStatusFilter}
-              size="sm"
-              ariaLabel="Filtrar cuotas por estado"
-            />
-            <span>
-              <TextoConAyuda texto="" ayuda={AYUDAS.compraEnCuotas} />
-            </span>
-          </div>
-
-          <div className={styles.searchBoxDesktop}>
-            <Search size={15} className={styles.searchIcon} />
-            <input
-              type="search"
-              enterKeyHint="search"
-              autoComplete="off"
-              className={styles.searchInput}
-              aria-label="Buscar cuotas"
-              placeholder="Buscar cuotas..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </div>
-        </div>
+        )}
       </div>
 
       {/* ── 3. Listado de Cuotas (TransaccionRow-Style) ─────────────────── */}
       {filteredGrupos.length === 0 ? (
-        <div className={styles.emptyFilterState}>
-          No se encontraron cuotas con ese filtro.
-        </div>
+        <EmptyState
+          variant="compact"
+          icon={Search}
+          title="No se encontraron cuotas"
+          description="No hay compras en cuotas que coincidan con los filtros seleccionados."
+          actionLabel={search.trim() || statusFilter !== 'todas' ? 'Limpiar filtros' : undefined}
+          onActionClick={
+            search.trim() || statusFilter !== 'todas'
+              ? () => {
+                  setSearch('')
+                  setStatusFilter('todas')
+                  setMobileSearchOpen(false)
+                }
+              : undefined
+          }
+        />
       ) : (
         <div className={styles.listContainer}>
           {filteredGrupos.map((grupo) => {
@@ -870,18 +887,11 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
 
             if (esCelular) {
               return (
-                <div
+                <button
+                  type="button"
                   key={grupo.id}
                   className={`${styles.row} ${isCancelled ? styles.rowCancelled : ''}`}
                   onClick={() => handleOpenDetail(grupo)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault()
-                      handleOpenDetail(grupo)
-                    }
-                  }}
-                  role="button"
-                  tabIndex={0}
                 >
                   <div className={styles.rowAvatar}>
                     <GrupoCuotasAvatar
@@ -927,23 +937,16 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
                       </span>
                     )}
                   </div>
-                </div>
+                </button>
               )
             }
 
             return (
-              <div 
-                key={grupo.id} 
+              <button
+                type="button"
+                key={grupo.id}
                 className={`${styles.row} ${isCancelled ? styles.rowCancelled : ''}`}
                 onClick={() => handleOpenDetail(grupo)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault()
-                    handleOpenDetail(grupo)
-                  }
-                }}
-                role="button"
-                tabIndex={0}
               >
                 {/* Left: Avatar (Subscription logo, subcategory icon or fallback) */}
                 <div className={styles.rowAvatar}>
@@ -1018,7 +1021,7 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
                     <div className={styles.miniProgressBar}>
                       <div 
                         className={styles.miniProgressFill}
-                        style={{ width: `${progressPercent}%` }}
+                        style={{ transform: `translateX(calc(-100% + ${Math.max(0, Math.min(progressPercent, 100))}%))` }}
                       />
                     </div>
                   )}
@@ -1047,7 +1050,7 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
 
                 {/* Desktop Chevron */}
                 <ChevronRight size={16} className={styles.rowChevron} />
-              </div>
+              </button>
             )
           })}
         </div>

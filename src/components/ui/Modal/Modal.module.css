@@ -6,12 +6,16 @@
   /* Very subtle blur of the content behind the overlay */
   -webkit-backdrop-filter: blur(1px);
   backdrop-filter: blur(1px);
-  will-change: backdrop-filter;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: calc(20px + var(--alto-sin-conexion, 0px)) 20px 20px;
-  animation: fadeIn 180ms ease;
+  animation: modalOverlayIn var(--motion-base) var(--ease-out);
+}
+
+.overlay[data-closing="true"] {
+  pointer-events: none;
+  animation: modalOverlayOut var(--motion-exit) var(--ease-out) forwards;
 }
 
 .sheetOverlay {
@@ -21,15 +25,20 @@
 
 .container {
   position: relative;
-  background: var(--surface);
+  background: var(--surface-modal);
   border-radius: var(--modal-radius);
-  overflow: hidden;
+  overflow: clip;
   display: flex;
   flex-direction: column;
   box-shadow: var(--elevation-lg);
-  animation: slideUp 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: modalDialogIn var(--motion-modal) var(--ease-out);
   max-width: 100%;
   max-height: var(--modal-max-h);
+}
+
+.container[data-closing="true"] {
+  pointer-events: none;
+  animation: modalDialogOut var(--motion-exit) var(--ease-out) forwards;
 }
 
 .modalAuto {
@@ -52,13 +61,6 @@
   animation: none;
 }
 
-@media (min-width: 768px) {
-  .sm { width: var(--modal-w, var(--modal-w-sm)); }
-  .md { width: var(--modal-w, var(--modal-w-md)); }
-  .lg { width: var(--modal-w, var(--modal-w-lg)); }
-  .xl { width: var(--modal-w, var(--modal-w-xl)); }
-}
-
 .sheet {
   width: 100%;
   max-width: var(--modal-w, var(--modal-w-md));
@@ -70,10 +72,15 @@
     )
   );
   margin: 0 auto;
+  background: var(--surface-modal);
   border-radius: var(--modal-radius) var(--modal-radius) 0 0;
   /* Sombra proyectada hacia arriba en hojas inferiores */
   box-shadow: var(--elevation-sheet);
-  animation: slideUpMobile 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: modalSheetIn var(--motion-sheet) var(--ease-out);
+}
+
+.sheet[data-closing="true"] {
+  animation: modalSheetOut var(--motion-content) var(--ease-out) forwards;
 }
 
 .sheet:not(.noPadding) .content {
@@ -86,8 +93,9 @@
 
 :global([data-theme="dark"]) .container,
 :global(.dark) .container {
-  background: var(--surface);
+  background: var(--surface-modal);
   border: none;
+  box-shadow: var(--elevation-xl);
 }
 
 .sheetHandle {
@@ -121,8 +129,14 @@
   opacity: 0.55;
 }
 
+.sheetDragging {
+  transform: translate3d(0, var(--sheet-drag-y, 0px), 0);
+  animation: none;
+}
+
 .sheetSnapBack {
-  transition: transform var(--motion-fast) var(--ease-out);
+  transform: translate3d(0, var(--sheet-drag-y, 0px), 0);
+  transition: transform var(--motion-base) var(--ease-out);
 }
 
 .header {
@@ -144,43 +158,11 @@
   min-width: 0;
 }
 
-.closeButton {
-  position: relative;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: none;
-  background: var(--surface-alt);
-  color: var(--text-2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: background 120ms ease, color 120ms ease;
-  font-size: 20px;
-  line-height: 1;
-}
-
-.closeButton::before {
-  content: '';
-  position: absolute;
-  inset: -6px;
-}
-
-.closeButton:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
-.closeButton:hover {
-  background: var(--border);
-  color: var(--text);
-}
-
 .content {
   padding: var(--modal-header-gap) var(--modal-pad-x) var(--modal-footer-gap);
   overflow-y: auto;
+  overflow-x: clip;
+  scrollbar-width: none;
   flex: 1;
   min-height: 0;
   display: flex;
@@ -190,12 +172,7 @@
 }
 
 .content::-webkit-scrollbar {
-  width: 4px;
-}
-
-.content::-webkit-scrollbar-thumb {
-  background: var(--surface-alt);
-  border-radius: 4px;
+  display: none;
 }
 
 .footer {
@@ -311,19 +288,38 @@
 }
 
 .stepDot {
+  position: relative;
+  width: var(--stepdot-inactive-width);
   height: var(--stepdot-height);
   border-radius: 99px;
   background: var(--surface-alt);
-  transition: width 280ms ease, opacity 280ms ease;
+  overflow: hidden;
+  transition: opacity var(--motion-base) var(--ease-out);
+}
+
+.stepDot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--primary);
+  transform-origin: center;
+  transform: scaleX(0);
+  opacity: 0;
+  transition: transform var(--motion-base) var(--ease-move), opacity var(--motion-base) var(--ease-out);
 }
 
 .stepDotActive {
-  background: var(--primary);
   width: var(--stepdot-active-width);
+  opacity: 1;
+}
+
+.stepDotActive::after {
+  transform: scaleX(1);
+  opacity: 1;
 }
 
 .stepDotInactive {
-  width: var(--stepdot-inactive-width);
   opacity: 0.4;
 }
 
@@ -352,27 +348,42 @@
   display: flex;
 }
 
-/* Fuerza ancho completo y radio canónico (12px) en todos los botones del pie */
+/* Fuerza ancho completo y radio pastilla global (--btn-radius) en todos los botones del pie */
 .footerSecondary > *,
 .footerPrimary > *,
 .footerPrimaryOnly > * {
   width: 100%;
-  border-radius: var(--control-radius);
+  border-radius: var(--btn-radius);
 }
 
-@keyframes fadeIn {
+@keyframes modalOverlayIn {
   from { opacity: 0; }
   to { opacity: 1; }
 }
 
-@keyframes slideUp {
-  from { opacity: 0; transform: translateY(12px); }
+@keyframes modalOverlayOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes modalDialogIn {
+  from { opacity: 0; transform: scale(0.95) translateY(14px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes modalDialogOut {
+  from { opacity: 1; transform: scale(1) translateY(0); }
+  to { opacity: 0; transform: scale(0.97) translateY(10px); }
+}
+
+@keyframes modalSheetIn {
+  from { opacity: 0; transform: translateY(56px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes slideUpMobile {
-  from { opacity: 0; transform: translateY(60px); }
-  to { opacity: 1; transform: translateY(0); }
+@keyframes modalSheetOut {
+  from { opacity: 1; transform: translateY(var(--sheet-drag-y, 0px)); }
+  to { opacity: 0; transform: translateY(100%); }
 }
 
 /* Banner de borrador recuperado ante sesión vencida */
@@ -390,25 +401,13 @@
   color: var(--text-2);
 }
 
+:global([data-theme="dark"]) .borradorBanner,
+:global(.dark) .borradorBanner {
+  background: var(--surface-2);
+}
+
 .borradorText {
   line-height: 1.35;
-}
-
-.borradorBtn {
-  background: transparent;
-  border: none;
-  padding: 2px 6px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--primary);
-  cursor: pointer;
-  flex-shrink: 0;
-  border-radius: 6px;
-}
-
-.borradorBtn:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
 }
 
 @media (max-width: 767.98px) {
@@ -429,7 +428,11 @@
     border-radius: var(--modal-radius) var(--modal-radius) 0 0;
     /* Sombra proyectada hacia arriba en hojas móviles */
     box-shadow: var(--elevation-sheet);
-    animation: slideUpMobile 240ms cubic-bezier(0.16, 1, 0.3, 1);
+    animation: modalSheetIn var(--motion-sheet) var(--ease-out);
+  }
+
+  .container[data-closing="true"] {
+    animation: modalSheetOut var(--motion-content) var(--ease-out) forwards;
   }
 
   .container:not(.noPadding) .content {
@@ -447,21 +450,32 @@
   :global([data-theme="dark"]) .container,
   :global(.dark) .container {
     border: none;
+    box-shadow: var(--elevation-sheet);
   }
+}
+
+@media (min-width: 768px) {
+  .sm { width: var(--modal-w, var(--modal-w-sm)); }
+  .md { width: var(--modal-w, var(--modal-w-md)); }
+  .lg { width: var(--modal-w, var(--modal-w-lg)); }
+  .xl { width: var(--modal-w, var(--modal-w-xl)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .container,
+  .container[data-closing="true"],
   .overlay,
+  .overlay[data-closing="true"],
   .sheet,
+  .sheet[data-closing="true"],
   .content,
   :global([data-modal-carousel]) {
     animation: none;
   }
   .sheetHandle,
   .sheetSnapBack,
-  .closeButton,
-  .stepDot {
+  .stepDot,
+  .stepDot::after {
     transition: none;
   }
 }

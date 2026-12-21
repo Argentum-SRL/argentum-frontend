@@ -1,5 +1,6 @@
 import { useState, useMemo, useRef } from 'react';
 import { useScrollFade } from '@/hooks/useScrollFade';
+import { Button, EmptyState } from '@/components/ui';
 import {
   Transfer,
   Search,
@@ -40,7 +41,6 @@ import {
   Banknote,
   Save,
   Trophy,
-  Globe,
   Mail,
   Download,
   Upload,
@@ -83,7 +83,6 @@ import {
   Unlink,
   Link,
   Keyboard,
-  GripHorizontal,
   MessageSquare,
   MessageCircle,
   MessageSquareOff,
@@ -169,7 +168,6 @@ const CATALOG: IconCatalogItem[] = [
   { id: 'bell', name: 'Bell', concept: 'Campana de notificaciones', category: 'Sistema', signature: 'pendulum', Component: Bell },
   { id: 'sun', name: 'Sun', concept: 'Tema Modo Claro', category: 'Sistema', signature: 'sun-burst', Component: Sun },
   { id: 'moon', name: 'Moon', concept: 'Tema Modo Oscuro', category: 'Sistema', signature: 'moon-tilt', Component: Moon },
-  { id: 'globe', name: 'Globe', concept: 'Internacional y divisas', category: 'Sistema', signature: 'globe-spin', Component: Globe },
   { id: 'activity', name: 'Activity', concept: 'Métricas en tiempo real', category: 'Sistema', signature: 'trend-flow', Component: Activity },
   { id: 'history', name: 'History', concept: 'Registro de auditoría', category: 'Sistema', signature: 'sync-spin', Component: History },
   { id: 'layers', name: 'Layers', concept: 'Grupos de cuotas', category: 'Sistema', signature: 'document-slide', Component: Layers },
@@ -179,7 +177,6 @@ const CATALOG: IconCatalogItem[] = [
   { id: 'phone', name: 'Phone', concept: 'Soporte y contacto WhatsApp', category: 'Sistema', signature: 'pendulum', Component: Phone },
   { id: 'camera', name: 'Camera', concept: 'Captura de comprobante', category: 'Sistema', signature: 'shutter-snap', Component: Camera },
   { id: 'keyboard', name: 'Keyboard', concept: 'Atajos de teclado', category: 'Sistema', signature: 'disk-click', Component: Keyboard },
-  { id: 'grip-horizontal', name: 'GripHorizontal', concept: 'Reordenar widgets', category: 'Sistema', signature: 'directional-flow', Component: GripHorizontal },
   { id: 'log-out', name: 'LogOut', concept: 'Cerrar sesión segura', category: 'Sistema', signature: 'exit-door', Component: LogOut },
 
   // Feedback & Social
@@ -235,7 +232,7 @@ export function IconPlayground() {
   return (
     <div
       ref={rootRef}
-      className={`${styles.root} pt-[calc(env(safe-area-inset-top,0px)+var(--mobile-top-clearance,48px))] md:pt-8`}
+      className={styles.root}
       data-reduced-motion={forceReducedMotion ? 'true' : undefined}
     >
       {/* ── Coherence & Quality Assurance Banner ────────────────────────────── */}
@@ -264,20 +261,20 @@ export function IconPlayground() {
           </div>
 
           <div className={styles.bannerActions}>
-            <button
-              type="button"
+            <Button
+              variant="primary"
+              size="sm"
               onClick={() => setReplayTrigger((prev) => prev + 1)}
-              className={styles.replayBtn}
             >
               Replay Global (Disparar Todos)
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant={forceReducedMotion ? 'primary' : 'secondary'}
+              size="sm"
               onClick={() => setForceReducedMotion((prev) => !prev)}
-              className={`${styles.motionToggleBtn} ${forceReducedMotion ? styles.motionToggleBtnActive : ''}`}
             >
               {forceReducedMotion ? 'Reduced Motion: ON' : 'Reduced Motion: OFF'}
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -398,14 +395,15 @@ export function IconPlayground() {
                 </div>
 
                 {/* Parent Hover Live Test Button */}
-                <button
-                  type="button"
-                  className={styles.testBtn}
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  fullWidth
+                  leftIcon={<IconComp size={16} strokeWidth={iconStroke} />}
                   title="Hover sobre todo este botón dispara la animación del icono automáticamente sin hooks locales"
                 >
-                  <IconComp size={16} strokeWidth={iconStroke} className={styles.testBtnIcon} />
-                  <span>Probar en Botón (Parent Hover)</span>
-                </button>
+                  Probar en Botón (Parent Hover)
+                </Button>
               </div>
             </div>
           );
@@ -413,10 +411,17 @@ export function IconPlayground() {
       </div>
 
       {filteredItems.length === 0 && (
-        <div className={styles.emptyState}>
-          <p className={styles.emptyTitle}>No se encontraron iconos que coincidan con la búsqueda</p>
-          <p className={styles.emptySubtitle}>Probá con otro término o seleccioná la categoría &quot;Todas&quot;</p>
-        </div>
+        <EmptyState
+          variant="compact"
+          icon={Search}
+          title="No se encontraron iconos"
+          description="Probá con otro término o seleccioná la categoría «Todas»."
+          actionLabel="Limpiar filtros"
+          onActionClick={() => {
+            setSearch('');
+            setSelectedCategory('Todas');
+          }}
+        />
       )}
     </div>
   );

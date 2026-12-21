@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { Link, useInRouterContext } from 'react-router-dom'
-import { IconButton, ThemeToggle } from '@/components/ui'
+import { Button, ButtonLink, IconButton, ThemeToggle } from '@/components/ui'
 import { ArrowLeft } from '@/components/ui/icons'
 import { useViewport } from '@/hooks/useViewport'
 import { useScrollFade } from '@/hooks/useScrollFade'
@@ -232,15 +232,23 @@ function AuthLayoutView({
       <main ref={rightPanelRef} className={[styles.rightPanel, compact ? styles.rightPanelCompact : ''].filter(Boolean).join(' ')}>
         <div className={styles.surfaceTopRow}>
           {inRouter && mobileBackTo ? (
-            <Link to={mobileBackTo} className={styles.surfaceBackLink}>
-              <ArrowLeft size={16} />
-              <span>{mobileBackLabel}</span>
-            </Link>
+            <ButtonLink
+              to={mobileBackTo}
+              variant="ghost"
+              size="sm"
+              leftIcon={<ArrowLeft size={16} />}
+            >
+              {mobileBackLabel}
+            </ButtonLink>
           ) : onMobileBack ? (
-            <button type="button" onClick={onMobileBack} className={styles.surfaceBackLink}>
-              <ArrowLeft size={16} />
-              <span>{mobileBackLabel}</span>
-            </button>
+            <Button
+              variant="ghost"
+              size="sm"
+              leftIcon={<ArrowLeft size={16} />}
+              onClick={onMobileBack}
+            >
+              {mobileBackLabel}
+            </Button>
           ) : (
             <span aria-hidden="true" />
           )}

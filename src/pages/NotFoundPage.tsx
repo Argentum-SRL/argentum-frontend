@@ -14,7 +14,7 @@ export default function NotFoundPage() {
 
   return (
     <AtmosphericBackground role="main">
-      <AtmosphericCard>
+      <AtmosphericCard className={styles.cardEnter}>
         <div className={styles.iconWrapper} aria-hidden="true">
           <AlertCircle size={32} />
         </div>
@@ -24,10 +24,10 @@ export default function NotFoundPage() {
           La dirección a la que querés entrar no está disponible, se movió o nunca existió.
         </p>
         <div className={styles.actions}>
-          <ButtonLink to={destination} variant="primary" fullWidth leftIcon={<Home size={16} />}>
+          <ButtonLink to={destination} variant="primary" shape="pill" fullWidth leftIcon={<Home size={16} />}>
             Volver al inicio
           </ButtonLink>
-          <Button variant="secondary" fullWidth leftIcon={<ArrowLeft size={16} />} onClick={() => navigate(-1)}>
+          <Button variant="secondary" shape="pill" fullWidth leftIcon={<ArrowLeft size={16} />} onClick={() => navigate(-1)}>
             Volver atrás
           </Button>
         </div>

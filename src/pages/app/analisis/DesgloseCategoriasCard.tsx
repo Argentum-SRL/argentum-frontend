@@ -6,7 +6,7 @@ import {
   ChevronRight,
 } from '@/components/ui/icons'
 import SegmentedControl from '@/components/ui/SegmentedControl'
-import { Button, CollapseToggle, IconButton, MontoFit } from '@/components/ui'
+import { Button, Collapsible, CollapseToggle, EmptyState, IconButton, MontoFit, Skeleton } from '@/components/ui'
 import { CategoriaIcon } from '@/components/ui/CategoriaIcon'
 import { SubcategoriaIcon } from '@/components/ui/SubcategoriaIcon'
 import { MovimientoAvatar } from '@/components/ui/MovimientoAvatar'
@@ -18,6 +18,11 @@ import analisisService, {
   type AnalisisQueryParams,
 } from '@/services/analisis.service'
 import { formatMonto, formatMontoCorto, formatFecha, formatFechaCorta, formatPorcentaje } from '@/utils/format'
+import {
+  CHART_ANIMATION_DURATION,
+  CHART_ANIMATION_EASING,
+  usePrefersReducedMotion,
+} from '@/utils/chartMotion'
 import { getCategoriaColor, getSubcategoriaColor } from '@/lib/utils/categoriaColores'
 import ChartLoadingState from './ChartLoadingState'
 import ComerciosLista from './ComerciosLista'
@@ -76,19 +81,7 @@ export default function DesgloseCategoriasCard({
   const [isExpanded, setIsExpanded] = useState(true)
   const [movimientos, setMovimientos] = useState<AnalisisMovimientoDrilldown[]>([])
   const [loadingMovs, setLoadingMovs] = useState(false)
-
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() => {
-    if (typeof window === 'undefined') return false
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  })
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const handler = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches)
-    mq.addEventListener('change', handler)
-    return () => mq.removeEventListener('change', handler)
-  }, [])
+  const prefersReducedMotion = usePrefersReducedMotion()
 
   const selectedCat = useMemo(() => {
     if (modoAgrupacion === 'comercio' || !selectedCatKey) return null
@@ -96,14 +89,6 @@ export default function DesgloseCategoriasCard({
       categorias.find((c) => (c.categoria_id ?? 'sin-categoria') === selectedCatKey) ?? null
     )
   }, [categorias, selectedCatKey, modoAgrupacion])
-
-  const animKey = useMemo(
-    () =>
-      `${queryParams.ciclos ?? 6}-${queryParams.moneda_modo ?? 'solo_ars'}-${
-        queryParams.billetera_id ?? 'all'
-      }-${queryParams.tarjeta_id ?? 'all'}-${vistaModo}-${gastoTotal}`,
-    [queryParams, vistaModo, gastoTotal]
-  )
 
   const fetchDrilldown = useCallback(
     async (catKey: string, subId: string | null, signal?: AbortSignal) => {
@@ -197,18 +182,18 @@ export default function DesgloseCategoriasCard({
 
           {selectedCat && (
             <p className={styles.subtitle}>
-              <span className={styles.subtitleDesktop}>
-                <MontoFit
-                  completo={`${formatMonto(selectedCat.monto, monedaVisual)} (${formatPorcentaje(selectedCat.porcentaje_del_total)} del total)`}
-                  corto={`${formatMontoCorto(selectedCat.monto, monedaVisual)} (${formatPorcentaje(selectedCat.porcentaje_del_total)} del total)`}
-                />
-              </span>
-              <span className={styles.subtitleMobile}>
-                <MontoFit
-                  completo={`${formatMonto(selectedCat.monto, monedaVisual)} · ${formatPorcentaje(selectedCat.porcentaje_del_total)}`}
-                  corto={`${formatMontoCorto(selectedCat.monto, monedaVisual)} · ${formatPorcentaje(selectedCat.porcentaje_del_total)}`}
-                />
-              </span>
+              <MontoFit
+                completo={
+                  esCelular
+                    ? `${formatMonto(selectedCat.monto, monedaVisual)} · ${formatPorcentaje(selectedCat.porcentaje_del_total)}`
+                    : `${formatMonto(selectedCat.monto, monedaVisual)} (${formatPorcentaje(selectedCat.porcentaje_del_total)} del total)`
+                }
+                corto={
+                  esCelular
+                    ? `${formatMontoCorto(selectedCat.monto, monedaVisual)} · ${formatPorcentaje(selectedCat.porcentaje_del_total)}`
+                    : `${formatMontoCorto(selectedCat.monto, monedaVisual)} (${formatPorcentaje(selectedCat.porcentaje_del_total)} del total)`
+                }
+              />
             </p>
           )}
         </div>
@@ -242,7 +227,7 @@ export default function DesgloseCategoriasCard({
         )}
       </header>
 
-      {isExpanded && (
+      <Collapsible open={isExpanded}>
         <>
           {!ocultarControlesHeader && !selectedCat && (
             <div className={comerciosStyles.selectorRow}>
@@ -268,10 +253,12 @@ export default function DesgloseCategoriasCard({
                 sublabel="Agrupando gastos del período..."
               />
             ) : comercios.length === 0 ? (
-              <div className={styles.emptyWrap}>
-                <PieChartIcon size={28} />
-                <p className={styles.emptyText}>Sin gastos registrados en el período seleccionado.</p>
-              </div>
+              <EmptyState
+                variant="compact"
+                icon={PieChartIcon}
+                title="Sin gastos en este período"
+                description="Sin gastos registrados en el período seleccionado."
+              />
             ) : (
               <div className={styles.bodyContentWrap}>
                 {loading && (
@@ -290,10 +277,12 @@ export default function DesgloseCategoriasCard({
             sublabel="Agrupando gastos del período..."
           />
         ) : categorias.length === 0 ? (
-          <div className={styles.emptyWrap}>
-            <PieChartIcon size={28} />
-            <p className={styles.emptyText}>Sin gastos registrados en el período seleccionado.</p>
-          </div>
+          <EmptyState
+            variant="compact"
+            icon={PieChartIcon}
+            title="Sin gastos en este período"
+            description="Sin gastos registrados en el período seleccionado."
+          />
         ) : (
           <div className={styles.bodyContentWrap}>
           {loading && (
@@ -310,13 +299,13 @@ export default function DesgloseCategoriasCard({
             <div className={styles.sectionHeaderRow}>
               <span className={styles.subcatsHeading}>Subcategorías</span>
               {selectedSubId && (
-                <button
-                  type="button"
-                  className={styles.clearSubBtn}
+                <Button
+                  variant="ghost"
+                  size="sm"
                   onClick={() => setSelectedSubId(null)}
                 >
                   Ver todas
-                </button>
+                </Button>
               )}
             </div>
 
@@ -373,7 +362,7 @@ export default function DesgloseCategoriasCard({
                       <div
                         className={styles.barFill}
                         style={{
-                          width: `${sub.ancho_barra_pct}` + '%',
+                          transform: 'translateX(calc(-100% + ' + Math.max(0, Math.min(sub.ancho_barra_pct, 100)) + '%))',
                           backgroundColor: subColor,
                         }}
                       />
@@ -393,7 +382,18 @@ export default function DesgloseCategoriasCard({
             </div>
 
             {loadingMovs ? (
-              <p className={styles.loadingText}>Cargando movimientos...</p>
+              <div role="status" aria-label="Cargando movimientos..." className={styles.movsList}>
+                {[1, 2, 3].map((i) => (
+                  <div key={i} className={styles.movRow} aria-hidden="true">
+                    <Skeleton variant="circular" width={28} height={28} />
+                    <div className={styles.movInfo}>
+                      <Skeleton variant="text" width="55%" height={13} />
+                      <Skeleton variant="text" width="40%" height={11} />
+                    </div>
+                    <Skeleton variant="text" width={64} height={14} />
+                  </div>
+                ))}
+              </div>
             ) : movimientos.length === 0 ? (
               <p className={styles.loadingText}>No se encontraron movimientos para este filtro.</p>
             ) : (
@@ -436,7 +436,7 @@ export default function DesgloseCategoriasCard({
         <div className={styles.donutLayout}>
           <div className={styles.donutChartBox}>
             <ResponsiveContainer width="100%" height="100%">
-              <PieChart key={animKey}>
+              <PieChart>
                 <Pie
                   data={categorias}
                   dataKey="monto"
@@ -449,8 +449,8 @@ export default function DesgloseCategoriasCard({
                   stroke="var(--surface)"
                   strokeWidth={2}
                   isAnimationActive={!prefersReducedMotion}
-                  animationDuration={480}
-                  animationEasing="ease-out"
+                  animationDuration={CHART_ANIMATION_DURATION}
+                  animationEasing={CHART_ANIMATION_EASING}
                   onClick={(_, index) => {
                     const target = categorias[index]
                     if (target) handleSelectCategoria(target)
@@ -483,7 +483,10 @@ export default function DesgloseCategoriasCard({
             <div className={styles.donutCenterLabel}>
               <span className={styles.donutCenterCaption}>Total</span>
               <span className={styles.donutCenterValue}>
-                {formatMonto(gastoTotal, monedaVisual)}
+                <MontoFit
+                  completo={formatMonto(gastoTotal, monedaVisual)}
+                  corto={formatMontoCorto(gastoTotal, monedaVisual)}
+                />
               </span>
             </div>
           </div>
@@ -591,10 +594,9 @@ export default function DesgloseCategoriasCard({
                 {vistaModo === 'barras' && (
                   <div className={styles.barTrack}>
                     <div
-                      key={`${animKey}-${cat.categoria_id ?? cat.categoria_nombre}`}
                       className={styles.barFill}
                       style={{
-                        width: `${cat.ancho_barra_pct}` + '%',
+                        transform: 'translateX(calc(-100% + ' + Math.max(0, Math.min(cat.ancho_barra_pct, 100)) + '%))',
                         backgroundColor: getCategoriaColor(cat, idx),
                       }}
                     />
@@ -620,7 +622,7 @@ export default function DesgloseCategoriasCard({
         </div>
       )}
         </>
-      )}
+      </Collapsible>
     </section>
   )
 }

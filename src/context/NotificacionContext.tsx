@@ -5,6 +5,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { sileo } from 'sileo'
 import { NotificacionContext, type DataUpdateEvent } from './NotificacionContextBase'
 import { parsearAviso } from '@/utils/avisoNotificacion'
+import { getErrorMessage } from '@/utils/errorMessages'
 import {
   esRegresoLargo,
   registrarIdsConocidos,
@@ -47,6 +48,9 @@ export function NotificacionProvider({ children }: { children: ReactNode }) {
   const ocultoDesdeRef = useRef<number | null>(null)
   const revisandoRef = useRef(false)
   const sseConectadoAntesRef = useRef(false)
+  // Evita re-entrada o doble disparo concurrente sobre la misma notificación o acción masiva
+  const mutacionesEnVueloRef = useRef<Set<string>>(new Set())
+  const marcandoTodasRef = useRef(false)
 
   const dependenciasSonido = useMemo<DependenciasSonido>(
     () => ({
@@ -147,6 +151,8 @@ export function NotificacionProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const marcarLeida = useCallback(async (id: string) => {
+    if (mutacionesEnVueloRef.current.has(id)) return
+    mutacionesEnVueloRef.current.add(id)
     try {
       await notificacionService.marcarLeida(id)
       setNotificaciones((prev) =>
@@ -155,10 +161,17 @@ export function NotificacionProvider({ children }: { children: ReactNode }) {
       setUnreadCount((prev) => Math.max(0, prev - 1))
     } catch (error) {
       console.error('Error marking as read:', error)
+      sileo.error({
+        title: getErrorMessage(error, 'No se pudo marcar como leída. Probá de nuevo.'),
+      })
+    } finally {
+      mutacionesEnVueloRef.current.delete(id)
     }
   }, [])
 
   const marcarNoLeida = useCallback(async (id: string) => {
+    if (mutacionesEnVueloRef.current.has(id)) return
+    mutacionesEnVueloRef.current.add(id)
     try {
       await notificacionService.marcarNoLeida(id)
       setNotificaciones((prev) =>
@@ -167,10 +180,17 @@ export function NotificacionProvider({ children }: { children: ReactNode }) {
       setUnreadCount((prev) => prev + 1)
     } catch (error) {
       console.error('Error marking as unread:', error)
+      sileo.error({
+        title: getErrorMessage(error, 'No se pudo marcar como no leída. Probá de nuevo.'),
+      })
+    } finally {
+      mutacionesEnVueloRef.current.delete(id)
     }
   }, [])
 
   const silenciar = useCallback(async (id: string, horas = 24) => {
+    if (mutacionesEnVueloRef.current.has(id)) return
+    mutacionesEnVueloRef.current.add(id)
     try {
       const notif = notificaciones.find((n) => n.id === id)
       await notificacionService.silenciar(id, horas)
@@ -185,10 +205,17 @@ export function NotificacionProvider({ children }: { children: ReactNode }) {
       sileo.success({ title: msgSilencio })
     } catch (error) {
       console.error('Error silencing notification:', error)
+      sileo.error({
+        title: getErrorMessage(error, 'No se pudo silenciar la notificación. Probá de nuevo.'),
+      })
+    } finally {
+      mutacionesEnVueloRef.current.delete(id)
     }
   }, [notificaciones])
 
   const eliminar = useCallback(async (id: string) => {
+    if (mutacionesEnVueloRef.current.has(id)) return
+    mutacionesEnVueloRef.current.add(id)
     try {
       const notif = notificaciones.find((n) => n.id === id)
       await notificacionService.delete(id)
@@ -199,10 +226,14 @@ export function NotificacionProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       console.error('Error deleting notification:', error)
       sileo.error({ title: 'Esta notificación no se puede eliminar.' })
+    } finally {
+      mutacionesEnVueloRef.current.delete(id)
     }
   }, [notificaciones])
 
   const marcarTodasLeidas = useCallback(async () => {
+    if (marcandoTodasRef.current) return
+    marcandoTodasRef.current = true
     try {
       await notificacionService.marcarTodasLeidas()
       setNotificaciones((prev) => prev.map((n) => ({ ...n, leida: true })))
@@ -210,6 +241,11 @@ export function NotificacionProvider({ children }: { children: ReactNode }) {
       sileo.success({ title: 'Todas las notificaciones marcadas como leídas.' })
     } catch (error) {
       console.error('Error marking all as read:', error)
+      sileo.error({
+        title: getErrorMessage(error, 'No se pudieron marcar todas como leídas. Probá de nuevo.'),
+      })
+    } finally {
+      marcandoTodasRef.current = false
     }
   }, [])
 

@@ -28,7 +28,7 @@ function fmtARS(n: number): string {
 function MoonIcon({ size, color = 'var(--silver)' }: { size: number; color?: string }) {
   const maskId = `m${useId().replace(/[^a-z0-9]/gi, '')}`
   return (
-    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 100 100" overflow="visible" style={{ flexShrink: 0 }} aria-hidden="true">
       <defs>
         <mask id={maskId}>
           <circle cx="50" cy="50" r="24" fill="white" />
@@ -120,7 +120,7 @@ export default function DashboardMockup() {
 
           {/* Transactions */}
           {showTx && (
-            <div className="flex flex-col gap-3">
+            <div className={styles.txList}>
               {TRANSACTIONS.map((tx, i) => (
                 <TxRow key={tx.name} {...tx} delay={TX_DELAYS[i]} />
               ))}

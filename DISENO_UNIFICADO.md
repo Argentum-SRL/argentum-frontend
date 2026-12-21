@@ -45,7 +45,7 @@ La escala de espaciado de Argentum está calibrada para ofrecer ritmo vertical a
 | `--page-title-size` | `clamp(1.375rem, 1.15rem + 0.6vw, 1.75rem)` | Título principal de página (`h1`), fluido de 22px en celular a 28px en escritorio. |
 | `--content-max-w` | `1440px` (`1600px` en `>= 1920px`, `1760px` en `>= 2560px`) | Ancho máximo centrado del contenedor `.content` de `AppLayout` (`margin-inline: auto`). |
 
-En monitores amplios, `tokens.css` escala la raíz `html` (`16.75px` desde `1920px` y `17.5px` desde `2560px`) junto con `--screen-scale` (`1`, `1.1`, `1.2`), manteniendo proporciones legibles en pantallas Full HD, QHD y 4K sin crear cortes ad-hoc en componentes.
+En monitores amplios, `tokens.css` escala la raíz `html` en porcentaje (`104.6875%` desde `1920px` y `109.375%` desde `2560px`, respetando el tamaño de fuente del navegador) junto con `--screen-scale` (`1`, `1.1`, `1.2`), manteniendo proporciones legibles en pantallas Full HD, QHD y 4K sin crear cortes ad-hoc en componentes.
 
 ### 2.2 Escala Oficial de Interlineado (`--leading-*`, `tokens.css`)
 
@@ -72,25 +72,25 @@ Fórmula conservadora de cálculo:
 $$\text{alcance} = |\text{offset-x}| + |\text{offset-y}| + \text{blur} + \max(\text{spread}, 0)$$  
 Para sombras compuestas por múltiples capas, rige el valor máximo entre capas.
 
-| Nivel Semántico | Token de Sombra | Alcance Light | Alcance Dark | Token de Alcance Máximo |
+| Nivel Semántico | Token de Sombra | Alcance Light | Alcance Dark (*Tinta Nocturna y Plata*) | Alcance Máximo / Referencia |
 | :--- | :--- | :--- | :--- | :--- |
-| Píldora Activa | `--elevation-pill` | 8px | 10px | `--elevation-reach-pill`: `10px` |
-| Nivel 1 (Micro) | `--elevation-xs` | 3px | 3px | `--elevation-reach-xs`: `3px` |
-| Nivel 2 (Baja) | `--elevation-sm` | 8px | 8px | `--elevation-reach-sm`: `8px` |
-| Nivel 3 (Media) | `--elevation-md` | 22px | 22px | `--elevation-reach-md`: `22px` |
-| Nivel 4 (Alta) | `--elevation-lg` | 46px | 46px | `--elevation-reach-lg`: `46px` |
-| Nivel 4 (Sheet móvil) | `--elevation-sheet` | 34px | 34px | `--elevation-reach-sheet`: `34px` |
-| Nivel 5 (Máxima) | `--elevation-xl` | 66px | 66px | `--elevation-reach-xl`: `66px` |
-| Selección Tarjeta | `--elevation-selection` | 34px | 38px | `--elevation-reach-selection`: `38px` |
-| Selección en Modal | `--elevation-selection-modal` | 38px | 44px | `--elevation-reach-selection-modal`: `44px` |
-| Selección en Carrusel | `--elevation-selection-carousel` | 18px | 20px | `--elevation-reach-selection-carousel`: `20px` |
-| Foco de Error | `--elevation-focus-error` | 3px | 3px | `--elevation-reach-focus-error`: `3px` |
-| Navegación Flotante | `--elevation-floating-nav` | 44px | 60px | `--elevation-reach-floating-nav`: `60px` |
-| Píldora Flotante | `--elevation-floating-pill` | 10px | 12px | `--elevation-reach-floating-pill`: `12px` |
-| Píldora Flotante (Arrastre) | `--elevation-floating-pill-dragging` | 22px | 28px | `--elevation-reach-floating-pill-dragging`: `28px` |
-| Panel Atmosférico | `--elevation-atmospheric` | 84px | 100px | `--elevation-reach-atmospheric`: `100px` |
+| Píldora Activa | `--elevation-pill` | 8px | 10px | `10px` |
+| Nivel 1 (Micro) | `--elevation-xs` | 3px | 5px | `5px` |
+| Nivel 2 (Baja) | `--elevation-sm` | 8px | 20px | `20px` |
+| Nivel 3 (Media) | `--elevation-md` | 22px | 38px | `38px` |
+| Nivel 4 (Alta) | `--elevation-lg` | 46px | 56px | `56px` |
+| Nivel 4 (Sheet móvil) | `--elevation-sheet` | 38px | 48px | `48px` |
+| Nivel 5 (Máxima) | `--elevation-xl` | 66px | 80px | `80px` |
+| Selección Tarjeta | `--elevation-selection` | 34px | 44px | `44px` |
+| Selección en Modal | `--elevation-selection-modal` | 38px | 50px | `50px` |
+| Selección en Carrusel | `--elevation-selection-carousel` | 18px | 20px | `20px` (`--carousel-reach-bottom` en `tokens.css`) |
+| Foco de Error | `--elevation-focus-error` | 2px | 2px | `2px` |
+| Navegación Flotante | `--elevation-floating-nav` | 44px | 38px | `44px` |
+| Píldora Flotante | `--elevation-floating-pill` | 10px | 12px | `12px` |
+| Píldora Flotante (Arrastre) | `--elevation-floating-pill-dragging` | 22px | 30px | `30px` |
+| Panel Atmosférico | `--elevation-atmospheric` | 84px | 84px | `84px` |
 
-Para filtros SVG/PNG sobre superficies coloreadas, rigen exclusivamente los tokens `--drop-shadow-xs`, `--drop-shadow-sm`, `--drop-shadow-md` y `--drop-shadow-lg` definidos en `src/styles/elevation.css` (prohibidos `filter: drop-shadow(...)` y `text-shadow` literales). El componente `Modal.tsx` emite automáticamente `data-elevation-context="modal"` para resolver `--elevation-selection-modal` en sus hijos `SelectableSurface`.
+Todos los tokens de sombra consumen `var(--shadow-color-rgb)` en Light (`13, 25, 45`) y en Dark Mode *"Tinta Nocturna y Plata"* (`2, 4, 10`, sombras amplias, suaves y difuminadas sin manchas negras densas ni biseles blancos). Para filtros SVG/PNG rigen exclusivamente los tokens monotónicos `--drop-shadow-xs`, `--drop-shadow-sm`, `--drop-shadow-md` y el token semántico de alto contraste `--drop-shadow-contrast` definidos en `src/styles/elevation.css` (prohibidos `filter: drop-shadow(...)` y `text-shadow` literales). El aire vertical de carruseles de selección se define en `src/styles/tokens.css` (`--carousel-reach-top: 10px`, `--carousel-reach-bottom: 20px`). El componente `Modal.tsx` emite automáticamente `data-elevation-context="modal"` para resolver `--elevation-selection-modal` en sus hijos `SelectableSurface`.
 
 ### Regla Fundamental de Contención
 Un contenedor con `overflow: hidden`, `overflow: auto` o `overflow: clip` **debe tener un padding mayor o igual al alcance de la sombra mayor de sus hijos en ese eje**.  
@@ -104,16 +104,15 @@ El apilamiento z-index está estructurado por capas semánticas fijas. Todo cont
 
 | Token | Valor | Propósito y Contexto de Apilamiento |
 | :--- | :--- | :--- |
-| `--z-base` | `0` | Flujo normal y base del documento. |
-| `--z-raised` | `1` | Elementos interactivos sobre la base con leve elevación. |
-| `--z-dropdown` | `100` | Menús desplegables estándar y autocompletados en página. |
-| `--z-sticky` | `200` | Encabezados fijos al scroll (`position: sticky`). |
-| `--z-fixed` | `300` | Barras de navegación persistentes y controles flotantes fijos. |
-| `--z-overlay` | `400` | Telón de fondo oscuro (backdrop) para modales y drawers. |
-| `--z-modal` | `500` | Diálogos modales y hojas inferiores (drawers/sheets). |
-| `--z-popover-top` | `550` | Desplegables, selectores o datepickers abiertos desde adentro de un modal vía portal. |
-| `--z-toast` | `600` | Notificaciones flotantes globales y toasts de feedback. |
-| `--z-tooltip` | `700` | Capa superior absoluta para información contextual de ayuda. |
+| `--z-raised` | `1` | Elementos ligeramente elevados sobre la base. |
+| `--z-sticky` | `20` | Barras de filtros, encabezados y elementos sticky de página (debajo de blends y navbar). |
+| `--z-blend` | `35` | Velos y difuminados perimetrales del shell (debajo de la navbar). |
+| `--z-nav` | `40` | Barra de navegación principal (`AppLayout` desktopHeader y `MobileBottomNav`). |
+| `--z-floating` | `50` | Controles flotantes fijos sobre la navegación (ej. `ThemeToggle`). |
+| `--z-dropdown` | `100` | Menús desplegables y autocompletados sobre el contenido. |
+| `--z-modal` | `500` | Diálogos modales y hojas deslizantes (`Modal`, drawers y sheets). |
+| `--z-popover-top` | `550` | Desplegable o popover portalizado (encima de navbar y modales). |
+| `--z-toast` | `600` | Notificaciones flotantes tipo toast y avisos críticos (`Sileo`, banner offline). |
 
 > **Política de Z-Index (Regla R01):**  
 > - Los valores enteros literales de `0` a `99` son **VÁLIDOS** para control de orden y apilamiento local dentro de un componente o subárbol aislado.  
@@ -500,7 +499,7 @@ El componente `Modal` soporta la prop `variant?: 'dialog' | 'sheet'` (por defect
 16. ❌ Elementos `<select>` nativos de HTML en módulos de la app (`pages/app/**`) (R34 = 0). Todo dropdown o selector de opciones debe utilizar `SelectInput` (`@/components/ui/SelectInput`) o superficies de selección unificadas.
 17. ❌ Márgenes perimetrales redundantes en raíces de páginas/módulos (`pages/app/**`) (R35 = 0): prohibido declarar `padding-inline` propio, `max-width` artificial centrado con `margin: 0 auto`, o `padding-bottom` que duplique el despeje de la barra de navegación móvil gestionado por `AppLayout`.
 18. ❌ Textos o etiquetas visibles al usuario con siglas "ARS" o "USD" (R36 = 0). La interfaz debe presentar exclusivamente "Pesos" (en vez de "ARS") y "Dólares" (en vez de "USD"), formateando billeteras con `formatMoneda(moneda)` y montos con `formatMonto(monto, moneda)`.
-19. ❌ Agregar `!important` fuera de casos indispensables de navegador/accesibilidad (anti-zoom iOS 16px, `prefers-reduced-motion`, overrides de terceros; regla `R10`). Todo conflicto propio de estilos se resuelve con orden de cascada o especificidad.
+19. ❌ Agregar `!important` fuera de casos indispensables de navegador/accesibilidad (anti-zoom iOS 16px, `prefers-reduced-motion`, overrides de terceros; regla `R10 = 24`, blindada por archivo únicamente en `sileo.css`, `index.css`, `GoogleLoginButton.module.css` y `AnimacionPreviewPage.module.css`). Todo conflicto propio de estilos se resuelve con orden de cascada o especificidad.
 20. ❌ Botones icon-only con `border-radius` distinto de `50%`/`9999px` o botones de acción estándar con `border` distinto de `none`/`0` fuera de `Button.module.css` (`.outline`) y controles especializados (`R39 = 0`).
 21. ❌ Elementos `<button>` nativos sin atributo `type` explícito (`"button"`, `"submit"` o `"reset"`) en `src/**/*.tsx` (`R40 = 0`), o botones icon-only / `<IconButton>` sin `aria-label`/`aria-labelledby` (`AC.10`).
 22. ❌ Combinar `display: flex|inline-flex` con `text-overflow: ellipsis` (`R41.1`), combinar `overflow-x: auto|scroll|hidden` con `overflow-y: visible` u omitir `padding-inline >= 6px` + `scroll-padding-inline` en scrollers horizontales no-tabla (`R41.2`), montar popovers `position: absolute` dentro de ancestros con `overflow` o paneles `position: fixed` en `components/ui` sin `createPortal` y `z-index: var(--z-popover-top)` (`R41.3`), u omitir `overflow="visible"` / `flex-shrink: 0` en íconos SVG animados y avatares canónicos (`R41.4`) (`R41 = 0`).
@@ -549,12 +548,13 @@ La arquitectura responsive de Argentum usa tres rangos oficiales, idénticos en 
 | `768px - 1023,98px` | Tablet | `@media (min-width: 768px) and (max-width: 1023.98px)` | Modales flotantes centrados |
 | `>= 1024px` | Escritorio | `@media (min-width: 1024px)` | Layout de escritorio completo |
 
-- **Escala de pantallas grandes:** `min-width: 1440px`, `1920px` y `2560px` se permiten **solo** en `src/styles/tokens.css` para el factor `--screen-scale` (`1`, `1.1`, `1.2`), el ancho máximo centrado `--content-max-w` (`1440px` / `1600px` / `1760px`) y el escalado raíz en `html` (`16.75px` desde `1920px`, `17.5px` desde `2560px`).
-- **Tailwind restringido a cortes oficiales (`T-A7`):** `tailwind.config.js` solo declara `md: '768px'` y `lg: '1024px'`. Quedan prohibidos `xs:`, `sm:`, `xl:` y `2xl:` en todo `src/**/*.tsx`.
-- **Bloques `@media` consolidados (`R8`):** cada archivo `.css` físico contiene como máximo un bloque `@media` por condición normalizada, siempre después de las reglas base (`cascadaMedia.test.ts` cubre también descendientes/modificadores base posteriores a `@media (max-width: 767.98px)`).
+- **Escala de pantallas grandes:** `min-width: 1440px`, `1920px` y `2560px` se permiten **solo** en `src/styles/tokens.css` para el factor `--screen-scale` (`1`, `1.1`, `1.2`), el ancho máximo centrado `--content-max-w` (`1440px` / `1600px` / `1760px`) y el escalado raíz en `html` en porcentaje (`104.6875%` desde `1920px`, `109.375%` desde `2560px`, sin pisada en `src/index.css`).
+- **Retiro total de Tailwind CSS (`T-A7`, cierre Bloque 1):** se retiraron `tailwindcss`, `autoprefixer`, `tailwind.config.js`, `postcss.config.js` y cualquier `@import "tailwindcss/..."`; quedan prohibidos todos los prefijos responsive de Tailwind en `src/**/*.tsx`.
+- **Bloques `@media` consolidados (`R8`) y cascada global:** cada archivo `.css` físico contiene como máximo un bloque `@media` por condición normalizada, siempre después de las reglas base (`cascadaMedia.test.ts` sigue `@import "./styles/*.css"` en `src/index.css` y cubre descendientes/modificadores base posteriores en todos los cortes oficiales `767.98`, `768`, `1023.98`, `1024`, `1920` y `2560`).
+- **Prácticas responsive 2026 (`responsive2026.test.ts`):** `html, body` en `@media (max-width: 767.98px)` usa `overflow-x: clip` (preserva `position: sticky`), cero `font-size: clamp(...)` sin `rem` en término preferido fuera de `BalanceCard.module.css` (WCAG 1.4.4), cero `flex-direction: *-reverse` sobre contenedores con botones interactivos (WCAG 2.4.3), cero `vh` sin prefijo ni `100vw`, y `R10 = 24` blindado por archivo.
 - **Foco accesible válido (`AC.9`):** `--focus-ring` es un valor de `box-shadow` y **nunca** debe usarse como color dentro de `outline` (usar `outline: 2px solid var(--primary); outline-offset: 2px;` o `box-shadow: var(--focus-ring);`), y se prohíbe el selector duplicado `:focus-visible:focus-visible`.
 - **Legado en cero:** `src/styles/puntosDeCorte.test.ts` fija `LEGADO = {}` y `TOPE_LEGADO = 0`.
-- **Lectura de ancho en JS:** El ancho en JS se lee solo con `useViewport` (`src/hooks/useViewport.ts`); prohibido `window.innerWidth` para decidir celular/tablet/escritorio y `matchMedia` de ancho fuera del hook.
+- **Lectura de ancho en JS y cero dobles montajes:** El ancho en JS se lee solo con `useViewport` (`src/hooks/useViewport.ts`), que también reemplaza los dobles montajes ocultos por CSS (`display: none` en `@media`); prohibido `window.innerWidth` para decidir celular/tablet/escritorio y `matchMedia` de ancho fuera del hook.
 - **Montos que no entran:** `MontoFit` (`src/components/ui/MontoFit`) muestra completo o corto (`formatMontoCorto`), nunca `'…'` ni achicando la letra. `PageSummaryBar`: todo ítem con monto lleva `valorCorto`.
 - **Gráficos de barras (Presupuestos y Metas):** columna mínima 86px; asoma media barra si no entran todas; nombre hasta 2 renglones.
 
@@ -722,6 +722,12 @@ Para certificar cero regresiones visuales accidentales, los cambios de cascada y
 3. **Controles Propios de Administración:** La administración conserva sus dimensiones internas funcionales (altos, radios y paddings propios) sin unificación forzada a escala de app.
 4. **Declaraciones `!important` en Administración:** 0 declaraciones restantes tras el rediseño de `fase_j3b_panel_admin`.
 5. **Desbordes Estáticos (B8):** Fondos ambientales decorativos de ancho amplio y contenedores de página con ancho natural gobernado por `AppLayout`.
+
+### 15.11 Selector de Rueda Unificado (`<WheelPicker>`) y Respuesta Háptica (`src/utils/haptics.ts`)
+- **Primitiva única obligatoria:** Todo selector de rueda del producto (`DateInput`, `TimeInput`, `CicloFinancieroSelector` y cualquier rueda futura) debe usar obligatoriamente `<WheelPicker>` (`src/components/ui/WheelPicker`, re-exportado desde `@/components/ui`). Queda prohibido importar librerías externas de rueda (`@ncdai/react-wheel-picker`) o reimplementar ruedas locales.
+- **Geometría, interacción y accesibilidad:** Scroll nativo vertical con `scroll-snap-type: y mandatory`, `overscroll-behavior-y: contain` y `touch-action: pan-y`; filas fijas de `44px` (`220px` en 5 filas, `132px` en 3 filas); arrastre por puntero exclusivo para `pointerType === 'mouse'` (sin interferir con inercia táctil ni `pointercancel`); roles ARIA `listbox`/`option` con `aria-activedescendant`, teclado completo (`ArrowUp`/`ArrowDown`/`PageUp`/`PageDown`/`Home`/`End`, `ArrowLeft`/`ArrowRight` entre columnas y typeahead `500ms`), foco visible (`outline: 2px solid var(--primary)`) y respeto estricto a `prefers-reduced-motion`.
+- **Indicador central y tema oscuro:** Banda central sin bordes perimetrales (`border: none`, `border-radius: 10px`, `box-shadow: var(--elevation-xs)`), gobernada por `--wheel-highlight-bg` (default `var(--surface-alt)`; en popovers oscuros con fondo `--surface-3`, se define `--wheel-highlight-bg: var(--surface-active)` con paridad dual `[data-theme="dark"]` y `.dark`).
+- **Háptica centralizada (`src/utils/haptics.ts`):** Toda vibración táctil pasa por `triggerHaptic(durationMs = 8)` o `triggerWheelTick()` (tick de `8ms` en vivo al cruzar cada ítem, con throttle mínimo de `20ms` y guarda segura en `try/catch` para entornos sin soporte).
 
 ---
 
@@ -1100,35 +1106,61 @@ Para todas las tarjetas, secciones o bloques de informe que admitan plegado o de
 
 ---
 
-## 26. Sistema de Color, Modo Claro y Modo Oscuro (*Midnight Slate* — 12/12/2026)
+## 26. Sistema de Color, Modo Claro y Modo Oscuro (*Tinta Nocturna y Plata* — cierre Bloque 5, 20/12/2026)
 
 ### 26.1 Arquitectura de Tokens Semánticos Unificados
-- **Fuente única de verdad:** `src/index.css` define todos los tokens cromáticos Light (`:root`) y Dark (`:root.dark, .dark, [data-theme="dark"]`), y `src/styles/tokens.css` declara los tokens estructurales, de control y spacing. Ningún componente ni página puede declarar colores UI literales (`#hex`, `rgb()`/`rgba()` numéricos, `hsl()`, `white`/`black`) ni clases Tailwind de color hardcodeadas (`bg-white`, `text-white`, `text-gray-*`, `bg-emerald-*`, etc.).
-- **Escala Dark Mode *Midnight Slate* (sin negro puro `#000000`):**
-  - `--page`: `#0B0F17` (base del lienzo)
-  - `--surface`: `#131924` (tarjetas y paneles primarios)
-  - `--surface-2`: `#192130` (sub-superficies y filas agrupadas)
-  - `--surface-elevated`: `#1D2535` (popovers, menús flotantes, dropdowns, tooltips)
-  - `--surface-alt`: `#20293A` (controles secundarios, chips, pills)
-  - `--surface-3`: `#263145` (superficie terciaria / estado activo elevado)
-- **Canales RGB componibles:** `--primary-rgb`, `--success-rgb`, `--warning-rgb`, `--error-rgb`, `--info-rgb`, `--white-rgb`, `--ink-rgb`, `--surface-rgb`, `--page-rgb`, `--auth-hero-rgb`, `--dashboard-hero-rgb` permiten construir fondos y bordes translúcidos adaptativos mediante `rgba(var(--*-rgb), <alpha>)`.
-- **Tokens sobre superficies de color fijo:** `--on-dark-*` (`text`, `muted`, `subtle`, `notice`, `surface`, `surface-hover`, `border`, `success`, `warning`, `error`) y `--on-light-*` para headers bancarios, héroes nocturnos (`AuthLayout`, `DashboardPage`), tarjetas y badges sobre color de entidad.
-- **Placas de contraste para logos externos:** Todo logo de banco, marca de tarjeta o servicio externo con trazos oscuros o fondo transparente renderiza sobre `--logo-plate-bg` y `--logo-plate-border` (`#FFFFFF` en modo claro; placa clara controlada en modo oscuro) para mantener legibilidad garantizada sin inversión destructiva.
+- **Fuente única de verdad:** `src/index.css` define los tokens cromáticos Light (`:root`) y Dark (`:root.dark, :root[data-theme="dark"], .dark, [data-theme="dark"]`), `src/styles/tokens.css` declara las escalas estructurales, bordes de control (`--border-control`), destructivos (`--error-solid`) y paletas centralizadas de gráficos (`--chart-bar-1..7-*`, `--chart-series-1..10`), y `src/styles/elevation.css` gobierna las sombras y `--shadow-color-rgb`.
+- **Paleta Light Mode (identidad cálida marfil):**
+  - Superficies: `--page: #F5F4F0`, `--surface: #FFFFFF`, `--surface-modal: #FFFFFF`, `--surface-2: #F9F8F5`, `--surface-alt: #ECEAE4`, `--surface-elevated: #FFFFFF`.
+  - Textos: `--text: #0A0D12`, `--text-2: #52565F`, `--text-3: #5C6069`, `--silver: #5B6678`.
+  - Acentos y semánticos: `--primary: #0D2045`, `--primary-solid: #0D2045`, `--success: #167343`, `--error: #C0392B`, `--warning: #7A5900`, `--warning-text: #7A5900`, `--info: #1D4ED8`, `--on-light-success: #046C4E`, `--on-light-warning: #92400E`.
+- **Paleta Dark Mode *"Tinta Nocturna y Plata"* (definitiva, sin negro puro `#000000` ni `#171F2E`):**
+  - Superficies escalonadas: `--page: #0B0D13`, `--surface: #12151E`, `--surface-alt: #151923`, `--surface-modal: #161A24`, `--surface-2: #1B202D`, `--surface-elevated: #1D2230` (`--surface-3: #1D2230`), `--surface-hover: #242A3B`, `--surface-active: #2B3246`.
+  - Textos: `--text: #F0F3F8`, `--text-2: #A3AEBF`, `--text-3: #8692A6`, `--silver: #A3AEBF`.
+  - Acentos y semánticos: `--primary: #7AA8F8`, `--primary-solid: #376FD1` (hover `#2F63BF`), `--success: #34C78A`, `--error: #F27474`, `--warning: #EAB64D`, `--warning-text: #EAB64D`, `--info: #69B3F8`.
+  - Barra superior flotante: vidrio esmerilado nocturno (`--glass-surface: rgba(18, 21, 30, 0.78)`, `--glass-border: transparent`) con sombras ambientales amplias, suaves y difuminadas teñidas de tinta nocturna (`rgba(2, 4, 10, ...)`, sin manchas negras densas `>= 0.70` ni biseles blancos).
+- **Política única de superficies elevadas:** Modales y bottom sheets (`Modal.module.css`) usan `var(--surface-modal)`; popovers, menús, dropdowns, tooltips de gráficos y toasts Sileo (`sileo.css`) usan exclusivamente `var(--surface-elevated)`.
+- **Textos de alerta (`--warning-text`):** Todo texto o ícono funcional de advertencia en `.css` y `.tsx` (incluyendo `BudgetCard.tsx`, `PresupuestoDetailModal.tsx` y `LaboratorioAvisos.module.css`) usa `var(--warning-text)` (`>= 4.5:1` sobre todas las superficies en Light y Dark). `var(--warning)` y `var(--gold)` quedan restringidos a acentos gráficos, barras y bordes (`>= 3.0:1`).
+- **Canales RGB componibles:** `--primary-rgb`, `--success-rgb`, `--warning-rgb`, `--error-rgb`, `--info-rgb`, `--white-rgb`, `--ink-rgb`, `--surface-rgb`, `--page-rgb`, `--auth-hero-rgb`, `--dashboard-hero-rgb` permiten construir velos translúcidos adaptativos con `rgba(var(--*-rgb), <alpha>)`.
+- **Tokens sobre superficies fijas:** `--on-dark-*` y `--on-light-*` para héroes, barras de resumen y tarjetas sobre color de entidad.
+- **Fuente única de colores bancarios, efectivo y placas de logos:**
+  - `src/lib/constants/banks.ts` es la única fuente de verdad para colores de marca bancaria (cero tablas `[data-bank=...]` duplicadas en CSS).
+  - `EFECTIVO_BG` centralizado en `billeteras.utils.ts` garantiza coherencia exacta entre `BilleteraCard` y `BilleteraDetallePage`.
+  - Todo logo bancario, de red o de servicio externo en UI general aplica conjuntamente `background: var(--logo-plate-bg)` y `border: 1px solid var(--logo-plate-border)` (`transparent` en Light; `rgba(255, 255, 255, 0.92)` + `rgba(255, 255, 255, 0.16)` en Dark).
+- **Gráficos Recharts y daltonismo (WCAG 1.4.1 y 1.4.11):** Todas las series y barras cumplen `>= 3.0:1` (`--chart-*`, `--chart-bar-1..7-*`, `--chart-series-1..10`) con diferenciación redundante no dependiente solo del color (tramas, guiones y marcadores diferenciados en `EvolucionCiclosCard` y `DetalleCuotasChart`) y sombras SVG tokenizadas con `--chart-shadow-color`.
 
-### 26.2 Paridad Dual de Selectores Dark (`.dark` + `[data-theme="dark"]`)
-- `ThemeProvider.tsx` sincroniza simultáneamente la clase `.dark` y el atributo `data-theme="dark"` sobre `document.documentElement` y `document.body`.
-- Todo bloque CSS con overrides de modo oscuro debe emparejar ambos selectores en la misma regla (`:global([data-theme="dark"]) .clase, :global(.dark) .clase` en CSS Modules; `[data-theme="dark"], .dark` en CSS global). Excepciones permanentes: `BalanceCard.module.css` y `WppChatMockup.module.css`.
+### 26.2 Prohibiciones Permanentes y Saneamiento de Tokens (Bloque 5)
+- **Prohibiciones cromáticas permanentes:**
+  - Cero `#171F2E` en todo `src/`.
+  - Cero negro puro `#000000` / `#000` en superficies Dark Mode y cero sombras negras densas (`rgba(0, 0, 0, 0.70+)`).
+  - Cero `filter: invert(...)` sobre logos o elementos de UI.
+  - Cero rebordes finos blancos/celestes perimetrales en categorías, subcategorías o contenedores de Dark Mode.
+  - Cero colores literales (`#hex`, `rgb/rgba`, `hsl/hsla`, `oklch/oklab/lch/lab/hwb`, palabras clave de color ni clases Tailwind de color) fuera de `src/index.css`, `src/styles/tokens.css`, `src/styles/elevation.css`, `src/lib/constants/banks.ts`, catálogos de dominio y excepciones documentadas (`BalanceCard.*`, `SegmentedControl.*`, `WppChatMockup.*`, `AtmosphericBackground.*`, `LunarLoader.*`, banderas de `MontoInput.tsx` y chip EMV de `RealCardPreview.tsx`).
+- **Retiro definitivo de aliases residuales, tokens muertos y assets obsoletos (Tanda 5):**
+  - **7 aliases retirados (19 usos migrados a tokens canónicos):** `--text-1` (`-> --text`), `--text-secondary` (`-> --text-2`), `--text-muted` (`-> --text-3`), `--danger` (`-> --error`), `--border-color` (`-> --on-dark-border` / `--border`), `--silver-dark` (`-> --text-3`), `--selector-pill-bg-active` / `--selector-pill-text-active` (`-> --primary-solid` / `--primary-contrast`).
+  - **11 tokens muertos eliminados de `src/index.css`:** `--bg`, `--surface-card`, `--bg-card`, `--amber`, `--info-border`, `--chart-real`, `--chart-track`, `--indigo`, `--purple-bg`, `--purple-border`, `--loading-text`.
+  - **Asset obsoleto eliminado:** `src/assets/vite.svg` (0 referencias en el repositorio).
 
-### 26.3 Transición Radial de Tema con View Transitions API
-- El cambio entre Modo Claro y Modo Oscuro utiliza `document.startViewTransition` con `flushSync` en `ThemeProvider.tsx` para revelar el nuevo tema en un barrido circular GPU (`clip-path: circle(...)`) desde el origen del botón presionado, eliminando el repintado asincrónico por wildcard `* { transition: background-color }`.
-- En navegadores sin `startViewTransition` o con `prefers-reduced-motion: reduce`, el cambio aplica en forma instantánea (0 ms) sin animación.
+### 26.3 Paridad Dual de Selectores Dark (`.dark` + `[data-theme="dark"]`) y View Transitions
+- `ThemeProvider.tsx` sincroniza atómicamente la clase `.dark` y el atributo `data-theme="dark"` sobre `document.documentElement` y `document.body`, y `index.html` ejecuta anti-FOUC síncrono antes del primer pintado.
+- Todo bloque CSS con overrides de modo oscuro empareja ambos selectores en la misma regla (`:global([data-theme="dark"]) .clase, :global(.dark) .clase` en CSS Modules; `[data-theme="dark"], .dark` en CSS global). Excepciones permanentes: `BalanceCard.module.css` y `WppChatMockup.module.css`.
+- El cambio entre Light y Dark usa `document.startViewTransition` + `flushSync` (barrido circular GPU desde el origen del disparador) y aplica en `0 ms` bajo `prefers-reduced-motion: reduce`.
 
-### 26.4 Contraste WCAG 2.2 AA y Candado Automático `R42 = 0`
-- **Validación WCAG 2.2 AA (`AC.11` y `AC.12` en `src/styles/accesibilidad.test.ts`):** Verifica matemáticamente en cada corrida de `npm test` que todos los pares de texto/superficie alcanzan `>= 4.5:1` y todos los bordes/anillos de control alcanzan `>= 3.0:1` tanto en Modo Claro como en Modo Oscuro.
-- **Regla anti-regresión `R42` (`scripts/audit-design-rules.mjs`, línea base `0`, verificada por `AC.13`):**
-  - `R42.1`: bloquea cualquier regla CSS con `[data-theme="dark"]` sin `.dark` o viceversa.
-  - `R42.2`: bloquea colores literales UI en CSS (fuera de `index.css`, `tokens.css`, `elevation.css`, escenas atmosféricas/lunares verificadas por `systemTheme.test.ts`, `SegmentedControl.module.css`, `BalanceCard.module.css`, `WppChatMockup.module.css` y selectores de entidad `[data-bank]`/`[data-color-hex]`) y clases Tailwind de color hardcodeadas en `.tsx`.
-  - **Catálogos de dominio preservados:** `categoriaColores.ts`, `banks.ts`, `tarjetas.utils.ts`, `ColorPicker.tsx`, `cards.ts`, gradientes de tarjetas, paletas de series en gráficos y banderas de `MontoInput.tsx` mantienen sus colores de identidad de dominio intactos.
+### 26.4 Contraste WCAG 2.2 AA y los 10 Candados Automáticos del Bloque 5
+- **Regla anti-regresión `R42 = 0` (`scripts/audit-design-rules.mjs`, verificada por `AC.13`):**
+  1. `R42.1`: paridad dual obligatoria `.dark` + `[data-theme="dark"]`.
+  2. `R42.2`: bloqueo de `#hex`, `rgb/rgba` y `hsl/hsla` numéricos en propiedades de color CSS.
+  3. **`R42.2b`** (`scripts/audit-design-rules.mjs`): bloqueo de funciones de color modernas (`oklch`, `oklab`, `lch`, `lab`, `hwb`) y literales dentro de `color-mix(...)`.
+  4. **`R42.2c`** (`scripts/audit-design-rules.mjs`): bloqueo de palabras clave de color CSS (`white`, `black`, `red`, `green`, `blue`, `yellow`, `orange`, `gray`, `grey`, `purple`, `pink`, etc.), preservando `transparent`, `currentColor`, `inherit`, `initial`, `unset`.
+  5. **`R42.3`** (`scripts/audit-design-rules.mjs`): análisis AST en `.tsx` bloqueando colores literales en `style={{...}}` y atributos SVG JSX (`floodColor`, `fill`, `stroke`, `stopColor`), además de clases Tailwind de color.
+- **Suites Vitest de accesibilidad y color (`src/styles/accesibilidad.test.ts` y `src/styles/contraste.test.ts`):**
+  6. **`AC.11b`** (`src/styles/accesibilidad.test.ts`): matriz matemática WCAG 2.2 AA ampliada para superficies elevadas (`--surface-modal`, `--surface-elevated`, `--surface-3`), `--warning-text`, `--silver` sobre `--surface-alt`, `--info` sobre `--info-bg`, `--on-light-*`/`--on-dark-*` y todos los tokens gráficos `--chart-*`, `--chart-bar-1..7-*` y `--chart-series-1..10` (`>= 3.0:1`).
+  7. **`CO.3b`** (`src/styles/contraste.test.ts`): extiende `CO.3` a todos los `.css` y `.tsx` de `src/` (incluyendo `pages/admin/diseno/`) prohibiendo `var(--warning)` y `var(--gold)` en `color`.
+  8. **`CO.4`** (`src/styles/contraste.test.ts`): fuente única de colores bancarios en `banks.ts` (cero `[data-bank=...]` duplicados en CSS) y contrastes AA clave.
+  9. **`CO.5`** (`src/styles/contraste.test.ts`): placeholders WCAG (`::placeholder` sin `var(--border)` ni `opacity < 0.75`) y guardas de contraste en `ColorPicker`/metas.
+  10. **`CO.6`** (`src/styles/contraste.test.ts`): placas de logos (`--logo-plate-bg` + `--logo-plate-border`), cero `filter: invert(...)`, cero `#171F2E`, cero `#000000` en superficies y contraste integral *Tinta Nocturna y Plata*.
+  11. **`CO.7`** (`src/styles/contraste.test.ts`): paridad `:root`/dark en `src/index.css`, cero tokens muertos (100% con consumidor vivo en `src/`) y cero reintroducción de los 7 aliases y 11 tokens retirados.
+  12. **`CO.8`** (`src/styles/contraste.test.ts`): política única de superficies elevadas (`Modal` en `--surface-modal`; popovers, dropdowns, tooltips y Sileo en `--surface-elevated`).
 
 ---
 
@@ -1206,3 +1238,81 @@ Para todas las tarjetas, secciones o bloques de informe que admitan plegado o de
 - **Reglas `R44 = 0` y `R34 = 0`:** Implementadas en `scripts/audit-design-rules.mjs` (AST TypeScript + Parser CSS) con línea base `0` en `scripts/design-rules-baseline.json`, bloqueantes en `npm run lint` y en el hook `pre-push`.
 - **Suite unitaria `src/styles/formulariosInputs.test.ts` (`FI.1`–`FI.6`):** Verifica `useId()` en los 7 controles `ui/`, contrato ARIA de `Field.tsx`, contrato `listbox`/`option` de `SelectInput.tsx` y `PhoneCountrySelect.tsx`, casos unitarios de `parsearMontoPegado`, integridad de `AuthLayout.module.css` sobre `input[data-field-input]` y cumplimiento de `R44 === 0` y `R34 === 0`.
 - **Contraste WCAG 1.4.11 (`AC.11` en `src/styles/accesibilidad.test.ts`):** Valida matemáticamente `>= 3.0:1` de `--border-control`, `--focus-ring`, `--elevation-focus-error` y `--switch-track` en Light y Dark Mode.
+
+---
+
+## 29. Estados de Carga, Vacíos, Errores Recuperables y Feedback Asíncrono (Prioridad 2 — 18/12/2026)
+
+### 29.1 Estados Vacíos (`ui/EmptyState`)
+- **Componente obligatorio:** Todo estado vacío de página, tarjeta, modal o resultado de búsqueda/filtro usa `<EmptyState>` (`src/components/ui/EmptyState/EmptyState.tsx`) en variante `card` (por defecto) o `compact` (tarjetas internas, modales y drawers). Quedan prohibidos los estados vacíos ad-hoc con paddings `>= 48px`, bordes `dashed` o CSS muerto local.
+- **Botones CTA y montaje limpio:** Ambos botones CTA de `EmptyState` (primario y secundario) usan `shape="pill"`. El contenedor `.actions` solo se monta cuando existe etiqueta y callback efectivo (`actionLabel && onActionClick` o `secondaryActionLabel && onSecondaryActionClick`).
+- **Anti-aplastamiento móvil:** `.compact .iconWrapper` declara `flex-shrink: 0` para preservar sus `42×42px` en celulares angostos (`320px–375px`).
+- **CTAs de limpieza obligatorias:** Todo estado vacío originado por búsqueda o filtros activos incluye una acción clara (`"Limpiar filtros"` o `"Limpiar búsqueda"`) que restablece el estado de filtrado.
+
+### 29.2 Estados de Error Recuperables (`ui/ErrorState`)
+- **Cero falsos estados vacíos:** Ante fallos de red o errores 5xx sin datos cargados, las pantallas financieras y tarjetas de análisis nunca caen al estado vacío de "primera vez": guardan el error (`loadError`) y renderizan `<ErrorState>` (`src/components/ui/ErrorState/ErrorState.tsx`) con botón `"Reintentar"` (`shape="pill"`).
+- **Cancelaciones limpias:** Los bloques `catch` de peticiones cancelables filtran `isRequestCanceled(err)` antes de mostrar error o disparar `sileo.error`.
+
+### 29.3 Skeletons y Cero CLS (`ui/Skeleton`)
+- **Geometría fiel sin CLS (58 pantallas/bloques verificados 1:1):** Todo estado de carga inicial usa primitivas centralizadas en `src/components/ui/Skeleton/` (`Skeleton.tsx`, `SkeletonModulos.tsx` con `InsightsCardSkeleton`, `PresionFuturaSkeleton` e `InformeVisorSkeleton`, y `SkeletonAdmin.tsx`), espejando la estructura real del contenido por rango (`celular`, `tablet`, `escritorio`) para evitar saltos de layout:
+  - `SummaryBarSkeleton` con columnas dinámicas vía `--summary-cols` según `items` y `.summaryBarMobileCard` alineado a `.mobileSummaryCard` (`20px`, `var(--space-lg)`, `--elevation-sm`), usado en `Billeteras`, `Presupuestos`, `Metas`, `Transacciones`, `Suscripciones` y `NumerosPrincipales`.
+  - `CardsGridSkeleton` en 2 columnas en Tablet (`768px–1023.98px`), 3 en Escritorio (`>= 1024px`), variante `overlap` en móvil y `columns={1}` para secciones de columna única.
+  - `GoalsSkeleton`, `PresupuestosSkeleton`, `BilleteraDetalleSkeleton`, `TarjetaSummarySkeleton` y `OnboardingSkeleton` alineados 1:1 al layout real mobile/tablet/desktop.
+  - Nunca mostrar el estado vacío full-bleed durante `loading` sin datos previos (`SuscripcionesPage`), ni retornar `null` o texto plano `"Cargando..."` en secciones con altura estructural (`ConsejoCard` entra con `<Collapsible>` sin salto brusco).
+- **Regla anti-overflow 320px en skeletons:** Quedan prohibidos los anchos fijos `> 100px` tanto en CSS (`width: Npx`) como en props JSX (`width={N}` / `width="Npx"`) dentro de `Skeleton.tsx`, `SkeletonModulos.tsx` y `SkeletonAdmin.tsx`; usar porcentajes relativos con `maxWidth` o layouts fluidos.
+- **Entrada suave y contraste Dark Mode:** La salida de skeleton hacia contenido real usa `argentumContentIn` (`var(--motion-content) var(--ease-out)` con `animation: none` en `prefers-reduced-motion: reduce`), y el shimmer de `Skeleton.module.css` mantiene paridad dual `.dark` + `[data-theme="dark"]` iluminando hacia `--surface-3`.
+
+### 29.4 Anti Doble Envío y Bloqueo de Cierre en Modales
+- **Guarda en toda mutación y descarga:** Tanto `<form onSubmit>` (`R44.4`) como handlers `onClick` asíncronos (exportaciones, pagos, toggles de fila/tarjeta y descargas) mantienen estado `loading`/por-ítem y guarda temprana `if (loading) return` para evitar doble envío o doble tap.
+- **Bloqueo de cierre en curso:** Todo `<Modal>` con mutación activa pasa `closeOnOverlayClick={!loading}` y `closeOnEscape={!loading}` para impedir cierres accidentales antes de completar la operación.
+
+### 29.5 Candados Automáticos
+- `src/components/ui/EmptyState/EmptyState.test.ts`: blinda `shape="pill"`, montaje condicional de `.actions`, `flex-shrink: 0` en `.compact .iconWrapper`, ausencia de CSS muerto en `NotificacionesDrawer.module.css` y migración + CTAs de limpieza en los módulos de búsqueda/filtro.
+- `src/utils/skeletonsResponsive.test.ts`: blinda geometría responsive, `SummaryBarSkeleton`, shimmer Dark Mode y ausencia de skeletons ad-hoc.
+- `src/components/ui/Modal/alturaModales.test.ts` y `npm run audit:avisos`: garantizan altura natural de modales y cumplimiento de `REGLAS_TEXTOS_WEB.md` / `catalogo-avisos.json`.
+
+---
+
+## 30. Sistema Unificado de Motion y Micro-interacciones (Prioridad 3 — 19/12/2026)
+
+### 30.1 Escala Canónica de Duraciones y Curvas (`src/styles/tokens.css`)
+- **Fuente única de verdad:** Toda duración (`transition*` / `animation*`) y curva de temporización en `src/**/*.css` (excluyendo `tokens.css`, `BalanceCard.module.css` y `SegmentedControl.module.css`) consume exclusivamente los tokens oficiales de `src/styles/tokens.css`:
+  - `--motion-instant` (`100ms`): press `:active` y respuesta táctil inmediata.
+  - `--motion-popover-exit` (`130ms`): cierre de popovers y menús flotantes.
+  - `--motion-fast` (`150ms`): hover, switch, micro-fades y transiciones cortas.
+  - `--motion-popover` (`180ms`): apertura de popovers, pulso de checkbox y chevron de perfil.
+  - `--motion-exit` (`180ms`): alias semántico para cierre de modal desktop y salidas rápidas.
+  - `--motion-content` (`200ms`): entrada post-skeleton (`argentumContentIn`), cierre de bottom sheet móvil y errores inline.
+  - `--motion-base` (`220ms`): `RouteTransition`, logout, `StepTransition`, `Collapsible`, Sileo, Checkbox draw y `SinConexion`.
+  - `--motion-modal` (`240ms`): apertura de modal desktop y entrada de cards.
+  - `--motion-shell` (`260ms`): entrada de shell Auth <-> App (`argentumShellEnter`) y píldora de navegación.
+  - `--motion-sheet` (`300ms`): apertura de bottom sheets móviles y barras de progreso GPU.
+  - `--motion-chart` (`380ms`): animaciones de gráficos Recharts (`CHART_ANIMATION_DURATION`).
+- **Curvas sin rebote (`R06 = 0`):**
+  - `--ease-out`: `cubic-bezier(0.16, 1, 0.3, 1)` — curva principal para entradas y salidas.
+  - `--ease-move`: `cubic-bezier(0.2, 0.8, 0.2, 1)` — deslizamientos en pantalla (tabs, switch, acordeones, barras).
+  - `linear`: permitido únicamente en animaciones de rotación/bucle continuo (`infinite`, ej. `argentumSpin`).
+- **Excepciones técnicas legítimas:** `0s`/`0ms`/`0.01ms` (resets y `prefers-reduced-motion`), `5000s` (hack autofill en `index.css`), y ciclos ambientales/decorativos continuos (`infinite`, shimmer `Skeleton`, estrellas `AuthLayout`, `LunarLoading`, `ChartLoadingState`, `DebitoEnDolares`, `WppChatMockup`, flip 3D `0.45s` de `TarjetaCard`) marcados explícitamente con `/* motion-ok: <motivo >= 15 chars> */`.
+
+### 30.2 Primitivas Obligatorias de Motion
+- **`useAnimatedPresence` (`src/hooks/useAnimatedPresence.ts`) y `motionTimings.ts` (`src/utils/motionTimings.ts`):** Obligatorios para evitar cierres en seco en `Modal` (desktop y bottom sheet), drawers, popovers y menús flotantes (`argentumPopoverIn` / `argentumPopoverOut`).
+- **Swipe-to-dismiss en modales móviles (`Modal.tsx`):** Las hojas inferiores en `<= 767.98px` soportan arrastre vertical con seguimiento 1:1 en GPU (`translateY`) y cierre suave sincronizado con `--motion-content`.
+- **`<StepTransition>` (`src/components/ui/StepTransition/StepTransition.tsx`):** Transición direccional horizontal única para todos los wizards y flujos multipaso (onboarding, modales de billeteras/tarjetas/presupuestos/metas/suscripciones/transferencias, herramientas e importación).
+- **`<Collapsible>` (`src/components/ui/Collapsible/Collapsible.tsx`):** Acordeón GPU basado en `grid-template-rows: 0fr <-> 1fr` + `opacity` para todo contenido desplegable o sección avanzada (cero cierres en seco ni `max-height`/`slideDown` ad-hoc).
+- **`haptics.ts` (`src/utils/haptics.ts`):** Respuesta háptica discreta centralizada para `WheelPicker`, `Switch`, navegación móvil y acciones táctiles clave.
+- **`chartMotion.ts` (`src/utils/chartMotion.ts`):** Exporta `CHART_ANIMATION_DURATION` (`380`), `CHART_ANIMATION_EASING` (`'ease-out'`) y `usePrefersReducedMotion()`. Obligatorio en los 5 gráficos Recharts (`ComparativaCiclosCard`, `DesgloseCategoriasCard`, `EvolucionCiclosCard`, `ProyeccionCuotasCard`, `DetalleCuotasChart`) pasando `isAnimationActive={!prefersReducedMotion}`.
+
+### 30.3 Keyframes Globales Canónicos (`src/index.css`)
+- Todos los keyframes transversales viven centralizados en `src/index.css`: `argentumPopoverIn`, `argentumPopoverInUp`, `argentumPopoverOut`, `argentumPopoverOutUp`, `argentumShellEnter`, `argentumShake`, `argentumErrorIn`, `argentumContentIn` (y clase utilitaria `.argentum-content-in`), `argentumSearchIn`, `argentumSpin`, `argentumSwapIn` y `argentumGoalComplete`.
+- Quedan prohibidos los `@keyframes` duplicados entre archivos `.css` (fuera de `BalanceCard.module.css`), los `@keyframes` huérfanos/muertos con 0 referencias en `src/`, y las reglas globales de `scale(...)` sobre `button svg`.
+- La View Transition radial de cambio de tema (`::view-transition-new(root)` en `ThemeProvider.tsx`) se mantiene intacta.
+
+### 30.4 Propiedades Prohibidas y `prefers-reduced-motion` Obligatorio
+- **Solo GPU y pintura controlada:** Prohibido animar propiedades de layout (`width`, `min-width`, `max-width`, `height`, `min-height`, `max-height`, `margin*`, `padding*`, `top`, `left`, `right`, `bottom`, `background-position`) y propiedades discretas (`font-weight`) en `transition` o `@keyframes`. Permitido por decisión de diseño: `transform`, `opacity`, `color`, `background-color`, `border-color`, `box-shadow` (entre tokens `--elevation-*`), `grid-template-rows` (`<Collapsible>`), `stroke-dashoffset`, `outline-color`, `fill`, `stroke`.
+- **Accesibilidad (`prefers-reduced-motion: reduce`):** `src/index.css` declara `scroll-behavior: auto` y red de seguridad global (`0.01ms`), y **el 100% de los archivos `.css`** con `transition:` o `animation:` (fuera de `BalanceCard.module.css`, `SegmentedControl.module.css` y `tokens.css`) incluye su bloque `@media (prefers-reduced-motion: reduce)` cubriendo `transition` y/o `animation` sin agregar `!important` nuevos.
+
+### 30.5 Candados Automáticos (`R45`–`R47` y `src/styles/motion.test.ts`)
+- **`R45 = 0`:** Bloquea duraciones y curvas literales en `transition*` / `animation*` fuera de tokens `--motion-*` / `--ease-*` y excepciones explícitas.
+- **`R46 = 0`:** Bloquea animaciones de propiedades de layout y `font-weight` en `transition*` y `@keyframes`.
+- **`R47 = 0`:** Bloquea `@keyframes` duplicados entre archivos, `@keyframes` muertos y archivos `.css` con motion sin cobertura completa de `prefers-reduced-motion: reduce`.
+- **Suite unitaria `src/styles/motion.test.ts` (`MT.1`–`MT.5`):** Blinda los 11 tokens `--motion-*` + 2 curvas sin rebote, los 9 keyframes canónicos + `scroll-behavior: auto` + ausencia de `scale()` global sobre `button svg`, existencia de primitivas y uso de `useAnimatedPresence` en `Modal.tsx`, adopción de `chartMotion` en los 5 gráficos Recharts, y cumplimiento de `R45 = R46 = R47 = R06 = R29 = R30 = 0` con baseline en `0`.

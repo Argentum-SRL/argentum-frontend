@@ -1,6 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { transitionAnimatedPresence } from '@/hooks/useAnimatedPresence';
+import { calcularDesplazamientoSwipe, debeCerrarPorSwipe } from './swipeSheet';
 
 describe('Modal base (portal a document.body)', () => {
   const modalTsx = fs.readFileSync(path.join(__dirname, 'Modal.tsx'), 'utf-8');
@@ -476,5 +478,57 @@ describe('Handle único y márgenes en bottom sheets (variant="sheet")', () => {
     expect(dashTsx).toContain('title="Mi Cuenta"');
     expect(dashTsx).toContain('<div data-modal-options>');
     expect(dashCss).toMatch(/\.profileSheetItem:focus-visible/);
+  });
+});
+
+describe('Tanda 2 Motion: cierre animado, swipe-to-dismiss unificado y limpieza GPU', () => {
+  const modalTsx = fs.readFileSync(path.join(__dirname, 'Modal.tsx'), 'utf-8');
+  const modalCss = fs.readFileSync(path.join(__dirname, 'Modal.module.css'), 'utf-8');
+
+  it('cierre diferido: usa useAnimatedPresence, expone data-closing y desactiva pointer-events al cerrar', () => {
+    expect(modalTsx).toContain('useAnimatedPresence');
+    expect(modalTsx).toContain('if (!shouldRender) return null');
+    expect(modalTsx).not.toMatch(/if\s*\(\s*!isOpen\s*\)\s*return\s+null/);
+    expect(modalTsx).toContain("data-closing={isClosing ? 'true' : undefined}");
+    expect(modalTsx).toContain('onAnimationEnd={onAnimationEnd}');
+
+    expect(modalCss).toMatch(/\.overlay\[data-closing="true"\][\s\S]*?pointer-events:\s*none/);
+    expect(modalCss).toMatch(/\.container\[data-closing="true"\][\s\S]*?pointer-events:\s*none/);
+    expect(modalCss).toContain('var(--motion-exit)');
+  });
+
+  it('salida instantánea con prefers-reduced-motion activo (0ms) y cobertura CSS completa', () => {
+    expect(transitionAnimatedPresence('open', false, true)).toBe('closed');
+    expect(modalCss).toMatch(/@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.container\[data-closing="true"\]/);
+    expect(modalCss).toMatch(/@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.overlay\[data-closing="true"\]/);
+  });
+
+  it('swipe-to-dismiss unificado en móvil: bloqueado si closeOnOverlayClick=false, elástico hacia arriba, continúa desde --sheet-drag-y y dispara triggerHapticToggle', () => {
+    expect(modalTsx).toContain('useViewport');
+    expect(modalTsx).toContain("const isBottomSheet = variant === 'sheet' || esCelular");
+    expect(modalTsx).toContain("const canSwipeDismiss = isBottomSheet && closeOnOverlayClick && typeof onClose === 'function'");
+    expect(modalTsx).toContain('{canSwipeDismiss && (');
+    expect(modalTsx).toContain('triggerHapticToggle()');
+    expect(modalTsx).toContain("'--sheet-drag-y'");
+    expect(modalTsx).not.toContain("el.style.transform = ''");
+    expect(modalCss).toContain('translateY(var(--sheet-drag-y, 0px))');
+
+    // Resistencia elástica al tirar hacia arriba (deltaY < 0), topeado en -24px
+    expect(calcularDesplazamientoSwipe(-100)).toBe(-15);
+    expect(calcularDesplazamientoSwipe(-400)).toBe(-24);
+    expect(calcularDesplazamientoSwipe(50)).toBe(50);
+
+    // Umbral de cierre > 65px o flick rápido hacia abajo
+    expect(debeCerrarPorSwipe(65, 300)).toBe(false);
+    expect(debeCerrarPorSwipe(66, 300)).toBe(true);
+    expect(debeCerrarPorSwipe(30, 50)).toBe(true);
+    expect(debeCerrarPorSwipe(20, 30)).toBe(false);
+  });
+
+  it('limpieza GPU: sin will-change: backdrop-filter ni transición de width en .stepDot', () => {
+    expect(modalCss).not.toMatch(/will-change\s*:\s*backdrop-filter/);
+    const stepDotMatch = modalCss.match(/\.stepDot\s*\{[^}]*\}/);
+    expect(stepDotMatch).not.toBeNull();
+    expect(stepDotMatch![0]).not.toMatch(/transition\s*:[^;]*\bwidth\b/);
   });
 });

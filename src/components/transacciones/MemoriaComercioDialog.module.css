@@ -45,7 +45,7 @@
   gap: var(--modal-field-gap); /* Separación estándar entre campos */
   min-height: 0;
   overflow-y: auto;
-  overflow-x: hidden;
+  overflow-x: clip;
   scroll-padding-block: var(--scroll-fade-v);
 }
 
@@ -75,8 +75,8 @@
 
 :global([data-theme="dark"]) .catBadge,
 :global(.dark) .catBadge {
-  background: var(--surface-hover);
-  border-color: var(--border);
+  background: var(--surface-2);
+  border-color: transparent;
 }
 
 .catIconWrap {
@@ -116,6 +116,7 @@
   font-size: 14px;
   font-weight: 700;
   color: var(--text);
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

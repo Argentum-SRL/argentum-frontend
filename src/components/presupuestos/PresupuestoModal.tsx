@@ -14,7 +14,7 @@ import {
   Trash2,
 } from '@/components/ui/icons'
 import Modal from '@/components/ui/Modal/Modal'
-import { Button, IconButton, ModalFooter, Input } from '@/components/ui'
+import { Button, IconButton, ModalFooter, Input, Collapsible, StepTransition, type StepTransitionDirection } from '@/components/ui'
 import type { Presupuesto, Categoria, Subcategoria, SugerenciaPresupuesto } from '@/types'
 import presupuestoService from '@/services/presupuesto.service'
 import categoriaService from '@/services/categoria.service'
@@ -27,6 +27,7 @@ import { sileo } from 'sileo'
 import { useAuth } from '@/hooks/useAuth'
 import { useModal } from '@/hooks/useModal'
 import { useNotificaciones } from '@/hooks/useNotificaciones'
+import { useViewport } from '@/hooks/useViewport'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
 import { useBorrador } from '@/hooks/useBorrador'
@@ -127,12 +128,13 @@ export default function PresupuestoModal({
   const isEdit = !!presupuesto
   const { usuario } = useAuth()
   const { confirm } = useModal()
+  const { esCelular } = useViewport()
   const { config: notifConfig, fetchConfig: fetchNotifConfig } = useNotificaciones()
   const [state, dispatch] = useReducer(formReducer, initialState)
   const [fallbackCategorias, setFallbackCategorias] = useState<Categoria[]>([])
   const [allSubcategorias, setAllSubcategorias] = useState<Subcategoria[]>([])
   const [expandedCats, setExpandedCats] = useState<Set<string>>(new Set())
-  const [animClass, setAnimClass] = useState('')
+  const [stepDirection, setStepDirection] = useState<StepTransitionDirection>('forward')
   const [alertasExpanded, setAlertasExpanded] = useState(false)
   const [alertasSubmitAttempted, setAlertasSubmitAttempted] = useState(false)
   const alertasTocadasRef = useRef(false)
@@ -181,7 +183,7 @@ export default function PresupuestoModal({
       const timer = setTimeout(() => {
         dispatch({ type: 'RESET', presupuesto: presupuesto || null, defaultMoneda, sugerencia })
         setExpandedCats(new Set())
-        setAnimClass('')
+        setStepDirection('forward')
         setAlertasExpanded(false)
         setAlertasSubmitAttempted(false)
         void loadData()
@@ -311,13 +313,13 @@ export default function PresupuestoModal({
 
     setFieldErrors({})
     dispatch({ type: 'SET_FIELD', field: 'localError', value: null })
-    setAnimClass(styles.slideForward)
+    setStepDirection('forward')
     dispatch({ type: 'SET_STEP', step: (step + 1) as 1 | 2 | 3 })
   }
 
   const goBack = () => {
     dispatch({ type: 'SET_FIELD', field: 'localError', value: null })
-    setAnimClass(styles.slideBack)
+    setStepDirection('backward')
     dispatch({ type: 'SET_STEP', step: (step - 1) as 1 | 2 | 3 })
   }
 
@@ -609,6 +611,8 @@ export default function PresupuestoModal({
     <Modal
       isOpen={open}
       onClose={handleClose}
+      closeOnOverlayClick={!isSubmitting}
+      closeOnEscape={!isSubmitting}
       showHeader={false}
       noPadding
       autoHeight
@@ -622,7 +626,7 @@ export default function PresupuestoModal({
       >
         {/* ──── STEP 1: Nombre y Monto Límite ──── */}
         {step === 1 && (
-          <div className={`${styles.slide} ${animClass}`} data-modal-frame>
+          <StepTransition stepKey={1} direction={stepDirection} className={styles.slide} data-modal-frame>
             <form
               className={styles.formContainer}
               noValidate
@@ -646,13 +650,13 @@ export default function PresupuestoModal({
                     <span className={modalStyles.borradorText}>
                       Se recuperó lo que estabas cargando.
                     </span>
-                    <button
-                      type="button"
-                      className={modalStyles.borradorBtn}
+                    <Button
+                      variant="ghost"
+                      size="sm"
                       onClick={descartar}
                     >
                       Descartar
-                    </button>
+                    </Button>
                   </div>
                 )}
                 {localError && (
@@ -719,12 +723,9 @@ export default function PresupuestoModal({
                       label="Monto límite"
                     />
                     <p className={styles.fieldHint}>
-                      <span className={styles.hintDesktop}>
-                        Este será el límite máximo de gasto para el periodo seleccionado.
-                      </span>
-                      <span className={styles.hintMobile}>
-                        Límite máximo de gasto del período.
-                      </span>
+                      {esCelular
+                        ? 'Límite máximo de gasto del período.'
+                        : 'Este será el límite máximo de gasto para el periodo seleccionado.'}
                     </p>
                   </div>
                 </div>
@@ -759,12 +760,12 @@ export default function PresupuestoModal({
                 />
               </div>
             </form>
-          </div>
+          </StepTransition>
         )}
 
         {/* ──── STEP 2: Selección de Categorías de Egreso ──── */}
         {step === 2 && (
-          <div className={`${styles.slide} ${animClass}`} data-modal-frame>
+          <StepTransition stepKey={2} direction={stepDirection} className={styles.slide} data-modal-frame>
             <form
               className={styles.formContainer}
               noValidate
@@ -882,10 +883,13 @@ export default function PresupuestoModal({
                             className={styles.catCardTop}
                             onClick={() => toggleSelection(cat.id, null)}
                             role="checkbox"
-                            aria-checked={isFull}
+                            aria-checked={isPartial ? 'mixed' : isFull}
                             aria-label={`Seleccionar categoría ${cat.nombre}`}
                             tabIndex={0}
                             onKeyDown={(e) => {
+                              const target = e.target as HTMLElement
+                              const closestInteractive = target.closest('button, a, input, select, textarea, [role="button"]')
+                              if (closestInteractive && closestInteractive !== e.currentTarget) return
                               if (e.key === ' ' || e.key === 'Enter') {
                                 e.preventDefault()
                                 toggleSelection(cat.id, null)
@@ -949,37 +953,39 @@ export default function PresupuestoModal({
                           </div>
 
                           {/* Bandeja de Subcategorías (Chips compactos) */}
-                          {isExpanded && subs.length > 0 && (
-                            <div className={styles.subcatTray}>
-                              <div className={styles.subcatTrayHeader}>
-                                <span className={styles.subcatTrayTitle}>Subcategorías</span>
-                                <button
-                                  type="button"
-                                  className={styles.subcatSelectAllBtn}
-                                  onClick={() => toggleSelection(cat.id, null)}
-                                >
-                                  {isFull ? 'Deseleccionar todas' : 'Seleccionar todas'}
-                                </button>
-                              </div>
+                          {subs.length > 0 && (
+                            <Collapsible open={isExpanded}>
+                              <div className={styles.subcatTray}>
+                                <div className={styles.subcatTrayHeader}>
+                                  <span className={styles.subcatTrayTitle}>Subcategorías</span>
+                                  <button
+                                    type="button"
+                                    className={styles.subcatSelectAllBtn}
+                                    onClick={() => toggleSelection(cat.id, null)}
+                                  >
+                                    {isFull ? 'Deseleccionar todas' : 'Seleccionar todas'}
+                                  </button>
+                                </div>
 
-                              <div className={styles.subcatChipsGrid}>
-                                {subs.map(sub => {
-                                  const isSubSelected = isFull || selectedCategorias.some(s => s.subcategoria_id === sub.id)
-                                  return (
-                                    <button
-                                      type="button"
-                                      key={sub.id}
-                                      className={`${styles.subcatChip} ${isSubSelected ? styles.subcatChipActive : ''}`}
-                                      onClick={() => toggleSelection(cat.id, sub.id)}
-                                    >
-                                      <SubcategoriaIcon nombre={sub.nombre} parentCategory={cat.nombre} size={15} />
-                                      <span className={styles.subcatChipName}>{sub.nombre}</span>
-                                      {isSubSelected && <Check size={11} strokeWidth={3} className={styles.subcatCheck} />}
-                                    </button>
-                                  )
-                                })}
+                                <div className={styles.subcatChipsGrid}>
+                                  {subs.map(sub => {
+                                    const isSubSelected = isFull || selectedCategorias.some(s => s.subcategoria_id === sub.id)
+                                    return (
+                                      <button
+                                        type="button"
+                                        key={sub.id}
+                                        className={`${styles.subcatChip} ${isSubSelected ? styles.subcatChipActive : ''}`}
+                                        onClick={() => toggleSelection(cat.id, sub.id)}
+                                      >
+                                        <SubcategoriaIcon nombre={sub.nombre} parentCategory={cat.nombre} size={15} />
+                                        <span className={styles.subcatChipName}>{sub.nombre}</span>
+                                        {isSubSelected && <Check size={11} strokeWidth={3} className={styles.subcatCheck} />}
+                                      </button>
+                                    )
+                                  })}
+                                </div>
                               </div>
-                            </div>
+                            </Collapsible>
                           )}
                         </div>
                       )
@@ -1007,12 +1013,12 @@ export default function PresupuestoModal({
                 />
               </div>
             </form>
-          </div>
+          </StepTransition>
         )}
 
         {/* ──── STEP 3: Frecuencia y Renovación ──── */}
         {step === 3 && (
-          <div className={`${styles.slide} ${animClass}`} data-modal-frame>
+          <StepTransition stepKey={3} direction={stepDirection} className={styles.slide} data-modal-frame>
             <form
               className={styles.formContainer}
               noValidate
@@ -1159,7 +1165,7 @@ export default function PresupuestoModal({
                 />
               </div>
             </form>
-          </div>
+          </StepTransition>
         )}
       </div>
     </Modal>

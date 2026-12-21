@@ -119,7 +119,7 @@
   justify-content: center;
   font-weight: 700;
   flex-shrink: 0;
-  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+  transition: background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out);
 }
 
 .stepperCircleActive {
@@ -157,7 +157,7 @@
 .stepperLabel {
   font-weight: 700;
   white-space: nowrap; /* nowrap-ok: etiqueta fija corta de paso en stepper */
-  transition: color 150ms ease;
+  transition: color var(--motion-fast) var(--ease-out);
 }
 
 .stepperLabelActive {
@@ -177,7 +177,7 @@
   height: 2px;
   border-radius: 9999px;
   background: var(--border);
-  transition: background-color 150ms ease;
+  transition: background-color var(--motion-fast) var(--ease-out);
 }
 
 .stepperLineDone {
@@ -220,7 +220,7 @@
 }
 
 .stepTitle {
-  font-size: clamp(1.125rem, 4.5vw, 1.375rem);
+  font-size: clamp(1.125rem, 0.875rem + 1.25vw, 1.375rem);
   font-weight: 800;
   color: var(--text);
   letter-spacing: -0.02em;
@@ -299,7 +299,7 @@
   color: var(--text-2);
   cursor: pointer;
   font-family: inherit;
-  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+  transition: background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out);
 }
 
 .cuotaChip::before {
@@ -337,7 +337,7 @@
   background: color-mix(in srgb, var(--primary) 8%, transparent);
   padding: 0 var(--space-md);
   gap: 6px;
-  transition: border-color 150ms ease, background-color 150ms ease;
+  transition: border-color var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out);
 }
 
 .customCuotasBox:focus-within {
@@ -387,70 +387,6 @@
   gap: 8px;
 }
 
-.sinInteresBtn {
-  position: relative;
-  height: 32px;
-  padding: 0 12px;
-  border-radius: 12px;
-  font-size: 12px;
-  font-weight: 700;
-  border: none;
-  background: var(--surface-alt);
-  color: var(--text-2);
-  cursor: pointer;
-  font-family: inherit;
-  transition: background-color 150ms ease, color 150ms ease;
-}
-
-.sinInteresBtn::before {
-  content: '';
-  position: absolute;
-  inset: -6px -4px;
-}
-
-.sinInteresBtn:hover {
-  color: var(--text);
-}
-
-.sinInteresBtn:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
-.sinInteresBtnActive {
-  background: var(--primary-solid);
-  color: var(--primary-contrast);
-  box-shadow: var(--elevation-none);
-}
-
-.inlineLinkBtn {
-  position: relative;
-  background: transparent;
-  border: none;
-  padding: 0;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--primary);
-  cursor: pointer;
-  font-family: inherit;
-}
-
-.inlineLinkBtn::before {
-  content: '';
-  position: absolute;
-  inset: -8px -4px;
-}
-
-.inlineLinkBtn:hover {
-  text-decoration: underline;
-}
-
-.inlineLinkBtn:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-  border-radius: 4px;
-}
-
 .rateSwitchRow {
   display: flex;
   align-items: center;
@@ -498,7 +434,7 @@
   border: 1px solid var(--border-control);
   background: var(--surface);
   overflow: hidden;
-  transition: border-color 150ms ease;
+  transition: border-color var(--motion-fast) var(--ease-out);
 }
 
 .compositeInputWrapCompact {
@@ -571,38 +507,6 @@
   color: var(--text-3);
 }
 
-.recapEditBtn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  background: transparent;
-  border: none;
-  padding: 0;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--primary);
-  cursor: pointer;
-  flex-shrink: 0;
-  font-family: inherit;
-}
-
-.recapEditBtn::before {
-  content: '';
-  position: absolute;
-  inset: -13px -8px;
-}
-
-.recapEditBtn:hover {
-  text-decoration: underline;
-}
-
-.recapEditBtn:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-  border-radius: 4px;
-}
-
 .assumptionsGrid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -623,13 +527,7 @@
 }
 
 .spinIcon {
-  animation: convSpin 600ms linear infinite;
-}
-
-@keyframes convSpin {
-  to {
-    transform: rotate(360deg);
-  }
+  animation: argentumSpin 600ms linear infinite; /* motion-ok: giro continuo de spinner de carga argentumSpin */
 }
 
 .usdNotice {
@@ -751,43 +649,6 @@
   color: var(--text-3);
 }
 
-.chartLinkBtn {
-  position: relative;
-  width: 100%;
-  padding: 12px 16px;
-  border-radius: 12px;
-  border: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text);
-  background: var(--surface-alt);
-  cursor: pointer;
-  font-family: inherit;
-  transition: background-color 150ms ease;
-}
-
-.chartLinkBtn::before {
-  content: '';
-  position: absolute;
-  inset: -2px 0;
-}
-
-.chartLinkBtn:hover {
-  background: var(--border);
-}
-
-.chartLinkBtn:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
-.chartLinkIcon {
-  color: var(--text-3);
-}
-
 .chartViewHeader {
   display: flex;
   align-items: center;
@@ -796,38 +657,6 @@
   padding-bottom: var(--space-md);
   border-bottom: 1px solid var(--border);
   flex-shrink: 0;
-}
-
-.backToResultBtn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: var(--space-xs) var(--space-md);
-  border-radius: 8px;
-  border: none;
-  background: transparent;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--primary);
-  cursor: pointer;
-  font-family: inherit;
-  transition: background-color 150ms ease;
-}
-
-.backToResultBtn::before {
-  content: '';
-  position: absolute;
-  inset: -9px -4px;
-}
-
-.backToResultBtn:hover {
-  background: var(--surface-alt);
-}
-
-.backToResultBtn:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
 }
 
 .chartViewTag {
@@ -940,7 +769,7 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  transition: border-color 150ms ease, background-color 150ms ease;
+  transition: border-color var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out);
 }
 
 .summaryTileActive {
@@ -1072,24 +901,30 @@
 }
 
 .barFillContado {
+  width: 100%;
   height: 100%;
   border-radius: 9999px;
   background: var(--text-2);
-  transition: width 300ms ease;
+  transform: translateX(-100%);
+  transition: transform var(--motion-sheet) var(--ease-out);
 }
 
 .barFillSuccess {
+  width: 100%;
   height: 100%;
   border-radius: 9999px;
   background: var(--success);
-  transition: width 300ms ease;
+  transform: translateX(-100%);
+  transition: transform var(--motion-sheet) var(--ease-out);
 }
 
 .barFillWarning {
+  width: 100%;
   height: 100%;
   border-radius: 9999px;
   background: var(--warning-text);
-  transition: width 300ms ease;
+  transform: translateX(-100%);
+  transition: transform var(--motion-sheet) var(--ease-out);
 }
 
 .noteCard {
@@ -1203,10 +1038,6 @@
     line-height: var(--leading-tight);
   }
 
-  .chartLinkBtn {
-    font-size: 14px;
-  }
-
   .footerBar {
     gap: 12px;
   }
@@ -1232,11 +1063,8 @@
   .stepperLine,
   .cuotaChip,
   .customCuotasBox,
-  .sinInteresBtn,
   .compositeInputWrap,
   .spinIcon,
-  .chartLinkBtn,
-  .backToResultBtn,
   .summaryTile,
   .barFillContado,
   .barFillSuccess,

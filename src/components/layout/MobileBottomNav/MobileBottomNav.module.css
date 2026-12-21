@@ -15,7 +15,7 @@
   );
   pointer-events: none;
   transition: none;
-  z-index: 39;
+  z-index: var(--z-blend);
 }
 
 .bottomScrim::after {
@@ -58,14 +58,16 @@
 
 :global([data-theme="dark"]) .mobileNav,
 :global(.dark) .mobileNav {
-  background: var(--nav-surface-bg, color-mix(in srgb, var(--surface) 88%, transparent));
+  background: var(--nav-surface-bg, var(--glass-surface));
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
   border: none;
 }
 
-@media (min-width: 768px) {
-  .bottomScrim,
-  .mobileNav {
-    display: none;
+@supports not (backdrop-filter: blur(1px)) {
+  :global([data-theme="dark"]) .mobileNav,
+  :global(.dark) .mobileNav {
+    background: var(--surface);
   }
 }
 
@@ -93,16 +95,16 @@
   will-change: transform, opacity;
   transform: translate3d(0, 0, 0);
   transition:
-    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 150ms ease,
-    box-shadow 180ms ease;
+    transform var(--motion-shell) var(--ease-move),
+    opacity var(--motion-fast) var(--ease-out),
+    box-shadow var(--motion-popover) var(--ease-out);
 }
 
 .indicatorDragging {
   box-shadow: var(--elevation-floating-pill-dragging);
   transition:
-    opacity 120ms ease,
-    box-shadow 120ms ease;
+    opacity var(--motion-instant) var(--ease-out),
+    box-shadow var(--motion-instant) var(--ease-out);
 }
 
 /* ── Slots Interactivos ── */
@@ -124,7 +126,7 @@
   position: relative;
   z-index: 2;
   touch-action: none;
-  transition: color 160ms ease, transform 110ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: color var(--motion-fast) var(--ease-out), transform var(--motion-instant) var(--ease-out);
 }
 
 .mobileNavItem:active {
@@ -151,6 +153,13 @@
 }
 
 /* ── Accesibilidad: Transparencia Reducida, Alto Contraste y Movimiento Reducido ── */
+@media (min-width: 768px) {
+  .bottomScrim,
+  .mobileNav {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-transparency: reduce) {
   .mobileNav {
     background: var(--surface);

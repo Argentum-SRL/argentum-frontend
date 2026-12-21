@@ -63,9 +63,21 @@ describe('PageSummaryBar unificado', () => {
     expect(html).toContain('Del límite total')
     expect(html).toContain('117.6%')
     expect(html).toContain('excedido')
-    expect(html).toContain('hideMobile')
+    expect(html).not.toContain('hideMobile')
     expect(html).toContain('itemWithNotice')
     expect(html).toContain('colorRed')
+
+    // En celular con mobileVariant="none" no monta el contenedor
+    viewportMock.tipo = 'celular'
+    viewportMock.esCelular = true
+    viewportMock.esEscritorio = false
+    const mobileNoneHtml = renderToStaticMarkup(
+      React.createElement(PageSummaryBar, {
+        mobileVariant: 'none',
+        items: [{ label: 'Gastado este ciclo', value: '$ 117.577,25' }],
+      })
+    )
+    expect(mobileNoneHtml).toBe('')
   })
 
   it('soporta todos los valores semánticos de tone', () => {

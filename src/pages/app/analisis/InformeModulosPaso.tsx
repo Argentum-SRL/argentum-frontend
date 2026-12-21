@@ -1,5 +1,5 @@
 import { Check, ChevronLeft } from '@/components/ui/icons'
-import { Button, IconButton, ModalFooter } from '@/components/ui'
+import { Button, IconButton, ModalFooter, StepTransition, type StepTransitionDirection } from '@/components/ui'
 import modalStyles from '@/components/ui/Modal/Modal.module.css'
 import type { TipoBloqueInforme } from '@/services/analisis.service'
 import fieldStyles from '@/components/ui/Field/Field.module.css'
@@ -7,7 +7,7 @@ import { CATALOGO_BLOQUES } from './informeEditorOpciones'
 import styles from './InformeEditor.module.css'
 
 interface InformeModulosPasoProps {
-  animClass: string
+  direction: StepTransitionDirection
   bloques: TipoBloqueInforme[]
   errorBloques?: string
   saving: boolean
@@ -19,7 +19,7 @@ interface InformeModulosPasoProps {
 }
 
 export default function InformeModulosPaso({
-  animClass,
+  direction,
   bloques,
   errorBloques,
   saving,
@@ -30,7 +30,7 @@ export default function InformeModulosPaso({
   onSubmit,
 }: InformeModulosPasoProps) {
   return (
-    <div className={`${styles.slide} ${animClass}`} data-modal-frame>
+    <StepTransition stepKey={2} direction={direction} className={styles.slide} data-modal-frame>
       <form
         className={styles.formContainer}
         noValidate
@@ -135,6 +135,6 @@ export default function InformeModulosPaso({
           />
         </div>
       </form>
-    </div>
+    </StepTransition>
   )
 }

@@ -15,7 +15,7 @@
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
-  overflow-x: hidden;
+  overflow-x: clip;
   scroll-padding-block: var(--scroll-fade-v);
   width: 100%;
   box-sizing: border-box;
@@ -58,7 +58,7 @@
   display: block;
   border-radius: 8px;
   background: var(--logo-plate-bg);
-  border: none;
+  border: 1px solid var(--logo-plate-border);
   padding: 2px;
   box-sizing: border-box;
 }
@@ -73,13 +73,14 @@
   background: var(--surface-alt);
   font-size: 15px;
   font-weight: 800;
-  color: var(--bank-color, var(--text));
+  color: var(--bank-color-light, var(--text));
   letter-spacing: -0.3px;
 }
 
 :global([data-theme="dark"]) .bankPreviewLogoInitials,
 :global(.dark) .bankPreviewLogoInitials {
   background: var(--surface-3);
+  color: var(--bank-color-dark, var(--text));
 }
 
 .bankPreviewInfo {
@@ -136,7 +137,7 @@
   align-items: center;
   justify-content: center;
   color: var(--text-3);
-  transition: color 120ms ease;
+  transition: color var(--motion-fast) var(--ease-out);
 }
 
 .bankPreviewNombreBtn:hover .pencilIconWrapper {
@@ -200,7 +201,7 @@
   box-sizing: border-box;
   text-align: left;
   font-family: inherit;
-  transition: border-color 150ms ease, background-color 150ms ease;
+  transition: border-color var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out);
 }
 
 :global([data-theme="dark"]) .settingCard,
@@ -220,8 +221,8 @@
 
 :global([data-theme="dark"]) .settingCardClickable:hover,
 :global(.dark) .settingCardClickable:hover {
-  background: var(--surface-3);
-  border-color: var(--border-control);
+  background: var(--surface-hover);
+  border-color: transparent;
 }
 
 .settingCard.settingCardActiveGold {
@@ -248,7 +249,7 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: transform 150ms ease, opacity 150ms ease, background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, color 150ms ease;
+  transition: transform var(--motion-fast) var(--ease-out), opacity var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
 }
 
 .iconBoxDefault {
@@ -344,7 +345,7 @@
   align-items: center;
   justify-content: center;
   color: var(--text-3);
-  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), color 140ms ease;
+  transition: transform var(--motion-content) var(--ease-out), color var(--motion-fast) var(--ease-out);
   width: 36px;
   height: 20px;
   flex-shrink: 0;
@@ -365,24 +366,12 @@
   background: var(--surface-alt);
   border: none;
   border-radius: 12px;
-  animation: fadeInDown 180ms ease;
 }
 
 :global([data-theme="dark"]) .opcionesAvanzadasContent,
 :global(.dark) .opcionesAvanzadasContent {
   background: var(--surface-2);
   border: none;
-}
-
-@keyframes fadeInDown {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 .advancedField {
@@ -426,31 +415,10 @@
   color: var(--text-3);
   line-height: 1.4;
   margin: 4px 0 0;
-}
-
-.usarAutomaticaBtn {
-  position: relative;
-  background: transparent;
-  border: none;
-  color: var(--primary);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  padding: 0;
-  text-decoration: underline;
-  font-family: inherit;
-  margin-left: 4px;
-  transition: opacity 120ms ease;
-}
-
-.usarAutomaticaBtn::before {
-  content: '';
-  position: absolute;
-  inset: -14px -4px;
-}
-
-.usarAutomaticaBtn:hover {
-  opacity: 0.8;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
 /* ── Warning Box ──────────────────────────────────────────────────────────── */
@@ -480,49 +448,13 @@
   line-height: 1.45;
 }
 
-/* ── Colores de marca ─────────────────────────────────────────────────────── */
-[data-bank="mercadopago"] { --bank-color: #009EE3; }
-[data-bank="uala"] { --bank-color: #EC0000; }
-[data-bank="naranjax"] { --bank-color: #FF6600; }
-[data-bank="personalpay"] { --bank-color: #00C9B1; }
-[data-bank="prex"] { --bank-color: #5C2D91; }
-[data-bank="paypal"] { --bank-color: #003087; }
-[data-bank="lemon"] { --bank-color: #10D876; }
-[data-bank="cuentadni"] { --bank-color: #008752; }
-[data-bank="galicia"] { --bank-color: #C43B00; }
-[data-bank="santander"] { --bank-color: #CC0000; }
-[data-bank="bbva"] { --bank-color: #004481; }
-[data-bank="macro"] { --bank-color: #00386B; }
-[data-bank="nacion"] { --bank-color: #005A9C; }
-[data-bank="provincia"] { --bank-color: #005B94; }
-[data-bank="hipotecario"] { --bank-color: #003865; }
-[data-bank="icbc"] { --bank-color: #C8102E; }
-[data-bank="hsbc"] { --bank-color: #DB0011; }
-[data-bank="supervielle"] { --bank-color: #E4002B; }
-[data-bank="bancosantafe"] { --bank-color: #005BA1; }
-[data-bank="credicoop"] { --bank-color: #005696; }
-[data-bank="cocos"] { --bank-color: #14D883; }
-[data-bank="arq"] { --bank-color: #18181B; }
-:global([data-theme="dark"]) [data-bank="arq"],
-:global(.dark) [data-bank="arq"] { --bank-color: #E4E4E7; }
-[data-bank="ieb"] { --bank-color: #002F6C; }
-[data-bank="n1u"] { --bank-color: #6C5CE7; }
-[data-bank="astropay"] { --bank-color: #FF2D55; }
-[data-bank="letsbit"] { --bank-color: #7B2CBF; }
-[data-bank="fiwind"] { --bank-color: #00D1B2; }
-[data-bank="balanz"] { --bank-color: #004A8F; }
-[data-bank="iol"] { --bank-color: #00A3E0; }
-[data-bank="ppi"] { --bank-color: #1E293B; }
-[data-bank="cohen"] { --bank-color: #1B365D; }
-[data-bank="custom"] { --bank-color: #8A95A8; }
 @media (prefers-reduced-motion: reduce) {
 
   .pencilIconWrapper,
 .settingCard,
 .settingIconBox,
 .chevronWrapper,
-.opcionesAvanzadasContent,
-.usarAutomaticaBtn {
+.opcionesAvanzadasContent {
     transition: none;
     animation: none;
   }

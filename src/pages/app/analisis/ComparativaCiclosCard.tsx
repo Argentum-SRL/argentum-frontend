@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo, useId } from 'react'
+import { useState, useEffect, useCallback, useMemo, useId, useRef } from 'react'
 import {
   ResponsiveContainer,
   BarChart,
@@ -11,16 +11,23 @@ import {
 } from 'recharts'
 import { ArrowLeftRight, TrendingDown, TrendingUp } from '@/components/ui/icons'
 import SegmentedControl from '@/components/ui/SegmentedControl'
-import { SelectInput, CollapseToggle, Button, type SelectOption } from '@/components/ui'
+import { SelectInput, Collapsible, CollapseToggle, Button, EmptyState, ErrorState, type SelectOption } from '@/components/ui'
+import { sileo } from 'sileo'
+import { getErrorMessage, isRequestCanceled } from '@/utils/errorMessages'
 import { CategoriaIcon } from '@/components/ui/CategoriaIcon'
 import analisisService, {
   type AnalisisQueryParams,
   type ComparativaCiclosResponse,
 } from '@/services/analisis.service'
 import { formatMonto, formatMontoCorto, formatPorcentaje } from '@/utils/format'
-import { useTheme } from '@/hooks/useTheme'
+import {
+  CHART_ANIMATION_DURATION,
+  CHART_ANIMATION_EASING,
+  usePrefersReducedMotion,
+} from '@/utils/chartMotion'
 import { useViewport } from '@/hooks/useViewport'
 import { MontoFit } from '@/components/ui'
+import ChartBarShadowFilter from '@/components/ui/ChartShadowFilter/ChartShadowFilter'
 import { mostrarAtajoAnioPasado } from './analisisAgregados'
 import { etiquetaOpcionCiclo, mostrarNotaInflacion } from './comparativaVista'
 import ChartLoadingState from './ChartLoadingState'
@@ -55,13 +62,10 @@ export default function ComparativaCiclosCard({
   pesosDeHoy = false,
   onPesosDeHoyChange,
 }: ComparativaCiclosCardProps) {
-  const { theme } = useTheme()
-  const isDark = theme === 'dark'
   const svgIdPrefix = useId().replace(/:/g, '')
   const cicloAGradId = `${svgIdPrefix}-compCicloAGrad`
   const cicloBGradId = `${svgIdPrefix}-compCicloBGrad`
-  const barADepthId = `${svgIdPrefix}-compBarADepth`
-  const barBDepthId = `${svgIdPrefix}-compBarBDepth`
+  const barDepthId = `${svgIdPrefix}-compBarDepth`
   const [activeIndex, setActiveIndex] = useState<number | null>(null)
   const [vistaModoInterno, setVistaModoInterno] = useState<'diferencias' | 'grafico'>('diferencias')
   const vistaModo = vistaModoExterno ?? vistaModoInterno
@@ -76,23 +80,15 @@ export default function ComparativaCiclosCard({
   const [data, setData] = useState<ComparativaCiclosResponse | null>(null)
   const [loading, setLoading] = useState<boolean>(true)
   const { esCelular: isMobile } = useViewport()
+  const prefersReducedMotion = usePrefersReducedMotion()
 
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() => {
-    if (typeof window === 'undefined') return false
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  })
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const handler = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches)
-    mq.addEventListener('change', handler)
-    return () => mq.removeEventListener('change', handler)
-  }, [])
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const hasDataRef = useRef(false)
 
   const fetchComparativa = useCallback(
     async (signal?: AbortSignal) => {
       setLoading(true)
+      setLoadError(null)
       const minLoaderDelay = new Promise<void>((resolve) => {
         const t = setTimeout(resolve, 260)
         signal?.addEventListener('abort', () => {
@@ -115,14 +111,24 @@ export default function ComparativaCiclosCard({
         ])
         if (!signal?.aborted) {
           setData(res)
+          hasDataRef.current = true
           const finalA = cicloAKey || res.ciclo_a?.clave || ''
           const finalB = cicloBKey || res.ciclo_b?.clave || ''
           if (!cicloAKey && res.ciclo_a?.clave) setCicloAKey(res.ciclo_a.clave)
           if (!cicloBKey && res.ciclo_b?.clave) setCicloBKey(res.ciclo_b.clave)
           onCiclosChange?.(finalA, finalB)
         }
-      } catch {
-        // Silencioso en cancelación o error de red puntual
+      } catch (err) {
+        if (isRequestCanceled(err, signal)) {
+          return
+        }
+        console.error('Error al cargar comparativa de ciclos:', err)
+        const msg = getErrorMessage(err, 'No se pudo cargar la comparativa. Probá de nuevo.')
+        if (hasDataRef.current) {
+          sileo.error({ title: msg })
+        } else {
+          setLoadError(msg)
+        }
       } finally {
         if (!signal?.aborted) {
           setLoading(false)
@@ -131,6 +137,12 @@ export default function ComparativaCiclosCard({
     },
     [queryParams, cicloAKey, cicloBKey, pesosDeHoy, onCiclosChange]
   )
+
+  const handleRetryComparativa = useCallback(() => {
+    if (loading) return
+    setLoadError(null)
+    void fetchComparativa()
+  }, [loading, fetchComparativa])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -179,12 +191,9 @@ export default function ComparativaCiclosCard({
             )}
           </div>
           <p className={styles.subtitle}>
-            <span className={styles.subtitleDesktop}>
-              Qué cambió entre dos ciclos, rubro por rubro.
-            </span>
-            <span className={styles.subtitleMobile}>
-              Qué cambió rubro por rubro
-            </span>
+            {isMobile
+              ? 'Qué cambió rubro por rubro'
+              : 'Qué cambió entre dos ciclos, rubro por rubro.'}
           </p>
         </div>
 
@@ -216,7 +225,7 @@ export default function ComparativaCiclosCard({
         )}
       </header>
 
-      {isExpanded && (
+      <Collapsible open={isExpanded}>
         <>
           {!ocultarControlesHeader && onPesosDeHoyChange ? (
             <SelectorMontos
@@ -237,8 +246,7 @@ export default function ComparativaCiclosCard({
         <div className={styles.selectorBar}>
           <div className={styles.selectBox}>
             <label htmlFor="comp-ciclo-a" className={styles.selectLabel}>
-              <span className={styles.labelDesktop}>Ciclo evaluado (A)</span>
-              <span className={styles.labelMobile}>Ciclo (A)</span>
+              {isMobile ? 'Ciclo (A)' : 'Ciclo evaluado (A)'}
             </label>
             <SelectInput
               id="comp-ciclo-a"
@@ -261,8 +269,7 @@ export default function ComparativaCiclosCard({
 
           <div className={styles.selectBox}>
             <label htmlFor="comp-ciclo-b" className={styles.selectLabel}>
-              <span className={styles.labelDesktop}>Ciclo de referencia (B)</span>
-              <span className={styles.labelMobile}>Ciclo (B)</span>
+              {isMobile ? 'Ciclo (B)' : 'Ciclo de referencia (B)'}
             </label>
             <SelectInput
               id="comp-ciclo-b"
@@ -380,13 +387,21 @@ export default function ComparativaCiclosCard({
           label="Comparando ciclos"
           sublabel="Calculando diferencias por categoría..."
         />
+      ) : loadError && !data ? (
+        <ErrorState
+          variant="compact"
+          title="No se pudo cargar la comparativa."
+          description={loadError}
+          onRetry={handleRetryComparativa}
+          retrying={loading}
+        />
       ) : !data || data.categorias.length === 0 ? (
-        <div className={styles.emptyWrap}>
-          <ArrowLeftRight size={28} />
-          <p className={styles.emptyText}>
-            No hay gastos registrados en estos ciclos para comparar.
-          </p>
-        </div>
+        <EmptyState
+          variant="compact"
+          icon={ArrowLeftRight}
+          title="Sin gastos para comparar"
+          description="No hay gastos registrados en estos ciclos para comparar."
+        />
       ) : (
         <div className={styles.bodyContentWrap}>
           {loading && (
@@ -401,7 +416,6 @@ export default function ComparativaCiclosCard({
               <div className={styles.chartWrap}>
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart
-                    key={`${data.ciclo_a.clave}-${data.ciclo_b.clave}-${monedaVisual}`}
                     data={data.categorias.slice(0, 8)}
                     margin={{ top: 8, right: 8, left: 0, bottom: 8 }}
                     onMouseMove={(state) => {
@@ -420,13 +434,8 @@ export default function ComparativaCiclosCard({
                       <stop offset="0%" stopColor="var(--chart-accent-b-start)" />
                       <stop offset="100%" stopColor="var(--chart-accent-b-end)" />
                     </linearGradient>
-                    {/* Sombra neutra limpia para barra activa (sin glows decorativos de color) */}
-                    <filter id={barADepthId} x="-30%" y="-20%" width="160%" height="150%">
-                      <feDropShadow dx="0" dy="4" stdDeviation="4" floodColor={isDark ? '#000000' : '#0D192D'} floodOpacity={isDark ? '0.35' : '0.14'} />
-                    </filter>
-                    <filter id={barBDepthId} x="-30%" y="-20%" width="160%" height="150%">
-                      <feDropShadow dx="0" dy="4" stdDeviation="4" floodColor={isDark ? '#000000' : '#0D192D'} floodOpacity={isDark ? '0.35' : '0.14'} />
-                    </filter>
+                    {/* Sombra neutra limpia centralizada para barra activa (tokens de elevation.css) */}
+                    <ChartBarShadowFilter id={barDepthId} />
                   </defs>
 
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--chart-grid)" />
@@ -478,6 +487,8 @@ export default function ComparativaCiclosCard({
                     radius={[6, 6, 0, 0]}
                     maxBarSize={28}
                     isAnimationActive={!prefersReducedMotion}
+                    animationDuration={CHART_ANIMATION_DURATION}
+                    animationEasing={CHART_ANIMATION_EASING}
                   >
                     {data.categorias.slice(0, 8).map((_, idx) => {
                       const isHovered = activeIndex === idx
@@ -488,7 +499,7 @@ export default function ComparativaCiclosCard({
                           fill={`url(#${cicloAGradId})`}
                           style={{
                             opacity: isAnyHovered ? (isHovered ? 1 : 0.38) : 1,
-                            filter: isHovered ? `url(#${barADepthId})` : undefined,
+                            filter: isHovered ? `url(#${barDepthId})` : undefined,
                             transform: isHovered ? 'translateY(-2px)' : 'none',
                             transformOrigin: 'bottom',
                             transition: prefersReducedMotion ? 'none' : 'opacity 0.2s ease, transform 0.2s ease, filter 0.2s ease',
@@ -503,6 +514,8 @@ export default function ComparativaCiclosCard({
                     radius={[6, 6, 0, 0]}
                     maxBarSize={28}
                     isAnimationActive={!prefersReducedMotion}
+                    animationDuration={CHART_ANIMATION_DURATION}
+                    animationEasing={CHART_ANIMATION_EASING}
                   >
                     {data.categorias.slice(0, 8).map((_, idx) => {
                       const isHovered = activeIndex === idx
@@ -513,7 +526,7 @@ export default function ComparativaCiclosCard({
                           fill={`url(#${cicloBGradId})`}
                           style={{
                             opacity: isAnyHovered ? (isHovered ? 1 : 0.38) : 1,
-                            filter: isHovered ? `url(#${barBDepthId})` : undefined,
+                            filter: isHovered ? `url(#${barDepthId})` : undefined,
                             transform: isHovered ? 'translateY(-2px)' : 'none',
                             transformOrigin: 'bottom',
                             transition: prefersReducedMotion ? 'none' : 'opacity 0.2s ease, transform 0.2s ease, filter 0.2s ease',
@@ -613,7 +626,7 @@ export default function ComparativaCiclosCard({
         </div>
       )}
         </>
-      )}
+      </Collapsible>
     </section>
   )
 }

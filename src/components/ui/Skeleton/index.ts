@@ -10,6 +10,8 @@ export {
   TableSkeleton,
   GoalsSkeleton,
   PresupuestosSkeleton,
+  SummaryBarSkeleton,
+  LoQueSeRepiteSkeleton,
   TarjetaSummarySkeleton,
   FacturaPanelSkeleton,
   OnboardingSkeleton,
@@ -21,3 +23,11 @@ export {
   PerfilNotificacionesSkeleton,
   type SkeletonProps,
 } from './Skeleton'
+export {
+  InsightsCardSkeleton,
+  PresionFuturaSkeleton,
+  InformeVisorSkeleton,
+  type InsightsCardSkeletonProps,
+  type PresionFuturaSkeletonProps,
+  type InformeVisorSkeletonProps,
+} from './SkeletonModulos'

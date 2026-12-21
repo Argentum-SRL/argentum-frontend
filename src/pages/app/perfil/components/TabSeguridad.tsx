@@ -23,6 +23,7 @@ import usuarioService from '@/services/usuario.service'
 import authService from '@/services/auth.service'
 import { nombreArchivoMisDatos } from '@/utils/misDatos'
 import { useAuth } from '@/hooks/useAuth'
+import { useViewport } from '@/hooks/useViewport'
 import { sileo } from 'sileo'
 import { useModal } from '@/hooks/useModal'
 import { getErrorMessage } from '@/utils/errorMessages'
@@ -32,7 +33,7 @@ import { getPasswordRequirements, validatePassword, validatePasswordConfirmation
 import { EliminarCuentaModal } from './EliminarCuentaModal'
 import perfilStyles from '../PerfilPage.module.css'
 import localStyles from './TabSeguridad.module.css'
-import { Button, Field, IconButton, Switch, PerfilSeguridadSkeleton } from '@/components/ui'
+import { Button, Collapsible, Field, IconButton, Switch, PerfilSeguridadSkeleton } from '@/components/ui'
 
 interface TabSeguridadProps {
   usuario: Usuario | null
@@ -45,6 +46,7 @@ interface TabSeguridadProps {
 
 export const TabSeguridad: React.FC<TabSeguridadProps> = ({
   usuario,
+  metodosLogin,
   loadingMetodos = false,
   updateUsuario,
   onEditEmail,
@@ -53,6 +55,7 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
   const navigate = useNavigate()
   const { logout } = useAuth()
   const { confirm } = useModal()
+  const { esCelular } = useViewport()
 
   // ── Password Editing & State ─────────────────────────────────────────────
   const [isEditingPassword, setIsEditingPassword] = useState(false)
@@ -290,9 +293,36 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
     }
   }
 
-  if (loadingMetodos && !usuario) {
+  // Mostrar skeleton mientras cargan los métodos de acceso por primera vez
+  if (loadingMetodos && !metodosLogin) {
     return <PerfilSeguridadSkeleton />
   }
+
+  // Orden DOM alineado al orden visual en móvil (primario arriba) y escritorio (primario a la derecha)
+  const btnCancelarPassword = (
+    <Button
+      variant="secondary"
+      size="sm"
+      onClick={handleCancelPassword}
+      disabled={isSavingPw}
+    >
+      Cancelar
+    </Button>
+  )
+  const btnGuardarPassword = (
+    <Button
+      type="submit"
+      variant="primary"
+      size="sm"
+      disabled={!isPwValid}
+      loading={isSavingPw}
+      leftIcon={<Save size={14} />}
+    >
+      {usuario?.password_configurada
+        ? 'Actualizar contraseña'
+        : 'Crear contraseña'}
+    </Button>
+  )
 
   return (
     <div className={localStyles.tabContainer}>
@@ -393,7 +423,7 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
                 </div>
 
                 {/* Formulario Expandible de Contraseña */}
-                {isEditingPassword && (
+                <Collapsible open={isEditingPassword}>
                   <form
                     ref={pwFormRef}
                     onSubmit={handleSavePassword}
@@ -542,29 +572,20 @@ export const TabSeguridad: React.FC<TabSeguridadProps> = ({
                     )}
 
                     <div className={localStyles.formActions}>
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        onClick={handleCancelPassword}
-                        disabled={isSavingPw}
-                      >
-                        Cancelar
-                      </Button>
-                      <Button
-                        type="submit"
-                        variant="primary"
-                        size="sm"
-                        disabled={!isPwValid}
-                        loading={isSavingPw}
-                        leftIcon={<Save size={14} />}
-                      >
-                        {usuario?.password_configurada
-                          ? 'Actualizar contraseña'
-                          : 'Crear contraseña'}
-                      </Button>
+                      {esCelular ? (
+                        <>
+                          {btnGuardarPassword}
+                          {btnCancelarPassword}
+                        </>
+                      ) : (
+                        <>
+                          {btnCancelarPassword}
+                          {btnGuardarPassword}
+                        </>
+                      )}
                     </div>
                   </form>
-                )}
+                </Collapsible>
               </div>
 
               {/* Row: Cuenta vinculada de Google */}

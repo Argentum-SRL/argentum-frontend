@@ -8,12 +8,6 @@
   box-sizing: border-box;
 }
 
-@media (min-width: 768px) {
-  .container {
-    gap: var(--module-gap-desktop, 24px);
-  }
-}
-
 /* ── Form wrapper styled like Modal ── */
 .formContainer {
   background: var(--surface);
@@ -22,7 +16,7 @@
   box-shadow: var(--elevation-sm);
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow: clip;
   width: 100%;
   max-width: 680px;
   margin: 0 auto;
@@ -98,7 +92,7 @@
   text-align: center;
   cursor: pointer;
   background: var(--surface-alt);
-  transition: border-color 0.2s ease, background 0.2s ease;
+  transition: border-color var(--motion-content) var(--ease-out), background var(--motion-content) var(--ease-out);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -117,18 +111,11 @@
 
 .uploadIcon {
   color: var(--text-3);
-  transition: color 0.2s ease, transform 0.2s ease;
+  transition: color var(--motion-content) var(--ease-out), transform var(--motion-content) var(--ease-out);
 }
 
 .dropzone:hover .uploadIcon {
   color: var(--primary);
-}
-
-@media (hover: hover) and (pointer: fine) {
-
-  .dropzone:hover .uploadIcon {
-  transform: translateY(-2px);
-  }
 }
 
 .uploadTitle {
@@ -186,6 +173,7 @@
   font-size: 13.5px;
   font-weight: 600;
   color: var(--text);
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -252,13 +240,6 @@
   min-height: 160px;
 }
 
-.spinner {
-  color: var(--primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
 .loadingTitle {
   font-size: 15px;
   font-weight: 700;
@@ -272,7 +253,7 @@
   max-width: 320px;
   margin: 0;
   line-height: 1.4;
-  animation: fadeIn 0.4s ease-out;
+  animation: argentumContentIn var(--motion-content) var(--ease-out);
 }
 
 /* ── Placeholder for Step 3 ── */
@@ -282,16 +263,7 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-}
-
-@keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 /* ── Admin Badge ── */
@@ -402,6 +374,7 @@
 .metaItemValue {
   color: var(--text);
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .actionGroup {
@@ -469,6 +442,7 @@
 .resultItemSuccessValue {
   color: var(--success);
   font-weight: 750;
+  font-variant-numeric: tabular-nums;
 }
 
 .resultItemOmitted {
@@ -498,10 +472,23 @@
   }
 }
 
+@media (min-width: 768px) {
+  .container {
+    gap: var(--module-gap-desktop, 24px);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dropzone:hover .uploadIcon {
+    transform: translateY(-2px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .dropzone,
   .uploadIcon,
-  .loadingDesc {
+  .loadingDesc,
+  .selectGrid {
     transition: none;
     animation: none;
   }

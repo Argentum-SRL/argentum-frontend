@@ -2,13 +2,13 @@ import { useState, useEffect, useLayoutEffect, useCallback, memo, useMemo, useRe
 import { Link, useNavigate } from 'react-router-dom'
 import { 
   ArrowUpDown, 
+  BadgePercent,
   ChevronRight,
   CheckCircle,
   AlertCircle,
   ArrowLeft,
   MessageSquare,
 } from '@/components/ui/icons'
-import { BadgePercent } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import { useViewport } from '@/hooks/useViewport'
 import { useScrollFade } from '@/hooks/useScrollFade'
@@ -30,13 +30,14 @@ import ConsejoCard from '@/components/dashboard/ConsejoCard/ConsejoCard'
 import { debeMostrarLineaSaldo, debeMostrarTarjetaFinDeMes } from '@/utils/finDeMes'
 import { PerfilFinancieroCard } from '@/components/perfil/PerfilFinancieroCard'
 import { BalanceCard } from '@/components/dashboard/BalanceCard'
-import { formatMonto, formatFechaCorta } from '@/utils/format'
+import { formatMonto, formatMontoCorto, formatFechaCorta } from '@/utils/format'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { sortBilleteras } from '@/lib/utils/billeteras.utils'
 import { nombreCuenta } from '@/lib/utils/cuentas.utils'
 import MovimientoAvatar from '@/components/ui/MovimientoAvatar'
 import MovimientoIconos from '@/components/transacciones/MovimientoIconos'
-import { EmptyState, WidgetErrorBoundary, BalanceCardSkeleton, DashboardListSkeleton, Button, ButtonLink, IconButton } from '@/components/ui'
+import { EmptyState, WidgetErrorBoundary, BalanceCardSkeleton, DashboardListSkeleton, InsightsCardSkeleton, Button, ButtonLink, IconButton, Collapsible, MontoFit } from '@/components/ui'
+import SegmentedControl from '@/components/ui/SegmentedControl'
 import AvisosConfianza from '@/components/dashboard/AvisosConfianza/AvisosConfianza'
 import PlazosFijosVencidos from '@/components/billeteras/PlazosFijosVencidos'
 
@@ -135,6 +136,7 @@ export default function DashboardPage() {
   const [error, setError] = useState(false)
   const customRange = null
   const [finDeMes, setFinDeMes] = useState<FinDeMesResponse | null>(null)
+  const [loadingFinDeMes, setLoadingFinDeMes] = useState(!customRange)
   const { open } = useModal()
 
   // Trigger de primera vez para el modal explicativo si la proyección lo indica
@@ -330,6 +332,10 @@ export default function DashboardPage() {
       sileo.error({
         title: getErrorMessage(err, 'No se pudieron cargar los datos. Probá de nuevo.'),
       })
+    } finally {
+      if (!signal?.aborted) {
+        setLoadingFinDeMes(false)
+      }
     }
   }, [])
 
@@ -506,7 +512,7 @@ export default function DashboardPage() {
         <div className={styles.errorState}>
           <AlertCircle size={48} color="var(--error)" />
           <p>No se pudo cargar tu resumen. Probá de nuevo.</p>
-          <Button variant="secondary" size="sm" onClick={handleRetry}>Reintentar</Button>
+          <Button variant="secondary" size="sm" shape="pill" onClick={handleRetry}>Reintentar</Button>
         </div>
       </div>
     )
@@ -523,7 +529,7 @@ export default function DashboardPage() {
       ) : (
         data && (
           <BalanceCard
-            className={esCelular ? styles.balanceCardInHero : styles.balanceCardTopRow}
+            className={`${esCelular ? styles.balanceCardInHero : styles.balanceCardTopRow} ${styles.contentIn}`}
             moneda={moneda}
             onToggleMoneda={handleToggleMoneda}
             tieneBilleterasUsd={tieneBilleterasUsd}
@@ -554,40 +560,46 @@ export default function DashboardPage() {
 
   const bannersContent = (
     <>
-      {!usuario?.telefono_verificado && !bannerDismissed && (
-        <div className={`${styles.whatsappBanner} ${esCelular ? styles.whatsappBannerHero : ''}`}>
-          <Link to="/auth/verificar-telefono" className={styles.whatsappBannerMainLink}>
-            <div className={`${styles.whatsappBannerIconBox} ${esCelular ? styles.whatsappBannerIconBoxHero : ''}`}>
-              <MessageSquare size={esCelular ? 14 : 16} className={styles.whatsappBannerIcon} />
-            </div>
-            <div className={styles.whatsappBannerText}>
-              <div className={styles.whatsappBannerTitleRow}>
-                <span className={styles.whatsappBannerTitle} title="Vinculá tu WhatsApp">Vinculá tu WhatsApp</span>
-                <span className={styles.whatsappBannerBadge}>Nuevo</span>
+      {!usuario?.telefono_verificado && (
+        <Collapsible open={!bannerDismissed}>
+          <div className={`${styles.whatsappBanner} ${esCelular ? styles.whatsappBannerHero : ''}`}>
+            <Link to="/auth/verificar-telefono" className={styles.whatsappBannerMainLink}>
+              <div className={`${styles.whatsappBannerIconBox} ${esCelular ? styles.whatsappBannerIconBoxHero : ''}`}>
+                <MessageSquare size={esCelular ? 14 : 16} className={styles.whatsappBannerIcon} />
               </div>
-              <p className={styles.whatsappBannerSubtitle}>
-                Registrá gastos al instante enviando audios o mensajes a tu asistente inteligente.
-              </p>
-            </div>
-            <div className={styles.whatsappBannerActionMobile}>
-              <span className={styles.whatsappBannerActionMobileText}>Vincular</span>
-              <ChevronRight size={14} className={styles.whatsappBannerArrow} />
-            </div>
-          </Link>
-          <div className={styles.whatsappBannerActionsDesktop}>
-            <ButtonLink to="/auth/verificar-telefono" variant="primary" size="sm" shape="pill">
-              Vincular ahora
-            </ButtonLink>
+              <div className={styles.whatsappBannerText}>
+                <div className={styles.whatsappBannerTitleRow}>
+                  <span className={styles.whatsappBannerTitle} title="Vinculá tu WhatsApp">Vinculá tu WhatsApp</span>
+                  <span className={styles.whatsappBannerBadge}>Nuevo</span>
+                </div>
+                <p className={styles.whatsappBannerSubtitle}>
+                  Registrá gastos al instante enviando audios o mensajes a tu asistente inteligente.
+                </p>
+              </div>
+              {esCelular && (
+                <div className={styles.whatsappBannerActionMobile}>
+                  <span className={styles.whatsappBannerActionMobileText}>Vincular</span>
+                  <ChevronRight size={14} className={styles.whatsappBannerArrow} />
+                </div>
+              )}
+            </Link>
+            {!esCelular && (
+              <div className={styles.whatsappBannerActionsDesktop}>
+                <ButtonLink to="/auth/verificar-telefono" variant="primary" size="sm" shape="pill">
+                  Vincular ahora
+                </ButtonLink>
+              </div>
+            )}
+            <IconButton
+              variant="close"
+              size="sm"
+              className={esCelular ? styles.whatsappBannerDismissHero : styles.whatsappBannerDismiss}
+              onClick={handleDismissBanner}
+              aria-label="Cerrar aviso"
+              title="Cerrar aviso"
+            />
           </div>
-          <IconButton
-            variant="close"
-            size="sm"
-            className={esCelular ? styles.whatsappBannerDismissHero : styles.whatsappBannerDismiss}
-            onClick={handleDismissBanner}
-            aria-label="Cerrar aviso"
-            title="Cerrar aviso"
-          />
-        </div>
+        </Collapsible>
       )}
 
       <AvisosConfianza
@@ -659,76 +671,70 @@ export default function DashboardPage() {
             <div className={`${styles.cardHeader} ${styles.cardHeaderWithToggle}`}>
               <div className={styles.cardTitleContainer}>
                 {selectedCategoria ? (
-                  <button
-                    type="button"
-                    className={styles.backBtn}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    leftIcon={<ArrowLeft size={16} />}
                     onClick={() => {
                       setSelectedCategoria(null)
                       setSubcategoriasData([])
                     }}
                     title="Volver a categorías"
                   >
-                    <ArrowLeft size={16} />
                     <span className={styles.cardTitle} title={selectedCategoria.nombre}>{selectedCategoria.nombre}</span>
-                  </button>
+                  </Button>
                 ) : (
                   <h3 className={styles.cardTitle}>Gastos por categoría</h3>
                 )}
               </div>
-              <div className={styles.currencyToggle} role="tablist" aria-label="Unidad de visualización">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={!showChartPercent}
-                  className={`${styles.currencyBtn} ${!showChartPercent ? styles.currencyBtnActive : ''}`}
-                  onClick={() => setShowChartPercent(false)}
-                >
-                  $
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={showChartPercent}
-                  className={`${styles.currencyBtn} ${showChartPercent ? styles.currencyBtnActive : ''}`}
-                  onClick={() => setShowChartPercent(true)}
-                >
-                  %
-                </button>
-              </div>
+              <SegmentedControl<'monto' | 'porcentaje'>
+                options={[
+                  { value: 'monto', label: '$' },
+                  { value: 'porcentaje', label: '%' },
+                ]}
+                value={showChartPercent ? 'porcentaje' : 'monto'}
+                onChange={(val) => setShowChartPercent(val === 'porcentaje')}
+                size="sm"
+                ariaLabel="Unidad de visualización"
+              />
             </div>
             <div className={styles.chartCardContent}>
               {selectedCategoria ? (
                 loadingSubcategorias ? (
                   <DashboardListSkeleton variant="categoria" count={4} />
                 ) : (
-                  <SubcategoriasChart 
-                    data={subcategoriasData} 
-                    showPercent={showChartPercent} 
-                    parentCategoryName={selectedCategoria.nombre}
-                    parentCategoryId={selectedCategoria.id}
-                    moneda={moneda}
-                  />
+                  <div key={`sub-${selectedCategoria.id}-${moneda}-${showChartPercent}`} className={styles.contentIn}>
+                    <SubcategoriasChart 
+                      data={subcategoriasData} 
+                      showPercent={showChartPercent} 
+                      parentCategoryName={selectedCategoria.nombre}
+                      parentCategoryId={selectedCategoria.id}
+                      moneda={moneda}
+                    />
+                  </div>
                 )
               ) : (
                 loading ? (
                   <DashboardListSkeleton variant="categoria" count={4} />
                 ) : (
-                  <CategoriasChart
-                    data={data?.gastos_por_categoria?.[moneda === 'ARS' ? 'ars' : 'usd'] ?? []}
-                    totalServidor={
-                      moneda === 'ARS'
-                        ? data?.gastos_por_categoria?.total_ars
-                        : data?.gastos_por_categoria?.total_usd
-                    }
-                    restoServidor={
-                      moneda === 'ARS'
-                        ? data?.gastos_por_categoria?.resto_ars
-                        : data?.gastos_por_categoria?.resto_usd
-                    }
-                    showPercent={showChartPercent}
-                    moneda={moneda}
-                    onSelectCategory={(id, nombre) => setSelectedCategoria({ id, nombre })}
-                  />
+                  <div key={`cat-${moneda}-${showChartPercent}`} className={styles.contentIn}>
+                    <CategoriasChart
+                      data={data?.gastos_por_categoria?.[moneda === 'ARS' ? 'ars' : 'usd'] ?? []}
+                      totalServidor={
+                        moneda === 'ARS'
+                          ? data?.gastos_por_categoria?.total_ars
+                          : data?.gastos_por_categoria?.total_usd
+                      }
+                      restoServidor={
+                        moneda === 'ARS'
+                          ? data?.gastos_por_categoria?.resto_ars
+                          : data?.gastos_por_categoria?.resto_usd
+                      }
+                      showPercent={showChartPercent}
+                      moneda={moneda}
+                      onSelectCategory={(id, nombre) => setSelectedCategoria({ id, nombre })}
+                    />
+                  </div>
                 )
               )}
             </div>
@@ -752,17 +758,17 @@ export default function DashboardPage() {
                 const pagosFiltrados = (data?.proximos_pagos ?? []).filter(p => p.moneda === moneda)
                 if (pagosFiltrados.length === 0) {
                   return (
-                    <div className={styles.dashboardEmptyState}>
-                      <div className={`${styles.dashboardEmptyIconWrap} ${styles.alDiaIconWrap}`}>
-                        <CheckCircle size={24} strokeWidth={1.75} />
-                      </div>
-                      <h4 className={styles.dashboardEmptyTitle}>Estás al día</h4>
-                    </div>
+                    <EmptyState
+                      variant="compact"
+                      icon={CheckCircle}
+                      title="Estás al día"
+                      className={styles.dashboardEmptyState}
+                    />
                   )
                 }
                 const topPagos = pagosFiltrados.length <= 6 ? pagosFiltrados : pagosFiltrados.slice(0, 5)
                 return (
-                  <div ref={pagosListRef} className={styles.list}>
+                  <div key={`pagos-${moneda}`} ref={pagosListRef} className={`${styles.list} ${styles.contentIn}`}>
                     {topPagos.map((p) => {
                       const isFactura = p.tipo === 'factura'
                       const isFacturaPagada = isFactura && p.estado_factura === 'pagada'
@@ -823,8 +829,14 @@ export default function DashboardPage() {
                               <p className={styles.itemSub}>{fechaTxt}</p>
                             )}
                           </div>
+                          <span className={styles.itemLeader} aria-hidden="true" />
                           <div className={styles.pagoRight}>
-                            <div className={styles.itemAmount}>{formatMonto(p.monto, p.moneda)}</div>
+                            <div className={styles.itemAmount}>
+                              <MontoFit
+                                completo={formatMonto(p.monto, p.moneda)}
+                                corto={formatMontoCorto(p.monto, p.moneda)}
+                              />
+                            </div>
                             {isFacturaPagada ? (
                               <span className={facturaStyles.pagadaBadge}>Pagada</span>
                             ) : isFacturaVencida ? (
@@ -861,13 +873,17 @@ export default function DashboardPage() {
         </WidgetErrorBoundary>
 
         {/* Col 2: ¿Cómo llegás a fin de mes? */}
-        {mostrarColumnaProyeccion && finDeMes?.tarjeta && (
+        {moneda === 'ARS' && !customRange && (loading || loadingFinDeMes) && !finDeMes ? (
+          <div className={styles.proyeccionSection}>
+            <InsightsCardSkeleton variant="finDeMes" />
+          </div>
+        ) : mostrarColumnaProyeccion && finDeMes?.tarjeta ? (
           <div className={styles.proyeccionSection}>
             <WidgetErrorBoundary title="¿Cómo llegás a fin de mes?">
               <FinDeMesCard tarjeta={finDeMes.tarjeta} />
             </WidgetErrorBoundary>
           </div>
-        )}
+        ) : null}
       </div>
 
       {/* ── Bottom Row: Últimos Movimientos (ancho completo) ─────────────── */}
@@ -895,7 +911,7 @@ export default function DashboardPage() {
                   )
                 }
                 return (
-                  <div ref={movsListRef} className={styles.list}>
+                  <div key={`movs-${moneda}`} ref={movsListRef} className={`${styles.list} ${styles.contentIn}`}>
                     {movsFiltrados.map((m) => {
                       const isMeta = Boolean(
                         m.movimiento_meta_id ||
@@ -950,6 +966,7 @@ export default function DashboardPage() {
                               </span>
                             </p>
                           </div>
+                          <span className={styles.itemLeader} aria-hidden="true" />
                           {(() => {
                             const isEspejoReintegro = Boolean(
                               m.iconos?.includes('reintegro') ||
@@ -975,7 +992,10 @@ export default function DashboardPage() {
                             return (
                               <div className={`${styles.itemAmount} ${amountColorClass}`}>
                                 <span className={styles.amountValue}>
-                                  {sign}{formatMonto(Math.abs(m.monto), m.moneda)}
+                                  <MontoFit
+                                    completo={`${sign}${formatMonto(Math.abs(m.monto), m.moneda)}`}
+                                    corto={`${sign}${formatMontoCorto(Math.abs(m.monto), m.moneda)}`}
+                                  />
                                 </span>
                                 {!isEspejoReintegro && m.reintegro && (() => {
                                   const { monto: rMonto, estado: rEstado, fecha_recibido: rFecha } = m.reintegro

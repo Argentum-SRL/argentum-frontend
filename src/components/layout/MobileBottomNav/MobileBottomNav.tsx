@@ -18,6 +18,7 @@ import {
   MoreHorizontal,
   type LucideIcon,
 } from '@/components/ui/icons'
+import { triggerHapticTick, triggerHapticToggle } from '@/utils/haptics'
 import styles from './MobileBottomNav.module.css'
 
 interface NavItemConfig {
@@ -40,16 +41,6 @@ const SCRUB_THRESHOLD_PX = 7
 /** Resistencia elástica progresiva tipo Apple al arrastrar más allá de los bordes */
 function rubberband(overshoot: number, dimension: number, constant = 0.35): number {
   return (overshoot * dimension * constant) / (dimension + constant * Math.abs(overshoot))
-}
-
-function triggerHaptic(durationMs = 6): void {
-  if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-    try {
-      navigator.vibrate(durationMs)
-    } catch {
-      // Ignorar en navegadores sin permiso o soporte de vibración
-    }
-  }
 }
 
 interface MobileBottomNavProps {
@@ -213,7 +204,7 @@ export const MobileBottomNav: FC<MobileBottomNavProps> = ({ isMoreOpen, onToggle
     if (slot !== drag.currentSlot) {
       drag.currentSlot = slot
       setScrubIndex(slot)
-      triggerHaptic(6)
+      triggerHapticTick()
     }
   }, [getClosestSlot])
 
@@ -273,7 +264,7 @@ export const MobileBottomNav: FC<MobileBottomNavProps> = ({ isMoreOpen, onToggle
       e.preventDefault()
       return
     }
-    triggerHaptic(6)
+    triggerHapticTick()
     if (isMoreOpen) {
       onToggleMore()
     }
@@ -284,7 +275,7 @@ export const MobileBottomNav: FC<MobileBottomNavProps> = ({ isMoreOpen, onToggle
       e.preventDefault()
       return
     }
-    triggerHaptic(8)
+    triggerHapticToggle()
     onToggleMore()
   }, [onToggleMore])
 

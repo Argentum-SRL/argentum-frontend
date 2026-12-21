@@ -1,26 +1,15 @@
 import React, { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, useId } from 'react'
 import { createPortal } from 'react-dom'
 import { Clock, AlertCircle } from '@/components/ui/icons'
-import { WheelPicker, WheelPickerWrapper, type WheelPickerOption } from '@ncdai/react-wheel-picker'
-import '@ncdai/react-wheel-picker/style.css'
+import { WheelPicker, type WheelPickerOption } from '@/components/ui/WheelPicker'
 import Modal from '@/components/ui/Modal/Modal'
+import { useAnimatedPresence } from '@/hooks/useAnimatedPresence'
+import { POPOVER_EXIT_MS } from '@/utils/motionTimings'
 import { useDevolverFoco } from '@/hooks/useDevolverFoco'
 import { useViewport } from '@/hooks/useViewport'
 import styles from './TimeInput.module.css'
 
-const WHEEL_DRAG_SENSITIVITY = 6
-const WHEEL_SCROLL_SENSITIVITY = 10
 const VIEWPORT_MARGIN = 12
-
-const triggerHapticFeedback = () => {
-  if (typeof window !== 'undefined' && 'vibrate' in navigator) {
-    try {
-      navigator.vibrate(12)
-    } catch {
-      // Ignorar si no está soportado
-    }
-  }
-}
 
 export interface TimeInputProps {
   value: string // Formato "HH:mm"
@@ -60,12 +49,22 @@ export const TimeInput: React.FC<TimeInputProps> = ({
   const [open, setOpen] = useState(false)
   useDevolverFoco(open)
   const { esCelular: isMobile } = useViewport()
+  const {
+    shouldRender: shouldRenderPopover,
+    isClosing: isClosingPopover,
+    onAnimationEnd: onPopoverAnimationEnd,
+  } = useAnimatedPresence(open && !isMobile, POPOVER_EXIT_MS + 60)
   const [selectedHour, setSelectedHour] = useState<number>(horaNum)
   const [selectedMinute, setSelectedMinute] = useState<number>(minutoNum)
   const [prevValue, setPrevValue] = useState(value)
 
   const wrapperRef = useRef<HTMLDivElement>(null)
   const popoverRef = useRef<HTMLDivElement>(null)
+  const hourColRef = useRef<HTMLDivElement>(null)
+  const minuteColRef = useRef<HTMLDivElement>(null)
+
+  const hourLabelId = `${inputId}-wheel-hour`
+  const minuteLabelId = `${inputId}-wheel-minute`
 
   // Sincronizar estado interno si cambia externamente (patrón recomendado por React sin useEffect)
   if (value !== prevValue) {
@@ -92,12 +91,14 @@ export const TimeInput: React.FC<TimeInputProps> = ({
 
     const spaceBelow = window.innerHeight - triggerRect.bottom - VIEWPORT_MARGIN
     const spaceAbove = triggerRect.top - VIEWPORT_MARGIN
-    const rawTop = (spaceBelow >= popoverHeight || spaceBelow >= spaceAbove)
+    const opensBelow = spaceBelow >= popoverHeight || spaceBelow >= spaceAbove
+    const rawTop = opensBelow
       ? triggerRect.bottom + 6
       : triggerRect.top - popoverHeight - 6
     const maxTop = Math.max(VIEWPORT_MARGIN, window.innerHeight - VIEWPORT_MARGIN - popoverHeight)
     const top = Math.max(VIEWPORT_MARGIN, Math.min(rawTop, maxTop))
 
+    popover.dataset.placement = opensBelow ? 'bottom' : 'top'
     popover.style.top = `${top}px`
     popover.style.left = `${left}px`
     popover.style.visibility = 'visible'
@@ -154,16 +155,14 @@ export const TimeInput: React.FC<TimeInputProps> = ({
     return Array.from({ length: 24 }, (_, i) => ({
       value: i,
       label: String(i).padStart(2, '0'),
-      textValue: String(i).padStart(2, '0'),
     }))
   }, [])
 
-  // Generar opciones de minutos (00 a 59 con intervalos de 5 o 1)
+  // Generar opciones de minutos (00 a 59)
   const minuteOptions: WheelPickerOption<number>[] = useMemo(() => {
     return Array.from({ length: 60 }, (_, i) => ({
       value: i,
       label: String(i).padStart(2, '0'),
-      textValue: String(i).padStart(2, '0'),
     }))
   }, [])
 
@@ -175,12 +174,10 @@ export const TimeInput: React.FC<TimeInputProps> = ({
   }, [onChange])
 
   const handleHourChange = useCallback((h: number) => {
-    triggerHapticFeedback()
     commitChange(h, selectedMinute)
   }, [commitChange, selectedMinute])
 
   const handleMinuteChange = useCallback((m: number) => {
-    triggerHapticFeedback()
     commitChange(selectedHour, m)
   }, [commitChange, selectedHour])
 
@@ -195,40 +192,36 @@ export const TimeInput: React.FC<TimeInputProps> = ({
   const pickerContent = (
     <div className={styles.wheelPickerContainer}>
       <div className={styles.wheelHeaderLabels}>
-        <span className={styles.wheelHeaderLabel}>Hora</span>
-        <span className={styles.wheelHeaderLabel}>Minutos</span>
+        <span id={hourLabelId} className={styles.wheelHeaderLabel}>Hora</span>
+        <span id={minuteLabelId} className={styles.wheelHeaderLabel}>Minutos</span>
       </div>
 
-      <WheelPickerWrapper className={styles.wheelWrapper}>
+      <div className={styles.wheelWrapper}>
         <WheelPicker
           value={selectedHour}
-          onValueChange={handleHourChange}
+          onChange={handleHourChange}
           options={hourOptions}
-          dragSensitivity={WHEEL_DRAG_SENSITIVITY}
-          scrollSensitivity={WHEEL_SCROLL_SENSITIVITY}
-          optionItemHeight={38}
-          visibleCount={15}
-          classNames={{
-            optionItem: styles.wheelOptionItem,
-            highlightWrapper: styles.wheelHighlightWrapper,
-            highlightItem: styles.wheelHighlightItem,
+          ariaLabel="Hora"
+          ariaLabelledBy={hourLabelId}
+          listboxRef={hourColRef}
+          onNavigateColumn={(dir) => {
+            if (dir === 'next') minuteColRef.current?.focus()
           }}
+          disabled={disabled}
         />
         <WheelPicker
           value={selectedMinute}
-          onValueChange={handleMinuteChange}
+          onChange={handleMinuteChange}
           options={minuteOptions}
-          dragSensitivity={WHEEL_DRAG_SENSITIVITY}
-          scrollSensitivity={WHEEL_SCROLL_SENSITIVITY}
-          optionItemHeight={38}
-          visibleCount={15}
-          classNames={{
-            optionItem: styles.wheelOptionItem,
-            highlightWrapper: styles.wheelHighlightWrapper,
-            highlightItem: styles.wheelHighlightItem,
+          ariaLabel="Minutos"
+          ariaLabelledBy={minuteLabelId}
+          listboxRef={minuteColRef}
+          onNavigateColumn={(dir) => {
+            if (dir === 'prev') hourColRef.current?.focus()
           }}
+          disabled={disabled}
         />
-      </WheelPickerWrapper>
+      </div>
 
       <div className={styles.pickerFooter}>
         <button type="button" className={styles.nowBtn} onClick={handleNow}>
@@ -282,16 +275,23 @@ export const TimeInput: React.FC<TimeInputProps> = ({
       {name && <input type="hidden" name={name} value={displayText} />}
 
       {/* Popover Desktop */}
-      {open && !isMobile && typeof document !== 'undefined' &&
+      {shouldRenderPopover && !isMobile && typeof document !== 'undefined' &&
         createPortal(
-          <div ref={popoverRef} className={styles.popover}>
+          <div
+            ref={popoverRef}
+            className={styles.popover}
+            data-closing={isClosingPopover ? 'true' : undefined}
+            onAnimationEnd={onPopoverAnimationEnd}
+            role="dialog"
+            aria-label="Seleccionar hora"
+          >
             {pickerContent}
           </div>,
           document.body
         )}
 
       {/* Bottom Sheet Mobile */}
-      {open && isMobile && (
+      {isMobile && (
         <Modal
           isOpen={open}
           onClose={() => setOpen(false)}

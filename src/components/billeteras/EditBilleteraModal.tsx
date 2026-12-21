@@ -9,10 +9,10 @@ import {
 } from '@/components/ui/icons'
 import type { Billetera, EntidadTasa } from '@/types'
 import { getBankById, findBankByNombre, getBankLogoUrl, getInitials } from '@/lib/utils/billeteras.utils'
-import type { BankDefinition } from '@/lib/constants/banks'
+import { getBankAccentColors, type BankDefinition } from '@/lib/constants/banks'
 import styles from './EditBilleteraModal.module.css'
 import Modal from '@/components/ui/Modal/Modal'
-import { TextoConAyuda, Field, SelectInput, Button, IconButton, ModalFooter, Switch, type SelectOption } from '@/components/ui'
+import { TextoConAyuda, Field, SelectInput, Button, IconButton, ModalFooter, Switch, Collapsible, type SelectOption } from '@/components/ui'
 import { AYUDAS } from '@/data/ayudas'
 import billeteraService, { type DatosDeCuenta } from '@/services/billetera.service'
 import { todayLocal } from '@/components/transacciones/pasosTransaccion'
@@ -63,17 +63,22 @@ function EditLogo({
   const [hasError, setHasError] = useState(false)
   const url = bank ? getBankLogoUrl(bank.logoPath) : ''
   const id = bank ? bank.id : esEfectivo ? 'efectivo' : 'custom'
+  const accent = getBankAccentColors(id)
+  const accentStyle = {
+    '--bank-color-light': accent.light,
+    '--bank-color-dark': accent.dark,
+  } as React.CSSProperties
 
   if (url && !hasError) {
     return (
-      <div 
-        className={styles.bankPreviewLogo} 
-        data-bank={id}
+      <div
+        className={styles.bankPreviewLogo}
+        style={accentStyle}
       >
-        <img 
-          src={url} 
-          alt={bank?.nombre || customNombre || 'Billetera'} 
-          className={styles.bankPreviewLogoImg} 
+        <img
+          src={url}
+          alt={bank?.nombre || customNombre || 'Billetera'}
+          className={styles.bankPreviewLogoImg}
           onError={() => setHasError(true)}
         />
       </div>
@@ -82,9 +87,9 @@ function EditLogo({
 
   const init = getInitials(bank ? bank.nombre : (customNombre || 'Mi'))
   return (
-    <div 
-      className={styles.bankPreviewLogo} 
-      data-bank={id}
+    <div
+      className={styles.bankPreviewLogo}
+      style={accentStyle}
     >
       <span className={styles.bankPreviewLogoInitials}>{init}</span>
     </div>
@@ -343,6 +348,8 @@ export default function EditBilleteraModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
+      closeOnOverlayClick={!isSubmitting}
+      closeOnEscape={!isSubmitting}
       showHeader={false}
       noPadding
       autoHeight
@@ -454,6 +461,7 @@ export default function EditBilleteraModal({
               variant="close"
               size="md"
               onClick={onClose}
+              disabled={isSubmitting}
               aria-label="Cerrar"
             />
           </div>
@@ -594,8 +602,9 @@ export default function EditBilleteraModal({
             </div>
 
             {/* Contenido desplegable de Opciones avanzadas */}
-            {!billetera.es_efectivo && !cuenta.plazoFijo && opcionesAvanzadasOpen && (
-              <div className={styles.opcionesAvanzadasContent} data-modal-block>
+            {!billetera.es_efectivo && !cuenta.plazoFijo && (
+              <Collapsible open={opcionesAvanzadasOpen}>
+                <div className={styles.opcionesAvanzadasContent} data-modal-block>
                 {/* 1. Selector Nivel de tasa (solo si la entidad tiene niveles) */}
                 {tieneNiveles && (
                   <div className={styles.advancedField} data-modal-field>
@@ -645,22 +654,23 @@ export default function EditBilleteraModal({
                     className={styles.tnaField}
                   />
                   {tna.trim() !== '' && tasaAutoHoy != null && entidadSeleccionada && (
-                    <p className={styles.usarAutomaticaText}>
-                      La tasa de hoy de {entidadSeleccionada.nombre} es {tasaAutoHoy}%.
-                      <button
-                        type="button"
-                        className={styles.usarAutomaticaBtn}
+                    <div className={styles.usarAutomaticaText}>
+                      <span>La tasa de hoy de {entidadSeleccionada.nombre} es {tasaAutoHoy}%.</span>
+                      <Button
+                        variant="ghost"
+                        size="sm"
                         onClick={() => {
                           dispatch({ type: 'SET_FIELD', field: 'tna', value: '' })
                           dispatch({ type: 'SET_FIELD', field: 'tnaTouched', value: true })
                         }}
                       >
                         Usar la automática
-                      </button>
-                    </p>
+                      </Button>
+                    </div>
                   )}
                 </div>
               </div>
+              </Collapsible>
             )}
 
             {/* Advertencia si ya hay una principal */}

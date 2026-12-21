@@ -10,6 +10,10 @@
   color: var(--text);
 }
 
+.codeFieldGroup {
+  margin-bottom: var(--space-2xl);
+}
+
 .label {
   font-size: 0.8125rem;
   font-weight: 500;
@@ -33,7 +37,7 @@
   letter-spacing: 0.5em;
   text-align: center;
   outline: none;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition: border-color var(--motion-fast), box-shadow var(--motion-fast);
 }
 
 :global([data-theme="dark"]) .codeInput,
@@ -72,6 +76,10 @@
   box-shadow: var(--elevation-focus-error);
 }
 
+.codeInputShake {
+  animation: argentumShake var(--motion-base) var(--ease-out);
+}
+
 /* ── Shared ──────────────────────────────────── */
 .error {
   display: flex;
@@ -83,36 +91,16 @@
   color: var(--error);
   margin-bottom: 16px;
   text-align: center;
+  animation: argentumErrorIn var(--motion-content) var(--ease-out) backwards;
 }
 
 .errorIcon {
   flex-shrink: 0;
 }
 
-/* ── Back button ─────────────────────────────── */
-.backBtn {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 4px;
+/* ── Back button wrapper ─────────────────────── */
+.backWrap {
   margin-bottom: 16px;
-  font-size: 0.8125rem;
-  color: var(--text-3);
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0;
-  transition: color 0.15s;
-}
-
-.backBtn::before {
-  content: '';
-  position: absolute;
-  inset: -13px -6px;
-}
-
-.backBtn:hover {
-  color: var(--text-2);
 }
 
 /* ── Resend / countdown ──────────────────────── */
@@ -124,28 +112,6 @@
 .countdown {
   font-size: 0.8125rem;
   color: var(--text-3);
-}
-
-.resendBtn {
-  position: relative;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--primary);
-  background: none;
-  border: none;
-  cursor: pointer;
-  transition: opacity 0.15s;
-}
-
-.resendBtn::before {
-  content: '';
-  position: absolute;
-  inset: -13px -6px;
-}
-
-.resendBtn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
 }
 
 /* ── Missing email fallback ──────────────────── */
@@ -161,10 +127,6 @@
 }
 
 @media (max-width: 767.98px) {
-  .backBtn {
-    display: none;
-  }
-
   .subtitle {
     font-size: 0.8125rem;
     margin-bottom: var(--space-lg);
@@ -188,17 +150,12 @@
   .resendWrap {
     margin-top: 12px;
   }
-
-  .resendBtn {
-    font-weight: 600;
-    touch-action: manipulation;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .codeInput,
-  .backBtn,
-  .resendBtn {
+  .codeInputShake,
+  .error {
     transition: none;
     animation: none;
   }

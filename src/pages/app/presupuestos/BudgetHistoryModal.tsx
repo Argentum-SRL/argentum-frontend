@@ -4,9 +4,9 @@ import {
   AlertCircle 
 } from '@/components/ui/icons'
 import Modal from '@/components/ui/Modal/Modal'
-import { Button, EmptyState, IconButton, Skeleton } from '@/components/ui'
+import { Button, EmptyState, IconButton, MontoFit, Skeleton } from '@/components/ui'
 import type { Presupuesto, PeriodoPresupuesto } from '@/types'
-import { formatMonto, formatFechaCorta } from '@/utils/format'
+import { formatMonto, formatMontoCorto, formatFechaCorta } from '@/utils/format'
 import styles from './BudgetHistoryModal.module.css'
 
 interface BudgetHistoryModalProps {
@@ -83,7 +83,7 @@ export default function BudgetHistoryModal({
               description="Aún no hay historial para este presupuesto."
             />
           ) : (
-            <div className={styles.historyList}>
+            <div key="history-loaded" className={styles.historyList}>
               {historial.map(h => (
                 <HistoryItem 
                   key={h.id} 
@@ -109,7 +109,8 @@ function HistoryItem({ h, moneda }: { h: PeriodoPresupuesto, moneda: 'ARS' | 'US
       // Small delay to ensure the modal is open before animating
       const t = setTimeout(() => {
         if (barRef.current) {
-          barRef.current.style.width = `${Math.min(h.porcentaje_usado, 100)}%`
+          const pct = Math.max(0, Math.min(h.porcentaje_usado, 100))
+          barRef.current.style.transform = `translateX(calc(-100% + ${pct}%))`
           barRef.current.style.backgroundColor = color
         }
       }, 100)
@@ -135,8 +136,18 @@ function HistoryItem({ h, moneda }: { h: PeriodoPresupuesto, moneda: 'ARS' | 'US
         
         <div className={styles.stats}>
           <div className={styles.amounts}>
-            <span className={styles.usedAmount}>{formatMonto(h.monto_usado, moneda)}</span>
-            <span className={styles.limitAmount}>de {formatMonto(h.monto_limite, moneda)}</span>
+            <span className={styles.usedAmount}>
+              <MontoFit
+                completo={formatMonto(h.monto_usado, moneda)}
+                corto={formatMontoCorto(h.monto_usado, moneda)}
+              />
+            </span>
+            <span className={styles.limitAmount}>
+              <MontoFit
+                completo={`de ${formatMonto(h.monto_limite, moneda)}`}
+                corto={`de ${formatMontoCorto(h.monto_limite, moneda)}`}
+              />
+            </span>
           </div>
           <span className={styles.percent}>{h.porcentaje_usado.toFixed(0)}%</span>
         </div>

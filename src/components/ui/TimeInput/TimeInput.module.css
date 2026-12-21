@@ -49,6 +49,11 @@
   background: var(--surface-alt);
 }
 
+:global([data-theme="dark"]) .input:hover:not(:disabled):not(:focus):not(.inputError),
+:global(.dark) .input:hover:not(:disabled):not(:focus):not(.inputError) {
+  background: var(--surface-hover);
+}
+
 .input:focus {
   outline: none;
   border-color: var(--primary);
@@ -94,6 +99,7 @@
   align-items: flex-start;
   gap: var(--space-xs);
   min-width: 0;
+  animation: argentumErrorIn var(--motion-content) var(--ease-out);
 }
 
 .errorIcon {
@@ -115,7 +121,7 @@
 .popover {
   position: fixed;
   z-index: var(--z-popover-top);
-  background: var(--surface);
+  background: var(--surface-elevated);
   border: none;
   border-radius: 20px;
   box-shadow: var(--elevation-md);
@@ -126,12 +132,29 @@
   overflow: hidden;
   box-sizing: border-box;
   visibility: hidden;
+  transform-origin: top center;
+  animation: argentumPopoverIn var(--motion-popover) var(--ease-out);
+}
+
+.popover[data-placement="top"] {
+  transform-origin: bottom center;
+  animation: argentumPopoverInUp var(--motion-popover) var(--ease-out);
+}
+
+.popover[data-closing="true"] {
+  pointer-events: none;
+  animation: argentumPopoverOut var(--motion-popover-exit) var(--ease-out) forwards;
+}
+
+.popover[data-placement="top"][data-closing="true"] {
+  animation: argentumPopoverOutUp var(--motion-popover-exit) var(--ease-out) forwards;
 }
 
 :global([data-theme="dark"]) .popover,
 :global(.dark) .popover {
-  background: var(--surface-3);
   border: none;
+  box-shadow: var(--elevation-lg);
+  --wheel-highlight-bg: var(--surface-active);
 }
 
 /* ─── CONTENIDO DE HOJA INFERIOR ────────────────────────── */
@@ -169,51 +192,15 @@
   color: var(--text-3);
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  opacity: 0.85;
 }
 
 .wheelWrapper {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   width: 100%;
   gap: 12px;
   align-items: stretch;
-  justify-content: space-between;
   box-sizing: border-box;
-}
-
-.wheelOptionItem {
-  font-family: inherit;
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--text-3);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  letter-spacing: -0.01em;
-  -webkit-user-select: none;
-  -moz-user-select: none;
-  user-select: none;
-}
-
-.wheelHighlightWrapper {
-  background: var(--surface-alt);
-  border-radius: 12px;
-  border: 1px solid var(--border-control);
-  box-shadow: var(--elevation-xs);
-}
-
-.wheelHighlightItem {
-  font-family: inherit;
-  font-size: 17px;
-  font-weight: 700;
-  color: var(--text);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  letter-spacing: -0.01em;
-  -webkit-user-select: none;
-  -moz-user-select: none;
-  user-select: none;
 }
 
 /* ─── FOOTER ──────────────────────────────────────── */
@@ -261,6 +248,12 @@
   color: var(--text);
 }
 
+:global([data-theme="dark"]) .nowBtn:hover,
+:global(.dark) .nowBtn:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
 .nowBtn:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
@@ -305,5 +298,11 @@
   .nowBtn,
   .doneBtn {
     transition: none;
+  }
+
+  .popover,
+  .popover[data-closing="true"],
+  .errorMsg {
+    animation: none;
   }
 }

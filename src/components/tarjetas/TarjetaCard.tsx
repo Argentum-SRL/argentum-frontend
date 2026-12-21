@@ -37,11 +37,11 @@ const TarjetaCard: React.FC<TarjetaCardProps> = ({ tarjeta, billetera, onEdit, o
                      color.toUpperCase().includes('C5A028') ||
                      color.toLowerCase().includes('gold') ||
                      color.toLowerCase().includes('silver')
-  const textColor = isDarkText ? '#0f172a' : '#ffffff'
-  const borderLight = isDarkText ? 'rgba(0, 0, 0, 0.22)' : 'rgba(255, 255, 255, 0.35)'
-  const bgLight = isDarkText ? 'rgba(0, 0, 0, 0.08)' : 'rgba(255, 255, 255, 0.18)'
-  const btnHoverBg = isDarkText ? 'rgba(0, 0, 0, 0.16)' : 'rgba(255, 255, 255, 0.35)'
-  const btnHoverBorder = isDarkText ? 'rgba(0, 0, 0, 0.35)' : 'rgba(255, 255, 255, 0.55)'
+  const textColor = isDarkText ? 'var(--on-light-text)' : 'var(--on-dark-text)'
+  const borderLight = isDarkText ? 'var(--on-light-border)' : 'var(--on-dark-border)'
+  const bgLight = isDarkText ? 'var(--on-light-surface)' : 'var(--on-dark-surface)'
+  const btnHoverBg = isDarkText ? 'var(--on-light-surface-hover)' : 'var(--on-dark-surface-hover)'
+  const btnHoverBorder = isDarkText ? 'var(--on-light-border)' : 'var(--on-dark-border)'
 
   const handleCardClick = () => {
     if (isShrunk || isFlipping) return

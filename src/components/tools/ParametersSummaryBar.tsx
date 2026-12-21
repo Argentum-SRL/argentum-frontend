@@ -1,11 +1,12 @@
 import React from 'react';
 import { Pencil, Check, type LucideIcon } from '@/components/ui/icons';
-import { Button } from '@/components/ui';
+import { Button, MontoFit } from '@/components/ui';
 import styles from './ToolsComponents.module.css';
 
 export interface SummaryItem {
   label: string;
   value: string;
+  valorCorto?: string;
 }
 
 interface ParametersSummaryBarProps {
@@ -30,39 +31,27 @@ export const ParametersSummaryBar: React.FC<ParametersSummaryBarProps> = ({
       {/* ── Stepper Line (if enabled) ── */}
       {showStepper && (
         <div className={styles.stepperTrack}>
-          <div
+          <button
+            type="button"
             className={`${styles.stepBadge} ${styles.stepBadgeDone}`}
             onClick={onEdit}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                onEdit();
-              }
-            }}
-            role="button"
-            tabIndex={0}
             title="Volver a modificar precio"
+            aria-label="01 Compra: volver a modificar precio"
           >
             <Check size={12} strokeWidth={3} />
             <span>01 Compra</span>
-          </div>
+          </button>
           <span className={styles.stepSeparator}>→</span>
-          <div
+          <button
+            type="button"
             className={`${styles.stepBadge} ${styles.stepBadgeDone}`}
             onClick={onEdit}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                onEdit();
-              }
-            }}
-            role="button"
-            tabIndex={0}
             title="Volver a modificar financiación"
+            aria-label="02 Financiación: volver a modificar financiación"
           >
             <Check size={12} strokeWidth={3} />
             <span>02 Financiación</span>
-          </div>
+          </button>
           <span className={styles.stepSeparator}>→</span>
           <div className={`${styles.stepBadge} ${styles.stepBadgeActive}`}>
             <span>03 Análisis</span>
@@ -82,7 +71,13 @@ export const ParametersSummaryBar: React.FC<ParametersSummaryBarProps> = ({
           {items.map((item, idx) => (
             <div key={idx} className={styles.summaryPill}>
               <span className={styles.summaryPillLabel}>{item.label}:</span>
-              <span className={styles.summaryPillValue}>{item.value}</span>
+              <span className={styles.summaryPillValue}>
+                {item.valorCorto ? (
+                  <MontoFit completo={item.value} corto={item.valorCorto} />
+                ) : (
+                  item.value
+                )}
+              </span>
             </div>
           ))}
         </div>

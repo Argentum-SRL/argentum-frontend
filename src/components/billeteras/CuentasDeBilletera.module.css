@@ -80,17 +80,6 @@
 
 /* ── Panel flotante Desktop (Cerámica / Obsidiana esmerilada) ───────────── */
 
-@keyframes panelEntrada {
-  from {
-    opacity: 0;
-    transform: translateY(-4px) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
 .panel {
   position: fixed;
   z-index: var(--z-popover-top);
@@ -111,7 +100,22 @@
   backdrop-filter: blur(24px) saturate(160%);
   overflow: hidden;
   box-sizing: border-box;
-  animation: panelEntrada var(--motion-fast) var(--ease-out);
+  transform-origin: top left;
+  animation: argentumPopoverIn var(--motion-popover) var(--ease-out);
+}
+
+.panel[data-placement="top"] {
+  transform-origin: bottom left;
+  animation: argentumPopoverInUp var(--motion-popover) var(--ease-out);
+}
+
+.panel[data-closing="true"] {
+  pointer-events: none;
+  animation: argentumPopoverOut var(--motion-popover-exit) var(--ease-out) forwards;
+}
+
+.panel[data-placement="top"][data-closing="true"] {
+  animation: argentumPopoverOutUp var(--motion-popover-exit) var(--ease-out) forwards;
 }
 
 .panel::before {
@@ -207,9 +211,15 @@
 
 .panelScroll {
   overflow-y: auto;
+  overflow-x: clip;
+  scrollbar-width: none;
   overscroll-behavior: contain;
   flex: 1 1 auto;
   min-height: 0;
+}
+
+.panelScroll::-webkit-scrollbar {
+  display: none;
 }
 
 /* ── Lista de cuentas (sin bordes ni ruido decorativo) ──────────────────── */
@@ -297,6 +307,7 @@
   font-weight: 500;
   line-height: 1.25;
   color: var(--text);
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -382,72 +393,8 @@
   border-top-color: rgba(var(--white-rgb), 0.06);
 }
 
-.btnAgregar,
-.btnSecundario {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 0 12px;
-  border: none;
-  border-radius: 10px;
-  background: transparent;
-  font: inherit;
-  font-size: 12.5px;
-  font-weight: 600;
-  cursor: pointer;
-  touch-action: manipulation;
-  user-select: none;
-  -webkit-user-select: none;
-  transition:
-    background-color var(--motion-fast) var(--ease-out),
-    color var(--motion-fast) var(--ease-out),
-    transform var(--motion-fast) var(--ease-out);
-}
-
-.btnAgregar::before,
-.btnSecundario::before {
-  content: '';
-  position: absolute;
-  inset: -4px 0;
-}
-
-.btnAgregar {
-  color: var(--text);
-}
-
-.agregarIcono {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: color-mix(in srgb, var(--cuentas-accent, var(--primary)) 82%, var(--text));
-}
-
-:global([data-theme="dark"]) .agregarIcono,
-:global(.dark) .agregarIcono {
-  color: color-mix(in srgb, var(--cuentas-accent, var(--primary)) 82%, var(--on-dark-text));
-}
-
-.btnSecundario {
+.accionSecundariaPos {
   margin-left: auto;
-  font-weight: 500;
-  color: var(--text-3);
-}
-
-.btnPeligro {
-  color: var(--text-3);
-}
-
-.btnAgregar:active,
-.btnSecundario:active {
-  transform: scale(0.97);
-}
-
-.btnAgregar:focus-visible,
-.btnSecundario:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
 }
 
 /* ── Sheet Móvil (usa Modal variant="sheet") ────────────────────────────── */
@@ -498,31 +445,6 @@
   :global(.dark) .opcionActual:hover {
     background: color-mix(in srgb, var(--cuentas-accent, var(--primary)) 16%, rgba(var(--white-rgb), 0.06));
   }
-
-  .btnAgregar:hover {
-    background: rgba(var(--border-rgb), 0.05);
-  }
-
-  :global([data-theme="dark"]) .btnAgregar:hover,
-  :global(.dark) .btnAgregar:hover {
-    background: rgba(var(--white-rgb), 0.06);
-  }
-
-  .btnSecundario:hover {
-    background: rgba(var(--border-rgb), 0.05);
-    color: var(--text);
-  }
-
-  :global([data-theme="dark"]) .btnSecundario:hover,
-  :global(.dark) .btnSecundario:hover {
-    background: rgba(var(--white-rgb), 0.06);
-    color: var(--text);
-  }
-
-  .btnPeligro:hover {
-    background: var(--error-bg);
-    color: var(--error);
-  }
 }
 
 @media (max-width: 767.98px) {
@@ -533,12 +455,6 @@
 
   .barraAcciones {
     padding-top: 8px;
-  }
-
-  .btnAgregar,
-  .btnSecundario {
-    min-height: 44px;
-    padding: 0 12px;
   }
 }
 
@@ -551,7 +467,7 @@
 
   :global([data-theme="dark"]) .panel,
   :global(.dark) .panel {
-    background: rgb(var(--surface-rgb));
+    background: var(--surface);
   }
 }
 
@@ -559,16 +475,13 @@
   .trigger,
   .chevron,
   .panel,
-  .opcion,
-  .btnAgregar,
-  .btnSecundario {
+  .panel[data-closing="true"],
+  .opcion {
     transition: none;
     animation: none;
   }
 
-  .opcion:active,
-  .btnAgregar:active,
-  .btnSecundario:active {
+  .opcion:active {
     transform: none;
   }
 }

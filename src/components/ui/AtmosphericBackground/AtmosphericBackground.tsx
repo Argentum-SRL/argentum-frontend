@@ -52,6 +52,7 @@ function TidalAtmosphereScene() {
         viewBox="0 0 1440 960"
         preserveAspectRatio="xMidYMid slice"
         fill="none"
+        overflow="visible"
       >
         <defs>
           {/* Gradiente principal de las Mareas de Luz */}
@@ -240,7 +241,7 @@ export interface AtmosphericBackgroundProps {
   fullScreen?: boolean
   centered?: boolean
   compensateBottomNav?: boolean
-  zIndex?: number
+  zIndex?: number | string
   className?: string
   style?: React.CSSProperties
   role?: string
@@ -347,7 +348,7 @@ export type AtmosphericLoadingProps = LunarLoadingProps
 export function AtmosphericLoading({
   text = 'Cada ciclo cuenta.',
   fullScreen = true,
-  zIndex = 50,
+  zIndex = 'var(--z-floating)',
   className,
   style,
 }: AtmosphericLoadingProps) {

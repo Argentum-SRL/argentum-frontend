@@ -1,9 +1,17 @@
 import React, { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { X } from '@/components/ui/icons'
+import { IconButton } from '../IconButton/IconButton'
+import { useAnimatedPresence } from '@/hooks/useAnimatedPresence'
 import { useDevolverFoco } from '@/hooks/useDevolverFoco'
 import { attachScrollFade } from '@/hooks/useScrollFade'
+import { useViewport } from '@/hooks/useViewport'
+import { triggerHapticToggle } from '@/utils/haptics'
+import { MODAL_EXIT_MS } from '@/utils/motionTimings'
+import { acquireBodyScrollLock } from '@/utils/bodyScrollLock'
+import { calcularDesplazamientoSwipe, debeCerrarPorSwipe } from './swipeSheet'
 import styles from './Modal.module.css'
+
+const MODAL_EXIT_FALLBACK_MS = MODAL_EXIT_MS + 60
 
 export interface ModalStepDots {
   total: number
@@ -28,8 +36,7 @@ export interface ModalProps {
   stepDots?: ModalStepDots
 }
 
-// Estado a nivel de módulo para modales apilados (bloqueo de scroll y Escape jerárquico)
-let openModalCount = 0
+// Estado a nivel de módulo para modales apilados (Escape jerárquico)
 const modalEscapeStack: Array<() => void> = []
 
 if (typeof window !== 'undefined') {
@@ -42,11 +49,18 @@ if (typeof window !== 'undefined') {
   })
 }
 
-const Modal: React.FC<ModalProps> = ({ 
-  isOpen, 
-  onClose, 
-  title, 
-  children, 
+interface ModalContentProps extends ModalProps {
+  isClosing: boolean
+  onAnimationEnd: (event?: React.AnimationEvent<HTMLElement>) => void
+}
+
+const ModalContent: React.FC<ModalContentProps> = ({
+  isOpen,
+  isClosing,
+  onAnimationEnd,
+  onClose,
+  title,
+  children,
   footer,
   size = 'md',
   variant = 'dialog',
@@ -62,18 +76,36 @@ const Modal: React.FC<ModalProps> = ({
   const containerRef = useRef<HTMLDivElement | null>(null)
   const contentRef = useRef<HTMLDivElement | null>(null)
   const dragStartYRef = useRef(0)
+  const dragStartTimeRef = useRef(0)
   const isDraggingSheetRef = useRef(false)
   const sheetDeltaYRef = useRef(0)
 
-  useDevolverFoco(isOpen)
+  const { esCelular } = useViewport()
+  const isBottomSheet = variant === 'sheet' || esCelular
+  const canSwipeDismiss = isBottomSheet && closeOnOverlayClick && typeof onClose === 'function'
+
+  // Limpia cualquier desplazamiento residual de swipe al reabrir o al finalizar el cierre
+  useEffect(() => {
+    const el = containerRef.current
+    if (!el) return
+    if (isOpen) {
+      el.style.removeProperty('--sheet-drag-y')
+      el.classList.remove(styles.sheetDragging, styles.sheetSnapBack)
+      isDraggingSheetRef.current = false
+      sheetDeltaYRef.current = 0
+    }
+  }, [isOpen])
 
   const handleSheetPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (variant !== 'sheet' || !closeOnOverlayClick || !e.isPrimary) return
+    if (!canSwipeDismiss || isClosing || !e.isPrimary) return
     isDraggingSheetRef.current = true
     dragStartYRef.current = e.clientY
+    dragStartTimeRef.current = Date.now()
     sheetDeltaYRef.current = 0
     if (containerRef.current) {
       containerRef.current.classList.remove(styles.sheetSnapBack)
+      containerRef.current.classList.add(styles.sheetDragging)
+      containerRef.current.style.setProperty('--sheet-drag-y', '0px')
     }
     try {
       e.currentTarget.setPointerCapture(e.pointerId)
@@ -84,9 +116,9 @@ const Modal: React.FC<ModalProps> = ({
 
   const handleSheetPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!isDraggingSheetRef.current || !containerRef.current) return
-    const deltaY = Math.max(0, e.clientY - dragStartYRef.current)
-    sheetDeltaYRef.current = deltaY
-    containerRef.current.style.transform = `translate3d(0, ${deltaY}px, 0)`
+    const dampedDelta = calcularDesplazamientoSwipe(e.clientY - dragStartYRef.current)
+    sheetDeltaYRef.current = dampedDelta
+    containerRef.current.style.setProperty('--sheet-drag-y', `${dampedDelta}px`)
   }
 
   const finishSheetDrag = (e: React.PointerEvent<HTMLDivElement>, cancelled: boolean) => {
@@ -101,35 +133,34 @@ const Modal: React.FC<ModalProps> = ({
     }
     const el = containerRef.current
     const finalDelta = sheetDeltaYRef.current
+    const elapsedMs = Date.now() - dragStartTimeRef.current
     sheetDeltaYRef.current = 0
     if (!el) return
 
-    if (!cancelled && finalDelta > 65) {
-      el.style.transform = ''
+    el.classList.remove(styles.sheetDragging)
+
+    if (!cancelled && canSwipeDismiss && debeCerrarPorSwipe(finalDelta, elapsedMs)) {
+      // Conserva --sheet-drag-y para que el keyframe de salida continúe desde el pixel soltado
+      el.style.setProperty('--sheet-drag-y', `${Math.max(0, finalDelta)}px`)
+      triggerHapticToggle()
       onClose()
     } else {
       el.classList.add(styles.sheetSnapBack)
-      el.style.transform = ''
+      el.style.setProperty('--sheet-drag-y', '0px')
     }
   }
 
   useEffect(() => {
     if (!isOpen) return
 
-    openModalCount++
-    if (openModalCount === 1) {
-      document.body.style.overflow = 'hidden'
-    }
+    const releaseScrollLock = acquireBodyScrollLock()
 
     if (closeOnEscape) {
       modalEscapeStack.push(onClose)
     }
 
     return () => {
-      openModalCount = Math.max(0, openModalCount - 1)
-      if (openModalCount === 0) {
-        document.body.style.overflow = 'unset'
-      }
+      releaseScrollLock()
 
       if (closeOnEscape) {
         const idx = modalEscapeStack.lastIndexOf(onClose)
@@ -222,14 +253,13 @@ const Modal: React.FC<ModalProps> = ({
     }
   }, [isOpen, noPadding])
 
-  if (!isOpen) return null
-
   const modalNode = (
     <div
       className={`${styles.overlay} ${variant === 'sheet' ? styles.sheetOverlay : ''}`}
+      data-closing={isClosing ? 'true' : undefined}
       role="presentation"
       tabIndex={-1}
-      onClick={closeOnOverlayClick ? onClose : undefined}
+      onClick={!isClosing && closeOnOverlayClick ? onClose : undefined}
     >
       <div 
         ref={containerRef}
@@ -240,15 +270,17 @@ const Modal: React.FC<ModalProps> = ({
           ${autoHeight ? styles.modalAuto : ''}
           ${className}
         `} 
+        data-closing={isClosing ? 'true' : undefined}
         onClick={e => e.stopPropagation()}
+        onAnimationEnd={onAnimationEnd}
         role="dialog"
         aria-modal="true"
         aria-label={ariaLabel}
         data-elevation-context="modal"
         tabIndex={-1}
       >
-        {/* Handle superior unificado para hojas inferiores (variant="sheet") */}
-        {variant === 'sheet' && (
+        {/* Handle superior unificado para bottom sheets (variant="sheet" o móvil) cuando se permite cerrar */}
+        {canSwipeDismiss && (
           <div
             className={styles.sheetHandle}
             aria-hidden="true"
@@ -281,14 +313,11 @@ const Modal: React.FC<ModalProps> = ({
         {showHeader && (
           <div className={styles.header}>
             <div className={styles.title}>{title}</div>
-            <button 
-              type="button"
-              className={styles.closeButton} 
+            <IconButton
+              variant="close"
               onClick={onClose}
               aria-label="Cerrar modal"
-            >
-              <X size={18} />
-            </button>
+            />
           </div>
         )}
         <div ref={contentRef} className={styles.content}>
@@ -306,6 +335,25 @@ const Modal: React.FC<ModalProps> = ({
   return typeof document !== 'undefined'
     ? createPortal(modalNode, document.body)
     : modalNode
+}
+
+const Modal: React.FC<ModalProps> = (props) => {
+  const { isOpen } = props
+  useDevolverFoco(isOpen)
+  const { shouldRender, isClosing, onAnimationEnd } = useAnimatedPresence(
+    isOpen,
+    MODAL_EXIT_FALLBACK_MS
+  )
+
+  if (!shouldRender) return null
+
+  return (
+    <ModalContent
+      {...props}
+      isClosing={isClosing}
+      onAnimationEnd={onAnimationEnd}
+    />
+  )
 }
 
 export default Modal

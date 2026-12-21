@@ -9,19 +9,8 @@
   box-shadow: var(--elevation-sm);
   width: 100%;
   min-width: 0;
-  animation: fadeIn 0.35s var(--ease-out);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  animation: argentumContentIn var(--motion-modal) var(--ease-out) backwards;
+  transition: transform var(--motion-base) var(--ease-out), box-shadow var(--motion-base) var(--ease-out);
 }
 
 .header {

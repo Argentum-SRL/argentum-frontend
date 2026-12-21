@@ -1,19 +1,39 @@
-@import "tailwindcss/base";
-@import "tailwindcss/components";
-@import "tailwindcss/utilities";
 @import "./styles/elevation.css";
 @import "./styles/tokens.css";
 
+/* ── Reset base mínimo (reemplazo explícito de Tailwind Preflight) ── */
 *,
 *::before,
 *::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+  border: 0 solid var(--border);
+}
+
+h1, h2, h3, h4, h5, h6,
+p, figure, blockquote, dl, dd {
+  margin: 0;
+}
+
+ol, ul, menu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: inherit;
+}
+
+table {
+  text-indent: 0;
+  border-color: inherit;
+  border-collapse: collapse;
 }
 
 html {
-  font-size: 16px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -29,35 +49,36 @@ body {
   background-color: var(--system-bar-bg, var(--html-bg));
 }
 
-img, svg, video {
+img, svg, video, canvas, audio, iframe, embed, object {
   display: block;
+}
+
+img, svg, video {
   max-width: 100%;
 }
 
-button svg,
-a svg,
-[role="button"] svg {
-  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+img, video {
+  height: auto;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  button:hover svg,
-  a:hover svg,
-  [role="button"]:hover svg {
-    will-change: transform;
-    transform: scale(1.12);
-  }
-}
-
-button:active svg,
-a:active svg,
-[role="button"]:active svg {
-  will-change: transform;
-  transform: scale(0.92);
-}
-
-input, button, textarea, select {
+button,
+input,
+optgroup,
+select,
+textarea {
   font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+
+button {
+  background-color: transparent;
+  background-image: none;
+}
+
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]) {
+  cursor: pointer;
 }
 
 p, h1, h2, h3, h4, h5, h6 {
@@ -69,10 +90,8 @@ p, h1, h2, h3, h4, h5, h6 {
   /* ── Superficies Light (identidad cálida marfil) ── */
   --html-bg: #F5F4F0;
   --page: #F5F4F0;
-  --bg: var(--page);
   --surface: #FFFFFF;
-  --surface-card: var(--surface);
-  --bg-card: var(--surface);
+  --surface-modal: #FFFFFF;
   --surface-2: #F9F8F5;
   --surface-alt: #ECEAE4;
   --surface-3: #FFFFFF;
@@ -94,34 +113,28 @@ p, h1, h2, h3, h4, h5, h6 {
   --primary-solid-hover: #1A3568;
   --primary-contrast: #FFFFFF;
   --primary-subtle: rgba(13, 32, 69, 0.08);
+  --primary-subtle-hover: rgba(13, 32, 69, 0.13);
   --primary-border: rgba(13, 32, 69, 0.22);
-  --silver: #606C80;
-  --silver-dark: var(--text-3);
+  --silver: #5B6678;
   --secondary: #1A3D28;
   --gold: #8A6500;
   --warning: #7A5900;
   --warning-text: #7A5900;
   --warning-bg: rgba(122, 89, 0, 0.09);
   --warning-border: rgba(122, 89, 0, 0.28);
-  --amber: var(--warning);
   --info: #1D4ED8;
   --info-bg: rgba(29, 78, 216, 0.09);
-  --info-border: rgba(29, 78, 216, 0.26);
 
   /* ── Tipografía Light (>= 4.5:1 en todas las superficies) ── */
   --text: #0A0D12;
-  --text-1: #0A0D12;
   --text-2: #52565F;
-  --text-secondary: #52565F;
   --text-3: #5C6069;
-  --text-muted: #62666F;
 
   /* ── Semánticos de estado Light ── */
   --error: #C0392B;
   --error-bg: #FDEDEC;
   --error-border: rgba(192, 57, 43, 0.28);
   --error-rgb: 192, 57, 43;
-  --danger: var(--error);
   --success: #167343;
   --success-solid: #047857;
   --success-bg: #EAFAF1;
@@ -135,11 +148,9 @@ p, h1, h2, h3, h4, h5, h6 {
   --chart-balance: #0D2045;
   --chart-avg: #7A5900;
   --chart-nominal: #64748B;
-  --chart-real: #167343;
   --chart-cursor: rgba(13, 32, 69, 0.05);
-  --chart-track: #ECEAE4;
-  --chart-muted-bar: #94A3B8;
-  --chart-accent-a-start: #FF8A65;
+  --chart-muted-bar: #64748B;
+  --chart-accent-a-start: #EA580C;
   --chart-accent-a-end: #E65100;
   --chart-accent-b-start: #94A3B8;
   --chart-accent-b-end: #64748B;
@@ -147,7 +158,6 @@ p, h1, h2, h3, h4, h5, h6 {
 
   /* ── Bordes Light ── */
   --border: #E2E0D8;
-  --border-color: var(--border);
   --border-subtle: rgba(13, 32, 69, 0.06);
   --border-rgb: 13, 32, 69;
   --border-hover: #C5C2B8;
@@ -179,19 +189,18 @@ p, h1, h2, h3, h4, h5, h6 {
   --on-light-text: #0F172A;
   --on-light-muted: rgba(15, 23, 42, 0.70);
   --on-light-surface: rgba(15, 23, 42, 0.12);
+  --on-light-surface-hover: rgba(15, 23, 42, 0.18);
   --on-light-border: rgba(15, 23, 42, 0.14);
-  --on-light-success: #059669;
-  --on-light-warning: #D97706;
+  --on-light-success: #046C4E;
+  --on-light-warning: #92400E;
   --glass-surface: rgba(255, 255, 255, 0.86);
   --glass-border: rgba(13, 32, 69, 0.10);
-  --indigo: #4F46E5;
   --indigo-bg: rgba(79, 70, 229, 0.10);
   --indigo-border: rgba(79, 70, 229, 0.24);
   --purple: #7C3AED;
-  --purple-bg: rgba(124, 58, 237, 0.10);
-  --purple-border: rgba(124, 58, 237, 0.25);
+  --skeleton-base: var(--surface-alt);
+  --skeleton-shimmer: var(--surface);
   --loading-bg: #FAF7F2;
-  --loading-text: #0D2045;
   --card-preview-dark-bg: #0F172A;
   --card-preview-light-bg: #F8FAFC;
   --card-preview-light-text: #1E293B;
@@ -209,104 +218,93 @@ p, h1, h2, h3, h4, h5, h6 {
 :root[data-theme="dark"],
 .dark,
 [data-theme="dark"] {
-  /* ── Superficies Dark (escala escalonada Midnight Slate) ── */
-  --html-bg: #0B0F17;
-  --page: #0B0F17;
-  --bg: var(--page);
-  --surface: #131924;
-  --surface-card: var(--surface);
-  --bg-card: var(--surface);
-  --surface-2: #192130;
-  --surface-alt: #20293A;
-  --surface-3: #263145;
-  --surface-elevated: #1D2535;
-  --surface-hover: rgba(255, 255, 255, 0.05);
-  --surface-active: rgba(255, 255, 255, 0.09);
-  --overlay-backdrop: rgba(4, 7, 13, 0.72);
+  /* ── Superficies Dark (sistema "Tinta Nocturna y Plata") ── */
+  --html-bg: #0B0D13;
+  --page: #0B0D13;
+  --surface: #12151E;
+  --surface-alt: #151923;
+  --surface-modal: #161A24;
+  --surface-2: #1B202D;
+  --surface-elevated: #1D2230;
+  --surface-3: #1D2230;
+  --surface-hover: #242A3B;
+  --surface-active: #2B3246;
+  --overlay-backdrop: rgba(5, 7, 13, 0.62);
 
   /* ── Placa de contraste para logos externos oscuros en modo oscuro ── */
   --logo-plate-bg: rgba(255, 255, 255, 0.92);
   --logo-plate-border: rgba(255, 255, 255, 0.16);
 
   /* ── Acentos y marca Dark (WCAG 2.2 AA) ── */
-  --primary: #5E97E8;
-  --primary-light: #7EB0F2;
-  --primary-dark: #2B518A;
-  --primary-rgb: 94, 151, 232;
-  --primary-solid: #2563EB;
-  --primary-solid-hover: #1D4ED8;
+  --primary: #7AA8F8;
+  --primary-light: #93B9FA;
+  --primary-dark: #2F63BF;
+  --primary-rgb: 122, 168, 248;
+  --primary-solid: #376FD1;
+  --primary-solid-hover: #2F63BF;
   --primary-contrast: #FFFFFF;
-  --primary-subtle: rgba(94, 151, 232, 0.14);
-  --primary-border: rgba(94, 151, 232, 0.34);
-  --silver: #A8B4C5;
-  --silver-dark: var(--text-3);
-  --secondary: #38B86A;
-  --gold: #E5B82A;
-  --warning: #E5B82A;
-  --warning-text: #E5B82A;
-  --warning-bg: rgba(229, 184, 42, 0.14);
-  --warning-border: rgba(229, 184, 42, 0.34);
-  --amber: var(--warning);
-  --info: #60A5FA;
-  --info-bg: rgba(96, 165, 250, 0.14);
-  --info-border: rgba(96, 165, 250, 0.34);
+  --primary-subtle: rgba(122, 168, 248, 0.16);
+  --primary-subtle-hover: rgba(122, 168, 248, 0.22);
+  --primary-border: rgba(122, 168, 248, 0.30);
+  --silver: #A3AEBF;
+  --secondary: #34C78A;
+  --gold: #EAB64D;
+  --warning: #EAB64D;
+  --warning-text: #EAB64D;
+  --warning-bg: rgba(234, 182, 77, 0.14);
+  --warning-border: rgba(234, 182, 77, 0.28);
+  --info: #69B3F8;
+  --info-bg: rgba(105, 179, 248, 0.14);
 
-  /* ── Tipografía Dark (>= 4.5:1 en todas las superficies) ── */
-  --text: #E6ECF2;
-  --text-1: #E6ECF2;
-  --text-2: #B2BDCE;
-  --text-secondary: #B2BDCE;
-  --text-3: #9BA9BD;
-  --text-muted: #95A4B8;
+  /* ── Tipografía Dark (>= 4.5:1 en todas las superficies, incluso sobre #1D2230) ── */
+  --text: #F0F3F8;
+  --text-2: #A3AEBF;
+  --text-3: #8692A6;
 
   /* ── Semánticos de estado Dark ── */
-  --error: #F87171;
-  --error-bg: rgba(248, 113, 113, 0.14);
-  --error-border: rgba(248, 113, 113, 0.34);
-  --error-rgb: 248, 113, 113;
-  --danger: var(--error);
-  --success: #2ECC71;
+  --error: #F27474;
+  --error-bg: rgba(242, 116, 116, 0.14);
+  --error-border: rgba(242, 116, 116, 0.28);
+  --error-rgb: 242, 116, 116;
+  --success: #34C78A;
   --success-solid: #047857;
-  --success-bg: rgba(46, 204, 113, 0.14);
-  --success-border: rgba(46, 204, 113, 0.34);
+  --success-bg: rgba(52, 199, 138, 0.14);
+  --success-border: rgba(52, 199, 138, 0.28);
 
   /* ── Gráficos y visualización de datos Dark ── */
-  --chart-grid: rgba(203, 213, 225, 0.14);
-  --chart-axis: #B2BDCE;
+  --chart-grid: rgba(210, 224, 248, 0.10);
+  --chart-axis: #A3AEBF;
   --chart-income: #34D399;
   --chart-expense: #F87171;
-  --chart-balance: #5E97E8;
+  --chart-balance: #7AA8F8;
   --chart-avg: #E5B82A;
   --chart-nominal: #94A3B8;
-  --chart-real: #34D399;
-  --chart-cursor: rgba(255, 255, 255, 0.07);
-  --chart-track: #1E2738;
-  --chart-muted-bar: #475569;
+  --chart-cursor: rgba(210, 224, 248, 0.06);
+  --chart-muted-bar: #64748B;
   --chart-accent-a-start: #FFAB91;
   --chart-accent-a-end: #FF7043;
   --chart-accent-b-start: #64748B;
-  --chart-accent-b-end: #475569;
+  --chart-accent-b-end: #64748B;
   --chart-subs: #A78BFA;
 
-  /* ── Bordes Dark ── */
-  --border: rgba(148, 163, 184, 0.08);
-  --border-color: var(--border);
-  --border-subtle: rgba(148, 163, 184, 0.05);
-  --border-rgb: 203, 213, 225;
-  --border-hover: rgba(203, 213, 225, 0.22);
+  /* ── Bordes Dark (divisores internos sutiles, sin marcos perimetrales claros) ── */
+  --border: rgba(210, 224, 248, 0.08);
+  --border-subtle: rgba(210, 224, 248, 0.05);
+  --border-rgb: 210, 224, 248;
+  --border-hover: rgba(210, 224, 248, 0.16);
 
   /* ── Canales RGB, switches, superficies sobre fondos oscuros/claros y héroes Dark ── */
-  --success-rgb: 46, 204, 113;
-  --warning-rgb: 229, 184, 42;
-  --info-rgb: 96, 165, 250;
+  --success-rgb: 52, 199, 138;
+  --warning-rgb: 234, 182, 77;
+  --info-rgb: 105, 179, 248;
   --white-rgb: 255, 255, 255;
-  --ink-rgb: 230, 236, 242;
-  --surface-rgb: 19, 25, 36;
-  --page-rgb: 11, 15, 23;
+  --ink-rgb: 240, 243, 248;
+  --surface-rgb: 18, 21, 30;
+  --page-rgb: 11, 13, 19;
   --auth-hero-rgb: 6, 13, 29;
   --dashboard-hero-rgb: 8, 16, 30;
   /* Contraste >= 3.0:1 en reposo apagado sobre --surface y --surface-2 en oscuro (WCAG 1.4.11) */
-  --switch-track: rgba(148, 163, 184, 0.60);
+  --switch-track: rgba(163, 174, 191, 0.62);
   --switch-thumb: #FFFFFF;
   --autofill-bg: var(--surface-2);
   --on-dark-text: #FFFFFF;
@@ -322,20 +320,19 @@ p, h1, h2, h3, h4, h5, h6 {
   --on-light-text: #0F172A;
   --on-light-muted: rgba(15, 23, 42, 0.70);
   --on-light-surface: rgba(15, 23, 42, 0.12);
+  --on-light-surface-hover: rgba(15, 23, 42, 0.18);
   --on-light-border: rgba(15, 23, 42, 0.14);
-  --on-light-success: #059669;
-  --on-light-warning: #D97706;
-  --glass-surface: rgba(19, 25, 36, 0.86);
-  --glass-border: rgba(255, 255, 255, 0.10);
-  --indigo: #818CF8;
+  --on-light-success: #046C4E;
+  --on-light-warning: #92400E;
+  --glass-surface: rgba(18, 21, 30, 0.78);
+  --glass-border: transparent;
   --indigo-bg: rgba(129, 140, 248, 0.14);
-  --indigo-border: rgba(129, 140, 248, 0.34);
+  --indigo-border: rgba(129, 140, 248, 0.30);
   --purple: #A78BFA;
-  --purple-bg: rgba(167, 139, 250, 0.16);
-  --purple-border: rgba(167, 139, 250, 0.34);
-  --loading-bg: #060B14;
-  --loading-text: #E6ECF2;
-  --card-preview-dark-bg: #0F172A;
+  --skeleton-base: #1B202D;
+  --skeleton-shimmer: #242A3B;
+  --loading-bg: #0B0D13;
+  --card-preview-dark-bg: #12151E;
   --card-preview-light-bg: #F8FAFC;
   --card-preview-light-text: #1E293B;
   --card-preview-light-muted: #64748B;
@@ -357,7 +354,7 @@ p, h1, h2, h3, h4, h5, h6 {
 
 html {
   transition:
-    color 0.2s ease;
+    color var(--motion-content) var(--ease-out);
 }
 
 * {
@@ -368,26 +365,6 @@ html {
 body {
   background-color: var(--system-bar-bg, var(--page));
   color: var(--text);
-}
-
-@keyframes float-slow {
-  0%, 100% { transform: translateY(0px) rotate(0deg); }
-  50%       { transform: translateY(-12px) rotate(3deg); }
-}
-
-@keyframes float-medium {
-  0%, 100% { transform: translateY(0px) rotate(0deg); }
-  50%       { transform: translateY(-8px) rotate(-2deg); }
-}
-
-@keyframes mic-breathe {
-  0%, 100% { transform: scale(1);    opacity: 0.2; }
-  50%       { transform: scale(1.6); opacity: 0; }
-}
-
-@keyframes typing-dot {
-  0%, 60%, 100% { transform: translateY(0);    opacity: 0.4; }
-  30%           { transform: translateY(-4px); opacity: 1; }
 }
 
 @keyframes argentumBreathe {
@@ -401,12 +378,157 @@ body {
   }
 }
 
+/* Keyframes canónicos compartidos para popovers, dropdowns y menús flotantes */
+@keyframes argentumPopoverIn {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes argentumPopoverInUp {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes argentumPopoverOut {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.94) translateY(-8px);
+  }
+}
+
+@keyframes argentumPopoverOutUp {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.94) translateY(8px);
+  }
+}
+
+/* Entrada limpia entre shells principales (Auth <-> App / Onboarding) */
+@keyframes argentumShellEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Sacudida horizontal única para validaciones de error en formularios */
+@keyframes argentumShake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20%, 60% {
+    transform: translateX(-4px);
+  }
+  40%, 80% {
+    transform: translateX(4px);
+  }
+}
+
+/* Entrada sutil de mensajes de error inline (role="alert") */
+@keyframes argentumErrorIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Entrada suave de contenido real al resolver skeletons o estados vacíos/error */
+@keyframes argentumContentIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Entrada suave de buscadores móviles expandibles (100% GPU) */
+@keyframes argentumSearchIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Giro continuo unificado para spinners CSS donde no aplique LunarLoader */
+@keyframes argentumSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Swap sutil de íconos (ej. copiar -> tilde) en --motion-popover --ease-out */
+@keyframes argentumSwapIn {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Micro-pulso discreto (sin rebote, R06 = 0) cuando una meta alcanza el 100% */
+@keyframes argentumGoalComplete {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.argentum-content-in {
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
+}
+
 /* Sistema centralizado de fundido sumamente fino (4px-6px) gobernado por detección real de overflow */
 [data-scroll-fade="y"],
 [data-scroll-fade="y-sm"] {
   --fade-top: 0px;
   --fade-bottom: 0px;
-  transition: --fade-top 120ms ease, --fade-bottom 120ms ease;
+  transition: --fade-top var(--motion-fast) var(--ease-out), --fade-bottom var(--motion-fast) var(--ease-out);
   -webkit-mask-image: linear-gradient(
     to bottom,
     transparent 0px,
@@ -447,7 +569,7 @@ body {
 [data-scroll-fade="x-sm"] {
   --fade-left: 0px;
   --fade-right: 0px;
-  transition: --fade-left 120ms ease, --fade-right 120ms ease;
+  transition: --fade-left var(--motion-fast) var(--ease-out), --fade-right var(--motion-fast) var(--ease-out);
   -webkit-mask-image: linear-gradient(
     to right,
     transparent 0px,
@@ -496,14 +618,15 @@ body {
 
 /* Hide scrollbars globally across all browsers while retaining scroll functionality */
 ::-webkit-scrollbar {
-  display: none !important;
+  display: none;
 }
 html, body, * {
-  -ms-overflow-style: none !important;
+  -ms-overflow-style: none;
 }
 
 @supports (scrollbar-width: none) {
   html, body, * {
+    /* Cubre BalanceCard (excepción intocable) para mantener scrollbars 100% invisibles */
     scrollbar-width: none !important;
   }
 }
@@ -535,22 +658,8 @@ select:-webkit-autofill:focus,
 select:-webkit-autofill:active {
   -webkit-box-shadow: 0 0 0 1000px var(--autofill-bg) inset !important;
   -webkit-text-fill-color: var(--text) !important;
-  caret-color: var(--text) !important;
-  transition: background-color 5000s ease-in-out 0s;
-}
-
-@media (max-width: 767.98px) {
-  html, body {
-    overflow-x: hidden;
-    max-width: 100%;
-  }
-
-  /* Prevenir auto-zoom de iOS Safari en campos de formulario (requiere mínimo 16px, excluyendo inputs de monto hero) */
-  input:not([type="checkbox"]):not([type="radio"]):not([class*="montoHero"]):not([class*="Hero"]),
-  select,
-  textarea {
-    font-size: 16px !important;
-  }
+  caret-color: var(--text);
+  transition: background-color 5000s var(--ease-move) 0s;
 }
 
 /* ── Crisp, High-Definition SVG Vector Rendering & Micro-interactions ── */
@@ -564,22 +673,40 @@ svg {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* 2. Base transition for standalone static SVGs (excluding motion icons which use framer-motion) */
+/* 2. Base transform-origin para SVGs estáticos */
 svg:not(.animate-spin):not([data-no-animate]) {
   transform-origin: center center;
 }
 
-/* 3. Subtle active click press sensation on interactive buttons */
-button:active svg:not(.animate-spin):not([data-no-animate]),
-a:active svg:not(.animate-spin):not([data-no-animate]),
-[role="button"]:active svg:not(.animate-spin):not([data-no-animate]),
-[class*="btn"]:active svg:not(.animate-spin):not([data-no-animate]),
-[class*="Btn"]:active svg:not(.animate-spin):not([data-no-animate]) {
-  transform: scale(0.92);
-  transition: transform 0.08s ease;
+@media (max-width: 767.98px) {
+  html, body {
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
+  /* Prevenir auto-zoom de iOS Safari en campos de formulario (requiere mínimo 16px, excluyendo inputs de monto hero) */
+  input:not([type="checkbox"]):not([type="radio"]):not([class*="montoHero"]):not([class*="Hero"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  @keyframes argentumShellEnter {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  .argentum-content-in {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
   html,
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -593,26 +720,18 @@ a:active svg:not(.animate-spin):not([data-no-animate]),
     transition: none;
     animation: none;
   }
-  button svg,
-a svg,
-[role="button"] svg,
-input:-webkit-autofill,
-input:-webkit-autofill:hover,
-input:-webkit-autofill:focus,
-input:-webkit-autofill:active,
-textarea:-webkit-autofill,
-textarea:-webkit-autofill:hover,
-textarea:-webkit-autofill:focus,
-textarea:-webkit-autofill:active,
-select:-webkit-autofill,
-select:-webkit-autofill:hover,
-select:-webkit-autofill:focus,
-select:-webkit-autofill:active,
-button:active svg:not(.animate-spin):not([data-no-animate]),
-a:active svg:not(.animate-spin):not([data-no-animate]),
-[role="button"]:active svg:not(.animate-spin):not([data-no-animate]),
-[class*="btn"]:active svg:not(.animate-spin):not([data-no-animate]),
-[class*="Btn"]:active svg:not(.animate-spin):not([data-no-animate]){
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  input:-webkit-autofill:active,
+  textarea:-webkit-autofill,
+  textarea:-webkit-autofill:hover,
+  textarea:-webkit-autofill:focus,
+  textarea:-webkit-autofill:active,
+  select:-webkit-autofill,
+  select:-webkit-autofill:hover,
+  select:-webkit-autofill:focus,
+  select:-webkit-autofill:active {
     transition: none;
     animation: none;
   }

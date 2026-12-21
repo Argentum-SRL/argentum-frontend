@@ -123,6 +123,7 @@ function DoubleCheckIcon() {
       height="10"
       viewBox="0 0 16 10"
       fill="none"
+      overflow="visible"
       className={styles.readTicks}
       aria-hidden="true"
     >
@@ -151,6 +152,7 @@ function VerifiedBadge() {
       height="14"
       viewBox="0 0 18 18"
       fill="none"
+      overflow="visible"
       className={styles.verifiedBadge}
       aria-hidden="true"
     >
@@ -171,7 +173,7 @@ function VerifiedBadge() {
 
 function BackChevronIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" overflow="visible" className={styles.svgIcon} aria-hidden="true">
       <path d="M15 18l-6-6 6-6" />
     </svg>
   )
@@ -179,7 +181,7 @@ function BackChevronIcon() {
 
 function VideoCallIcon() {
   return (
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" overflow="visible" className={styles.svgIcon} aria-hidden="true">
       <rect x="2.5" y="6" width="13.5" height="12" rx="3" />
       <path d="M16 10.2l4.8-2.8a.8.8 0 0 1 1.2.7v7.8a.8.8 0 0 1-1.2.7L16 13.8" />
     </svg>
@@ -188,7 +190,7 @@ function VideoCallIcon() {
 
 function VoiceCallIcon() {
   return (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" overflow="visible" className={styles.svgIcon} aria-hidden="true">
       <path d="M21 16.4v2.8a1.9 1.9 0 0 1-2.1 1.9 18.8 18.8 0 0 1-8.2-2.9 18.5 18.5 0 0 1-5.7-5.7A18.8 18.8 0 0 1 2.1 4.2 1.9 1.9 0 0 1 4 2.1h2.8a1.9 1.9 0 0 1 1.9 1.6c.1.9.3 1.8.6 2.6a1.9 1.9 0 0 1-.4 2l-1.2 1.2a15.2 15.2 0 0 0 5.7 5.7l1.2-1.2a1.9 1.9 0 0 1 2-.4c.8.3 1.7.5 2.6.6a1.9 1.9 0 0 1 1.8 2.2z" />
     </svg>
   )
@@ -196,7 +198,7 @@ function VoiceCallIcon() {
 
 function PlusIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" aria-hidden="true">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" overflow="visible" className={styles.svgIcon} aria-hidden="true">
       <path d="M12 5v14M5 12h14" />
     </svg>
   )
@@ -204,7 +206,7 @@ function PlusIcon() {
 
 function StickerIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" overflow="visible" className={styles.svgIcon} aria-hidden="true">
       <path d="M15.5 3H8.5C5.5 3 3 5.5 3 8.5v7C3 18.5 5.5 21 8.5 21h4.6a2.4 2.4 0 0 0 1.7-.7l5.5-5.5a2.4 2.4 0 0 0 .7-1.7V8.5C21 5.5 18.5 3 15.5 3z" />
       <path d="M14 20.8v-4.3A2.5 2.5 0 0 1 16.5 14h4.3" />
     </svg>
@@ -213,7 +215,7 @@ function StickerIcon() {
 
 function CameraIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" overflow="visible" className={styles.svgIcon} aria-hidden="true">
       <path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.3-1.8a1.5 1.5 0 0 1 1.2-.6h2.8a1.5 1.5 0 0 1 1.2.6L15.9 6h1.6A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5v-8z" />
       <circle cx="12" cy="12.5" r="3.2" />
     </svg>
@@ -222,7 +224,7 @@ function CameraIcon() {
 
 function MicIcon() {
   return (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" overflow="visible" className={styles.svgIcon} aria-hidden="true">
       <rect x="9" y="2.5" width="6" height="11.5" rx="3" fill="currentColor" />
       <path d="M5.5 11a6.5 6.5 0 0 0 13 0" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" />
       <path d="M12 17.5v3.2M9.2 20.7h5.6" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" />
@@ -237,6 +239,7 @@ function BubbleTail({ side }: { side: 'user' | 'bot' }) {
       height="15"
       viewBox="0 0 12 15"
       fill="none"
+      overflow="visible"
       className={side === 'user' ? styles.tailUser : styles.tailBot}
       aria-hidden="true"
     >
@@ -292,7 +295,7 @@ function ChatBubble({ msg }: { msg: Msg }) {
             </span>
             <div className={styles.waveformWrap} aria-hidden="true">
               <span className={styles.scrubberDot} />
-              <svg width="116" height="20" viewBox="0 0 116 20" className={styles.audioBars}>
+              <svg width="116" height="20" viewBox="0 0 116 20" overflow="visible" className={styles.audioBars} aria-hidden="true">
                 {WAVEFORM_BARS.map((h, i) => (
                   <rect
                     key={i}

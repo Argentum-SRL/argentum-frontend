@@ -55,56 +55,10 @@
   overflow-wrap: break-word;
 }
 
-.subtitleDesktop {
-  display: none;
-}
-
-.subtitleMobile {
-  display: inline;
-}
-
 .headerActions {
   display: flex;
   align-items: center;
   gap: 8px;
-}
-
-.btnGhost {
-  position: relative;
-  background: transparent;
-  color: var(--text-2);
-  border: none;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  padding: 8px 12px;
-  border-radius: 8px;
-  transition: background-color 150ms ease, color 150ms ease;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  box-sizing: border-box;
-}
-
-.btnGhost::before {
-  content: '';
-  position: absolute;
-  inset: -6px 0;
-}
-
-.btnGhost:hover {
-  background: var(--surface-alt);
-  color: var(--text);
-}
-
-.btnGhostActive {
-  background: var(--surface-alt);
-  color: var(--primary);
-}
-
-.btnIcon {
-  flex-shrink: 0;
 }
 
 /* ── Grilla con Escenario y Panel Lateral ── */
@@ -144,14 +98,7 @@
   max-width: 100%;
   min-width: 0;
   box-sizing: border-box;
-}
-
-.fraseDesktop {
-  display: none;
-}
-
-.fraseMobile {
-  display: block;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 /* ── Mobile Controls Bar (Filtros + Descargar, como en Transacciones) ── */
@@ -170,39 +117,10 @@
   gap: 8px;
 }
 
-.mobileFilterBtn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 36px;
-  padding: 0 var(--control-pad-x);
-  border-radius: 9999px;
-  color: var(--primary);
-  background: var(--surface-alt);
-  border: none;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: var(--elevation-xs);
-  user-select: none;
-  transition: background-color 150ms ease, color 150ms ease;
-}
-
-.mobileFilterBtn::before {
-  content: '';
-  position: absolute;
-  inset: -5px 0;
-}
-
-.mobileFilterBtn:active {
-  transform: scale(0.97);
-}
-
 /* ── Sección de Tarjeta Activa ── */
 .cardSection {
   width: 100%;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 @media (max-width: 767.98px) {
@@ -211,19 +129,6 @@
   }
 
   .headerActions {
-    display: none;
-  }
-
-  .btnGhost {
-    width: 44px;
-    height: 44px;
-    min-height: 44px;
-    min-width: 44px;
-    padding: 0;
-    justify-content: center;
-  }
-
-  .btnText {
     display: none;
   }
 }
@@ -237,36 +142,12 @@
     font-size: 26px;
   }
 
-  .subtitleDesktop {
-    display: inline;
-  }
-
-  .subtitleMobile {
-    display: none;
-  }
-
   .layoutGrid {
     gap: var(--module-gap-desktop, 24px);
   }
 
-  .tabsMobileOnly {
-    display: none;
-  }
-
   .stageColumn {
     gap: var(--module-gap-desktop, 24px);
-  }
-
-  .fraseDesktop {
-    display: block;
-  }
-
-  .fraseMobile {
-    display: none;
-  }
-
-  .mobileControlsBar {
-    display: none;
   }
 }
 
@@ -281,8 +162,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .btnGhost,
-  .mobileFilterBtn {
+  .summarySection,
+  .cardSection {
     transition: none;
+    animation: none;
   }
 }

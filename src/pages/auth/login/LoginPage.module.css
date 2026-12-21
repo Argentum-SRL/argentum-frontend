@@ -15,12 +15,17 @@
   font-weight: 700;
 }
 
+.formShake {
+  animation: argentumShake var(--motion-base) var(--ease-out);
+}
+
 .errorContainer {
   margin-bottom: 16px;
   text-align: center;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  animation: argentumErrorIn var(--motion-content) var(--ease-out) backwards;
 }
 
 .error {
@@ -103,7 +108,7 @@
   color: var(--primary);
   text-decoration: none;
   font-weight: 500;
-  transition: opacity 0.15s;
+  transition: opacity var(--motion-fast) var(--ease-out);
 }
 
 .forgotLink::before {
@@ -160,7 +165,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .forgotLink {
+  .forgotLink,
+  .formShake,
+  .errorContainer {
     transition: none;
     animation: none;
   }

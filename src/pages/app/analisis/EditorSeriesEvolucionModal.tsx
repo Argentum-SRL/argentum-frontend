@@ -11,20 +11,8 @@ import type {
 } from '@/services/analisis.service'
 import { formatMonto } from '@/utils/format'
 import { getCategoriaColor, getSubcategoriaColor } from '@/lib/utils/categoriaColores'
+import { PALETA_SERIES_EVOLUCION, obtenerColorSerieEvolucion } from '@/styles/chartPalette'
 import styles from './EditorSeriesEvolucionModal.module.css'
-
-const PALETA_SERIES_EVOLUCION = [
-  '#2563EB', // Azul real
-  '#10B981', // Esmeralda
-  '#F59E0B', // Ámbar
-  '#8B5CF6', // Violeta
-  '#EC4899', // Rosa
-  '#06B6D4', // Cian
-  '#F97316', // Naranja
-  '#14B8A6', // Teal
-  '#6366F1', // Índigo
-  '#84CC16', // Lima
-]
 
 interface EditorSeriesEvolucionModalProps {
   isOpen: boolean
@@ -59,8 +47,8 @@ export default function EditorSeriesEvolucionModal({
 
   const nextColorFor = (currentList: SerieEvolucionPersonalizada[]): string => {
     const used = new Set(currentList.map((s) => s.color))
-    const available = PALETA_SERIES_EVOLUCION.find((c) => !used.has(c))
-    return available ?? PALETA_SERIES_EVOLUCION[currentList.length % PALETA_SERIES_EVOLUCION.length]
+    const available = PALETA_SERIES_EVOLUCION.find((c) => !used.has(c.cssVar))
+    return available ? available.cssVar : obtenerColorSerieEvolucion(currentList.length).cssVar
   }
 
   const toggleCategoriaCompleta = (cat: AnalisisCategoriaItem) => {
@@ -236,7 +224,6 @@ export default function EditorSeriesEvolucionModal({
             <Button
               variant="secondary"
               size="sm"
-              shape="pill"
               onClick={() => onChangeSeries([])}
             >
               Ver Ingresos y Egresos

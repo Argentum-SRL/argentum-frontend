@@ -7,7 +7,7 @@
 .modalRoot {
   width: 100%;
   max-width: 100%;
-  background: var(--surface);
+  background: var(--surface-modal);
   display: flex;
   flex-direction: column;
   position: relative;
@@ -22,7 +22,7 @@
   gap: var(--stepdot-gap);
   padding: var(--space-lg) var(--modal-pad-x) var(--space-xs);
   flex-shrink: 0;
-  background: var(--surface);
+  background: var(--surface-modal);
   position: relative;
   z-index: 10;
 }
@@ -30,7 +30,7 @@
 .dot {
   height: 6px;
   border-radius: 3px;
-  transition: width 300ms ease, background 300ms ease;
+  transition: opacity var(--motion-base) var(--ease-out), background-color var(--motion-base) var(--ease-out);
 }
 
 .dotActive {
@@ -56,35 +56,12 @@
 }
 
 .slide {
-  position: absolute;
-  inset: 0;
   display: flex;
   flex-direction: column;
-  transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1), opacity 300ms ease, visibility 300ms;
-}
-
-.slideVisible {
-  position: relative;
+  width: 100%;
   flex: 1 1 auto;
   min-height: 0;
-  transform: translateX(0);
-  opacity: 1;
-  pointer-events: all;
-  visibility: visible;
-}
-
-.slideExitLeft {
-  transform: translateX(-100%);
-  opacity: 0;
-  pointer-events: none;
-  visibility: hidden;
-}
-
-.slideEnterRight {
-  transform: translateX(100%);
-  opacity: 0;
-  pointer-events: none;
-  visibility: hidden;
+  overflow: hidden;
 }
 
 /* ─────────────────────────────────────────────────────────────────────────── */
@@ -145,12 +122,18 @@
   line-height: 1.2;
   white-space: nowrap; /* nowrap-ok: chip de filtro en tira horizontal desplazable */
   cursor: pointer;
-  border: 1px solid transparent;
+  border: none;
   background: var(--surface-alt);
   color: var(--text-2);
   font-family: inherit;
   flex-shrink: 0;
-  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+  box-shadow: var(--elevation-none);
+  transition: background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out);
+}
+
+.categoryChip:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 .categoryChip::before {
@@ -161,40 +144,31 @@
 }
 
 .categoryChip:hover {
-  background: var(--surface);
+  background: var(--surface-2);
   color: var(--text);
-  border-color: var(--border);
+  box-shadow: var(--elevation-xs);
 }
 
 .categoryChipActive {
   background: var(--primary-solid);
   color: var(--primary-contrast);
-  border-color: var(--primary-solid);
   font-weight: 600;
+  box-shadow: var(--elevation-sm);
 }
 
 .categoryChipActive:hover {
-  background: var(--primary-solid);
+  background: var(--primary-solid-hover);
   color: var(--primary-contrast);
-  border-color: var(--primary-solid);
+  box-shadow: var(--elevation-sm);
 }
 
 /* Cuerpo scrolleable del picker */
 .pickerBody {
   flex: 1;
   overflow-y: auto;
-  overflow-x: hidden;
+  overflow-x: clip;
   padding: 16px var(--modal-pad-x) var(--modal-footer-gap);
   scroll-padding-block: var(--scroll-fade-v);
-}
-
-.pickerBody::-webkit-scrollbar {
-  width: 4px;
-}
-
-.pickerBody::-webkit-scrollbar-thumb {
-  background: var(--surface-alt);
-  border-radius: 4px;
 }
 
 /* Secciones de catálogo */
@@ -242,7 +216,7 @@
   text-align: left;
   width: 100%;
   box-sizing: border-box;
-  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+  transition: border-color var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out);
 }
 
 .pickerCard:hover {
@@ -254,12 +228,6 @@
 .pickerCard:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 1px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .pickerCard:hover {
-    transform: translateY(-1px);
-  }
 }
 
 .pickerCard:active {
@@ -286,7 +254,7 @@
   justify-content: center;
   flex-shrink: 0;
   background: var(--logo-plate-bg);
-  border: none;
+  border: 1px solid var(--logo-plate-border);
   border-radius: 10px;
   padding: 2px;
   box-sizing: border-box;
@@ -386,7 +354,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+  transition: border-color var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
   font-family: inherit;
 }
 
@@ -394,48 +362,6 @@
   border-color: var(--primary);
   background-color: var(--surface-alt);
   color: var(--text);
-}
-
-/* Sin resultados */
-.noResults {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 8px;
-  padding: 40px 20px;
-}
-
-.noResultsText {
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--text);
-  margin: 0;
-}
-
-.noResultsSub {
-  font-size: 13px;
-  color: var(--text-2);
-  margin: 0;
-}
-
-.customBtn {
-  margin-top: 8px;
-  min-height: 44px;
-  padding: var(--space-md) var(--space-xl);
-  border-radius: 12px;
-  background: var(--primary-solid);
-  color: var(--primary-contrast);
-  font-size: 13px;
-  font-weight: 600;
-  border: none;
-  cursor: pointer;
-  transition: opacity 120ms ease;
-  font-family: inherit;
-}
-
-.customBtn:hover {
-  opacity: 0.88;
 }
 
 /* ─────────────────────────────────────────────────────────────────────────── */
@@ -453,20 +379,11 @@
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
-  overflow-x: hidden;
+  overflow-x: clip;
   display: flex;
   flex-direction: column;
   padding: 0;
   scroll-padding-block: var(--scroll-fade-v);
-}
-
-.formBody::-webkit-scrollbar {
-  width: 4px;
-}
-
-.formBody::-webkit-scrollbar-thumb {
-  background: var(--surface-alt);
-  border-radius: 4px;
 }
 
 /* Header del form */
@@ -525,6 +442,7 @@
   font-weight: 700;
   color: var(--text);
   line-height: 1.2;
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -536,7 +454,7 @@
   align-items: center;
   justify-content: center;
   color: var(--text-3);
-  transition: color 120ms ease;
+  transition: color var(--motion-fast) var(--ease-out);
   flex-shrink: 0;
 }
 
@@ -569,7 +487,7 @@
   min-width: 80px;
   width: 100%;
   max-width: 100%;
-  transition: border-color 140ms ease;
+  transition: border-color var(--motion-fast) var(--ease-out);
 }
 
 .inlineNameInput:focus,
@@ -593,6 +511,8 @@
 
 .montoHeroField {
   width: 100%;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
 }
 
 .formField {
@@ -653,6 +573,41 @@
   margin: 0;
   text-align: center;
   width: 100%;
+}
+
+/* ── Dark Mode ──────────────────────────────────────────────────────────────── */
+:global([data-theme="dark"]) .pickerCard,
+:global(.dark) .pickerCard {
+  background: var(--surface-2);
+  border-color: transparent;
+}
+
+:global([data-theme="dark"]) .pickerCard:hover,
+:global(.dark) .pickerCard:hover {
+  background: var(--surface-hover);
+}
+
+:global([data-theme="dark"]) .categoryChip,
+:global(.dark) .categoryChip {
+  background: var(--surface-2);
+  border: none;
+  color: var(--text-2);
+  box-shadow: var(--elevation-xs);
+}
+
+:global([data-theme="dark"]) .categoryChip:hover,
+:global(.dark) .categoryChip:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+  box-shadow: var(--elevation-sm);
+}
+
+:global([data-theme="dark"]) .categoryChipActive,
+:global(.dark) .categoryChipActive {
+  background: var(--primary-solid);
+  color: var(--primary-contrast);
+  border: none;
+  box-shadow: var(--elevation-sm);
 }
 
 /* ── Mobile ─────────────────────────────────────────────────────────────────── */
@@ -731,13 +686,13 @@
   }
 
   .equivalenteLabel {
-    font-size: clamp(11px, calc(10.2857px + 0.2232vw), 12px);
+    font-size: clamp(0.6875rem, 0.6429rem + 0.2232vw, 0.75rem);
     letter-spacing: -0.2px;
     flex-shrink: 0;
   }
 
   .equivalenteMonto {
-    font-size: clamp(12px, calc(9.5714px + 0.4464vw), 13px);
+    font-size: clamp(0.75rem, 0.5982rem + 0.4464vw, 0.8125rem);
     letter-spacing: -0.2px;
     text-align: right;
     flex: 1 1 120px;
@@ -749,37 +704,10 @@
   }
 }
 
-/* ── Dark Mode ──────────────────────────────────────────────────────────────── */
-:global([data-theme="dark"]) .pickerCard,
-:global(.dark) .pickerCard {
-  background: var(--surface-alt);
-  border-color: transparent;
-}
-
-:global([data-theme="dark"]) .pickerCard:hover,
-:global(.dark) .pickerCard:hover {
-  background: var(--surface);
-}
-
-:global([data-theme="dark"]) .categoryChip,
-:global(.dark) .categoryChip {
-  background: var(--surface-alt);
-  border-color: transparent;
-  color: var(--text-2);
-}
-
-:global([data-theme="dark"]) .categoryChip:hover,
-:global(.dark) .categoryChip:hover {
-  background: var(--surface);
-  color: var(--text);
-  border-color: var(--border);
-}
-
-:global([data-theme="dark"]) .categoryChipActive,
-:global(.dark) .categoryChipActive {
-  background: var(--primary-solid);
-  color: var(--primary-contrast);
-  border-color: var(--primary-solid);
+@media (hover: hover) and (pointer: fine) {
+  .pickerCard:hover:not(:active) {
+    transform: translateY(-1px);
+  }
 }
 
 /* ── Reduced motion ─────────────────────────────────────────────────────────── */
@@ -793,7 +721,6 @@
   .pickerCard,
   .serviceIconSlot,
   .otraBtn,
-  .customBtn,
   .pencilIconWrapper,
   .inlineNameInput {
     transition: none;

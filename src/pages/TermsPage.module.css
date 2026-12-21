@@ -48,34 +48,6 @@
   min-width: 0;
 }
 
-.backBtn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-sm);
-  min-height: var(--control-h);
-  padding: 0 var(--space-xs);
-  background: transparent;
-  border: none;
-  border-radius: var(--radius-selector-pill);
-  color: var(--text-2);
-  font-family: inherit;
-  font-size: var(--text-base);
-  font-weight: 500;
-  cursor: pointer;
-  outline: none;
-  transition: color var(--motion-fast) var(--ease-out);
-}
-
-.backBtn:hover {
-  color: var(--text);
-}
-
-.backBtn:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
 .headerSep {
   width: 1px;
   height: 18px;
@@ -132,12 +104,19 @@
 @keyframes termsEnter {
   from {
     opacity: 0;
-    transform: translate3d(0, 6px, 0);
+    transform: translate3d(0, 10px, 0);
   }
   to {
     opacity: 1;
     transform: translate3d(0, 0, 0);
   }
+}
+
+.copyIconSwap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: argentumSwapIn var(--motion-popover) var(--ease-out);
 }
 
 /* ── 3. Encabezado de Módulo (idéntico a ToolsPage / PerfilPage) ── */
@@ -205,7 +184,7 @@
   position: sticky;
   top: calc(var(--alto-sin-conexion, 0px) + 76px);
   max-height: calc(100dvh - 100px);
-  overflow: hidden;
+  overflow: clip;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 16px;
@@ -230,7 +209,7 @@
   flex-direction: column;
   gap: var(--space-sm);
   overflow-y: auto;
-  overflow-x: hidden;
+  overflow-x: clip;
   min-height: 0;
   scroll-padding-block: var(--scroll-fade-v-sm);
 }
@@ -928,7 +907,7 @@
     background-color: var(--page);
     pointer-events: none;
     transition: none;
-    z-index: 30;
+    z-index: var(--z-blend);
   }
 
   .mobileBottomBlend::before {
@@ -967,12 +946,12 @@
   .header,
   .mainContent,
   .footer,
-  .backBtn,
   .railLink,
   .summaryEmail,
   .inlineLink,
   .externalLink,
-  .contactEmail {
+  .contactEmail,
+  .copyIconSwap {
     transition: none;
     animation: none;
   }

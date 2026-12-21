@@ -75,7 +75,7 @@
   gap: 4px;
 }
 
-.planGrid {
+.cuotasGrid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
   gap: var(--space-sm);
@@ -93,7 +93,7 @@
   justify-content: center;
   gap: 2px;
   cursor: pointer;
-  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), opacity 160ms cubic-bezier(0.16, 1, 0.3, 1), background-color 160ms cubic-bezier(0.16, 1, 0.3, 1), border-color 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1), color 160ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform var(--motion-fast) var(--ease-out), opacity var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
   -webkit-tap-highlight-color: transparent;
   min-height: 54px;
 }
@@ -101,12 +101,6 @@
 .planOptionCard:not(.planOptionCardActive):hover {
   background: var(--surface-alt);
   border-color: var(--border);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .planOptionCard:not(.planOptionCardActive):hover {
-    transform: translateY(-1px);
-  }
 }
 
 .planOptionCard.planOptionCardActive {
@@ -119,8 +113,8 @@
 
 :global([data-theme="dark"]) .planOptionCard.planOptionCardActive,
 :global(.dark) .planOptionCard.planOptionCardActive {
-  background: var(--surface-elevated);
-  border-color: var(--primary-border);
+  background: var(--primary-subtle);
+  border-color: transparent;
   box-shadow: var(--elevation-selection-modal);
 }
 
@@ -132,8 +126,14 @@
 }
 
 @media (max-width: 767.98px) {
-  .planGrid {
+  .cuotasGrid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .planOptionCard:not(.planOptionCardActive):hover {
+    transform: translateY(-1px);
   }
 }
 

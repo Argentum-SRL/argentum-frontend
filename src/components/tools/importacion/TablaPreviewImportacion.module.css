@@ -87,7 +87,7 @@
 
 .tr {
   background: var(--surface);
-  transition: background 150ms ease, opacity 150ms ease;
+  transition: background var(--motion-fast) var(--ease-out), opacity var(--motion-fast) var(--ease-out);
 }
 
 .tr:hover {
@@ -116,6 +116,7 @@
 .descText {
   font-weight: 600;
   color: var(--text);
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -216,10 +217,10 @@
   color: var(--success);
 }
 
-/* ─── MOBILE CARDS VIEW (Responsive, max-width: 768px) ─── */
+/* ─── MOBILE CARDS VIEW ─── */
 
 .cardsList {
-  display: none;
+  display: flex;
   flex-direction: column;
   gap: 12px;
   width: 100%;
@@ -234,7 +235,7 @@
   flex-direction: column;
   gap: 12px;
   box-shadow: var(--elevation-xs);
-  transition: opacity 150ms ease, border-color 150ms ease;
+  transition: opacity var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out);
 }
 
 .cardDisabled {
@@ -316,15 +317,6 @@
   font-weight: 800;
   text-align: right;
   font-variant-numeric: tabular-nums;
-}
-
-@media (max-width: 767.98px) {
-  .tableResponsive {
-    display: none;
-  }
-  .cardsList {
-    display: flex;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -14,28 +14,41 @@
   box-sizing: border-box;
 }
 
-@keyframes skeletonPulse {
-  0% {
-    background-position: 200% 0;
+@keyframes skeletonShimmer {
+  from {
+    transform: translateX(-100%);
   }
-  100% {
-    background-position: -200% 0;
+  to {
+    transform: translateX(100%);
   }
 }
 
 .skeleton {
-  background: linear-gradient(
-    90deg,
-    var(--surface-alt) 0%,
-    var(--surface) 50%,
-    var(--surface-alt) 100%
-  );
-  background-size: 200% 100%;
-  animation: skeletonPulse 1.5s ease infinite;
+  position: relative;
+  overflow: hidden;
+  background: var(--surface-alt);
   display: block;
   user-select: none;
   max-width: 100%;
   box-sizing: border-box;
+}
+
+.skeleton::after,
+.cardSkeleton::after,
+.billeteraHeroCard::after,
+.suscripcionCardSkeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--skeleton-shimmer-color, var(--surface)) 50%,
+    transparent 100%
+  );
+  transform: translateX(-100%);
+  animation: skeletonShimmer 1.5s var(--ease-move) infinite; /* motion-ok: ciclo continuo shimmer de carga en Skeleton */
+  pointer-events: none;
 }
 
 .text {
@@ -87,16 +100,11 @@
 }
 
 .cardSkeleton {
+  position: relative;
+  overflow: hidden;
   height: 140px;
   border-radius: 18px;
-  background: linear-gradient(
-    90deg,
-    var(--surface-alt) 0%,
-    var(--surface) 50%,
-    var(--surface-alt) 100%
-  );
-  background-size: 200% 100%;
-  animation: skeletonPulse 1.5s ease infinite;
+  background: var(--surface-alt);
   box-sizing: border-box;
   max-width: 100%;
 }
@@ -185,7 +193,9 @@
 }
 
 .cuotasMetricsBar {
-  display: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 16px;
@@ -202,6 +212,28 @@
   min-width: 0;
   overflow: hidden;
   box-sizing: border-box;
+}
+
+.cuotasControlsSkeleton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  width: 100%;
+}
+
+.cuotasFilterSkeleton {
+  flex: 1;
+  min-width: 0;
+}
+
+.cuotasSearchBtnSkeleton {
+  flex-shrink: 0;
+}
+
+.cuotasSearchInputSkeleton {
+  flex: 0 1 260px;
+  max-width: 260px;
 }
 
 .cuotasList {
@@ -239,23 +271,34 @@
 .transferenciasWrapper {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: var(--space-lg);
   width: 100%;
-  max-width: 100%;
-  box-sizing: border-box;
 }
 
-.transferRowSkeleton {
+.transferDayHeaderSkeleton {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: var(--space-md) var(--space-lg);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  box-sizing: border-box;
+  padding: 0 var(--space-2xs);
   width: 100%;
-  max-width: 100%;
+}
+
+.transferDualAvatarSkeleton {
+  position: relative;
+  width: 44px;
+  height: 34px;
+  flex-shrink: 0;
+}
+
+.transferAvatarBack {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.transferAvatarFront {
+  position: absolute;
+  bottom: 0;
+  right: 0;
 }
 
 /* ── 5. Importación de Resumen Skeleton ──────────────────────────────────── */
@@ -320,18 +363,41 @@
 }
 
 .billeteraHeroCard {
-  height: 180px;
+  position: relative;
+  overflow: hidden;
+  height: 140px;
   border-radius: 20px;
   width: 100%;
   max-width: 100%;
-  background: linear-gradient(
-    90deg,
-    var(--surface-alt) 0%,
-    var(--surface) 50%,
-    var(--surface-alt) 100%
-  );
-  background-size: 200% 100%;
-  animation: skeletonPulse 1.5s ease infinite;
+  background: var(--surface-alt);
+  box-sizing: border-box;
+}
+
+.billeteraTabsSkeleton {
+  display: flex;
+  gap: var(--space-sm);
+  padding: var(--space-xs) 0;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.billeteraContentGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-lg);
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.billeteraSecondaryCol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
   box-sizing: border-box;
 }
 
@@ -350,11 +416,51 @@
   border: 1px solid var(--border);
   border-radius: 16px;
   padding: 16px 20px;
+  min-height: 72px;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--summary-cols, 3), minmax(0, 1fr));
   gap: 16px;
   width: 100%;
   max-width: 100%;
+  box-sizing: border-box;
+}
+
+.summaryBarMobileStrip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: var(--space-md) var(--space-lg);
+  min-height: 72px;
+  display: grid;
+  grid-template-columns: repeat(var(--summary-cols, 3), minmax(0, 1fr));
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.summaryBarMobileCard {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: var(--space-lg);
+  box-shadow: var(--elevation-sm);
+  min-height: 108px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.summaryBarCardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
   box-sizing: border-box;
 }
 
@@ -368,19 +474,27 @@
 }
 
 .suscripcionCardSkeleton {
-  height: 120px;
+  position: relative;
+  overflow: hidden;
+  height: 150px;
   border-radius: 16px;
-  background: linear-gradient(
-    90deg,
-    var(--surface-alt) 0%,
-    var(--surface) 50%,
-    var(--surface-alt) 100%
-  );
-  background-size: 200% 100%;
-  animation: skeletonPulse 1.5s ease infinite;
+  background: var(--surface-alt);
   box-sizing: border-box;
   width: 100%;
   max-width: 100%;
+}
+
+/* Shimmer en Modo Oscuro: armonizado con #12151E / #1B202D / #242A3B sin destellos blancos */
+:global([data-theme="dark"]) .skeleton,
+:global(.dark) .skeleton,
+:global([data-theme="dark"]) .cardSkeleton,
+:global(.dark) .cardSkeleton,
+:global([data-theme="dark"]) .billeteraHeroCard,
+:global(.dark) .billeteraHeroCard,
+:global([data-theme="dark"]) .suscripcionCardSkeleton,
+:global(.dark) .suscripcionCardSkeleton {
+  background: var(--skeleton-base, var(--surface-2));
+  --skeleton-shimmer-color: var(--skeleton-shimmer, var(--surface-3));
 }
 
 /* ── 8. Table Skeleton (Admin / Data Views) ───────────────────────────────── */
@@ -434,8 +548,8 @@
 .goalsMobileChartSkeleton {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  height: 140px;
+  gap: 12px;
+  min-height: 220px;
   border-radius: 18px;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -445,8 +559,30 @@
   max-width: 100%;
 }
 
+.mobileChartBarsRow {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  flex: 1;
+  min-height: 140px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.mobileChartBarCol {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex: 1;
+  height: 140px;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
 .goalsGrid {
-  display: grid;
+  display: none;
   grid-template-columns: 1fr;
   gap: 16px;
   width: 100%;
@@ -496,6 +632,20 @@
 }
 
 /* ── 10. Presupuestos Skeleton ────────────────────────────────────────────── */
+.presupuestosMobileChartSkeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 220px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 16px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+}
+
 .presupuestosWrapper {
   display: grid;
   grid-template-columns: 1fr;
@@ -546,17 +696,9 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: var(--space-md);
   padding-bottom: 8px;
   border-bottom: 1px solid var(--border);
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 100%;
-}
-
-.tarjetaSummaryDates {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
   box-sizing: border-box;
   width: 100%;
   max-width: 100%;
@@ -620,11 +762,24 @@
   box-sizing: border-box;
 }
 
+.onboardingWrapperPlain {
+  align-items: stretch;
+  gap: 0;
+}
+
+.onboardingCardPlain {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: var(--elevation-none);
+}
+
 /* ── 14. Balance Card Skeleton (Dashboard) ────────────────────────────────── */
 .balanceCardSkeleton {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 20px;
+  background: var(--dashboard-hero-gradient, var(--dashboard-hero-bg));
+  border: 1px solid var(--on-dark-border);
+  border-radius: var(--radius-modal);
   padding: 16px 20px;
   display: flex;
   flex-direction: column;
@@ -634,8 +789,23 @@
   max-width: 100%;
   min-width: 0;
   box-sizing: border-box;
-  box-shadow: var(--elevation-sm);
+  box-shadow: var(--elevation-md);
   overflow: hidden;
+  --surface: var(--on-dark-surface);
+  --surface-alt: var(--on-dark-surface);
+  --border: var(--on-dark-border);
+  --skeleton-shimmer-color: var(--on-dark-surface-hover);
+}
+
+:global([data-theme="dark"]) .balanceCardSkeleton,
+:global(.dark) .balanceCardSkeleton {
+  background: var(--dashboard-hero-bg);
+}
+
+:global([data-theme="dark"]) .balanceCardSkeleton .skeleton,
+:global(.dark) .balanceCardSkeleton .skeleton {
+  background: var(--on-dark-surface);
+  --skeleton-shimmer-color: var(--on-dark-surface-hover);
 }
 
 /* ── 15. Dashboard List Skeleton (Dashboard rows) ─────────────────────────── */
@@ -809,6 +979,145 @@
   box-sizing: border-box;
 }
 
+/* ── 20. Lo Que Se Repite Skeleton ────────────────────────────────────────── */
+.patronesSectionsSkeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.patronesSectionSkeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.patronesSectionHeaderSkeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.patronesGridSkeleton {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* ── 21. Insights Card Skeleton (FinDeMesCard / PerfilFinancieroCard) ─────── */
+.insightsCardSkeleton {
+  background: var(--surface);
+  border: 1px solid var(--border-subtle, var(--border));
+  border-radius: var(--radius-modal, 20px);
+  padding: var(--space-xl);
+  box-shadow: var(--elevation-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-height: 268px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.insightsHeaderSkeleton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.insightsTitleGroupSkeleton {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.insightsHeroSkeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.insightsProgressSkeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-icon);
+  padding: var(--space-xs) 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.insightsProgressMetaSkeleton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.insightsRowsSkeleton {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.insightsRowSkeleton {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: var(--space-md);
+  align-items: start;
+  border-top: 1px solid var(--border);
+  padding: var(--space-md) 0;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.insightsRowSkeleton:last-child {
+  padding-bottom: 0;
+}
+
+.insightsRowBodySkeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+:global([data-theme="dark"]) .insightsCardSkeleton,
+:global(.dark) .insightsCardSkeleton {
+  background: var(--surface);
+  border-color: var(--border-subtle, var(--border));
+}
+
 @media (max-width: 767.98px) {
   .cardsGridOverlap > * {
     /* r03-ok: solapamiento intencional del esqueleto de tarjetas apiladas */
@@ -835,14 +1144,22 @@
     border-radius: 16px;
     gap: 12px;
   }
+
+  .insightsCardSkeleton {
+    padding: var(--space-lg);
+  }
 }
 
 @media (min-width: 768px) {
   .cardsGrid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
     padding-bottom: 0;
+  }
+
+  .cardsGrid.cardsGridSingle {
+    grid-template-columns: 1fr;
   }
 
   .cardsGridOverlap > * {
@@ -855,26 +1172,35 @@
     aspect-ratio: 1.75 / 1;
   }
 
-  .cuotasMetricsBar {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
+  .cuotasFilterSkeleton {
+    flex: 0 1 260px;
+    max-width: 260px;
+  }
+
+  .transferenciasWrapper {
+    gap: var(--space-2xl);
+  }
+
+  .transferDayHeaderSkeleton {
+    padding: 0 var(--space-xl);
   }
 
   .billeteraHeroCard {
-    height: 220px;
+    height: 80px;
   }
 
   .suscripcionesGrid {
-    grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+    gap: 20px;
   }
 
-  .goalsMobileChartSkeleton {
+  .goalsMobileChartSkeleton,
+  .presupuestosMobileChartSkeleton {
     display: none;
   }
 
   .goalsGrid {
+    display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
     gap: 20px;
   }
@@ -887,9 +1213,28 @@
   .wizardGridCols {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .patronesSectionsSkeleton {
+    gap: 40px;
+  }
+
+  .patronesGridSkeleton {
+    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  }
+}
+
+/* Tablet: 2 columnas en grillas de tarjetas para espejar BilleterasPage */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .cardsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (min-width: 1024px) {
+  .cardsGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   .balanceCardSkeleton {
     height: 100%;
     min-height: 0;
@@ -901,6 +1246,12 @@
     gap: 20px;
     align-items: stretch;
   }
+
+  .billeteraContentGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: var(--space-xl);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -910,5 +1261,13 @@
   .suscripcionCardSkeleton,
   [class*="Skeleton"] {
     animation: none;
+  }
+
+  .skeleton::after,
+  .cardSkeleton::after,
+  .billeteraHeroCard::after,
+  .suscripcionCardSkeleton::after {
+    animation: none;
+    display: none;
   }
 }

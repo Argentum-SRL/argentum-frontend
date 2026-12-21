@@ -28,63 +28,6 @@
 .message {
   font-size: 0.875rem;
   color: var(--text-2);
-  margin: 0 0 1.5rem 0;
+  margin: 0;
   line-height: 1.4;
-}
-
-.closeBtn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.65rem 1.5rem;
-  border-radius: var(--control-radius);
-  background: var(--primary-solid);
-  color: var(--primary-contrast);
-  border: none;
-  font-size: 0.875rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: opacity var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-out);
-  font-family: inherit;
-}
-
-.closeBtn::before {
-  content: '';
-  position: absolute;
-  inset: -2px 0;
-}
-
-.closeBtn:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.closeBtn:hover {
-  opacity: 0.9;
-}
-
-.closeBtn:active {
-  transform: scale(0.98);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .closeBtn {
-    transition: none;
-  }
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes slideUp {
-  from { opacity: 0; transform: translateY(20px) scale(0.97); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-@keyframes slideUpMobile {
-  from { transform: translateY(60px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
 }

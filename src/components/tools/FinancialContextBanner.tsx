@@ -2,27 +2,32 @@ import React from 'react';
 import { AlertTriangle, Info } from '@/components/ui/icons';
 import { conSigno, formatMonto } from '@/utils/format';
 import type { FinancialContext } from '@/types/tools';
-import { Skeleton } from '@/components/ui';
+import { ErrorState, Skeleton } from '@/components/ui';
+import { useViewport } from '@/hooks/useViewport';
 import styles from './ToolsComponents.module.css';
 
 interface FinancialContextBannerProps {
   context: FinancialContext | null;
   loading: boolean;
   error: boolean;
+  onRetry?: () => void;
 }
 
 export const FinancialContextBanner: React.FC<FinancialContextBannerProps> = ({
   context,
   loading,
   error,
+  onRetry,
 }) => {
+  const { esCelular } = useViewport();
+
   if (loading) {
     return (
-      <div className={styles.contextSkeleton}>
+      <div className={styles.contextSkeleton} role="status" aria-label="Cargando situación financiera">
         <Skeleton variant="text" width="50%" height={16} style={{ maxWidth: 180 }} />
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '16px 20px', marginTop: '12px' }}>
+        <div className={styles.contextGrid}>
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <div key={i} className={styles.contextStat}>
               <Skeleton variant="text" width="60%" height={12} />
               <Skeleton variant="text" width="80%" height={20} />
               <Skeleton variant="text" width="40%" height={11} />
@@ -33,7 +38,21 @@ export const FinancialContextBanner: React.FC<FinancialContextBannerProps> = ({
     );
   }
 
-  if (error || !context) return null;
+  if (error) {
+    return (
+      <div className={styles.contextCard}>
+        <ErrorState
+          variant="compact"
+          title="No se pudo cargar tu situación financiera."
+          description="Probá de nuevo para ver tu saldo disponible y margen del mes."
+          onRetry={onRetry}
+          retrying={loading}
+        />
+      </div>
+    );
+  }
+
+  if (!context) return null;
 
   const {
     saldo_disponible,
@@ -66,7 +85,7 @@ export const FinancialContextBanner: React.FC<FinancialContextBannerProps> = ({
         {/* Carga mensual comprometida */}
         <div className={styles.contextStat}>
           <span className={styles.contextStatLabel}>
-            Carga mensual<span className={styles.labelDesktopOnly}> comprometida</span>
+            {esCelular ? 'Carga mensual' : 'Carga mensual comprometida'}
           </span>
           <span className={styles.contextStatValue}>
             {formatMonto(carga_mensual_comprometida, 'ARS')}
@@ -113,7 +132,7 @@ export const FinancialContextBanner: React.FC<FinancialContextBannerProps> = ({
         {/* Margen libre */}
         <div className={styles.contextStat}>
           <span className={styles.contextStatLabel}>
-            Margen libre<span className={styles.labelDesktopOnly}> mensual</span>
+            {esCelular ? 'Margen libre' : 'Margen libre mensual'}
           </span>
           {margen_libre_mensual !== null ? (
             <span className={`${styles.contextStatValue} ${margen_libre_mensual >= 0 ? styles.contextStatValuePositive : styles.contextStatValueNegative}`}>
@@ -131,8 +150,11 @@ export const FinancialContextBanner: React.FC<FinancialContextBannerProps> = ({
       {showPocoHistorial && (
         <div className={styles.contextWarn}>
           <AlertTriangle size={14} className={styles.contextWarnIcon} />
-          <span className={styles.labelDesktopOnly}>Tenés poco historial en Argentum. El análisis financiero puede ser menos preciso hasta que registres más ciclos.</span>
-          <span className={styles.labelMobileOnly}>Poco historial: análisis estimado.</span>
+          <span>
+            {esCelular
+              ? 'Poco historial: análisis estimado.'
+              : 'Tenés poco historial en Argentum. El análisis financiero puede ser menos preciso hasta que registres más ciclos.'}
+          </span>
         </div>
       )}
     </div>

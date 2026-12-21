@@ -108,45 +108,56 @@ export const ProfileHero: React.FC<ProfileHeroProps> = ({
         {/* Left: User Identity & Contact Actions */}
         <div className={styles.heroIdentityZone}>
           <div className={styles.avatarSection}>
-            <div
-              className={`${styles.avatarWrapper} ${!isGoogle ? styles.avatarInteractive : ''}`}
-              title={isGoogle ? 'Foto gestionada por Google' : 'Cambiar foto de perfil'}
-              onClick={!isGoogle ? onOpenCrop : undefined}
-              role={!isGoogle ? 'button' : undefined}
-              tabIndex={!isGoogle ? 0 : undefined}
-              onKeyDown={
-                !isGoogle
-                  ? (e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault()
-                        onOpenCrop()
-                      }
-                    }
-                  : undefined
-              }
-            >
-              {fotoUrl ? (
-                <img
-                  src={fotoUrl}
-                  alt={usuario?.nombre || 'Usuario'}
-                  className={styles.avatarImg}
-                  referrerPolicy="no-referrer"
-                  onError={() => setFotoError(true)}
-                />
-              ) : (
-                <div className={styles.avatarFallback}>
-                  {usuario?.nombre?.charAt(0)?.toUpperCase() || 'U'}
-                </div>
-              )}
+            {!isGoogle ? (
+              <button
+                type="button"
+                className={`${styles.avatarWrapper} ${styles.avatarInteractive}`}
+                title="Cambiar foto de perfil"
+                aria-label="Cambiar foto de perfil"
+                onClick={onOpenCrop}
+              >
+                {fotoUrl ? (
+                  <img
+                    key={fotoUrl}
+                    src={fotoUrl}
+                    alt={usuario?.nombre || 'Usuario'}
+                    className={styles.avatarImg}
+                    referrerPolicy="no-referrer"
+                    onError={() => setFotoError(true)}
+                  />
+                ) : (
+                  <div key="fallback" className={styles.avatarFallback}>
+                    {usuario?.nombre?.charAt(0)?.toUpperCase() || 'U'}
+                  </div>
+                )}
 
-              {/* Desktop hover overlay only */}
-              {!isGoogle && (
+                {/* Desktop hover overlay only */}
                 <div className={styles.avatarOverlayBtn} aria-hidden="true">
                   <Camera size={16} />
                   <span>Cambiar</span>
                 </div>
-              )}
-            </div>
+              </button>
+            ) : (
+              <div
+                className={styles.avatarWrapper}
+                title="Foto gestionada por Google"
+              >
+                {fotoUrl ? (
+                  <img
+                    key={fotoUrl}
+                    src={fotoUrl}
+                    alt={usuario?.nombre || 'Usuario'}
+                    className={styles.avatarImg}
+                    referrerPolicy="no-referrer"
+                    onError={() => setFotoError(true)}
+                  />
+                ) : (
+                  <div key="fallback" className={styles.avatarFallback}>
+                    {usuario?.nombre?.charAt(0)?.toUpperCase() || 'U'}
+                  </div>
+                )}
+              </div>
+            )}
 
             {!isGoogle && fotoUrl && (
               <IconButton

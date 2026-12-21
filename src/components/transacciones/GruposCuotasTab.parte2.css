@@ -4,21 +4,12 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  overflow-x: hidden;
+  overflow-x: clip;
   padding: var(--modal-header-gap) var(--modal-pad-x) var(--modal-footer-gap);
   display: flex;
   flex-direction: column;
   -webkit-overflow-scrolling: touch;
   scroll-padding-block: var(--scroll-fade-v);
-}
-
-.detailScrollBody::-webkit-scrollbar {
-  width: 4px;
-}
-
-.detailScrollBody::-webkit-scrollbar-thumb {
-  background: var(--surface-alt);
-  border-radius: 4px;
 }
 
 .detailScrollBodyNoFooter {
@@ -200,10 +191,12 @@
 }
 
 .progressBarFill {
+  width: 100%;
   height: 100%;
   background: var(--primary);
-  border-radius: 9999px;
-  transition: width 350ms cubic-bezier(0.16, 1, 0.3, 1);
+  border-radius: inherit;
+  transform: translateX(-100%);
+  transition: transform var(--motion-sheet) var(--ease-out);
 }
 
 .heroFooter {
@@ -388,7 +381,7 @@
 .dot {
   height: 6px;
   border-radius: 3px;
-  transition: width 300ms ease, background 300ms ease;
+  transition: background-color var(--motion-sheet) var(--ease-out), transform var(--motion-sheet) var(--ease-out);
 }
 
 .dotActive {
@@ -403,7 +396,7 @@
 
   .modalRoot {
     width: 100%;
-    max-height: var(--modal-max-h);
+    max-height: 100%;
   }
 }
 

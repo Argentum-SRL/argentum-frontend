@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { sileo } from 'sileo'
 import { AlertCircle, CheckCircle2 } from '@/components/ui/icons'
-import { AyudaIcono, Button } from '@/components/ui'
+import { AyudaIcono, Button, InsightsCardSkeleton } from '@/components/ui'
 import { getPerfilFinanciero } from '@/services/perfilFinanciero.service'
 import { triggerBienvenidaFinancieraOnce } from '@/utils/bienvenidaFinancieraManager'
 import { useModal } from '@/hooks/useModal'
@@ -83,7 +83,11 @@ export const PerfilFinancieroCard: React.FC<PerfilFinancieroCardProps> = ({ data
     [open, recargar],
   )
 
-  if (loading || error) {
+  if (loading) {
+    return <InsightsCardSkeleton variant="perfilFinanciero" />
+  }
+
+  if (error) {
     return null
   }
 

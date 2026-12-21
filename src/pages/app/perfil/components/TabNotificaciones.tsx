@@ -10,10 +10,12 @@ import {
 } from '@/components/ui/icons'
 import { useNotificaciones } from '@/hooks/useNotificaciones'
 import { useSonidoAvisos } from '@/hooks/useSonidoAvisos'
+import { useViewport } from '@/hooks/useViewport'
 import type { ConfiguracionNotificacion } from '@/types'
 import {
   TimeInput,
   Button,
+  Collapsible,
   IconButton,
   Switch as UiSwitch,
   PerfilNotificacionesSkeleton,
@@ -188,6 +190,7 @@ interface NotificacionesFormProps {
 }
 
 const NotificacionesForm: React.FC<NotificacionesFormProps> = ({ initialConfig, onSave }) => {
+  const { esCelular } = useViewport()
   const [form, setForm] = useState<NotificationFormState>(() => buildInitialState(initialConfig))
   const [isSaving, setIsSaving] = useState(false)
   const { activo: sonidoActivo, cambiarActivo: cambiarSonidoActivo } = useSonidoAvisos()
@@ -301,12 +304,9 @@ const NotificacionesForm: React.FC<NotificacionesFormProps> = ({ initialConfig, 
                     <span className={localStyles.settingLabel}>Sonido de los avisos</span>
                   </div>
                   <span className={localStyles.settingSubtitle}>
-                    <span className={localStyles.subtitleDesktop}>
-                      Suena una campanita cuando llega un aviso o cuando entrás con avisos sin leer.
-                    </span>
-                    <span className={localStyles.subtitleMobile}>
-                      Suena con avisos nuevos o sin leer.
-                    </span>
+                    {esCelular
+                      ? 'Suena con avisos nuevos o sin leer.'
+                      : 'Suena una campanita cuando llega un aviso o cuando entrás con avisos sin leer.'}
                   </span>
                 </div>
                 <div className={localStyles.settingActions}>
@@ -355,7 +355,7 @@ const NotificacionesForm: React.FC<NotificacionesFormProps> = ({ initialConfig, 
                   </div>
                 </div>
 
-                {form.cuota_vence_activo && (
+                <Collapsible open={form.cuota_vence_activo}>
                   <div className={localStyles.subPanel}>
                     <span className={localStyles.subLabel}>Anticipación</span>
                     <Stepper
@@ -367,7 +367,7 @@ const NotificacionesForm: React.FC<NotificacionesFormProps> = ({ initialConfig, 
                       ariaLabel="Anticipación de vencimiento de tarjetas"
                     />
                   </div>
-                )}
+                </Collapsible>
               </div>
 
               {/* Row 2: Avisos de presupuestos */}
@@ -390,7 +390,7 @@ const NotificacionesForm: React.FC<NotificacionesFormProps> = ({ initialConfig, 
                   </div>
                 </div>
 
-                {form.presupuestos_activo && (
+                <Collapsible open={form.presupuestos_activo}>
                   <div className={localStyles.subPanel}>
                     <span className={localStyles.subLabel}>
                       En presupuestos nuevos, avisar al
@@ -405,7 +405,7 @@ const NotificacionesForm: React.FC<NotificacionesFormProps> = ({ initialConfig, 
                       ariaLabel="Porcentaje de umbral de presupuesto"
                     />
                   </div>
-                )}
+                </Collapsible>
               </div>
 
               {/* Row 3: Suscripciones y Recurrentes */}
@@ -428,7 +428,7 @@ const NotificacionesForm: React.FC<NotificacionesFormProps> = ({ initialConfig, 
                   </div>
                 </div>
 
-                {form.suscripcion_recordatorio_activo && (
+                <Collapsible open={form.suscripcion_recordatorio_activo}>
                   <div className={localStyles.subPanel}>
                     <span className={localStyles.subLabel}>Anticipación</span>
                     <Stepper
@@ -440,7 +440,7 @@ const NotificacionesForm: React.FC<NotificacionesFormProps> = ({ initialConfig, 
                       ariaLabel="Anticipación de recordatorio de suscripción"
                     />
                   </div>
-                )}
+                </Collapsible>
               </div>
 
               {/* Row 4: Cobro de una suscripción */}
@@ -584,7 +584,7 @@ const NotificacionesForm: React.FC<NotificacionesFormProps> = ({ initialConfig, 
                   </div>
                 </div>
 
-                {form.inactividad_activo && (
+                <Collapsible open={form.inactividad_activo}>
                   <div className={localStyles.subPanel}>
                     <span className={localStyles.subLabel}>Inactividad</span>
                     <Stepper
@@ -596,7 +596,7 @@ const NotificacionesForm: React.FC<NotificacionesFormProps> = ({ initialConfig, 
                       ariaLabel="Días de inactividad antes del recordatorio"
                     />
                   </div>
-                )}
+                </Collapsible>
               </div>
 
               {/* Row 4: Resumen Financiero Semanal */}

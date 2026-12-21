@@ -25,36 +25,6 @@
   overflow: hidden;
 }
 
-.slideForward {
-  animation: slideInRight var(--motion-base) var(--ease-out);
-}
-
-.slideBack {
-  animation: slideInLeft var(--motion-base) var(--ease-out);
-}
-
-@keyframes slideInRight {
-  from {
-    opacity: 0;
-    transform: translateX(28px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes slideInLeft {
-  from {
-    opacity: 0;
-    transform: translateX(-28px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
 /* ── Formulario Base ─────────────────────────────────────────────────────── */
 .formContainer {
   display: flex;
@@ -135,7 +105,7 @@
   justify-content: center;
   color: var(--text-3);
   flex-shrink: 0;
-  transition: color 120ms ease;
+  transition: color var(--motion-fast) var(--ease-out);
 }
 
 .headerTitleBtn:hover .pencilIcon {
@@ -173,7 +143,7 @@
   min-width: 80px;
   width: 100%;
   max-width: 100%;
-  transition: border-color var(--motion-fast) ease;
+  transition: border-color var(--motion-fast) var(--ease-out);
 }
 
 .inlineNameInput::placeholder {
@@ -192,9 +162,7 @@
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
-  overflow-x: hidden;
-  scrollbar-width: thin;
-  scrollbar-color: var(--surface-alt) transparent;
+  overflow-x: clip;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
   scroll-padding-block: var(--scroll-fade-v);
@@ -202,15 +170,6 @@
 
 .formFields {
   padding: var(--modal-header-gap) var(--modal-pad-x) var(--modal-footer-gap);
-}
-
-.formBody::-webkit-scrollbar {
-  width: 4px;
-}
-
-.formBody::-webkit-scrollbar-thumb {
-  background: var(--surface-alt);
-  border-radius: 4px;
 }
 
 .formField {
@@ -250,7 +209,7 @@
   font-size: var(--control-font);
   font-weight: 500;
   outline: none;
-  transition: border-color var(--motion-fast) ease, background-color var(--motion-fast) ease;
+  transition: border-color var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out);
   font-family: 'Figtree', sans-serif;
   box-sizing: border-box;
   width: 100%;
@@ -324,13 +283,7 @@
   max-width: 100%;
   box-sizing: border-box;
   font-family: inherit;
-  transition: background-color var(--motion-fast) ease, box-shadow var(--motion-fast) ease;
-}
-
-@media (hover: hover) {
-  .moduloOption:hover {
-    background: var(--surface);
-  }
+  transition: background-color var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out);
 }
 
 .moduloOption:focus-visible {
@@ -353,7 +306,7 @@
   flex-shrink: 0;
   background: var(--surface-alt);
   color: var(--text-3);
-  transition: background-color var(--motion-fast) ease, color var(--motion-fast) ease;
+  transition: background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
 }
 
 .moduloIconActive {
@@ -395,7 +348,7 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: border-color var(--motion-fast) ease, background-color var(--motion-fast) ease, color var(--motion-fast) ease;
+  transition: border-color var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
 }
 
 .moduloCheckActive {
@@ -449,10 +402,14 @@
   }
 }
 
+@media (hover: hover) {
+  .moduloOption:hover {
+    background: var(--surface);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .formBody,
-  .slideForward,
-  .slideBack,
   .pencilIcon,
   .inlineNameInput,
   .fieldInput,

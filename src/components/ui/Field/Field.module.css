@@ -106,7 +106,7 @@
 .feedbackSlot {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows var(--motion-fast) var(--ease-out);
+  transition: grid-template-rows var(--motion-content) var(--ease-out);
 }
 
 .feedbackSlotVisible {
@@ -126,6 +126,7 @@
   line-height: var(--leading-normal);
   color: var(--error);
   margin-top: var(--space-xs);
+  animation: argentumErrorIn var(--motion-content) var(--ease-out);
 }
 
 .errorIcon {
@@ -150,6 +151,9 @@
   .input,
   .feedbackSlot {
     transition: none;
+  }
+  .error {
+    animation: none;
   }
 }
 

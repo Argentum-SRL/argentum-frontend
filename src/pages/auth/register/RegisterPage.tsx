@@ -75,6 +75,7 @@ export default function RegisterPage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [apiError, setApiError] = useState<string | null>(null)
+  const [errorShake, setErrorShake] = useState(false)
   const [hasSubmitted, setHasSubmitted] = useState(false)
   const [touched, setTouched] = useState<{
     nombre?: boolean
@@ -282,6 +283,11 @@ export default function RegisterPage() {
       ? validatePasswordConfirmation(password, confirmPassword)
       : null)
 
+  const dispararShake = useCallback(() => {
+    setErrorShake(false)
+    requestAnimationFrame(() => setErrorShake(true))
+  }, [])
+
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
     if (loading) return
@@ -304,11 +310,13 @@ export default function RegisterPage() {
         !aceptaTerminos ? 'acepta-terminos' : '',
       ].filter(Boolean)
       enfocarPrimerError(formRef.current, invalidos)
+      dispararShake()
       return
     }
 
     if (!turnstileToken) {
       setApiError('Por favor completá la verificación de seguridad (captcha).')
+      dispararShake()
       return
     }
 
@@ -329,6 +337,7 @@ export default function RegisterPage() {
       if (Object.keys(porCampo).length > 0) {
         setServerErrors(porCampo)
         enfocarPrimerError(formRef.current, Object.keys(porCampo))
+        dispararShake()
         return
       }
       setApiError(
@@ -337,6 +346,7 @@ export default function RegisterPage() {
           "No se pudo crear tu cuenta. Probá de nuevo en unos minutos."
         )
       )
+      dispararShake()
     } finally {
       setLoading(false)
     }
@@ -377,7 +387,15 @@ export default function RegisterPage() {
       leftPanel={<DashboardMockup />}
       compact
     >
-      <form ref={formRef} onSubmit={handleSubmit} noValidate>
+      <form
+        ref={formRef}
+        onSubmit={handleSubmit}
+        noValidate
+        className={errorShake ? styles.formShake : undefined}
+        onAnimationEnd={(ev) => {
+          if (ev.target === ev.currentTarget) setErrorShake(false)
+        }}
+      >
         <div className={styles.nameRow}>
           <div className={styles.nameCol}>
             <Field
@@ -529,7 +547,7 @@ export default function RegisterPage() {
           <div ref={turnstileContainerRef} />
         </div>
 
-        {apiError && <p className={styles.error}>{apiError}</p>}
+        {apiError && <p className={styles.error} role="alert">{apiError}</p>}
 
         <Button
           type="submit"

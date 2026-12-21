@@ -6,6 +6,7 @@
   justify-content: center;
   width: 100%;
   box-sizing: border-box;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 /* ── Card Variant ────────────────────────────────────────────────────────── */
@@ -14,7 +15,7 @@
   background: var(--surface);
   border-radius: 20px;
   border: 1px solid var(--border);
-  box-shadow: var(--elevation-xs);
+  box-shadow: var(--elevation-sm);
   gap: 12px;
 }
 
@@ -69,6 +70,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .compact .icon {
@@ -124,5 +126,11 @@
 
   .actions button {
     width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .emptyState {
+    animation: none;
   }
 }

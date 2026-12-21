@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
-import { Modal, Button, DateInput, SelectInput, FacturaPanelSkeleton } from '@/components/ui'
+import { Modal, Button, DateInput, SelectInput, FacturaPanelSkeleton, MontoFit } from '@/components/ui'
 import ModalFooter from '@/components/ui/Modal/ModalFooter'
 import { AlertCircle, Trash2 } from '@/components/ui/icons'
 import { useModal } from '@/hooks/useModal'
@@ -7,7 +7,7 @@ import type { Factura, Billetera } from '@/types'
 import facturaService from '@/services/factura.service'
 import transaccionService from '@/services/transaccion.service'
 import { nuevaClaveOperacion } from '@/services/api'
-import { formatMonto } from '@/utils/format'
+import { formatMonto, formatMontoCorto } from '@/utils/format'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
 import { sileo } from 'sileo'
@@ -316,7 +316,10 @@ export const FacturaPanel: React.FC<FacturaPanelProps> = ({
           <>
             <div className={styles.headerMeta}>
               <div className={styles.monto}>
-                {formatMonto(Number(factura.monto), factura.moneda)}
+                <MontoFit
+                  completo={formatMonto(Number(factura.monto), factura.moneda)}
+                  corto={formatMontoCorto(Number(factura.monto), factura.moneda)}
+                />
               </div>
               <div className={styles.subMeta}>
                 <span>{getVencimientoTexto(factura.fecha_vencimiento)}</span>

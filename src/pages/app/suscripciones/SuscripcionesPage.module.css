@@ -11,7 +11,7 @@
   align-items: center;
   gap: 12px;
   margin-bottom: 0;
-  animation: slideDown 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: argentumContentIn var(--motion-base) var(--ease-out) both;
 }
 
 .titleGroup {
@@ -45,7 +45,7 @@
   flex-direction: column;
   gap: 24px;
   margin-top: 0;
-  animation: fadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
+  animation: argentumContentIn var(--motion-base) var(--ease-out) both;
 }
 
 .section {
@@ -73,6 +73,7 @@
   color: var(--text-3);
   font-size: 12px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   padding: var(--space-2xs) var(--space-sm);
   border-radius: 12px;
 }
@@ -83,15 +84,13 @@
   gap: 16px;
 }
 
-.grid > *:nth-child(1)   { animation: cardFadeIn 0.4s ease-out 0ms   both; }
-.grid > *:nth-child(2)   { animation: cardFadeIn 0.4s ease-out 55ms  both; }
-.grid > *:nth-child(3)   { animation: cardFadeIn 0.4s ease-out 110ms both; }
-.grid > *:nth-child(4)   { animation: cardFadeIn 0.4s ease-out 165ms both; }
-.grid > *:nth-child(5)   { animation: cardFadeIn 0.4s ease-out 220ms both; }
-.grid > *:nth-child(6)   { animation: cardFadeIn 0.4s ease-out 275ms both; }
-.grid > *:nth-child(7)   { animation: cardFadeIn 0.4s ease-out 330ms both; }
-.grid > *:nth-child(8)   { animation: cardFadeIn 0.4s ease-out 385ms both; }
-.grid > *:nth-child(n+9) { animation: cardFadeIn 0.4s ease-out 420ms both; }
+.grid > *                { animation: cardFadeIn var(--motion-base) var(--ease-out) both; }
+.grid > *:nth-child(1)   { animation-delay: 0ms; }
+.grid > *:nth-child(2)   { animation-delay: 30ms; }
+.grid > *:nth-child(3)   { animation-delay: 60ms; }
+.grid > *:nth-child(4)   { animation-delay: 90ms; }
+.grid > *:nth-child(5)   { animation-delay: 120ms; }
+.grid > *:nth-child(n+6) { animation-delay: 150ms; }
 
 /* ─── ESTADO VACÍO ─── */
 .emptyRoot {
@@ -114,7 +113,7 @@
   justify-content: center;
   overflow: hidden;
   background: var(--page);
-  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.4s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.4s cubic-bezier(0.4, 0, 0.2, 1), color 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform var(--motion-chart) var(--ease-move), opacity var(--motion-chart) var(--ease-move), border-color var(--motion-chart) var(--ease-move), box-shadow var(--motion-chart) var(--ease-move), color var(--motion-chart) var(--ease-move);
 }
 
 .emptyStateExiting {
@@ -138,7 +137,7 @@
   pointer-events: none;
   -webkit-user-select: none;
   user-select: none;
-  animation: drift infinite ease-in-out;
+  animation: drift var(--drift-duration, 9s) var(--ease-move) infinite; /* motion-ok: deriva ambiental continua de logos flotantes */
   transform: translate(-50%, -50%);
 }
 
@@ -148,7 +147,8 @@
   height: 38px;
   opacity: 0.35;
   z-index: 1;
-  filter: var(--drop-shadow-xs);
+  --logo-shadow: var(--drop-shadow-xs);
+  filter: var(--logo-shadow);
 }
 
 .mid {
@@ -156,7 +156,8 @@
   height: 50px;
   opacity: 0.58;
   z-index: 2;
-  filter: var(--drop-shadow-sm);
+  --logo-shadow: var(--drop-shadow-sm);
+  filter: var(--logo-shadow);
 }
 
 .near {
@@ -164,41 +165,42 @@
   height: 64px;
   opacity: 0.85;
   z-index: 4;
-  filter: var(--drop-shadow-md);
+  --logo-shadow: var(--drop-shadow-md);
+  filter: var(--logo-shadow);
 }
 
 /* Organic floating physics for 24 service icons */
-.logoFlotante:nth-child(1)  { --dx1: 6px;  --dy1: -10px; --r1: 3deg;  --dx2: -5px; --dy2: 6px;   --r2: -2deg; --dx3: 8px;  --dy3: -3px; --r3: 1deg;  animation-duration: 9s;    animation-delay: 0s;   }
-.logoFlotante:nth-child(2)  { --dx1: -8px; --dy1: -8px;  --r1: -3deg; --dx2: 5px;  --dy2: 9px;   --r2: 2deg;  --dx3: -6px; --dy3: 4px;  --r3: -1deg; animation-duration: 11s;   animation-delay: 1.2s; }
-.logoFlotante:nth-child(3)  { --dx1: 5px;  --dy1: 8px;   --r1: 2deg;  --dx2: -7px; --dy2: -5px;  --r2: -3deg; --dx3: 4px;  --dy3: 7px;  --r3: 2deg;  animation-duration: 8.5s;  animation-delay: 0.6s; }
-.logoFlotante:nth-child(4)  { --dx1: -7px; --dy1: 6px;   --r1: -2deg; --dx2: 8px;  --dy2: -8px;  --r2: 3deg;  --dx3: -5px; --dy3: -4px; --r3: -2deg; animation-duration: 10.5s; animation-delay: 1.8s; }
-.logoFlotante:nth-child(5)  { --dx1: 9px;  --dy1: -6px;  --r1: 4deg;  --dx2: -5px; --dy2: 8px;   --r2: -2deg; --dx3: 7px;  --dy3: -7px; --r3: 3deg;  animation-duration: 7.5s;  animation-delay: 0.3s; }
-.logoFlotante:nth-child(6)  { --dx1: -6px; --dy1: -9px;  --r1: -4deg; --dx2: 7px;  --dy2: 5px;   --r2: 3deg;  --dx3: -4px; --dy3: -7px; --r3: -3deg; animation-duration: 9.5s;  animation-delay: 2.1s; }
-.logoFlotante:nth-child(7)  { --dx1: 4px;  --dy1: 10px;  --r1: 2deg;  --dx2: -8px; --dy2: -4px;  --r2: -3deg; --dx3: 6px;  --dy3: 8px;  --r3: 1deg;  animation-duration: 12s;   animation-delay: 0.9s; }
-.logoFlotante:nth-child(8)  { --dx1: -5px; --dy1: -11px; --r1: -2deg; --dx2: 6px;  --dy2: 7px;   --r2: 4deg;  --dx3: -7px; --dy3: -5px; --r3: -2deg; animation-duration: 8s;    animation-delay: 1.5s; }
-.logoFlotante:nth-child(9)  { --dx1: 10px; --dy1: 4px;   --r1: 3deg;  --dx2: -4px; --dy2: -10px; --r2: -3deg; --dx3: 8px;  --dy3: 5px;  --r3: 2deg;  animation-duration: 10s;   animation-delay: 0.4s; }
-.logoFlotante:nth-child(10) { --dx1: -9px; --dy1: 7px;   --r1: -3deg; --dx2: 4px;  --dy2: -7px;  --r2: 3deg;  --dx3: -5px; --dy3: 8px;  --r3: -1deg; animation-duration: 9s;    animation-delay: 1.7s; }
-.logoFlotante:nth-child(11) { --dx1: 7px;  --dy1: -4px;  --r1: 3deg;  --dx2: -10px;--dy2: 5px;   --r2: -2deg; --dx3: 4px;  --dy3: -8px; --r3: 2deg;  animation-duration: 11.5s; animation-delay: 0.7s; }
-.logoFlotante:nth-child(12) { --dx1: -4px; --dy1: 7px;   --r1: -3deg; --dx2: 8px;  --dy2: -4px;  --r2: 2deg;  --dx3: -8px; --dy3: 4px;  --r3: -3deg; animation-duration: 7.8s;  animation-delay: 2.3s; }
-.logoFlotante:nth-child(13) { --dx1: 6px;  --dy1: 8px;   --r1: 2deg;  --dx2: -6px; --dy2: -6px;  --r2: -2deg; --dx3: 7px;  --dy3: 4px;  --r3: 3deg;  animation-duration: 8.8s;  animation-delay: 1.1s; }
-.logoFlotante:nth-child(14) { --dx1: -8px; --dy1: -5px;  --r1: -3deg; --dx2: 6px;  --dy2: 9px;   --r2: 2deg;  --dx3: -4px; --dy3: -6px; --r3: -1deg; animation-duration: 10.2s; animation-delay: 0.5s; }
-.logoFlotante:nth-child(15) { --dx1: 5px;  --dy1: -8px;  --r1: 2deg;  --dx2: -7px; --dy2: 6px;   --r2: -3deg; --dx3: 6px;  --dy3: -5px; --r3: 2deg;  animation-duration: 9.2s;  animation-delay: 2.0s; }
-.logoFlotante:nth-child(16) { --dx1: -7px; --dy1: 6px;   --r1: -2deg; --dx2: 5px;  --dy2: -8px;  --r2: 3deg;  --dx3: -6px; --dy3: 7px;  --r3: -2deg; animation-duration: 11.8s; animation-delay: 1.4s; }
-.logoFlotante:nth-child(17) { --dx1: 8px;  --dy1: 5px;   --r1: 3deg;  --dx2: -6px; --dy2: -7px;  --r2: -2deg; --dx3: 5px;  --dy3: 6px;  --r3: 2deg;  animation-duration: 8.2s;  animation-delay: 0.2s; }
-.logoFlotante:nth-child(18) { --dx1: -5px; --dy1: -8px;  --r1: -3deg; --dx2: 7px;  --dy2: 5px;   --r2: 2deg;  --dx3: -7px; --dy3: -4px; --r3: -2deg; animation-duration: 9.7s;  animation-delay: 1.9s; }
-.logoFlotante:nth-child(19) { --dx1: 7px;  --dy1: -6px;  --r1: 2deg;  --dx2: -5px; --dy2: 8px;   --r2: -3deg; --dx3: 6px;  --dy3: -6px; --r3: 1deg;  animation-duration: 12.2s; animation-delay: 0.8s; }
-.logoFlotante:nth-child(20) { --dx1: -6px; --dy1: 7px;   --r1: -2deg; --dx2: 8px;  --dy2: -5px;  --r2: 3deg;  --dx3: -5px; --dy3: 6px;  --r3: -2deg; animation-duration: 8.6s;  animation-delay: 2.2s; }
-.logoFlotante:nth-child(21) { --dx1: 8px;  --dy1: -7px;  --r1: 3deg;  --dx2: -4px; --dy2: 6px;   --r2: -2deg; --dx3: 6px;  --dy3: -5px; --r3: 2deg;  animation-duration: 10.8s; animation-delay: 1.0s; }
-.logoFlotante:nth-child(22) { --dx1: -7px; --dy1: 5px;   --r1: -3deg; --dx2: 6px;  --dy2: -8px;  --r2: 2deg;  --dx3: -4px; --dy3: 7px;  --r3: -2deg; animation-duration: 9.4s;  animation-delay: 1.6s; }
-.logoFlotante:nth-child(23) { --dx1: 6px;  --dy1: 6px;   --r1: 2deg;  --dx2: -7px; --dy2: -6px;  --r2: -3deg; --dx3: 5px;  --dy3: 5px;  --r3: 1deg;  animation-duration: 11.2s; animation-delay: 0.3s; }
-.logoFlotante:nth-child(24) { --dx1: -5px; --dy1: -7px;  --r1: -2deg; --dx2: 7px;  --dy2: 6px;   --r2: 3deg;  --dx3: -6px; --dy3: -5px; --r3: -2deg; animation-duration: 8.4s;  animation-delay: 1.7s; }
+.logoFlotante:nth-child(1)  { --dx1: 6px;  --dy1: -10px; --r1: 3deg;  --dx2: -5px; --dy2: 6px;   --r2: -2deg; --dx3: 8px;  --dy3: -3px; --r3: 1deg;  --drift-duration: 9s;    animation-delay: 0s;   }
+.logoFlotante:nth-child(2)  { --dx1: -8px; --dy1: -8px;  --r1: -3deg; --dx2: 5px;  --dy2: 9px;   --r2: 2deg;  --dx3: -6px; --dy3: 4px;  --r3: -1deg; --drift-duration: 11s;   animation-delay: 1.2s; }
+.logoFlotante:nth-child(3)  { --dx1: 5px;  --dy1: 8px;   --r1: 2deg;  --dx2: -7px; --dy2: -5px;  --r2: -3deg; --dx3: 4px;  --dy3: 7px;  --r3: 2deg;  --drift-duration: 8.5s;  animation-delay: 0.6s; }
+.logoFlotante:nth-child(4)  { --dx1: -7px; --dy1: 6px;   --r1: -2deg; --dx2: 8px;  --dy2: -8px;  --r2: 3deg;  --dx3: -5px; --dy3: -4px; --r3: -2deg; --drift-duration: 10.5s; animation-delay: 1.8s; }
+.logoFlotante:nth-child(5)  { --dx1: 9px;  --dy1: -6px;  --r1: 4deg;  --dx2: -5px; --dy2: 8px;   --r2: -2deg; --dx3: 7px;  --dy3: -7px; --r3: 3deg;  --drift-duration: 7.5s;  animation-delay: 0.3s; }
+.logoFlotante:nth-child(6)  { --dx1: -6px; --dy1: -9px;  --r1: -4deg; --dx2: 7px;  --dy2: 5px;   --r2: 3deg;  --dx3: -4px; --dy3: -7px; --r3: -3deg; --drift-duration: 9.5s;  animation-delay: 2.1s; }
+.logoFlotante:nth-child(7)  { --dx1: 4px;  --dy1: 10px;  --r1: 2deg;  --dx2: -8px; --dy2: -4px;  --r2: -3deg; --dx3: 6px;  --dy3: 8px;  --r3: 1deg;  --drift-duration: 12s;   animation-delay: 0.9s; }
+.logoFlotante:nth-child(8)  { --dx1: -5px; --dy1: -11px; --r1: -2deg; --dx2: 6px;  --dy2: 7px;   --r2: 4deg;  --dx3: -7px; --dy3: -5px; --r3: -2deg; --drift-duration: 8s;    animation-delay: 1.5s; }
+.logoFlotante:nth-child(9)  { --dx1: 10px; --dy1: 4px;   --r1: 3deg;  --dx2: -4px; --dy2: -10px; --r2: -3deg; --dx3: 8px;  --dy3: 5px;  --r3: 2deg;  --drift-duration: 10s;   animation-delay: 0.4s; }
+.logoFlotante:nth-child(10) { --dx1: -9px; --dy1: 7px;   --r1: -3deg; --dx2: 4px;  --dy2: -7px;  --r2: 3deg;  --dx3: -5px; --dy3: 8px;  --r3: -1deg; --drift-duration: 9s;    animation-delay: 1.7s; }
+.logoFlotante:nth-child(11) { --dx1: 7px;  --dy1: -4px;  --r1: 3deg;  --dx2: -10px;--dy2: 5px;   --r2: -2deg; --dx3: 4px;  --dy3: -8px; --r3: 2deg;  --drift-duration: 11.5s; animation-delay: 0.7s; }
+.logoFlotante:nth-child(12) { --dx1: -4px; --dy1: 7px;   --r1: -3deg; --dx2: 8px;  --dy2: -4px;  --r2: 2deg;  --dx3: -8px; --dy3: 4px;  --r3: -3deg; --drift-duration: 7.8s;  animation-delay: 2.3s; }
+.logoFlotante:nth-child(13) { --dx1: 6px;  --dy1: 8px;   --r1: 2deg;  --dx2: -6px; --dy2: -6px;  --r2: -2deg; --dx3: 7px;  --dy3: 4px;  --r3: 3deg;  --drift-duration: 8.8s;  animation-delay: 1.1s; }
+.logoFlotante:nth-child(14) { --dx1: -8px; --dy1: -5px;  --r1: -3deg; --dx2: 6px;  --dy2: 9px;   --r2: 2deg;  --dx3: -4px; --dy3: -6px; --r3: -1deg; --drift-duration: 10.2s; animation-delay: 0.5s; }
+.logoFlotante:nth-child(15) { --dx1: 5px;  --dy1: -8px;  --r1: 2deg;  --dx2: -7px; --dy2: 6px;   --r2: -3deg; --dx3: 6px;  --dy3: -5px; --r3: 2deg;  --drift-duration: 9.2s;  animation-delay: 2.0s; }
+.logoFlotante:nth-child(16) { --dx1: -7px; --dy1: 6px;   --r1: -2deg; --dx2: 5px;  --dy2: -8px;  --r2: 3deg;  --dx3: -6px; --dy3: 7px;  --r3: -2deg; --drift-duration: 11.8s; animation-delay: 1.4s; }
+.logoFlotante:nth-child(17) { --dx1: 8px;  --dy1: 5px;   --r1: 3deg;  --dx2: -6px; --dy2: -7px;  --r2: -2deg; --dx3: 5px;  --dy3: 6px;  --r3: 2deg;  --drift-duration: 8.2s;  animation-delay: 0.2s; }
+.logoFlotante:nth-child(18) { --dx1: -5px; --dy1: -8px;  --r1: -3deg; --dx2: 7px;  --dy2: 5px;   --r2: 2deg;  --dx3: -7px; --dy3: -4px; --r3: -2deg; --drift-duration: 9.7s;  animation-delay: 1.9s; }
+.logoFlotante:nth-child(19) { --dx1: 7px;  --dy1: -6px;  --r1: 2deg;  --dx2: -5px; --dy2: 8px;   --r2: -3deg; --dx3: 6px;  --dy3: -6px; --r3: 1deg;  --drift-duration: 12.2s; animation-delay: 0.8s; }
+.logoFlotante:nth-child(20) { --dx1: -6px; --dy1: 7px;   --r1: -2deg; --dx2: 8px;  --dy2: -5px;  --r2: 3deg;  --dx3: -5px; --dy3: 6px;  --r3: -2deg; --drift-duration: 8.6s;  animation-delay: 2.2s; }
+.logoFlotante:nth-child(21) { --dx1: 8px;  --dy1: -7px;  --r1: 3deg;  --dx2: -4px; --dy2: 6px;   --r2: -2deg; --dx3: 6px;  --dy3: -5px; --r3: 2deg;  --drift-duration: 10.8s; animation-delay: 1.0s; }
+.logoFlotante:nth-child(22) { --dx1: -7px; --dy1: 5px;   --r1: -3deg; --dx2: 6px;  --dy2: -8px;  --r2: 2deg;  --dx3: -4px; --dy3: 7px;  --r3: -2deg; --drift-duration: 9.4s;  animation-delay: 1.6s; }
+.logoFlotante:nth-child(23) { --dx1: 6px;  --dy1: 6px;   --r1: 2deg;  --dx2: -7px; --dy2: -6px;  --r2: -3deg; --dx3: 5px;  --dy3: 5px;  --r3: 1deg;  --drift-duration: 11.2s; animation-delay: 0.3s; }
+.logoFlotante:nth-child(24) { --dx1: -5px; --dy1: -7px;  --r1: -2deg; --dx2: 7px;  --dy2: 6px;   --r2: 3deg;  --dx3: -6px; --dy3: -5px; --r3: -2deg; --drift-duration: 8.4s;  animation-delay: 1.7s; }
 
 /* Harmonic Drift Animation maintaining center coordinate offset */
 @keyframes drift {
   0%   { transform: translate(calc(-50% + 0px), calc(-50% + 0px)) rotate(0deg) scale(1); }
-  25%  { transform: translate(calc(-50% + var(--dx1, 0px)), calc(-50% + var(--dy1, 0px))) rotate(var(--r1, 0deg)) scale(var(--s1, 1)); }
+  25%  { transform: translate(calc(-50% + var(--dx1, 0px)), calc(-50% + var(--dy1, 0px))) rotate(var(--r1, 0deg)) scale(1); }
   50%  { transform: translate(calc(-50% + var(--dx2, 0px)), calc(-50% + var(--dy2, 0px))) rotate(var(--r2, 0deg)) scale(1); }
-  75%  { transform: translate(calc(-50% + var(--dx3, 0px)), calc(-50% + var(--dy3, 0px))) rotate(var(--r3, 0deg)) scale(var(--s1, 1)); }
+  75%  { transform: translate(calc(-50% + var(--dx3, 0px)), calc(-50% + var(--dy3, 0px))) rotate(var(--r3, 0deg)) scale(1); }
   100% { transform: translate(calc(-50% + 0px), calc(-50% + 0px)) rotate(0deg) scale(1); }
 }
 
@@ -233,7 +235,7 @@
   border: 1px solid var(--glass-border);
   box-shadow: var(--elevation-lg);
   margin: 0 auto;
-  animation: contentIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+  animation: contentIn var(--motion-base) var(--ease-out) both;
   overflow: hidden;
   box-sizing: border-box;
 }
@@ -254,7 +256,7 @@
     transparent 100%
   );
   transform: rotate(25deg);
-  animation: shine 8s infinite linear;
+  animation: shine 8s infinite linear; /* motion-ok: destello ambiental continuo en estado vacio */
   pointer-events: none;
 }
 
@@ -272,7 +274,7 @@
   margin-bottom: 20px;
   line-height: 1.15;
   letter-spacing: -0.03em;
-  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-solid-hover) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -297,7 +299,7 @@
 /* ── MODO OSCURO ── */
 :global([data-theme="dark"]) .logoFlotante,
 :global(.dark) .logoFlotante {
-  filter: var(--drop-shadow-sm) brightness(0.9);
+  filter: var(--logo-shadow) brightness(0.9);
 }
 
 :global([data-theme="dark"]) .far,
@@ -361,18 +363,8 @@
   }
 }
 
-@keyframes slideDown {
-  from { opacity: 0; transform: translateY(-14px); }
-  to   { opacity: 1; transform: translateY(0);     }
-}
-
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(18px); }
-  to   { opacity: 1; transform: translateY(0);    }
-}
-
 @keyframes cardFadeIn {
-  from { opacity: 0; transform: translateY(22px); }
+  from { opacity: 0; transform: translateY(10px); }
   to   { opacity: 1; transform: translateY(0);    }
 }
 
@@ -384,6 +376,7 @@
   padding: var(--space-lg);
   display: flex;
   flex-direction: column;
+  min-width: 0;
   box-shadow: var(--elevation-sm);
   margin-top: var(--space-lg);
   margin-bottom: var(--space-xs);
@@ -395,6 +388,7 @@
   justify-content: space-between;
   gap: 8px;
   flex-wrap: wrap;
+  min-width: 0;
 }
 
 .cardLabel {
@@ -408,6 +402,7 @@
 .cardBadge {
   font-size: 11px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   background: var(--surface-alt);
   color: var(--text-2);
   padding: 2px 8px;
@@ -415,8 +410,13 @@
 }
 
 .cardAmount {
+  display: block;
+  width: 100%;
+  min-width: 0;
   font-size: 26px;
   font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: gasto fijo mensual protegido por MontoFit */
   color: var(--text);
   letter-spacing: -0.8px;
   line-height: var(--leading-tight);
@@ -426,7 +426,9 @@
 .cardSubline {
   font-size: 13px;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   color: var(--text-2);
+  min-width: 0;
 }
 
 /* ── Cortes Oficiales ── */
@@ -456,10 +458,6 @@
     --dy2: 3px;
     --dx3: 2px;
     --dy3: -2px;
-  }
-
-  .logosLayer .hideMobile {
-    display: none;
   }
 
   .far {
@@ -517,7 +515,7 @@
   }
 
   .emptySubtitle {
-    font-size: clamp(12.5px, calc(11.7857px + 0.2232vw), 13.5px);
+    font-size: clamp(0.78125rem, 0.7366rem + 0.2232vw, 0.84375rem);
     line-height: 1.45;
     margin-bottom: 20px;
     max-width: 100%;
@@ -574,14 +572,19 @@
   .grid > *:nth-child(3),
   .grid > *:nth-child(4),
   .grid > *:nth-child(5),
-  .grid > *:nth-child(6),
-  .grid > *:nth-child(7),
-  .grid > *:nth-child(8),
-  .grid > *:nth-child(n+9),
+  .grid > *:nth-child(n+6),
   .emptyState,
   .emptyContent,
   .emptyContent::before {
     transition: none;
     animation: none;
+  }
+
+  .emptyContent,
+  :global([data-theme="dark"]) .emptyContent,
+  :global(.dark) .emptyContent {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--surface);
   }
 }

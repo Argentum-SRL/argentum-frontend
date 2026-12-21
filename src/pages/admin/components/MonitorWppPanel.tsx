@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { sileo } from 'sileo'
-import { Send } from 'lucide-react'
-import { Activity, AlertTriangle, DollarSign, MessageSquare, Users } from '@/components/ui/icons'
+import { Activity, AlertTriangle, DollarSign, MessageSquare, Send, Users } from '@/components/ui/icons'
 import {
   AdminMonitorSkeleton,
   Button,

@@ -163,6 +163,19 @@ export const ModalBilleteraUSD: React.FC<ModalBilleteraUSDProps> = ({
               </fieldset>
             </div>
           )}
+
+          {/* Acción terciaria de cancelar importación completa fuera del pie (reglas F1 y F3) */}
+          <div data-modal-block>
+            <Button
+              type="button"
+              variant="danger-ghost"
+              size="sm"
+              fullWidth
+              onClick={onCancelImport}
+            >
+              Cancelar importación completa
+            </Button>
+          </div>
         </div>
 
         <div className={styles.formFooter}>
@@ -184,15 +197,6 @@ export const ModalBilleteraUSD: React.FC<ModalBilleteraUSDProps> = ({
               </Button>
             }
           />
-          <Button
-            type="button"
-            variant="danger-ghost"
-            size="sm"
-            fullWidth
-            onClick={onCancelImport}
-          >
-            Cancelar importación completa
-          </Button>
         </div>
       </div>
     </Modal>

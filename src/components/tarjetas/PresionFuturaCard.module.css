@@ -7,6 +7,7 @@
   flex-direction: column;
   gap: 12px;
   width: 100%;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 .summaryContainerMulti {
@@ -14,13 +15,6 @@
   flex-direction: column;
   gap: 16px;
   width: 100%;
-}
-
-@media (min-width: 1024px) {
-  .summaryContainerMulti {
-    flex-direction: row;
-    align-items: stretch;
-  }
 }
 
 /* ── Tarjeta Principal (Design System Card) ─────────────────────── */
@@ -35,7 +29,7 @@
   gap: 12px;
   flex: 1;
   box-sizing: border-box;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color var(--motion-content) var(--ease-out), box-shadow var(--motion-content) var(--ease-out);
 }
 
 /* ── Header ─────────────────────────────────────────────────────── */
@@ -94,6 +88,7 @@
   font-weight: 500;
   color: var(--text-3);
   margin: 0;
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -139,7 +134,7 @@
   gap: 8px;
   padding: 6px 8px;
   border-radius: 8px;
-  transition: background-color 0.15s ease;
+  transition: background-color var(--motion-fast) var(--ease-out);
 }
 
 .monthRow:hover {
@@ -173,10 +168,12 @@
 }
 
 .barFill {
+  width: 100%;
   height: 100%;
   background: linear-gradient(90deg, var(--primary) 0%, var(--info) 100%);
-  border-radius: 9999px;
-  transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  border-radius: inherit;
+  transform: translateX(-100%);
+  transition: transform var(--motion-sheet) var(--ease-out);
 }
 
 .monthTotalCol {
@@ -202,6 +199,7 @@
   border-radius: 14px;
   padding: var(--space-lg);
   box-shadow: var(--elevation-none);
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 .emptyIconCircle {
@@ -237,69 +235,6 @@
   line-height: 1.35;
 }
 
-/* ── Skeleton Loading ───────────────────────────────────────────── */
-.skeletonCard {
-  background: var(--surface);
-  border-radius: 16px;
-  border: 1px solid var(--border);
-  padding: var(--space-lg);
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.skeletonItem {
-  background: var(--surface-alt);
-  border-radius: 6px;
-  animation: skeletonPulse 1.5s infinite ease-in-out;
-}
-
-.skeletonHeaderLabel {
-  width: 110px;
-  height: 14px;
-  margin-bottom: 4px;
-}
-
-.skeletonHeaderDetail {
-  width: 160px;
-  height: 11px;
-}
-
-.skeletonTotalLabel {
-  width: 70px;
-  height: 10px;
-  margin-bottom: 4px;
-}
-
-.skeletonTotalValue {
-  width: 80px;
-  height: 14px;
-}
-
-.skeletonLabel {
-  width: 50px;
-  height: 12px;
-}
-
-.skeletonBar {
-  flex: 1;
-  height: 7px;
-  border-radius: 9999px;
-}
-
-.skeletonTotal {
-  width: 65px;
-  height: 12px;
-}
-
-@keyframes skeletonPulse {
-  0% { opacity: 0.5; }
-  50% { opacity: 1; }
-  100% { opacity: 0.5; }
-}
-
 @media (max-width: 767.98px) {
   .card {
     padding: var(--space-lg);
@@ -325,12 +260,19 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (min-width: 1024px) {
+  .summaryContainerMulti {
+    flex-direction: row;
+    align-items: stretch;
+  }
+}
 
+@media (prefers-reduced-motion: reduce) {
+  .summaryContainer,
+  .emptyCard,
   .card,
-.monthRow,
-.barFill,
-.skeletonItem {
+  .monthRow,
+  .barFill {
     transition: none;
     animation: none;
   }

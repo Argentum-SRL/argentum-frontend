@@ -120,6 +120,8 @@ export default function PlazoFijoVencidoModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
+      closeOnOverlayClick={!guardando}
+      closeOnEscape={!guardando}
       showHeader={false}
       noPadding
       autoHeight
@@ -137,7 +139,7 @@ export default function PlazoFijoVencidoModal({
                 <p className={styles.bankPreviewTipo}>{pf.nombre_visible}</p>
               </div>
             </div>
-            <IconButton variant="close" size="md" onClick={onClose} aria-label="Cerrar" />
+            <IconButton variant="close" size="md" onClick={onClose} disabled={guardando} aria-label="Cerrar" />
           </div>
 
           <div className={styles.formFields} data-modal-stack>

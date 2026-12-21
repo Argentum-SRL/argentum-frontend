@@ -63,14 +63,6 @@
   line-height: 1.35;
 }
 
-.subtitleDesktop {
-  display: inline;
-}
-
-.subtitleMobile {
-  display: none;
-}
-
 .controlsRow {
   display: flex;
   align-items: center;
@@ -92,7 +84,9 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  min-width: 130px;
+  flex: 1 1 130px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .metricLabel {
@@ -101,10 +95,14 @@
 }
 
 .metricVal {
+  display: block;
+  width: 100%;
+  min-width: 0;
   font-size: 15px;
   font-weight: 700;
   color: var(--text);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: KPI monetario protegido por MontoFit */
 }
 
 .reliefBanner {
@@ -150,7 +148,7 @@
 }
 
 .tooltipCard {
-  background: var(--surface-3);
+  background: var(--surface-elevated);
   border: 1px solid var(--border);
   border-radius: 14px;
   padding: 12px;
@@ -160,6 +158,13 @@
   gap: 6px;
   min-width: 190px;
   pointer-events: none;
+}
+
+:global([data-theme="dark"]) .tooltipCard,
+:global(.dark) .tooltipCard {
+  background: var(--surface-elevated);
+  border: none;
+  box-shadow: var(--elevation-lg);
 }
 
 .tooltipTitle {
@@ -175,6 +180,7 @@
   justify-content: space-between;
   gap: 12px;
   font-size: 12px;
+  font-variant-numeric: tabular-nums;
   color: var(--text-2);
 }
 
@@ -195,6 +201,7 @@
   display: flex;
   flex-direction: column;
   width: 100%;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 .plansList {
@@ -274,35 +281,31 @@
   flex-direction: column;
   align-items: flex-end;
   gap: 2px;
-  flex-shrink: 0;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 45%;
+  text-align: right;
 }
 
 .planPending {
+  display: block;
+  max-width: 100%;
+  min-width: 0;
   font-size: 13px;
   font-weight: 700;
   color: var(--text);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: saldo pendiente de plan protegido por MontoFit */
 }
 
 .planInstallment {
+  display: block;
+  max-width: 100%;
+  min-width: 0;
   font-size: 12px;
   color: var(--text-3);
   font-variant-numeric: tabular-nums;
-}
-
-.emptyWrap {
-  padding: 32px 20px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  color: var(--text-3);
-}
-
-.emptyText {
-  margin: 0;
-  font-size: 13px;
+  white-space: nowrap; /* nowrap-ok: cuota mensual de plan protegida por MontoFit */
 }
 
 .verMasWrap {
@@ -348,14 +351,6 @@
     overflow-wrap: break-word;
   }
 
-  .subtitleDesktop {
-    display: none;
-  }
-
-  .subtitleMobile {
-    display: inline;
-  }
-
   .chartWrap {
     height: 260px;
     min-height: 260px;
@@ -376,6 +371,7 @@
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
+    max-width: 100%;
   }
 }
 
@@ -390,5 +386,11 @@
 
   .chartWrap {
     height: clamp(260px, 34dvh, 400px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bodyContentWrap {
+    animation: none;
   }
 }

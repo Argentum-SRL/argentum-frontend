@@ -15,13 +15,13 @@ import type { Billetera } from '@/types'
 import goalsService from '@/services/goals.service'
 import BilleteraCard from '@/components/billeteras/BilleteraCard'
 import SelectableSurface from '@/components/ui/SelectableSurface'
-import { formatMonto } from '@/utils/format'
+import { formatMonto, formatMontoCorto } from '@/utils/format'
 import { sortBilleteras } from '@/lib/utils/billeteras.utils'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import styles from './GoalContributionModal.module.css'
 import MontoInput from '@/components/ui/MontoInput/MontoInput'
 import { sileo } from 'sileo'
-import { TextoConAyuda, DateInput, Button, IconButton, ModalFooter } from '@/components/ui'
+import { TextoConAyuda, DateInput, Button, IconButton, ModalFooter, MontoFit, StepTransition, type StepTransitionDirection } from '@/components/ui'
 import { AYUDAS } from '@/data/ayudas'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
@@ -123,7 +123,6 @@ function AporteORetiroModal({
   open, onClose, goal, billeteras, onSuccess
 }: GoalContributionModalProps) {
   const [state, dispatch] = useReducer(formReducer, initialState)
-  const [animClass, setAnimClass] = useState('')
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const formStep2Ref = useRef<HTMLFormElement>(null)
   const cardRefs = useRef<Map<string, HTMLDivElement>>(new Map())
@@ -134,8 +133,9 @@ function AporteORetiroModal({
   const cotizacionInputId = `${uid}-cotizacion`
 
   const {
-    step, tipo, monto, moneda, billetera_id, fecha, cotizacion_usada, isSubmitting, localError
+    step, slideDirection, tipo, monto, moneda, billetera_id, fecha, cotizacion_usada, isSubmitting, localError
   } = state
+  const stepDirection: StepTransitionDirection = slideDirection === 'back' ? 'backward' : 'forward'
 
   const setField = useCallback(<K extends keyof FormState>(field: K, value: FormState[K]) => {
     dispatch({ type: 'SET_FIELD', field, value } as FormAction)
@@ -219,7 +219,6 @@ function AporteORetiroModal({
         setSimulacion(null)
         setFieldErrors({})
         dispatch({ type: 'RESET', goal, billeteras })
-        setAnimClass('')
       }, 0)
       return () => clearTimeout(timer)
     }
@@ -315,12 +314,10 @@ function AporteORetiroModal({
     }
 
     dispatch({ type: 'SET_FIELD', field: 'localError', value: null })
-    setAnimClass(styles.slideForward)
     dispatch({ type: 'SET_STEP', step: 2, direction: 'forward' })
   }
 
   const goBack = () => {
-    setAnimClass(styles.slideBack)
     dispatch({ type: 'SET_STEP', step: 1, direction: 'back' })
   }
 
@@ -371,6 +368,8 @@ function AporteORetiroModal({
     <Modal
       isOpen={open}
       onClose={handleClose}
+      closeOnOverlayClick={!isSubmitting}
+      closeOnEscape={!isSubmitting}
       showHeader={false}
       noPadding
       autoHeight
@@ -383,7 +382,7 @@ function AporteORetiroModal({
       >
         {/* ──── PASO 1: Monto, Tipo y Billetera ──── */}
         {step === 1 && (
-          <div className={`${styles.slide} ${animClass}`} data-modal-frame>
+          <StepTransition stepKey={1} direction={stepDirection} className={styles.slide} data-modal-frame>
             <form
               className={styles.formContainer}
               noValidate
@@ -415,13 +414,13 @@ function AporteORetiroModal({
                     <span className={modalStyles.borradorText}>
                       Se recuperó lo que estabas cargando.
                     </span>
-                    <button
-                      type="button"
-                      className={modalStyles.borradorBtn}
+                    <Button
+                      variant="ghost"
+                      size="sm"
                       onClick={descartar}
                     >
                       Descartar
-                    </button>
+                    </Button>
                   </div>
                 )}
                 {localError && (
@@ -533,12 +532,12 @@ function AporteORetiroModal({
                 />
               </div>
             </form>
-          </div>
+          </StepTransition>
         )}
 
         {/* ──── PASO 2: Confirmación, Fecha y Conversión ──── */}
         {step === 2 && (
-          <div className={`${styles.slide} ${animClass}`} data-modal-frame>
+          <StepTransition stepKey={2} direction={stepDirection} className={styles.slide} data-modal-frame>
             <form
               ref={formStep2Ref}
               className={styles.formContainer}
@@ -550,7 +549,7 @@ function AporteORetiroModal({
             >
               <div className={styles.formHeader}>
                 <div className={styles.headerLeft}>
-                  <IconButton variant="subtle" size="md" onClick={goBack} title="Atrás" aria-label="Atrás">
+                  <IconButton variant="subtle" size="md" onClick={goBack} disabled={isSubmitting} title="Atrás" aria-label="Atrás">
                     <ChevronLeft size={18} strokeWidth={2} aria-hidden="true" />
                   </IconButton>
                   <h2 className={styles.headerTitle}>
@@ -558,7 +557,7 @@ function AporteORetiroModal({
                   </h2>
                 </div>
                 <div className={styles.headerRightActions}>
-                  <IconButton variant="close" size="md" onClick={onClose} title="Cerrar" aria-label="Cerrar" />
+                  <IconButton variant="close" size="md" onClick={handleClose} disabled={isSubmitting} title="Cerrar" aria-label="Cerrar" />
                 </div>
               </div>
 
@@ -587,13 +586,19 @@ function AporteORetiroModal({
                       <div className={styles.summaryStatBox}>
                         <span className={styles.summaryStatLabel}>Importe a operar</span>
                         <span className={`${styles.summaryStatValue} ${tipo === 'aporte' ? styles.statGreen : styles.statRed}`}>
-                          {tipo === 'aporte' ? '+' : '-'} {formatMonto(monto || 0, moneda)}
+                          <MontoFit
+                            completo={`${tipo === 'aporte' ? '+' : '-'}${formatMonto(monto || 0, moneda)}`}
+                            corto={`${tipo === 'aporte' ? '+' : '-'}${formatMontoCorto(monto || 0, moneda)}`}
+                          />
                         </span>
                       </div>
                       <div className={styles.summaryStatBox}>
                         <span className={styles.summaryStatLabel}>Nuevo acumulado</span>
                         <span className={styles.summaryStatValue}>
-                          {formatMonto(nuevoMontoActual, goal.moneda as 'ARS' | 'USD')}
+                          <MontoFit
+                            completo={formatMonto(nuevoMontoActual, goal.moneda as 'ARS' | 'USD')}
+                            corto={formatMontoCorto(nuevoMontoActual, goal.moneda as 'ARS' | 'USD')}
+                          />
                         </span>
                       </div>
                     </div>
@@ -607,7 +612,7 @@ function AporteORetiroModal({
                         <div className={styles.summaryProgressBar}>
                           <div 
                             className={styles.summaryProgressFill} 
-                            style={{ width: `${porcentajeProyectado}%` }} 
+                            style={{ transform: `translateX(calc(-100% + ${Math.max(0, Math.min(porcentajeProyectado, 100))}%))` }} 
                           />
                         </div>
                       </div>
@@ -650,7 +655,12 @@ function AporteORetiroModal({
                         <ArrowRight size={15} color="var(--primary)" aria-hidden="true" />
                         <div className={styles.resultInfo}>
                           Impacto en meta: <br />
-                          <span className={styles.bold}>{formatMonto(resultInGoalCurrency, goal.moneda as 'ARS' | 'USD')}</span>
+                          <span className={styles.bold}>
+                            <MontoFit
+                              completo={formatMonto(resultInGoalCurrency, goal.moneda as 'ARS' | 'USD')}
+                              corto={formatMontoCorto(resultInGoalCurrency, goal.moneda as 'ARS' | 'USD')}
+                            />
+                          </span>
                         </div>
                       </div>
                     </div>
@@ -701,7 +711,7 @@ function AporteORetiroModal({
                 />
               </div>
             </form>
-          </div>
+          </StepTransition>
         )}
       </div>
     </Modal>

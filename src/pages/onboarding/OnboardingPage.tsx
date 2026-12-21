@@ -12,7 +12,7 @@ import { useViewport } from '@/hooks/useViewport'
 import { useScrollFade } from '@/hooks/useScrollFade'
 import { registerSystemBarSurface } from '@/utils/systemTheme'
 import { Check } from '@/components/ui/icons'
-import { AtmosphericBackground, AtmosphericMoonIcon, ThemeToggle, Button, OnboardingSkeleton } from '@/components/ui'
+import { AtmosphericBackground, AtmosphericMoonIcon, ThemeToggle, Button, OnboardingSkeleton, StepTransition } from '@/components/ui'
 import { DesktopStarfield, DesktopLiveMoon } from '@/components/auth/AuthLayout/DesktopAuthStage'
 import styles from './OnboardingPage.module.css'
 import { useTituloPagina } from '@/hooks/useTituloPagina'
@@ -185,13 +185,14 @@ export default function OnboardingPage() {
   const isStepWide = pasoActual === 4
 
   const stepContent = errorCarga ? (
-    <div className="text-center">
-      <p className="text-[var(--error)] mb-4">
+    <div className={styles.loadErrorWrap}>
+      <p className={styles.loadErrorText}>
         Hubo un problema al cargar tu cuenta. Probá de nuevo.
       </p>
       <Button
         variant="primary"
         size="md"
+        shape="pill"
         fullWidth
         loading={cargandoReintento || cargando}
         onClick={handleReintentar}
@@ -256,7 +257,7 @@ export default function OnboardingPage() {
             </div>
             <div className={styles.desktopSurfaceBody}>
               <div className={styles.desktopFormWrap}>
-                <OnboardingSkeleton />
+                <OnboardingSkeleton desktopPlain />
               </div>
             </div>
           </main>
@@ -342,14 +343,15 @@ export default function OnboardingPage() {
             <div
               className={[
                 styles.desktopFormWrap,
+                styles.contentIn,
                 isStepWide ? styles.desktopFormWrapWide : '',
               ]
                 .filter(Boolean)
                 .join(' ')}
             >
-              <div key={pasoActual} className={styles.stepWrap}>
+              <StepTransition stepKey={pasoActual} direction="forward">
                 {stepContent}
-              </div>
+              </StepTransition>
             </div>
           </div>
 
@@ -372,10 +374,10 @@ export default function OnboardingPage() {
 
         <StepIndicator total={totalPasos} current={pasoActual} />
 
-        <div className={styles.card}>
-          <div key={pasoActual} className={styles.stepWrap}>
+        <div className={`${styles.card} ${styles.contentIn}`}>
+          <StepTransition stepKey={pasoActual} direction="forward">
             {stepContent}
-          </div>
+          </StepTransition>
         </div>
 
         <p className={styles.footer}>

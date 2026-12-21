@@ -98,7 +98,7 @@
 
 :global([data-theme="dark"]) .titleIcon,
 :global(.dark) .titleIcon {
-  color: var(--gold);
+  color: var(--warning-text);
 }
 
 .title {
@@ -509,6 +509,7 @@
   left: -9999px;
   width: 0;
   height: 0;
+  z-index: var(--z-raised);
   overflow: hidden;
   opacity: 0;
   pointer-events: none;

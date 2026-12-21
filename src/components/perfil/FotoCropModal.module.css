@@ -45,15 +45,6 @@
   scroll-padding-block: var(--scroll-fade-v);
 }
 
-.formBody::-webkit-scrollbar {
-  width: 4px;
-}
-
-.formBody::-webkit-scrollbar-thumb {
-  background: var(--surface-alt);
-  border-radius: 4px;
-}
-
 .hiddenInput {
   display: none;
 }
@@ -73,7 +64,7 @@
   gap: 12px;
   cursor: pointer;
   background: var(--page);
-  transition: border-color 0.2s, background 0.2s;
+  transition: border-color var(--motion-content), background var(--motion-content);
 }
 
 .dropZone:hover {

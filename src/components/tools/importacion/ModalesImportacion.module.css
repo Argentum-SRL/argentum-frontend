@@ -35,23 +35,19 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  overflow-x: clip;
+  scrollbar-width: none;
   scroll-padding-block: var(--scroll-fade-v);
 }
 
 .formBody::-webkit-scrollbar {
-  width: 4px;
-}
-
-.formBody::-webkit-scrollbar-thumb {
-  background: var(--surface-alt);
-  border-radius: 4px;
+  display: none;
 }
 
 /* ── Botones y Footer ─────────────────────────────────────────────────────── */
 .formFooter {
   padding: var(--modal-footer-pad-top) var(--modal-pad-x) var(--modal-footer-pad-bottom); /* Espaciado oficial del pie */
   border-top: none;
-  background: var(--surface);
   display: flex;
   flex-direction: column;
   gap: var(--modal-footer-btn-gap); /* Separación oficial entre botones del pie */
@@ -75,7 +71,7 @@
   border: 1.5px solid var(--surface-alt);
   background: var(--page);
   cursor: pointer;
-  transition: background-color 150ms ease, border-color 150ms ease;
+  transition: background-color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out);
 }
 
 .checkboxItem:hover {
@@ -137,10 +133,13 @@
 
 .optionContent {
   flex: 1;
+  min-width: 0;
 }
 
 .walletDropdownSelectContainer {
   margin-top: var(--space-md);
+  width: 100%;
+  min-width: 0;
 }
 
 .selectAllBtn {
@@ -154,7 +153,7 @@
   align-self: flex-end;
   padding: 2px 6px;
   border-radius: 6px;
-  transition: background 120ms ease;
+  transition: background var(--motion-fast) var(--ease-out);
 }
 
 .selectAllBtn::before {

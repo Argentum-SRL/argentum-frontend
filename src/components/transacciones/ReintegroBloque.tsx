@@ -1,9 +1,9 @@
 import { useId } from 'react'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import MontoInput from '@/components/ui/MontoInput/MontoInput'
-import { DateInput } from '@/components/ui'
+import { DateInput, Collapsible } from '@/components/ui'
 import { formatFechaCorta, formatMonto } from '@/utils/format'
-import { BadgePercent } from 'lucide-react'
+import { BadgePercent } from '@/components/ui/icons'
 import type { useReintegro } from './useReintegro'
 import styles from './ReintegroBloque.module.css'
 
@@ -125,7 +125,7 @@ export function ReintegroBloque({ reintegro, isEdit, onToggleOff }: ReintegroBlo
       />
 
       {/* Contenido con el switch activado */}
-      {tieneReintegro && (
+      <Collapsible open={tieneReintegro}>
         <div className={styles.bloqueCampos}>
           {isCompraRecibida && reintegroExistente ? (
             /* Al EDITAR una compra recibida: texto y botón para quitar reintegro */
@@ -241,7 +241,7 @@ export function ReintegroBloque({ reintegro, isEdit, onToggleOff }: ReintegroBlo
             </>
           )}
         </div>
-      )}
+      </Collapsible>
     </div>
   )
 }

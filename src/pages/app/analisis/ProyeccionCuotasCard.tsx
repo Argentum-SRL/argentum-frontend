@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useId } from 'react'
+import { useState, useEffect, useCallback, useId, useRef } from 'react'
 import {
   ResponsiveContainer,
   BarChart,
@@ -11,14 +11,21 @@ import {
 } from 'recharts'
 import { Calendar, CreditCard, Sparkles } from '@/components/ui/icons'
 import SegmentedControl from '@/components/ui/SegmentedControl'
-import { Button, CollapseToggle } from '@/components/ui'
+import { Button, Collapsible, CollapseToggle, EmptyState, ErrorState, MontoFit } from '@/components/ui'
+import { sileo } from 'sileo'
+import { getErrorMessage, isRequestCanceled } from '@/utils/errorMessages'
 import analisisService, {
   type MonedaModoAnalisis,
   type ProyeccionCompromisosResponse,
 } from '@/services/analisis.service'
 import { formatMonto, formatMontoCorto } from '@/utils/format'
-import { useTheme } from '@/hooks/useTheme'
+import {
+  CHART_ANIMATION_DURATION,
+  CHART_ANIMATION_EASING,
+  usePrefersReducedMotion,
+} from '@/utils/chartMotion'
 import { useViewport } from '@/hooks/useViewport'
+import ChartBarShadowFilter from '@/components/ui/ChartShadowFilter/ChartShadowFilter'
 import ChartLoadingState from './ChartLoadingState'
 import styles from './ProyeccionCuotasCard.module.css'
 
@@ -47,14 +54,11 @@ export default function ProyeccionCuotasCard({
   ocultarControlesHeader = false,
   collapsible = false,
 }: ProyeccionCuotasCardProps) {
-  const { theme } = useTheme()
   const { esCelular } = useViewport()
-  const isDark = theme === 'dark'
   const svgIdPrefix = useId().replace(/:/g, '')
   const cuotasGradId = `${svgIdPrefix}-cuotasGrad`
   const subsGradId = `${svgIdPrefix}-subsGrad`
   const barDepthId = `${svgIdPrefix}-barDepthEffect`
-  const subsDepthId = `${svgIdPrefix}-subsDepthEffect`
   const cuotasBarColor = 'var(--chart-accent-a-end)'
   const subsBarColor = 'var(--chart-subs)'
   const [horizonteInterno, setHorizonteInterno] = useState<'6' | '12'>('6')
@@ -75,23 +79,15 @@ export default function ProyeccionCuotasCard({
   }
   const [data, setData] = useState<ProyeccionCompromisosResponse | null>(null)
   const [loading, setLoading] = useState<boolean>(true)
+  const prefersReducedMotion = usePrefersReducedMotion()
 
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() => {
-    if (typeof window === 'undefined') return false
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  })
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const handler = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches)
-    mq.addEventListener('change', handler)
-    return () => mq.removeEventListener('change', handler)
-  }, [])
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const hasDataRef = useRef(false)
 
   const fetchProyeccion = useCallback(
     async (signal?: AbortSignal) => {
       setLoading(true)
+      setLoadError(null)
       const minLoaderDelay = new Promise<void>((resolve) => {
         const t = setTimeout(resolve, 260)
         signal?.addEventListener('abort', () => {
@@ -114,9 +110,19 @@ export default function ProyeccionCuotasCard({
         ])
         if (!signal?.aborted) {
           setData(res)
+          hasDataRef.current = true
         }
-      } catch {
-        // Silencioso en cancelación
+      } catch (err) {
+        if (isRequestCanceled(err, signal)) {
+          return
+        }
+        console.error('Error al cargar proyección de cuotas:', err)
+        const msg = getErrorMessage(err, 'No se pudo cargar la proyección. Probá de nuevo.')
+        if (hasDataRef.current) {
+          sileo.error({ title: msg })
+        } else {
+          setLoadError(msg)
+        }
       } finally {
         if (!signal?.aborted) {
           setLoading(false)
@@ -125,6 +131,12 @@ export default function ProyeccionCuotasCard({
     },
     [monedaModo, horizonte, billeteraId, tarjetaId]
   )
+
+  const handleRetryProyeccion = useCallback(() => {
+    if (loading) return
+    setLoadError(null)
+    void fetchProyeccion()
+  }, [loading, fetchProyeccion])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -158,12 +170,9 @@ export default function ProyeccionCuotasCard({
             )}
           </div>
           <p className={styles.subtitle}>
-            <span className={styles.subtitleDesktop}>
-              Tus cuotas y suscripciones activas, y cuándo se liberan.
-            </span>
-            <span className={styles.subtitleMobile}>
-              Cuotas y suscripciones futuras
-            </span>
+            {esCelular
+              ? 'Cuotas y suscripciones futuras'
+              : 'Tus cuotas y suscripciones activas, y cuándo se liberan.'}
           </p>
         </div>
 
@@ -210,7 +219,7 @@ export default function ProyeccionCuotasCard({
         )}
       </header>
 
-      {isExpanded && (
+      <Collapsible open={isExpanded}>
         <>
           {/* Mini números de compromiso futuro */}
           {data && (
@@ -218,14 +227,20 @@ export default function ProyeccionCuotasCard({
               <div className={styles.metricItem}>
                 <span className={styles.metricLabel}>Compromiso este mes</span>
                 <span className={styles.metricVal}>
-                  {formatMonto(data.kpis.compromiso_mes_actual, monedaVisual)}
+                  <MontoFit
+                    completo={formatMonto(data.kpis.compromiso_mes_actual, monedaVisual)}
+                    corto={formatMontoCorto(data.kpis.compromiso_mes_actual, monedaVisual)}
+                  />
                 </span>
               </div>
 
               <div className={styles.metricItem}>
                 <span className={styles.metricLabel}>Total cuotas en ventana</span>
                 <span className={styles.metricVal}>
-                  {formatMonto(data.kpis.total_cuotas_ventana, monedaVisual)}
+                  <MontoFit
+                    completo={formatMonto(data.kpis.total_cuotas_ventana, monedaVisual)}
+                    corto={formatMontoCorto(data.kpis.total_cuotas_ventana, monedaVisual)}
+                  />
                 </span>
               </div>
 
@@ -257,13 +272,21 @@ export default function ProyeccionCuotasCard({
               label="Calculando proyección"
               sublabel="Proyectando cuotas y suscripciones..."
             />
+          ) : loadError && !data ? (
+            <ErrorState
+              variant="compact"
+              title="No se pudo cargar la proyección."
+              description={loadError}
+              onRetry={handleRetryProyeccion}
+              retrying={loading}
+            />
           ) : !data ? (
-            <div className={styles.emptyWrap}>
-              <CreditCard size={28} />
-              <p className={styles.emptyText}>
-                No se pudieron proyectar compromisos en este momento.
-              </p>
-            </div>
+            <EmptyState
+              variant="compact"
+              icon={CreditCard}
+              title="Sin compromisos proyectados"
+              description="No se pudieron proyectar compromisos en este momento."
+            />
           ) : (
             <div className={styles.bodyContentWrap}>
               {loading && (
@@ -278,7 +301,6 @@ export default function ProyeccionCuotasCard({
                   <div className={styles.chartWrap}>
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart
-                        key={`${horizonte}-${monedaModo}-${billeteraId ?? 'all'}-${tarjetaId ?? 'all'}`}
                         data={data.serie_mensual}
                         margin={{ top: 8, right: 8, left: 0, bottom: 4 }}
                         onMouseMove={(state) => {
@@ -301,13 +323,8 @@ export default function ProyeccionCuotasCard({
                             <stop offset="100%" stopColor="var(--chart-subs)" stopOpacity={1} />
                           </linearGradient>
 
-                          {/* Sombra neutra limpia para barra activa (sin glows decorativos de color) */}
-                          <filter id={barDepthId} x="-30%" y="-20%" width="160%" height="150%">
-                            <feDropShadow dx="0" dy="4" stdDeviation="4" floodColor={isDark ? '#000000' : '#0D192D'} floodOpacity={isDark ? '0.35' : '0.14'} />
-                          </filter>
-                          <filter id={subsDepthId} x="-30%" y="-20%" width="160%" height="150%">
-                            <feDropShadow dx="0" dy="4" stdDeviation="4" floodColor={isDark ? '#000000' : '#0D192D'} floodOpacity={isDark ? '0.35' : '0.14'} />
-                          </filter>
+                          {/* Sombra neutra limpia centralizada para barra activa (tokens de elevation.css) */}
+                          <ChartBarShadowFilter id={barDepthId} />
                         </defs>
 
                         <CartesianGrid
@@ -365,6 +382,8 @@ export default function ProyeccionCuotasCard({
                           radius={[0, 0, 4, 4]}
                           maxBarSize={34}
                           isAnimationActive={!prefersReducedMotion}
+                          animationDuration={CHART_ANIMATION_DURATION}
+                          animationEasing={CHART_ANIMATION_EASING}
                         >
                           {data.serie_mensual.map((_, idx) => {
                             const isHovered = activeIndex === idx
@@ -390,6 +409,8 @@ export default function ProyeccionCuotasCard({
                           radius={[6, 6, 0, 0]}
                           maxBarSize={34}
                           isAnimationActive={!prefersReducedMotion}
+                          animationDuration={CHART_ANIMATION_DURATION}
+                          animationEasing={CHART_ANIMATION_EASING}
                         >
                           {data.serie_mensual.map((_, idx) => {
                             const isHovered = activeIndex === idx
@@ -400,7 +421,7 @@ export default function ProyeccionCuotasCard({
                                 fill={`url(#${subsGradId})`}
                                 style={{
                                   opacity: isAnyHovered ? (isHovered ? 1 : 0.38) : 1,
-                                  filter: isHovered ? `url(#${subsDepthId})` : undefined,
+                                  filter: isHovered ? `url(#${barDepthId})` : undefined,
                                   transform: isHovered ? 'translateY(-2px)' : 'none',
                                   transformOrigin: 'bottom',
                                   transition: prefersReducedMotion ? 'none' : 'opacity 0.2s ease, transform 0.2s ease, filter 0.2s ease',
@@ -425,10 +446,12 @@ export default function ProyeccionCuotasCard({
                   </div>
                 </>
               ) : data.planes_activos.length === 0 ? (
-                <div className={styles.emptyWrap}>
-                  <CreditCard size={28} />
-                  <p className={styles.emptyText}>No tenés planes de cuotas pendientes en esta moneda.</p>
-                </div>
+                <EmptyState
+                  variant="compact"
+                  icon={CreditCard}
+                  title="Sin cuotas pendientes"
+                  description="No tenés planes de cuotas pendientes en esta moneda."
+                />
               ) : (
                 <div className={styles.plansList}>
                   {(mostrarTodosPlanes ? data.planes_activos : data.planes_activos.slice(0, 8)).map((plan) => (
@@ -454,10 +477,16 @@ export default function ProyeccionCuotasCard({
 
                       <div className={styles.planRight}>
                         <span className={styles.planPending}>
-                          {formatMonto(plan.saldo_pendiente, monedaVisual)}
+                          <MontoFit
+                            completo={formatMonto(plan.saldo_pendiente, monedaVisual)}
+                            corto={formatMontoCorto(plan.saldo_pendiente, monedaVisual)}
+                          />
                         </span>
                         <span className={styles.planInstallment}>
-                          {formatMonto(plan.monto_cuota, monedaVisual)} / mes
+                          <MontoFit
+                            completo={`${formatMonto(plan.monto_cuota, monedaVisual)} / mes`}
+                            corto={`${formatMontoCorto(plan.monto_cuota, monedaVisual)} / mes`}
+                          />
                         </span>
                       </div>
                     </div>
@@ -479,7 +508,7 @@ export default function ProyeccionCuotasCard({
             </div>
           )}
         </>
-      )}
+      </Collapsible>
     </section>
   )
 }

@@ -5,6 +5,7 @@
   inset: 0;
   width: 100%;
   height: 100%;
+  z-index: var(--z-floating);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -13,20 +14,20 @@
   box-sizing: border-box;
   padding: calc(env(safe-area-inset-top, 0px) + 24px) 24px calc(env(safe-area-inset-bottom, 0px) + 24px);
   user-select: none;
-  animation: containerFadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: containerFadeIn 0.5s var(--ease-out) both; /* motion-ok: fundido atmosferico contemplativo de LunarLoading */
 
   /* Modo Claro: Base marfil cálido (#FAF7F2) exactamente idéntica en bordes y barras */
   background-color: #FAF7F2;
   background-image: radial-gradient(ellipse 90% 44% at 50% 48%, #FFFDF9 0%, #F8F3EA 42%, #FAF7F2 82%, #FAF7F2 100%);
   color: var(--text);
-  transition: color 0.4s ease;
+  transition: color var(--motion-chart) var(--ease-out);
 }
 
 :global([data-theme="dark"]) .container,
 :global(.dark) .container {
-  /* Modo Oscuro: Base obsidiana lunar (#060B14) exactamente idéntica en bordes y barras */
-  background-color: #060B14;
-  background-image: radial-gradient(ellipse 90% 44% at 50% 48%, #0C172B 0%, #080F1E 48%, #060B14 82%, #060B14 100%);
+  /* Modo Oscuro: Base tinta nocturna (#0B0D13) exactamente idéntica en bordes y barras */
+  background-color: #0B0D13;
+  background-image: radial-gradient(ellipse 90% 44% at 50% 48%, #151923 0%, #10131C 48%, #0B0D13 82%, #0B0D13 100%);
   color: var(--text);
 }
 
@@ -52,10 +53,10 @@
 :global(.dark) .topSafeBlend {
   background: linear-gradient(
     to bottom,
-    #060B14 0%,
-    #060B14 env(safe-area-inset-top, 0px),
-    rgba(6, 11, 20, 0.94) calc(env(safe-area-inset-top, 0px) + 14px),
-    rgba(6, 11, 20, 0) 100%
+    #0B0D13 0%,
+    #0B0D13 env(safe-area-inset-top, 0px),
+    rgba(11, 13, 19, 0.94) calc(env(safe-area-inset-top, 0px) + 14px),
+    rgba(11, 13, 19, 0) 100%
   );
 }
 
@@ -80,10 +81,10 @@
 :global(.dark) .bottomSafeBlend {
   background: linear-gradient(
     to top,
-    #060B14 0%,
-    #060B14 env(safe-area-inset-bottom, 0px),
-    rgba(6, 11, 20, 0.92) calc(env(safe-area-inset-bottom, 0px) + 12px),
-    rgba(6, 11, 20, 0) 100%
+    #0B0D13 0%,
+    #0B0D13 env(safe-area-inset-bottom, 0px),
+    rgba(11, 13, 19, 0.92) calc(env(safe-area-inset-bottom, 0px) + 12px),
+    rgba(11, 13, 19, 0) 100%
   );
 }
 
@@ -128,22 +129,7 @@
   border-radius: 50%;
   pointer-events: none;
   z-index: 1;
-  transition: opacity 0.4s ease, transform 0.4s ease, background 0.5s ease;
-}
-
-@media (max-width: 767.98px) {
-  .container {
-    padding-top: calc(env(safe-area-inset-top, 0px) + var(--mobile-top-clearance, 48px));
-  }
-  .moonFrame {
-    width: 150px;
-    height: 150px;
-    margin-bottom: 20px;
-  }
-  .coronaHalo {
-    width: 130px;
-    height: 130px;
-  }
+  transition: opacity var(--motion-chart) var(--ease-out), transform var(--motion-chart) var(--ease-out), background 0.5s var(--ease-out); /* motion-ok: transicion atmosferica lenta de corona lunar */
 }
 
 /* ── Contenedor de la Luna Principal ─────────────────────────────────────── */
@@ -181,7 +167,7 @@
   text-transform: uppercase;
   margin-left: 0.20em; /* Compensación óptica de espaciado */
   color: var(--text);
-  transition: color 0.4s ease;
+  transition: color var(--motion-chart) var(--ease-out);
 }
 
 .tagline {
@@ -195,9 +181,9 @@
   align-items: center;
   justify-content: center;
   transition:
-    color 0.4s ease,
-    opacity 0.32s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    color var(--motion-chart) var(--ease-out),
+    opacity var(--motion-sheet) var(--ease-out),
+    transform var(--motion-sheet) var(--ease-out);
 }
 
 .taglineFading {
@@ -205,19 +191,35 @@
   transform: translateY(-4px);
 }
 
+@media (max-width: 767.98px) {
+  .container {
+    padding-top: calc(env(safe-area-inset-top, 0px) + var(--mobile-top-clearance, 48px));
+  }
+  .moonFrame {
+    width: 150px;
+    height: 150px;
+    margin-bottom: 20px;
+  }
+  .coronaHalo {
+    width: 130px;
+    height: 130px;
+  }
+}
+
 /* ── Accesibilidad: prefers-reduced-motion ───────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   .container {
-    animation: none !important;
+    animation: none;
   }
   .container,
   .topSafeBlend,
   .bottomSafeBlend,
   .coronaHalo,
   .brandSignature,
-  .tagline {
-    transition: none !important;
-    transform: none !important;
+  .tagline,
+  .taglineFading {
+    transition: none;
+    transform: none;
   }
 }
 

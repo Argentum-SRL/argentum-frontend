@@ -10,11 +10,16 @@
   min-width: 0;
 }
 
+.formShake {
+  animation: argentumShake var(--motion-base) var(--ease-out);
+}
+
 .error {
   font-size: 0.8125rem;
   color: var(--error);
   margin-bottom: 16px;
   text-align: center;
+  animation: argentumErrorIn var(--motion-content) var(--ease-out) backwards;
 }
 
 /* ── Divider ─────────────────────────────────── */
@@ -87,6 +92,7 @@
   font-size: 0.75rem;
   line-height: var(--leading-normal);
   color: var(--text-2);
+  transition: color var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-out);
 }
 
 .termsLink {
@@ -94,7 +100,7 @@
   color: var(--primary);
   text-decoration: underline;
   font-weight: 500;
-  transition: opacity 0.15s;
+  transition: opacity var(--motion-fast) var(--ease-out);
 }
 
 .termsLink::before {
@@ -109,13 +115,19 @@
 
 .turnstileWrap {
   display: flex;
-  justify-content: center;
+  justify-content: safe center;
   align-items: center;
   margin: 4px 0 8px;
   min-height: 60px;
   max-width: 100%;
   /* scroll-pad-ok: contenedor del widget externo de Cloudflare Turnstile sin sombras ni chips propios */
   overflow-x: auto;
+  scrollbar-width: none;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
+}
+
+.turnstileWrap::-webkit-scrollbar {
+  display: none;
 }
 
 @media (max-width: 767.98px) {
@@ -163,7 +175,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .termsLink {
+  .termsLink,
+  .termsText,
+  .formShake,
+  .error,
+  .turnstileWrap {
     transition: none;
     animation: none;
   }

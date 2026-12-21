@@ -108,6 +108,8 @@ export default function RegistrarRendimientoModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
+      closeOnOverlayClick={!isSubmitting}
+      closeOnEscape={!isSubmitting}
       showHeader={false}
       noPadding
       autoHeight
@@ -164,6 +166,7 @@ export default function RegistrarRendimientoModal({
               variant="close"
               size="md"
               onClick={onClose}
+              disabled={isSubmitting}
               aria-label="Cerrar"
             />
           </div>

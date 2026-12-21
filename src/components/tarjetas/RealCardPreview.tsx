@@ -27,6 +27,8 @@ interface RealCardPreviewProps {
   billeteraNombre: string
   proximoCierre?: string
   proximoVencimiento?: string
+  /** Suprime la sombra propia cuando la tarjeta vive dentro de SelectableSurface */
+  flat?: boolean
   className?: string
 }
 
@@ -40,9 +42,12 @@ export const RealCardPreview: React.FC<RealCardPreviewProps> = ({
   billeteraNombre,
   proximoCierre,
   proximoVencimiento,
+  flat = false,
   className = '',
 }) => {
   const chipClipId = useId()
+  const chipGradId = useId()
+  const walletLabel = billeteraNombre || 'ARGENTUM'
   const formatDDMM = (isoDateStr?: string): string | null => {
     if (!isoDateStr) return null
     if (isoDateStr.includes('/') && isoDateStr.length >= 3) return isoDateStr
@@ -78,11 +83,11 @@ export const RealCardPreview: React.FC<RealCardPreviewProps> = ({
   
   // Resolver degradé refinado con iluminación ambiental sutil
   const { background, isDarkText, isGoldOrLight } = resolveModernCardBackground(color, billeteraNombre)
-  const textColor = isDarkText ? '#0F172A' : '#FFFFFF'
-  const labelColor = isDarkText ? 'rgba(15, 23, 42, 0.65)' : 'rgba(255, 255, 255, 0.7)'
+  const textColor = isDarkText ? 'var(--on-light-text)' : 'var(--on-dark-text)'
+  const labelColor = isDarkText ? 'var(--on-light-muted)' : 'var(--on-dark-muted)'
 
-  // Reglas de color para el logo de red
-  let shouldInvertNetworkLogo = false
+  // Reglas de contraste para el logo de red (placa semántica en lugar de filter: invert(1))
+  let shouldUseNetworkLightPlate = false
   let shouldApplyGrayscaleFilter = false
   if (red === 'visa') {
     const colorLower = (color || '').toLowerCase()
@@ -95,13 +100,13 @@ export const RealCardPreview: React.FC<RealCardPreviewProps> = ({
     const isGaliciaNormal = isGalicia && !isGoldCard && !isSilverCard && !isBlackCard
     
     if (isGaliciaNormal) {
-      shouldInvertNetworkLogo = true
+      shouldUseNetworkLightPlate = true
     } else if (isGoldCard || isSilverCard) {
-      shouldInvertNetworkLogo = false
+      shouldUseNetworkLightPlate = false
     } else if (isBlackCard) {
-      shouldInvertNetworkLogo = true
+      shouldUseNetworkLightPlate = true
     } else {
-      shouldInvertNetworkLogo = !isDarkText
+      shouldUseNetworkLightPlate = !isDarkText
     }
   } else if (red === 'mastercard') {
     const colorLower = (color || '').toLowerCase()
@@ -112,8 +117,8 @@ export const RealCardPreview: React.FC<RealCardPreviewProps> = ({
     }
   }
 
-  // Reglas de color para el logo de banco
-  let shouldInvertBankLogo = false
+  // Reglas de contraste para el logo de banco sobre tarjetas claras
+  let shouldDarkenBankLogo = false
   if (bankBrand?.id === 'galicia') {
     const colorLower = (color || '').toLowerCase()
     const nameLower = (titular || '').toLowerCase()
@@ -121,18 +126,18 @@ export const RealCardPreview: React.FC<RealCardPreviewProps> = ({
     const isSilverCard = colorLower.includes('#e5e4e2') || colorLower.includes('#b4b4b4') || colorLower.includes('#e2e8f0') || nameLower.includes('silver') || nameLower.includes('platinum') || nameLower.includes('platino')
     
     if (isGoldCard || isSilverCard) {
-      shouldInvertBankLogo = true
+      shouldDarkenBankLogo = true
     } else {
-      shouldInvertBankLogo = false
+      shouldDarkenBankLogo = false
     }
   }
 
   // Fondo con iluminación ambiental fina
-  const compositeBackground = `radial-gradient(ellipse at 25% 0%, rgba(255, 255, 255, 0.16) 0%, transparent 65%), ${background}`
+  const compositeBackground = `radial-gradient(ellipse at 25% 0%, var(--on-dark-surface) 0%, transparent 65%), ${background}`
   
   return (
     <div 
-      className={`${styles.realCard} ${className}`.trim()} 
+      className={`${styles.realCard} ${flat ? styles.realCardFlat : ''} ${className}`.trim()} 
       style={{ background: compositeBackground }}
     >
       {/* ── Contenido de la Tarjeta ── */}
@@ -141,17 +146,15 @@ export const RealCardPreview: React.FC<RealCardPreviewProps> = ({
           <img
             src={bankLogoUrl}
             alt={billeteraNombre}
-            className={styles.bankLogoImg}
-            style={{
-              filter: shouldInvertBankLogo ? 'invert(1)' : 'none'
-            }}
+            className={`${styles.bankLogoImg}${shouldDarkenBankLogo ? ` ${styles.bankLogoOnLight}` : ''}`}
           />
         ) : (
           <div 
             className={styles.walletNamePreview} 
             style={{ color: textColor }}
+            title={walletLabel}
           >
-            {(billeteraNombre || 'ARGENTUM').toUpperCase()}
+            {walletLabel.toUpperCase()}
           </div>
         )}
       </div>
@@ -159,9 +162,9 @@ export const RealCardPreview: React.FC<RealCardPreviewProps> = ({
       <div className={styles.cardMid}>
         <div className={styles.chipContainer}>
           {/* Chip EMV limpio y fino */}
-          <svg viewBox="0 0 100 74" className={styles.chipSvg}>
+          <svg viewBox="0 0 100 74" className={styles.chipSvg} overflow="visible" aria-hidden="true">
             <defs>
-              <linearGradient id={isGoldOrLight ? 'chipGoldGradient' : 'chipSilverGradient'} x1="0%" y1="0%" x2="100%" y2="100%">
+              <linearGradient id={chipGradId} x1="0%" y1="0%" x2="100%" y2="100%">
                 {isGoldOrLight ? (
                   <>
                     <stop offset="0%" stopColor="#F5E6A3" />
@@ -178,7 +181,7 @@ export const RealCardPreview: React.FC<RealCardPreviewProps> = ({
                 <rect x="0" y="0" width="100" height="74" rx="10" />
               </clipPath>
             </defs>
-            <rect x="0" y="0" width="100" height="74" rx="10" fill={`url(#${isGoldOrLight ? 'chipGoldGradient' : 'chipSilverGradient'})`} />
+            <rect x="0" y="0" width="100" height="74" rx="10" fill={`url(#${chipGradId})`} />
             
             <g stroke="rgba(0,0,0,0.35)" strokeWidth="2" strokeLinecap="butt" clipPath={`url(#${chipClipId})`}>
               <path d="M 0 25 L 34 25" />
@@ -200,6 +203,8 @@ export const RealCardPreview: React.FC<RealCardPreviewProps> = ({
               stroke="currentColor" 
               strokeWidth="2.5" 
               strokeLinecap="round" 
+              overflow="visible"
+              aria-hidden="true"
               className={styles.contactlessSvg}
             >
               <path d="M 6 9 Q 8.5 12 6 15" />
@@ -256,22 +261,17 @@ export const RealCardPreview: React.FC<RealCardPreviewProps> = ({
             <img 
               src={logo} 
               alt={red} 
-              className={`${styles.networkLogo}${red === 'amex' ? ` ${styles.networkLogoAmex}` : ''}`} 
-              style={{
-                filter: shouldInvertNetworkLogo 
-                  ? 'invert(1) brightness(2)' 
-                  : shouldApplyGrayscaleFilter 
-                    ? 'grayscale(1) brightness(2.2) contrast(1.4)' 
-                    : 'none'
-              }} 
+              className={[
+                styles.networkLogo,
+                red === 'amex' ? styles.networkLogoAmex : '',
+                shouldUseNetworkLightPlate ? styles.networkLogoPlate : '',
+                shouldApplyGrayscaleFilter ? styles.networkLogoMono : '',
+              ].filter(Boolean).join(' ')}
             />
           ) : (
             <span 
-              style={{
-                fontSize: '11px',
-                fontWeight: '800',
-                color: textColor
-              }}
+              className={styles.networkLogoFallback}
+              style={{ color: textColor }}
             >
               {(red || '').toUpperCase()}
             </span>

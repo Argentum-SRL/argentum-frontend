@@ -36,3 +36,12 @@ span.lunarLoader .svg.svg {
 .currentGlow {
   filter: none;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  span.lunarLoader.lunarLoader,
+  span.lunarLoader .svg.svg {
+    animation: none;
+    transition: none;
+    transform: none;
+  }
+}

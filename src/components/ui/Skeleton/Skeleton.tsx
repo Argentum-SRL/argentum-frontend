@@ -1,5 +1,7 @@
 import React, { memo } from 'react'
+import { useViewport } from '@/hooks/useViewport'
 import styles from './Skeleton.module.css'
+import modulosStyles from './SkeletonModulos.module.css'
 
 export interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
   variant?: 'text' | 'circular' | 'rounded' | 'rectangular'
@@ -52,17 +54,19 @@ Skeleton.displayName = 'Skeleton'
 export const CardsGridSkeleton = memo(function CardsGridSkeleton({
   count = 3,
   overlap = false,
+  columns,
   className = '',
 }: {
   count?: number
   overlap?: boolean
+  columns?: 1
   className?: string
 }) {
   return (
     <div
       role="status"
       aria-label="Cargando tarjetas..."
-      className={`${styles.cardsGrid} ${overlap ? styles.cardsGridOverlap : styles.cardsGridNormal} ${className}`.trim()}
+      className={`${styles.cardsGrid} ${overlap ? styles.cardsGridOverlap : styles.cardsGridNormal} ${columns === 1 ? styles.cardsGridSingle : ''} ${className}`.trim()}
     >
       <span className={styles.srOnly}>Cargando tarjetas...</span>
       {Array.from({ length: count }).map((_, i) => (
@@ -139,6 +143,8 @@ export const GruposCuotasSkeleton = memo(function GruposCuotasSkeleton({
   count?: number
   className?: string
 }) {
+  const { esCelular } = useViewport()
+
   return (
     <div
       role="status"
@@ -147,20 +153,32 @@ export const GruposCuotasSkeleton = memo(function GruposCuotasSkeleton({
     >
       <span className={styles.srOnly}>Cargando compras en cuotas...</span>
 
-      {/* Barra de métricas superior */}
-      <div className={styles.cuotasMetricsBar}>
-        <div className={styles.cuotasMetricItem}>
-          <Skeleton variant="text" width="60%" height={12} />
-          <Skeleton variant="text" width="40%" height={20} />
+      {/* Barra de métricas superior (tablet y escritorio) */}
+      {!esCelular && (
+        <div className={styles.cuotasMetricsBar}>
+          <div className={styles.cuotasMetricItem}>
+            <Skeleton variant="text" width="60%" height={12} />
+            <Skeleton variant="text" width="40%" height={20} />
+          </div>
+          <div className={styles.cuotasMetricItem}>
+            <Skeleton variant="text" width="70%" height={12} />
+            <Skeleton variant="text" width="50%" height={20} />
+          </div>
+          <div className={styles.cuotasMetricItem}>
+            <Skeleton variant="text" width="65%" height={12} />
+            <Skeleton variant="text" width="45%" height={20} />
+          </div>
         </div>
-        <div className={styles.cuotasMetricItem}>
-          <Skeleton variant="text" width="70%" height={12} />
-          <Skeleton variant="text" width="50%" height={20} />
-        </div>
-        <div className={styles.cuotasMetricItem}>
-          <Skeleton variant="text" width="65%" height={12} />
-          <Skeleton variant="text" width="45%" height={20} />
-        </div>
+      )}
+
+      {/* Fila de controles (filtro segmentado + buscador) */}
+      <div className={styles.cuotasControlsSkeleton} aria-hidden="true">
+        <Skeleton variant="rounded" width="100%" height={36} borderRadius={10} className={styles.cuotasFilterSkeleton} />
+        {esCelular ? (
+          <Skeleton variant="rounded" width={36} height={36} borderRadius={10} className={styles.cuotasSearchBtnSkeleton} />
+        ) : (
+          <Skeleton variant="rounded" width="100%" height={36} borderRadius={10} className={styles.cuotasSearchInputSkeleton} />
+        )}
       </div>
 
       {/* Listado de tarjetas de cuotas */}
@@ -193,11 +211,16 @@ GruposCuotasSkeleton.displayName = 'GruposCuotasSkeleton'
  */
 export const TransferenciasListSkeleton = memo(function TransferenciasListSkeleton({
   count = 4,
+  groupsCount = 2,
   className = '',
 }: {
   count?: number
+  groupsCount?: number
   className?: string
 }) {
+  const grupos = Math.max(1, groupsCount)
+  const filasPorGrupo = Math.max(1, Math.ceil(count / grupos))
+
   return (
     <div
       role="status"
@@ -205,16 +228,28 @@ export const TransferenciasListSkeleton = memo(function TransferenciasListSkelet
       className={`${styles.transferenciasWrapper} ${className}`.trim()}
     >
       <span className={styles.srOnly}>Cargando transferencias...</span>
-      {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className={styles.transferRowSkeleton}>
-          <Skeleton variant="rounded" width={38} height={38} borderRadius={10} />
-          <div className={styles.txInfoSkeleton}>
-            <Skeleton variant="text" width="45%" height={15} />
-            <Skeleton variant="text" width="30%" height={12} />
+      {Array.from({ length: grupos }).map((_, gIdx) => (
+        <div key={gIdx} className={styles.dayGroupSkeleton} aria-hidden="true">
+          <div className={styles.transferDayHeaderSkeleton}>
+            <Skeleton variant="text" width={gIdx === 0 ? '28%' : '36%'} height={14} style={{ maxWidth: 140 }} />
           </div>
-          <div className={styles.txAmountSkeleton}>
-            <Skeleton variant="text" width="65px" height={16} />
-            <Skeleton variant="text" width="45px" height={11} />
+          <div className={styles.txContainerCard}>
+            {Array.from({ length: filasPorGrupo }).map((_, rIdx) => (
+              <div key={rIdx} className={styles.txRowSkeleton}>
+                <div className={styles.transferDualAvatarSkeleton}>
+                  <Skeleton variant="circular" width={26} height={26} className={styles.transferAvatarBack} />
+                  <Skeleton variant="circular" width={26} height={26} className={styles.transferAvatarFront} />
+                </div>
+                <div className={styles.txInfoSkeleton}>
+                  <Skeleton variant="text" width={rIdx % 2 === 0 ? '52%' : '42%'} height={15} />
+                  <Skeleton variant="text" width={rIdx % 2 === 0 ? '32%' : '26%'} height={12} />
+                </div>
+                <div className={styles.txAmountSkeleton}>
+                  <Skeleton variant="text" width="65px" height={16} />
+                  <Skeleton variant="text" width="45px" height={11} />
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       ))}
@@ -231,6 +266,8 @@ export const BilleteraDetalleSkeleton = memo(function BilleteraDetalleSkeleton({
 }: {
   className?: string
 }) {
+  const { esCelular, esEscritorio } = useViewport()
+
   return (
     <div
       role="status"
@@ -241,26 +278,51 @@ export const BilleteraDetalleSkeleton = memo(function BilleteraDetalleSkeleton({
       {/* Hero Card grande de la cuenta bancaria */}
       <div className={styles.billeteraHeroCard} />
 
-      {/* Tabs placeholder */}
-      <div style={{ display: 'flex', gap: '8px', padding: '4px 0', width: '100%' }}>
-        <Skeleton variant="rounded" width="50%" height={36} borderRadius={10} style={{ maxWidth: 110 }} />
-        <Skeleton variant="rounded" width="40%" height={36} borderRadius={10} style={{ maxWidth: 90 }} />
-      </div>
+      {/* Tabs móviles (solo en celular, igual que BilleteraDetallePage) */}
+      {esCelular && (
+        <div className={styles.billeteraTabsSkeleton}>
+          <Skeleton variant="rounded" width="50%" height={36} borderRadius={10} style={{ maxWidth: 110 }} />
+          <Skeleton variant="rounded" width="40%" height={36} borderRadius={10} style={{ maxWidth: 90 }} />
+        </div>
+      )}
 
-      {/* Filas de movimientos */}
-      <div className={styles.txContainerCard}>
-        {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className={styles.txRowSkeleton}>
-            <Skeleton variant="rounded" width={40} height={40} borderRadius={12} />
-            <div className={styles.txInfoSkeleton}>
-              <Skeleton variant="text" width="50%" height={15} />
-              <Skeleton variant="text" width="25%" height={12} />
+      {/* Grilla de contenido: 1 col en móvil/tablet, 2 cols en escritorio (>= 1024px) */}
+      <div className={styles.billeteraContentGrid}>
+        {/* Columna principal: movimientos */}
+        <div className={styles.txContainerCard}>
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className={styles.txRowSkeleton}>
+              <Skeleton variant="rounded" width={40} height={40} borderRadius={12} />
+              <div className={styles.txInfoSkeleton}>
+                <Skeleton variant="text" width="50%" height={15} />
+                <Skeleton variant="text" width="25%" height={12} />
+              </div>
+              <div className={styles.txAmountSkeleton}>
+                <Skeleton variant="text" width="60px" height={16} />
+              </div>
             </div>
-            <div className={styles.txAmountSkeleton}>
-              <Skeleton variant="text" width="60px" height={16} />
+          ))}
+        </div>
+
+        {/* Columna secundaria en escritorio: espeja sección tarjetas/resumen */}
+        {esEscritorio && (
+          <div className={styles.billeteraSecondaryCol} aria-hidden="true">
+            <div className={styles.cardSkeleton} />
+            <div className={styles.txContainerCard}>
+              {Array.from({ length: 2 }).map((_, i) => (
+                <div key={i} className={styles.txRowSkeleton}>
+                  <div className={styles.txInfoSkeleton}>
+                    <Skeleton variant="text" width="45%" height={14} />
+                    <Skeleton variant="text" width="30%" height={12} />
+                  </div>
+                  <div className={styles.txAmountSkeleton}>
+                    <Skeleton variant="text" width="60px" height={15} />
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
-        ))}
+        )}
       </div>
     </div>
   )
@@ -329,20 +391,7 @@ export const SuscripcionesSkeleton = memo(function SuscripcionesSkeleton({
       <span className={styles.srOnly}>Cargando suscripciones...</span>
 
       {/* Resumen */}
-      <div className={styles.summaryBarSkeleton}>
-        <div className={styles.cuotasMetricItem}>
-          <Skeleton variant="text" width="60%" height={12} />
-          <Skeleton variant="text" width="45%" height={20} />
-        </div>
-        <div className={styles.cuotasMetricItem}>
-          <Skeleton variant="text" width="70%" height={12} />
-          <Skeleton variant="text" width="40%" height={20} />
-        </div>
-        <div className={styles.cuotasMetricItem}>
-          <Skeleton variant="text" width="50%" height={12} />
-          <Skeleton variant="text" width="25%" height={20} />
-        </div>
-      </div>
+      <SummaryBarSkeleton items={3} mobileVariant="card" />
 
       {/* Sección Activas */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
@@ -397,7 +446,83 @@ export const TableSkeleton = memo(function TableSkeleton({
 TableSkeleton.displayName = 'TableSkeleton'
 
 /**
- * Template de Metas de Ahorro (Gráfico móvil + Grid de tarjetas de metas)
+ * Template de Barra Resumen (espeja PageSummaryBar en desktop y variantes mobile)
+ */
+export const SummaryBarSkeleton = memo(function SummaryBarSkeleton({
+  items = 3,
+  mobileVariant = 'grid',
+  className = '',
+}: {
+  items?: number
+  mobileVariant?: 'grid' | 'none' | 'strip' | 'card'
+  className?: string
+}) {
+  const { esCelular } = useViewport()
+
+  if (esCelular && mobileVariant === 'none') {
+    return null
+  }
+
+  if (esCelular && mobileVariant === 'card') {
+    return (
+      <div
+        role="status"
+        aria-label="Cargando resumen..."
+        className={`${styles.summaryBarMobileCard} ${className}`.trim()}
+      >
+        <span className={styles.srOnly}>Cargando resumen...</span>
+        <div className={styles.summaryBarCardTop} aria-hidden="true">
+          <Skeleton variant="text" width="42%" height={12} />
+          <Skeleton variant="rounded" width="24%" height={20} borderRadius={10} />
+        </div>
+        <Skeleton variant="text" width="58%" height={28} />
+        <Skeleton variant="text" width="36%" height={12} />
+      </div>
+    )
+  }
+
+  const summaryColsStyle = { '--summary-cols': items } as React.CSSProperties
+
+  if (esCelular && mobileVariant === 'strip') {
+    return (
+      <div
+        role="status"
+        aria-label="Cargando resumen..."
+        className={`${styles.summaryBarMobileStrip} ${className}`.trim()}
+        style={summaryColsStyle}
+      >
+        <span className={styles.srOnly}>Cargando resumen...</span>
+        {Array.from({ length: items }).map((_, i) => (
+          <div key={i} className={styles.cuotasMetricItem} aria-hidden="true">
+            <Skeleton variant="text" width="65%" height={11} />
+            <Skeleton variant="text" width="80%" height={18} />
+          </div>
+        ))}
+      </div>
+    )
+  }
+
+  return (
+    <div
+      role="status"
+      aria-label="Cargando resumen..."
+      className={`${styles.summaryBarSkeleton} ${className}`.trim()}
+      style={summaryColsStyle}
+    >
+      <span className={styles.srOnly}>Cargando resumen...</span>
+      {Array.from({ length: items }).map((_, i) => (
+        <div key={i} className={styles.cuotasMetricItem} aria-hidden="true">
+          <Skeleton variant="text" width={i === 0 ? '55%' : '65%'} height={12} />
+          <Skeleton variant="text" width={i === 0 ? '60%' : '45%'} height={22} />
+        </div>
+      ))}
+    </div>
+  )
+})
+SummaryBarSkeleton.displayName = 'SummaryBarSkeleton'
+
+/**
+ * Template de Metas de Ahorro (Gráfico en mobile / Grid de tarjetas en tablet y desktop)
  */
 export const GoalsSkeleton = memo(function GoalsSkeleton({
   count = 3,
@@ -406,6 +531,8 @@ export const GoalsSkeleton = memo(function GoalsSkeleton({
   count?: number
   className?: string
 }) {
+  const { esCelular } = useViewport()
+
   return (
     <div
       role="status"
@@ -414,49 +541,54 @@ export const GoalsSkeleton = memo(function GoalsSkeleton({
     >
       <span className={styles.srOnly}>Cargando metas de ahorro...</span>
 
-      {/* Gráfico comparativo placeholder en mobile */}
-      <div className={styles.goalsMobileChartSkeleton}>
-        <Skeleton variant="text" width="40%" height={14} />
-        <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-end', height: '80px', marginTop: '12px' }}>
-          <Skeleton variant="rounded" width="30%" height="45%" borderRadius={8} />
-          <Skeleton variant="rounded" width="30%" height="80%" borderRadius={8} />
-          <Skeleton variant="rounded" width="30%" height="60%" borderRadius={8} />
+      {esCelular ? (
+        /* Gráfico comparativo placeholder en mobile (espeja GoalsBarChart) */
+        <div className={styles.goalsMobileChartSkeleton} aria-hidden="true">
+          <Skeleton variant="text" width="42%" height={14} />
+          <div className={styles.mobileChartBarsRow}>
+            {[48, 82, 64].map((pct, i) => (
+              <div key={i} className={styles.mobileChartBarCol}>
+                <Skeleton variant="rounded" width="75%" height={`${pct}%`} borderRadius={8} />
+                <Skeleton variant="text" width="65%" height={11} />
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
+      ) : (
+        /* Grid de tarjetas de metas en tablet y escritorio */
+        <div className={styles.goalsGrid} aria-hidden="true">
+          {Array.from({ length: count }).map((_, i) => (
+            <div key={i} className={styles.goalCardSkeleton}>
+              <div className={styles.goalCardHeader}>
+                <Skeleton variant="circular" width={42} height={42} />
+                <div className={styles.txInfoSkeleton}>
+                  <Skeleton variant="text" width={i === 0 ? '60%' : '50%'} height={16} />
+                  <Skeleton variant="text" width="35%" height={12} />
+                </div>
+              </div>
 
-      {/* Grid de tarjetas de metas */}
-      <div className={styles.goalsGrid}>
-        {Array.from({ length: count }).map((_, i) => (
-          <div key={i} className={styles.goalCardSkeleton}>
-            <div className={styles.goalCardHeader}>
-              <Skeleton variant="circular" width={42} height={42} />
-              <div className={styles.txInfoSkeleton}>
-                <Skeleton variant="text" width={i === 0 ? '60%' : '50%'} height={16} />
-                <Skeleton variant="text" width="35%" height={12} />
+              <div className={styles.goalAmountsRow}>
+                <Skeleton variant="text" width="45%" height={20} />
+                <Skeleton variant="text" width="30%" height={14} />
+              </div>
+
+              <Skeleton variant="rounded" height={8} borderRadius={4} />
+
+              <div className={styles.goalActionsRow}>
+                <Skeleton variant="rounded" width="45%" height={32} borderRadius={8} />
+                <Skeleton variant="rounded" width="45%" height={32} borderRadius={8} />
               </div>
             </div>
-
-            <div className={styles.goalAmountsRow}>
-              <Skeleton variant="text" width="45%" height={20} />
-              <Skeleton variant="text" width="30%" height={14} />
-            </div>
-
-            <Skeleton variant="rounded" height={8} borderRadius={4} />
-
-            <div className={styles.goalActionsRow}>
-              <Skeleton variant="rounded" width="45%" height={32} borderRadius={8} />
-              <Skeleton variant="rounded" width="45%" height={32} borderRadius={8} />
-            </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   )
 })
 GoalsSkeleton.displayName = 'GoalsSkeleton'
 
 /**
- * Template de Presupuestos (Grid de tarjetas con categoría, límites y progreso)
+ * Template de Presupuestos (Gráfico en mobile / Grid de tarjetas en tablet y desktop)
  */
 export const PresupuestosSkeleton = memo(function PresupuestosSkeleton({
   count = 3,
@@ -465,6 +597,29 @@ export const PresupuestosSkeleton = memo(function PresupuestosSkeleton({
   count?: number
   className?: string
 }) {
+  const { esCelular } = useViewport()
+
+  if (esCelular) {
+    return (
+      <div
+        role="status"
+        aria-label="Cargando presupuestos..."
+        className={`${styles.presupuestosMobileChartSkeleton} ${className}`.trim()}
+      >
+        <span className={styles.srOnly}>Cargando presupuestos...</span>
+        <Skeleton variant="text" width="45%" height={14} />
+        <div className={styles.mobileChartBarsRow} aria-hidden="true">
+          {[56, 84, 42].map((pct, i) => (
+            <div key={i} className={styles.mobileChartBarCol}>
+              <Skeleton variant="rounded" width="75%" height={`${pct}%`} borderRadius={8} />
+              <Skeleton variant="text" width="65%" height={11} />
+            </div>
+          ))}
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div
       role="status"
@@ -473,30 +628,30 @@ export const PresupuestosSkeleton = memo(function PresupuestosSkeleton({
     >
       <span className={styles.srOnly}>Cargando presupuestos...</span>
       {Array.from({ length: count }).map((_, i) => (
-          <div key={i} className={styles.presupuestoCardSkeleton}>
-            <div className={styles.presupuestoHeader}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1 }}>
-                <Skeleton variant="rounded" width={38} height={38} borderRadius={10} />
-                <div className={styles.txInfoSkeleton}>
-                  <Skeleton variant="text" width="55%" height={15} />
-                  <Skeleton variant="text" width="35%" height={12} />
-                </div>
+        <div key={i} className={styles.presupuestoCardSkeleton}>
+          <div className={styles.presupuestoHeader}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1 }}>
+              <Skeleton variant="rounded" width={38} height={38} borderRadius={10} />
+              <div className={styles.txInfoSkeleton}>
+                <Skeleton variant="text" width="55%" height={15} />
+                <Skeleton variant="text" width="35%" height={12} />
               </div>
-              <Skeleton variant="rounded" width="20%" height={22} borderRadius={11} />
             </div>
-
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginTop: '4px' }}>
-              <Skeleton variant="text" width="45%" height={22} />
-              <Skeleton variant="text" width="30%" height={14} />
-            </div>
-
-            <Skeleton variant="rounded" height={8} borderRadius={4} />
-
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <Skeleton variant="text" width="40%" height={12} />
-              <Skeleton variant="text" width="25%" height={12} />
-            </div>
+            <Skeleton variant="rounded" width="20%" height={22} borderRadius={11} />
           </div>
+
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginTop: '4px' }}>
+            <Skeleton variant="text" width="45%" height={22} />
+            <Skeleton variant="text" width="30%" height={14} />
+          </div>
+
+          <Skeleton variant="rounded" height={8} borderRadius={4} />
+
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <Skeleton variant="text" width="40%" height={12} />
+            <Skeleton variant="text" width="25%" height={12} />
+          </div>
+        </div>
       ))}
     </div>
   )
@@ -519,35 +674,40 @@ export const TarjetaSummarySkeleton = memo(function TarjetaSummarySkeleton({
     >
       <span className={styles.srOnly}>Cargando resumen de tarjeta...</span>
 
-      {/* Navegador de mes */}
-      <div className={styles.tarjetaSummaryNav}>
+      {/* Navegador de mes con bloque de fechas centrado */}
+      <div className={styles.tarjetaSummaryNav} aria-hidden="true">
         <Skeleton variant="circular" width={28} height={28} />
-        <Skeleton variant="text" width="50%" height={16} />
+        <div className={modulosStyles.tarjetaSummaryNavCenter}>
+          <Skeleton variant="text" width="50%" height={16} />
+          <div className={modulosStyles.tarjetaSummaryFechasBlock}>
+            <Skeleton variant="text" width="76%" height={12} />
+            <Skeleton variant="text" width="54%" height={11} />
+          </div>
+        </div>
         <Skeleton variant="circular" width={28} height={28} />
       </div>
 
-      {/* Total a pagar */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', alignItems: 'center', padding: '12px 0' }}>
+      {/* Total a pagar y acción principal */}
+      <div className={modulosStyles.tarjetaSummaryTotal} aria-hidden="true">
         <Skeleton variant="text" width="35%" height={12} />
         <Skeleton variant="text" width="60%" height={28} />
         <Skeleton variant="text" width="40%" height={14} />
       </div>
-
-      {/* Fechas de cierre y vencimiento */}
-      <div className={styles.tarjetaSummaryDates}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', background: 'var(--surface-alt)', padding: '12px', borderRadius: '12px' }}>
-          <Skeleton variant="text" width="50%" height={11} />
-          <Skeleton variant="text" width="75%" height={14} />
-        </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', background: 'var(--surface-alt)', padding: '12px', borderRadius: '12px' }}>
-          <Skeleton variant="text" width="50%" height={11} />
-          <Skeleton variant="text" width="75%" height={14} />
-        </div>
+      <div className={styles.tarjetaSummaryActions} aria-hidden="true">
+        <Skeleton variant="rounded" width="100%" height={40} borderRadius={10} />
       </div>
 
-      {/* Botones de acción */}
-      <div className={styles.tarjetaSummaryActions}>
-        <Skeleton variant="rounded" width="100%" height={40} borderRadius={10} />
+      {/* Filas de consumos al pie */}
+      <div className={modulosStyles.tarjetaSummaryConsumos} aria-hidden="true">
+        {[0, 1].map((i) => (
+          <div key={i} className={modulosStyles.tarjetaSummaryConsumoRow}>
+            <div className={styles.txInfoSkeleton}>
+              <Skeleton variant="text" width={i === 0 ? '58%' : '46%'} height={14} />
+              <Skeleton variant="text" width={i === 0 ? '36%' : '30%'} height={12} />
+            </div>
+            <Skeleton variant="text" width="64px" height={14} />
+          </div>
+        ))}
       </div>
     </div>
   )
@@ -597,30 +757,37 @@ FacturaPanelSkeleton.displayName = 'FacturaPanelSkeleton'
  * Template de Onboarding (OnboardingPage)
  */
 export const OnboardingSkeleton = memo(function OnboardingSkeleton({
+  desktopPlain = false,
   className = '',
 }: {
+  desktopPlain?: boolean
   className?: string
 }) {
   return (
     <div
       role="status"
       aria-label="Cargando asistente de bienvenida..."
-      className={`${styles.onboardingWrapper} ${className}`.trim()}
+      className={`${styles.onboardingWrapper} ${desktopPlain ? styles.onboardingWrapperPlain : ''} ${className}`.trim()}
     >
       <span className={styles.srOnly}>Cargando asistente de bienvenida...</span>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-        <Skeleton variant="circular" width={32} height={32} />
-        <Skeleton variant="text" width="35%" height={20} />
-      </div>
+      {/* En Tablet/Desktop el shell ya dibuja el logo y los pasos */}
+      {!desktopPlain && (
+        <>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <Skeleton variant="circular" width={32} height={32} />
+            <Skeleton variant="text" width="35%" height={20} />
+          </div>
 
-      <div style={{ display: 'flex', gap: '8px' }}>
-        <Skeleton variant="rounded" width={24} height={6} borderRadius={3} />
-        <Skeleton variant="rounded" width={24} height={6} borderRadius={3} />
-        <Skeleton variant="rounded" width={24} height={6} borderRadius={3} />
-        <Skeleton variant="rounded" width={24} height={6} borderRadius={3} />
-      </div>
+          <div style={{ display: 'flex', gap: '8px' }}>
+            <Skeleton variant="rounded" width={24} height={6} borderRadius={3} />
+            <Skeleton variant="rounded" width={24} height={6} borderRadius={3} />
+            <Skeleton variant="rounded" width={24} height={6} borderRadius={3} />
+            <Skeleton variant="rounded" width={24} height={6} borderRadius={3} />
+          </div>
+        </>
+      )}
 
-      <div className={styles.onboardingCardSkeleton}>
+      <div className={`${styles.onboardingCardSkeleton} ${desktopPlain ? styles.onboardingCardPlain : ''}`.trim()}>
         <Skeleton variant="text" width="60%" height={24} />
         <Skeleton variant="text" width="85%" height={14} />
 
@@ -1093,17 +1260,54 @@ export const PerfilNotificacionesSkeleton = memo(function PerfilNotificacionesSk
               <Skeleton variant="text" width="35%" height={14} />
               <Skeleton variant="text" width="55%" height={12} />
             </div>
-            <Skeleton variant="rounded" width={110} height={36} borderRadius={10} />
+            <Skeleton variant="rounded" width="38%" height={36} borderRadius={10} style={{ maxWidth: 110 }} />
           </div>
         </div>
       </div>
 
       {/* Barra de acción inferior */}
       <div className={styles.seguridadRowSkeleton} style={{ marginTop: '16px', padding: '14px 20px', borderRadius: '12px' }}>
-        <Skeleton variant="text" width="120px" height={14} />
-        <Skeleton variant="rounded" width={140} height={38} borderRadius={19} />
+        <Skeleton variant="text" width="42%" height={14} style={{ maxWidth: 120 }} />
+        <Skeleton variant="rounded" width="46%" height={38} borderRadius={19} style={{ maxWidth: 140 }} />
       </div>
     </div>
   )
 })
 PerfilNotificacionesSkeleton.displayName = 'PerfilNotificacionesSkeleton'
+
+/**
+ * Template de Lo Que Se Repite (secciones con encabezado + grilla de tarjetas)
+ */
+export const LoQueSeRepiteSkeleton = memo(function LoQueSeRepiteSkeleton({
+  sections = 4,
+  cardsPerSection = 2,
+  className = '',
+}: {
+  sections?: number
+  cardsPerSection?: number
+  className?: string
+}) {
+  return (
+    <div
+      role="status"
+      aria-label="Cargando gastos e ingresos repetitivos..."
+      className={`${styles.patronesSectionsSkeleton} ${className}`.trim()}
+    >
+      <span className={styles.srOnly}>Cargando gastos e ingresos repetitivos...</span>
+      {Array.from({ length: sections }).map((_, sIdx) => (
+        <div key={sIdx} className={styles.patronesSectionSkeleton} aria-hidden="true">
+          <div className={styles.patronesSectionHeaderSkeleton}>
+            <Skeleton variant="text" width="35%" height={20} />
+            <Skeleton variant="text" width="60%" height={13} />
+          </div>
+          <div className={styles.patronesGridSkeleton}>
+            {Array.from({ length: cardsPerSection }).map((_, cIdx) => (
+              <Skeleton key={cIdx} variant="rounded" width="100%" height={124} borderRadius={14} />
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+})
+LoQueSeRepiteSkeleton.displayName = 'LoQueSeRepiteSkeleton'

@@ -1,0 +1,39 @@
+/* Transición direccional única para pasos de wizards y onboarding */
+.step {
+  width: 100%;
+  min-width: 0;
+  animation: stepEnterForward var(--motion-base) var(--ease-out);
+}
+
+.step[data-direction="backward"] {
+  animation-name: stepEnterBackward;
+}
+
+@keyframes stepEnterForward {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes stepEnterBackward {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step,
+  .step[data-direction="backward"] {
+    animation: none;
+  }
+}

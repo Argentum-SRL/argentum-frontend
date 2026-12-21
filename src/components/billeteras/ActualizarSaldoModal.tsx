@@ -1,14 +1,14 @@
 import { useState, useRef, useEffect, type FormEvent } from 'react'
 import { esPunteroFino } from '@/utils/foco'
 import { Wallet, Check, AlertTriangle, CheckCircle2, ArrowLeft, ChevronLeft } from '@/components/ui/icons'
-import { TextoConAyuda, Button, IconButton, ModalFooter, Checkbox } from '@/components/ui'
+import { TextoConAyuda, Button, IconButton, ModalFooter, MontoFit, Checkbox, StepTransition, type StepTransitionDirection } from '@/components/ui'
 import { AYUDAS } from '@/data/ayudas'
 import type { Billetera, ControlSaldoPreview } from '@/types'
 import Modal from '@/components/ui/Modal/Modal'
 import MontoInput from '@/components/ui/MontoInput/MontoInput'
 import billeteraService from '@/services/billetera.service'
 import { nuevaClaveOperacion } from '@/services/api'
-import { formatFechaCorta, formatMonto } from '@/utils/format'
+import { formatFechaCorta, formatMonto, formatMontoCorto } from '@/utils/format'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
 import { sileo } from 'sileo'
@@ -36,6 +36,7 @@ export default function ActualizarSaldoModal({
 }: ActualizarSaldoModalProps) {
   const [prevIsOpen, setPrevIsOpen] = useState(isOpen)
   const [step, setStep] = useState<1 | 2>(1)
+  const [stepDirection, setStepDirection] = useState<StepTransitionDirection>('forward')
   const [monto, setMonto] = useState<number | null>(null)
   const [preview, setPreview] = useState<ControlSaldoPreview | null>(null)
   const [incluirRendimiento, setIncluirRendimiento] = useState<boolean>(true)
@@ -56,6 +57,7 @@ export default function ActualizarSaldoModal({
     setPrevIsOpen(isOpen)
     if (isOpen) {
       setStep(1)
+      setStepDirection('forward')
       setMonto(null)
       setPreview(null)
       setIncluirRendimiento(true)
@@ -86,6 +88,7 @@ export default function ActualizarSaldoModal({
       const data = await billeteraService.getControlSaldo(billetera.id, monto)
       setPreview(data)
       setIncluirRendimiento(true)
+      setStepDirection('forward')
       setStep(2)
     } catch (err: unknown) {
       const campos = erroresPorCampo(err)
@@ -183,7 +186,7 @@ export default function ActualizarSaldoModal({
               variant="secondary"
               fullWidth
               leftIcon={<ArrowLeft size={16} />}
-              onClick={() => setStep(1)}
+              onClick={() => { setStepDirection('backward'); setStep(1) }}
               disabled={isSubmitting}
             >
               Volver
@@ -256,10 +259,14 @@ export default function ActualizarSaldoModal({
       )
     ) : undefined
 
+  const enCurso = isLoadingPreview || isSubmitting
+
   return (
     <Modal
       isOpen={isOpen}
       onClose={onClose}
+      closeOnOverlayClick={!enCurso}
+      closeOnEscape={!enCurso}
       className={styles.modalActualizarSaldo}
       noPadding
       showHeader={false}
@@ -275,7 +282,7 @@ export default function ActualizarSaldoModal({
               <IconButton
                 variant="subtle"
                 size="md"
-                onClick={() => setStep(1)}
+                onClick={() => { setStepDirection('backward'); setStep(1) }}
                 disabled={isSubmitting}
                 title="Volver"
                 aria-label="Volver"
@@ -302,6 +309,7 @@ export default function ActualizarSaldoModal({
             variant="close"
             size="md"
             onClick={onClose}
+            disabled={enCurso}
             title="Cerrar"
             aria-label="Cerrar modal"
           />
@@ -309,6 +317,7 @@ export default function ActualizarSaldoModal({
 
         {/* Body */}
         <div className={styles.modalBody}>
+          <StepTransition stepKey={step} direction={stepDirection}>
           {/* Paso 1: Ingreso de monto */}
           {step === 1 && (
             <form
@@ -366,13 +375,19 @@ export default function ActualizarSaldoModal({
                     <div className={styles.diffRow}>
                       <span className={styles.diffLabel}>En Argentum figuran</span>
                       <span className={styles.diffVal}>
-                        {formatMonto(preview.saldo_registrado, billetera.moneda)}
+                        <MontoFit
+                          completo={formatMonto(preview.saldo_registrado, billetera.moneda)}
+                          corto={formatMontoCorto(preview.saldo_registrado, billetera.moneda)}
+                        />
                       </span>
                     </div>
                     <div className={styles.diffRow}>
                       <span className={styles.diffLabel}>Vos tenés</span>
                       <span className={styles.diffValBold}>
-                        {formatMonto(preview.saldo_declarado, billetera.moneda)}
+                        <MontoFit
+                          completo={formatMonto(preview.saldo_declarado, billetera.moneda)}
+                          corto={formatMontoCorto(preview.saldo_declarado, billetera.moneda)}
+                        />
                       </span>
                     </div>
 
@@ -387,9 +402,18 @@ export default function ActualizarSaldoModal({
                             : styles.diffSurplusBadge
                         }
                       >
-                        {preview.diferencia < 0
-                          ? `Faltan ${formatMonto(Math.abs(preview.diferencia), billetera.moneda)}`
-                          : `Sobran ${formatMonto(Math.abs(preview.diferencia), billetera.moneda)}`}
+                        <MontoFit
+                          completo={
+                            preview.diferencia < 0
+                              ? `Faltan ${formatMonto(Math.abs(preview.diferencia), billetera.moneda)}`
+                              : `Sobran ${formatMonto(Math.abs(preview.diferencia), billetera.moneda)}`
+                          }
+                          corto={
+                            preview.diferencia < 0
+                              ? `Faltan ${formatMontoCorto(Math.abs(preview.diferencia), billetera.moneda)}`
+                              : `Sobran ${formatMontoCorto(Math.abs(preview.diferencia), billetera.moneda)}`
+                          }
+                        />
                       </span>
                     </div>
                   </div>
@@ -467,6 +491,7 @@ export default function ActualizarSaldoModal({
               )}
             </div>
           )}
+          </StepTransition>
         </div>
       </div>
     </Modal>

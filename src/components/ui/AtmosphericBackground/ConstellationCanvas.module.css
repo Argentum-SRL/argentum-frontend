@@ -26,26 +26,11 @@
   pointer-events: none;
   filter: blur(50px);
   opacity: 0.6;
-  transition: opacity 0.6s ease, transform 0.6s ease;
+  transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out); /* motion-ok: transicion atmosferica lenta de constelacion */
 }
 
 .ambientGlowHero {
   opacity: 0.85;
-}
-
-@media (max-width: 767.98px) {
-  .ambientGlow {
-    top: 10%;
-    right: -12%;
-    width: 68vw;
-    height: 68vw;
-    min-width: 240px;
-    min-height: 240px;
-    opacity: 0.4;
-  }
-  .ambientGlowHero {
-    opacity: 0.5;
-  }
 }
 
 /* ── Lienzo Vectorial de Precisión ───────────────────────────────────────── */
@@ -74,20 +59,9 @@
   shape-rendering: geometricPrecision;
 }
 
-@media (max-width: 1023.98px) {
-  .constellationAuthPanel {
-    top: auto;
-    left: 24px;
-    right: 24px;
-    bottom: 16px;
-    width: calc(100% - 48px);
-    height: clamp(76px, calc(50% - 224px), 176px);
-  }
-}
-
 /* ── Micro-titileo astronómico desincronizado (muy sutil) ───────────────── */
 .twinkleStar {
-  animation: starBreathe ease-in-out infinite alternate;
+  animation: starBreathe var(--ease-move) infinite alternate;
 }
 
 @keyframes starBreathe {
@@ -103,7 +77,7 @@
 .constellationLine {
   stroke-linecap: round;
   stroke-linejoin: round;
-  transition: stroke 0.4s ease;
+  transition: stroke var(--motion-chart) var(--ease-out);
 }
 
 /* Resplandor contenido en modo hero (loading) */
@@ -111,26 +85,22 @@
   filter: var(--drop-shadow-xs);
 }
 
-:global([data-theme="light"]) .heroLineGlow {
-  filter: var(--drop-shadow-xs);
-}
-
 /* ── Estrella Guía (Puntero de Alta Relojería) ───────────────────────────── */
 .guideStarCore {
-  transition: opacity 0.25s ease;
+  transition: opacity var(--motion-modal) var(--ease-out);
 }
 
 .guideStarHalo {
-  transition: opacity 0.25s ease;
+  transition: opacity var(--motion-modal) var(--ease-out);
 }
 
 /* ── Estrellas de la Constelación ────────────────────────────────────────── */
 .constellationStar {
-  transition: opacity 0.35s ease, transform 0.35s ease;
+  transition: opacity var(--motion-sheet) var(--ease-out), transform var(--motion-sheet) var(--ease-out);
 }
 
 .primaryStarPulse {
-  animation: primaryStarGlow 4s ease-in-out infinite alternate;
+  animation: primaryStarGlow 4s var(--ease-move) infinite alternate; /* motion-ok: brillo ambiental continuo de estrella principal */
 }
 
 @keyframes primaryStarGlow {
@@ -141,6 +111,33 @@
   100% {
     opacity: 0.85;
     transform: scale(1.1);
+  }
+}
+
+/* ── Media queries consolidadas ─────────────────────────────────────────── */
+@media (max-width: 1023.98px) {
+  .constellationAuthPanel {
+    top: auto;
+    left: 24px;
+    right: 24px;
+    bottom: 16px;
+    width: calc(100% - 48px);
+    height: clamp(76px, calc(50% - 224px), 176px);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .ambientGlow {
+    top: 10%;
+    right: -12%;
+    width: 68vw;
+    height: 68vw;
+    min-width: 240px;
+    min-height: 240px;
+    opacity: 0.4;
+  }
+  .ambientGlowHero {
+    opacity: 0.5;
   }
 }
 

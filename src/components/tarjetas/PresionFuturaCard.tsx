@@ -4,6 +4,7 @@ import tarjetaService from '@/services/tarjeta.service'
 import { CreditCard, Calendar } from '@/components/ui/icons'
 import { formatMonto, formatMontoCorto } from '@/utils/format'
 import { MontoFit } from '@/components/ui/MontoFit/MontoFit'
+import { PresionFuturaSkeleton } from '@/components/ui/Skeleton'
 import styles from './PresionFuturaCard.module.css'
 
 interface Props {
@@ -17,7 +18,8 @@ const ProgressBar: React.FC<{ proporcion: number }> = ({ proporcion }) => {
 
   React.useLayoutEffect(() => {
     if (ref.current) {
-      ref.current.style.width = `${Math.max(proporcion, 3)}%`
+      const pct = Math.min(100, Math.max(proporcion, 3))
+      ref.current.style.transform = `translateX(calc(-100% + ${pct}%))`
     }
   }, [proporcion])
 
@@ -185,29 +187,3 @@ export const PresionFuturaCard: React.FC<Props> = ({
     </div>
   )
 }
-
-const PresionFuturaSkeleton: React.FC = () => (
-  <div className={styles.summaryContainer}>
-    <div className={styles.skeletonCard}>
-      <div className={styles.cardHeader}>
-        <div className={styles.headerLeft}>
-          <div className={`${styles.skeletonItem} ${styles.skeletonHeaderLabel}`} />
-          <div className={`${styles.skeletonItem} ${styles.skeletonHeaderDetail}`} />
-        </div>
-        <div className={styles.headerRight}>
-          <div className={`${styles.skeletonItem} ${styles.skeletonTotalLabel}`} />
-          <div className={`${styles.skeletonItem} ${styles.skeletonTotalValue}`} />
-        </div>
-      </div>
-      <div className={styles.monthsList}>
-        {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className={styles.monthRow}>
-            <div className={`${styles.skeletonItem} ${styles.skeletonLabel}`} />
-            <div className={`${styles.skeletonItem} ${styles.skeletonBar}`} />
-            <div className={`${styles.skeletonItem} ${styles.skeletonTotal}`} />
-          </div>
-        ))}
-      </div>
-    </div>
-  </div>
-)

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 // Canónico R11: este wrapper delega en modales que usan @/components/ui/Modal
+import { Modal, Skeleton } from '@/components/ui'
 import TransaccionModal, { type TransaccionModalProps } from './TransaccionModal'
 import QueEsEstaPlataModal from './QueEsEstaPlataModal'
 import transaccionService from '@/services/transaccion.service'
@@ -65,8 +66,32 @@ export function TransaccionModalEntrada(props: TransaccionModalEntradaProps) {
 
   // Caso 2: Espejo "reintegro" (o sin tipo)
   if (isEspejoReintegro) {
-    if (cargandoCompra || !compraPadre) {
-      // Mientras carga, nada
+    if (cargandoCompra) {
+      return (
+        <Modal
+          isOpen={open}
+          onClose={props.onClose}
+          title="Cargando movimiento..."
+          size="md"
+        >
+          <div
+            role="status"
+            aria-label="Cargando movimiento..."
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 'var(--modal-field-gap)',
+            }}
+          >
+            <Skeleton variant="rounded" width="100%" height={44} borderRadius={12} />
+            <Skeleton variant="rounded" width="100%" height={44} borderRadius={12} />
+            <Skeleton variant="rounded" width="75%" height={44} borderRadius={12} />
+            <Skeleton variant="rounded" width="100%" height={44} borderRadius={12} />
+          </div>
+        </Modal>
+      )
+    }
+    if (!compraPadre) {
       return null
     }
     return <TransaccionModal {...props} transaccion={compraPadre} />

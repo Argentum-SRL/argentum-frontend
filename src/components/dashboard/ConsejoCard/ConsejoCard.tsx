@@ -2,9 +2,8 @@ import React, { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useModal } from '@/hooks/useModal'
 import { sileo } from 'sileo'
-import { Lightbulb } from '@/components/ui/icons'
-import { ThumbsUp, ThumbsDown, BellOff } from 'lucide-react'
-import { Button, IconButton } from '@/components/ui'
+import { Lightbulb, ThumbsUp, ThumbsDown, BellOff } from '@/components/ui/icons'
+import { Button, Collapsible, IconButton } from '@/components/ui'
 import type { Consejo, RespuestaConsejo } from '@/types'
 import consejosService from '@/services/consejos.service'
 import billeteraService from '@/services/billetera.service'
@@ -127,63 +126,63 @@ export const ConsejoCard: React.FC = () => {
     }
   }, [consejo, open, navigate, refrescarConsejo])
 
-  if (!consejo) {
-    return null
-  }
-
-  const accionTexto = consejo.accion_texto
+  const accionTexto = consejo?.accion_texto
 
   return (
-    <article className={styles.card}>
-      <header className={styles.header}>
-        <div className={styles.titleGroup}>
-          <Lightbulb size={18} className={styles.headerIcon} />
-          <h2 className={styles.title}>Un dato para vos</h2>
-        </div>
-        <div className={styles.feedbackActions}>
-          <IconButton
-            variant="ghost"
-            size="sm"
-            onClick={() => void handleResponder('sirvio')}
-            title="Me sirvió"
-            aria-label="Me sirvió"
-          >
-            <ThumbsUp size={15} aria-hidden="true" />
-          </IconButton>
-          <IconButton
-            variant="ghost"
-            size="sm"
-            onClick={() => void handleResponder('no_sirve')}
-            title="No me sirve"
-            aria-label="No me sirve"
-          >
-            <ThumbsDown size={15} aria-hidden="true" />
-          </IconButton>
-          <IconButton
-            variant="ghost"
-            size="sm"
-            onClick={() => void handleResponder('no_avisar')}
-            title="No me avises más de esto"
-            aria-label="No me avises más de esto"
-          >
-            <BellOff size={15} aria-hidden="true" />
-          </IconButton>
-        </div>
-      </header>
+    <Collapsible open={Boolean(consejo)}>
+      {consejo && (
+        <article className={styles.card}>
+          <header className={styles.header}>
+            <div className={styles.titleGroup}>
+              <Lightbulb size={18} className={styles.headerIcon} />
+              <h2 className={styles.title}>Un dato para vos</h2>
+            </div>
+            <div className={styles.feedbackActions}>
+              <IconButton
+                variant="ghost"
+                size="sm"
+                onClick={() => void handleResponder('sirvio')}
+                title="Me sirvió"
+                aria-label="Me sirvió"
+              >
+                <ThumbsUp size={15} aria-hidden="true" />
+              </IconButton>
+              <IconButton
+                variant="ghost"
+                size="sm"
+                onClick={() => void handleResponder('no_sirve')}
+                title="No me sirve"
+                aria-label="No me sirve"
+              >
+                <ThumbsDown size={15} aria-hidden="true" />
+              </IconButton>
+              <IconButton
+                variant="ghost"
+                size="sm"
+                onClick={() => void handleResponder('no_avisar')}
+                title="No me avises más de esto"
+                aria-label="No me avises más de esto"
+              >
+                <BellOff size={15} aria-hidden="true" />
+              </IconButton>
+            </div>
+          </header>
 
-      <div className={styles.content}>
-        <p className={styles.texto}>{consejo.texto}</p>
-        {consejo.accion && accionTexto && (
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => void handleAccion()}
-          >
-            {accionTexto}
-          </Button>
-        )}
-      </div>
-    </article>
+          <div className={styles.content}>
+            <p className={styles.texto}>{consejo.texto}</p>
+            {consejo.accion && accionTexto && (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => void handleAccion()}
+              >
+                {accionTexto}
+              </Button>
+            )}
+          </div>
+        </article>
+      )}
+    </Collapsible>
   )
 }
 

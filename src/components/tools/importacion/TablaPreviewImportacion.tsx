@@ -3,6 +3,7 @@ import { Checkbox, LunarLoader } from '@/components/ui'
 import SelectInput from '@/components/ui/SelectInput/SelectInput'
 import { CategoriaIcon } from '@/components/ui/CategoriaIcon'
 import { useScrollFade } from '@/hooks/useScrollFade'
+import { useViewport } from '@/hooks/useViewport'
 import { formatFechaCorta, formatMonto } from '@/utils/format'
 import type { TransaccionParseada, Categoria, DecisionesImportacion, TransaccionConfirmarItem } from '@/types'
 import styles from './TablaPreviewImportacion.module.css'
@@ -148,8 +149,9 @@ export const TablaPreviewImportacion: React.FC<TablaPreviewImportacionProps> = (
     return tags
   }
 
+  const { esCelular } = useViewport()
   const tableWrapRef = useRef<HTMLDivElement>(null)
-  useScrollFade(tableWrapRef, 'x', 'sm', rowStates.length > 0)
+  useScrollFade(tableWrapRef, 'x', 'sm', !esCelular && rowStates.length > 0)
 
   // Si no se cargó el estado local, mostrar spinner lunar
   if (rowStates.length === 0) {
@@ -168,7 +170,8 @@ export const TablaPreviewImportacion: React.FC<TablaPreviewImportacionProps> = (
         <strong>{importablesCount}</strong> transacciones para importar de <strong>{totalDetectadas}</strong> detectadas
       </div>
 
-      {/* Vista Desktop: Tabla */}
+      {/* Vista Desktop: Tabla / Vista Mobile: Tarjetas Apiladas */}
+      {!esCelular ? (
       <div ref={tableWrapRef} className={styles.tableResponsive}>
         <table className={styles.table}>
           <thead>
@@ -257,8 +260,8 @@ export const TablaPreviewImportacion: React.FC<TablaPreviewImportacionProps> = (
           </tbody>
         </table>
       </div>
-
-      {/* Vista Mobile: Tarjetas Apiladas (sin scroll horizontal) */}
+      ) : (
+      /* Vista Mobile: Tarjetas Apiladas (sin scroll horizontal) */
       <div className={styles.cardsList}>
         {transacciones.map((tx, idx) => {
           if (!isTxVisible(tx)) return null
@@ -337,6 +340,7 @@ export const TablaPreviewImportacion: React.FC<TablaPreviewImportacionProps> = (
           )
         })}
       </div>
+      )}
     </div>
   )
 }

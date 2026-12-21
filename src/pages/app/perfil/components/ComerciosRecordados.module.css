@@ -16,7 +16,8 @@
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--radius-control);
-  overflow: hidden;
+  overflow: clip;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 .listScroll {
@@ -24,10 +25,32 @@
   flex-direction: column;
   max-height: 280px;
   overflow-y: auto;
-  overflow-x: hidden;
+  overflow-x: clip;
   scroll-padding-block: var(--scroll-fade-v-sm);
   width: 100%;
   box-sizing: border-box;
+}
+
+.merchantCollapse {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition: grid-template-rows var(--motion-base) var(--ease-out), opacity var(--motion-base) var(--ease-out);
+}
+
+.merchantCollapse + .merchantCollapse {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.merchantCollapseClosing {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.merchantCollapseInner {
+  overflow: hidden;
+  min-height: 0;
 }
 
 .merchantRow {
@@ -39,11 +62,7 @@
   box-sizing: border-box;
   width: 100%;
   background: transparent;
-  transition: background-color 0.15s ease;
-}
-
-.merchantRow + .merchantRow {
-  border-top: 1px solid var(--border-subtle);
+  transition: background-color var(--motion-fast) var(--ease-out);
 }
 
 .merchantLeft {
@@ -83,6 +102,7 @@
   font-size: 0.875rem;
   font-weight: 600;
   color: var(--text);
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -91,51 +111,10 @@
 .categoryTag {
   font-size: 0.75rem;
   color: var(--text-2);
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-/* Empty State */
-.emptyCard {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: var(--space-2xl) var(--space-lg);
-  gap: var(--space-sm);
-  width: 100%;
-  box-sizing: border-box;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-}
-
-.emptyIconBox {
-  width: 38px;
-  height: 38px;
-  border-radius: var(--radius-selector-pill);
-  background: var(--surface);
-  border: 1px solid var(--border-subtle);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-3);
-  margin-bottom: var(--space-2xs);
-}
-
-.emptyTitle {
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: var(--text);
-}
-
-.emptyDesc {
-  font-size: 0.8125rem;
-  color: var(--text-2);
-  max-width: 340px;
-  line-height: 1.4;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -145,7 +124,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .listCard,
+  .merchantCollapse,
   .merchantRow {
     transition: none;
+    animation: none;
   }
 }

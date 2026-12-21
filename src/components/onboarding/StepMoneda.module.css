@@ -42,7 +42,7 @@
   border: 1.5px solid var(--border);
   background: var(--surface);
   cursor: pointer;
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.15s, background 0.15s;
+  transition: transform var(--motion-base) var(--ease-out), box-shadow var(--motion-base) var(--ease-out), border-color var(--motion-fast) var(--ease-out), background var(--motion-fast) var(--ease-out);
 }
 
 .currencyCard:hover {
@@ -52,28 +52,28 @@
 .currencyCardActive {
   background: var(--surface-alt);
   box-shadow: var(--elevation-selection);
-  transform: translateY(-3px) scale(1.025);
+  transform: translateY(-2px);
   border-color: var(--primary-border);
   z-index: 8;
 }
 
 :global([data-theme="dark"]) .currencyCard,
 :global(.dark) .currencyCard {
-  background: var(--surface-hover);
-  border-color: var(--border);
+  background: var(--surface-2);
+  border-color: transparent;
 }
 
 :global([data-theme="dark"]) .currencyCard:hover,
 :global(.dark) .currencyCard:hover {
-  border-color: var(--border-hover);
-  background: var(--surface-active);
+  border-color: transparent;
+  background: var(--surface-hover);
 }
 
 :global([data-theme="dark"]) .currencyCardActive,
 :global(.dark) .currencyCardActive {
   background: var(--primary-subtle);
-  border-color: var(--primary-border);
-  transform: translateY(-3px) scale(1.025);
+  border-color: transparent;
+  transform: translateY(-2px);
   z-index: 8;
 }
 
@@ -118,27 +118,27 @@
   background: var(--surface);
   text-align: left;
   cursor: pointer;
-  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.15s, background 0.15s;
+  transition: transform var(--motion-popover) var(--ease-out), box-shadow var(--motion-popover) var(--ease-out), border-color var(--motion-fast) var(--ease-out), background var(--motion-fast) var(--ease-out);
   width: 100%;
 }
 
 :global([data-theme="dark"]) .cotizacionCard,
 :global(.dark) .cotizacionCard {
-  background: var(--surface-hover);
-  border-color: var(--border);
+  background: var(--surface-2);
+  border-color: transparent;
 }
 
 :global([data-theme="dark"]) .cotizacionCard:hover,
 :global(.dark) .cotizacionCard:hover {
-  border-color: var(--border-hover);
-  background: var(--surface-active);
+  border-color: transparent;
+  background: var(--surface-hover);
 }
 
 :global([data-theme="dark"]) .cotizacionCardActive,
 :global(.dark) .cotizacionCardActive {
   background: var(--primary-subtle);
-  border-color: var(--primary-border);
-  transform: translateY(-2.5px) scale(1.025);
+  border-color: transparent;
+  transform: translateY(-2px);
   z-index: 8;
 }
 
@@ -146,7 +146,7 @@
   border-color: var(--primary-border);
   background: var(--surface-alt);
   box-shadow: var(--elevation-selection);
-  transform: translateY(-2.5px) scale(1.025);
+  transform: translateY(-2px);
   z-index: 8;
 }
 

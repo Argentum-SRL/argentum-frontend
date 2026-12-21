@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react'
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { 
   Plus, 
   Target
@@ -12,10 +12,10 @@ import type { Billetera } from '@/types'
 import { formatMonto, formatMontoCorto } from '@/utils/format'
 import { sileo } from 'sileo'
 import { useModal } from '@/hooks/useModal'
-import { getErrorMessage } from '@/utils/errorMessages'
+import { getErrorMessage, isRequestCanceled } from '@/utils/errorMessages'
 import GoalCard from '@/components/goals/GoalCard'
 import GoalsBarChart from './GoalsBarChart'
-import { EmptyState, PageSummaryBar, GoalsSkeleton, Button } from '@/components/ui'
+import { EmptyState, ErrorState, PageSummaryBar, GoalsSkeleton, SummaryBarSkeleton, Button } from '@/components/ui'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import { useTituloPagina } from '@/hooks/useTituloPagina'
 import { textoMetaConPlata } from '@/lib/utils/metas.utils'
@@ -31,8 +31,13 @@ export default function MetasPage() {
   const [totalesServidor, setTotalesServidor] = useState<TotalesMetas>({})
   const [billeteras, setBilleteras] = useState<Billetera[]>([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const hasGoalsRef = useRef(false)
+  const [togglingId, setTogglingId] = useState<string | null>(null)
+  const togglingIdsRef = useRef<Set<string>>(new Set())
 
   const fetchGoals = useCallback(async (signal?: AbortSignal) => {
+    setLoadError(null)
     try {
       const [data, tot] = await Promise.all([
         goalsService.getGoals(undefined, signal),
@@ -40,15 +45,19 @@ export default function MetasPage() {
       ])
       if (!signal?.aborted) {
         setGoals(data)
+        hasGoalsRef.current = data.length > 0
         setTotalesServidor(tot)
       }
     } catch (err) {
-      if (err instanceof Error && (err.name === 'AbortError' || err.name === 'CanceledError')) {
+      if (isRequestCanceled(err, signal)) {
         return
       }
-            sileo.error({
-        title: getErrorMessage(err, 'No se pudieron cargar las metas. Probá de nuevo.'),
-      })
+      const msg = getErrorMessage(err, 'No se pudieron cargar las metas. Probá de nuevo.')
+      if (hasGoalsRef.current) {
+        sileo.error({ title: msg })
+      } else {
+        setLoadError(msg)
+      }
     } finally {
       if (!signal?.aborted) {
         setLoading(false)
@@ -72,8 +81,15 @@ export default function MetasPage() {
 
   const fetchAll = useCallback(async (signal?: AbortSignal) => {
     setLoading(true)
+    setLoadError(null)
     await Promise.all([fetchGoals(signal), fetchBilleteras(signal)])
   }, [fetchGoals, fetchBilleteras])
+
+  const handleRetryGoals = useCallback(() => {
+    if (loading) return
+    setLoadError(null)
+    void fetchAll()
+  }, [loading, fetchAll])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -146,7 +162,10 @@ export default function MetasPage() {
   }
 
   const handleToggleStatus = useCallback(async (g: Goal) => {
+    if (togglingIdsRef.current.has(g.id)) return
     const nuevoEstado = g.estado === EstadoMeta.ACTIVA ? EstadoMeta.PAUSADA : EstadoMeta.ACTIVA
+    togglingIdsRef.current.add(g.id)
+    setTogglingId(g.id)
     try {
       await goalsService.updateGoal(g.id, { estado: nuevoEstado })
             sileo.success({
@@ -160,6 +179,9 @@ export default function MetasPage() {
             sileo.error({
         title: getErrorMessage(err, 'No se pudo cambiar el estado de la meta. Probá de nuevo.'),
       })
+    } finally {
+      togglingIdsRef.current.delete(g.id)
+      setTogglingId((curr) => (curr === g.id ? null : curr))
     }
   }, [fetchAll])
 
@@ -222,7 +244,9 @@ export default function MetasPage() {
       </div>
 
       {/* ── Barra de resumen (Desktop) ────────────────────────────────────── */}
-      {!loading && goals.length > 0 && (
+      {loading && goals.length === 0 ? (
+        <SummaryBarSkeleton items={3} mobileVariant="none" />
+      ) : !loading && goals.length > 0 ? (
         <PageSummaryBar
           mobileVariant="none"
           items={[
@@ -257,7 +281,7 @@ export default function MetasPage() {
             },
           ]}
         />
-      )}
+      ) : null}
 
       {/* ── Controls Row (Tabs) ──────────────────────────────── */}
       <div className={styles.controlsRow}>
@@ -276,8 +300,15 @@ export default function MetasPage() {
 
       {/* ── Content ──────────────────────────────────────────────────── */}
       <div className={styles.content}>
-        {loading ? (
+        {loading && goals.length === 0 ? (
           <GoalsSkeleton count={3} />
+        ) : loadError && goals.length === 0 ? (
+          <ErrorState
+            title="No se pudieron cargar tus metas."
+            description={loadError}
+            onRetry={handleRetryGoals}
+            retrying={loading}
+          />
         ) : filteredGoals.length === 0 ? (
           <EmptyState
             icon={Target}
@@ -291,7 +322,7 @@ export default function MetasPage() {
             onActionClick={handleCreate}
           />
         ) : esCelular ? (
-          <div className={styles.mobileChartContainer}>
+          <div key={`mobile-${activeTab}`} className={styles.mobileChartContainer}>
             <GoalsBarChart 
               goals={filteredGoals}
               onEdit={handleEdit}
@@ -301,11 +332,12 @@ export default function MetasPage() {
                 if (found) handleDetails(found)
               }}
               onToggleStatus={handleToggleStatus}
+              busyGoalId={togglingId}
               onDelete={handleDelete}
             />
           </div>
         ) : (
-          <div className={styles.desktopGrid}>
+          <div key={`desktop-${activeTab}`} className={styles.desktopGrid}>
             {filteredGoals.map(g => (
               <GoalCard 
                 key={g.id} 

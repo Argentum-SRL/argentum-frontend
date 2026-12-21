@@ -8,9 +8,14 @@
   border-radius: 20px;
   background: var(--surface);
   box-shadow: var(--elevation-sm);
-  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
-  overflow: hidden;
+  transition: transform var(--motion-base) var(--ease-out), opacity var(--motion-fast) var(--ease-out), filter var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out), box-shadow var(--motion-base) var(--ease-out), color var(--motion-fast) var(--ease-out);
+  overflow: clip;
   border: 1px solid var(--border-subtle);
+}
+
+.card:active {
+  transform: scale(0.985);
+  transition-duration: var(--motion-instant);
 }
 
 .cardPausada {
@@ -135,6 +140,8 @@
   gap: 4px;
   font-size: 12px;
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
 }
 
 .chipUrgencia {
@@ -166,16 +173,34 @@
   flex: 1 1 140px;
 }
 
+.montoGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  max-width: 100%;
+}
+
 .montoReal {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
   font-size: 20px;
   font-weight: 800;
   line-height: var(--leading-tight);
   letter-spacing: -0.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: importe principal de suscripción protegido por MontoFit */
 }
 
 .montoEquiv {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
   font-size: 12px;
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: equivalente mensual de suscripción protegido por MontoFit */
 }
 
 .vinculacion {
@@ -240,5 +265,9 @@
   .card {
     transition: none;
     animation: none;
+  }
+
+  .card:active {
+    transform: none;
   }
 }

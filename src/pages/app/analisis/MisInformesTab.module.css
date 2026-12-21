@@ -17,6 +17,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 .reportCard,
@@ -28,9 +29,9 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 18px;
-  box-shadow: var(--elevation-xs);
+  box-shadow: var(--elevation-sm);
   cursor: pointer;
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+  transition: border-color var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out);
   min-width: 0;
   box-sizing: border-box;
 }
@@ -38,7 +39,7 @@
 .reportCard:hover,
 .templateCard:hover {
   border-color: var(--primary);
-  box-shadow: var(--elevation-sm);
+  box-shadow: var(--elevation-md);
 }
 
 .reportCard:focus-visible,
@@ -257,6 +258,7 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 .viewerHeader {
@@ -304,16 +306,6 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
-}
-
-.loadingCard {
-  padding: var(--space-3xl);
-  text-align: center;
-  color: var(--text-2);
-  font-size: 14px;
-  background: var(--surface);
-  border-radius: 20px;
-  border: 1px solid var(--border);
 }
 
 .verMasWrap {
@@ -385,8 +377,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .reportsGrid,
+  .viewerWrap,
   .reportCard,
   .templateCard {
     transition: none;
+    animation: none;
   }
 }

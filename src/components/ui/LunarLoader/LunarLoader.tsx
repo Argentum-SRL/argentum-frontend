@@ -215,6 +215,7 @@ export const LunarLoader = memo(
           width={size}
           height={size}
           viewBox="0 0 100 100"
+          overflow="visible"
           className={`${styles.svg} ${glowClass}`}
           aria-hidden="true"
           data-no-animate="true"

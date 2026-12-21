@@ -70,14 +70,6 @@
   line-height: 1.35;
 }
 
-.subtitleDesktop {
-  display: inline;
-}
-
-.subtitleMobile {
-  display: none;
-}
-
 .selectorBar {
   display: flex;
   align-items: flex-end;
@@ -103,14 +95,6 @@
   letter-spacing: 0.04em;
   color: var(--text-3);
   overflow-wrap: break-word;
-}
-
-.labelDesktop {
-  display: inline;
-}
-
-.labelMobile {
-  display: none;
 }
 
 .vsBadge {
@@ -247,6 +231,7 @@
   display: flex;
   flex-direction: column;
   width: 100%;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 .deltaList {
@@ -421,7 +406,7 @@
 }
 
 .tooltipCard {
-  background: var(--surface-3);
+  background: var(--surface-elevated);
   border: 1px solid var(--border);
   border-radius: 14px;
   padding: 12px;
@@ -431,6 +416,13 @@
   gap: 6px;
   min-width: 190px;
   pointer-events: none;
+}
+
+:global([data-theme="dark"]) .tooltipCard,
+:global(.dark) .tooltipCard {
+  background: var(--surface-elevated);
+  border: none;
+  box-shadow: var(--elevation-lg);
 }
 
 .tooltipTitle {
@@ -452,22 +444,6 @@
 .tooltipDivider {
   height: 1px;
   background: var(--border);
-}
-
-.emptyWrap {
-  padding: 32px 20px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  color: var(--text-3);
-  text-align: center;
-}
-
-.emptyText {
-  font-size: 0.875rem;
-  margin: 0;
 }
 
 .verMasWrap {
@@ -509,14 +485,6 @@
     overflow-wrap: break-word;
   }
 
-  .subtitleDesktop {
-    display: none;
-  }
-
-  .subtitleMobile {
-    display: inline;
-  }
-
   .chartWrap {
     height: 260px;
     min-height: 260px;
@@ -546,14 +514,6 @@
   .selectLabel {
     font-size: 11px;
     letter-spacing: 0.02em;
-  }
-
-  .labelDesktop {
-    display: none;
-  }
-
-  .labelMobile {
-    display: inline;
   }
 
   .vsBadge {
@@ -696,5 +656,11 @@
 
   .chartWrap {
     height: clamp(260px, 34dvh, 400px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bodyContentWrap {
+    animation: none;
   }
 }

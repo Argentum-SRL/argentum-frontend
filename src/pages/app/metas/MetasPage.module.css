@@ -63,12 +63,14 @@
 
 .mobileChartContainer {
   display: block;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 .desktopGrid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
   gap: 20px;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 @media (max-width: 767.98px) {
@@ -88,5 +90,12 @@
 
   .controlsRow {
     justify-content: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobileChartContainer,
+  .desktopGrid {
+    animation: none;
   }
 }

@@ -91,6 +91,7 @@ export default function PaseMetaModal({
   )
 
   const cerrar = () => {
+    if (enviando) return
     limpiar()
     onClose()
   }
@@ -151,6 +152,8 @@ export default function PaseMetaModal({
     <Modal
       isOpen={open}
       onClose={cerrar}
+      closeOnOverlayClick={!enviando}
+      closeOnEscape={!enviando}
       showHeader={false}
       noPadding
       autoHeight
@@ -165,7 +168,7 @@ export default function PaseMetaModal({
             </h2>
           </div>
           <div className={styles.headerRightActions}>
-            <IconButton variant="close" size="md" onClick={cerrar} title="Cerrar" aria-label="Cerrar" />
+            <IconButton variant="close" size="md" onClick={cerrar} disabled={enviando} title="Cerrar" aria-label="Cerrar" />
           </div>
         </div>
 
@@ -175,9 +178,9 @@ export default function PaseMetaModal({
               <span className={modalStyles.borradorText}>
                 Se recuperó lo que estabas cargando.
               </span>
-              <button type="button" className={modalStyles.borradorBtn} onClick={descartar}>
+              <Button variant="ghost" size="sm" onClick={descartar}>
                 Descartar
-              </button>
+              </Button>
             </div>
           )}
           {error && (

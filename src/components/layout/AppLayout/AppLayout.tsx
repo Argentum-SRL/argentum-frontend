@@ -20,6 +20,10 @@ import { IconButton } from '@/components/ui'
 import { useAuth } from '@/hooks/useAuth'
 import { useTheme } from '@/hooks/useTheme'
 import { useNotificaciones } from '@/hooks/useNotificaciones'
+import { useAnimatedPresence } from '@/hooks/useAnimatedPresence'
+import { useDevolverFoco } from '@/hooks/useDevolverFoco'
+import { PopoverPortal } from '@/components/ui/PopoverPortal/PopoverPortal'
+import { POPOVER_EXIT_MS } from '@/utils/motionTimings'
 import { useViewport } from '@/hooks/useViewport'
 import { PanelNotificacionesContext } from '@/context/PanelNotificacionesContext'
 import NotificacionesDrawer from '@/components/notificaciones/NotificacionesDrawer'
@@ -43,7 +47,7 @@ function rubberbandDesktop(overshoot: number, dimension: number, constant = 0.35
 function MoonIcon({ size = 28, color = 'currentColor' }: { size?: number, color?: string } = {}) {
   const maskId = `moon-${useId().replace(/[^a-z0-9]/gi, '')}`
   return (
-    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 100 100" overflow="visible" style={{ flexShrink: 0 }} aria-hidden="true">
       <defs>
         <mask id={maskId}>
           <circle cx="50" cy="50" r="24" fill="white" />
@@ -74,7 +78,7 @@ interface AppLayoutProps {
 }
 
 export default function AppLayout({ children }: AppLayoutProps) {
-  const { usuario, logout, is_admin } = useAuth()
+  const { usuario, logout, isLoggingOut, is_admin } = useAuth()
 
   useEffect(() => {
     if (usuario?.id) {
@@ -91,7 +95,15 @@ export default function AppLayout({ children }: AppLayoutProps) {
   const navigate = useNavigate()
   const [isMoreOpen, setIsMoreOpen] = useState(false)
   const [isProfileOpen, setIsProfileOpen] = useState(false)
+  useDevolverFoco(isProfileOpen)
+  const {
+    shouldRender: shouldRenderProfile,
+    isClosing: isClosingProfile,
+    onAnimationEnd: onProfileAnimationEnd,
+  } = useAnimatedPresence(isProfileOpen, POPOVER_EXIT_MS + 60)
   const profileRef = useRef<HTMLDivElement>(null)
+  const profileBtnRef = useRef<HTMLButtonElement>(null)
+  const profileDropdownRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
   const [desktopScrolled, setDesktopScrolled] = useState(false)
   const [prevPath, setPrevPath] = useState(location.pathname)
@@ -125,6 +137,17 @@ export default function AppLayout({ children }: AppLayoutProps) {
     })
   }, [])
 
+  // Restablece el scroll al inicio al cambiar de módulo sin interferir con anclas #hash
+  useEffect(() => {
+    if (location.hash) return
+    if (contentRef.current) {
+      contentRef.current.scrollTo({ top: 0, behavior: 'auto' })
+    }
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
+    }
+  }, [location.pathname, location.hash])
+
   // Revela el velo superior en escritorio/tablet únicamente al scrollear .content (> 4px)
   useEffect(() => {
     if (esCelular) return
@@ -147,12 +170,27 @@ export default function AppLayout({ children }: AppLayoutProps) {
   useEffect(() => {
     if (!isProfileOpen) return
     const handleClickOutside = (e: MouseEvent) => {
-      if (profileRef.current && !profileRef.current.contains(e.target as Node)) {
+      const target = e.target as Node | null
+      if (
+        target &&
+        ((profileRef.current && profileRef.current.contains(target)) ||
+          (profileDropdownRef.current && profileDropdownRef.current.contains(target)))
+      ) {
+        return
+      }
+      setIsProfileOpen(false)
+    }
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
         setIsProfileOpen(false)
       }
     }
     document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
   }, [isProfileOpen])
 
   useEffect(() => {
@@ -369,7 +407,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
 
   return (
     <PanelNotificacionesContext.Provider value={abrirPanelNotificaciones}>
-    <div className={styles.root}>
+    <div className={styles.root} data-logging-out={isLoggingOut ? 'true' : undefined}>
 
       {/* ── Top Header Desktop & Tablet ─────────────────── */}
       {!esCelular && (
@@ -494,12 +532,13 @@ export default function AppLayout({ children }: AppLayoutProps) {
           {/* Pill 2: User Profile */}
           <div className={styles.profileWrapper} ref={profileRef}>
             <button
+              ref={profileBtnRef}
               type="button"
               className={styles.profilePill}
               onClick={() => setIsProfileOpen(!isProfileOpen)}
               title={usuario?.nombre ? `${usuario.nombre} (${usuario.email || ''})` : 'Perfil'}
               aria-expanded={isProfileOpen}
-              aria-haspopup="true"
+              aria-haspopup="menu"
               onMouseEnter={() => setHoveredBtn('profile')}
               onMouseLeave={() => setHoveredBtn(null)}
             >
@@ -516,23 +555,34 @@ export default function AppLayout({ children }: AppLayoutProps) {
               <ChevronDown
                 size={16}
                 strokeWidth={1.75}
-                className={styles.profileChevron}
+                className={`${styles.profileChevron} ${isProfileOpen ? styles.profileChevronOpen : ''}`}
                 isHovered={hoveredBtn === 'profile'}
               />
             </button>
             
-            {isProfileOpen && (
-              <div className={styles.profileDropdown}>
-                <Link to="/app/perfil" className={styles.dropdownItem} onClick={() => setIsProfileOpen(false)}>
-                  <User size={16} />
-                  <span>Mi perfil</span>
-                </Link>
-                <button type="button" className={styles.dropdownItem} onClick={() => { setIsProfileOpen(false); void logout(); }}>
-                  <LogOut size={16} />
-                  <span>Cerrar sesión</span>
-                </button>
-              </div>
-            )}
+            <PopoverPortal
+              isOpen={shouldRenderProfile && !esCelular}
+              isClosing={isClosingProfile}
+              onAnimationEnd={onProfileAnimationEnd}
+              triggerRef={profileBtnRef}
+              popoverRef={profileDropdownRef}
+              align="end"
+              offset={8}
+              margin={12}
+              preferredMaxHeight={300}
+              portalName="profile-menu"
+              className={styles.profileDropdown}
+              role="menu"
+            >
+              <Link to="/app/perfil" role="menuitem" className={styles.dropdownItem} onClick={() => setIsProfileOpen(false)}>
+                <User size={16} />
+                <span>Mi perfil</span>
+              </Link>
+              <button type="button" role="menuitem" className={styles.dropdownItem} onClick={() => { setIsProfileOpen(false); void logout(); }}>
+                <LogOut size={16} />
+                <span>Cerrar sesión</span>
+              </button>
+            </PopoverPortal>
           </div>
         </div>
       </header>

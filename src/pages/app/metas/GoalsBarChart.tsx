@@ -19,6 +19,7 @@ import { useViewport } from '@/hooks/useViewport'
 import { useTheme } from '@/hooks/useTheme'
 import { useColumnasConAsomo } from '@/hooks/useColumnasConAsomo'
 import { useScrollFade } from '@/hooks/useScrollFade'
+import { obtenerColorBarraComparativa } from '@/styles/chartPalette'
 import styles from './GoalsBarChart.module.css'
 import { ahorradoDeMeta } from '@/lib/utils/metas.utils'
 
@@ -28,21 +29,9 @@ interface GoalsBarChartProps {
   onContribute: (goal: Goal) => void
   onDetails: (id: string) => void
   onToggleStatus: (goal: Goal) => void
+  busyGoalId?: string | null
   onDelete?: (goal: Goal) => void
 }
-
-/**
- * Curated soft pastel palette identical to BudgetBarChart.
- */
-const PASTEL_PALETTE = [
-  { bg: '#FED7AA', border: 'rgba(249, 115, 22, 0.45)', text: '#431407', darkBg: '#7C2D12', darkBorder: 'rgba(251, 146, 60, 0.55)', darkText: '#FFEDD5' }, // Peach / Orange
-  { bg: '#FBCFE8', border: 'rgba(236, 72, 153, 0.45)', text: '#500724', darkBg: '#831843', darkBorder: 'rgba(244, 114, 182, 0.55)', darkText: '#FCE7F3' }, // Pink
-  { bg: '#FDA4AF', border: 'rgba(244, 63, 94, 0.45)',  text: '#4C0519', darkBg: '#881337', darkBorder: 'rgba(251, 113, 133, 0.55)', darkText: '#FFE4E6' }, // Coral / Salmon
-  { bg: '#BAE6FD', border: 'rgba(14, 165, 233, 0.45)', text: '#082F49', darkBg: '#0C4A6E', darkBorder: 'rgba(56, 189, 248, 0.55)', darkText: '#E0F2FE' }, // Sky Blue
-  { bg: '#A7F3D0', border: 'rgba(16, 185, 129, 0.45)', text: '#022C22', darkBg: '#064E3B', darkBorder: 'rgba(52, 211, 153, 0.55)', darkText: '#D1FAE5' }, // Mint / Green
-  { bg: '#DDD6FE', border: 'rgba(139, 92, 246, 0.45)', text: '#2E1065', darkBg: '#4C1D95', darkBorder: 'rgba(167, 139, 250, 0.55)', darkText: '#EDE9FE' }, // Lavender / Violet
-  { bg: '#FEF08A', border: 'rgba(234, 179, 8, 0.45)',  text: '#422006', darkBg: '#713F12', darkBorder: 'rgba(250, 204, 21, 0.55)', darkText: '#FEF9C3' }, // Butter / Yellow
-]
 
 /**
  * GoalsBarChart - Comparative TikTok-style vertical bar chart for savings goals.
@@ -54,6 +43,7 @@ export default function GoalsBarChart({
   onContribute,
   onDetails,
   onToggleStatus,
+  busyGoalId,
   onDelete
 }: GoalsBarChartProps) {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -119,34 +109,27 @@ export default function GoalsBarChart({
           const visualFillHeight = Math.min(rawFillHeight, maxAllowedFillHeight)
           const isCappedOverflow = rawFillHeight > maxAllowedFillHeight
 
-          // Color personalizado amortiguado por tema o paleta pastel calibrada (>= 4.5:1 en claro y oscuro)
-          const palette = PASTEL_PALETTE[idx % PASTEL_PALETTE.length]
+          // Color personalizado amortiguado por tema o paleta centralizada (reactiva vía tokens CSS)
+          const palette = obtenerColorBarraComparativa(idx)
           const barBgColor = g.color
             ? (isDark
               ? `color-mix(in srgb, ${g.color} 30%, var(--surface))`
               : `color-mix(in srgb, ${g.color} 28%, var(--surface))`)
-            : (isDark ? palette.darkBg : palette.bg)
+            : palette.cssBg
           const barBorderColor = g.color
             ? `color-mix(in srgb, ${g.color} 55%, var(--border-control))`
-            : (isDark ? palette.darkBorder : palette.border)
+            : palette.cssBorder
           const contentColor = g.color
             ? 'var(--text)'
-            : (isDark ? palette.darkText : palette.text)
+            : (isDark && porcentaje < 30 ? 'var(--text)' : palette.cssText)
 
           return (
-            <div 
-              key={g.id} 
+            <button
+              type="button"
+              key={g.id}
               className={`${styles.columnWrapper} ${isPaused ? styles.columnPaused : ''}`}
               onClick={() => setActiveGoal(g)}
-              role="button"
-              tabIndex={0}
               aria-label={`Meta ${g.nombre}: ${porcentaje.toFixed(0)}% ahorrado`}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault()
-                  setActiveGoal(g)
-                }
-              }}
             >
               {/* Main Bar Column Area */}
               <div 
@@ -173,7 +156,7 @@ export default function GoalsBarChart({
                   <div
                     className={`${styles.solidFill} ${isOverLimit ? styles.solidFillOverflow : ''} ${isCompleted ? styles.solidFillCompleted : ''}`}
                     style={{
-                      height: `${visualFillHeight}px`,
+                      transform: `translateY(calc(100% - ${isOverLimit ? 100 : Math.max(0, Math.min(porcentaje, 100))}%))`,
                       backgroundColor: barBgColor,
                       opacity: porcentaje <= 0 ? 0 : 1
                     }}
@@ -206,7 +189,7 @@ export default function GoalsBarChart({
               <span className={styles.budgetName} title={g.nombre}>
                 {g.nombre}
               </span>
-            </div>
+            </button>
           )
         })}
       </div>
@@ -273,7 +256,7 @@ export default function GoalsBarChart({
                   <div 
                     className={styles.sheetProgressFill}
                     style={{ 
-                      width: `${Math.min(porcentaje, 100)}%`,
+                      transform: `translateX(calc(-100% + ${Math.max(0, Math.min(porcentaje, 100))}%))`,
                       backgroundColor: isCompleted ? 'var(--success)' : sheetGoalColor
                     }}
                   />
@@ -360,6 +343,8 @@ export default function GoalsBarChart({
                   <button
                     type="button"
                     className={styles.sheetActionItem}
+                    disabled={busyGoalId === activeGoal.id}
+                    aria-busy={busyGoalId === activeGoal.id}
                     onClick={() => {
                       const g = activeGoal
                       setActiveGoal(null)

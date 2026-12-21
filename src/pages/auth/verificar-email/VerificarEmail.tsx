@@ -7,6 +7,7 @@ import { Field, Button, ButtonLink } from '@/components/ui'
 import { verificarCodigoEmail, enviarCodigoEmail } from '@/services/auth.service'
 import { manejarRespuestaAuth } from '@/utils/authRedirect'
 import { useAuth } from '@/hooks/useAuth'
+import { useViewport } from '@/hooks/useViewport'
 import { sileo } from 'sileo'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
@@ -17,6 +18,7 @@ const EMAIL_REGEX = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
 
 export default function VerificarEmail() {
   useTituloPagina('Verificar email')
+  const { esCelular } = useViewport()
   const { login } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
@@ -39,6 +41,7 @@ export default function VerificarEmail() {
   const [loading, setLoading] = useState(false)
   const [reenvioLoading, setReenvioLoading] = useState(false)
   const [apiError, setApiError] = useState<string | null>(errorFromUrl || null)
+  const [otpShake, setOtpShake] = useState(false)
   const [emailInputError, setEmailInputError] = useState<string | null>(null)
   const [codigoTouched, setCodigoTouched] = useState(false)
   const [serverErrors, setServerErrors] = useState<Record<string, string>>({})
@@ -107,6 +110,11 @@ export default function VerificarEmail() {
     }
   }
 
+  const dispararOtpShake = () => {
+    setOtpShake(false)
+    requestAnimationFrame(() => setOtpShake(true))
+  }
+
   async function handleVerificar(e: FormEvent) {
     e.preventDefault()
     if (loading) return
@@ -115,6 +123,7 @@ export default function VerificarEmail() {
     if (codigo.length !== 6) {
       setApiError('Ingresá el código de 6 dígitos.')
       enfocarPrimerError(formRef.current, ['codigo'])
+      dispararOtpShake()
       return
     }
     setLoading(true)
@@ -134,6 +143,7 @@ export default function VerificarEmail() {
       if (Object.keys(porCampo).length > 0) {
         setServerErrors(porCampo)
         enfocarPrimerError(formRef.current, Object.keys(porCampo))
+        dispararOtpShake()
         return
       }
       const msg = getErrorMessage(
@@ -141,6 +151,7 @@ export default function VerificarEmail() {
         'No se pudo confirmar tu email. Pedí un código nuevo y probá.'
       )
       setApiError(msg)
+      dispararOtpShake()
       sileo.error({ title: msg })
     } finally {
       setLoading(false)
@@ -192,10 +203,18 @@ export default function VerificarEmail() {
         mobileBackLabel={fromPath ? 'Volver al perfil' : 'Volver al login'}
       >
         <form ref={formRef} onSubmit={handlePedirCodigo} noValidate>
-          <button type="button" onClick={() => navigate(fromPath || '/login')} className={styles.backBtn}>
-            <ArrowLeft size={14} />
-            {fromPath ? 'Volver al perfil' : 'Volver al login'}
-          </button>
+          {!esCelular && (
+            <div className={styles.backWrap}>
+              <Button
+                variant="ghost"
+                size="sm"
+                leftIcon={<ArrowLeft size={14} />}
+                onClick={() => navigate(fromPath || '/login')}
+              >
+                {fromPath ? 'Volver al perfil' : 'Volver al login'}
+              </Button>
+            </div>
+          )}
 
           <p className={styles.subtitle}>
             Ingresá tu correo electrónico para recibir un código de verificación de 6 dígitos.
@@ -255,32 +274,39 @@ export default function VerificarEmail() {
       mobileBackLabel={fromPath ? 'Volver al perfil' : 'Volver al login'}
     >
       <form ref={formRef} onSubmit={handleVerificar} noValidate>
-        <button type="button" onClick={() => navigate(fromPath || '/login')} className={styles.backBtn}>
-          <ArrowLeft size={14} />
-          {fromPath ? 'Volver al perfil' : 'Volver al login'}
-        </button>
+        {!esCelular && (
+          <div className={styles.backWrap}>
+            <Button
+              variant="ghost"
+              size="sm"
+              leftIcon={<ArrowLeft size={14} />}
+              onClick={() => navigate(fromPath || '/login')}
+            >
+              {fromPath ? 'Volver al perfil' : 'Volver al login'}
+            </Button>
+          </div>
+        )}
 
         <p className={styles.subtitle}>
           Se envió un mail a{' '}
           <span className={styles.emailHighlight}>{email}</span> para seguir.{' '}
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={() => {
               setModoIngresoEmail(true)
               setCodigoTouched(false)
               setServerErrors({})
               setApiError(null)
             }}
-            className={styles.resendBtn}
-            style={{ fontSize: '0.8125rem', textDecoration: 'underline', padding: 0 }}
           >
             Cambiar
-          </button>
+          </Button>
           <br />
           Si trae un código de 6 dígitos, escribilo acá. Revisá también la carpeta de spam.
         </p>
 
-        <div className="mb-6">
+        <div className={styles.codeFieldGroup}>
           <label htmlFor="verificar-email-codigo" className={styles.label}>
             Código de verificación
           </label>
@@ -305,7 +331,8 @@ export default function VerificarEmail() {
             aria-invalid={Boolean(codigoErrorVisible)}
             aria-describedby={codigoErrorVisible ? 'verificar-email-codigo-error' : undefined}
             placeholder="000000"
-            className={`${styles.codeInput} ${codigoErrorVisible ? styles.codeInputError : ''}`}
+            className={`${styles.codeInput} ${codigoErrorVisible ? styles.codeInputError : ''} ${otpShake ? styles.codeInputShake : ''}`}
+            onAnimationEnd={() => setOtpShake(false)}
           />
         </div>
 
@@ -331,14 +358,14 @@ export default function VerificarEmail() {
           {countdown > 0 ? (
             <p className={styles.countdown}>Reenviar código en {countdown}s</p>
           ) : (
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={handleReenviar}
-              disabled={reenvioLoading}
-              className={styles.resendBtn}
+              loading={reenvioLoading}
             >
-              {reenvioLoading ? 'Enviando...' : 'Reenviar código'}
-            </button>
+              Reenviar código
+            </Button>
           )}
         </div>
       </form>

@@ -515,12 +515,13 @@ export default function LaboratorioAvisos() {
           </div>
 
           <div className={styles.headerActions}>
-            <ButtonLink to="/admin" variant="secondary" size="sm" leftIcon={<ArrowLeft size={15} />}>
+            <ButtonLink to="/admin" variant="secondary" size="sm" shape="pill" leftIcon={<ArrowLeft size={15} />}>
               Volver a Administración
             </ButtonLink>
             <Button
               variant="primary"
               size="sm"
+              shape="pill"
               onClick={revisarTodos}
             >
               {revisando

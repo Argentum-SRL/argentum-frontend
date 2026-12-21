@@ -13,14 +13,6 @@
   max-height: var(--modal-max-h);
 }
 
-@media (max-width: 767.98px) {
-  .modalRoot {
-    max-width: 100%;
-    border-radius:20px 20px 0 0;
-    max-height: var(--modal-max-h);
-  }
-}
-
 /* ── Header ── */
 .header {
   display: flex;
@@ -77,10 +69,16 @@
 .body {
   padding: var(--modal-header-gap) var(--modal-pad-x) var(--modal-footer-gap); /* Separación oficial v3 */
   overflow-y: auto;
+  overflow-x: clip;
+  scrollbar-width: none;
   flex: 1;
   display: flex;
   flex-direction: column;
   scroll-padding-block: var(--scroll-fade-v);
+}
+
+.body::-webkit-scrollbar {
+  display: none;
 }
 
 .introBox {
@@ -180,6 +178,14 @@
   border-radius:8px;
   background: var(--surface-alt);
   border: 1px dashed var(--border);
+}
+
+@media (max-width: 767.98px) {
+  .modalRoot {
+    max-width: 100%;
+    border-radius:20px 20px 0 0;
+    max-height: var(--modal-max-h);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

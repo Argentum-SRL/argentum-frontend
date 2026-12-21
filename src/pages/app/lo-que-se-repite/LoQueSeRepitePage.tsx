@@ -1,9 +1,12 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { sileo } from 'sileo'
-import { AlertCircle, RefreshCw, ChevronDown } from '@/components/ui/icons'
-import { Skeleton, Button } from '@/components/ui'
-import { Inbox } from 'lucide-react'
+import { AlertCircle, RefreshCw, ChevronDown, Inbox } from '@/components/ui/icons'
+import { EmptyState, LoQueSeRepiteSkeleton, Skeleton, Button, Collapsible } from '@/components/ui'
 import { getErrorMessage } from '@/utils/errorMessages'
+import { useAnimatedPresence } from '@/hooks/useAnimatedPresence'
+import { useDevolverFoco } from '@/hooks/useDevolverFoco'
+import { PopoverPortal } from '@/components/ui/PopoverPortal/PopoverPortal'
+import { POPOVER_EXIT_MS } from '@/utils/motionTimings'
 import patronesService from '@/services/patrones.service'
 import type {
   PatronesResumen,
@@ -27,6 +30,102 @@ import { useTituloPagina } from '@/hooks/useTituloPagina'
 interface MoverOpcion {
   caja: 'fijo' | 'costumbre' | 'dia_a_dia'
   titulo: string
+}
+
+interface MoverMenuButtonProps {
+  isOpen: boolean
+  disabled: boolean
+  opciones: MoverOpcion[]
+  onToggle: () => void
+  onClose: () => void
+  onSelect: (caja: 'fijo' | 'costumbre' | 'dia_a_dia') => void
+}
+
+const MoverMenuButton: React.FC<MoverMenuButtonProps> = ({
+  isOpen,
+  disabled,
+  opciones,
+  onToggle,
+  onClose,
+  onSelect,
+}) => {
+  const wrapperRef = useRef<HTMLDivElement>(null)
+  const popoverRef = useRef<HTMLDivElement>(null)
+  useDevolverFoco(isOpen)
+  const { shouldRender, isClosing, onAnimationEnd } = useAnimatedPresence(
+    isOpen,
+    POPOVER_EXIT_MS + 60
+  )
+
+  useEffect(() => {
+    if (!isOpen) return
+    const handleClickOutside = (e: MouseEvent) => {
+      const target = e.target as Node | null
+      if (
+        target &&
+        ((wrapperRef.current && wrapperRef.current.contains(target)) ||
+          (popoverRef.current && popoverRef.current.contains(target)))
+      ) {
+        return
+      }
+      onClose()
+    }
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose()
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [isOpen, onClose])
+
+  return (
+    <div ref={wrapperRef} className={styles.moverWrapper}>
+      <Button
+        variant="secondary"
+        size="sm"
+        shape="pill"
+        disabled={disabled}
+        aria-haspopup="menu"
+        aria-expanded={isOpen}
+        rightIcon={<ChevronDown size={14} />}
+        onClick={onToggle}
+      >
+        {TEXTOS.BOTONES.MOVER}
+      </Button>
+
+      <PopoverPortal
+        isOpen={shouldRender}
+        isClosing={isClosing}
+        onAnimationEnd={onAnimationEnd}
+        triggerRef={wrapperRef}
+        popoverRef={popoverRef}
+        align="start"
+        offset={6}
+        margin={12}
+        preferredMaxHeight={260}
+        portalName="mover-patron"
+        className={styles.moverPopover}
+        role="menu"
+      >
+        {opciones.map((opt) => (
+          <button
+            key={opt.caja}
+            type="button"
+            role="menuitem"
+            className={styles.moverOption}
+            onClick={() => onSelect(opt.caja)}
+          >
+            {opt.titulo}
+          </button>
+        ))}
+      </PopoverPortal>
+    </div>
+  )
 }
 
 export const LoQueSeRepitePage: React.FC = () => {
@@ -80,27 +179,9 @@ export const LoQueSeRepitePage: React.FC = () => {
     }
   }, [loadData])
 
-  // Cerrar popover de mover al clickear afuera
-  useEffect(() => {
-    if (!menuMoverAbierto) return
-    const handleClickOutside = (e: MouseEvent) => {
-      const target = e.target as HTMLElement
-      if (!target.closest(`.${styles.moverWrapper}`)) {
-        setMenuMoverAbierto(null)
-      }
-    }
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setMenuMoverAbierto(null)
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside)
-    document.addEventListener('keydown', handleKeyDown)
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside)
-      document.removeEventListener('keydown', handleKeyDown)
-    }
-  }, [menuMoverAbierto])
+  const closeMenuMover = useCallback(() => {
+    setMenuMoverAbierto(null)
+  }, [])
 
   // Manejo de la decisión "Es así" (confirmar)
   const handleConfirmar = async (clave_item: string) => {
@@ -225,21 +306,11 @@ export const LoQueSeRepitePage: React.FC = () => {
       <div className={styles.root}>
         <header className={styles.header}>
           <h1 className={styles.title}>{TEXTOS.TITULO_PAGINA}</h1>
-          <div style={{ height: '18px', display: 'flex', alignItems: 'center', width: '100%', maxWidth: 240 }} aria-hidden="true">
-            <Skeleton variant="text" width="70%" height={13} style={{ maxWidth: 240 }} />
+          <div className={styles.subtitleSkeleton} aria-hidden="true">
+            <Skeleton variant="text" width="70%" height={13} className={styles.subtitleSkeletonBar} />
           </div>
         </header>
-        <div className={styles.sections}>
-          {[1, 2, 3, 4].map((i) => (
-            <div key={i} className={styles.section}>
-              <div className={styles.grid}>
-                {[1, 2].map((j) => (
-                  <Skeleton key={j} variant="rounded" width="100%" height={124} borderRadius={14} />
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
+        <LoQueSeRepiteSkeleton sections={4} cardsPerSection={2} />
       </div>
     )
   }
@@ -258,6 +329,7 @@ export const LoQueSeRepitePage: React.FC = () => {
           <Button
             variant="secondary"
             size="sm"
+            shape="pill"
             leftIcon={<RefreshCw size={15} />}
             onClick={() => void loadData()}
           >
@@ -290,26 +362,29 @@ export const LoQueSeRepitePage: React.FC = () => {
       </header>
 
       {/* ── Aviso Undo En Página (dura 10 segundos tras descartar) ───────────── */}
-      {descarteReciente && (
-        <div className={styles.undoBanner} role="status">
-          <span>{TEXTOS.AVISOS.DESCARTADO}</span>
-          <Button
-            variant="secondary"
-            size="sm"
-            shape="pill"
-            onClick={() => void handleDeshacer(descarteReciente.clave_item)}
-          >
-            {TEXTOS.BOTONES.DESHACER}
-          </Button>
-        </div>
-      )}
+      <Collapsible open={Boolean(descarteReciente)}>
+        {descarteReciente && (
+          <div className={styles.undoBanner} role="status">
+            <span>{TEXTOS.AVISOS.DESCARTADO}</span>
+            <Button
+              variant="secondary"
+              size="sm"
+              shape="pill"
+              onClick={() => void handleDeshacer(descarteReciente.clave_item)}
+            >
+              {TEXTOS.BOTONES.DESHACER}
+            </Button>
+          </div>
+        )}
+      </Collapsible>
 
       {/* ── Estado Todo Vacío ────────────────────────────────────────────────── */}
       {totalItems === 0 ? (
-        <div className={styles.todoVacio}>
-          <Inbox size={40} className={styles.todoVacioIcon} />
-          <p className={styles.todoVacioTexto}>{TEXTOS.ESTADOS.TODO_VACIO}</p>
-        </div>
+        <EmptyState
+          icon={Inbox}
+          title="Todavía no detectamos patrones"
+          description={TEXTOS.ESTADOS.TODO_VACIO}
+        />
       ) : (
         <div className={styles.sections}>
           {/* ── Sección 1: Ingresos habituales ─────────────────────────────── */}
@@ -467,38 +542,18 @@ export const LoQueSeRepitePage: React.FC = () => {
                               {TEXTOS.BOTONES.DESCARTAR}
                             </Button>
 
-                            <div className={styles.moverWrapper}>
-                              <Button
-                                variant="secondary"
-                                size="sm"
-                                shape="pill"
-                                disabled={isBusy}
-                                rightIcon={<ChevronDown size={14} />}
-                                onClick={() =>
-                                  setMenuMoverAbierto((prev) =>
-                                    prev === item.clave_item ? null : item.clave_item
-                                  )
-                                }
-                              >
-                                {TEXTOS.BOTONES.MOVER}
-                              </Button>
-
-                              {menuMoverAbierto === item.clave_item && (
-                                <div className={styles.moverPopover} role="menu">
-                                  {getOpcionesMover(item.caja).map((opt) => (
-                                    <button
-                                      key={opt.caja}
-                                      type="button"
-                                      role="menuitem"
-                                      className={styles.moverOption}
-                                      onClick={() => void handleMover(item.clave_item, opt.caja)}
-                                    >
-                                      {opt.titulo}
-                                    </button>
-                                  ))}
-                                </div>
-                              )}
-                            </div>
+                            <MoverMenuButton
+                              isOpen={menuMoverAbierto === item.clave_item}
+                              disabled={isBusy}
+                              opciones={getOpcionesMover(item.caja)}
+                              onToggle={() =>
+                                setMenuMoverAbierto((prev) =>
+                                  prev === item.clave_item ? null : item.clave_item
+                                )
+                              }
+                              onClose={closeMenuMover}
+                              onSelect={(caja) => void handleMover(item.clave_item, caja)}
+                            />
                           </>
                         ) : (
                           <Button
@@ -586,38 +641,18 @@ export const LoQueSeRepitePage: React.FC = () => {
                               {TEXTOS.BOTONES.DESCARTAR}
                             </Button>
 
-                            <div className={styles.moverWrapper}>
-                              <Button
-                                variant="secondary"
-                                size="sm"
-                                shape="pill"
-                                disabled={isBusy}
-                                rightIcon={<ChevronDown size={14} />}
-                                onClick={() =>
-                                  setMenuMoverAbierto((prev) =>
-                                    prev === item.clave_item ? null : item.clave_item
-                                  )
-                                }
-                              >
-                                {TEXTOS.BOTONES.MOVER}
-                              </Button>
-
-                              {menuMoverAbierto === item.clave_item && (
-                                <div className={styles.moverPopover} role="menu">
-                                  {getOpcionesMover(item.caja).map((opt) => (
-                                    <button
-                                      key={opt.caja}
-                                      type="button"
-                                      role="menuitem"
-                                      className={styles.moverOption}
-                                      onClick={() => void handleMover(item.clave_item, opt.caja)}
-                                    >
-                                      {opt.titulo}
-                                    </button>
-                                  ))}
-                                </div>
-                              )}
-                            </div>
+                            <MoverMenuButton
+                              isOpen={menuMoverAbierto === item.clave_item}
+                              disabled={isBusy}
+                              opciones={getOpcionesMover(item.caja)}
+                              onToggle={() =>
+                                setMenuMoverAbierto((prev) =>
+                                  prev === item.clave_item ? null : item.clave_item
+                                )
+                              }
+                              onClose={closeMenuMover}
+                              onSelect={(caja) => void handleMover(item.clave_item, caja)}
+                            />
                           </>
                         ) : (
                           <Button
@@ -705,38 +740,18 @@ export const LoQueSeRepitePage: React.FC = () => {
                               {TEXTOS.BOTONES.DESCARTAR}
                             </Button>
 
-                            <div className={styles.moverWrapper}>
-                              <Button
-                                variant="secondary"
-                                size="sm"
-                                shape="pill"
-                                disabled={isBusy}
-                                rightIcon={<ChevronDown size={14} />}
-                                onClick={() =>
-                                  setMenuMoverAbierto((prev) =>
-                                    prev === item.clave_item ? null : item.clave_item
-                                  )
-                                }
-                              >
-                                {TEXTOS.BOTONES.MOVER}
-                              </Button>
-
-                              {menuMoverAbierto === item.clave_item && (
-                                <div className={styles.moverPopover} role="menu">
-                                  {getOpcionesMover(item.caja).map((opt) => (
-                                    <button
-                                      key={opt.caja}
-                                      type="button"
-                                      role="menuitem"
-                                      className={styles.moverOption}
-                                      onClick={() => void handleMover(item.clave_item, opt.caja)}
-                                    >
-                                      {opt.titulo}
-                                    </button>
-                                  ))}
-                                </div>
-                              )}
-                            </div>
+                            <MoverMenuButton
+                              isOpen={menuMoverAbierto === item.clave_item}
+                              disabled={isBusy}
+                              opciones={getOpcionesMover(item.caja)}
+                              onToggle={() =>
+                                setMenuMoverAbierto((prev) =>
+                                  prev === item.clave_item ? null : item.clave_item
+                                )
+                              }
+                              onClose={closeMenuMover}
+                              onSelect={(caja) => void handleMover(item.clave_item, caja)}
+                            />
                           </>
                         ) : (
                           <Button

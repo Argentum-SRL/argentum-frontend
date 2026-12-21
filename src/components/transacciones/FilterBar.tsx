@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useLayoutEffect, useMemo } from 'react'
+import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react'
 import { esPunteroFino } from '@/utils/foco'
 import { X, Search, ChevronDown, Filter, Calendar, Wallet, Banknote, DollarSign, Check, Star, TrendingUp } from '@/components/ui/icons'
 import styles from './FilterBar.module.css'
@@ -8,10 +8,13 @@ import { CategoriaIcon } from '@/components/ui/CategoriaIcon'
 import { useModal } from '@/hooks/useModal'
 import { usePeriodoActual } from '@/hooks/usePeriodoActual'
 import { getBankLogoUrl, sortBilleteras, bancoDeCuenta } from '@/lib/utils/billeteras.utils'
-import { DateInput, IconButton } from '@/components/ui'
+import { Button, DateInput, IconButton } from '@/components/ui'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import { toISODateString } from '@/utils/format'
 import { useViewport } from '@/hooks/useViewport'
+import { useAnimatedPresence } from '@/hooks/useAnimatedPresence'
+import { PopoverPortal } from '@/components/ui/PopoverPortal/PopoverPortal'
+import { POPOVER_EXIT_MS } from '@/utils/motionTimings'
 import { nombreCuenta } from '@/lib/utils/cuentas.utils'
 import { useScrollFade } from '@/hooks/useScrollFade'
 
@@ -25,63 +28,41 @@ interface FilterBarProps {
   showMonedaFilter?: boolean
 }
 
-const POPOVER_VIEWPORT_MARGIN = 12
-
-// Acota popovers absolutos al ancho visible para evitar desbordes laterales en tablet (768px)
-function usePopoverViewportClamp(
+function usePopoverDismiss(
   isOpen: boolean,
-  popoverRef: React.RefObject<HTMLDivElement | null>,
-) {
-  useLayoutEffect(() => {
-    if (!isOpen) return
-    const el = popoverRef.current
-    if (!el) return
-
-    const clamp = () => {
-      el.style.left = ''
-      el.style.right = ''
-      const rect = el.getBoundingClientRect()
-      const parentLeft = rect.left - el.offsetLeft
-      const maxRight = window.innerWidth - POPOVER_VIEWPORT_MARGIN
-
-      if (rect.right > maxRight || rect.left < POPOVER_VIEWPORT_MARGIN) {
-        const targetViewportLeft = Math.max(
-          POPOVER_VIEWPORT_MARGIN,
-          Math.min(rect.left, maxRight - rect.width),
-        )
-        el.style.left = `${targetViewportLeft - parentLeft}px`
-        el.style.right = 'auto'
-      }
-    }
-
-    clamp()
-    window.addEventListener('resize', clamp)
-    return () => {
-      window.removeEventListener('resize', clamp)
-    }
-  }, [isOpen, popoverRef])
-}
-
-function useClickOutside(
-  ref: React.RefObject<HTMLElement | null>,
+  triggerRef: React.RefObject<HTMLElement | null>,
+  popoverRef: React.RefObject<HTMLElement | null>,
   handler: () => void,
   ignoreSelector?: string
 ) {
   useEffect(() => {
+    if (!isOpen) return
     const listener = (e: MouseEvent | TouchEvent) => {
-      const target = e.target as HTMLElement | null
-      if (!target || !ref.current) return
-      if (e.composedPath && e.composedPath().includes(ref.current)) return
-      if (ref.current.contains(target)) return
-      const element = target instanceof Element ? target : (target as Node).parentElement
+      const target = e.target as Node | null
+      if (!target) return
+      const path = e.composedPath ? e.composedPath() : []
+      if (triggerRef.current && (path.includes(triggerRef.current) || triggerRef.current.contains(target))) {
+        return
+      }
+      if (popoverRef.current && (path.includes(popoverRef.current) || popoverRef.current.contains(target))) {
+        return
+      }
+      const element = target instanceof Element ? target : target.parentElement
       if (ignoreSelector && element?.closest(ignoreSelector)) return
       handler()
     }
+    const keyListener = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        handler()
+      }
+    }
     document.addEventListener('click', listener)
+    document.addEventListener('keydown', keyListener)
     return () => {
       document.removeEventListener('click', listener)
+      document.removeEventListener('keydown', keyListener)
     }
-  }, [ref, handler, ignoreSelector])
+  }, [isOpen, triggerRef, popoverRef, handler, ignoreSelector])
 }
 
 export default function FilterBar({
@@ -101,6 +82,10 @@ export default function FilterBar({
   const [catSearch, setCatSearch] = useState('')
   const [datePopoverOpen, setDatePopoverOpen] = useState(false)
   const [monedaPopoverOpen, setMonedaPopoverOpen] = useState(false)
+  const walletPresence = useAnimatedPresence(walletPopoverOpen, POPOVER_EXIT_MS + 60)
+  const catPresence = useAnimatedPresence(catPopoverOpen, POPOVER_EXIT_MS + 60)
+  const datePresence = useAnimatedPresence(datePopoverOpen, POPOVER_EXIT_MS + 60)
+  const monedaPresence = useAnimatedPresence(monedaPopoverOpen, POPOVER_EXIT_MS + 60)
   const [localSearch, setLocalSearch] = useState(filters.busqueda || '')
   const [mobileSearchOpen, setMobileSearchOpen] = useState(Boolean(filters.busqueda))
   const searchInputRef = useRef<HTMLInputElement>(null)
@@ -137,18 +122,24 @@ export default function FilterBar({
   const datePopoverRef = useRef<HTMLDivElement>(null)
   const monedaPopoverRef = useRef<HTMLDivElement>(null)
 
-  usePopoverViewportClamp(walletPopoverOpen, walletPopoverRef)
-  usePopoverViewportClamp(catPopoverOpen, catPopoverRef)
-  usePopoverViewportClamp(datePopoverOpen, datePopoverRef)
-  usePopoverViewportClamp(monedaPopoverOpen, monedaPopoverRef)
-
-  useClickOutside(walletRef, () => setWalletPopoverOpen(false))
-  useClickOutside(catRef, () => {
+  const closeWalletPopover = useCallback(() => setWalletPopoverOpen(false), [])
+  const closeCatPopover = useCallback(() => {
     setCatPopoverOpen(false)
     setCatSearch('')
-  })
-  useClickOutside(dateRef, () => setDatePopoverOpen(false), '[data-portal="date-picker"], .react-wheel-picker')
-  useClickOutside(monedaRef, () => setMonedaPopoverOpen(false))
+  }, [])
+  const closeDatePopover = useCallback(() => setDatePopoverOpen(false), [])
+  const closeMonedaPopover = useCallback(() => setMonedaPopoverOpen(false), [])
+
+  usePopoverDismiss(walletPopoverOpen && !esCelular, walletRef, walletPopoverRef, closeWalletPopover)
+  usePopoverDismiss(catPopoverOpen && !esCelular, catRef, catPopoverRef, closeCatPopover)
+  usePopoverDismiss(
+    datePopoverOpen && !esCelular,
+    dateRef,
+    datePopoverRef,
+    closeDatePopover,
+    '[data-portal="date-picker"]'
+  )
+  usePopoverDismiss(monedaPopoverOpen && !esCelular, monedaRef, monedaPopoverRef, closeMonedaPopover)
 
   const toggleWalletPopover = (e: React.MouseEvent) => {
     e.stopPropagation()
@@ -399,7 +390,7 @@ export default function FilterBar({
                 src={logoUrl}
                 alt=""
                 aria-hidden="true"
-                style={{ width: 15, height: 15, objectFit: 'contain' }}
+                className={styles.bankIconMini}
               />
             ) : (
               <Wallet size={15} />
@@ -581,9 +572,9 @@ export default function FilterBar({
           value={localHasta}
           onChange={(val) => setLocalHasta(val)}
         />
-        <button type="submit" className={styles.dateSubmitBtn}>
+        <Button type="submit" size="sm" fullWidth>
           Aplicar
-        </button>
+        </Button>
       </form>
     </div>
   )
@@ -596,9 +587,11 @@ export default function FilterBar({
             {/* Mobile Filter Controls Bar (Visible only on mobile when search is NOT expanded) */}
             <div className={`${styles.mobileControlsBar} ${mobileSearchOpen ? styles.mobileControlsHidden : ''}`}>
               <div className={styles.mobileLeftActions}>
-                <button
-                  type="button"
-                  className={styles.mobileFilterBtn}
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  shape="pill"
+                  leftIcon={<Filter size={16} />}
                   onClick={() => open('transaccionFilters', {
                     data: {
                       filters,
@@ -612,14 +605,13 @@ export default function FilterBar({
                   })}
                   aria-label="Abrir filtros"
                 >
-                  <Filter size={16} />
-                  <span>Filtros</span>
-                </button>
+                  Filtros
+                </Button>
 
                 {hasActiveFilters && (
-                  <button type="button" className={styles.clearBtnMobileInline} onClick={onClear}>
+                  <Button variant="ghost" size="sm" shape="pill" onClick={onClear}>
                     Limpiar
-                  </button>
+                  </Button>
                 )}
               </div>
 
@@ -703,12 +695,20 @@ export default function FilterBar({
                 <X size={13} aria-hidden="true" />
               </IconButton>
             )}
-            {walletPopoverOpen && (
-              <div ref={walletPopoverRef} className={`${styles.popover} ${styles.popoverDesktopOnly}`}>
-                <div className={styles.popoverTitle}>Billetera / Cuenta</div>
-                {renderBilleterasList()}
-              </div>
-            )}
+            <PopoverPortal
+              isOpen={walletPresence.shouldRender && !esCelular}
+              isClosing={walletPresence.isClosing}
+              onAnimationEnd={walletPresence.onAnimationEnd}
+              triggerRef={walletRef}
+              popoverRef={walletPopoverRef}
+              align="start"
+              preferredMaxHeight={340}
+              portalName="filter-wallet"
+              className={styles.popover}
+            >
+              <div className={styles.popoverTitle}>Billetera / Cuenta</div>
+              {renderBilleterasList()}
+            </PopoverPortal>
           </div>
 
           {/* Categoría Popover */}
@@ -757,25 +757,34 @@ export default function FilterBar({
                 <X size={13} aria-hidden="true" />
               </IconButton>
             )}
-            {catPopoverOpen && (
-              <div ref={catPopoverRef} className={`${styles.popover} ${styles.popoverDesktopOnly} ${styles.catPopover}`}>
-                <div className={styles.popoverTitleRow}>
-                  <div className={styles.popoverTitle}>
-                    {filters.tipo === 'egreso' ? 'Categorías de gasto' : filters.tipo === 'ingreso' ? 'Categorías de ingreso' : 'Categorías'}
-                  </div>
-                  {((filters.categoria_ids && filters.categoria_ids.length > 0) || activeCategoria) && (
-                    <button
-                      type="button"
-                      className={styles.popoverClearBtn}
-                      onClick={() => handleCategoriaSelect(undefined)}
-                    >
-                      Limpiar
-                    </button>
-                  )}
+            <PopoverPortal
+              isOpen={catPresence.shouldRender && !esCelular}
+              isClosing={catPresence.isClosing}
+              onAnimationEnd={catPresence.onAnimationEnd}
+              triggerRef={catRef}
+              popoverRef={catPopoverRef}
+              align="start"
+              preferredMaxHeight={380}
+              recalcKey={catSearch}
+              portalName="filter-category"
+              className={`${styles.popover} ${styles.catPopover}`}
+            >
+              <div className={styles.popoverTitleRow}>
+                <div className={styles.popoverTitle}>
+                  {filters.tipo === 'egreso' ? 'Categorías de gasto' : filters.tipo === 'ingreso' ? 'Categorías de ingreso' : 'Categorías'}
                 </div>
-                {renderCategoriasList()}
+                {((filters.categoria_ids && filters.categoria_ids.length > 0) || activeCategoria) && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleCategoriaSelect(undefined)}
+                  >
+                    Limpiar
+                  </Button>
+                )}
               </div>
-            )}
+              {renderCategoriasList()}
+            </PopoverPortal>
           </div>
 
           {/* Período Popover */}
@@ -805,12 +814,20 @@ export default function FilterBar({
                 <X size={13} aria-hidden="true" />
               </IconButton>
             )}
-            {datePopoverOpen && (
-              <div ref={datePopoverRef} className={`${styles.popover} ${styles.popoverDesktopOnly} ${styles.popoverRight}`}>
-                <div className={styles.popoverTitle}>Rango de fechas</div>
-                {renderDateForm()}
-              </div>
-            )}
+            <PopoverPortal
+              isOpen={datePresence.shouldRender && !esCelular}
+              isClosing={datePresence.isClosing}
+              onAnimationEnd={datePresence.onAnimationEnd}
+              triggerRef={dateRef}
+              popoverRef={datePopoverRef}
+              align="end"
+              preferredMaxHeight={420}
+              portalName="filter-date"
+              className={styles.popover}
+            >
+              <div className={styles.popoverTitle}>Rango de fechas</div>
+              {renderDateForm()}
+            </PopoverPortal>
           </div>
 
           {/* Moneda Popover */}
@@ -844,34 +861,42 @@ export default function FilterBar({
                   <X size={13} aria-hidden="true" />
                 </IconButton>
               )}
-              {monedaPopoverOpen && (
-                <div ref={monedaPopoverRef} className={`${styles.popover} ${styles.popoverDesktopOnly} ${styles.popoverRight}`}>
-                  <div className={styles.popoverTitle}>Moneda</div>
-                  <div ref={monedaListRef} className={styles.popoverList}>
-                    <button
-                      type="button"
-                      className={`${styles.popoverItem} ${!filters.moneda ? styles.popoverItemActive : ''}`}
-                      onClick={() => { onFilterChange({ ...filters, moneda: undefined }); setMonedaPopoverOpen(false); }}
-                    >
-                      Todas las monedas
-                    </button>
-                    <button
-                      type="button"
-                      className={`${styles.popoverItem} ${filters.moneda === 'ARS' ? styles.popoverItemActive : ''}`}
-                      onClick={() => { onFilterChange({ ...filters, moneda: 'ARS' }); setMonedaPopoverOpen(false); }}
-                    >
-                      Pesos
-                    </button>
-                    <button
-                      type="button"
-                      className={`${styles.popoverItem} ${filters.moneda === 'USD' ? styles.popoverItemActive : ''}`}
-                      onClick={() => { onFilterChange({ ...filters, moneda: 'USD' }); setMonedaPopoverOpen(false); }}
-                    >
-                      Dólares
-                    </button>
-                  </div>
+              <PopoverPortal
+                isOpen={monedaPresence.shouldRender && !esCelular}
+                isClosing={monedaPresence.isClosing}
+                onAnimationEnd={monedaPresence.onAnimationEnd}
+                triggerRef={monedaRef}
+                popoverRef={monedaPopoverRef}
+                align="end"
+                preferredMaxHeight={280}
+                portalName="filter-moneda"
+                className={styles.popover}
+              >
+                <div className={styles.popoverTitle}>Moneda</div>
+                <div ref={monedaListRef} className={styles.popoverList}>
+                  <button
+                    type="button"
+                    className={`${styles.popoverItem} ${!filters.moneda ? styles.popoverItemActive : ''}`}
+                    onClick={() => { onFilterChange({ ...filters, moneda: undefined }); setMonedaPopoverOpen(false); }}
+                  >
+                    Todas las monedas
+                  </button>
+                  <button
+                    type="button"
+                    className={`${styles.popoverItem} ${filters.moneda === 'ARS' ? styles.popoverItemActive : ''}`}
+                    onClick={() => { onFilterChange({ ...filters, moneda: 'ARS' }); setMonedaPopoverOpen(false); }}
+                  >
+                    Pesos
+                  </button>
+                  <button
+                    type="button"
+                    className={`${styles.popoverItem} ${filters.moneda === 'USD' ? styles.popoverItemActive : ''}`}
+                    onClick={() => { onFilterChange({ ...filters, moneda: 'USD' }); setMonedaPopoverOpen(false); }}
+                  >
+                    Dólares
+                  </button>
                 </div>
-              )}
+              </PopoverPortal>
             </div>
           )}
 
@@ -891,9 +916,9 @@ export default function FilterBar({
           )}
 
           {hasActiveFilters && (
-            <button type="button" className={`${styles.clearBtn} ${styles.desktopOnlyBtn}`} onClick={onClear}>
+            <Button variant="ghost" size="sm" shape="pill" onClick={onClear}>
               Limpiar filtros
-            </button>
+            </Button>
           )}
         </div>
 

@@ -1,43 +1,4 @@
 
-.currentSessionTag {
-  font-size: 11px;
-  font-weight: 700;
-  padding: 2px 6px;
-  border-radius: 4px;
-  background: var(--success-bg);
-  color: var(--success);
-}
-
-/* ── 7. Notificaciones Tab ───────────────────────────────────────── */
-
-.channelPill {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 28px;
-  padding: 0 var(--space-md);
-  border-radius: var(--radius-selector-pill);
-  border: 1.5px solid var(--border);
-  background: var(--surface);
-  color: var(--text-3);
-  font-size: 11px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
-}
-
-.channelPill::before {
-  content: '';
-  position: absolute;
-  inset: -10px -2px; /* toque-ok: horizontal limitado a -2px por gap de 4px en .channelsGroup */
-}
-
-.channelPill:hover {
-  background: var(--surface-alt);
-  color: var(--text);
-}
-
 /* -- Modal Layout & Forms (Estilo TransaccionModal) -------------------------- */
 .modalRoot {
   width: 100%;
@@ -101,19 +62,10 @@
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
-  overflow-x: hidden;
+  overflow-x: clip;
   padding: 0;
   box-sizing: border-box;
   scroll-padding-block: var(--scroll-fade-v);
-}
-
-.formBody::-webkit-scrollbar {
-  width: 4px;
-}
-
-.formBody::-webkit-scrollbar-thumb {
-  background: var(--surface-alt);
-  border-radius: 4px;
 }
 
 .formFields {
@@ -169,7 +121,7 @@
 
 :global([data-theme="dark"]) .fieldInput,
 :global(.dark) .fieldInput {
-  background: var(--surface-hover);
+  background: var(--surface-2);
   border-color: var(--border-control);
 }
 
@@ -191,41 +143,6 @@
   width: 100%;
 }
 
-@media (max-width: 767.98px) {
-  .fieldInput {
-    font-size: var(--control-font-mobile);
-  }
-  .formRowDual {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-}
-
-.modalFieldHint {
-  font-size: 12px;
-  color: var(--text-3);
-  line-height: 1.4;
-  margin-top: 2px;
-}
-
-.modalFieldHint strong {
-  color: var(--text-2);
-  font-weight: 600;
-}
-
-.passwordInputWrap {
-  position: relative;
-  display: flex;
-  align-items: center;
-  width: 100%;
-}
-
-/* Posicionamiento absoluto del IconButton dentro del input de contraseña */
-.passwordInputWrap .modalPwEyePos {
-  position: absolute;
-  right: 8px;
-}
-
 .modalAlertError {
   display: flex;
   align-items: center;
@@ -240,10 +157,19 @@
   font-weight: 600;
 }
 
+@media (max-width: 767.98px) {
+  .fieldInput {
+    font-size: var(--control-font-mobile);
+  }
+  .formRowDual {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .formBody,
-  .fieldInput,
-  .channelPill {
+  .fieldInput {
     transition: none;
     animation: none;
     transform: none;

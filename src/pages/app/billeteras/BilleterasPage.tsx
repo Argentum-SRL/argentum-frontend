@@ -1,13 +1,13 @@
 // ─── BilleterasPage ───────────────────────────────────────────────────────────
 
-import { useState, useEffect, useCallback, useMemo, memo } from 'react'
+import { useState, useEffect, useCallback, useMemo, useRef, memo } from 'react'
 import { Plus, Eye, EyeOff, Wallet, ArrowRightLeft, ArrowLeft } from '@/components/ui/icons'
 import { useAuth } from '@/hooks/useAuth'
 import { sileo } from 'sileo'
 import { useModal } from '@/hooks/useModal'
 import { useNotificaciones } from '@/hooks/useNotificaciones'
 import { useViewport } from '@/hooks/useViewport'
-import { getErrorMessage } from '@/utils/errorMessages'
+import { getErrorMessage, isRequestCanceled } from '@/utils/errorMessages'
 import { sortBilleteras } from '@/lib/utils/billeteras.utils'
 import { formatMonto, formatMontoCorto } from '@/utils/format'
 import BilleteraCard, { NuevaBilleteraCard } from '@/components/billeteras/BilleteraCard'
@@ -27,7 +27,7 @@ import type {
   TotalesBilleterasResponse,
 } from '@/types'
 import styles from './BilleterasPage.module.css'
-import { EmptyState, MontoFit, PageSummaryBar, CardsGridSkeleton, Button } from '@/components/ui'
+import { EmptyState, ErrorState, MontoFit, PageSummaryBar, CardsGridSkeleton, SummaryBarSkeleton, Button } from '@/components/ui'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import { TransferenciaModal, TransferenciasTab } from '@/components/transferencias'
 import transferenciaService from '@/services/transferencia.service'
@@ -61,8 +61,6 @@ export default function BilleterasPage() {
   const { open, confirm } = useModal()
   const { lastDataUpdate } = useNotificaciones()
   const [billeteras, setBilleteras] = useState<Billetera[]>([])
-  const [frontCardId, setFrontCardId] = useState<string | null>(null)
-  const [prevBilleteras, setPrevBilleteras] = useState<Billetera[]>([])
   const [contenedores, setContenedores] = useState<Contenedor[]>([])
   const [agregandoEn, setAgregandoEn] = useState<Contenedor | null>(null)
   const [renombrando, setRenombrando] = useState<Contenedor | null>(null)
@@ -70,6 +68,12 @@ export default function BilleterasPage() {
   const [totalesServidor, setTotalesServidor] =
     useState<TotalesBilleterasResponse | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [transferenciasError, setTransferenciasError] = useState<string | null>(null)
+  const hasBilleterasRef = useRef(false)
+  const hasTransferenciasRef = useRef(false)
+  const [desarchivandoIds, setDesarchivandoIds] = useState<Set<string>>(() => new Set())
+  const desarchivandoIdsRef = useRef<Set<string>>(new Set())
 
   const [activeTab, setActiveTab] = useState<'billeteras' | 'transferencias'>('billeteras')
   const [isTransferModalOpen, setIsTransferModalOpen] = useState(false)
@@ -78,6 +82,7 @@ export default function BilleterasPage() {
 
   const fetchPageData = useCallback(async (signal?: AbortSignal) => {
     setIsLoading(true)
+    setLoadError(null)
     try {
       const [bRes, cRes, tRes, contRes] = await Promise.all([
         billeteraService.list(signal),
@@ -94,18 +99,22 @@ export default function BilleterasPage() {
           saldo_actual: Number(d.saldo_actual),
           saldo_inicial: Number(d.saldo_inicial)
         })))
+        hasBilleterasRef.current = bRes.length > 0
       }
       setCotizacion(cRes)
       setTotalesServidor(tRes)
       setContenedores(contRes)
     } catch (err) {
-      if (err instanceof Error && (err.name === 'AbortError' || err.name === 'CanceledError')) {
+      if (isRequestCanceled(err, signal)) {
         return
       }
       console.error('Error fetching billeteras data:', err)
-            sileo.error({
-        title: getErrorMessage(err, 'No se pudieron cargar los datos. Probá de nuevo.'),
-      })
+      const msg = getErrorMessage(err, 'No se pudieron cargar los datos. Probá de nuevo.')
+      if (hasBilleterasRef.current) {
+        sileo.error({ title: msg })
+      } else {
+        setLoadError(msg)
+      }
     } finally {
       if (!signal?.aborted) {
         setIsLoading(false)
@@ -113,23 +122,41 @@ export default function BilleterasPage() {
     }
   }, [])
 
+  const handleRetryPageData = useCallback(() => {
+    if (isLoading) return
+    setLoadError(null)
+    void fetchPageData()
+  }, [isLoading, fetchPageData])
+
   const fetchTransferenciasData = useCallback(async (signal?: AbortSignal) => {
     setLoadingTransferencias(true)
+    setTransferenciasError(null)
     try {
       const data = await transferenciaService.getTransferencias()
       if (signal?.aborted) return
       setTransferencias(data)
+      hasTransferenciasRef.current = data.length > 0
     } catch (err) {
+      if (isRequestCanceled(err, signal)) return
       console.error('Error fetching transferencias:', err)
-            sileo.error({
-        title: getErrorMessage(err, 'No se pudieron cargar las transferencias. Probá de nuevo.'),
-      })
+      const msg = getErrorMessage(err, 'No se pudieron cargar las transferencias. Probá de nuevo.')
+      if (hasTransferenciasRef.current) {
+        sileo.error({ title: msg })
+      } else {
+        setTransferenciasError(msg)
+      }
     } finally {
       if (!signal?.aborted) {
         setLoadingTransferencias(false)
       }
     }
   }, [])
+
+  const handleRetryTransferencias = useCallback(() => {
+    if (loadingTransferencias) return
+    setTransferenciasError(null)
+    void fetchTransferenciasData()
+  }, [loadingTransferencias, fetchTransferenciasData])
 
   useEffect(() => {
     if (activeTab === 'transferencias') {
@@ -219,6 +246,18 @@ export default function BilleterasPage() {
     () => tarjetasPorBilletera(billeterasActivas, contenedores),
     [billeterasActivas, contenedores]
   )
+  // En celular la pila tipo Apple Wallet muestra la billetera principal al frente (última en el DOM)
+  const tarjetasVisibles = useMemo(() => {
+    if (!esCelular || tarjetas.length <= 1) return tarjetas
+    const idx = tarjetas.findIndex(
+      (t) =>
+        t.cuenta.es_principal ||
+        Boolean(t.contenedor?.cuentas.some((c) => c.estado === 'activa' && c.es_principal))
+    )
+    const frontIdx = idx !== -1 ? idx : 0
+    if (frontIdx === tarjetas.length - 1) return tarjetas
+    return [...tarjetas.slice(0, frontIdx), ...tarjetas.slice(frontIdx + 1), tarjetas[frontIdx]]
+  }, [tarjetas, esCelular])
   const avisosDeUnion = contenedores.filter(
     (c) => c.aviso_union_pendiente && c.puede_separar
   )
@@ -227,14 +266,6 @@ export default function BilleterasPage() {
   const totalUSD = Number(totalesServidor?.total_usd ?? 0)
 
   const formatCurrency = (monto: number) => formatMonto(monto, 'ARS')
-
-  // Ajustar frontCardId durante el render cuando la lista de billeteras cambia
-  if (billeterasActivas !== prevBilleteras) {
-    setPrevBilleteras(billeterasActivas)
-    const principal = billeterasActivas.find(b => b.es_principal)
-    const targetId = principal ? principal.id : (billeterasActivas[0]?.id || null)
-    setFrontCardId(targetId)
-  }
 
   const handleArchivar = useCallback(async (id: string) => {
     const b = billeteras.find((b) => b.id === id)
@@ -280,7 +311,10 @@ export default function BilleterasPage() {
   }, [confirm, fetchPageData])
 
   const handleDesarchivar = useCallback(async (id: string) => {
+    if (desarchivandoIdsRef.current.has(id)) return
     const b = billeteras.find((b) => b.id === id)
+    desarchivandoIdsRef.current.add(id)
+    setDesarchivandoIds((prev) => new Set(prev).add(id))
     try {
       await billeteraService.desarchivar(id)
       await fetchPageData()
@@ -288,6 +322,13 @@ export default function BilleterasPage() {
     } catch (err: unknown) {
       sileo.error({
         title: getErrorMessage(err, 'No se pudo reactivar la billetera. Probá de nuevo.'),
+      })
+    } finally {
+      desarchivandoIdsRef.current.delete(id)
+      setDesarchivandoIds((prev) => {
+        const next = new Set(prev)
+        next.delete(id)
+        return next
       })
     }
   }, [billeteras, fetchPageData])
@@ -401,6 +442,7 @@ export default function BilleterasPage() {
             <Button
               variant={activeTab === 'transferencias' ? 'secondary' : 'ghost'}
               size="sm"
+              shape="pill"
               leftIcon={
                 activeTab === 'transferencias' ? (
                   <ArrowLeft size={15} />
@@ -457,9 +499,11 @@ export default function BilleterasPage() {
       {activeTab === 'billeteras' ? (
         <>
           {/* ── Resumen móvil o barra desktop sin doble montaje ────────────────── */}
-          {!isLoading && billeterasActivas.length > 0 && (
+          {isLoading && billeterasActivas.length === 0 ? (
+            <SummaryBarSkeleton items={3} mobileVariant="card" />
+          ) : !isLoading && billeterasActivas.length > 0 ? (
             esCelular ? (
-              <div className={styles.mobileSummaryCard}>
+              <div className={`${styles.mobileSummaryCard} ${styles.contentIn}`}>
                 <div className={styles.cardTopRow}>
                   <span className={styles.cardLabel}>Todo lo que tenés</span>
                   <span className={styles.cardBadge}>
@@ -498,27 +542,32 @@ export default function BilleterasPage() {
                 ]}
               />
             )
-          )}
+          ) : null}
 
           {!isLoading &&
             avisosDeUnion.map((c) => (
               <AvisoUnion key={c.id} contenedor={c} onResuelto={() => void fetchPageData()} />
             ))}
 
-          {/* ── Grid / Skeleton / Estado vacío ────────────────────────────────── */}
-          {isLoading ? (
-            <CardsGridSkeleton count={4} />
+          {/* ── Grid / Skeleton / Error / Estado vacío ───────────────────────── */}
+          {isLoading && billeteras.length === 0 ? (
+            <CardsGridSkeleton count={4} overlap />
+          ) : loadError && billeteras.length === 0 ? (
+            <ErrorState
+              title="No se pudieron cargar tus billeteras."
+              description={loadError}
+              onRetry={handleRetryPageData}
+              retrying={isLoading}
+            />
           ) : billeterasActivas.length === 0 ? (
             <EstadoVacio onCrear={openCrearModal} />
           ) : (
-            <div className={styles.grid}>
-              {tarjetas.map(({ cuenta: b, contenedor }) => (
+            <div className={`${styles.grid} ${styles.contentIn}`}>
+              {tarjetasVisibles.map(({ cuenta: b, contenedor }) => (
                 <BilleteraCard
                   key={contenedor?.id ?? b.id}
                   billetera={b}
                   contenedor={contenedor}
-                  isFront={frontCardId === b.id}
-                  onSetFront={() => setFrontCardId(b.id)}
                   onArchivar={handleArchivar}
                   onDesarchivar={handleDesarchivar}
                   onEliminar={handleEliminar}
@@ -550,12 +599,13 @@ export default function BilleterasPage() {
               </div>
 
               {showArchived && (
-                <div className={styles.grid}>
+                <div className={`${styles.grid} ${styles.contentIn}`}>
                   {billeterasArchivadas.map((b) => (
                     <BilleteraCard
                       key={b.id}
                       billetera={b}
                       onDesarchivar={handleDesarchivar}
+                      desarchivando={desarchivandoIds.has(b.id)}
                       onEliminar={handleEliminar}
                       onEditar={handleEditar}
                     />
@@ -565,6 +615,13 @@ export default function BilleterasPage() {
             </div>
           )}
         </>
+      ) : transferenciasError && transferencias.length === 0 ? (
+        <ErrorState
+          title="No se pudieron cargar las transferencias."
+          description={transferenciasError}
+          onRetry={handleRetryTransferencias}
+          retrying={loadingTransferencias}
+        />
       ) : (
         <TransferenciasTab
           transferencias={transferencias}

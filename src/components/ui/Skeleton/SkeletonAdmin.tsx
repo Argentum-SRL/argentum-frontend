@@ -31,12 +31,7 @@ export const AdminUsuariosListaSkeleton = memo(function AdminUsuariosListaSkelet
       className={styles.card}
     >
       <span className={baseStyles.srOnly}>Cargando lista de usuarios...</span>
-      <Skeleton variant="rounded" width="100%" height={44} borderRadius={12} />
-      <div className={styles.filtersGrid}>
-        {Array.from({ length: 4 }).map((_, i) => (
-          <Skeleton key={i} variant="rounded" width="100%" height={44} borderRadius={12} />
-        ))}
-      </div>
+      {/* Buscador y filtros ya viven arriba en UsuariosLista */}
       <Skeleton variant="text" width="32%" height={13} />
       <div className={styles.rowsStack}>
         {Array.from({ length: 6 }).map((_, i) => (

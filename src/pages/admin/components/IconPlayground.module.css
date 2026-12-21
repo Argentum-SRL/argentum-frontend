@@ -4,6 +4,7 @@
   width: 100%;
   max-height: 85dvh;
   overflow-y: auto;
+  padding-top: calc(env(safe-area-inset-top, 0px) + var(--mobile-top-clearance, 48px));
   padding-inline: 24px;
   padding-bottom: 32px;
   background: var(--page);
@@ -89,55 +90,6 @@
   gap: 12px;
 }
 
-.replayBtn {
-  padding: 8px 16px;
-  font-size: 12px;
-  font-weight: 600;
-  border-radius: 12px;
-  border: none;
-  background: var(--primary);
-  color: var(--on-dark-text);
-  box-shadow: var(--elevation-sm);
-  cursor: pointer;
-  transition: background-color 0.15s ease, opacity 0.15s ease;
-}
-
-.replayBtn:hover {
-  background: var(--primary-solid-hover);
-}
-
-.replayBtn:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
-.motionToggleBtn {
-  padding: 8px 16px;
-  font-size: 12px;
-  font-weight: 600;
-  border-radius: 12px;
-  border: none;
-  background: var(--surface-alt);
-  color: var(--text-2);
-  cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.motionToggleBtn:hover {
-  background: var(--surface-hover);
-  color: var(--text);
-}
-
-.motionToggleBtnActive {
-  background: var(--warning-bg);
-  color: var(--warning-text);
-}
-
-.motionToggleBtn:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
 .metricsGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -193,7 +145,7 @@
   color: var(--text-2);
   box-shadow: var(--elevation-xs);
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
 }
 
 .categoryBtn:hover {
@@ -226,7 +178,7 @@
 }
 
 .searchInput {
-  width: 256px;
+  width: min(256px, 100%);
   max-width: 100%;
   height: var(--control-h-sm);
   padding: 0 var(--control-pad-x);
@@ -237,7 +189,7 @@
   color: var(--text);
   outline: none;
   box-sizing: border-box;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out);
 }
 
 .searchInput::placeholder {
@@ -270,7 +222,7 @@
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
 }
 
 .pillOption:hover {
@@ -309,7 +261,7 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color var(--motion-content) var(--ease-out), box-shadow var(--motion-content) var(--ease-out);
 }
 
 .iconCard:hover {
@@ -378,7 +330,7 @@
   justify-content: center;
   cursor: pointer;
   color: var(--text-2);
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
 }
 
 .stage:hover .stageTrigger {
@@ -430,62 +382,11 @@
   margin: 0;
 }
 
-.testBtn {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 8px 12px;
-  border-radius: 8px;
-  background: var(--surface-alt);
-  border: none;
-  color: var(--text-2);
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.testBtn:hover {
-  background: var(--primary-subtle);
-  color: var(--text);
-}
-
-.testBtn:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
-.testBtnIcon {
-  color: var(--text-3);
-  transition: color 0.15s ease;
-}
-
-.testBtn:hover .testBtnIcon {
-  color: var(--primary);
-}
-
-.emptyState {
-  padding: var(--space-5xl) 0;
-  text-align: center;
-  color: var(--text-2);
-}
-
-.emptyTitle {
-  font-size: 1rem;
-  font-weight: 500;
-  margin: 0 0 4px;
-  color: var(--text);
-}
-
-.emptySubtitle {
-  font-size: 12px;
-  color: var(--text-3);
-  margin: 0;
-}
-
 @media (min-width: 768px) {
+  .root {
+    padding-top: var(--space-3xl);
+  }
+
   .metricsGrid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -502,15 +403,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .replayBtn,
-  .motionToggleBtn,
   .categoryBtn,
   .searchInput,
   .pillOption,
   .iconCard,
-  .stageTrigger,
-  .testBtn,
-  .testBtnIcon {
+  .stageTrigger {
     transition: none;
     animation: none;
   }

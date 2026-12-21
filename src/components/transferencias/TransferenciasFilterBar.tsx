@@ -1,11 +1,13 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import { Search, X, Filter, Calendar, ChevronDown } from '@/components/ui/icons'
-import { IconButton } from '@/components/ui'
+import { Button, IconButton } from '@/components/ui'
 import type { Billetera } from '@/types'
 import { TransferenciasFilterMobileModal } from './TransferenciasFilterMobileModal'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import styles from './TransferenciasFilterBar.module.css'
+import { useAnimatedPresence } from '@/hooks/useAnimatedPresence'
+import { POPOVER_EXIT_MS } from '@/utils/motionTimings'
 import { useViewport } from '@/hooks/useViewport'
 
 function useClickOutside(
@@ -78,6 +80,11 @@ export const TransferenciasFilterBar: React.FC<TransferenciasFilterBarProps> = (
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false)
   const [datePopoverOpen, setDatePopoverOpen] = useState(false)
+  const {
+    shouldRender: shouldRenderDatePopover,
+    isClosing: isClosingDatePopover,
+    onAnimationEnd: onDatePopoverAnimationEnd,
+  } = useAnimatedPresence(datePopoverOpen && !esCelular, POPOVER_EXIT_MS + 60)
   const searchInputRef = useRef<HTMLInputElement>(null)
   const dateRef = useRef<HTMLDivElement>(null)
   const datePopoverRef = useRef<HTMLDivElement | null>(null)
@@ -101,6 +108,7 @@ export const TransferenciasFilterBar: React.FC<TransferenciasFilterBarProps> = (
     const top = Math.max(margin, Math.min(rawTop, window.innerHeight - margin - popHeight))
     const left = Math.max(margin, Math.min(triggerRect.left, window.innerWidth - margin - popWidth))
 
+    datePopoverRef.current.dataset.placement = openUp ? 'top' : 'bottom'
     datePopoverRef.current.style.top = `${top}px`
     datePopoverRef.current.style.left = `${left}px`
   }, [esCelular])
@@ -160,25 +168,28 @@ export const TransferenciasFilterBar: React.FC<TransferenciasFilterBarProps> = (
             {/* Mobile Filter Controls Bar (Visible only on mobile when search is NOT expanded) */}
             <div className={`${styles.mobileControlsBar} ${mobileSearchOpen ? styles.mobileControlsHidden : ''}`}>
               <div className={styles.mobileLeftActions}>
-                <button
-                  type="button"
-                  className={`${styles.mobileFilterBtn} ${hasActiveFilters ? styles.mobileFilterBtnActive : ''}`}
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  shape="pill"
+                  leftIcon={<Filter size={16} />}
+                  rightIcon={hasActiveFilters ? <span className={styles.filterBadgeDot} /> : undefined}
+                  className={hasActiveFilters ? styles.mobileFilterBtnActive : undefined}
                   onClick={() => setIsFilterModalOpen(true)}
                   aria-label="Abrir filtros"
                 >
-                  <Filter size={16} />
-                  <span>Filtros</span>
-                  {hasActiveFilters && <span className={styles.filterBadgeDot} />}
-                </button>
+                  Filtros
+                </Button>
 
                 {hasActiveFilters && onClearFilters && (
-                  <button
-                    type="button"
-                    className={styles.clearBtnMobileInline}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    shape="pill"
                     onClick={onClearFilters}
                   >
                     Limpiar
-                  </button>
+                  </Button>
                 )}
               </div>
 
@@ -238,24 +249,17 @@ export const TransferenciasFilterBar: React.FC<TransferenciasFilterBarProps> = (
               className={`${styles.pill} ${periodoPreset !== 'ciclo' ? styles.pillActive : ''}`}
               ref={dateRef}
             >
-              <div
+              <button
+                type="button"
                 className={styles.pillIconFlex}
                 onClick={() => setDatePopoverOpen(!datePopoverOpen)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault()
-                    setDatePopoverOpen(!datePopoverOpen)
-                  }
-                }}
-                aria-haspopup="true"
+                aria-haspopup="dialog"
                 aria-expanded={datePopoverOpen}
               >
                 <Calendar size={14} className={styles.pillIcon} />
                 <span className={styles.pillText} title={getPeriodoLabel(periodoPreset)}>{getPeriodoLabel(periodoPreset)}</span>
                 <ChevronDown size={14} className={styles.pillChevron} />
-              </div>
+              </button>
 
               {periodoPreset !== 'ciclo' && (
                 <IconButton
@@ -272,10 +276,12 @@ export const TransferenciasFilterBar: React.FC<TransferenciasFilterBarProps> = (
                 </IconButton>
               )}
 
-              {datePopoverOpen && typeof document !== 'undefined' && createPortal(
+              {shouldRenderDatePopover && typeof document !== 'undefined' && createPortal(
                 <div
                   ref={datePopoverCallbackRef}
                   className={`${styles.popover} ${styles.popoverDate}`}
+                  data-closing={isClosingDatePopover ? 'true' : undefined}
+                  onAnimationEnd={onDatePopoverAnimationEnd}
                 >
                   <div className={styles.popoverTitle}>Período</div>
                   <div className={styles.desktopPresetsRow}>

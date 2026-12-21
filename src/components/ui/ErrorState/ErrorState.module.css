@@ -1,0 +1,111 @@
+.errorState {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  box-sizing: border-box;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
+}
+
+/* ── Variante tarjeta ────────────────────────────────────────────────────── */
+.card {
+  padding: var(--space-3xl) var(--space-xl);
+  background: var(--surface);
+  border-radius: var(--radius-modal);
+  border: 1px solid var(--border);
+  box-shadow: var(--elevation-sm);
+  gap: var(--space-md);
+}
+
+.card .iconWrapper {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--error) 10%, var(--surface-alt));
+  border: 1px solid color-mix(in srgb, var(--error) 25%, var(--border));
+  color: var(--error);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: var(--space-2xs);
+  flex-shrink: 0;
+}
+
+.card .title {
+  font-size: var(--text-md);
+  font-weight: 700;
+  color: var(--text);
+  margin: 0;
+  line-height: var(--leading-snug);
+}
+
+.card .description {
+  font-size: var(--text-sm);
+  max-width: 380px;
+  color: var(--text-2);
+  margin: 0;
+  line-height: var(--leading-normal);
+}
+
+/* ── Variante compacta (para tarjetas internas o banners) ────────────────── */
+.compact {
+  padding: var(--space-xl) var(--space-lg);
+  background: transparent;
+  gap: var(--space-sm);
+}
+
+.compact .iconWrapper {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--error) 10%, var(--surface-alt));
+  border: 1px solid color-mix(in srgb, var(--error) 25%, var(--border));
+  color: var(--error);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.compact .title {
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--text);
+  margin: 0;
+  line-height: var(--leading-snug);
+}
+
+.compact .description {
+  font-size: var(--text-sm);
+  max-width: 320px;
+  color: var(--text-2);
+  margin: 0;
+  line-height: var(--leading-normal);
+}
+
+.icon {
+  color: var(--error);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-xs);
+  flex-wrap: wrap;
+}
+
+@media (max-width: 767.98px) {
+  .actions {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .errorState {
+    animation: none;
+  }
+}

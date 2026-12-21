@@ -71,36 +71,12 @@
   min-width: 0;
 }
 
-.subtitleDesktop {
-  display: block;
-}
-
-.subtitleMobile {
-  display: none;
-}
-
-.emptyWrap {
-  flex: 1;
-  padding: 32px 20px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  color: var(--text-3);
-  text-align: center;
-}
-
-.emptyText {
-  font-size: 0.875rem;
-  margin: 0;
-}
-
 /* ── Contenedor de Cuerpo con soporte de Overlay ── */
 .bodyContentWrap {
   position: relative;
   display: flex;
   flex-direction: column;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 /* ── Lista de Categorías (Barras / Ranking — Patrón TransferenciaRow) ── */
@@ -260,22 +236,13 @@
   overflow: hidden;
 }
 
-@keyframes barGrowIn {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
 .barFill {
+  width: 100%;
   height: 100%;
-  border-radius: 999px;
+  border-radius: inherit;
   background: var(--primary);
-  transform-origin: left center;
-  animation: barGrowIn 450ms cubic-bezier(0.22, 1, 0.36, 1);
-  transition: width var(--motion-base) var(--ease-out);
+  transform: translateX(-100%);
+  transition: transform var(--motion-sheet) var(--ease-out);
 }
 
 /* ── Vista Dona ── */
@@ -313,13 +280,18 @@
 }
 
 .donutCenterValue {
+  width: 100%;
+  max-width: 112px;
+  min-width: 0;
   font-size: 0.9375rem;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: total centro del donut protegido por MontoFit */
   color: var(--text);
 }
 
 .donutTooltip {
-  background: var(--surface-3);
+  background: var(--surface-elevated);
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 8px 12px;
@@ -327,6 +299,13 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
+}
+
+:global([data-theme="dark"]) .donutTooltip,
+:global(.dark) .donutTooltip {
+  background: var(--surface-elevated);
+  border: none;
+  box-shadow: var(--elevation-lg);
 }
 
 .donutTooltipTitle {
@@ -337,6 +316,7 @@
 
 .donutTooltipVal {
   font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
   color: var(--text-2);
 }
 
@@ -354,15 +334,11 @@
   gap: 8px;
   padding: 8px 12px;
   border-radius: 10px;
-  border: 1px solid transparent;
+  border: none;
   background: var(--surface-alt);
   cursor: pointer;
   text-align: left;
-  transition: border-color var(--motion-fast) var(--ease-out);
-}
-
-.donutLegendItem:hover {
-  border-color: var(--border);
+  transition: background-color var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out);
 }
 
 .donutLegendItem:focus-visible {
@@ -447,28 +423,6 @@
   min-width: 0;
 }
 
-.clearSubBtn {
-  position: relative;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--primary);
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0;
-}
-
-.clearSubBtn::before {
-  content: '';
-  position: absolute;
-  inset: -14px -8px;
-}
-
-.clearSubBtn:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
 .subcatList {
   display: grid;
   grid-template-columns: 1fr;
@@ -477,7 +431,7 @@
 
 .subcatRow {
   background: var(--surface-alt);
-  border: 1px solid transparent;
+  border: none;
   border-radius: 12px;
   padding: var(--space-md);
   display: flex;
@@ -485,16 +439,17 @@
   gap: var(--space-sm);
   cursor: pointer;
   text-align: left;
-  transition: border-color var(--motion-fast) var(--ease-out), background var(--motion-fast) var(--ease-out);
-}
-
-.subcatRow:hover {
-  border-color: var(--border);
+  transition: background-color var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out);
 }
 
 .subcatRowActive {
-  border-color: var(--primary);
-  background: var(--surface);
+  background: var(--primary-subtle);
+  box-shadow: var(--elevation-xs);
+}
+
+:global([data-theme="dark"]) .subcatRowActive,
+:global(.dark) .subcatRowActive {
+  background: var(--primary-subtle);
 }
 
 .subcatRow:focus-visible {
@@ -543,18 +498,24 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
+  min-width: 0;
 }
 
 .subcatAmount {
   font-size: 0.875rem;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: monto de subcategoría en drilldown */
   color: var(--text);
+  min-width: 0;
 }
 
 .subcatPct {
   font-size: 0.75rem;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   color: var(--primary);
+  flex-shrink: 0;
 }
 
 .movsCountBadge {
@@ -631,6 +592,8 @@
 .movAmount {
   font-size: 0.8125rem;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: monto de movimiento en drilldown */
   color: var(--text);
   flex-shrink: 0;
 }
@@ -713,14 +676,6 @@
     min-width: 0;
   }
 
-  .subtitleDesktop {
-    display: none;
-  }
-
-  .subtitleMobile {
-    display: block;
-  }
-
   .subcatsHeading {
     font-size: 12px;
     letter-spacing: 0.015em;
@@ -737,7 +692,30 @@
   }
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .donutLegendItem:hover {
+    background: var(--surface-2);
+    box-shadow: var(--elevation-xs);
+  }
+
+  :global([data-theme="dark"]) .donutLegendItem:hover,
+  :global(.dark) .donutLegendItem:hover {
+    background: var(--surface-hover);
+  }
+
+  .subcatRow:hover:not(.subcatRowActive) {
+    background: var(--surface-2);
+    box-shadow: var(--elevation-xs);
+  }
+
+  :global([data-theme="dark"]) .subcatRow:hover:not(.subcatRowActive),
+  :global(.dark) .subcatRow:hover:not(.subcatRowActive) {
+    background: var(--surface-hover);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .bodyContentWrap,
   .catRow,
   .barFill,
   .donutLegendItem,

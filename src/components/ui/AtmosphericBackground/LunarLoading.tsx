@@ -32,10 +32,10 @@ export interface LunarLoadingProps {
   autoRotate?: boolean
   /** Intervalo en milisegundos entre rotaciones (por defecto 3600ms) */
   rotationInterval?: number
-  /** Ocupar pantalla completa (100vw × 100vh) */
+  /** Ocupar pantalla completa (position: fixed con inset: 0 al 100% del viewport) */
   fullScreen?: boolean
   /** Nivel de z-index del contenedor */
-  zIndex?: number
+  zIndex?: number | string
   /** Clase CSS adicional */
   className?: string
   /** Estilos inline adicionales */
@@ -55,7 +55,7 @@ export function LunarLoading({
   autoRotate = true,
   rotationInterval = 3600,
   fullScreen = true,
-  zIndex = 50,
+  zIndex = 'var(--z-floating)',
   className = '',
   style,
 }: LunarLoadingProps) {

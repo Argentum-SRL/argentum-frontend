@@ -8,13 +8,8 @@
    ========================================================================== */
 
 /* ── Fade-in animation (shared) ─────────────────────────────────────────── */
-@keyframes fadeSlideUp {
-  from { opacity: 0; transform: translateY(8px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
 .animateFadeIn {
-  animation: fadeSlideUp 0.3s ease both;
+  animation: argentumContentIn var(--motion-content) var(--ease-out) both;
 }
 
 /* ── Cards (escala unificada de Herramientas: 16px mobile / 24px desktop) ── */
@@ -86,7 +81,7 @@
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.03em;
-  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+  transition: transform var(--motion-content) var(--ease-out), opacity var(--motion-content) var(--ease-out), background-color var(--motion-content) var(--ease-out), border-color var(--motion-content) var(--ease-out), box-shadow var(--motion-content) var(--ease-out), color var(--motion-content) var(--ease-out);
   user-select: none;
 }
 
@@ -106,6 +101,9 @@
   background: var(--success-bg);
   color: var(--success);
   cursor: pointer;
+  border: none;
+  font-family: inherit;
+  text-align: inherit;
 }
 
 .stepBadgeDone::before {
@@ -118,6 +116,11 @@
   background: rgba(var(--success-rgb), 0.2);
 }
 
+.stepBadgeDone:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
 .stepSeparator {
   color: var(--text-3);
   font-size: 11px;
@@ -127,40 +130,6 @@
 /* ── Step 1 Focus Box ─────────────────────────────────────────────────────── */
 
 /* ── Progressive Step 2 (2-Zone Composition) ─────────────────────────────── */
-
-/* ── Live Summary Panel (Right Zone) ─────────────────────────────────────── */
-
-.liveSummaryTitle {
-  font-size: 11px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--primary);
-  margin: 0;
-}
-
-:global([data-theme="dark"]) .liveSummaryTitle,
-:global(.dark) .liveSummaryTitle {
-  color: var(--primary);
-}
-
-.liveSummaryLabel {
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-3);
-}
-
-/* ── Editorial Comparison Band (Step 3) ──────────────────────────────────── */
-
-.comparisonLabel {
-  font-size: 11px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--text-3);
-}
 
 /* ── Parameters Summary Bar (Top summary after calculation) ───────────────── */
 .summaryBarCard {
@@ -174,7 +143,7 @@
   width: 100%;
   box-sizing: border-box;
   box-shadow: var(--elevation-none);
-  animation: fadeSlideUp 0.3s ease both;
+  animation: fadeSlideUp var(--motion-sheet) var(--ease-out) both;
 }
 
 .summaryBarCard .stepperTrack {
@@ -224,6 +193,7 @@
   font-size: 13px;
   font-weight: 750;
   color: var(--text);
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -249,17 +219,23 @@
   border-radius: 6px;
   font-size: 12px;
   max-width: 100%;
+  min-width: 0;
 }
 
 .summaryPillLabel {
   color: var(--text-3);
   font-weight: 600;
   font-size: 11px;
+  flex-shrink: 0;
 }
 
 .summaryPillValue {
   color: var(--text);
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: valor numérico en pill protegido por MontoFit */
+  min-width: 0;
+  max-width: 100%;
 }
 
 .summaryEditArea {
@@ -290,7 +266,7 @@
 }
 
 .cardTitleSingleLine {
-  font-size: clamp(15px, 4.5vw, 18px);
+  font-size: clamp(0.9375rem, 0.75rem + 1vw, 1.125rem);
   line-height: var(--leading-snug);
 }
 

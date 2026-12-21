@@ -105,7 +105,7 @@
   box-sizing: border-box;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out);
 }
 
 .dolarCard:focus-visible {
@@ -149,7 +149,7 @@
   justify-content: center;
   flex-shrink: 0;
   color: var(--on-dark-text);
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  transition: border-color var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out);
 }
 
 .dolarCardActive .radioIndicator {
@@ -222,6 +222,8 @@
   background: transparent;
   border: none;
   padding: 0;
+  font: inherit;
+  color: inherit;
   text-align: left;
   outline: none;
   -webkit-tap-highlight-color: transparent;
@@ -235,6 +237,7 @@
 
 .comerciosHeader:focus-visible {
   outline: 2px solid var(--primary);
+  outline-offset: 2px;
   border-radius: var(--radius-control);
 }
 
@@ -271,7 +274,7 @@
   align-items: center;
   justify-content: center;
   color: var(--text-3);
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform var(--motion-content) var(--ease-out);
   margin-left: auto;
 }
 
@@ -307,6 +310,7 @@
 
 .cicloHeaderBtn:focus-visible {
   outline: 2px solid var(--primary);
+  outline-offset: 2px;
   border-radius: var(--radius-control);
 }
 
@@ -330,6 +334,7 @@
   color: var(--text);
   margin: 0;
   line-height: 1.25;
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -351,7 +356,10 @@
   min-height: 52px;
   overflow: hidden;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  transition: background-color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out);
 }
 
 .cicloSummaryRow:focus-visible {
@@ -373,7 +381,7 @@
   font-weight: 600;
   text-align: center;
   box-shadow: var(--elevation-none);
-  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+  transition: color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out);
   box-sizing: border-box;
   max-width: 100%;
 }
@@ -393,14 +401,6 @@
   font-weight: 600;
   color: var(--text);
   text-align: right;
-}
-
-.dateMobile {
-  display: inline;
-}
-
-.dateDesktop {
-  display: none;
 }
 
 .cicloAdjustBadge {
@@ -424,16 +424,7 @@
 
 .cicloExpandedContent {
   width: 100%;
-  animation: cicloFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@keyframes cicloFadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+  animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
 }
 
 /* ── 6. Título de Prioridades (1 renglón en >=768px, hasta 2 renglones en celular) ── */
@@ -443,6 +434,7 @@
   color: var(--text);
   margin: 0;
   line-height: 1.25;
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -520,14 +512,6 @@
     width: auto;
     flex-shrink: 0;
   }
-
-  .dateMobile {
-    display: none;
-  }
-
-  .dateDesktop {
-    display: inline;
-  }
 }
 
 @media (min-width: 1024px) {
@@ -550,10 +534,10 @@
   .chevronIcon,
   .cicloSummaryRow,
   .cicloValuePill {
-    transition: none !important;
+    transition: none;
   }
 
   .cicloExpandedContent {
-    animation: none !important;
+    animation: none;
   }
 }

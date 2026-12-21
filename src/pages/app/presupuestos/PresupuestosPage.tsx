@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo, type ComponentProps } from 'react'
+import { useState, useEffect, useCallback, useMemo, useRef, type ComponentProps } from 'react'
 import { 
   Plus, 
   PieChart,
@@ -21,7 +21,7 @@ import { formatMonto, formatMontoCorto } from '@/utils/format'
 import { sileo } from 'sileo'
 import { useModal } from '@/hooks/useModal'
 import { useNotificaciones } from '@/hooks/useNotificaciones'
-import { getErrorMessage } from '@/utils/errorMessages'
+import { getErrorMessage, isRequestCanceled } from '@/utils/errorMessages'
 import BudgetCard from './BudgetCard'
 import BudgetBarChart from './BudgetBarChart'
 import BudgetHistoryModal from './BudgetHistoryModal'
@@ -30,8 +30,12 @@ import SugerenciaRubroCard from './SugerenciaRubroCard'
 import {
   TextoConAyuda,
   EmptyState,
+  ErrorState,
   PageSummaryBar,
-  PresupuestosSkeleton, Button, IconButton,
+  PresupuestosSkeleton,
+  SummaryBarSkeleton,
+  Button,
+  IconButton,
 } from '@/components/ui'
 import { AYUDAS } from '@/data/ayudas'
 import SegmentedControl from '@/components/ui/SegmentedControl'
@@ -49,7 +53,11 @@ export default function PresupuestosPage() {
   const [resumenServidor, setResumenServidor] =
     useState<ResumenPresupuestosResponse | null>(null)
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const hasPresupuestosRef = useRef(false)
   const [showDescargarExcel, setShowDescargarExcel] = useState(false)
+  const [subiendoLimiteIds, setSubiendoLimiteIds] = useState<Set<string>>(() => new Set())
+  const subiendoLimiteIdsRef = useRef<Set<string>>(new Set())
   
   // Data for forms
   const [categorias, setCategorias] = useState<Categoria[]>([])
@@ -64,6 +72,7 @@ export default function PresupuestosPage() {
 
   const fetchPresupuestos = useCallback(async (signal?: AbortSignal) => {
     setLoading(true)
+    setLoadError(null)
     try {
       const data = await presupuestoService.getPresupuestos(activeTab, signal)
       const [sug, resServ] = activeTab === 'activo'
@@ -74,16 +83,20 @@ export default function PresupuestosPage() {
         : [null, null]
       if (!signal?.aborted) {
         setPresupuestos(data)
+        hasPresupuestosRef.current = data.length > 0
         setSugerencia(sug)
         setResumenServidor(resServ)
       }
     } catch (err) {
-      if (err instanceof Error && (err.name === 'AbortError' || err.name === 'CanceledError')) {
+      if (isRequestCanceled(err, signal)) {
         return
       }
-            sileo.error({
-        title: getErrorMessage(err, 'No se pudieron cargar los presupuestos. Probá de nuevo.'),
-      })
+      const msg = getErrorMessage(err, 'No se pudieron cargar los presupuestos. Probá de nuevo.')
+      if (hasPresupuestosRef.current) {
+        sileo.error({ title: msg })
+      } else {
+        setLoadError(msg)
+      }
     } finally {
       if (!signal?.aborted) {
         setLoading(false)
@@ -91,8 +104,16 @@ export default function PresupuestosPage() {
     }
   }, [activeTab])
 
+  const handleRetryPresupuestos = useCallback(() => {
+    if (loading) return
+    setLoadError(null)
+    void fetchPresupuestos()
+  }, [loading, fetchPresupuestos])
+
   const handleSubirLimite = async (p: Presupuesto) => {
-    if (!p.sugerencia_limite) return
+    if (!p.sugerencia_limite || subiendoLimiteIdsRef.current.has(p.id)) return
+    subiendoLimiteIdsRef.current.add(p.id)
+    setSubiendoLimiteIds((prev) => new Set(prev).add(p.id))
     try {
       await presupuestoService.subirLimite(p.id, p.sugerencia_limite.monto)
       sileo.success({ title: 'Límite actualizado.' })
@@ -100,6 +121,13 @@ export default function PresupuestosPage() {
     } catch (err: unknown) {
             sileo.error({
         title: getErrorMessage(err, 'No se pudo cambiar el límite. Probá de nuevo.'),
+      })
+    } finally {
+      subiendoLimiteIdsRef.current.delete(p.id)
+      setSubiendoLimiteIds((prev) => {
+        const next = new Set(prev)
+        next.delete(p.id)
+        return next
       })
     }
   }
@@ -379,8 +407,12 @@ export default function PresupuestosPage() {
       </div>
 
       {/* ── Hero Resumen (Desktop) ─────────────────────────────────────────── */}
-      {activeTab === 'activo' && !loading && presupuestos.length > 0 && summaryItems.length > 0 && (
-        <PageSummaryBar mobileVariant="none" items={summaryItems} />
+      {activeTab === 'activo' && (
+        loading && presupuestos.length === 0 ? (
+          <SummaryBarSkeleton items={3} mobileVariant="none" />
+        ) : !loading && presupuestos.length > 0 && summaryItems.length > 0 ? (
+          <PageSummaryBar mobileVariant="none" items={summaryItems} />
+        ) : null
       )}
 
       {/* ── Controls Row (Tabs) ──────────────────────────────── */}
@@ -401,6 +433,13 @@ export default function PresupuestosPage() {
       <div className={styles.content}>
         {loading ? (
           <PresupuestosSkeleton count={3} />
+        ) : loadError && presupuestos.length === 0 ? (
+          <ErrorState
+            title="No se pudieron cargar tus presupuestos."
+            description={loadError}
+            onRetry={handleRetryPresupuestos}
+            retrying={loading}
+          />
         ) : presupuestos.length === 0 ? (
           <EmptyState
             icon={PieChart}
@@ -418,6 +457,7 @@ export default function PresupuestosPage() {
             <BudgetBarChart
               presupuestos={presupuestos}
               onSubirLimite={handleSubirLimite}
+              subiendoLimiteIds={subiendoLimiteIds}
               onEdit={handleEdit}
               onPause={handlePause}
               onResume={handleResume}
@@ -433,6 +473,7 @@ export default function PresupuestosPage() {
                 presupuesto={p} 
                 onDetails={() => handleDetails(p)}
                 onSubirLimite={() => handleSubirLimite(p)}
+                subiendoLimite={subiendoLimiteIds.has(p.id)}
                 onEdit={() => handleEdit(p)}
                 onPause={() => handlePause(p)}
                 onResume={() => handleResume(p.id)}

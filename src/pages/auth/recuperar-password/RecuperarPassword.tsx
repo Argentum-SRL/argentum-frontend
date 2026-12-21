@@ -4,7 +4,7 @@ import { useNavigate, Link, useSearchParams } from 'react-router-dom'
 import { Eye, EyeOff, CheckCircle2, ArrowLeft } from '@/components/ui/icons'
 import AuthLayout from '@/components/auth/AuthLayout/AuthLayout'
 import WppChatMockup from '@/components/mock/WppChatMockup/WppChatMockup'
-import { Field, Button, IconButton } from '@/components/ui'
+import { Field, Button, IconButton, StepTransition, type StepTransitionDirection } from '@/components/ui'
 import { recuperarPassword, verificarRecuperacion } from '@/services/auth.service'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
@@ -45,6 +45,7 @@ export default function RecuperarPassword() {
   const [confirmarPassword, setConfirmarPassword] = useState('')
 
   const [modoManual, setModoManual] = useState(false)
+  const [stepDirection, setStepDirection] = useState<StepTransitionDirection>('forward')
   
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
@@ -103,6 +104,7 @@ export default function RecuperarPassword() {
 
     try {
       await recuperarPassword(email)
+      setStepDirection('forward')
       setEnviado(true)
       resetValidacion()
     } catch (err: unknown) {
@@ -186,6 +188,7 @@ export default function RecuperarPassword() {
         mobileBackLabel="Volver al inicio de sesión"
         leftPanel={<WppChatMockup />}
       >
+        <StepTransition stepKey="params" direction={stepDirection}>
         <form ref={formRef} onSubmit={handleResetPassword} noValidate>
           <div className={styles.stepHeader}>
             <p className={styles.description}>
@@ -277,6 +280,7 @@ export default function RecuperarPassword() {
             </Link>
           </div>
         </form>
+        </StepTransition>
       </AuthLayout>
     )
   }
@@ -287,12 +291,14 @@ export default function RecuperarPassword() {
         title="Restablecer contraseña"
         mobileTitle="Ingresar código"
         onMobileBack={() => {
+          setStepDirection('backward')
           setModoManual(false)
           resetValidacion()
         }}
         mobileBackLabel="Volver a solicitar código"
         leftPanel={<WppChatMockup />}
       >
+        <StepTransition stepKey="manual" direction={stepDirection}>
         <form ref={formRef} onSubmit={handleResetPassword} noValidate>
           <p className={styles.description}>
             Ingresá tu mail, el código de 6 dígitos recibido y tu nueva contraseña.
@@ -418,16 +424,17 @@ export default function RecuperarPassword() {
           </Button>
 
           <div className={styles.manualCodeToggle}>
-            <button
-              type="button"
-              className={styles.manualCodeLink}
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={() => {
+                setStepDirection('backward')
                 setModoManual(false)
                 resetValidacion()
               }}
             >
               Volver a solicitar código
-            </button>
+            </Button>
           </div>
 
           <div className={styles.backToLogin}>
@@ -437,6 +444,7 @@ export default function RecuperarPassword() {
             </Link>
           </div>
         </form>
+        </StepTransition>
       </AuthLayout>
     )
   }
@@ -447,12 +455,14 @@ export default function RecuperarPassword() {
         title="Código de recuperación enviado"
         mobileTitle="Revisá tu mail"
         onMobileBack={() => {
+          setStepDirection('backward')
           setEnviado(false)
           resetValidacion()
         }}
         mobileBackLabel="Cambiar email"
         leftPanel={<WppChatMockup />}
       >
+        <StepTransition stepKey="enviado" direction={stepDirection}>
         <div className={styles.successContainer}>
           <div className={styles.successIconWrap}>
             <CheckCircle2 size={48} className={styles.successIcon} />
@@ -469,6 +479,7 @@ export default function RecuperarPassword() {
             shape="pill"
             fullWidth
             onClick={() => {
+              setStepDirection('forward')
               setModoManual(true)
               resetValidacion()
             }}
@@ -482,6 +493,7 @@ export default function RecuperarPassword() {
             fullWidth
             style={{ marginTop: 10 }}
             onClick={() => {
+              setStepDirection('backward')
               setEnviado(false)
               resetValidacion()
             }}
@@ -495,6 +507,7 @@ export default function RecuperarPassword() {
             </Link>
           </div>
         </div>
+        </StepTransition>
       </AuthLayout>
     )
   }
@@ -507,6 +520,7 @@ export default function RecuperarPassword() {
       mobileBackLabel="Volver al inicio de sesión"
       leftPanel={<WppChatMockup />}
     >
+      <StepTransition stepKey="solicitar" direction={stepDirection}>
       <form ref={formRef} onSubmit={handleSendCode} noValidate>
         <p className={styles.description}>
           Ingresá tu mail y te va a llegar un enlace y un código para restablecer tu contraseña.
@@ -548,16 +562,17 @@ export default function RecuperarPassword() {
         </Button>
 
         <div className={styles.manualCodeToggle}>
-          <button
-            type="button"
-            className={styles.manualCodeLink}
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={() => {
+              setStepDirection('forward')
               setModoManual(true)
               resetValidacion()
             }}
           >
             ¿Ya tenés un código de recuperación? Ingresalo acá
-          </button>
+          </Button>
         </div>
 
         <div className={styles.backToLogin}>
@@ -567,6 +582,7 @@ export default function RecuperarPassword() {
           </Link>
         </div>
       </form>
+      </StepTransition>
     </AuthLayout>
   )
 }

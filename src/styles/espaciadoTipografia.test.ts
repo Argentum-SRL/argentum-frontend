@@ -31,6 +31,40 @@ function listarArchivosFuente(dir: string, acc: string[] = []): string[] {
   return acc
 }
 
+// Variables CSS externas o excepciones explícitas documentadas con motivo.
+const EXCEPCIONES_VARS_NO_DEFINIDAS: Record<string, string> = {}
+
+// Recolecta todas las variables CSS --* definidas en archivos de src/ (CSS y estilos inline/setProperty en TS/TSX).
+function recolectarVariablesDefinidas(archivos: string[]): Set<string> {
+  const definidas = new Set<string>()
+  const cssDeclRe = /(?:^|[;{\s])(--[a-zA-Z0-9_-]+)\s*:/gm
+  const tsInlineRe = /['"`](--[a-zA-Z0-9_-]+)['"`](?:\s+as\s+string)?\s*\]?\s*:/g
+  const tsSetPropRe = /setProperty\(\s*['"`](--[a-zA-Z0-9_-]+)['"`]/g
+  const tsVarConstRe = /\b(?:const|let|var)\s+[A-Za-z0-9_$]+\s*=\s*['"`](--[a-zA-Z0-9_-]+)['"`]/g
+
+  for (const file of archivos) {
+    const contenido = fs.readFileSync(file, 'utf-8')
+    const sinComentarios = contenido.replace(/\/\*[\s\S]*?\*\//g, '')
+    if (/\.(?:css|scss)$/.test(file)) {
+      let m: RegExpExecArray | null
+      cssDeclRe.lastIndex = 0
+      while ((m = cssDeclRe.exec(sinComentarios)) !== null) {
+        definidas.add(m[1])
+      }
+    } else {
+      for (const re of [tsInlineRe, tsSetPropRe, tsVarConstRe]) {
+        let m: RegExpExecArray | null
+        re.lastIndex = 0
+        while ((m = re.exec(sinComentarios)) !== null) {
+          definidas.add(m[1])
+        }
+      }
+    }
+  }
+
+  return definidas
+}
+
 describe('Espaciado, tipografía, interlineado y regla R43 (Tanda 4)', () => {
   it('ET.1: src/styles/tokens.css define --space-5xl: 48px y los 5 tokens de interlineado --leading-*', () => {
     const tokensCss = fs.readFileSync(path.join(SRC_DIR, 'styles', 'tokens.css'), 'utf-8')
@@ -43,22 +77,28 @@ describe('Espaciado, tipografía, interlineado y regla R43 (Tanda 4)', () => {
     expect(tokensCss).toMatch(/--leading-relaxed\s*:\s*1\.6\s*;/)
   })
 
-  it('ET.2: ningún archivo en src/ referencia variables fantasma --spacing-xs/sm/md o --radius-sm/md/--radius', () => {
+  it('ET.2: toda variable CSS var(--*) referenciada en src/ está definida en src/ (sin variables fantasma)', () => {
     const archivos = listarArchivosFuente(SRC_DIR)
-    const fantasmaRe =
-      /var\(\s*(--(?:spacing-xs|spacing-sm|spacing-md|radius-sm|radius-md|radius))(?![a-zA-Z0-9_-])/g
+    const definidas = recolectarVariablesDefinidas(archivos)
+    const varRefRe = /var\(\s*(--[a-zA-Z0-9_-]+)/g
     const fallos: string[] = []
 
     for (const file of archivos) {
       const rel = path.relative(SRC_DIR, file).replace(/\\/g, '/')
       const contenido = fs.readFileSync(file, 'utf-8')
-      const lineas = contenido.split(/\r?\n/)
+      const sinBloqueCom = contenido.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '))
+      const lineas = sinBloqueCom.split(/\r?\n/)
       lineas.forEach((linea, idx) => {
-        const sinComentario = linea.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/, '')
+        const sinComentario = /\.(?:css|scss)$/.test(file)
+          ? linea
+          : linea.replace(/\/\/.*$/, '')
         let m: RegExpExecArray | null
-        fantasmaRe.lastIndex = 0
-        while ((m = fantasmaRe.exec(sinComentario)) !== null) {
-          fallos.push(`${rel}:${idx + 1} referencia variable fantasma ${m[1]}`)
+        varRefRe.lastIndex = 0
+        while ((m = varRefRe.exec(sinComentario)) !== null) {
+          const nombre = m[1]
+          if (!definidas.has(nombre) && !(nombre in EXCEPCIONES_VARS_NO_DEFINIDAS)) {
+            fallos.push(`${rel}:${idx + 1} referencia variable CSS no definida ${nombre}`)
+          }
         }
       })
     }

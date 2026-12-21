@@ -16,13 +16,13 @@ import {
   TrendingUp,
   Bell,
 } from '@/components/ui/icons'
-import { Button, IconButton, ModalFooter } from '@/components/ui'
+import { Button, IconButton, ModalFooter, MontoFit, StepTransition, type StepTransitionDirection } from '@/components/ui'
 import Modal from '@/components/ui/Modal/Modal'
 import modalStyles from '@/components/ui/Modal/Modal.module.css'
 import presupuestoService from '@/services/presupuesto.service'
 import transaccionService from '@/services/transaccion.service'
 import type { Presupuesto, PeriodoPresupuesto, Categoria, Billetera, Transaccion } from '@/types'
-import { formatMonto, formatFecha, formatFechaCorta } from '@/utils/format'
+import { formatMonto, formatMontoCorto, formatFecha, formatFechaCorta } from '@/utils/format'
 import { sileo } from 'sileo'
 import { useModal } from '@/hooks/useModal'
 import { getErrorMessage } from '@/utils/errorMessages'
@@ -55,13 +55,15 @@ export default function PresupuestoDetailModal({
   const { open: openModal, confirm } = useModal()
   const [freshPresupuesto, setFreshPresupuesto] = useState<Presupuesto | null>(null)
   const [step, setStep] = useState<1 | 2>(1)
-  const [animClass, setAnimClass] = useState('')
+  const [stepDirection, setStepDirection] = useState<StepTransitionDirection>('forward')
   const [activeTab, setActiveTab] = useState<'gastos' | 'historial'>('gastos')
   const [transacciones, setTransacciones] = useState<Transaccion[]>([])
   const [loadingTx, setLoadingTx] = useState(false)
   const [historial, setHistorial] = useState<PeriodoPresupuesto[]>([])
   const [loadingHistorial, setLoadingHistorial] = useState(false)
   const [isRenewing, setIsRenewing] = useState(false)
+  const [subiendoLimite, setSubiendoLimite] = useState(false)
+  const [togglingStatus, setTogglingStatus] = useState(false)
 
   const presupuestoId = initialPresupuesto?.id
 
@@ -76,14 +78,14 @@ export default function PresupuestoDetailModal({
     if (step !== 1) {
       setStep(1)
     }
-    if (animClass !== '') {
-      setAnimClass('')
+    if (stepDirection !== 'forward') {
+      setStepDirection('forward')
     }
   }
 
   const handleGoStep = (targetStep: 1 | 2) => {
     if (targetStep === step) return
-    setAnimClass(targetStep > step ? styles.slideForward : styles.slideBack)
+    setStepDirection(targetStep > step ? 'forward' : 'backward')
     setStep(targetStep)
   }
 
@@ -228,7 +230,8 @@ export default function PresupuestoDetailModal({
   }, [open, presupuestoId])
 
   const handleSubirLimite = async () => {
-    if (!presupuesto || !presupuesto.sugerencia_limite) return
+    if (!presupuesto || !presupuesto.sugerencia_limite || subiendoLimite) return
+    setSubiendoLimite(true)
     try {
       const updated = await presupuestoService.subirLimite(presupuesto.id, presupuesto.sugerencia_limite.monto)
       setFreshPresupuesto(updated)
@@ -238,6 +241,8 @@ export default function PresupuestoDetailModal({
             sileo.error({
         title: getErrorMessage(err, 'No se pudo cambiar el límite. Probá de nuevo.'),
       })
+    } finally {
+      setSubiendoLimite(false)
     }
   }
 
@@ -259,7 +264,7 @@ export default function PresupuestoDetailModal({
     if (isAlerta) {
       return {
         backgroundColor: 'rgba(var(--warning-rgb), 0.12)',
-        color: 'var(--warning)',
+        color: 'var(--warning-text)',
         borderColor: 'rgba(var(--warning-rgb), 0.25)'
       }
     }
@@ -284,8 +289,9 @@ export default function PresupuestoDetailModal({
 
   // ── Acciones ───────────────────────────────────────────────────────────────
   const handleToggleStatus = async () => {
-    if (!presupuesto) return
+    if (!presupuesto || togglingStatus) return
     const isActivo = presupuesto.estado === 'activo'
+    setTogglingStatus(true)
     try {
       if (isActivo) {
         await presupuestoService.pausarPresupuesto(presupuesto.id)
@@ -303,6 +309,8 @@ export default function PresupuestoDetailModal({
           'No se pudo cambiar el estado del presupuesto. Probá de nuevo.'
         ),
       })
+    } finally {
+      setTogglingStatus(false)
     }
   }
 
@@ -369,6 +377,8 @@ export default function PresupuestoDetailModal({
       showHeader={false}
       noPadding
       autoHeight
+      closeOnOverlayClick={!(isRenewing || subiendoLimite || togglingStatus)}
+      closeOnEscape={!(isRenewing || subiendoLimite || togglingStatus)}
       stepDots={{ total: 2, current: step - 1 }}
       ariaLabel={`Detalle de ${presupuesto.nombre}`}
       className={styles.modalDialog}
@@ -378,7 +388,7 @@ export default function PresupuestoDetailModal({
       >
         {/* ──── SOLAPA 1: Resumen y métricas del presupuesto ──── */}
         {step === 1 && (
-          <div className={`${styles.slide} ${animClass}`} data-modal-frame>
+          <StepTransition stepKey={1} direction={stepDirection} className={styles.slide} data-modal-frame>
             {/* Header integrado */}
             <div className={styles.formHeader}>
               <div className={styles.headerLeft}>
@@ -484,15 +494,15 @@ export default function PresupuestoDetailModal({
                     <span className={styles.noPeriodTitle}>Sin ciclo activo</span>
                     <p className={styles.noPeriodDesc}>El período anterior finalizó. Iniciá un nuevo ciclo para comenzar a medir gastos.</p>
                   </div>
-                  <button
-                    type="button"
-                    className={styles.renewActionBtn}
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    leftIcon={<RefreshCw size={13} className={isRenewing ? styles.spinIcon : ''} />}
                     onClick={handleRenovar}
-                    disabled={isRenewing}
+                    loading={isRenewing}
                   >
-                    <RefreshCw size={13} className={isRenewing ? styles.spinIcon : ''} />
-                    <span>{isRenewing ? 'Iniciando...' : 'Iniciar ciclo'}</span>
-                  </button>
+                    Iniciar ciclo
+                  </Button>
                 </div>
               )}
 
@@ -502,14 +512,20 @@ export default function PresupuestoDetailModal({
                   <div className={styles.amountBlock}>
                     <span className={styles.amountLabel}>Gastado este ciclo</span>
                     <div className={styles.spentAmount}>
-                      {formatMonto(gastado, moneda)}
+                      <MontoFit
+                        completo={formatMonto(gastado, moneda)}
+                        corto={formatMontoCorto(gastado, moneda)}
+                      />
                     </div>
                   </div>
 
                   <div className={`${styles.amountBlock} ${styles.limitBlock}`}>
                     <span className={styles.amountLabel}>Límite asignado</span>
                     <div className={styles.limitAmount}>
-                      {formatMonto(limite, moneda)}
+                      <MontoFit
+                        completo={formatMonto(limite, moneda)}
+                        corto={formatMontoCorto(limite, moneda)}
+                      />
                     </div>
                   </div>
                 </div>
@@ -519,7 +535,7 @@ export default function PresupuestoDetailModal({
                   <div 
                     className={styles.progressFill}
                     style={{
-                      width: `${Math.min(porcentaje, 100)}%`,
+                      transform: `translateX(calc(-100% + ${Math.max(0, Math.min(porcentaje, 100))}%))`,
                       backgroundColor: progressFillColor
                     }}
                   />
@@ -601,6 +617,8 @@ export default function PresupuestoDetailModal({
                   type="button"
                   className={styles.bodyActionBtn}
                   onClick={handleToggleStatus}
+                  disabled={togglingStatus}
+                  aria-busy={togglingStatus}
                 >
                   {isPaused ? <Play size={15} /> : <Pause size={15} />}
                   <span>{isPaused ? 'Reanudar presupuesto' : 'Pausar presupuesto'}</span>
@@ -634,12 +652,12 @@ export default function PresupuestoDetailModal({
                 }
               />
             </div>
-          </div>
+          </StepTransition>
         )}
 
         {/* ──── SOLAPA 2: Movimientos de Gastos e Historial de Ciclos ──── */}
         {step === 2 && (
-          <div className={`${styles.slide} ${animClass}`} data-modal-frame>
+          <StepTransition stepKey={2} direction={stepDirection} className={styles.slide} data-modal-frame>
             {/* Header integrado con botón volver y cerrar */}
             <div className={styles.formHeader}>
               <div className={styles.headerLeft}>
@@ -727,7 +745,7 @@ export default function PresupuestoDetailModal({
                       />
                     </div>
                   ) : (
-                    <div className={styles.txList}>
+                    <div key="tx-loaded" className={styles.txList}>
                       {transacciones.map(t => {
                         const catName = categorias.find(c => c.id === t.categoria_id)?.nombre || t.subcategoria?.nombre || 'Gasto'
                         const billeteraName = billeteras
@@ -762,7 +780,10 @@ export default function PresupuestoDetailModal({
                               </div>
                             </div>
                             <span className={styles.txAmount}>
-                              -{formatMonto(Number(t.monto), t.moneda as 'ARS' | 'USD')}
+                              <MontoFit
+                                completo={`-${formatMonto(Number(t.monto), t.moneda as 'ARS' | 'USD')}`}
+                                corto={`-${formatMontoCorto(Number(t.monto), t.moneda as 'ARS' | 'USD')}`}
+                              />
                             </span>
                           </div>
                         )
@@ -792,7 +813,7 @@ export default function PresupuestoDetailModal({
                       />
                     </div>
                   ) : (
-                    <div className={styles.historyList}>
+                    <div key="history-loaded" className={styles.historyList}>
                       {presupuesto?.sugerencia_limite && (
                         <div className={styles.suggestionBanner}>
                           <AlertCircle size={20} className={styles.suggestionIcon} />
@@ -801,7 +822,7 @@ export default function PresupuestoDetailModal({
                             <p className={styles.suggestionDesc}>
                               {presupuesto.sugerencia_limite.texto}
                             </p>
-                            <Button variant="secondary" onClick={handleSubirLimite}>
+                            <Button variant="secondary" onClick={handleSubirLimite} loading={subiendoLimite}>
                               {presupuesto.sugerencia_limite.boton}
                             </Button>
                           </div>
@@ -826,7 +847,7 @@ export default function PresupuestoDetailModal({
                               <div 
                                 className={styles.historyBar} 
                                 style={{ 
-                                  width: `${Math.min(h.porcentaje_usado, 100)}%`, 
+                                  transform: `translateX(calc(-100% + ${Math.max(0, Math.min(h.porcentaje_usado, 100))}%))`, 
                                   backgroundColor: barColor 
                                 }} 
                               />
@@ -865,7 +886,7 @@ export default function PresupuestoDetailModal({
                 }
               />
             </div>
-          </div>
+          </StepTransition>
         )}
       </div>
     </Modal>

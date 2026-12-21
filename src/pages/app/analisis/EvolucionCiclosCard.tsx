@@ -1,20 +1,28 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useMemo, useId } from 'react'
 import {
   ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis,
   CartesianGrid, Tooltip, ReferenceLine, Cell,
 } from 'recharts'
 import { TrendingUp, Activity, Sparkles } from '@/components/ui/icons'
 import SegmentedControl from '@/components/ui/SegmentedControl'
-import { Button, CollapseToggle, MontoFit } from '@/components/ui'
+import { Button, Collapsible, CollapseToggle, EmptyState, MontoFit } from '@/components/ui'
 import type {
   AnalisisCicloPunto,
   AnalisisPesosDeHoy,
   SerieEvolucionPersonalizada,
 } from '@/services/analisis.service'
 import { conSigno, formatMonto, formatPorcentaje, formatMontoCorto } from '@/utils/format'
+import {
+  CHART_ANIMATION_DURATION,
+  CHART_ANIMATION_EASING,
+  usePrefersReducedMotion,
+} from '@/utils/chartMotion'
+import { obtenerEstiloSerieDaltonismo, type FormaMarcadorSerie } from '@/styles/chartPalette'
 import { useViewport } from '@/hooks/useViewport'
 import ChartLoadingState from './ChartLoadingState'
 import EvolucionLeyenda from './EvolucionLeyenda'
+import { DotSerieSvg, EvolucionPatronesDefs, SerieIndicadorSvg } from './EvolucionMarcador'
+import EvolucionTooltip from './EvolucionTooltip'
 import SelectorMontos from './SelectorMontos'
 import selectorStyles from './SelectorMontos.module.css'
 import styles from './EvolucionCiclosCard.module.css'
@@ -75,6 +83,9 @@ export default function EvolucionCiclosCard({
   pesosDeHoyInfo,
 }: EvolucionCiclosCardProps) {
   const { esCelular } = useViewport()
+  const rawUid = useId()
+  const chartUid = rawUid.replace(/:/g, '')
+  const gastosPatternId = `evo-gastos-${chartUid}`
   const esModoPersonalizado = seriesPersonalizadas.length > 0
 
   const [hiddenKeys, setHiddenKeys] = useState<string[]>([])
@@ -196,25 +207,9 @@ export default function EvolucionCiclosCard({
     return { minY: min < 0 ? calcularPisoNegativo(min) : 0 }
   }, [chartData, esModoPersonalizado, visibleSeries])
 
-  const chartAnimationKey = useMemo(() => {
-    const firstKey = serie[0]?.clave ?? 'empty'
-    const lastKey = serie[serie.length - 1]?.clave ?? 'empty'
-    const customKeys = visibleSeries.map((s) => s.key).join('|')
-    return `${serie.length}-${firstKey}-${lastKey}-${monedaVisual}-${modoGrafico}-${modoBarrasCustom}-${customKeys}`
-  }, [serie, monedaVisual, modoGrafico, modoBarrasCustom, visibleSeries])
-
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() => {
-    if (typeof window === 'undefined') return false
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  })
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const handler = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches)
-    mq.addEventListener('change', handler)
-    return () => mq.removeEventListener('change', handler)
-  }, [])
+  // Solo remonta cuando cambia la estructura incompatible de series (modo personalizado/gráfico/stack)
+  const chartStructureKey = `${esModoPersonalizado ? 'custom' : 'default'}-${modoGrafico}-${modoBarrasCustom}`
+  const prefersReducedMotion = usePrefersReducedMotion()
 
   const gridStroke = 'var(--chart-grid)'
   const axisColor = 'var(--chart-axis)'
@@ -222,6 +217,19 @@ export default function EvolucionCiclosCard({
   const expenseColor = 'var(--chart-expense)'
   const balanceLineColor = 'var(--chart-balance)'
   const avgLineColor = 'var(--chart-avg)'
+
+  const renderDot = (color: string, forma: FormaMarcadorSerie, radio = 4) =>
+    (props: { cx?: number; cy?: number; index?: number; payload?: { sin_datos?: boolean } }) => (
+      <DotSerieSvg
+        key={`dot-${forma}-${props.index ?? 0}`}
+        cx={props.cx}
+        cy={props.cy}
+        payload={props.payload}
+        color={color}
+        forma={forma}
+        radio={radio}
+      />
+    )
 
   return (
     <section className={styles.card} aria-label="Evolución por ciclos">
@@ -313,7 +321,7 @@ export default function EvolucionCiclosCard({
         </div>
       </header>
 
-      {isExpanded && (
+      <Collapsible open={isExpanded}>
         <>
           {!ocultarControlesHeader && onPesosDeHoyChange ? (
             <SelectorMontos
@@ -335,10 +343,14 @@ export default function EvolucionCiclosCard({
           sublabel="Procesando ciclos y movimientos..."
         />
       ) : serie.length === 0 ? (
-        <div className={styles.emptyWrap}>
-          <Activity size={28} />
-          <p className={styles.emptyText}>No hay datos registrados para los filtros seleccionados.</p>
-        </div>
+        <EmptyState
+          variant="compact"
+          icon={Activity}
+          title="Sin datos para mostrar"
+          description="No hay datos registrados para los filtros seleccionados."
+          actionLabel={esModoPersonalizado && onResetSeries ? 'Ver general' : undefined}
+          onActionClick={esModoPersonalizado && onResetSeries ? () => { setHiddenKeys([]); onResetSeries() } : undefined}
+        />
       ) : (
         <div className={styles.chartContainer}>
           {loading && (
@@ -350,12 +362,19 @@ export default function EvolucionCiclosCard({
           )}
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart
-              key={chartAnimationKey}
+              key={chartStructureKey}
               data={chartData}
               margin={{ top: 8, right: 8, left: 0, bottom: 4 }}
               barGap={modoBarrasCustom === 'apiladas' ? 0 : 4}
               barCategoryGap="20%"
             >
+              <EvolucionPatronesDefs
+                chartUid={chartUid}
+                gastosPatternId={gastosPatternId}
+                expenseColor={expenseColor}
+                esModoPersonalizado={esModoPersonalizado}
+                visibleSeries={visibleSeries}
+              />
               <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} vertical={false} />
               <XAxis
                 dataKey="etiqueta"
@@ -410,8 +429,6 @@ export default function EvolucionCiclosCard({
                     )
                   }
 
-                  const cycleSum = Number(row.__sum_serie ?? 0)
-
                   return (
                     <div className={styles.tooltipCard}>
                       <div className={styles.tooltipHeader}>
@@ -419,81 +436,41 @@ export default function EvolucionCiclosCard({
                         <span className={styles.tooltipRange}>{row.rango_texto}</span>
                       </div>
                       {esModoPersonalizado ? (
-                        <>
-                          {visibleSeries.map((s) => {
-                            const currVal = Number(row[s.key] ?? 0)
-                            const prevVal = Number(row[`__prev_${s.key}`] ?? 0)
-                            const sharePct =
-                              cycleSum > 0 ? Math.trunc((currVal * 1000) / cycleSum) / 10 : 0
-                            const hasDelta = prevVal > 0 && currVal > 0
-                            const deltaPct = hasDelta
-                              ? Math.trunc(((currVal - prevVal) * 1000) / prevVal) / 10
-                              : null
-
-                            return (
-                              <div key={s.key} className={styles.tooltipRow}>
-                                <span className={styles.tooltipLabel}>
-                                  <span
-                                    className={styles.tooltipColorDot}
-                                    style={{ backgroundColor: s.color }}
-                                  />
-                                  {sharedParentName
-                                    ? s.nombre
-                                    : s.categoriaPadreNombre
-                                      ? `${s.categoriaPadreNombre} › ${s.nombre}`
-                                      : s.nombre}
-                                </span>
-                                <div className={styles.tooltipRightGroup}>
-                                  <span className={styles.tooltipVal}>
-                                    {formatMonto(currVal, monedaVisual)}
-                                  </span>
-                                  {currVal > 0 && visibleSeries.length > 1 && (
-                                    <span className={styles.tooltipShareBadge}>
-                                      {formatPorcentaje(sharePct)}
-                                    </span>
-                                  )}
-                                  {deltaPct !== null && deltaPct !== 0 && (
-                                    <span
-                                      className={
-                                        deltaPct <= 0
-                                          ? styles.tooltipDeltaGood
-                                          : styles.tooltipDeltaBad
-                                      }
-                                    >
-                                      {formatPorcentaje(deltaPct, { signo: true })}
-                                    </span>
-                                  )}
-                                </div>
-                              </div>
-                            )
-                          })}
-                          <div className={styles.tooltipDivider} />
-                          <div className={styles.tooltipRow}>
-                            <span className={styles.tooltipLabelStrong}>Total selección</span>
-                            <span className={styles.tooltipValStrong}>
-                              {formatMonto(cycleSum, monedaVisual)}
-                            </span>
-                          </div>
-                        </>
+                        <EvolucionTooltip
+                          row={row}
+                          visibleSeries={visibleSeries}
+                          sharedParentName={sharedParentName}
+                          modoGrafico={modoGrafico}
+                          monedaVisual={monedaVisual}
+                        />
                       ) : (
                         <>
                           <div className={styles.tooltipRow}>
-                            <span className={styles.tooltipLabel}>Ingresos</span>
+                            <span className={styles.tooltipLabel}>
+                              <SerieIndicadorSvg color={incomeColor} modo={modoGrafico === 'lineas' ? 'linea' : 'barra'} forma="circle" trama="solido" />
+                              Ingresos
+                            </span>
                             <span className={styles.tooltipValPositive}>
-                              {row.ingresos !== null && row.ingresos !== undefined
-                                ? conSigno(row.ingresos, monedaVisual)
-                                : '—'}
+                              {row.ingresos !== null && row.ingresos !== undefined ? conSigno(row.ingresos, monedaVisual) : '—'}
                             </span>
                           </div>
                           <div className={styles.tooltipRow}>
-                            <span className={styles.tooltipLabel}>Gastos</span>
+                            <span className={styles.tooltipLabel}>
+                              <SerieIndicadorSvg color={expenseColor} modo={modoGrafico === 'lineas' ? 'linea' : 'barra'} forma="square" strokeDasharray="8 4" trama="diagonal" />
+                              Gastos
+                            </span>
                             <span className={styles.tooltipVal}>
-                              {formatMonto(row.gastos, monedaVisual)}
+                              {row.gastos > 0 ? `−${formatMonto(row.gastos, monedaVisual)}` : formatMonto(0, monedaVisual)}
                             </span>
                           </div>
                           <div className={styles.tooltipDivider} />
                           <div className={styles.tooltipRow}>
-                            <span className={styles.tooltipLabel}>Te quedó</span>
+                            <span className={styles.tooltipLabel}>
+                              {modoGrafico !== 'barras' && (
+                                <SerieIndicadorSvg color={balanceLineColor} modo="linea" forma="diamond" strokeDasharray="6 3 2 3" />
+                              )}
+                              Te quedó
+                            </span>
                             <span
                               className={
                                 row.balance === null || row.balance === undefined
@@ -503,17 +480,13 @@ export default function EvolucionCiclosCard({
                                     : styles.tooltipValNegative
                               }
                             >
-                              {row.balance !== null && row.balance !== undefined
-                                ? conSigno(row.balance, monedaVisual)
-                                : '—'}
+                              {row.balance !== null && row.balance !== undefined ? conSigno(row.balance, monedaVisual) : '—'}
                             </span>
                           </div>
                           <div className={styles.tooltipRow}>
                             <span className={styles.tooltipLabel}>Te quedó (%)</span>
                             <span className={styles.tooltipBadge}>
-                              {row.tasa_ahorro_pct !== null && row.tasa_ahorro_pct !== undefined
-                                ? formatPorcentaje(row.tasa_ahorro_pct)
-                                : '—'}
+                              {row.tasa_ahorro_pct !== null && row.tasa_ahorro_pct !== undefined ? formatPorcentaje(row.tasa_ahorro_pct) : '—'}
                             </span>
                           </div>
                         </>
@@ -532,25 +505,34 @@ export default function EvolucionCiclosCard({
 
               {esModoPersonalizado ? (
                 modoGrafico === 'lineas' ? (
-                  visibleSeries.map((s) => (
-                    <Line
-                      key={s.key}
-                      type="monotone"
-                      dataKey={s.key}
-                      name={s.nombre}
-                      stroke={s.color}
-                      strokeWidth={2.5}
-                      connectNulls={false}
-                      dot={{ r: 4, fill: s.color, strokeWidth: 0 }}
-                      activeDot={{ r: 6 }}
-                      isAnimationActive={!prefersReducedMotion}
-                      animationDuration={500}
-                      animationEasing="ease-out"
-                    />
-                  ))
+                  visibleSeries.map((s, idx) => {
+                    const estilo = obtenerEstiloSerieDaltonismo(idx)
+                    return (
+                      <Line
+                        key={s.key}
+                        type="monotone"
+                        dataKey={s.key}
+                        name={s.nombre}
+                        stroke={s.color}
+                        strokeWidth={2.5}
+                        strokeDasharray={estilo.strokeDasharray}
+                        connectNulls={false}
+                        dot={renderDot(s.color, estilo.forma, 4)}
+                        activeDot={{ r: 6 }}
+                        isAnimationActive={!prefersReducedMotion}
+                        animationDuration={CHART_ANIMATION_DURATION}
+                        animationEasing={CHART_ANIMATION_EASING}
+                      />
+                    )
+                  })
                 ) : (
                   <>
                     {visibleSeries.map((s, idx) => {
+                      const estilo = obtenerEstiloSerieDaltonismo(idx)
+                      const fillBar =
+                        estilo.patronBarra === 'solido'
+                          ? s.color
+                          : `url(#evo-custom-${chartUid}-${idx})`
                       const isTopOfStack =
                         modoBarrasCustom === 'apiladas' && idx === visibleSeries.length - 1
                       const barRadius: [number, number, number, number] =
@@ -566,18 +548,18 @@ export default function EvolucionCiclosCard({
                           dataKey={s.key}
                           name={s.nombre}
                           stackId={modoBarrasCustom === 'apiladas' ? 'custom-stack' : undefined}
-                          fill={s.color}
+                          fill={fillBar}
                           radius={barRadius}
                           maxBarSize={modoBarrasCustom === 'apiladas' ? 46 : 34}
                           minPointSize={modoBarrasCustom === 'separadas' ? 3 : 0}
                           isAnimationActive={!prefersReducedMotion}
-                          animationDuration={500}
-                          animationEasing="ease-out"
+                          animationDuration={CHART_ANIMATION_DURATION}
+                          animationEasing={CHART_ANIMATION_EASING}
                         >
                           {chartData.map((entry, index) => (
                             <Cell
                               key={`cell-custom-${s.key}-${index}`}
-                              fill={s.color}
+                              fill={fillBar}
                               opacity={entry.es_actual ? 0.55 : 1}
                             />
                           ))}
@@ -594,12 +576,13 @@ export default function EvolucionCiclosCard({
                           name="Suma selección"
                           stroke={balanceLineColor}
                           strokeWidth={2.2}
+                          strokeDasharray="6 3 2 3"
                           connectNulls={false}
-                          dot={{ r: 3.5, fill: balanceLineColor, strokeWidth: 0 }}
+                          dot={renderDot(balanceLineColor, 'diamond', 3.5)}
                           activeDot={{ r: 5.5 }}
                           isAnimationActive={!prefersReducedMotion}
-                          animationDuration={500}
-                          animationEasing="ease-out"
+                          animationDuration={CHART_ANIMATION_DURATION}
+                          animationEasing={CHART_ANIMATION_EASING}
                         />
                       )}
                   </>
@@ -613,8 +596,8 @@ export default function EvolucionCiclosCard({
                     radius={[6, 6, 0, 0]}
                     maxBarSize={38}
                     isAnimationActive={!prefersReducedMotion}
-                    animationDuration={500}
-                    animationEasing="ease-out"
+                    animationDuration={CHART_ANIMATION_DURATION}
+                    animationEasing={CHART_ANIMATION_EASING}
                   >
                     {chartData.map((entry, index) => (
                       <Cell
@@ -627,17 +610,17 @@ export default function EvolucionCiclosCard({
                   <Bar
                     dataKey="gastos"
                     name="Gastos"
-                    fill={expenseColor}
+                    fill={`url(#${gastosPatternId})`}
                     radius={[6, 6, 0, 0]}
                     maxBarSize={38}
                     isAnimationActive={!prefersReducedMotion}
-                    animationDuration={500}
-                    animationEasing="ease-out"
+                    animationDuration={CHART_ANIMATION_DURATION}
+                    animationEasing={CHART_ANIMATION_EASING}
                   >
                     {chartData.map((entry, index) => (
                       <Cell
                         key={`cell-gas-${index}`}
-                        fill={expenseColor}
+                        fill={`url(#${gastosPatternId})`}
                         opacity={entry.es_actual ? 0.55 : 1}
                       />
                     ))}
@@ -652,10 +635,10 @@ export default function EvolucionCiclosCard({
                     stroke={incomeColor}
                     strokeWidth={2.4}
                     connectNulls={false}
-                    dot={{ r: 4, fill: incomeColor, strokeWidth: 0 }}
+                    dot={renderDot(incomeColor, 'circle', 4)}
                     isAnimationActive={!prefersReducedMotion}
-                    animationDuration={500}
-                    animationEasing="ease-out"
+                    animationDuration={CHART_ANIMATION_DURATION}
+                    animationEasing={CHART_ANIMATION_EASING}
                   />
                   <Line
                     type="monotone"
@@ -663,11 +646,12 @@ export default function EvolucionCiclosCard({
                     name="Gastos"
                     stroke={expenseColor}
                     strokeWidth={2.4}
+                    strokeDasharray="8 4"
                     connectNulls={false}
-                    dot={{ r: 4, fill: expenseColor, strokeWidth: 0 }}
+                    dot={renderDot(expenseColor, 'square', 4)}
                     isAnimationActive={!prefersReducedMotion}
-                    animationDuration={500}
-                    animationEasing="ease-out"
+                    animationDuration={CHART_ANIMATION_DURATION}
+                    animationEasing={CHART_ANIMATION_EASING}
                   />
                 </>
               )}
@@ -678,12 +662,13 @@ export default function EvolucionCiclosCard({
                   name="Balance"
                   stroke={balanceLineColor}
                   strokeWidth={2.4}
+                  strokeDasharray="6 3 2 3"
                   connectNulls={false}
-                  dot={{ r: 4, fill: balanceLineColor, strokeWidth: 0 }}
+                  dot={renderDot(balanceLineColor, 'diamond', 4)}
                   activeDot={{ r: 6 }}
                   isAnimationActive={!prefersReducedMotion}
-                  animationDuration={500}
-                  animationEasing="ease-out"
+                  animationDuration={CHART_ANIMATION_DURATION}
+                  animationEasing={CHART_ANIMATION_EASING}
                 />
               )}
             </ComposedChart>
@@ -706,7 +691,7 @@ export default function EvolucionCiclosCard({
         promedioHistoricoGastos={promedioHistoricoGastos}
       />
         </>
-      )}
+      </Collapsible>
     </section>
   )
 }

@@ -1,11 +1,11 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { ScrollText } from 'lucide-react'
 import { sileo } from 'sileo'
-import { Clock, MessageSquare, RefreshCw, Users } from '@/components/ui/icons'
+import { Clock, MessageSquare, RefreshCw, ScrollText, Users } from '@/components/ui/icons'
 import {
   AdminSummaryBarSkeleton,
   Button,
+  ErrorState,
   PageSummaryBar,
   SegmentedControl,
   type SegmentedControlOption,
@@ -50,19 +50,26 @@ export const AdminPage: React.FC = () => {
 
   const [stats, setStats] = useState<AdminStats | null>(null)
   const [loadingStats, setLoadingStats] = useState(true)
+  const [statsError, setStatsError] = useState<string | null>(null)
+  const hasStatsRef = useRef(false)
   const [reloading, setReloading] = useState(false)
   const [refreshKey, setRefreshKey] = useState(0)
 
   const cargarStats = useCallback(() => {
+    setStatsError(null)
     adminService
       .getStats()
       .then((res) => {
         setStats(res.data)
+        hasStatsRef.current = true
       })
       .catch((err: unknown) => {
-        sileo.error({
-          title: getErrorMessage(err, 'No se pudieron cargar los datos. Probá de nuevo.'),
-        })
+        const msg = getErrorMessage(err, 'No se pudieron cargar los datos. Probá de nuevo.')
+        if (hasStatsRef.current) {
+          sileo.error({ title: msg })
+        } else {
+          setStatsError(msg)
+        }
       })
       .finally(() => {
         setLoadingStats(false)
@@ -70,18 +77,31 @@ export const AdminPage: React.FC = () => {
       })
   }, [])
 
+  const handleRetryStats = useCallback(() => {
+    if (loadingStats || reloading) return
+    setLoadingStats(true)
+    setStatsError(null)
+    cargarStats()
+  }, [loadingStats, reloading, cargarStats])
+
   useEffect(() => {
     let activo = true
     adminService
       .getStats()
       .then((res) => {
-        if (activo) setStats(res.data)
+        if (activo) {
+          setStats(res.data)
+          hasStatsRef.current = true
+        }
       })
       .catch((err: unknown) => {
         if (activo) {
-          sileo.error({
-            title: getErrorMessage(err, 'No se pudieron cargar los datos. Probá de nuevo.'),
-          })
+          const msg = getErrorMessage(err, 'No se pudieron cargar los datos. Probá de nuevo.')
+          if (hasStatsRef.current) {
+            sileo.error({ title: msg })
+          } else {
+            setStatsError(msg)
+          }
         }
       })
       .finally(() => {
@@ -164,6 +184,7 @@ export const AdminPage: React.FC = () => {
           <Button
             type="button"
             variant="secondary"
+            shape="pill"
             disabled={reloading}
             onClick={handleRefresh}
             leftIcon={<RefreshCw size={16} className={reloading ? styles.spinIcon : undefined} />}
@@ -177,8 +198,20 @@ export const AdminPage: React.FC = () => {
         <>
           {loadingStats && !stats ? (
             <AdminSummaryBarSkeleton />
+          ) : statsError && !stats ? (
+            <ErrorState
+              variant="compact"
+              title="No se pudo cargar el resumen de administración."
+              description={statsError}
+              onRetry={handleRetryStats}
+              retrying={loadingStats || reloading}
+            />
           ) : (
-            stats && <PageSummaryBar items={summaryItems} />
+            stats && (
+              <div className={styles.contentIn}>
+                <PageSummaryBar items={summaryItems} />
+              </div>
+            )
           )}
 
           <div className={styles.tabsWrap}>
@@ -194,25 +227,27 @@ export const AdminPage: React.FC = () => {
         </>
       )}
 
-      {(esCelular || activeTab === 'usuarios') && (
-        <UsuariosPanel
-          selectedUserId={selectedUserId}
-          refreshKey={refreshKey}
-          onSelectUser={handleSelectUsuario}
-          onStatsRefresh={() => void cargarStats()}
-        />
-      )}
+      <div key={esCelular ? 'usuarios' : activeTab} className={styles.contentIn}>
+        {(esCelular || activeTab === 'usuarios') && (
+          <UsuariosPanel
+            selectedUserId={selectedUserId}
+            refreshKey={refreshKey}
+            onSelectUser={handleSelectUsuario}
+            onStatsRefresh={() => void cargarStats()}
+          />
+        )}
 
-      {!esCelular && activeTab === 'whatsapp' && (
-        <MonitorWppPanel
-          refreshKey={refreshKey}
-          onSelectUsuario={(id) => setSearchParams({ tab: 'usuarios', usuario: id })}
-        />
-      )}
+        {!esCelular && activeTab === 'whatsapp' && (
+          <MonitorWppPanel
+            refreshKey={refreshKey}
+            onSelectUsuario={(id) => setSearchParams({ tab: 'usuarios', usuario: id })}
+          />
+        )}
 
-      {!esCelular && activeTab === 'tareas' && <SchedulerPanel refreshKey={refreshKey} />}
+        {!esCelular && activeTab === 'tareas' && <SchedulerPanel refreshKey={refreshKey} />}
 
-      {!esCelular && activeTab === 'registro' && <RegistroPanel refreshKey={refreshKey} />}
+        {!esCelular && activeTab === 'registro' && <RegistroPanel refreshKey={refreshKey} />}
+      </div>
     </div>
   )
 }

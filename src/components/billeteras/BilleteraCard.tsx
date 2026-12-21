@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, memo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Edit2, Archive, DollarSign, Plus, Trash2, RotateCcw, TrendingUp, Star } from '@/components/ui/icons'
 import type { Billetera, Contenedor } from '@/types'
+import { DEFAULT_WALLET_BG, EFECTIVO_BG } from '@/lib/constants/banks'
 import {
   bancoDeCuenta,
   getBankById,
@@ -12,7 +13,10 @@ import {
 } from '@/lib/utils/billeteras.utils'
 import { esPlazoFijo, nombreCuenta, tipoDeCuenta } from '@/lib/utils/cuentas.utils'
 import { formatMonto, formatMontoCorto } from '@/utils/format'
-import { useViewport } from '@/hooks/useViewport'
+import { useAnimatedPresence } from '@/hooks/useAnimatedPresence'
+import { useDevolverFoco } from '@/hooks/useDevolverFoco'
+import { PopoverPortal } from '@/components/ui/PopoverPortal/PopoverPortal'
+import { POPOVER_EXIT_MS } from '@/utils/motionTimings'
 import { IconButton, MontoFit } from '@/components/ui'
 import styles from './BilleteraCard.module.css'
 
@@ -20,10 +24,9 @@ export interface BilleteraCardProps {
   billetera: Billetera
   variant?: 'full' | 'select'
   slotBadge?: React.ReactNode
-  isFront?: boolean
-  onSetFront?: () => void
   onArchivar?: (id: string) => void
   onDesarchivar?: (id: string) => void
+  desarchivando?: boolean
   onEliminar?: (id: string) => void
   onEditar?: (b: Billetera) => void
   className?: string
@@ -44,19 +47,13 @@ function tipoVisible(b: Billetera): string {
   return b.es_efectivo ? 'Efectivo' : 'Cuenta'
 }
 
-const EFECTIVO_BG: Record<'ARS' | 'USD', string> = {
-  ARS: 'linear-gradient(135deg, #1A3D28 0%, #0D2A1A 100%)',
-  USD: 'linear-gradient(135deg, #0C3D48 0%, #051E26 100%)',
-}
-
 const BilleteraCard = memo(({ 
   billetera, 
   variant = 'full',
   slotBadge,
-  isFront,
-  onSetFront,
   onArchivar, 
   onDesarchivar,
+  desarchivando,
   onEliminar, 
   onEditar,
   className,
@@ -68,11 +65,17 @@ const BilleteraCard = memo(({
   onArchivarTodo,
 }: BilleteraCardProps) => {
   const navigate = useNavigate()
-  const { esCelular } = useViewport()
   const [menuOpen, setMenuOpen] = useState(false)
+  useDevolverFoco(menuOpen)
+  const {
+    shouldRender: shouldRenderMenu,
+    isClosing: isClosingMenu,
+    onAnimationEnd: onMenuAnimationEnd,
+  } = useAnimatedPresence(menuOpen, POPOVER_EXIT_MS + 60)
   const [logoErr, setLogoErr] = useState(false)
   const kebabRef = useRef<HTMLDivElement>(null)
   const kebabBtnRef = useRef<HTMLButtonElement>(null)
+  const dropdownRef = useRef<HTMLDivElement>(null)
   const overlayBtnRef = useRef<HTMLButtonElement>(null)
   const suppressNextOverlayClickRef = useRef(false)
 
@@ -104,7 +107,7 @@ const BilleteraCard = memo(({
   } else if (bank?.colorPrimario) {
     background = bank.colorPrimario
   } else {
-    background = 'linear-gradient(135deg, #0D2045 0%, #061228 100%)'
+    background = DEFAULT_WALLET_BG
   }
 
   const isLight = !bank || bank.colorTexto === 'white'
@@ -123,7 +126,11 @@ const BilleteraCard = memo(({
     if (!menuOpen) return
     const handlePointerDown = (e: PointerEvent) => {
       const target = e.target as Node | null
-      if (kebabRef.current && target && kebabRef.current.contains(target)) {
+      if (
+        target &&
+        ((kebabRef.current && kebabRef.current.contains(target)) ||
+          (dropdownRef.current && dropdownRef.current.contains(target)))
+      ) {
         return
       }
       if (overlayBtnRef.current && target === overlayBtnRef.current) {
@@ -169,7 +176,7 @@ const BilleteraCard = memo(({
             <div className={styles.selectLogoGroup}>
               <div className={styles.selectLogo}>
                 {billetera.es_efectivo ? (
-                  <DollarSign size={16} strokeWidth={2} color="white" />
+                  <DollarSign size={16} strokeWidth={2} color="var(--on-dark-text)" />
                 ) : bankLogoUrl && !logoErr ? (
                   <img
                     src={bankLogoUrl}
@@ -242,7 +249,7 @@ const BilleteraCard = memo(({
 
   return (
     <div 
-      className={`${styles.wc} wc ${menuOpen ? styles.wcMenuOpen : ''} ${billetera.estado === 'archivada' ? styles.archived : ''} ${isFront ? styles.frontCard : ''} ${className || ''}`}
+      className={`${styles.wc} wc ${menuOpen || shouldRenderMenu ? styles.wcMenuOpen : ''} ${billetera.estado === 'archivada' ? styles.archived : ''} ${className || ''}`}
       data-icon-parent
     >
       {/* Fondo clipeado */}
@@ -268,15 +275,6 @@ const BilleteraCard = memo(({
               return
             }
             if (disableNavigation) return
-            // En mobile, el primer tap trae la tarjeta al frente si no lo está.
-            // El segundo tap (cuando ya está al frente) navega al detalle.
-            if (esCelular) {
-              if (!isFront) {
-                e.preventDefault()
-                onSetFront?.()
-                return
-              }
-            }
             navigate(`/app/billeteras/${billetera.id}`)
           }}
           aria-label={`Ver detalles de ${nombre}`}
@@ -285,7 +283,7 @@ const BilleteraCard = memo(({
         <div className={`${styles.wcTop} wcTop`}>
           <div className={`${styles.wcLogo} wcLogo`}>
             {billetera.es_efectivo ? (
-              <DollarSign size={18} strokeWidth={1.75} color="white" />
+              <DollarSign size={18} strokeWidth={1.75} color="var(--on-dark-text)" />
             ) : bankLogoUrl && !logoErr ? (
               <img src={bankLogoUrl} alt={bank?.nombre} onError={() => setLogoErr(true)} />
             ) : (
@@ -357,8 +355,20 @@ const BilleteraCard = memo(({
               </span>
             </IconButton>
 
-            {menuOpen && (
-              <div className={styles.dropdown} role="menu">
+            <PopoverPortal
+              isOpen={shouldRenderMenu}
+              isClosing={isClosingMenu}
+              onAnimationEnd={onMenuAnimationEnd}
+              triggerRef={kebabBtnRef}
+              popoverRef={dropdownRef}
+              align="end"
+              offset={6}
+              margin={12}
+              preferredMaxHeight={300}
+              portalName="billetera-menu"
+              className={styles.dropdown}
+              role="menu"
+            >
                 {junta ? (
                   <button type="button" className={styles.dropdownItem} role="menuitem"
                     onClick={(e) => {
@@ -429,6 +439,8 @@ const BilleteraCard = memo(({
                   <>
                     {/* Estado Archivada */}
                     <button type="button" className={styles.dropdownItem} role="menuitem"
+                      disabled={desarchivando}
+                      aria-busy={desarchivando}
                       onClick={(e) => { e.stopPropagation(); onDesarchivar?.(billetera.id); setMenuOpen(false) }}>
                       <RotateCcw size={13} strokeWidth={1.75} /> Desarchivar
                     </button>
@@ -442,8 +454,7 @@ const BilleteraCard = memo(({
                     )}
                   </>
                 )}
-              </div>
-            )}
+            </PopoverPortal>
           </div>
           )}
         </div>

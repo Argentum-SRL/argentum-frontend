@@ -4,6 +4,9 @@ import { ChevronDown, Check, AlertCircle, Search, X } from '@/components/ui/icon
 import { IconButton } from '@/components/ui/IconButton/IconButton'
 import Modal from '@/components/ui/Modal/Modal'
 import { useViewport } from '@/hooks/useViewport'
+import { useAnimatedPresence } from '@/hooks/useAnimatedPresence'
+import { usePopoverPosition } from '@/hooks/usePopoverPosition'
+import { POPOVER_EXIT_MS } from '@/utils/motionTimings'
 import { useScrollFade } from '@/hooks/useScrollFade'
 import styles from './SelectInput.module.css'
 
@@ -65,6 +68,11 @@ export const SelectInput: React.FC<SelectInputProps> = ({
   const [searchQuery, setSearchQuery] = useState('')
   const [activeIndex, setActiveIndex] = useState<number>(-1)
   const { esCelular: isMobile } = useViewport()
+  const {
+    shouldRender: shouldRenderPanel,
+    isClosing: isClosingPanel,
+    onAnimationEnd: onPanelAnimationEnd,
+  } = useAnimatedPresence(open && !isMobile, POPOVER_EXIT_MS + 60)
   const wrapperRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const panelElRef = useRef<HTMLDivElement | null>(null)
@@ -95,48 +103,17 @@ export const SelectInput: React.FC<SelectInputProps> = ({
     })
   }, [options, searchable, searchQuery])
 
-  const updatePosition = useCallback(() => {
-    if (isMobile || !wrapperRef.current || !panelElRef.current) return
-    const rect = wrapperRef.current.getBoundingClientRect()
-    const extraSearchHeight = searchable ? 44 : 0
-    const panelHeight = Math.min(filteredOptions.length * 44 + 8 + extraSearchHeight, 320)
-    const spaceBelow = window.innerHeight - rect.bottom
-    const spaceAbove = rect.top
-    const top = spaceBelow >= panelHeight || spaceBelow >= spaceAbove
-      ? rect.bottom + 4
-      : Math.max(8, rect.top - panelHeight - 4)
-
-    let left = rect.left
-    const panelWidth = Math.max(rect.width, 200)
-    if (left + panelWidth > window.innerWidth - 8) {
-      left = window.innerWidth - panelWidth - 8
-    }
-    if (left < 8) left = 8
-
-    panelElRef.current.style.top = `${top}px`
-    panelElRef.current.style.left = `${left}px`
-    panelElRef.current.style.width = `${panelWidth}px`
-  }, [isMobile, filteredOptions.length, searchable])
-
-  const panelRef = useCallback((node: HTMLDivElement | null) => {
-    panelElRef.current = node
-    if (node) {
-      updatePosition()
-    }
-  }, [updatePosition])
-
-  useEffect(() => {
-    if (!open) return
-    const handleScrollOrResize = () => {
-      updatePosition()
-    }
-    window.addEventListener('resize', handleScrollOrResize)
-    window.addEventListener('scroll', handleScrollOrResize, true)
-    return () => {
-      window.removeEventListener('resize', handleScrollOrResize)
-      window.removeEventListener('scroll', handleScrollOrResize, true)
-    }
-  }, [open, updatePosition])
+  usePopoverPosition({
+    isOpen: shouldRenderPanel && !isMobile,
+    triggerRef: wrapperRef,
+    popoverRef: panelElRef,
+    align: 'match-trigger',
+    offset: 4,
+    margin: 8,
+    minWidth: 200,
+    preferredMaxHeight: 320,
+    recalcKey: filteredOptions.length,
+  })
 
   useEffect(() => {
     if (!open) return
@@ -389,32 +366,31 @@ export const SelectInput: React.FC<SelectInputProps> = ({
     </div>
   )
 
-  const panel = open ? (
-    isMobile ? (
-      <Modal
-        isOpen={open}
-        onClose={() => closePanel(true)}
-        variant="sheet"
-        title={sheetTitle || label || 'Seleccionar opción'}
-        size="sm"
-      >
-        <div className={styles.optionsWrap} data-modal-block>
-          {searchBar}
-          {optionsList}
-        </div>
-      </Modal>
-    ) : (
-      typeof document !== 'undefined' ? createPortal(
-        <div
-          ref={panelRef}
-          className={styles.panel}
-        >
-          {searchBar}
-          {optionsList}
-        </div>,
-        document.body
-      ) : null
-    )
+  const panel = isMobile ? (
+    <Modal
+      isOpen={open}
+      onClose={() => closePanel(true)}
+      variant="sheet"
+      title={sheetTitle || label || 'Seleccionar opción'}
+      size="sm"
+    >
+      <div className={styles.optionsWrap} data-modal-block>
+        {searchBar}
+        {optionsList}
+      </div>
+    </Modal>
+  ) : shouldRenderPanel && typeof document !== 'undefined' ? createPortal(
+    <div
+      ref={panelElRef}
+      className={styles.panel}
+      data-portal="select-input"
+      data-closing={isClosingPanel ? 'true' : undefined}
+      onAnimationEnd={onPanelAnimationEnd}
+    >
+      {searchBar}
+      {optionsList}
+    </div>,
+    document.body
   ) : null
 
   return (

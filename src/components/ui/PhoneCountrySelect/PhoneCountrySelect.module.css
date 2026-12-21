@@ -68,7 +68,7 @@
 .panel {
   position: fixed;
   z-index: var(--z-popover-top);
-  background: var(--surface);
+  background: var(--surface-elevated);
   border: none;
   border-radius: 12px;
   box-shadow: var(--elevation-md);
@@ -78,12 +78,28 @@
   overflow: hidden;
   padding: 0;
   box-sizing: border-box;
+  transform-origin: top left;
+  animation: argentumPopoverIn var(--motion-popover) var(--ease-out);
+}
+
+.panel[data-placement="top"] {
+  transform-origin: bottom left;
+  animation: argentumPopoverInUp var(--motion-popover) var(--ease-out);
+}
+
+.panel[data-closing="true"] {
+  pointer-events: none;
+  animation: argentumPopoverOut var(--motion-popover-exit) var(--ease-out) forwards;
+}
+
+.panel[data-placement="top"][data-closing="true"] {
+  animation: argentumPopoverOutUp var(--motion-popover-exit) var(--ease-out) forwards;
 }
 
 :global([data-theme="dark"]) .panel,
 :global(.dark) .panel {
-  background: var(--surface-elevated);
   border: none;
+  box-shadow: var(--elevation-lg);
 }
 
 /* ─── OPCIONES ────────────────────────────────────── */
@@ -94,7 +110,7 @@
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
-  overflow-x: hidden;
+  overflow-x: clip;
   padding: 12px 4px;
   scroll-padding-block: var(--scroll-fade-v-sm);
   box-sizing: border-box;
@@ -124,6 +140,13 @@
   outline-offset: -2px;
   background: var(--surface-alt);
 }
+
+:global([data-theme="dark"]) .option:hover,
+:global(.dark) .option:hover,
+:global([data-theme="dark"]) .option:focus-visible,
+:global(.dark) .option:focus-visible {
+  background: var(--surface-hover);
+}
 .optionSelected { color: var(--primary); }
 .optionFlag { font-size: 16px; flex-shrink: 0; }
 .optionCode { font-weight: 600; flex-shrink: 0; }
@@ -143,7 +166,8 @@
     transition: none;
   }
 
-  .panel {
+  .panel,
+  .panel[data-closing="true"] {
     animation: none;
   }
 }

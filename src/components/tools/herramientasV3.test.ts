@@ -190,6 +190,7 @@ describe('Herramientas V3 — Correcciones del front (V3.1 a V3.6)', () => {
         },
         useCallback: (fn: unknown) => fn,
         useMemo: (fn: () => unknown) => fn(),
+        useSyncExternalStore: (_sub: unknown, getSnapshot: () => unknown) => getSnapshot(),
         useEffect: (fn: () => void | (() => void), deps?: unknown[]) => {
           const i = effectIdx++;
           const prev = effects[i];

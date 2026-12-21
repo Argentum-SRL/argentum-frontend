@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { sileo } from 'sileo'
-import { ArrowLeft, ArrowUpRight } from '@/components/ui/icons'
-import { ArgentumCrescent, Button, SegmentedControl, ThemeToggle } from '@/components/ui'
+import { ArrowLeft, ArrowUpRight, Copy, Check } from '@/components/ui/icons'
+import { ArgentumCrescent, Button, IconButton, SegmentedControl, ThemeToggle } from '@/components/ui'
 import { useAuth } from '@/hooks/useAuth'
 import { useTituloPagina } from '@/hooks/useTituloPagina'
 import { useViewport } from '@/hooks/useViewport'
@@ -314,15 +314,14 @@ export default function TermsPage() {
       <header className={styles.header}>
         <div className={styles.headerContent}>
           <div className={styles.headerLeft}>
-            <button
-              type="button"
+            <IconButton
+              variant="subtle"
+              size="md"
               onClick={handleBack}
-              className={styles.backBtn}
               aria-label="Volver"
             >
               <ArrowLeft size={17} aria-hidden="true" />
-              <span>Volver</span>
-            </button>
+            </IconButton>
             <span className={styles.headerSep} aria-hidden="true" />
             <div className={styles.brandMark}>
               <ArgentumCrescent size={20} className={styles.brandCrescent} />
@@ -848,6 +847,11 @@ export default function TermsPage() {
                       variant="ghost"
                       size="sm"
                       shape="pill"
+                      leftIcon={
+                        <span key={copiedEmail ? 'ok' : 'copy'} className={styles.copyIconSwap}>
+                          {copiedEmail ? <Check size={14} color="var(--success)" /> : <Copy size={14} />}
+                        </span>
+                      }
                       onClick={() => void handleCopyEmail()}
                     >
                       {copiedEmail ? 'Copiado' : 'Copiar correo'}

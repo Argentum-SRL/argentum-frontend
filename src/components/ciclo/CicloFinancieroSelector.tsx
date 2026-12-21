@@ -1,9 +1,12 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { Calendar, Landmark, Clock, Check, AlertCircle, ChevronDown } from '@/components/ui/icons'
-import { LunarLoader, Modal } from '@/components/ui'
+import { LunarLoader, Modal, WheelPicker, type WheelPickerOption } from '@/components/ui'
 import { useViewport } from '@/hooks/useViewport'
+import { useAnimatedPresence } from '@/hooks/useAnimatedPresence'
+import { usePopoverPosition } from '@/hooks/usePopoverPosition'
 import { useScrollFade } from '@/hooks/useScrollFade'
+import { POPOVER_EXIT_MS } from '@/utils/motionTimings'
 import { getPreviewFechaCobro } from '@/services/onboarding.service'
 import { REGLAS_CICLO } from '@/lib/utils/ciclo'
 import { formatFechaCorta } from '@/utils/format'
@@ -34,204 +37,14 @@ const OTHER_BUSINESS_OPTIONS = OTHER_BUSINESS_DAYS.map((o) => ({
   label: o.title,
 }))
 
-// 31 días del mes para el tambor giratorio iOS
-const DAYS = Array.from({ length: 31 }, (_, i) => i + 1)
-const ITEM_HEIGHT = 44 // px, Apple standard tap target
-
-interface AppleWheelPickerProps {
-  value: number
-  onChange: (val: number) => void
-  disabled?: boolean
-}
-
-/**
- * Selector de Tambor Giratorio estilo Apple (iOS UIPickerView)
- * Cero inputs de texto, cero cuadrículas de botones.
- * Soporta scroll con inercia, arrastre directo, wheel y teclado.
- */
-const AppleWheelPicker: React.FC<AppleWheelPickerProps> = ({
-  value,
-  onChange,
-  disabled = false,
-}) => {
-  const trackRef = useRef<HTMLDivElement>(null)
-  const isDraggingRef = useRef(false)
-  const startYRef = useRef(0)
-  const startScrollRef = useRef(0)
-  const [activeDay, setActiveDay] = useState(value)
-  const [prevValue, setPrevValue] = useState(value)
-  const scrollTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-
-  // Sincronizar estado cuando la prop value cambia externamente
-  if (value !== prevValue) {
-    setPrevValue(value)
-    setActiveDay(value)
-  }
-
-  // Sincronizar posición de scroll con el valor actual
-  const scrollToDay = useCallback((day: number, smooth = true) => {
-    if (!trackRef.current) return
-    const targetScroll = (day - 1) * ITEM_HEIGHT
-    if (smooth) {
-      trackRef.current.scrollTo({ top: targetScroll, behavior: 'smooth' })
-    } else {
-      trackRef.current.scrollTop = targetScroll
-    }
-  }, [])
-
-  // Posicionar scroll al montar o al cambiar el valor externamente
-  useEffect(() => {
-    scrollToDay(value, false)
-  }, [value, scrollToDay])
-
-  // Listener de scroll para feedback visual 60fps y debounce de guardado
-  const handleScroll = () => {
-    if (!trackRef.current) return
-    const scrollTop = trackRef.current.scrollTop
-    const rawIndex = Math.round(scrollTop / ITEM_HEIGHT)
-    const current = Math.max(1, Math.min(31, rawIndex + 1))
-    
-    if (current !== activeDay) {
-      setActiveDay(current)
-    }
-
-    if (scrollTimeoutRef.current) {
-      clearTimeout(scrollTimeoutRef.current)
-    }
-
-    scrollTimeoutRef.current = setTimeout(() => {
-      if (current !== value) {
-        onChange(current)
-      }
-    }, 120)
-  }
-
-  // Clic directo sobre un número del tambor
-  const handleItemClick = (day: number) => {
-    if (disabled) return
-    setActiveDay(day)
-    onChange(day)
-    scrollToDay(day, true)
-  }
-
-  // Soporte de arrastre directo con mouse (Desktop)
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (disabled || e.button !== 0) return
-    isDraggingRef.current = true
-    startYRef.current = e.clientY
-    startScrollRef.current = trackRef.current?.scrollTop || 0
-    try {
-      e.currentTarget.setPointerCapture(e.pointerId)
-    } catch (_err) {
-      void _err
-    }
-  }
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isDraggingRef.current || !trackRef.current) return
-    const deltaY = e.clientY - startYRef.current
-    trackRef.current.scrollTop = startScrollRef.current - deltaY
-  }
-
-  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isDraggingRef.current) return
-    isDraggingRef.current = false
-    try {
-      e.currentTarget.releasePointerCapture(e.pointerId)
-    } catch (_err) {
-      void _err
-    }
-    scrollToDay(activeDay, true)
-  }
-
-  // Navegación por teclado accesible (a11y)
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (disabled) return
-    let next: number
-    if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
-      e.preventDefault()
-      next = Math.max(1, activeDay - 1)
-    } else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
-      e.preventDefault()
-      next = Math.min(31, activeDay + 1)
-    } else if (e.key === 'PageUp') {
-      e.preventDefault()
-      next = Math.max(1, activeDay - 5)
-    } else if (e.key === 'PageDown') {
-      e.preventDefault()
-      next = Math.min(31, activeDay + 5)
-    } else if (e.key === 'Home') {
-      e.preventDefault()
-      next = 1
-    } else if (e.key === 'End') {
-      e.preventDefault()
-      next = 31
-    } else {
-      return
-    }
-    setActiveDay(next)
-    onChange(next)
-    scrollToDay(next, true)
-  }
-
-  return (
-    <div
-      className={styles.wheelViewport}
-      tabIndex={disabled ? -1 : 0}
-      onKeyDown={handleKeyDown}
-      role="region"
-      aria-label="Selector de día"
-    >
-      {/* Lente central de selección (Apple Frosted Glass) */}
-      <div className={styles.wheelCenterLens} aria-hidden="true" />
-
-      {/* Pista de desplazamiento con inercia física */}
-      <div
-        ref={trackRef}
-        className={styles.wheelTrack}
-        onScroll={handleScroll}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
-        role="listbox"
-        aria-label="Días del mes del 1 al 31"
-      >
-        {DAYS.map((d) => {
-          const distance = Math.abs(d - activeDay)
-          const isSelected = d === activeDay
-          const isNear = distance === 1
-
-          let itemClass = styles.wheelItem
-          if (isSelected) {
-            itemClass = `${styles.wheelItem} ${styles.wheelItemActive}`
-          } else if (isNear) {
-            itemClass = `${styles.wheelItem} ${styles.wheelItemNear}`
-          }
-
-          return (
-            <div
-              key={d}
-              onClick={() => handleItemClick(d)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault()
-                  handleItemClick(d)
-                }
-              }}
-              className={itemClass}
-              role="option"
-              aria-selected={isSelected}
-              tabIndex={-1}
-            >
-              <span className={styles.wheelItemText}>Día {d}</span>
-            </div>
-          )
-        })}
-      </div>
-    </div>
-  )
-}
+// 31 días del mes para el selector de rueda unificado
+const DAY_OPTIONS: ReadonlyArray<WheelPickerOption<number>> = Array.from(
+  { length: 31 },
+  (_, i) => ({
+    value: i + 1,
+    label: `Día ${i + 1}`,
+  })
+)
 
 export const CicloFinancieroSelector: React.FC<Props> = ({
   value,
@@ -351,6 +164,11 @@ export const CicloFinancieroSelector: React.FC<Props> = ({
   const pickerListRef = useRef<HTMLDivElement | null>(null)
   const [isPickerOpen, setIsPickerOpen] = useState(false)
   const { esCelular: isMobile } = useViewport()
+  const {
+    shouldRender: shouldRenderPickerPanel,
+    isClosing: isClosingPickerPanel,
+    onAnimationEnd: onPickerPanelAnimationEnd,
+  } = useAnimatedPresence(isPickerOpen && !isMobile, POPOVER_EXIT_MS + 60)
 
   useScrollFade(pickerListRef, 'y', 'sm', isPickerOpen && !isMobile)
 
@@ -362,50 +180,16 @@ export const CicloFinancieroSelector: React.FC<Props> = ({
 
   const selectedOtherOption = OTHER_BUSINESS_OPTIONS.find((o) => o.value === valor)
 
-  const updatePanelPosition = useCallback(() => {
-    if (isMobile || !otherRowRef.current || !panelElRef.current) return
-    const rect = otherRowRef.current.getBoundingClientRect()
-    const panelHeight = Math.min(OTHER_BUSINESS_OPTIONS.length * 42 + 16, 260)
-    const spaceBelow = window.innerHeight - rect.bottom
-    const top =
-      spaceBelow >= panelHeight || spaceBelow >= rect.top
-        ? rect.bottom + 4
-        : Math.max(8, rect.top - panelHeight - 4)
-
-    let left = rect.left
-    const panelWidth = Math.max(rect.width, 240)
-    if (left + panelWidth > window.innerWidth - 8) {
-      left = window.innerWidth - panelWidth - 8
-    }
-    if (left < 8) left = 8
-
-    panelElRef.current.style.top = `${top}px`
-    panelElRef.current.style.left = `${left}px`
-    panelElRef.current.style.width = `${rect.width}px`
-  }, [isMobile])
-
-  const panelRefCallback = useCallback(
-    (node: HTMLDivElement | null) => {
-      panelElRef.current = node
-      if (node) {
-        updatePanelPosition()
-      }
-    },
-    [updatePanelPosition]
-  )
-
-  useEffect(() => {
-    if (!isPickerOpen) return
-    const handleScrollOrResize = () => {
-      updatePanelPosition()
-    }
-    window.addEventListener('resize', handleScrollOrResize)
-    window.addEventListener('scroll', handleScrollOrResize, true)
-    return () => {
-      window.removeEventListener('resize', handleScrollOrResize)
-      window.removeEventListener('scroll', handleScrollOrResize, true)
-    }
-  }, [isPickerOpen, updatePanelPosition])
+  usePopoverPosition({
+    isOpen: shouldRenderPickerPanel && !isMobile,
+    triggerRef: otherRowRef,
+    popoverRef: panelElRef,
+    align: 'match-trigger',
+    offset: 4,
+    margin: 8,
+    minWidth: 240,
+    preferredMaxHeight: 260,
+  })
 
   useEffect(() => {
     if (!isPickerOpen) return
@@ -530,88 +314,96 @@ export const CicloFinancieroSelector: React.FC<Props> = ({
             </button>
 
             {/* Selector de opciones: Bottom Sheet en móvil / Popover flotante en desktop */}
-            {isPickerOpen && (
-              isMobile ? (
-                <Modal
-                  isOpen={isPickerOpen}
-                  onClose={() => setIsPickerOpen(false)}
-                  variant="sheet"
-                  title="Elegir día hábil"
-                  size="sm"
-                >
-                  <div className={styles.pickerOptionsList} data-modal-block role="listbox" aria-label="Elegir día hábil">
-                    {OTHER_BUSINESS_OPTIONS.map((opt) => {
-                      const isSelected = valor === opt.value
-                      return (
-                        <button
-                          key={opt.value}
-                          type="button"
-                          className={`${styles.pickerOption} ${isSelected ? styles.pickerOptionSelected : ''}`}
-                          onClick={() => {
-                            handleBusinessDaySelect(opt.value)
-                            setIsPickerOpen(false)
-                          }}
-                          role="option"
-                          aria-selected={isSelected}
-                        >
-                          <span className={styles.pickerOptionLabel}>{opt.label}</span>
-                          {isSelected && (
-                            <span className={styles.pickerOptionCheck}>
-                              <Check size={16} />
-                            </span>
-                          )}
-                        </button>
-                      )
-                    })}
-                  </div>
-                </Modal>
-              ) : (
-                typeof document !== 'undefined' ? createPortal(
-                  <div ref={panelRefCallback} className={styles.pickerPanel}>
-                    <div ref={pickerListRef} className={styles.pickerOptionsList} role="listbox" aria-label="Elegir día hábil">
-                      {OTHER_BUSINESS_OPTIONS.map((opt) => {
-                        const isSelected = valor === opt.value
-                        return (
-                          <button
-                            key={opt.value}
-                            type="button"
-                            className={`${styles.pickerOption} ${isSelected ? styles.pickerOptionSelected : ''}`}
-                            onClick={() => {
-                              handleBusinessDaySelect(opt.value)
-                              setIsPickerOpen(false)
-                            }}
-                            role="option"
-                            aria-selected={isSelected}
-                          >
-                            <span className={styles.pickerOptionLabel}>{opt.label}</span>
-                            {isSelected && (
-                              <span className={styles.pickerOptionCheck}>
-                                <Check size={14} />
-                              </span>
-                            )}
-                          </button>
-                        )
-                      })}
-                    </div>
-                  </div>,
-                  document.body
-                ) : null
-              )
+            {isMobile && (
+              <Modal
+                isOpen={isPickerOpen}
+                onClose={() => setIsPickerOpen(false)}
+                variant="sheet"
+                title="Elegir día hábil"
+                size="sm"
+              >
+                <div className={styles.pickerOptionsList} data-modal-block role="listbox" aria-label="Elegir día hábil">
+                  {OTHER_BUSINESS_OPTIONS.map((opt) => {
+                    const isSelected = valor === opt.value
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        className={`${styles.pickerOption} ${isSelected ? styles.pickerOptionSelected : ''}`}
+                        onClick={() => {
+                          handleBusinessDaySelect(opt.value)
+                          setIsPickerOpen(false)
+                        }}
+                        role="option"
+                        aria-selected={isSelected}
+                      >
+                        <span className={styles.pickerOptionLabel}>{opt.label}</span>
+                        {isSelected && (
+                          <span className={styles.pickerOptionCheck}>
+                            <Check size={16} />
+                          </span>
+                        )}
+                      </button>
+                    )
+                  })}
+                </div>
+              </Modal>
+            )}
+            {!isMobile && shouldRenderPickerPanel && typeof document !== 'undefined' && createPortal(
+              <div
+                ref={panelElRef}
+                className={styles.pickerPanel}
+                data-portal="ciclo-picker"
+                data-closing={isClosingPickerPanel ? 'true' : undefined}
+                onAnimationEnd={onPickerPanelAnimationEnd}
+              >
+                <div ref={pickerListRef} className={styles.pickerOptionsList} role="listbox" aria-label="Elegir día hábil">
+                  {OTHER_BUSINESS_OPTIONS.map((opt) => {
+                    const isSelected = valor === opt.value
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        className={`${styles.pickerOption} ${isSelected ? styles.pickerOptionSelected : ''}`}
+                        onClick={() => {
+                          handleBusinessDaySelect(opt.value)
+                          setIsPickerOpen(false)
+                        }}
+                        role="option"
+                        aria-selected={isSelected}
+                      >
+                        <span className={styles.pickerOptionLabel}>{opt.label}</span>
+                        {isSelected && (
+                          <span className={styles.pickerOptionCheck}>
+                            <Check size={14} />
+                          </span>
+                        )}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>,
+              document.body
             )}
           </>
         ) : (
           <div className={styles.fixedDaySection}>
-            <AppleWheelPicker
+            <WheelPicker
+              options={DAY_OPTIONS}
               value={numValor}
               onChange={handleDaySelect}
+              visibleRows={isMobile ? 3 : 5}
               disabled={disabled}
+              ariaLabel="Día del mes del 1 al 31"
+              className={styles.dayWheel}
             />
 
             <div className={styles.wheelSummary}>
               <span className={styles.wheelSummaryTitle}>Cobro el día {numValor} de cada mes</span>
               <span className={styles.wheelSummaryHint}>
-                <span className={styles.hintDesktop}>Si cobrás en un rango (ej: del 1 al 10), seleccioná el día en que preferís que se reinicie tu mes.</span>
-                <span className={styles.hintMobile}>Cobro por rango (ej: 1 al 10): elegí el día de corte</span>
+                {isMobile
+                  ? 'Cobro por rango (ej: 1 al 10): elegí el día de corte'
+                  : 'Si cobrás en un rango (ej: del 1 al 10), seleccioná el día en que preferís que se reinicie tu mes.'}
               </span>
             </div>
 

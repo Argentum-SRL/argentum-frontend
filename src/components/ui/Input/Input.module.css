@@ -72,6 +72,13 @@
   box-shadow: var(--focus-ring);
 }
 
+:global([data-theme="dark"]) .input:focus,
+:global(.dark) .input:focus,
+:global([data-theme="dark"]) .input:focus-visible,
+:global(.dark) .input:focus-visible {
+  background: var(--surface-2);
+}
+
 .input[type="search"]:focus {
   border-color: var(--search-border-focus);
   outline: none;

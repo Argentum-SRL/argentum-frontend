@@ -12,11 +12,13 @@ import goalsService from '@/services/goals.service'
 import styles from './GoalModal.module.css'
 import MontoInput from '@/components/ui/MontoInput/MontoInput'
 import { sileo } from 'sileo'
-import { DateInput, ColorPicker, Button, IconButton, ModalFooter, Textarea } from '@/components/ui'
+import { DateInput, ColorPicker, Button, IconButton, ModalFooter, Textarea, StepTransition, type StepTransitionDirection } from '@/components/ui'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
 import { useAuth } from '@/hooks/useAuth'
 import { useBorrador } from '@/hooks/useBorrador'
+import { useTheme } from '@/hooks/useTheme'
+import { tieneContrasteMetaSuficiente } from '@/styles/contraste'
 import modalStyles from '@/components/ui/Modal/Modal.module.css'
 import fieldStyles from '@/components/ui/Field/Field.module.css'
 
@@ -101,9 +103,10 @@ export default function GoalModal({
   open, onClose, goal, sugerencia, onSuccess
 }: GoalModalProps) {
   const { usuario } = useAuth()
+  const { theme } = useTheme()
+  const isDark = theme === 'dark'
   const isEdit = !!goal
   const [state, dispatch] = useReducer(formReducer, initialState)
-  const [animClass, setAnimClass] = useState('')
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const slidesRef = useRef<HTMLDivElement>(null)
   const uid = useId()
@@ -112,8 +115,9 @@ export default function GoalModal({
   const estadoLabelId = `${uid}-estado-label`
 
   const {
-    step, nombre, monto_objetivo, moneda, fecha_limite, color, nota, estado, localError, isSubmitting
+    step, slideDirection, nombre, monto_objetivo, moneda, fecha_limite, color, nota, estado, localError, isSubmitting
   } = state
+  const stepDirection: StepTransitionDirection = slideDirection === 'back' ? 'backward' : 'forward'
 
   const setField = useCallback(<K extends keyof FormState>(field: K, value: FormState[K]) => {
     dispatch({ type: 'SET_FIELD', field, value } as FormAction)
@@ -126,7 +130,6 @@ export default function GoalModal({
       const timer = setTimeout(() => {
         setFieldErrors({})
         dispatch({ type: 'RESET', goal: goal || null, defaultMoneda, sugerencia })
-        setAnimClass('')
       }, 0)
       return () => clearTimeout(timer)
     }
@@ -178,12 +181,10 @@ export default function GoalModal({
       return
     }
     dispatch({ type: 'SET_FIELD', field: 'localError', value: null })
-    setAnimClass(styles.slideForward)
     dispatch({ type: 'SET_STEP', step: 2, direction: 'forward' })
   }
 
   const goBack = () => {
-    setAnimClass(styles.slideBack)
     dispatch({ type: 'SET_STEP', step: 1, direction: 'back' })
   }
 
@@ -257,6 +258,8 @@ export default function GoalModal({
     <Modal
       isOpen={open}
       onClose={handleClose}
+      closeOnOverlayClick={!isSubmitting}
+      closeOnEscape={!isSubmitting}
       showHeader={false}
       noPadding
       autoHeight
@@ -270,7 +273,7 @@ export default function GoalModal({
       >
         {/* ──── STEP 1: Nombre y Monto Objetivo ──── */}
         {step === 1 && (
-          <div className={`${styles.slide} ${animClass}`} data-modal-frame>
+          <StepTransition stepKey={1} direction={stepDirection} className={styles.slide} data-modal-frame>
             <form
               className={styles.formContainer}
               noValidate
@@ -294,13 +297,13 @@ export default function GoalModal({
                     <span className={modalStyles.borradorText}>
                       Se recuperó lo que estabas cargando.
                     </span>
-                    <button
-                      type="button"
-                      className={modalStyles.borradorBtn}
+                    <Button
+                      variant="ghost"
+                      size="sm"
                       onClick={descartar}
                     >
                       Descartar
-                    </button>
+                    </Button>
                   </div>
                 )}
                 {localError && (
@@ -385,12 +388,12 @@ export default function GoalModal({
                 />
               </div>
             </form>
-          </div>
+          </StepTransition>
         )}
 
         {/* ──── STEP 2: Detalles Finales ──── */}
         {step === 2 && (
-          <div className={`${styles.slide} ${animClass}`} data-modal-frame>
+          <StepTransition stepKey={2} direction={stepDirection} className={styles.slide} data-modal-frame>
             <form
               className={styles.formContainer}
               noValidate
@@ -401,13 +404,13 @@ export default function GoalModal({
             >
               <div className={styles.formHeader}>
                 <div className={styles.headerLeft}>
-                  <IconButton variant="subtle" size="md" onClick={goBack} title="Atrás" aria-label="Atrás">
+                  <IconButton variant="subtle" size="md" onClick={goBack} disabled={isSubmitting} title="Atrás" aria-label="Atrás">
                     <ChevronLeft size={18} strokeWidth={2} aria-hidden="true" />
                   </IconButton>
                   <h2 className={styles.headerTitle}>Detalles finales</h2>
                 </div>
                 <div className={styles.headerRightActions}>
-                  <IconButton variant="close" size="md" onClick={onClose} title="Cerrar" aria-label="Cerrar" />
+                  <IconButton variant="close" size="md" onClick={handleClose} disabled={isSubmitting} title="Cerrar" aria-label="Cerrar" />
                 </div>
               </div>
 
@@ -442,6 +445,11 @@ export default function GoalModal({
                         value={color}
                         onChange={val => setField('color', val)}
                       />
+                      {!tieneContrasteMetaSuficiente(color, isDark) && (
+                        <p className={styles.fieldHint}>
+                          Ese color se ve poco en este tema; vamos a usar un tono legible al mostrar la meta.
+                        </p>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -519,7 +527,7 @@ export default function GoalModal({
                 />
               </div>
             </form>
-          </div>
+          </StepTransition>
         )}
       </div>
     </Modal>

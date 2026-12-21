@@ -21,7 +21,7 @@
   cursor: pointer;
   -webkit-user-select: none;
   user-select: none;
-  transition: background-color 0.15s ease, transform 0.15s ease;
+  transition: background-color var(--motion-fast) var(--ease-out), transform var(--motion-instant) var(--ease-out);
 }
 
 .rowClickable:hover {
@@ -29,7 +29,7 @@
 }
 
 .rowClickable:active {
-  transform: scale(0.998);
+  transform: scale(0.985);
 }
 
 .rowClickable:focus-visible {
@@ -55,7 +55,7 @@
   flex-shrink: 0;
   position: relative;
   border: 1px solid var(--border);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: transform var(--motion-content) var(--ease-out), box-shadow var(--motion-content) var(--ease-out);
 }
 
 .avatarEgreso {
@@ -89,7 +89,7 @@
 
 /* ── 2. Information Area ─────────────────────────────────────────────── */
 .infoArea {
-  flex: 1;
+  flex: 1 1 0%;
   min-width: 0;
   overflow: hidden;
   display: flex;
@@ -180,6 +180,7 @@
   object-fit: contain;
   border-radius: 3px;
   background: var(--logo-plate-bg);
+  border: 1px solid var(--logo-plate-border);
   padding: var(--space-2xs);
   box-sizing: border-box;
   flex-shrink: 0;
@@ -207,21 +208,6 @@
   min-width: 0;
 }
 
-.mobilePendingBadge {
-  display: inline-flex;
-  align-items: center;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: var(--warning-text);
-  background: var(--warning-bg);
-  border: 1px solid var(--warning-border);
-  padding: var(--space-2xs) var(--space-xs);
-  border-radius: 4px;
-  flex-shrink: 0;
-}
-
 .mobileCategoryText {
   font-size: 12px;
   font-weight: 500;
@@ -239,27 +225,32 @@
   align-items: flex-end;
   justify-content: center;
   gap: 2px;
-  flex-shrink: 0;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
   text-align: right;
-  min-width: max-content;
   z-index: 1;
 }
 
 .amount {
   display: inline-flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 6px;
+  max-width: 100%;
+  min-width: 0;
   font-size: 15px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
-  white-space: nowrap; /* nowrap-ok: monto de fila de transacción */
+  white-space: nowrap; /* nowrap-ok: monto de fila de transacción protegido por MontoFit */
 }
 
 .amountValue {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 2px;
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .amountSign {
@@ -287,26 +278,13 @@
   color: var(--text-3);
 }
 
-.saldoDespues {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text-3);
-  font-variant-numeric: tabular-nums;
-  margin-top: var(--space-2xs);
-}
-
-.paymentMethod {
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--text-3);
-  letter-spacing: 0.01em;
-}
-
 .mobileWalletName {
+  display: block;
+  min-width: 0;
   font-size: 11px;
   font-weight: 500;
   color: var(--text-3);
-  max-width: 90px;
+  max-width: min(90px, 100%);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -337,20 +315,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: opacity 0.15s ease, transform 0.15s ease;
+  transition: opacity var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-out);
 }
 
 .rowClickable:hover .chevronAffordance {
   opacity: 0.9;
-}
-
-/* ── Visibilidad Condicional Desktop vs Mobile ──────────────────────── */
-.desktopOnly {
-  display: flex;
-}
-
-.mobileOnly {
-  display: none;
 }
 
 .reintegroIconRecibido {
@@ -372,14 +341,6 @@
 }
 
 @media (max-width: 767.98px) {
-  .desktopOnly {
-    display: none;
-  }
-
-  .mobileOnly {
-    display: flex;
-  }
-
   .row {
     padding: var(--space-md) var(--space-lg);
     gap: var(--space-md);
@@ -398,6 +359,10 @@
 
   .title {
     font-size: 13.5px;
+  }
+
+  .amountArea {
+    max-width: 45%;
   }
 
   .amount {
@@ -426,5 +391,9 @@
   .chevronAffordance {
     transition: none;
     animation: none;
+  }
+
+  .rowClickable:active {
+    transform: none;
   }
 }

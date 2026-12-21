@@ -7,9 +7,9 @@ import {
   Target,
   ArrowRight
 } from '@/components/ui/icons'
-import { Button } from '@/components/ui'
+import { Button, MontoFit } from '@/components/ui'
 import type { Presupuesto } from '@/types'
-import { formatMonto, formatFechaCorta } from '@/utils/format'
+import { formatMonto, formatMontoCorto, formatFechaCorta } from '@/utils/format'
 import { SubcategoriaIcon } from '@/components/ui/SubcategoriaIcon'
 import { etiquetaPeriodoPresupuesto } from '@/lib/utils/presupuesto.utils'
 import styles from './BudgetCard.module.css'
@@ -18,6 +18,7 @@ interface BudgetCardProps {
   presupuesto: Presupuesto
   onDetails: () => void
   onSubirLimite?: () => void
+  subiendoLimite?: boolean
   onEdit?: () => void
   onPause?: () => void
   onResume?: () => void
@@ -28,7 +29,8 @@ interface BudgetCardProps {
 export default function BudgetCard({
   presupuesto,
   onDetails,
-  onSubirLimite
+  onSubirLimite,
+  subiendoLimite,
 }: BudgetCardProps) {
   const p = presupuesto.periodo_actual
   const limite = Number(p?.monto_limite || presupuesto.monto || 1)
@@ -47,8 +49,9 @@ export default function BudgetCard({
     if (isSuperado) color = 'var(--error)'
     else if (isAlerta) color = 'var(--warning)'
 
+    const pct = Math.max(0, Math.min(porcentaje, 100))
     return {
-      width: `${Math.min(porcentaje, 100)}%`,
+      transform: `translateX(calc(-100% + ${pct}%))`,
       backgroundColor: color
     }
   }, [porcentaje, isSuperado, isAlerta])
@@ -65,7 +68,7 @@ export default function BudgetCard({
     if (isAlerta) {
       return {
         backgroundColor: 'rgba(var(--warning-rgb), 0.12)',
-        color: 'var(--warning)',
+        color: 'var(--warning-text)',
         borderColor: 'rgba(var(--warning-rgb), 0.25)'
       }
     }
@@ -90,7 +93,7 @@ export default function BudgetCard({
 
   const percentBadgeColor = useMemo(() => {
     if (isSuperado) return 'var(--error)'
-    if (isAlerta) return 'var(--warning)'
+    if (isAlerta) return 'var(--warning-text)'
     return 'var(--text)'
   }, [isSuperado, isAlerta])
 
@@ -101,6 +104,9 @@ export default function BudgetCard({
       role="button"
       tabIndex={0}
       onKeyDown={(e) => {
+        const target = e.target as HTMLElement
+        const closestInteractive = target.closest('button, a, input, select, textarea, [role="button"]')
+        if (closestInteractive && closestInteractive !== e.currentTarget) return
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault()
           onDetails()
@@ -177,14 +183,20 @@ export default function BudgetCard({
           <div className={styles.spentGroup}>
             <span className={styles.metricsLabel}>Gastado</span>
             <div className={styles.spentValue}>
-              {formatMonto(gastado, moneda)}
+              <MontoFit
+                completo={formatMonto(gastado, moneda)}
+                corto={formatMontoCorto(gastado, moneda)}
+              />
             </div>
           </div>
 
           <div className={styles.limitGroup}>
             <span className={styles.metricsLabel}>Límite</span>
             <div className={styles.limitValue}>
-              {formatMonto(limite, moneda)}
+              <MontoFit
+                completo={formatMonto(limite, moneda)}
+                corto={formatMontoCorto(limite, moneda)}
+              />
             </div>
           </div>
         </div>
@@ -207,14 +219,23 @@ export default function BudgetCard({
               <span>Sin ciclo vigente</span>
             ) : isSuperado ? (
               <span className={styles.exceededNote}>
-                Excedido por{' '}
+                <span className={styles.remainingPrefix}>Excedido por</span>
                 <strong className={styles.exceededAmount}>
-                  {formatMonto(excedido, moneda)}
+                  <MontoFit
+                    completo={formatMonto(excedido, moneda)}
+                    corto={formatMontoCorto(excedido, moneda)}
+                  />
                 </strong>
               </span>
             ) : (
               <>
-                Te quedan <span className={styles.remainingAmount}>{formatMonto(disponible, moneda)}</span>
+                <span className={styles.remainingPrefix}>Te quedan</span>
+                <span className={styles.remainingAmount}>
+                  <MontoFit
+                    completo={formatMonto(disponible, moneda)}
+                    corto={formatMontoCorto(disponible, moneda)}
+                  />
+                </span>
               </>
             )}
           </span>
@@ -238,8 +259,20 @@ export default function BudgetCard({
         {presupuesto.sugerencia_limite && (
           <div
             className={styles.sugerenciaBox}
+            role="button"
+            tabIndex={0}
+            aria-label={presupuesto.sugerencia_limite.texto}
             onClick={(e) => e.stopPropagation()}
-            onKeyDown={(e) => e.stopPropagation()}
+            onKeyDown={(e) => {
+              const target = e.target as HTMLElement
+              const closestInteractive = target.closest('button, a, input, select, textarea, [role="button"]')
+              if (closestInteractive && closestInteractive !== e.currentTarget) return
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault()
+                e.stopPropagation()
+                onSubirLimite?.()
+              }
+            }}
           >
             <div className={styles.sugerenciaInfo}>
               <Target size={11} className={styles.sugerenciaIcon} />
@@ -251,6 +284,7 @@ export default function BudgetCard({
               variant="secondary"
               size="sm"
               shape="pill"
+              loading={subiendoLimite}
               rightIcon={<ArrowRight size={14} />}
               onClick={(e) => {
                 e.stopPropagation()

@@ -74,15 +74,17 @@
   --elevation-floating-pill-dragging: 0 6px 16px -2px rgba(var(--shadow-color-rgb), 0.30),
                                       0 2px 4px rgba(var(--shadow-color-rgb), 0.14);
 
-  /* ── Alcance de Elevación (Reach) ──
-     Regla: un contenedor con overflow hidden/auto/clip debe tener padding >= alcance de la sombra mayor de sus hijos en ese eje. Prohibido resolverlo con márgenes negativos.
-     Fórmula: alcance = |offset-x| + |offset-y| + blur + max(spread, 0); para varias capas, el mayor. */
-  --elevation-reach-selection-carousel: 20px;
-
-  /* ── Filtros canónicos drop-shadow para íconos SVG/PNG (Modo Claro) ── */
-  --drop-shadow-xs: drop-shadow(0 1px 2px rgba(var(--shadow-color-rgb), 0.45));
+  /* ── Filtros canónicos drop-shadow para íconos SVG/PNG (Modo Claro) ──
+     Progresión monotónica (xs < sm < md) + token semántico de alto contraste
+     para íconos claros sobre muestras de color saturadas (ej. ColorPicker). */
+  --drop-shadow-xs: drop-shadow(0 1px 2px rgba(var(--shadow-color-rgb), 0.07));
   --drop-shadow-sm: drop-shadow(0 2px 6px rgba(var(--shadow-color-rgb), 0.10));
   --drop-shadow-md: drop-shadow(0 4px 12px rgba(var(--shadow-color-rgb), 0.14));
+  --drop-shadow-contrast: drop-shadow(0 1px 2px rgba(var(--shadow-color-rgb), 0.45));
+
+  /* ── Sombra SVG canónica para gráficos activos (<feDropShadow>) ── */
+  --svg-shadow-color: rgb(var(--shadow-color-rgb));
+  --svg-shadow-opacity: 0.14;
 
   /* ── Tokens Semánticos Específicos ── */
   /* Contraste >= 3.0:1 contra --surface y --surface-2 en modo claro (WCAG 1.4.11) */
@@ -95,123 +97,72 @@
 :root[data-theme="dark"],
 .dark,
 [data-theme="dark"] {
-  /* ── Base Shadow Tint (Dark Mode) ──
-     Pure black ambient occlusion.
-     On dark backgrounds (#161B24), depth is achieved through delicate ambient cushions
-     and luminance steps, NOT heavy black smudges. */
-  --shadow-color-rgb: 0, 0, 0;
+  /* ── Base Shadow Tint (Dark Mode — Tinta Nocturna) ──
+     Sombras amplias, suaves y difuminadas teñidas de tinta nocturna (rgba(2, 4, 10, ...))
+     con radio generoso y baja opacidad, sin manchas negras densas ni inset blancos. */
+  --shadow-color-rgb: 2, 4, 10;
 
   --elevation-none: none;
 
   /* Level 1: Micro-elevation (resting tabs, subtle hover) */
-  --elevation-xs: 0 1px 2px rgba(0, 0, 0, 0.18);
+  --elevation-xs: 0 1px 4px rgba(var(--shadow-color-rgb), 0.16),
+                  0 1px 2px rgba(var(--shadow-color-rgb), 0.10);
 
-  /* Level 2: Low elevation (resting cards on dark page, active segment pill, chips) */
-  --elevation-sm: 0 2px 6px -1px rgba(0, 0, 0, 0.24),
-                  0 1px 3px rgba(0, 0, 0, 0.14);
+  /* Level 2: Low elevation (cards principales) */
+  --elevation-sm: 0 4px 16px -2px rgba(var(--shadow-color-rgb), 0.22),
+                  0 2px 6px -1px rgba(var(--shadow-color-rgb), 0.12);
 
-  /* Level 3: Medium elevation (floating dropdowns, popovers, select panels) */
-  --elevation-md: 0 6px 16px -3px rgba(0, 0, 0, 0.30),
-                  0 2px 6px -1px rgba(0, 0, 0, 0.18);
+  /* Level 3: Medium elevation (hover de cards, barra superior flotante, elementos intermedios) */
+  --elevation-md: 0 10px 28px -4px rgba(var(--shadow-color-rgb), 0.28),
+                  0 4px 12px -2px rgba(var(--shadow-color-rgb), 0.14);
 
-  /* Level 4: High elevation (modals, dialogs, drawers, bottom sheets) */
-  --elevation-lg: 0 14px 32px -6px rgba(0, 0, 0, 0.36),
-                  0 4px 12px -2px rgba(0, 0, 0, 0.22);
+  /* Level 4: High elevation (popovers, dropdowns, tooltips, sileo toasts) */
+  --elevation-lg: 0 16px 40px -6px rgba(var(--shadow-color-rgb), 0.34),
+                  0 6px 16px -4px rgba(var(--shadow-color-rgb), 0.18);
 
-  /* Level 5: Highest elevation (toasts, critical notifications, top-layer overlays) */
-  --elevation-xl: 0 22px 44px -8px rgba(0, 0, 0, 0.42),
-                  0 8px 18px -3px rgba(0, 0, 0, 0.25);
+  /* Level 5: Highest elevation (modales y diálogos) */
+  --elevation-xl: 0 24px 56px -10px rgba(var(--shadow-color-rgb), 0.40),
+                  0 10px 24px -6px rgba(var(--shadow-color-rgb), 0.20);
 
-  /* Hoja inferior (bottom sheet) en modo oscuro: sombra proyectada hacia arriba */
-  --elevation-sheet: 0 -10px 28px -6px rgba(0, 0, 0, 0.36),
-                     0 -2px 8px -2px rgba(0, 0, 0, 0.22);
+  /* Hoja inferior (bottom sheets y drawers): sombra difuminada proyectada hacia arriba */
+  --elevation-sheet: 0 -12px 36px -6px rgba(var(--shadow-color-rgb), 0.34),
+                     0 -4px 12px -2px rgba(var(--shadow-color-rgb), 0.16);
 
   /* ── Selection Tokens (Dark Mode) ──
-     Calibrated to provide tangible depth separation on dark surfaces (#161B24).
-     Tight negative spread prevents blur bleed onto neighboring cards.
-     Opacities balanced so the selected card clearly steps forward. */
-  --elevation-selection: 0 12px 26px -3px rgba(0, 0, 0, 0.70),
-                         0 4px 9px -1px rgba(0, 0, 0, 0.40);
+     Elevación suave y difuminada para superficies seleccionadas sin manchas negras. */
+  --elevation-selection: 0 12px 32px -4px rgba(var(--shadow-color-rgb), 0.38),
+                         0 4px 12px -2px rgba(var(--shadow-color-rgb), 0.20);
 
-  --elevation-selection-modal: 0 14px 30px -3px rgba(0, 0, 0, 0.75),
-                               0 4px 10px -1px rgba(0, 0, 0, 0.45);
+  --elevation-selection-modal: 0 14px 36px -4px rgba(var(--shadow-color-rgb), 0.42),
+                               0 4px 14px -2px rgba(var(--shadow-color-rgb), 0.22);
   /* Selección contenida dentro de carruseles de modales en modo oscuro (alcance 20px) */
-  --elevation-selection-carousel: 0 6px 14px -3px rgba(0, 0, 0, 0.60);
+  --elevation-selection-carousel: 0 6px 14px -3px rgba(var(--shadow-color-rgb), 0.34);
 
   /* Píldora activa de la cápsula (dark mode) */
-  --elevation-pill: 0 2px 8px -1px rgba(0, 0, 0, 0.55),
-                    0 1px 3px rgba(0, 0, 0, 0.35);
+  --elevation-pill: 0 2px 8px -1px rgba(var(--shadow-color-rgb), 0.28),
+                    0 1px 3px rgba(var(--shadow-color-rgb), 0.16);
 
   /* ── Navegación Flotante Moderna (Dark Mode) ──
-     Obsidiana mate ahumada (estilo Linear/Mercury/Family): costura externa oscura 1px,
-     oclusión profunda limpia y micro-luz cenital imperceptible (6%), sin brillos Vista. */
-  --elevation-floating-nav: 0 0 0 1px rgba(0, 0, 0, 0.55),
-                            0 18px 42px -8px rgba(0, 0, 0, 0.80),
-                            0 4px 14px -2px rgba(0, 0, 0, 0.54);
-  --elevation-floating-pill: 0 2px 10px -1px rgba(0, 0, 0, 0.42),
-                             0 1px 2px rgba(0, 0, 0, 0.28);
-  --elevation-floating-pill-dragging: 0 8px 20px -2px rgba(0, 0, 0, 0.58),
-                                      0 2px 6px rgba(0, 0, 0, 0.36);
+     Vidrio esmerilado nocturno con sombra ambiental difuminada, sin costura negra rígida. */
+  --elevation-floating-nav: 0 10px 28px -4px rgba(var(--shadow-color-rgb), 0.32),
+                            0 4px 12px -2px rgba(var(--shadow-color-rgb), 0.16);
+  --elevation-floating-pill: 0 2px 10px -1px rgba(var(--shadow-color-rgb), 0.28),
+                             0 1px 3px rgba(var(--shadow-color-rgb), 0.16);
+  --elevation-floating-pill-dragging: 0 8px 22px -2px rgba(var(--shadow-color-rgb), 0.38),
+                                      0 2px 8px rgba(var(--shadow-color-rgb), 0.20);
 
   /* ── Filtros canónicos drop-shadow para íconos SVG/PNG (Modo Oscuro) ── */
-  --drop-shadow-xs: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.65));
-  --drop-shadow-sm: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.32));
-  --drop-shadow-md: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.42));
+  --drop-shadow-xs: drop-shadow(0 1px 2px rgba(var(--shadow-color-rgb), 0.16));
+  --drop-shadow-sm: drop-shadow(0 2px 6px rgba(var(--shadow-color-rgb), 0.22));
+  --drop-shadow-md: drop-shadow(0 4px 12px rgba(var(--shadow-color-rgb), 0.28));
+  --drop-shadow-contrast: drop-shadow(0 1px 2px rgba(var(--shadow-color-rgb), 0.56));
+
+  /* ── Sombra SVG canónica para gráficos activos (Modo Oscuro — Tinta Nocturna) ── */
+  --svg-shadow-color: rgb(var(--shadow-color-rgb));
+  --svg-shadow-opacity: 0.28;
 
   /* Contraste >= 3.0:1 contra --surface y --surface-2 en modo oscuro (WCAG 1.4.11) */
   --elevation-focus-error: 0 0 0 2px color-mix(in srgb, var(--error) 72%, transparent);
-  --elevation-atmospheric: 0 28px 72px -12px rgba(0, 0, 0, 0.70),
-                           0 6px 20px -4px rgba(56, 189, 248, 0.04);
-}
-
-/* ==========================================================================
-   Elevation Utility Classes
-   ========================================================================== */
-
-.elevation-none {
-  box-shadow: var(--elevation-none);
-}
-
-.elevation-xs {
-  box-shadow: var(--elevation-xs);
-}
-
-.elevation-sm {
-  box-shadow: var(--elevation-sm);
-}
-
-.elevation-md {
-  box-shadow: var(--elevation-md);
-}
-
-.elevation-lg {
-  box-shadow: var(--elevation-lg);
-}
-
-.elevation-xl {
-  box-shadow: var(--elevation-xl);
-}
-
-.elevation-sheet {
-  box-shadow: var(--elevation-sheet);
-}
-
-.elevation-selection {
-  box-shadow: var(--elevation-selection);
-}
-
-.elevation-selection-modal {
-  box-shadow: var(--elevation-selection-modal);
-}
-
-
-/* ── Contextual Helper ──
-   Containers declaring data-elevation-context="modal" or class .elevation-context-modal
-   automatically route selection elevation to modal-calibrated micro-shadows. */
-[data-elevation-context="modal"] {
-  --elevation-selection-current: var(--elevation-selection-modal);
-}
-
-[data-elevation-context="page"] {
-  --elevation-selection-current: var(--elevation-selection);
+  --elevation-atmospheric: 0 24px 60px -10px rgba(var(--shadow-color-rgb), 0.40),
+                           0 8px 24px -4px rgba(122, 168, 248, 0.05);
 }

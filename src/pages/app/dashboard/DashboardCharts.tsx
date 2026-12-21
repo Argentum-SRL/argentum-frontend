@@ -4,6 +4,7 @@ import { useScrollFade } from '@/hooks/useScrollFade'
 import { getCategoriaColor } from '@/lib/utils/categoriaColores'
 import type { CategoriaGastoItem, SubcategoriaGasto } from '@/types'
 import { formatMonto } from '@/utils/format'
+import { EmptyState } from '@/components/ui'
 import { SubcategoriaIcon } from '@/components/ui/SubcategoriaIcon'
 import { CategoriaIcon } from '@/components/ui/CategoriaIcon'
 import styles from './DashboardPage.module.css'
@@ -60,12 +61,12 @@ export const CategoriasChart = memo(({
   useScrollFade(barWrapRef, 'y', 'sm', activeCategories.length > 0)
   if (!activeCategories || activeCategories.length === 0) {
     return (
-      <div className={styles.dashboardEmptyState}>
-        <div className={styles.dashboardEmptyIconWrap}>
-          <PieChartIcon size={24} strokeWidth={1.75} />
-        </div>
-        <h4 className={styles.dashboardEmptyTitle}>Sin gastos por ahora</h4>
-      </div>
+      <EmptyState
+        variant="compact"
+        icon={PieChartIcon}
+        title="Sin gastos por ahora"
+        className={styles.dashboardEmptyState}
+      />
     )
   }
 
@@ -77,7 +78,7 @@ export const CategoriasChart = memo(({
     const color = getCategoriaColor(entry, idx)
     const classPrefix = moneda === 'ARS' ? 'bar-fill-ars' : 'bar-fill-usd'
     const safeCatId = (entry.categoria_id || entry.categoria_nombre).replace(/[^a-zA-Z0-9_-]/g, '')
-    return `.${classPrefix}-${safeCatId}{width:${fillPct.toFixed(2)}%;background:${color}}`
+    return `.${classPrefix}-${safeCatId}{transform:translateX(calc(-100% + ${fillPct.toFixed(2)}%));background:${color}}`
   }).join('')
 
   return (
@@ -211,12 +212,12 @@ export const SubcategoriasChart = memo(({
   useScrollFade(subBarWrapRef, 'y', 'sm', activeSubcats.length > 0)
   if (activeSubcats.length === 0) {
     return (
-      <div className={styles.dashboardEmptyState}>
-        <div className={styles.dashboardEmptyIconWrap}>
-          <PieChartIcon size={24} strokeWidth={1.75} />
-        </div>
-        <h4 className={styles.dashboardEmptyTitle}>Sin gastos en subcategorías</h4>
-      </div>
+      <EmptyState
+        variant="compact"
+        icon={PieChartIcon}
+        title="Sin gastos en subcategorías"
+        className={styles.dashboardEmptyState}
+      />
     )
   }
 
@@ -228,7 +229,7 @@ export const SubcategoriasChart = memo(({
     const val = getVal(entry)
     const fillPct = maxVal > 0 ? Math.max(0, Math.min(100, (val / maxVal) * 100)) : 0
     const safeSubId = (entry.subcategoria_id || entry.subcategoria_nombre).replace(/[^a-zA-Z0-9_-]/g, '')
-    return `.${fillPrefix}-${safeSubId}{width:${fillPct.toFixed(2)}%;background:${parentColor}}`
+    return `.${fillPrefix}-${safeSubId}{transform:translateX(calc(-100% + ${fillPct.toFixed(2)}%));background:${parentColor}}`
   }).join('')
 
   return (

@@ -55,9 +55,15 @@
   gap: var(--modal-field-gap); /* Separación estándar entre campos */
   padding: var(--modal-header-gap) var(--modal-pad-x) var(--modal-footer-gap); /* Separación lateral y vertical oficial */
   overflow-y: auto;
+  overflow-x: clip;
+  scrollbar-width: none;
   min-height: 0;
   flex: 1;
   scroll-padding-block: var(--scroll-fade-v);
+}
+
+.body::-webkit-scrollbar {
+  display: none;
 }
 
 /* ── Goal Identity Card (Inside Body) ──────────────────────────────────────── */
@@ -102,6 +108,7 @@
   color: var(--text);
   margin: 0;
   line-height: 1.25;
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -188,12 +195,15 @@
   align-items: baseline;
   gap: 12px;
   flex-wrap: wrap;
+  min-width: 0;
 }
 
 .amountBlock {
   display: flex;
   flex-direction: column;
   gap: 0px;
+  flex: 1 1 0%;
+  min-width: 0;
 }
 
 .targetBlock {
@@ -210,16 +220,24 @@
 }
 
 .currentAmount {
+  width: 100%;
+  min-width: 0;
   font-size: 19px;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: monto ahorrado protegido por MontoFit */
   color: var(--text);
   letter-spacing: -0.02em;
   line-height: 1.2;
 }
 
 .targetAmount {
+  width: 100%;
+  min-width: 0;
   font-size: 14px;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: monto objetivo protegido por MontoFit */
   color: var(--text-2);
   letter-spacing: -0.01em;
   line-height: 1.2;
@@ -235,9 +253,11 @@
 }
 
 .progressFill {
+  width: 100%;
   height: 100%;
-  border-radius: 999px;
-  transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  border-radius: inherit;
+  transform: translateX(-100%);
+  transition: transform var(--motion-sheet) var(--ease-out);
 }
 
 .heroFooter {
@@ -259,6 +279,7 @@
   font-size: 13px;
   font-weight: 800;
   color: var(--text);
+  font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum";
 }
 
@@ -271,6 +292,8 @@
 .deltaDisplay {
   font-size: 12px;
   color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
 }
 
 .successNote {
@@ -284,6 +307,8 @@
 .excessNote {
   color: var(--primary);
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: monto excedente de meta */
 }
 
 .remainingNote {
@@ -293,6 +318,8 @@
 .remainingStrong {
   color: var(--text);
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: monto faltante de meta */
 }
 
 .noteBox {
@@ -371,7 +398,7 @@
   border-radius: 11px;
   background: var(--page);
   border: none;
-  transition: background 0.15s ease;
+  transition: background var(--motion-fast) var(--ease-out);
 }
 
 .movementItem:hover {
@@ -416,6 +443,7 @@
   font-size: 12px;
   font-weight: 600;
   color: var(--text);
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -430,15 +458,23 @@
 .movAmountGroup {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 6px;
-  flex-shrink: 0;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 50%;
 }
 
 .movAmount {
   font-size: 12.5px;
   font-weight: 700;
   letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum";
+  white-space: nowrap; /* nowrap-ok: monto de movimiento de meta protegido por MontoFit */
+  min-width: 0;
+  max-width: 100%;
+  text-align: right;
 }
 
 .amountPositive {

@@ -16,7 +16,7 @@ import billeteraService from '@/services/billetera.service'
 import tarjetaService from '@/services/tarjeta.service'
 import movimientoService from '@/services/movimiento.service'
 import categoriaService from '@/services/categoria.service'
-import { Button, EmptyState, IconButton, MontoFit, BilleteraDetalleSkeleton, TransactionsListSkeleton, CardsGridSkeleton } from '@/components/ui'
+import { Button, EmptyState, ErrorState, IconButton, MontoFit, BilleteraDetalleSkeleton, TransactionsListSkeleton, CardsGridSkeleton } from '@/components/ui'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import { sileo } from 'sileo'
 import { useModal } from '@/hooks/useModal'
@@ -31,6 +31,7 @@ import RegistrarRendimientoModal from '@/components/billeteras/RegistrarRendimie
 import PlazosFijosVencidos from '@/components/billeteras/PlazosFijosVencidos'
 import AvisosDeCuenta from '@/components/billeteras/AvisosDeCuenta'
 import ActualizarSaldoModal from '@/components/billeteras/ActualizarSaldoModal'
+import { DEFAULT_WALLET_BG, EFECTIVO_BG } from '@/lib/constants/banks'
 import {
   bancoDeCuenta,
   getBankById,
@@ -49,7 +50,7 @@ import CuentasDeBilletera from '@/components/billeteras/CuentasDeBilletera'
 import AgregarCuentaModal from '@/components/billeteras/AgregarCuentaModal'
 import { formatFechaCorta, formatMonto, formatMontoCorto } from '@/utils/format'
 import { posicionLineaSaldo, textoLineaSaldo } from '@/utils/lineaSaldo'
-import { getErrorMessage } from '@/utils/errorMessages'
+import { getErrorMessage, isRequestCanceled } from '@/utils/errorMessages'
 import {
   porcentajeTasa,
   preguntaRevisarTasa,
@@ -64,12 +65,6 @@ import styles from './BilleteraDetallePage.module.css'
 
 function formatDiaMesAnio(fechaStr: string | null | undefined): string {
   return formatFechaCorta(fechaStr)
-}
-
-
-const EFECTIVO_BG: Record<'ARS' | 'USD', string> = {
-  ARS: 'linear-gradient(135deg, #1A3D28 0%, #0D2A1A 100%)',
-  USD: 'linear-gradient(135deg, #0D2045 0%, #070f24 100%)',
 }
 
 const DetalleDeCuenta: React.FC = () => {
@@ -102,7 +97,10 @@ const DetalleDeCuenta: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'movimientos' | 'credito'>('movimientos')
   
   const [loading, setLoading] = useState(true)
+  const [billeteraError, setBilleteraError] = useState<string | null>(null)
   const [loadingData, setLoadingData] = useState(false)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const hasMovimientosRef = useRef(false)
   const [logoErr, setLogoErr] = useState(false)
   const tarjetaIdParam = searchParams.get('tarjeta_id')
 
@@ -138,15 +136,15 @@ const DetalleDeCuenta: React.FC = () => {
   }, [bank])
 
   const background = useMemo(() => {
-    if (!billetera) return 'linear-gradient(135deg, #0D2045 0%, #061228 100%)'
+    if (!billetera) return DEFAULT_WALLET_BG
     if (billetera.es_efectivo) {
-      return EFECTIVO_BG[billetera.moneda] || 'linear-gradient(135deg, #0D2045 0%, #061228 100%)'
+      return EFECTIVO_BG[billetera.moneda] || DEFAULT_WALLET_BG
     } else if (bank?.gradiente) {
-      return bank.gradiente || 'linear-gradient(135deg, #0D2045 0%, #061228 100%)'
+      return bank.gradiente || DEFAULT_WALLET_BG
     } else if (bank?.colorPrimario) {
-      return bank.colorPrimario || 'linear-gradient(135deg, #0D2045 0%, #061228 100%)'
+      return bank.colorPrimario || DEFAULT_WALLET_BG
     } else {
-      return 'linear-gradient(135deg, #0D2045 0%, #061228 100%)'
+      return DEFAULT_WALLET_BG
     }
   }, [billetera, bank])
 
@@ -171,47 +169,66 @@ const DetalleDeCuenta: React.FC = () => {
     }
   }, [background])
 
+  const loadBilletera = useCallback(async (signal?: AbortSignal) => {
+    if (!id) return
+    setLoading(true)
+    setBilleteraError(null)
+    try {
+      const [data, ajustesRes] = await Promise.all([
+        billeteraService.getById(id, signal),
+        billeteraService.getAjustes(id, signal),
+      ])
+      if (!signal?.aborted) {
+        setBilletera(data)
+        setAjustesData(ajustesRes)
+        if (!data.es_efectivo) {
+          billeteraService.getRendimientoEstimado(data.id, signal)
+            .then(res => {
+              if (!signal?.aborted) setRendimientoEstimado(res)
+            })
+            .catch(err => {
+              if (!isRequestCanceled(err, signal)) console.error(err)
+            })
+        } else {
+          setRendimientoEstimado(null)
+        }
+      }
+    } catch (error) {
+      if (isRequestCanceled(error, signal)) {
+        return
+      }
+      console.error(error)
+      const status = (error as { response?: { status?: number } })?.response?.status
+      if (status === 404) {
+        sileo.error({ title: 'No se encontró esa billetera. Volvé a Billeteras.' })
+        navigate('/app/billeteras')
+      } else {
+        setBilleteraError(getErrorMessage(error, 'No se pudo cargar la billetera. Probá de nuevo.'))
+      }
+    } finally {
+      if (!signal?.aborted) {
+        setLoading(false)
+      }
+    }
+  }, [id, navigate])
+
   // Cargar billetera inicial
   useEffect(() => {
     const controller = new AbortController()
-    const loadBilletera = async () => {
-      if (!id) return
-      try {
-        const [data, ajustesRes] = await Promise.all([
-          billeteraService.getById(id, controller.signal),
-          billeteraService.getAjustes(id, controller.signal),
-        ])
-        if (!controller.signal.aborted) {
-          setBilletera(data)
-          setAjustesData(ajustesRes)
-          if (!data.es_efectivo) {
-            billeteraService.getRendimientoEstimado(data.id, controller.signal)
-              .then(res => {
-                if (!controller.signal.aborted) setRendimientoEstimado(res)
-              })
-              .catch(err => console.error(err))
-          } else {
-            setRendimientoEstimado(null)
-          }
-        }
-      } catch (error) {
-        if (error instanceof Error && (error.name === 'AbortError' || error.name === 'CanceledError')) {
-          return
-        }
-        console.error(error)
-        sileo.error({ title: 'No se encontró esa billetera. Volvé a Billeteras.' })
-        navigate('/app/billeteras')
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false)
-        }
-      }
-    }
-    loadBilletera()
+    const tid = setTimeout(() => {
+      void loadBilletera(controller.signal)
+    }, 0)
     return () => {
+      clearTimeout(tid)
       controller.abort()
     }
-  }, [id, navigate])
+  }, [loadBilletera])
+
+  const handleRetryBilletera = useCallback(() => {
+    if (loading) return
+    setBilleteraError(null)
+    void loadBilletera()
+  }, [loading, loadBilletera])
 
   // Cargar datos según el tab activo
   useEffect(() => {
@@ -220,6 +237,7 @@ const DetalleDeCuenta: React.FC = () => {
 
     const loadTabData = async () => {
       setLoadingData(true)
+      setLoadError(null)
       try {
         const [movRes, cats, allBills] = await Promise.all([
           movimientoService.getMovimientos({ modo: 'billetera', billetera_id: id, skip: 0, limit: 100 }, controller.signal),
@@ -229,6 +247,7 @@ const DetalleDeCuenta: React.FC = () => {
         if (controller.signal.aborted) return
 
         setMovimientos(movRes.items)
+        hasMovimientosRef.current = movRes.items.length > 0
         setHasMoreMovimientos(movRes.hay_mas)
         setProximos(movRes.proximos ?? [])
         setProximosTotal(movRes.proximos_total ?? 0)
@@ -244,11 +263,16 @@ const DetalleDeCuenta: React.FC = () => {
           }
         }
       } catch (error) {
-        if (error instanceof Error && (error.name === 'AbortError' || error.name === 'CanceledError')) {
+        if (isRequestCanceled(error, controller.signal)) {
           return
         }
         console.error(error)
-        sileo.error({ title: 'No se pudieron cargar los datos. Probá de nuevo.' })
+        const msg = getErrorMessage(error, 'No se pudieron cargar los datos. Probá de nuevo.')
+        if (hasMovimientosRef.current) {
+          sileo.error({ title: msg })
+        } else {
+          setLoadError(msg)
+        }
       } finally {
         if (!controller.signal.aborted) {
           setLoadingData(false)
@@ -267,7 +291,11 @@ const DetalleDeCuenta: React.FC = () => {
     try {
       setContenedores(await contenedoresService.list())
     } catch (error) {
+      if (isRequestCanceled(error)) return
       console.error(error)
+      sileo.error({
+        title: getErrorMessage(error, 'No se pudieron cargar las cuentas. Probá de nuevo.'),
+      })
     }
   }, [])
 
@@ -307,6 +335,7 @@ const DetalleDeCuenta: React.FC = () => {
   const refreshData = useCallback(async () => {
     if (!id) return
     setLoadingData(true)
+    setLoadError(null)
     try {
       const [movRes, bill, cards, ajustesRes] = await Promise.all([
         movimientoService.getMovimientos({ modo: 'billetera', billetera_id: id, skip: 0, limit: 100 }),
@@ -315,6 +344,7 @@ const DetalleDeCuenta: React.FC = () => {
         billeteraService.getAjustes(id),
       ])
       setMovimientos(movRes.items)
+      hasMovimientosRef.current = movRes.items.length > 0
       setHasMoreMovimientos(movRes.hay_mas)
       setProximos(movRes.proximos ?? [])
       setProximosTotal(movRes.proximos_total ?? 0)
@@ -328,17 +358,32 @@ const DetalleDeCuenta: React.FC = () => {
           const est = await billeteraService.getRendimientoEstimado(bill.id)
           setRendimientoEstimado(est)
         } catch (e) {
-          console.error('Error al cargar rendimiento estimado', e)
+          if (!isRequestCanceled(e)) {
+            console.error('Error al cargar rendimiento estimado', e)
+          }
         }
       } else {
         setRendimientoEstimado(null)
       }
     } catch (error) {
+      if (isRequestCanceled(error)) return
       console.error(error)
+      const msg = getErrorMessage(error, 'No se pudieron cargar los datos. Probá de nuevo.')
+      if (hasMovimientosRef.current) {
+        sileo.error({ title: msg })
+      } else {
+        setLoadError(msg)
+      }
     } finally {
       setLoadingData(false)
     }
   }, [id, checkUrlParams, cargarContenedores])
+
+  const handleRetryData = useCallback(() => {
+    if (loadingData) return
+    setLoadError(null)
+    void refreshData()
+  }, [loadingData, refreshData])
 
   const entidadNombre = useMemo(() => {
     const entId = rendimientoEstimado?.entidad_id || billetera?.bank_id || billetera?.entidad_efectiva
@@ -631,7 +676,21 @@ const DetalleDeCuenta: React.FC = () => {
     )
   }
 
-  if (!billetera) return null
+  if (!billetera) {
+    if (billeteraError) {
+      return (
+        <div className={styles.container}>
+          <ErrorState
+            title="No se pudo cargar la billetera."
+            description={billeteraError}
+            onRetry={handleRetryBilletera}
+            retrying={loading}
+          />
+        </div>
+      )
+    }
+    return null
+  }
 
   const contenedor = contenedores.find((c) => c.id === billetera.contenedor_id)
   const plazoFijo = esPlazoFijo(billetera)
@@ -677,8 +736,8 @@ const DetalleDeCuenta: React.FC = () => {
             <div className={styles.headerLogo}>
               {billetera.es_efectivo ? (
                 billetera.moneda === 'ARS'
-                  ? <CreditCard size={20} strokeWidth={1.75} color="white" />
-                  : <DollarSign size={20} strokeWidth={1.75} color="white" />
+                  ? <CreditCard size={20} strokeWidth={1.75} color="var(--on-dark-text)" />
+                  : <DollarSign size={20} strokeWidth={1.75} color="var(--on-dark-text)" />
               ) : logoUrl && !logoErr ? (
                 <img src={logoUrl} alt={bank?.nombre} onError={() => setLogoErr(true)} />
               ) : (
@@ -747,29 +806,57 @@ const DetalleDeCuenta: React.FC = () => {
               </IconButton>
 
               {billetera.estado !== 'archivada' && !plazoFijo && (
-                <button
-                  type="button"
-                  className={styles.headerActualizarBtn}
-                  onClick={() => setIsActualizarModalOpen(true)}
-                  title="Actualizar saldo"
-                  aria-label="Actualizar saldo"
-                >
-                  <RefreshCw size={13} />
-                  <span>Actualizar saldo</span>
-                </button>
+                esCelular ? (
+                  <IconButton
+                    variant="ghost"
+                    size="md"
+                    className={styles.headerEditSurface}
+                    onClick={() => setIsActualizarModalOpen(true)}
+                    title="Actualizar saldo"
+                    aria-label="Actualizar saldo"
+                  >
+                    <RefreshCw size={14} aria-hidden="true" />
+                  </IconButton>
+                ) : (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className={styles.headerEditSurface}
+                    leftIcon={<RefreshCw size={13} />}
+                    onClick={() => setIsActualizarModalOpen(true)}
+                    title="Actualizar saldo"
+                    aria-label="Actualizar saldo"
+                  >
+                    Actualizar saldo
+                  </Button>
+                )
               )}
 
               {puedeAgregarTarjeta && (
-                <button
-                  type="button"
-                  className={styles.headerActualizarBtn}
-                  onClick={handleCreateTarjeta}
-                  title="Agregar tarjeta"
-                  aria-label="Agregar tarjeta"
-                >
-                  <CreditCard size={13} />
-                  <span>Agregar tarjeta</span>
-                </button>
+                esCelular ? (
+                  <IconButton
+                    variant="ghost"
+                    size="md"
+                    onClick={handleCreateTarjeta}
+                    title="Agregar tarjeta"
+                    aria-label="Agregar tarjeta"
+                    className={styles.headerEditSurface}
+                  >
+                    <CreditCard size={14} aria-hidden="true" />
+                  </IconButton>
+                ) : (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={handleCreateTarjeta}
+                    title="Agregar tarjeta"
+                    aria-label="Agregar tarjeta"
+                    className={styles.headerEditSurface}
+                    leftIcon={<CreditCard size={13} />}
+                  >
+                    Agregar tarjeta
+                  </Button>
+                )
               )}
 
             </div>
@@ -844,25 +931,25 @@ const DetalleDeCuenta: React.FC = () => {
                     {rendimientoEstimado.revisar_tasa && (
                       <div className={styles.rendimientoManualRow}>
                         <span>{preguntaRevisarTasa(tasaMostrada)}</span>
-                        <button
-                          type="button"
-                          className={styles.usarAutomaticaBtn}
+                        <Button
+                          variant="ghost"
+                          size="sm"
                           onClick={handleConfirmarTasa}
                         >
                           Sí, sigue igual
-                        </button>
+                        </Button>
                       </div>
                     )}
                     {rendimientoEstimado.tna_automatica != null && (
                       <div className={styles.rendimientoManualRow}>
                         <span>Hoy en {entidadNombre}: {rendimientoEstimado.tna_automatica}%.</span>
-                        <button
-                          type="button"
-                          className={styles.usarAutomaticaBtn}
+                        <Button
+                          variant="ghost"
+                          size="sm"
                           onClick={handleUsarTasaAutomatica}
                         >
                           Usar automática
-                        </button>
+                        </Button>
                       </div>
                     )}
                   </div>
@@ -885,8 +972,7 @@ const DetalleDeCuenta: React.FC = () => {
                 leftIcon={<Plus size={14} strokeWidth={2.5} />}
                 onClick={() => setIsRegistrarModalOpen(true)}
               >
-                <span className={styles.btnTextShort}>Registrar</span>
-                <span className={styles.btnTextLong}>Registrar rendimiento</span>
+                {esCelular ? 'Registrar' : 'Registrar rendimiento'}
               </Button>
             </div>
             )}
@@ -917,7 +1003,7 @@ const DetalleDeCuenta: React.FC = () => {
       <div className={styles.contentGrid}>
         {/* Columna izquierda: Movimientos */}
         {(!esCelular || !conTarjetas || activeTab === 'movimientos') && (
-        <section className={styles.movimientosSection}>
+        <section key="tab-movimientos" className={`${styles.movimientosSection} ${styles.contentIn}`}>
           <h2 className={styles.sectionTitle}>Movimientos</h2>
           {loadingData ? (
             <div style={{ padding: '8px 0' }}>
@@ -933,14 +1019,21 @@ const DetalleDeCuenta: React.FC = () => {
                 hideWallet={true}
                 modo="billetera"
               />
-              {groupedMovimientos.length === 0 ? (
+              {loadError && groupedMovimientos.length === 0 ? (
+                <ErrorState
+                  title="No se pudieron cargar los movimientos."
+                  description={loadError}
+                  onRetry={handleRetryData}
+                  retrying={loadingData}
+                />
+              ) : groupedMovimientos.length === 0 ? (
                 <EmptyState
                   icon={CreditCard}
                   title="Sin movimientos"
                   description="Esta cuenta aún no tiene transacciones registradas."
                 />
               ) : (
-                <div className={styles.movimientosList}>
+                <div className={`${styles.movimientosList} ${styles.contentIn}`}>
                   {groupedMovimientos.map(([fecha, movs], idx) => (
                     <React.Fragment key={fecha}>
                       {indiceLineaSaldo === idx && textoSaldoCargado && (
@@ -1025,14 +1118,14 @@ const DetalleDeCuenta: React.FC = () => {
 
         {/* Columna derecha: Tarjetas (solo si la cuenta lleva tarjetas) */}
         {conTarjetas && (!esCelular || activeTab === 'credito') && (
-          <section className={styles.tarjetasSection}>
+          <section key="tab-credito" className={`${styles.tarjetasSection} ${styles.contentIn}`}>
             <div className={styles.sectionHeader}>
               <h2 className={styles.sectionTitle}>Tarjetas de crédito</h2>
             </div>
 
             {loadingData ? (
               <div style={{ padding: '8px 0' }}>
-                <CardsGridSkeleton count={1} />
+                <CardsGridSkeleton count={1} columns={1} />
               </div>
             ) : (
               <>

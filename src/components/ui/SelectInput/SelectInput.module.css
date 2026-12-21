@@ -110,7 +110,7 @@
   pointer-events: none;
   display: flex;
   align-items: center;
-  transition: transform 0.15s, color 0.15s;
+  transition: transform var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
 }
 
 .chevronOpen {
@@ -130,6 +130,7 @@
   align-items: flex-start;
   gap: var(--space-xs);
   min-width: 0;
+  animation: argentumErrorIn var(--motion-content) var(--ease-out);
 }
 
 .errorIcon {
@@ -159,7 +160,7 @@
 .panel {
   position: fixed;
   z-index: var(--z-popover-top);
-  background: var(--surface-3);
+  background: var(--surface-elevated);
   border: none;
   border-radius: 12px;
   box-shadow: var(--elevation-md);
@@ -169,6 +170,29 @@
   overflow: hidden;
   padding: 4px;
   box-sizing: border-box;
+  visibility: hidden;
+  transform-origin: top center;
+  animation: argentumPopoverIn var(--motion-popover) var(--ease-out);
+}
+
+.panel[data-placement="top"] {
+  transform-origin: bottom center;
+  animation: argentumPopoverInUp var(--motion-popover) var(--ease-out);
+}
+
+.panel[data-closing="true"] {
+  pointer-events: none;
+  animation: argentumPopoverOut var(--motion-popover-exit) var(--ease-out) forwards;
+}
+
+.panel[data-placement="top"][data-closing="true"] {
+  animation: argentumPopoverOutUp var(--motion-popover-exit) var(--ease-out) forwards;
+}
+
+:global([data-theme="dark"]) .panel,
+:global(.dark) .panel {
+  background: var(--surface-elevated);
+  box-shadow: var(--elevation-lg);
 }
 
 /* ─── BUSCADOR INLINE (Misma estética que CategoriaBuscador) ── */
@@ -221,6 +245,11 @@
   transition: border-color var(--motion-fast) var(--ease-out);
 }
 
+:global([data-theme="dark"]) .inlineSearchInput,
+:global(.dark) .inlineSearchInput {
+  background: var(--surface-2);
+}
+
 .inlineSearchInput::placeholder {
   color: var(--text-3);
 }
@@ -257,10 +286,16 @@
   display: flex;
   flex-direction: column;
   overflow-y: auto;
+  overflow-x: clip;
+  scrollbar-width: none;
   flex: 1;
   min-height: 0;
   padding-block: 12px;
   scroll-padding-block: 12px;
+}
+
+.optionsList::-webkit-scrollbar {
+  display: none;
 }
 
 .option {
@@ -276,7 +311,7 @@
   border: none;
   cursor: pointer;
   text-align: left;
-  transition: background 0.1s, border-radius 0.1s;
+  transition: background-color var(--motion-instant) var(--ease-out), border-radius var(--motion-instant) var(--ease-out);
   width: 100%;
   border-radius:8px;
 }
@@ -346,7 +381,10 @@
     transition: none;
   }
 
-  .optionsList {
+  .optionsList,
+  .panel,
+  .panel[data-closing="true"],
+  .errorMsg {
     animation: none;
   }
 }

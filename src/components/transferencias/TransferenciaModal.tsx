@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef, useCallback, useId } from 'react'
 import { esPunteroFino } from '@/utils/foco'
+import { triggerHapticConfirm } from '@/utils/haptics'
 import {
   ArrowRightLeft,
   ArrowUpRight,
@@ -9,7 +10,7 @@ import {
 } from '@/components/ui/icons'
 import Modal from '@/components/ui/Modal/Modal'
 import MontoInput from '@/components/ui/MontoInput/MontoInput'
-import { DateInput, Button, IconButton, ModalFooter } from '@/components/ui'
+import { DateInput, Button, IconButton, ModalFooter, StepTransition, type StepTransitionDirection } from '@/components/ui'
 import SelectableSurface from '@/components/ui/SelectableSurface'
 import BilleteraCard from '@/components/billeteras/BilleteraCard'
 import type { Billetera, CotizacionDolar, CotizacionesDolarResponse } from '@/types'
@@ -97,7 +98,7 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
 
   // Pasos y Animación
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1)
-  const [animClass, setAnimClass] = useState('')
+  const [stepDirection, setStepDirection] = useState<StepTransitionDirection>('forward')
 
   // Referencias para scroll centrado del carrusel de billeteras
   const carouselOrigenRef = useRef<HTMLDivElement>(null)
@@ -329,6 +330,7 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
   )
 
   const handleClose = () => {
+    if (isSubmitting) return
     limpiar()
     onClose()
   }
@@ -348,7 +350,7 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
         return
       }
 
-      setAnimClass(styles.slideForward)
+      setStepDirection('forward')
       setStep(2)
     } else if (step === 2) {
       if (!billeteraDestinoId) {
@@ -356,7 +358,7 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
         enfocarPrimerError(slidesRef.current, ['billetera_destino_id'])
         return
       }
-      setAnimClass(styles.slideForward)
+      setStepDirection('forward')
       if (tipoOperacion === 'fx') {
         setStep(3)
       } else {
@@ -371,13 +373,13 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
         ])
         return
       }
-      setAnimClass(styles.slideForward)
+      setStepDirection('forward')
       setStep(4)
     }
   }
 
   const goBack = () => {
-    setAnimClass(styles.slideBack)
+    setStepDirection('backward')
     if (step === 4) {
       if (tipoOperacion === 'fx') {
         setStep(3)
@@ -420,6 +422,7 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
 
       claveOperacionRef.current = nuevaClaveOperacion()
 
+      triggerHapticConfirm()
       sileo.success({
         title: successToastTitle,
       })
@@ -460,6 +463,8 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={handleClose}
+      closeOnOverlayClick={!isSubmitting}
+      closeOnEscape={!isSubmitting}
       showHeader={false}
       noPadding
       autoHeight
@@ -476,7 +481,7 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
       >
         {/* ════════════════════ PASO 1: Monto, Operación y Origen ════════════════════ */}
         {step === 1 && (
-          <div className={`${styles.slide} ${animClass}`} data-modal-frame>
+          <StepTransition stepKey={1} direction={stepDirection} className={styles.slide} data-modal-frame>
             <form
               className={styles.formContainer}
               noValidate
@@ -526,13 +531,13 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
                       <span className={modalStyles.borradorText}>
                         Se recuperó lo que estabas cargando.
                       </span>
-                      <button
-                        type="button"
-                        className={modalStyles.borradorBtn}
+                      <Button
+                        variant="ghost"
+                        size="sm"
                         onClick={descartar}
                       >
                         Descartar
-                      </button>
+                      </Button>
                     </div>
                   )}
                   <MontoInput
@@ -634,12 +639,12 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
                 />
               </div>
             </form>
-          </div>
+          </StepTransition>
         )}
 
         {/* ════════════════════ PASO 2: Cuenta Destino ════════════════════ */}
         {step === 2 && (
-          <div className={`${styles.slide} ${animClass}`} data-modal-frame>
+          <StepTransition stepKey={2} direction={stepDirection} className={styles.slide} data-modal-frame>
             <form
               className={styles.formContainer}
               noValidate
@@ -728,12 +733,12 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
                 />
               </div>
             </form>
-          </div>
+          </StepTransition>
         )}
 
         {/* ════════════════════ PASO 3: Tipo de Cambio y Cotización (Solo FX) ════════════════════ */}
         {step === 3 && (
-          <div className={`${styles.slide} ${animClass}`} data-modal-frame>
+          <StepTransition stepKey={3} direction={stepDirection} className={styles.slide} data-modal-frame>
             <form
               className={styles.formContainer}
               noValidate
@@ -840,12 +845,12 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
                 />
               </div>
             </form>
-          </div>
+          </StepTransition>
         )}
 
         {/* ════════════════════ PASO 4: Fecha, Nota y Confirmación (Para Entre Cuentas y FX) ════════════════════ */}
         {step === 4 && (
-          <div className={`${styles.slide} ${animClass}`} data-modal-frame>
+          <StepTransition stepKey={4} direction={stepDirection} className={styles.slide} data-modal-frame>
             <form
               className={styles.formContainer}
               noValidate
@@ -1011,7 +1016,7 @@ export const TransferenciaModal: React.FC<TransferenciaModalProps> = ({
                 />
               </div>
             </form>
-          </div>
+          </StepTransition>
         )}
       </div>
     </Modal>

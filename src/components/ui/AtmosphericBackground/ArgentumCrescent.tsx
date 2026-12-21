@@ -33,11 +33,11 @@ export function ArgentumCrescent({
       width={size}
       height={size}
       viewBox="0 0 100 100"
+      overflow="visible"
       aria-hidden="true"
       className={className}
       style={{
         display: 'block',
-        overflow: 'visible',
         shapeRendering: 'geometricPrecision',
         ...(breathe
           ? {

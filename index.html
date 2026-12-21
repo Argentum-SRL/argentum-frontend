@@ -12,7 +12,7 @@
     <meta name="apple-mobile-web-app-title" content="Argentum" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="theme-color" content="#FAF7F2" media="(prefers-color-scheme: light)" id="meta-theme-color-light" />
-    <meta name="theme-color" content="#060B14" media="(prefers-color-scheme: dark)" id="meta-theme-color-dark" />
+    <meta name="theme-color" content="#0B0D13" media="(prefers-color-scheme: dark)" id="meta-theme-color-dark" />
     <link rel="manifest" href="/manifest.json" />
     <title>Argentum</title>
     <script>
@@ -21,7 +21,7 @@
           var saved = localStorage.getItem('argentum_theme');
           var systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
           var isDark = saved === 'dark' || (saved !== 'light' && systemDark);
-          var color = isDark ? '#060B14' : '#FAF7F2';
+          var color = isDark ? '#0B0D13' : '#FAF7F2';
           var scheme = isDark ? 'dark' : 'light';
           var root = document.documentElement;
 
@@ -67,7 +67,8 @@
         min-height: 100%;
       }
       html.dark, html[data-theme="dark"], html.dark body, html[data-theme="dark"] body {
-        background-color: var(--system-bar-bg, #060B14);
+        background-color: var(--system-bar-bg, #0B0D13);
+        color: #F0F3F8;
         color-scheme: dark;
       }
     </style>

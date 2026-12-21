@@ -5,7 +5,7 @@
 .container {
   box-sizing: border-box;
   color: var(--text);
-  transition: color 0.4s ease;
+  transition: color var(--motion-chart) var(--ease-out);
   position: relative;
   width: 100%;
 
@@ -29,14 +29,14 @@
   min-height: -webkit-fill-available;
   min-height: 100%;
   overflow: hidden;
-  z-index: 25;
+  z-index: var(--z-sticky);
 }
 
 .relative {
   position: relative;
   min-height: 100dvh;
   width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .centered {
@@ -68,7 +68,7 @@
   max-height: 1000px;
   border-radius:50%;
   pointer-events: none;
-  transition: background 0.6s ease;
+  transition: background 0.6s var(--ease-out); /* motion-ok: transicion atmosferica lenta de halo lunar */
   filter: blur(40px);
 
   /* Modo Claro: Resplandor cálido de refracción solar en eclipse */
@@ -105,7 +105,7 @@
   border-radius:50%;
   pointer-events: none;
   filter: blur(50px);
-  transition: background 0.6s ease;
+  transition: background 0.6s var(--ease-out); /* motion-ok: transicion atmosferica lenta de halo lunar */
 
   background: radial-gradient(
     circle at 50% 50%,
@@ -135,7 +135,7 @@
 
 /* ── Filigrana / Hallmark de Argentum ───────────────────────────────────── */
 .hallmarkGroup {
-  transition: opacity 0.4s ease;
+  transition: opacity var(--motion-chart) var(--ease-out);
   user-select: none;
 }
 
@@ -156,7 +156,7 @@
   );
   pointer-events: none;
   transition: none;
-  z-index: 25;
+  z-index: var(--z-blend);
 }
 
 .topVignette::before {
@@ -203,7 +203,7 @@
   );
   pointer-events: none;
   transition: none;
-  z-index: 25;
+  z-index: var(--z-blend);
 }
 
 .bottomVignette::after {
@@ -248,12 +248,12 @@
   position: relative;
   z-index: 10;
   box-sizing: border-box;
-  animation: cardElevate 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: cardElevate var(--motion-sheet) var(--ease-out) both;
   transition:
-    background 0.3s ease,
-    border-color 0.3s ease,
-    box-shadow 0.3s ease,
-    color 0.3s ease;
+    background var(--motion-sheet) var(--ease-out),
+    border-color var(--motion-sheet) var(--ease-out),
+    box-shadow var(--motion-sheet) var(--ease-out),
+    color var(--motion-sheet) var(--ease-out);
 
   /* Modo Claro: Cristal de alabastro pulido con bisel superior de luz */
   background: color-mix(in srgb, var(--surface) 90%, transparent);
@@ -314,7 +314,7 @@
 /* ── Fallbacks de Accesibilidad ─────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   .card {
-    animation: none !important;
+    animation: none;
   }
   .container,
   .lightSourceGlow,

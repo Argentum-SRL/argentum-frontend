@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Plus, ArrowLeftRight, Download, AlertCircle, ArrowRight, CreditCard, Target } from '@/components/ui/icons'
-import { LunarLoader, TransactionsListSkeleton, Skeleton } from '@/components/ui'
+import { LunarLoader, TransactionsListSkeleton, SummaryBarSkeleton, Skeleton } from '@/components/ui'
 import styles from './TransaccionesPage.module.css'
 import transaccionService from '@/services/transaccion.service'
 import movimientoService from '@/services/movimiento.service'
@@ -12,7 +12,7 @@ import tarjetaService from '@/services/tarjeta.service'
 import type { Transaccion, Billetera, Categoria, TarjetaCredito, MovimientoItem, TotalesMoneda } from '@/types'
 import { formatMonto, formatMontoCorto } from '@/utils/format'
 import { sortBilleteras } from '@/lib/utils/billeteras.utils'
-import { getErrorMessage } from '@/utils/errorMessages'
+import { getErrorMessage, isRequestCanceled } from '@/utils/errorMessages'
 import { usePeriodoActual } from '@/hooks/usePeriodoActual'
 import { useAuth } from '@/hooks/useAuth'
 import { sileo } from 'sileo'
@@ -23,7 +23,7 @@ import FilterBar from '@/components/transacciones/FilterBar'
 import DayGroup from '@/components/transacciones/DayGroup'
 import ProximosBloque from '@/components/transacciones/ProximosBloque'
 import GruposCuotasTab from '@/components/transacciones/GruposCuotasTab'
-import { EmptyState, PageSummaryBar, Button } from '@/components/ui'
+import { EmptyState, ErrorState, PageSummaryBar, Button } from '@/components/ui'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import { useTituloPagina } from '@/hooks/useTituloPagina'
 import { useViewport } from '@/hooks/useViewport'
@@ -88,7 +88,11 @@ export default function TransaccionesPage() {
   // Sincronizar filtros por defecto cuando el usuario cargue o cambie su ciclo
   const periodoKey = periodoActual ? `${periodoActual.fecha_inicio}_${periodoActual.fecha_fin}` : ''
   const [lastPeriodoKey, setLastPeriodoKey] = useState<string>('')
+  const [hasLoadedResumen, setHasLoadedResumen] = useState(false)
   if (periodoKey && periodoKey !== lastPeriodoKey) {
+    if (lastPeriodoKey) {
+      setHasLoadedResumen(false)
+    }
     setLastPeriodoKey(periodoKey)
     setFilters(defaultFilters)
   }
@@ -103,8 +107,11 @@ export default function TransaccionesPage() {
   const [tarjetas, setTarjetas] = useState<TarjetaCredito[]>([])
   const [pendientesIA, setPendientesIA] = useState<Transaccion[]>([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const hasMovimientosRef = useRef(false)
   const [loadingMore, setLoadingMore] = useState(false)
   const [hasMore, setHasMore] = useState(true)
+  const [exporting, setExporting] = useState(false)
 
   const sentinelRef = useRef<HTMLDivElement | null>(null)
   const { open, confirm } = useModal()
@@ -125,6 +132,7 @@ export default function TransaccionesPage() {
 
   // Carga inicial (página 0)
   const fetchInitialMovimientos = useCallback(async (signal?: AbortSignal) => {
+    setLoadError(null)
     try {
       const resp = await movimientoService.getMovimientos({
         ...filters,
@@ -134,20 +142,25 @@ export default function TransaccionesPage() {
       }, signal)
       if (!signal?.aborted) {
         setMovimientos(resp.items)
+        hasMovimientosRef.current = resp.items.length > 0
         setTotalesServidor(resp.totales)
+        setHasLoadedResumen(true)
         setTotalItems(resp.total_items)
         setHasMore(resp.hay_mas)
         setProximos(resp.proximos ?? [])
         setProximosTotal(resp.proximos_total ?? 0)
       }
     } catch (err) {
-      if (err instanceof Error && (err.name === 'AbortError' || err.name === 'CanceledError')) {
+      if (isRequestCanceled(err, signal)) {
         return
       }
       console.error(err)
-            sileo.error({
-        title: getErrorMessage(err, 'No se pudieron cargar las transacciones. Probá de nuevo.'),
-      })
+      const msg = getErrorMessage(err, 'No se pudieron cargar las transacciones. Probá de nuevo.')
+      if (hasMovimientosRef.current) {
+        sileo.error({ title: msg })
+      } else {
+        setLoadError(msg)
+      }
     }
   }, [filters])
 
@@ -197,22 +210,31 @@ export default function TransaccionesPage() {
     }
   }, [])
 
-  // Función para refrescar todo (usada por modales)
+  // Función para refrescar todo (usada por modales y reintento)
   const refresh = useCallback(async () => {
     setLoading(true)
+    setLoadError(null)
     setCuotasRefreshTrigger(prev => prev + 1)
 
     try {
       const [, , freshBilleteras] = await Promise.all([
         fetchInitialMovimientos(),
         fetchPendientes(),
-        billeteraService.list(),
+        billeteraService.list().catch(() => null),
       ])
-      setBilleteras(sortBilleteras(freshBilleteras.filter((w) => w.estado === 'activa'), usuario?.moneda_principal ?? 'ARS'))
+      if (freshBilleteras) {
+        setBilleteras(sortBilleteras(freshBilleteras.filter((w) => w.estado === 'activa'), usuario?.moneda_principal ?? 'ARS'))
+      }
     } finally {
       setLoading(false)
     }
   }, [fetchInitialMovimientos, fetchPendientes, usuario?.moneda_principal])
+
+  const handleRetryMovimientos = useCallback(() => {
+    if (loading || loadingPeriodo) return
+    setLoadError(null)
+    void refresh()
+  }, [loading, loadingPeriodo, refresh])
 
   // 1. Carga de datos estáticos (Solo al montar)
   useEffect(() => {
@@ -531,6 +553,8 @@ export default function TransaccionesPage() {
   }, [totalesMonedaActiva.linea_metas])
 
   const handleExportar = useCallback(async () => {
+    if (exporting) return
+    setExporting(true)
     try {
       // Pedir al servidor todos los ítems del filtro (limit 5000) y usar totales del servidor
       const allData = await movimientoService.getMovimientos({
@@ -557,8 +581,10 @@ export default function TransaccionesPage() {
     } catch (e) {
       console.error(e)
       sileo.error({ title: 'No se pudo armar el PDF. Probá de nuevo.' })
+    } finally {
+      setExporting(false)
     }
-  }, [filters, mainCurrency, resumen, usuario])
+  }, [exporting, filters, mainCurrency, resumen, usuario])
 
   return (
     <div className={styles.page}>
@@ -568,10 +594,10 @@ export default function TransaccionesPage() {
         <div className={styles.titleGroup}>
           <h1>Transacciones</h1>
           {loadingPeriodo || !periodoActual ? (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', height: '18px', width: '100%', maxWidth: 220 }} aria-hidden="true">
-              <Skeleton variant="text" width="55%" height={12} style={{ maxWidth: 110 }} />
-              <span style={{ color: 'var(--text-3)' }}>·</span>
-              <Skeleton variant="text" width="40%" height={12} style={{ maxWidth: 75 }} />
+            <div className={styles.subtitleSkeleton} aria-hidden="true">
+              <Skeleton variant="text" width="55%" height={12} className={styles.subtitleSkeletonPrimary} />
+              <span className={styles.subtitleSkeletonDot}>·</span>
+              <Skeleton variant="text" width="40%" height={12} className={styles.subtitleSkeletonSecondary} />
             </div>
           ) : (
             <p className={styles.subtitle}>{periodoActual.label} · {loading ? '—' : `${totalItems} movimientos`}</p>
@@ -583,9 +609,11 @@ export default function TransaccionesPage() {
               <Button
                 variant="ghost"
                 size="sm"
+                shape="pill"
                 leftIcon={<Download size={15} />}
                 onClick={handleExportar}
-                disabled={filteredMovimientos.length === 0}
+                loading={exporting}
+                disabled={filteredMovimientos.length === 0 || exporting}
                 title={filteredMovimientos.length === 0
                   ? 'No hay movimientos para exportar'
                   : 'Exportar PDF'}
@@ -595,6 +623,7 @@ export default function TransaccionesPage() {
               <Button
                 variant={activeTab === 'cuotas' ? 'secondary' : 'ghost'}
                 size="sm"
+                shape="pill"
                 leftIcon={<CreditCard size={15} />}
                 className={activeTab === 'cuotas' ? styles.btnTabActive : undefined}
                 onClick={() => setActiveTab(prev => prev === 'cuotas' ? 'historial' : 'cuotas')}
@@ -632,68 +661,72 @@ export default function TransaccionesPage() {
       )}
 
       {activeTab === 'historial' ? (
-        <>
+        <div key="tab-historial" className={styles.tabContent}>
           {/* ── Resumen Unificado (Mobile Strip + Desktop Summary Bar) ── */}
-          <PageSummaryBar
-            mobileVariant="strip"
-            items={[
-              {
-                label: 'Balance del ciclo',
-                value: `${resumen.balance < 0 ? '-' : '+'}${balanceFmt.completo}`,
-                valorCorto: `${resumen.balance < 0 ? '-' : '+'}${balanceFmt.corto}`,
-                highlight: true,
-                tone: resumen.balance < 0 ? 'negative' : 'default',
-                notice: metasInfo
+          {(loading || loadingPeriodo) && !hasLoadedResumen ? (
+            <SummaryBarSkeleton items={3} mobileVariant="strip" />
+          ) : (
+            <PageSummaryBar
+              mobileVariant="strip"
+              items={[
+                {
+                  label: 'Balance del ciclo',
+                  value: `${resumen.balance < 0 ? '-' : '+'}${balanceFmt.completo}`,
+                  valorCorto: `${resumen.balance < 0 ? '-' : '+'}${balanceFmt.corto}`,
+                  highlight: true,
+                  tone: resumen.balance < 0 ? 'negative' : 'default',
+                  notice: metasInfo
+                    ? {
+                        icon: <Target size={13} />,
+                        tooltip: metasInfo.tooltip,
+                        text: renderMetasTexto(metasInfo.textoDesktop, metasInfo.monto),
+                      }
+                    : undefined,
+                },
+                {
+                  label: 'Ingresos',
+                  value: `+${ingresosFmt.completo}`,
+                  valorCorto: `+${ingresosFmt.corto}`,
+                  tone: 'positive',
+                },
+                {
+                  label: 'Egresos',
+                  value: `-${egresosFmt.completo}`,
+                  valorCorto: `-${egresosFmt.corto}`,
+                  tone: 'negative',
+                },
+              ]}
+              mobileItems={[
+                {
+                  label: 'Balance',
+                  value: `${resumen.balance < 0 ? '-' : '+'}${balanceFmt.completo}`,
+                  valorCorto: `${resumen.balance < 0 ? '-' : '+'}${balanceFmt.corto}`,
+                  tone: resumen.balance < 0 ? 'negative' : 'positive',
+                },
+                {
+                  label: 'Ingresos',
+                  value: `+${ingresosFmt.completo}`,
+                  valorCorto: `+${ingresosFmt.corto}`,
+                  tone: 'positive',
+                },
+                {
+                  label: 'Egresos',
+                  value: `-${egresosFmt.completo}`,
+                  valorCorto: `-${egresosFmt.corto}`,
+                  tone: 'negative',
+                },
+              ]}
+              mobileNotice={
+                metasInfo
                   ? {
-                      icon: <Target size={13} />,
+                      icon: <Target size={12} />,
                       tooltip: metasInfo.tooltip,
-                      text: renderMetasTexto(metasInfo.textoDesktop, metasInfo.monto),
+                      text: metasInfo.textoMobile,
                     }
-                  : undefined,
-              },
-              {
-                label: 'Ingresos',
-                value: `+${ingresosFmt.completo}`,
-                valorCorto: `+${ingresosFmt.corto}`,
-                tone: 'positive',
-              },
-              {
-                label: 'Egresos',
-                value: `-${egresosFmt.completo}`,
-                valorCorto: `-${egresosFmt.corto}`,
-                tone: 'negative',
-              },
-            ]}
-            mobileItems={[
-              {
-                label: 'Balance',
-                value: `${resumen.balance < 0 ? '-' : '+'}${balanceFmt.completo}`,
-                valorCorto: `${resumen.balance < 0 ? '-' : '+'}${balanceFmt.corto}`,
-                tone: resumen.balance < 0 ? 'negative' : 'positive',
-              },
-              {
-                label: 'Ingresos',
-                value: `+${ingresosFmt.completo}`,
-                valorCorto: `+${ingresosFmt.corto}`,
-                tone: 'positive',
-              },
-              {
-                label: 'Egresos',
-                value: `-${egresosFmt.completo}`,
-                valorCorto: `-${egresosFmt.corto}`,
-                tone: 'negative',
-              },
-            ]}
-            mobileNotice={
-              metasInfo
-                ? {
-                    icon: <Target size={12} />,
-                    tooltip: metasInfo.tooltip,
-                    text: metasInfo.textoMobile,
-                  }
-                : undefined
-            }
-          />
+                  : undefined
+              }
+            />
+          )}
 
           {/* ── Filter Bar ───────────────────────────────────────────────────── */}
           <FilterBar
@@ -713,13 +746,15 @@ export default function TransaccionesPage() {
                 <AlertCircle size={16} strokeWidth={2.5} />
                 <span>{pendientesIA.length} transacc{pendientesIA.length > 1 ? 'iones' : 'ión'} pendiente{pendientesIA.length > 1 ? 's' : ''} de confirmación IA</span>
               </div>
-              <button 
-                type="button"
-                className={styles.pendientesLink}
+              <Button
+                variant="ghost"
+                size="sm"
+                className={styles.pendientesLinkTone}
+                rightIcon={<ArrowRight size={14} />}
                 onClick={handleViewPendientes}
               >
-                Ver pendientes <ArrowRight size={14} />
-              </button>
+                Ver pendientes
+              </Button>
             </div>
           )}
 
@@ -740,7 +775,14 @@ export default function TransaccionesPage() {
                   modo="general"
                 />
 
-                {grupos.length === 0 ? (
+                {loadError && grupos.length === 0 ? (
+                  <ErrorState
+                    title="No se pudieron cargar tus transacciones."
+                    description={loadError}
+                    onRetry={handleRetryMovimientos}
+                    retrying={loading}
+                  />
+                ) : grupos.length === 0 ? (
                   <EmptyState
                     icon={ArrowLeftRight}
                     title={hasActiveFilters ? 'No se encontraron resultados' : 'Sin movimientos en este ciclo'}
@@ -753,7 +795,7 @@ export default function TransaccionesPage() {
                     onActionClick={hasActiveFilters ? handleClearFilters : openNewTransaccion}
                   />
                 ) : (
-                  <>
+                  <div className={styles.dayGroupsList}>
                     {grupos.map(([fecha, movs]) => (
                       <DayGroup
                         key={fecha}
@@ -783,20 +825,22 @@ export default function TransaccionesPage() {
                         Llegaste al final de las transacciones
                       </div>
                     )}
-                  </>
+                  </div>
                 )}
               </>
             )}
           </div>
 
-        </>
+        </div>
       ) : (
-        <GruposCuotasTab
-          refreshTrigger={cuotasRefreshTrigger}
-          onRefreshNeeded={refresh}
-          onOpenNew={openNewTransaccion}
-          grupoInicialId={grupoInicialId}
-        />
+        <div key="tab-cuotas" className={styles.tabContent}>
+          <GruposCuotasTab
+            refreshTrigger={cuotasRefreshTrigger}
+            onRefreshNeeded={refresh}
+            onOpenNew={openNewTransaccion}
+            grupoInicialId={grupoInicialId}
+          />
+        </div>
       )}
     </div>
   )

@@ -106,6 +106,7 @@ export function DesktopStarfield() {
         viewBox="0 0 900 900"
         preserveAspectRatio="xMidYMid slice"
         fill="none"
+        overflow="visible"
       >
         {DESKTOP_NIGHT_STARS.map((star, idx) => (
           <g

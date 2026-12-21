@@ -10,6 +10,7 @@ export const BanderaArgentina: React.FC<{ className?: string }> = ({ className }
     width="20"
     height="14"
     fill="none"
+    overflow="visible"
     xmlns="http://www.w3.org/2000/svg"
     className={`${styles.flagSvg}${className ? ` ${className}` : ''}`}
     aria-hidden="true"
@@ -33,6 +34,7 @@ export const BanderaUSA: React.FC<{ className?: string }> = ({ className }) => (
     width="20"
     height="14"
     fill="none"
+    overflow="visible"
     xmlns="http://www.w3.org/2000/svg"
     className={`${styles.flagSvg}${className ? ` ${className}` : ''}`}
     aria-hidden="true"

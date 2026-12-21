@@ -235,7 +235,7 @@
   overflow-y: auto;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: safe center;
   padding: 80px 24px 140px; /* space-ok: despeje vertical para dock flotante inferior de controles admin */
   box-sizing: border-box;
 }

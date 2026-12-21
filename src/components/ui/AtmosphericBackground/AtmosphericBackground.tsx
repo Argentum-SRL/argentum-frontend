@@ -52,6 +52,7 @@ function TidalAtmosphereScene() {
         viewBox="0 0 1440 960"
         preserveAspectRatio="xMidYMid slice"
         fill="none"
+        overflow="visible"
       >
         <defs>
           {/* Gradiente principal de las Mareas de Luz */}

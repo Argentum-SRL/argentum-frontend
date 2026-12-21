@@ -87,6 +87,12 @@ export const RULE_DEFS = {
   R49: 'Pie de modal F1: máximo 2 botones y prohibido renderizar un tercer <Button>/<button> hermano de <ModalFooter> en wrappers .formFooter, modalStyles.footer o prop footer={} de <Modal> (salvo DateInput.tsx y TimeInput.tsx)',
   R50: 'Cero bordes visibles (border != none/0 o border-color != transparent) en botones, chips y tarjetas de categorías/subcategorías',
   R51: 'Unificación Global de Botones: 0 usos de shape="rounded" en TSX de producción, prohibido border-radius: var(--control-radius) en .footer de Modal.module.css y prohibido .hasLeftIcon/.hasRightIcon en Button.module.css',
+  R52: 'Prohibición total de imports o referencias a lucide-react en src/**/*.ts y src/**/*.tsx',
+  R53: 'Prohibición de manipular document.body.style.overflow fuera de src/utils/bodyScrollLock.ts (y tests)',
+  R54: 'Prohibición de z-index numérico literal en position: fixed (CSS, exige var(--z-*)) y de zIndex numérico literal >= 10 en estilos inline de TSX',
+  R55: 'Prohibición de justify-content: center sin safe dentro de bloques CSS con scroll (overflow-y: auto|scroll u overflow: auto|scroll)',
+  R56: 'Prohibición de overflow, overflowX u overflowY inline en style={{ ... }} de TSX que pisen la contención CSS',
+  R57: 'Exigencia de overflow="visible" en todo <svg> inline de componentes TSX (excluyendo BalanceCard, SegmentedControl y tests)',
 };
 
 // Eliminar comentarios de CSS para análisis limpio
@@ -162,6 +168,7 @@ export function auditCssFile(filePath, relPath, content) {
     R26: 0, R27: 0, R28: 0, R29: 0, R30: 0, R31: 0,
     R32: 0, R33: 0, R34: 0, R35: 0, R36: 0, R37: 0, R38: 0, R39: 0, R40: 0, R41: 0, R42: 0, R43: 0, R44: 0, R45: 0, R46: 0, R47: 0,
     R48: 0, R49: 0, R50: 0, R51: 0,
+    R52: 0, R53: 0, R54: 0, R55: 0, R56: 0, R57: 0,
   };
 
   const isSegmentedControl = relPath.endsWith('SegmentedControl.module.css');
@@ -756,6 +763,12 @@ export function auditCssFile(filePath, relPath, content) {
 
   // R51 (parte CSS): Unificación Global de Botones en Modal.module.css y Button.module.css
   violations.R51 += checkR51Css(normRel, cleanContent);
+
+  // R54 (parte CSS): Prohibido z-index numérico literal en bloques con position: fixed
+  violations.R54 += checkR54FixedZIndexCss(normRel, content);
+
+  // R55: Prohibido justify-content: center sin safe en bloques CSS scrolleables
+  violations.R55 += checkR55ScrollableSafeCenterCss(normRel, content);
 
   return violations;
 }
@@ -1636,6 +1649,7 @@ export function auditTsxFile(filePath, relPath, content) {
     R26: 0, R27: 0, R28: 0, R29: 0, R30: 0, R31: 0,
     R32: 0, R33: 0, R34: 0, R35: 0, R36: 0, R37: 0, R38: 0, R39: 0, R40: 0, R41: 0, R42: 0, R43: 0, R44: 0, R45: 0, R46: 0, R47: 0,
     R48: 0, R49: 0, R50: 0, R51: 0,
+    R52: 0, R53: 0, R54: 0, R55: 0, R56: 0, R57: 0,
   };
 
   const normRel = relPath.replace(/\\/g, '/');
@@ -2014,6 +2028,13 @@ export function auditTsxFile(filePath, relPath, content) {
 
   // R51 (parte TSX): Prohibido shape="rounded" en TSX de producción
   violations.R51 += checkR51Tsx(filePath, normRel, content);
+
+  // R52–R57 (Bloque 4, Tanda 5): Blindaje automático final de contención, recortes y portales
+  violations.R52 += checkR52LucideReact(filePath, normRel, content);
+  violations.R53 += checkR53BodyScrollOverflow(filePath, normRel, content);
+  violations.R54 += checkR54InlineZIndexTsx(filePath, normRel, content);
+  violations.R56 += checkR56InlineOverflowTsx(filePath, normRel, content);
+  violations.R57 += checkR57InlineSvgOverflowTsx(filePath, normRel, content);
 
   return violations;
 }
@@ -3733,7 +3754,7 @@ function collectFiles(dir) {
         results.push(...collectFiles(fullPath));
       }
     } else if (entry.isFile()) {
-      if (entry.name.endsWith('.css') || entry.name.endsWith('.tsx')) {
+      if (entry.name.endsWith('.css') || entry.name.endsWith('.tsx') || entry.name.endsWith('.ts')) {
         results.push(fullPath);
       }
     }
@@ -4110,6 +4131,335 @@ function checkR51Tsx(filePath, normRel, content) {
   return count;
 }
 
+// ── Reglas R52–R57: Blindaje automático final del Bloque 4 (Tanda 5) ──
+
+function createEmptyViolations() {
+  const out = {};
+  for (const rule of Object.keys(RULE_DEFS)) {
+    out[rule] = 0;
+  }
+  return out;
+}
+
+function isLucideReactSpecifier(spec) {
+  return spec === 'lucide-react' || spec.startsWith('lucide-react/');
+}
+
+// R52: Prohibición total de imports, re-exports, require o import() de lucide-react en .ts/.tsx
+export function checkR52LucideReact(filePath, normRel, content) {
+  if (!content.includes('lucide-react')) return 0;
+  const kind = filePath.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
+  const sf = ts.createSourceFile(filePath, content, ts.ScriptTarget.Latest, true, kind);
+  let count = 0;
+
+  const visit = (node) => {
+    if (ts.isImportDeclaration(node) && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)) {
+      if (isLucideReactSpecifier(node.moduleSpecifier.text)) {
+        count++;
+      }
+    } else if (ts.isExportDeclaration(node) && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)) {
+      if (isLucideReactSpecifier(node.moduleSpecifier.text)) {
+        count++;
+      }
+    } else if (ts.isCallExpression(node) && node.arguments.length > 0) {
+      const firstArg = node.arguments[0];
+      const isRequire = ts.isIdentifier(node.expression) && node.expression.text === 'require';
+      const isDynamicImport = node.expression.kind === ts.SyntaxKind.ImportKeyword;
+      if ((isRequire || isDynamicImport) && ts.isStringLiteral(firstArg) && isLucideReactSpecifier(firstArg.text)) {
+        count++;
+      }
+    } else if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument) && ts.isStringLiteral(node.argument.literal)) {
+      if (isLucideReactSpecifier(node.argument.literal.text)) {
+        count++;
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+
+  visit(sf);
+  return count;
+}
+
+// R53: Prohibición de manipular document.body.style.overflow fuera de src/utils/bodyScrollLock.ts (y tests)
+export function checkR53BodyScrollOverflow(filePath, normRel, content) {
+  const norm = normRel.replace(/\\/g, '/');
+  if (
+    norm.includes('.test.') ||
+    norm.includes('.spec.') ||
+    norm === 'utils/bodyScrollLock.ts' ||
+    norm.endsWith('/utils/bodyScrollLock.ts')
+  ) {
+    return 0;
+  }
+  if (!content.includes('overflow') || !content.includes('body')) return 0;
+
+  const kind = filePath.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
+  const sf = ts.createSourceFile(filePath, content, ts.ScriptTarget.Latest, true, kind);
+  let count = 0;
+
+  const isDocumentBodyStyle = (expr) => {
+    if (!expr || !ts.isPropertyAccessExpression(expr)) return false;
+    if (expr.name.text !== 'style') return false;
+    const bodyExpr = expr.expression;
+    if (!ts.isPropertyAccessExpression(bodyExpr) || bodyExpr.name.text !== 'body') return false;
+    const docExpr = bodyExpr.expression;
+    return ts.isIdentifier(docExpr) && docExpr.text === 'document';
+  };
+
+  const visit = (node) => {
+    if (ts.isPropertyAccessExpression(node) && node.name.text === 'overflow') {
+      if (isDocumentBodyStyle(node.expression)) {
+        count++;
+      }
+    } else if (
+      ts.isElementAccessExpression(node) &&
+      node.argumentExpression &&
+      ts.isStringLiteral(node.argumentExpression) &&
+      node.argumentExpression.text === 'overflow'
+    ) {
+      if (isDocumentBodyStyle(node.expression)) {
+        count++;
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+
+  visit(sf);
+  return count;
+}
+
+// R54 (parte CSS): Prohibido z-index numérico literal en bloques CSS con position: fixed (exige var(--z-*))
+export function checkR54FixedZIndexCss(normRel, content) {
+  let count = 0;
+  const blocks = parseRawCssBlocks(content);
+  const standardKeywords = new Set(['auto', 'inherit', 'initial', 'unset']);
+
+  for (const b of blocks) {
+    const body = b.cleanBody;
+    const isFixed = /(?:^|[;\s])position\s*:\s*fixed(?=[;\s!}]|$)/i.test(body);
+    if (!isFixed) continue;
+
+    const decls = body.split(';');
+    for (const rawDecl of decls) {
+      const decl = rawDecl.trim();
+      if (!decl) continue;
+      const colonIdx = decl.indexOf(':');
+      if (colonIdx === -1) continue;
+      const prop = decl.substring(0, colonIdx).trim().toLowerCase();
+      if (prop !== 'z-index') continue;
+
+      const cleanVal = decl.substring(colonIdx + 1).replace(/!important/gi, '').trim();
+      const isVarZ = /^var\(\s*--z-[a-z0-9-]+\s*\)$/i.test(cleanVal);
+      if (!isVarZ && !standardKeywords.has(cleanVal.toLowerCase())) {
+        count++;
+      }
+    }
+  }
+
+  return count;
+}
+
+// R54 (parte TSX): Prohibido zIndex numérico literal >= 10 en estilos inline o atributos JSX
+export function checkR54InlineZIndexTsx(filePath, normRel, content) {
+  const norm = normRel.replace(/\\/g, '/');
+  if (norm.includes('.test.') || norm.includes('.spec.')) return 0;
+  if (!content.includes('zIndex')) return 0;
+
+  const sf = ts.createSourceFile(filePath, content, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  let count = 0;
+
+  const isHighNumericZIndex = (node) => {
+    if (!node) return false;
+    if (ts.isParenthesizedExpression(node) || ts.isAsExpression(node) || ts.isSatisfiesExpression(node)) {
+      return isHighNumericZIndex(node.expression);
+    }
+    if (ts.isJsxExpression(node)) {
+      return isHighNumericZIndex(node.expression);
+    }
+    if (ts.isNumericLiteral(node)) {
+      const n = Number(node.text);
+      return Number.isFinite(n) && n >= 10;
+    }
+    if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
+      const trimmed = node.text.trim();
+      if (/^var\(\s*--z-[a-z0-9-]+\s*\)$/i.test(trimmed)) return false;
+      if (/^\d+$/.test(trimmed)) {
+        return Number(trimmed) >= 10;
+      }
+      return false;
+    }
+    if (ts.isConditionalExpression(node)) {
+      return isHighNumericZIndex(node.whenTrue) || isHighNumericZIndex(node.whenFalse);
+    }
+    return false;
+  };
+
+  const visit = (node) => {
+    if (ts.isJsxAttribute(node) && node.name && node.name.getText(sf) === 'zIndex' && node.initializer) {
+      if (isHighNumericZIndex(node.initializer)) {
+        count++;
+      }
+    } else if (ts.isPropertyAssignment(node)) {
+      const propName = node.name.getText(sf).replace(/^['"]|['"]$/g, '');
+      if (propName === 'zIndex' && isHighNumericZIndex(node.initializer)) {
+        count++;
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+
+  visit(sf);
+  return count;
+}
+
+// R55: Prohibido justify-content: center sin safe dentro de bloques CSS scrolleables (overflow-y/overflow: auto|scroll)
+export function checkR55ScrollableSafeCenterCss(normRel, content) {
+  let count = 0;
+  const blocks = parseRawCssBlocks(content);
+
+  for (const b of blocks) {
+    const body = b.cleanBody;
+    const hasVerticalScroll =
+      /(?:^|[;\s])overflow-y\s*:\s*(?:auto|scroll)(?=[;\s!}]|$)/i.test(body) ||
+      /(?:^|[;\s])overflow\s*:\s*(?:(?:hidden|clip|visible|auto|scroll)\s+)?(?:auto|scroll)(?=[;\s!}]|$)/i.test(body);
+    if (!hasVerticalScroll) continue;
+
+    const hasUnsafeCenter = /(?:^|[;\s])justify-content\s*:\s*center(?=[;\s!}]|$)/i.test(body);
+    if (hasUnsafeCenter) {
+      count++;
+    }
+  }
+
+  return count;
+}
+
+// R56: Prohibido overflow / overflowX / overflowY inline en style={{ ... }} de TSX
+export function checkR56InlineOverflowTsx(filePath, normRel, content) {
+  const norm = normRel.replace(/\\/g, '/');
+  if (
+    norm.includes('.test.') ||
+    norm.includes('.spec.') ||
+    norm.endsWith('BalanceCard.tsx') ||
+    norm.endsWith('SegmentedControl.tsx')
+  ) {
+    return 0;
+  }
+  if (!/overflow(?:X|Y)?/.test(content)) return 0;
+
+  const sf = ts.createSourceFile(filePath, content, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  let count = 0;
+  const forbiddenProps = new Set(['overflow', 'overflowX', 'overflowY']);
+
+  const inspectStyleExpr = (expr) => {
+    if (!expr) return;
+    if (ts.isParenthesizedExpression(expr) || ts.isAsExpression(expr) || ts.isSatisfiesExpression(expr)) {
+      inspectStyleExpr(expr.expression);
+      return;
+    }
+    if (ts.isConditionalExpression(expr)) {
+      inspectStyleExpr(expr.whenTrue);
+      inspectStyleExpr(expr.whenFalse);
+      return;
+    }
+    if (ts.isObjectLiteralExpression(expr)) {
+      for (const prop of expr.properties) {
+        if (ts.isPropertyAssignment(prop)) {
+          const name = prop.name.getText(sf).replace(/^['"]|['"]$/g, '');
+          if (forbiddenProps.has(name)) {
+            count++;
+          }
+        } else if (ts.isShorthandPropertyAssignment(prop)) {
+          if (forbiddenProps.has(prop.name.text)) {
+            count++;
+          }
+        } else if (ts.isSpreadAssignment(prop)) {
+          inspectStyleExpr(prop.expression);
+        }
+      }
+    }
+  };
+
+  const visit = (node) => {
+    if (
+      ts.isJsxAttribute(node) &&
+      node.name &&
+      node.name.getText(sf) === 'style' &&
+      node.initializer &&
+      ts.isJsxExpression(node.initializer) &&
+      node.initializer.expression
+    ) {
+      inspectStyleExpr(node.initializer.expression);
+    }
+    ts.forEachChild(node, visit);
+  };
+
+  visit(sf);
+  return count;
+}
+
+// R57: Exigir overflow="visible" (o overflow={'visible'}) en todo <svg> inline en TSX
+export function checkR57InlineSvgOverflowTsx(filePath, normRel, content) {
+  const norm = normRel.replace(/\\/g, '/');
+  if (
+    norm.includes('.test.') ||
+    norm.includes('.spec.') ||
+    norm.endsWith('BalanceCard.tsx') ||
+    norm.endsWith('SegmentedControl.tsx')
+  ) {
+    return 0;
+  }
+  if (!content.includes('<svg')) return 0;
+
+  const sf = ts.createSourceFile(filePath, content, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  let count = 0;
+
+  const isVisibleOverflowAttr = (attr) => {
+    if (!attr.initializer) return false;
+    if (ts.isStringLiteral(attr.initializer)) {
+      return attr.initializer.text.trim() === 'visible';
+    }
+    if (ts.isJsxExpression(attr.initializer) && attr.initializer.expression) {
+      const expr = attr.initializer.expression;
+      if (ts.isStringLiteral(expr) || ts.isNoSubstitutionTemplateLiteral(expr)) {
+        return expr.text.trim() === 'visible';
+      }
+    }
+    return false;
+  };
+
+  const visit = (node) => {
+    if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+      if (node.tagName.getText(sf) === 'svg') {
+        let hasOverflowVisible = false;
+        for (const attr of node.attributes.properties) {
+          if (ts.isJsxAttribute(attr) && attr.name && attr.name.getText(sf) === 'overflow') {
+            if (isVisibleOverflowAttr(attr)) {
+              hasOverflowVisible = true;
+              break;
+            }
+          }
+        }
+        if (!hasOverflowVisible) {
+          count++;
+        }
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+
+  visit(sf);
+  return count;
+}
+
+// Analizar archivo TS puro (.ts)
+export function auditTsFile(filePath, relPath, content) {
+  const violations = createEmptyViolations();
+  const normRel = relPath.replace(/\\/g, '/');
+  violations.R52 += checkR52LucideReact(filePath, normRel, content);
+  violations.R53 += checkR53BodyScrollOverflow(filePath, normRel, content);
+  return violations;
+}
+
 // Función principal
 export function runAudit(options = {}) {
   cssFileCache.clear();
@@ -4144,6 +4494,8 @@ export function runAudit(options = {}) {
       fileViolations = auditCssFile(file, relPath, content);
     } else if (file.endsWith('.tsx')) {
       fileViolations = auditTsxFile(file, relPath, content);
+    } else if (file.endsWith('.ts')) {
+      fileViolations = auditTsFile(file, relPath, content);
     } else {
       continue;
     }
@@ -4210,7 +4562,7 @@ function cli() {
   console.log('🛡️  AUDITORÍA DE REGLAS DE DISEÑO UNIFICADO — ARGENTUM');
   console.log('='.repeat(80));
   console.log(`Raíz escaneada: ${rootDir}`);
-  console.log(`Archivos analizados (.css, .tsx): ${filesCount}`);
+  console.log(`Archivos analizados (.css, .ts, .tsx): ${filesCount}`);
   console.log('-'.repeat(80));
 
   // Imprimir conteos totales

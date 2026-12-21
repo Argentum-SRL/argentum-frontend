@@ -54,6 +54,7 @@ const MuestraSerieBarra: React.FC<{ color: string; rayado?: boolean }> = ({
     width="12"
     height="12"
     viewBox="0 0 12 12"
+    overflow="visible"
     aria-hidden="true"
     style={{ flexShrink: 0, borderRadius: 3 }}
   >

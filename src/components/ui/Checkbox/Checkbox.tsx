@@ -68,6 +68,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(({
             height={14}
             viewBox="0 0 14 14"
             fill="none"
+            overflow="visible"
             className={styles.checkIcon}
             aria-hidden="true"
             data-no-animate

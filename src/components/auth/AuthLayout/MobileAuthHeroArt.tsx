@@ -99,6 +99,7 @@ export function MobileAuthHeroArt() {
         viewBox="0 0 400 280"
         preserveAspectRatio="xMidYMid slice"
         fill="none"
+        overflow="visible"
       >
         {NIGHT_SKY_STARS.map((star, idx) => (
           <g

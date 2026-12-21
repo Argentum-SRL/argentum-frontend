@@ -392,6 +392,7 @@ export function ConstellationCanvas({
         viewBox={isMobile ? '0 0 420 740' : '0 0 1000 600'}
         preserveAspectRatio="xMidYMid slice"
         fill="none"
+        overflow="visible"
       >
         {/* ── A. Campo Estelar Discreto Permanente ────────────────────────── */}
         <g id="arg-starfield" opacity={intensity === 'hero' ? 0.95 : 0.78}>
@@ -436,6 +437,7 @@ export function ConstellationCanvas({
           viewBox="90 25 840 490"
           preserveAspectRatio={isTablet ? 'xMidYMid meet' : 'xMaxYMid meet'}
           fill="none"
+          overflow="visible"
         >
           {constellationLayers}
         </svg>

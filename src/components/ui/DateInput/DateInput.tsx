@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, useId } from 'react'
+import React, { useState, useRef, useEffect, useCallback, useMemo, useId } from 'react'
 import { createPortal } from 'react-dom'
 import { format, parse, isValid, getDaysInMonth, startOfDay } from 'date-fns'
 import { es } from 'date-fns/locale/es'
@@ -7,6 +7,7 @@ import { IconButton } from '@/components/ui/IconButton/IconButton'
 import { WheelPicker, type WheelPickerOption } from '@/components/ui/WheelPicker'
 import Modal from '@/components/ui/Modal/Modal'
 import { useAnimatedPresence } from '@/hooks/useAnimatedPresence'
+import { usePopoverPosition } from '@/hooks/usePopoverPosition'
 import { POPOVER_EXIT_MS } from '@/utils/motionTimings'
 import { useDevolverFoco } from '@/hooks/useDevolverFoco'
 import { useViewport } from '@/hooks/useViewport'
@@ -155,57 +156,16 @@ export const DateInput: React.FC<DateInputProps> = ({
     setOpen(false)
   }, [])
 
-  // Calcular posición del popover dinámicamente con useLayoutEffect
-  const calcPosition = useCallback(() => {
-    if (isMobile || !wrapperRef.current || !popoverRef.current) return
-    const wrapperRect = wrapperRef.current.getBoundingClientRect()
-    const popoverRect = popoverRef.current.getBoundingClientRect()
-
-    const popoverHeight = popoverRect.height || 290
-    const popoverWidth = popoverRect.width || 290
-
-    const spaceBelow = window.innerHeight - wrapperRect.bottom - VIEWPORT_MARGIN
-    const spaceAbove = wrapperRect.top - VIEWPORT_MARGIN
-
-    const opensBelow = spaceBelow >= popoverHeight || spaceBelow >= spaceAbove
-    const rawTop = opensBelow
-      ? wrapperRect.bottom + 6
-      : wrapperRect.top - popoverHeight - 6
-    const maxTop = Math.max(VIEWPORT_MARGIN, window.innerHeight - VIEWPORT_MARGIN - popoverHeight)
-    const top = Math.max(VIEWPORT_MARGIN, Math.min(rawTop, maxTop))
-
-    let left = wrapperRect.left
-    if (left + popoverWidth > window.innerWidth - VIEWPORT_MARGIN) {
-      left = window.innerWidth - popoverWidth - VIEWPORT_MARGIN
-    }
-    if (left < VIEWPORT_MARGIN) {
-      left = VIEWPORT_MARGIN
-    }
-
-    popoverRef.current.dataset.placement = opensBelow ? 'bottom' : 'top'
-    popoverRef.current.style.top = `${top}px`
-    popoverRef.current.style.left = `${left}px`
-    popoverRef.current.style.visibility = 'visible'
-  }, [isMobile])
-
-  // Recalcular posición en resize / scroll mientras esté abierto
-  useLayoutEffect(() => {
-    if (!open) return
-
-    const handleWindowChange = () => {
-      calcPosition()
-    }
-
-    calcPosition()
-
-    window.addEventListener('resize', handleWindowChange)
-    window.addEventListener('scroll', calcPosition, { capture: true, passive: true })
-
-    return () => {
-      window.removeEventListener('resize', handleWindowChange)
-      window.removeEventListener('scroll', calcPosition, { capture: true })
-    }
-  }, [open, calcPosition])
+  // Posicionamiento viewport-safe del popover desktop (flip Y, clamp X, maxHeight dinámico)
+  usePopoverPosition({
+    isOpen: shouldRenderPopover && !isMobile,
+    triggerRef: wrapperRef,
+    popoverRef,
+    align: 'start',
+    offset: 6,
+    margin: VIEWPORT_MARGIN,
+    preferredMaxHeight: 360,
+  })
 
   // Cerrar al hacer clic fuera o presionar Escape en desktop
   useEffect(() => {

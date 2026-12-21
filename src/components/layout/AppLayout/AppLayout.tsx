@@ -21,6 +21,8 @@ import { useAuth } from '@/hooks/useAuth'
 import { useTheme } from '@/hooks/useTheme'
 import { useNotificaciones } from '@/hooks/useNotificaciones'
 import { useAnimatedPresence } from '@/hooks/useAnimatedPresence'
+import { useDevolverFoco } from '@/hooks/useDevolverFoco'
+import { PopoverPortal } from '@/components/ui/PopoverPortal/PopoverPortal'
 import { POPOVER_EXIT_MS } from '@/utils/motionTimings'
 import { useViewport } from '@/hooks/useViewport'
 import { PanelNotificacionesContext } from '@/context/PanelNotificacionesContext'
@@ -93,12 +95,15 @@ export default function AppLayout({ children }: AppLayoutProps) {
   const navigate = useNavigate()
   const [isMoreOpen, setIsMoreOpen] = useState(false)
   const [isProfileOpen, setIsProfileOpen] = useState(false)
+  useDevolverFoco(isProfileOpen)
   const {
     shouldRender: shouldRenderProfile,
     isClosing: isClosingProfile,
     onAnimationEnd: onProfileAnimationEnd,
   } = useAnimatedPresence(isProfileOpen, POPOVER_EXIT_MS + 60)
   const profileRef = useRef<HTMLDivElement>(null)
+  const profileBtnRef = useRef<HTMLButtonElement>(null)
+  const profileDropdownRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
   const [desktopScrolled, setDesktopScrolled] = useState(false)
   const [prevPath, setPrevPath] = useState(location.pathname)
@@ -165,12 +170,27 @@ export default function AppLayout({ children }: AppLayoutProps) {
   useEffect(() => {
     if (!isProfileOpen) return
     const handleClickOutside = (e: MouseEvent) => {
-      if (profileRef.current && !profileRef.current.contains(e.target as Node)) {
+      const target = e.target as Node | null
+      if (
+        target &&
+        ((profileRef.current && profileRef.current.contains(target)) ||
+          (profileDropdownRef.current && profileDropdownRef.current.contains(target)))
+      ) {
+        return
+      }
+      setIsProfileOpen(false)
+    }
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
         setIsProfileOpen(false)
       }
     }
     document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
   }, [isProfileOpen])
 
   useEffect(() => {
@@ -512,12 +532,13 @@ export default function AppLayout({ children }: AppLayoutProps) {
           {/* Pill 2: User Profile */}
           <div className={styles.profileWrapper} ref={profileRef}>
             <button
+              ref={profileBtnRef}
               type="button"
               className={styles.profilePill}
               onClick={() => setIsProfileOpen(!isProfileOpen)}
               title={usuario?.nombre ? `${usuario.nombre} (${usuario.email || ''})` : 'Perfil'}
               aria-expanded={isProfileOpen}
-              aria-haspopup="true"
+              aria-haspopup="menu"
               onMouseEnter={() => setHoveredBtn('profile')}
               onMouseLeave={() => setHoveredBtn(null)}
             >
@@ -539,23 +560,29 @@ export default function AppLayout({ children }: AppLayoutProps) {
               />
             </button>
             
-            {shouldRenderProfile && (
-              <div
-                className={styles.profileDropdown}
-                data-placement="bottom"
-                data-closing={isClosingProfile ? 'true' : undefined}
-                onAnimationEnd={onProfileAnimationEnd}
-              >
-                <Link to="/app/perfil" className={styles.dropdownItem} onClick={() => setIsProfileOpen(false)}>
-                  <User size={16} />
-                  <span>Mi perfil</span>
-                </Link>
-                <button type="button" className={styles.dropdownItem} onClick={() => { setIsProfileOpen(false); void logout(); }}>
-                  <LogOut size={16} />
-                  <span>Cerrar sesión</span>
-                </button>
-              </div>
-            )}
+            <PopoverPortal
+              isOpen={shouldRenderProfile && !esCelular}
+              isClosing={isClosingProfile}
+              onAnimationEnd={onProfileAnimationEnd}
+              triggerRef={profileBtnRef}
+              popoverRef={profileDropdownRef}
+              align="end"
+              offset={8}
+              margin={12}
+              preferredMaxHeight={300}
+              portalName="profile-menu"
+              className={styles.profileDropdown}
+              role="menu"
+            >
+              <Link to="/app/perfil" role="menuitem" className={styles.dropdownItem} onClick={() => setIsProfileOpen(false)}>
+                <User size={16} />
+                <span>Mi perfil</span>
+              </Link>
+              <button type="button" role="menuitem" className={styles.dropdownItem} onClick={() => { setIsProfileOpen(false); void logout(); }}>
+                <LogOut size={16} />
+                <span>Cerrar sesión</span>
+              </button>
+            </PopoverPortal>
           </div>
         </div>
       </header>

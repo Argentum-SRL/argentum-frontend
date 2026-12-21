@@ -557,6 +557,16 @@ describe('systemTheme — sincronización de barras del sistema en móviles y PW
 
   it('garantiza difuminado edge-to-edge fijo (iOS 18/26 Liquid Glass y Android) por encima de cards en pantallas verificadas (§16.7)', () => {
     const read = (relPath: string) => fs.readFileSync(path.resolve(process.cwd(), relPath), 'utf-8')
+    const tokensCss = read('src/styles/tokens.css')
+    const resolveZ = (block: string | undefined): number => {
+      if (!block) return 0
+      const varMatch = block.match(/z-index:\s*var\((--z-[a-z0-9-]+)\)/)
+      if (varMatch) {
+        const tokenDef = tokensCss.match(new RegExp(`${varMatch[1]}\\s*:\\s*(\\d+)`))
+        return Number(tokenDef?.[1] ?? 0)
+      }
+      return Number(block.match(/z-index:\s*(\d+)/)?.[1] ?? 0)
+    }
 
     // 1. AuthLayout móvil (pantalla bicolor: hero --auth-hero-bg arriba, hoja --surface abajo)
     const authTsx = read('src/components/auth/AuthLayout/AuthLayout.tsx')
@@ -575,7 +585,7 @@ describe('systemTheme — sincronización de barras del sistema en móviles y PW
     expect(topBlendMatch?.[1]).toContain('top: var(--alto-sin-conexion, 0px);')
     expect(topBlendMatch?.[1]).toContain('pointer-events: none;')
     expect(topBlendMatch?.[1]).toContain('transition: none;')
-    const topBlendZ = Number(topBlendMatch?.[1].match(/z-index:\s*(\d+)/)?.[1] ?? 0)
+    const topBlendZ = resolveZ(topBlendMatch?.[1])
     expect(topBlendZ).toBeGreaterThanOrEqual(20)
     expect(topBlendZ).toBeLessThan(50)
     expect(authCss).toMatch(/\.mobileHeroTopBlend::before\s*\{[^}]*height:\s*max\(2px,\s*env\(safe-area-inset-top,\s*0px\)\)/s)
@@ -591,7 +601,7 @@ describe('systemTheme — sincronización de barras del sistema en móviles y PW
     expect(bottomBlendMatch?.[1]).toContain('background-color: var(--surface);')
     expect(bottomBlendMatch?.[1]).toContain('pointer-events: none;')
     expect(bottomBlendMatch?.[1]).toContain('transition: none;')
-    const bottomBlendZ = Number(bottomBlendMatch?.[1].match(/z-index:\s*(\d+)/)?.[1] ?? 0)
+    const bottomBlendZ = resolveZ(bottomBlendMatch?.[1])
     expect(bottomBlendZ).toBeGreaterThanOrEqual(20)
     expect(bottomBlendZ).toBeLessThan(50)
     expect(authCss).toMatch(/\.mobileSheetBottomBlend::before\s*\{[^}]*linear-gradient/s)
@@ -616,8 +626,8 @@ describe('systemTheme — sincronización de barras del sistema en móviles y PW
     expect(topVigMatch?.[1]).toContain('pointer-events: none;')
     expect(bottomVigMatch?.[1]).toContain('transition: none;')
     expect(bottomVigMatch?.[1]).toContain('pointer-events: none;')
-    const topVigZ = Number(topVigMatch?.[1].match(/z-index:\s*(\d+)/)?.[1] ?? 0)
-    const bottomVigZ = Number(bottomVigMatch?.[1].match(/z-index:\s*(\d+)/)?.[1] ?? 0)
+    const topVigZ = resolveZ(topVigMatch?.[1])
+    const bottomVigZ = resolveZ(bottomVigMatch?.[1])
     expect(topVigZ).toBeGreaterThan(10)
     expect(topVigZ).toBeLessThan(50)
     expect(bottomVigZ).toBeGreaterThan(10)
@@ -652,7 +662,7 @@ describe('systemTheme — sincronización de barras del sistema en móviles y PW
     expect(dashTopMatch?.[1]).toContain('top: var(--alto-sin-conexion, 0px);')
     expect(dashTopMatch?.[1]).toContain('pointer-events: none;')
     expect(dashTopMatch?.[1]).toContain('transition: none;')
-    const dashTopZ = Number(dashTopMatch?.[1].match(/z-index:\s*(\d+)/)?.[1] ?? 0)
+    const dashTopZ = resolveZ(dashTopMatch?.[1])
     expect(dashTopZ).toBeGreaterThanOrEqual(20)
     expect(dashTopZ).toBeLessThan(50)
     expect(dashParte1).toMatch(/\.mobileHeroTopBlend::before\s*\{[^}]*height:\s*max\(2px,\s*env\(safe-area-inset-top,\s*0px\)\)/s)

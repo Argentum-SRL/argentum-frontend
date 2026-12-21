@@ -128,13 +128,23 @@
   max-height: 260px;
   padding: 0;
   box-sizing: border-box;
+  visibility: hidden;
   transform-origin: top center;
   animation: argentumPopoverIn var(--motion-popover) var(--ease-out);
+}
+
+.pickerPanel[data-placement="top"] {
+  transform-origin: bottom center;
+  animation: argentumPopoverInUp var(--motion-popover) var(--ease-out);
 }
 
 .pickerPanel[data-closing="true"] {
   pointer-events: none;
   animation: argentumPopoverOut var(--motion-popover-exit) var(--ease-out) forwards;
+}
+
+.pickerPanel[data-placement="top"][data-closing="true"] {
+  animation: argentumPopoverOutUp var(--motion-popover-exit) var(--ease-out) forwards;
 }
 
 :global([data-theme="dark"]) .pickerPanel,
@@ -156,9 +166,14 @@
   min-height: 0;
   overflow-y: auto;
   overflow-x: clip;
+  scrollbar-width: none;
   padding: 12px var(--space-xs);
   scroll-padding-block: var(--scroll-fade-v-sm);
   box-sizing: border-box;
+}
+
+.pickerPanel .pickerOptionsList::-webkit-scrollbar {
+  display: none;
 }
 
 .pickerOption {

@@ -427,7 +427,7 @@
   );
   pointer-events: none;
   transition: none;
-  z-index: 20;
+  z-index: var(--z-blend);
 }
 
 .mobileHeroTopBlend::before {
@@ -470,7 +470,7 @@
   background-color: var(--surface);
   pointer-events: none;
   transition: none;
-  z-index: 20;
+  z-index: var(--z-blend);
 }
 
 .mobileSheetBottomBlend::before {

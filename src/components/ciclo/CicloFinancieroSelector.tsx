@@ -1,9 +1,10 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { Calendar, Landmark, Clock, Check, AlertCircle, ChevronDown } from '@/components/ui/icons'
 import { LunarLoader, Modal, WheelPicker, type WheelPickerOption } from '@/components/ui'
 import { useViewport } from '@/hooks/useViewport'
 import { useAnimatedPresence } from '@/hooks/useAnimatedPresence'
+import { usePopoverPosition } from '@/hooks/usePopoverPosition'
 import { useScrollFade } from '@/hooks/useScrollFade'
 import { POPOVER_EXIT_MS } from '@/utils/motionTimings'
 import { getPreviewFechaCobro } from '@/services/onboarding.service'
@@ -179,50 +180,16 @@ export const CicloFinancieroSelector: React.FC<Props> = ({
 
   const selectedOtherOption = OTHER_BUSINESS_OPTIONS.find((o) => o.value === valor)
 
-  const updatePanelPosition = useCallback(() => {
-    if (isMobile || !otherRowRef.current || !panelElRef.current) return
-    const rect = otherRowRef.current.getBoundingClientRect()
-    const panelHeight = Math.min(OTHER_BUSINESS_OPTIONS.length * 42 + 16, 260)
-    const spaceBelow = window.innerHeight - rect.bottom
-    const top =
-      spaceBelow >= panelHeight || spaceBelow >= rect.top
-        ? rect.bottom + 4
-        : Math.max(8, rect.top - panelHeight - 4)
-
-    let left = rect.left
-    const panelWidth = Math.max(rect.width, 240)
-    if (left + panelWidth > window.innerWidth - 8) {
-      left = window.innerWidth - panelWidth - 8
-    }
-    if (left < 8) left = 8
-
-    panelElRef.current.style.top = `${top}px`
-    panelElRef.current.style.left = `${left}px`
-    panelElRef.current.style.width = `${rect.width}px`
-  }, [isMobile])
-
-  const panelRefCallback = useCallback(
-    (node: HTMLDivElement | null) => {
-      panelElRef.current = node
-      if (node) {
-        updatePanelPosition()
-      }
-    },
-    [updatePanelPosition]
-  )
-
-  useEffect(() => {
-    if (!isPickerOpen) return
-    const handleScrollOrResize = () => {
-      updatePanelPosition()
-    }
-    window.addEventListener('resize', handleScrollOrResize)
-    window.addEventListener('scroll', handleScrollOrResize, true)
-    return () => {
-      window.removeEventListener('resize', handleScrollOrResize)
-      window.removeEventListener('scroll', handleScrollOrResize, true)
-    }
-  }, [isPickerOpen, updatePanelPosition])
+  usePopoverPosition({
+    isOpen: shouldRenderPickerPanel && !isMobile,
+    triggerRef: otherRowRef,
+    popoverRef: panelElRef,
+    align: 'match-trigger',
+    offset: 4,
+    margin: 8,
+    minWidth: 240,
+    preferredMaxHeight: 260,
+  })
 
   useEffect(() => {
     if (!isPickerOpen) return
@@ -384,8 +351,9 @@ export const CicloFinancieroSelector: React.FC<Props> = ({
             )}
             {!isMobile && shouldRenderPickerPanel && typeof document !== 'undefined' && createPortal(
               <div
-                ref={panelRefCallback}
+                ref={panelElRef}
                 className={styles.pickerPanel}
+                data-portal="ciclo-picker"
                 data-closing={isClosingPickerPanel ? 'true' : undefined}
                 onAnimationEnd={onPickerPanelAnimationEnd}
               >

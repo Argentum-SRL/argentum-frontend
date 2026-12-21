@@ -127,10 +127,13 @@
 
 .optionContent {
   flex: 1;
+  min-width: 0;
 }
 
 .walletDropdownSelectContainer {
   margin-top: var(--space-md);
+  width: 100%;
+  min-width: 0;
 }
 
 .selectAllBtn {

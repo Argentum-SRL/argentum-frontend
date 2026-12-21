@@ -347,7 +347,7 @@ export type AtmosphericLoadingProps = LunarLoadingProps
 export function AtmosphericLoading({
   text = 'Cada ciclo cuenta.',
   fullScreen = true,
-  zIndex = 50,
+  zIndex = 'var(--z-floating)',
   className,
   style,
 }: AtmosphericLoadingProps) {

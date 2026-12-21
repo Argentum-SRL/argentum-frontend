@@ -4,6 +4,10 @@ import { AlertCircle, RefreshCw, ChevronDown } from '@/components/ui/icons'
 import { EmptyState, LoQueSeRepiteSkeleton, Skeleton, Button, Collapsible } from '@/components/ui'
 import { Inbox } from 'lucide-react'
 import { getErrorMessage } from '@/utils/errorMessages'
+import { useAnimatedPresence } from '@/hooks/useAnimatedPresence'
+import { useDevolverFoco } from '@/hooks/useDevolverFoco'
+import { PopoverPortal } from '@/components/ui/PopoverPortal/PopoverPortal'
+import { POPOVER_EXIT_MS } from '@/utils/motionTimings'
 import patronesService from '@/services/patrones.service'
 import type {
   PatronesResumen,
@@ -27,6 +31,102 @@ import { useTituloPagina } from '@/hooks/useTituloPagina'
 interface MoverOpcion {
   caja: 'fijo' | 'costumbre' | 'dia_a_dia'
   titulo: string
+}
+
+interface MoverMenuButtonProps {
+  isOpen: boolean
+  disabled: boolean
+  opciones: MoverOpcion[]
+  onToggle: () => void
+  onClose: () => void
+  onSelect: (caja: 'fijo' | 'costumbre' | 'dia_a_dia') => void
+}
+
+const MoverMenuButton: React.FC<MoverMenuButtonProps> = ({
+  isOpen,
+  disabled,
+  opciones,
+  onToggle,
+  onClose,
+  onSelect,
+}) => {
+  const wrapperRef = useRef<HTMLDivElement>(null)
+  const popoverRef = useRef<HTMLDivElement>(null)
+  useDevolverFoco(isOpen)
+  const { shouldRender, isClosing, onAnimationEnd } = useAnimatedPresence(
+    isOpen,
+    POPOVER_EXIT_MS + 60
+  )
+
+  useEffect(() => {
+    if (!isOpen) return
+    const handleClickOutside = (e: MouseEvent) => {
+      const target = e.target as Node | null
+      if (
+        target &&
+        ((wrapperRef.current && wrapperRef.current.contains(target)) ||
+          (popoverRef.current && popoverRef.current.contains(target)))
+      ) {
+        return
+      }
+      onClose()
+    }
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose()
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [isOpen, onClose])
+
+  return (
+    <div ref={wrapperRef} className={styles.moverWrapper}>
+      <Button
+        variant="secondary"
+        size="sm"
+        shape="pill"
+        disabled={disabled}
+        aria-haspopup="menu"
+        aria-expanded={isOpen}
+        rightIcon={<ChevronDown size={14} />}
+        onClick={onToggle}
+      >
+        {TEXTOS.BOTONES.MOVER}
+      </Button>
+
+      <PopoverPortal
+        isOpen={shouldRender}
+        isClosing={isClosing}
+        onAnimationEnd={onAnimationEnd}
+        triggerRef={wrapperRef}
+        popoverRef={popoverRef}
+        align="start"
+        offset={6}
+        margin={12}
+        preferredMaxHeight={260}
+        portalName="mover-patron"
+        className={styles.moverPopover}
+        role="menu"
+      >
+        {opciones.map((opt) => (
+          <button
+            key={opt.caja}
+            type="button"
+            role="menuitem"
+            className={styles.moverOption}
+            onClick={() => onSelect(opt.caja)}
+          >
+            {opt.titulo}
+          </button>
+        ))}
+      </PopoverPortal>
+    </div>
+  )
 }
 
 export const LoQueSeRepitePage: React.FC = () => {
@@ -80,27 +180,9 @@ export const LoQueSeRepitePage: React.FC = () => {
     }
   }, [loadData])
 
-  // Cerrar popover de mover al clickear afuera
-  useEffect(() => {
-    if (!menuMoverAbierto) return
-    const handleClickOutside = (e: MouseEvent) => {
-      const target = e.target as HTMLElement
-      if (!target.closest(`.${styles.moverWrapper}`)) {
-        setMenuMoverAbierto(null)
-      }
-    }
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setMenuMoverAbierto(null)
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside)
-    document.addEventListener('keydown', handleKeyDown)
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside)
-      document.removeEventListener('keydown', handleKeyDown)
-    }
-  }, [menuMoverAbierto])
+  const closeMenuMover = useCallback(() => {
+    setMenuMoverAbierto(null)
+  }, [])
 
   // Manejo de la decisión "Es así" (confirmar)
   const handleConfirmar = async (clave_item: string) => {
@@ -461,38 +543,18 @@ export const LoQueSeRepitePage: React.FC = () => {
                               {TEXTOS.BOTONES.DESCARTAR}
                             </Button>
 
-                            <div className={styles.moverWrapper}>
-                              <Button
-                                variant="secondary"
-                                size="sm"
-                                shape="pill"
-                                disabled={isBusy}
-                                rightIcon={<ChevronDown size={14} />}
-                                onClick={() =>
-                                  setMenuMoverAbierto((prev) =>
-                                    prev === item.clave_item ? null : item.clave_item
-                                  )
-                                }
-                              >
-                                {TEXTOS.BOTONES.MOVER}
-                              </Button>
-
-                              {menuMoverAbierto === item.clave_item && (
-                                <div className={styles.moverPopover} role="menu">
-                                  {getOpcionesMover(item.caja).map((opt) => (
-                                    <button
-                                      key={opt.caja}
-                                      type="button"
-                                      role="menuitem"
-                                      className={styles.moverOption}
-                                      onClick={() => void handleMover(item.clave_item, opt.caja)}
-                                    >
-                                      {opt.titulo}
-                                    </button>
-                                  ))}
-                                </div>
-                              )}
-                            </div>
+                            <MoverMenuButton
+                              isOpen={menuMoverAbierto === item.clave_item}
+                              disabled={isBusy}
+                              opciones={getOpcionesMover(item.caja)}
+                              onToggle={() =>
+                                setMenuMoverAbierto((prev) =>
+                                  prev === item.clave_item ? null : item.clave_item
+                                )
+                              }
+                              onClose={closeMenuMover}
+                              onSelect={(caja) => void handleMover(item.clave_item, caja)}
+                            />
                           </>
                         ) : (
                           <Button
@@ -580,38 +642,18 @@ export const LoQueSeRepitePage: React.FC = () => {
                               {TEXTOS.BOTONES.DESCARTAR}
                             </Button>
 
-                            <div className={styles.moverWrapper}>
-                              <Button
-                                variant="secondary"
-                                size="sm"
-                                shape="pill"
-                                disabled={isBusy}
-                                rightIcon={<ChevronDown size={14} />}
-                                onClick={() =>
-                                  setMenuMoverAbierto((prev) =>
-                                    prev === item.clave_item ? null : item.clave_item
-                                  )
-                                }
-                              >
-                                {TEXTOS.BOTONES.MOVER}
-                              </Button>
-
-                              {menuMoverAbierto === item.clave_item && (
-                                <div className={styles.moverPopover} role="menu">
-                                  {getOpcionesMover(item.caja).map((opt) => (
-                                    <button
-                                      key={opt.caja}
-                                      type="button"
-                                      role="menuitem"
-                                      className={styles.moverOption}
-                                      onClick={() => void handleMover(item.clave_item, opt.caja)}
-                                    >
-                                      {opt.titulo}
-                                    </button>
-                                  ))}
-                                </div>
-                              )}
-                            </div>
+                            <MoverMenuButton
+                              isOpen={menuMoverAbierto === item.clave_item}
+                              disabled={isBusy}
+                              opciones={getOpcionesMover(item.caja)}
+                              onToggle={() =>
+                                setMenuMoverAbierto((prev) =>
+                                  prev === item.clave_item ? null : item.clave_item
+                                )
+                              }
+                              onClose={closeMenuMover}
+                              onSelect={(caja) => void handleMover(item.clave_item, caja)}
+                            />
                           </>
                         ) : (
                           <Button
@@ -699,38 +741,18 @@ export const LoQueSeRepitePage: React.FC = () => {
                               {TEXTOS.BOTONES.DESCARTAR}
                             </Button>
 
-                            <div className={styles.moverWrapper}>
-                              <Button
-                                variant="secondary"
-                                size="sm"
-                                shape="pill"
-                                disabled={isBusy}
-                                rightIcon={<ChevronDown size={14} />}
-                                onClick={() =>
-                                  setMenuMoverAbierto((prev) =>
-                                    prev === item.clave_item ? null : item.clave_item
-                                  )
-                                }
-                              >
-                                {TEXTOS.BOTONES.MOVER}
-                              </Button>
-
-                              {menuMoverAbierto === item.clave_item && (
-                                <div className={styles.moverPopover} role="menu">
-                                  {getOpcionesMover(item.caja).map((opt) => (
-                                    <button
-                                      key={opt.caja}
-                                      type="button"
-                                      role="menuitem"
-                                      className={styles.moverOption}
-                                      onClick={() => void handleMover(item.clave_item, opt.caja)}
-                                    >
-                                      {opt.titulo}
-                                    </button>
-                                  ))}
-                                </div>
-                              )}
-                            </div>
+                            <MoverMenuButton
+                              isOpen={menuMoverAbierto === item.clave_item}
+                              disabled={isBusy}
+                              opciones={getOpcionesMover(item.caja)}
+                              onToggle={() =>
+                                setMenuMoverAbierto((prev) =>
+                                  prev === item.clave_item ? null : item.clave_item
+                                )
+                              }
+                              onClose={closeMenuMover}
+                              onSelect={(caja) => void handleMover(item.clave_item, caja)}
+                            />
                           </>
                         ) : (
                           <Button

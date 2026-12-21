@@ -301,22 +301,30 @@
   right: 4px;
 }
 
-/* ── Popovers (Dropdowns) ─────────────────────────────── */
+/* ── Popovers (Dropdowns portalizados a document.body) ── */
 .popover {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 0;
+  position: fixed;
+  display: flex;
+  flex-direction: column;
   background: var(--surface-elevated);
   border-radius: 14px;
   box-shadow: var(--elevation-md);
   border: none;
   padding: 12px;
-  z-index: var(--z-dropdown);
+  z-index: var(--z-popover-top);
   min-width: min(220px, 100%);
-  max-width: 340px;
+  max-width: min(340px, calc(100% - 24px));
+  overflow-y: auto;
+  overflow-x: clip;
+  scrollbar-width: none;
+  visibility: hidden;
   transform-origin: top left;
   animation: argentumPopoverIn var(--motion-popover) var(--ease-out);
   box-sizing: border-box;
+}
+
+.popover::-webkit-scrollbar {
+  display: none;
 }
 
 :global([data-theme="dark"]) .popover,
@@ -324,15 +332,18 @@
   box-shadow: var(--elevation-lg);
 }
 
+.popover[data-placement="top"] {
+  transform-origin: bottom left;
+  animation: argentumPopoverInUp var(--motion-popover) var(--ease-out);
+}
+
 .popover[data-closing="true"] {
   pointer-events: none;
   animation: argentumPopoverOut var(--motion-popover-exit) var(--ease-out) forwards;
 }
 
-.popover.popoverRight {
-  left: auto;
-  right: 0;
-  transform-origin: top right;
+.popover[data-placement="top"][data-closing="true"] {
+  animation: argentumPopoverOutUp var(--motion-popover-exit) var(--ease-out) forwards;
 }
 
 .popoverTitleRow {
@@ -360,6 +371,8 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  flex: 1;
+  min-height: 0;
 }
 
 .popoverSearchBox {
@@ -414,10 +427,18 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
+  flex: 1;
+  min-height: 0;
   max-height: 250px;
   overflow-y: auto;
+  overflow-x: clip;
+  scrollbar-width: none;
   padding: 12px 2px 12px 0;
   scroll-padding-block: 12px;
+}
+
+.popoverList::-webkit-scrollbar {
+  display: none;
 }
 
 @media (min-width: 768px) {

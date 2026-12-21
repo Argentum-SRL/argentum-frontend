@@ -907,7 +907,7 @@
     background-color: var(--page);
     pointer-events: none;
     transition: none;
-    z-index: 30;
+    z-index: var(--z-blend);
   }
 
   .mobileBottomBlend::before {

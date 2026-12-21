@@ -16,10 +16,6 @@
   outline-offset: 2px;
 }
 
-.wc.wcMenuOpen {
-  z-index: var(--z-sticky);
-}
-
 .archived {
   filter: grayscale(0.8) opacity(0.6);
   transition: filter var(--motion-sheet) var(--ease-out);
@@ -209,20 +205,26 @@
   background: var(--on-dark-text);
 }
 
-/* ── Dropdown ─────────────────────────────────────────────────────────────── */
+/* ── Dropdown (portalizado a document.body) ──────────────────────────────── */
 .dropdown {
-  position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
+  position: fixed;
   background: var(--surface-elevated);
   border-radius: 12px;
   box-shadow: var(--elevation-md);
   border: none;
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: clip;
+  scrollbar-width: none;
   min-width: 148px;
   z-index: var(--z-popover-top);
+  visibility: hidden;
   transform-origin: top right;
   animation: argentumPopoverIn var(--motion-popover) var(--ease-out);
+  box-sizing: border-box;
+}
+
+.dropdown::-webkit-scrollbar {
+  display: none;
 }
 
 :global([data-theme="dark"]) .dropdown,
@@ -231,9 +233,18 @@
   box-shadow: var(--elevation-lg);
 }
 
+.dropdown[data-placement="top"] {
+  transform-origin: bottom right;
+  animation: argentumPopoverInUp var(--motion-popover) var(--ease-out);
+}
+
 .dropdown[data-closing="true"] {
   pointer-events: none;
   animation: argentumPopoverOut var(--motion-popover-exit) var(--ease-out) forwards;
+}
+
+.dropdown[data-placement="top"][data-closing="true"] {
+  animation: argentumPopoverOutUp var(--motion-popover-exit) var(--ease-out) forwards;
 }
 
 .dropdownItem {

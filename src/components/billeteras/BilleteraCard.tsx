@@ -14,6 +14,8 @@ import {
 import { esPlazoFijo, nombreCuenta, tipoDeCuenta } from '@/lib/utils/cuentas.utils'
 import { formatMonto, formatMontoCorto } from '@/utils/format'
 import { useAnimatedPresence } from '@/hooks/useAnimatedPresence'
+import { useDevolverFoco } from '@/hooks/useDevolverFoco'
+import { PopoverPortal } from '@/components/ui/PopoverPortal/PopoverPortal'
 import { POPOVER_EXIT_MS } from '@/utils/motionTimings'
 import { IconButton, MontoFit } from '@/components/ui'
 import styles from './BilleteraCard.module.css'
@@ -64,6 +66,7 @@ const BilleteraCard = memo(({
 }: BilleteraCardProps) => {
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
+  useDevolverFoco(menuOpen)
   const {
     shouldRender: shouldRenderMenu,
     isClosing: isClosingMenu,
@@ -72,6 +75,7 @@ const BilleteraCard = memo(({
   const [logoErr, setLogoErr] = useState(false)
   const kebabRef = useRef<HTMLDivElement>(null)
   const kebabBtnRef = useRef<HTMLButtonElement>(null)
+  const dropdownRef = useRef<HTMLDivElement>(null)
   const overlayBtnRef = useRef<HTMLButtonElement>(null)
   const suppressNextOverlayClickRef = useRef(false)
 
@@ -122,7 +126,11 @@ const BilleteraCard = memo(({
     if (!menuOpen) return
     const handlePointerDown = (e: PointerEvent) => {
       const target = e.target as Node | null
-      if (kebabRef.current && target && kebabRef.current.contains(target)) {
+      if (
+        target &&
+        ((kebabRef.current && kebabRef.current.contains(target)) ||
+          (dropdownRef.current && dropdownRef.current.contains(target)))
+      ) {
         return
       }
       if (overlayBtnRef.current && target === overlayBtnRef.current) {
@@ -347,13 +355,20 @@ const BilleteraCard = memo(({
               </span>
             </IconButton>
 
-            {shouldRenderMenu && (
-              <div
-                className={styles.dropdown}
-                role="menu"
-                data-closing={isClosingMenu ? 'true' : undefined}
-                onAnimationEnd={onMenuAnimationEnd}
-              >
+            <PopoverPortal
+              isOpen={shouldRenderMenu}
+              isClosing={isClosingMenu}
+              onAnimationEnd={onMenuAnimationEnd}
+              triggerRef={kebabBtnRef}
+              popoverRef={dropdownRef}
+              align="end"
+              offset={6}
+              margin={12}
+              preferredMaxHeight={300}
+              portalName="billetera-menu"
+              className={styles.dropdown}
+              role="menu"
+            >
                 {junta ? (
                   <button type="button" className={styles.dropdownItem} role="menuitem"
                     onClick={(e) => {
@@ -439,8 +454,7 @@ const BilleteraCard = memo(({
                     )}
                   </>
                 )}
-              </div>
-            )}
+            </PopoverPortal>
           </div>
           )}
         </div>

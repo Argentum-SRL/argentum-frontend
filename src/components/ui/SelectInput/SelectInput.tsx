@@ -5,6 +5,7 @@ import { IconButton } from '@/components/ui/IconButton/IconButton'
 import Modal from '@/components/ui/Modal/Modal'
 import { useViewport } from '@/hooks/useViewport'
 import { useAnimatedPresence } from '@/hooks/useAnimatedPresence'
+import { usePopoverPosition } from '@/hooks/usePopoverPosition'
 import { POPOVER_EXIT_MS } from '@/utils/motionTimings'
 import { useScrollFade } from '@/hooks/useScrollFade'
 import styles from './SelectInput.module.css'
@@ -102,50 +103,17 @@ export const SelectInput: React.FC<SelectInputProps> = ({
     })
   }, [options, searchable, searchQuery])
 
-  const updatePosition = useCallback(() => {
-    if (isMobile || !wrapperRef.current || !panelElRef.current) return
-    const rect = wrapperRef.current.getBoundingClientRect()
-    const extraSearchHeight = searchable ? 44 : 0
-    const panelHeight = Math.min(filteredOptions.length * 44 + 8 + extraSearchHeight, 320)
-    const spaceBelow = window.innerHeight - rect.bottom
-    const spaceAbove = rect.top
-    const opensBelow = spaceBelow >= panelHeight || spaceBelow >= spaceAbove
-    const top = opensBelow
-      ? rect.bottom + 4
-      : Math.max(8, rect.top - panelHeight - 4)
-
-    let left = rect.left
-    const panelWidth = Math.max(rect.width, 200)
-    if (left + panelWidth > window.innerWidth - 8) {
-      left = window.innerWidth - panelWidth - 8
-    }
-    if (left < 8) left = 8
-
-    panelElRef.current.dataset.placement = opensBelow ? 'bottom' : 'top'
-    panelElRef.current.style.top = `${top}px`
-    panelElRef.current.style.left = `${left}px`
-    panelElRef.current.style.width = `${panelWidth}px`
-  }, [isMobile, filteredOptions.length, searchable])
-
-  const panelRef = useCallback((node: HTMLDivElement | null) => {
-    panelElRef.current = node
-    if (node) {
-      updatePosition()
-    }
-  }, [updatePosition])
-
-  useEffect(() => {
-    if (!open) return
-    const handleScrollOrResize = () => {
-      updatePosition()
-    }
-    window.addEventListener('resize', handleScrollOrResize)
-    window.addEventListener('scroll', handleScrollOrResize, true)
-    return () => {
-      window.removeEventListener('resize', handleScrollOrResize)
-      window.removeEventListener('scroll', handleScrollOrResize, true)
-    }
-  }, [open, updatePosition])
+  usePopoverPosition({
+    isOpen: shouldRenderPanel && !isMobile,
+    triggerRef: wrapperRef,
+    popoverRef: panelElRef,
+    align: 'match-trigger',
+    offset: 4,
+    margin: 8,
+    minWidth: 200,
+    preferredMaxHeight: 320,
+    recalcKey: filteredOptions.length,
+  })
 
   useEffect(() => {
     if (!open) return
@@ -413,8 +381,9 @@ export const SelectInput: React.FC<SelectInputProps> = ({
     </Modal>
   ) : shouldRenderPanel && typeof document !== 'undefined' ? createPortal(
     <div
-      ref={panelRef}
+      ref={panelElRef}
       className={styles.panel}
+      data-portal="select-input"
       data-closing={isClosingPanel ? 'true' : undefined}
       onAnimationEnd={onPanelAnimationEnd}
     >

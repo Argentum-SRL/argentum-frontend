@@ -1,6 +1,6 @@
 import { useState, useMemo, useRef } from 'react';
 import { useScrollFade } from '@/hooks/useScrollFade';
-import { EmptyState } from '@/components/ui';
+import { Button, EmptyState } from '@/components/ui';
 import {
   Transfer,
   Search,
@@ -265,20 +265,20 @@ export function IconPlayground() {
           </div>
 
           <div className={styles.bannerActions}>
-            <button
-              type="button"
+            <Button
+              variant="primary"
+              size="sm"
               onClick={() => setReplayTrigger((prev) => prev + 1)}
-              className={styles.replayBtn}
             >
               Replay Global (Disparar Todos)
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant={forceReducedMotion ? 'primary' : 'secondary'}
+              size="sm"
               onClick={() => setForceReducedMotion((prev) => !prev)}
-              className={`${styles.motionToggleBtn} ${forceReducedMotion ? styles.motionToggleBtnActive : ''}`}
             >
               {forceReducedMotion ? 'Reduced Motion: ON' : 'Reduced Motion: OFF'}
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -399,14 +399,15 @@ export function IconPlayground() {
                 </div>
 
                 {/* Parent Hover Live Test Button */}
-                <button
-                  type="button"
-                  className={styles.testBtn}
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  fullWidth
+                  leftIcon={<IconComp size={16} strokeWidth={iconStroke} />}
                   title="Hover sobre todo este botón dispara la animación del icono automáticamente sin hooks locales"
                 >
-                  <IconComp size={16} strokeWidth={iconStroke} className={styles.testBtnIcon} />
-                  <span>Probar en Botón (Parent Hover)</span>
-                </button>
+                  Probar en Botón (Parent Hover)
+                </Button>
               </div>
             </div>
           );

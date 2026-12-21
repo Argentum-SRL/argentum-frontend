@@ -494,15 +494,15 @@ export default function PresupuestoDetailModal({
                     <span className={styles.noPeriodTitle}>Sin ciclo activo</span>
                     <p className={styles.noPeriodDesc}>El período anterior finalizó. Iniciá un nuevo ciclo para comenzar a medir gastos.</p>
                   </div>
-                  <button
-                    type="button"
-                    className={styles.renewActionBtn}
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    leftIcon={<RefreshCw size={13} className={isRenewing ? styles.spinIcon : ''} />}
                     onClick={handleRenovar}
-                    disabled={isRenewing}
+                    loading={isRenewing}
                   >
-                    <RefreshCw size={13} className={isRenewing ? styles.spinIcon : ''} />
-                    <span>{isRenewing ? 'Iniciando...' : 'Iniciar ciclo'}</span>
-                  </button>
+                    Iniciar ciclo
+                  </Button>
                 </div>
               )}
 

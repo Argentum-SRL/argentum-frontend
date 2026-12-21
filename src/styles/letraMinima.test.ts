@@ -126,7 +126,6 @@ const EXCEPCIONES: ReadonlyArray<readonly [string, string, CategoriaChica]> = [
   ['components/notificaciones/NotificacionesDrawer.module.css', '.unreadBadge', 'chip-badge'],
   ['components/notificaciones/NotificacionesDrawer.module.css', '.groupTitle', 'eyebrow'],
   ['components/notificaciones/NotificacionesDrawer.module.css', '.mobileMenuLabel', 'eyebrow'],
-  ['components/notificaciones/NotificacionesDrawer.module.css', '.mobilePillBtn', 'chip-badge'],
   ['components/perfil/FotoCropModal.module.css', '.zoomLabel', 'eyebrow'],
   ['components/perfil/FotoCropModal.module.css', '.zoomValue', 'eyebrow'],
   ['components/presupuestos/AlertasPorcentajeCampo.module.css', '.fieldLabel', 'eyebrow'],

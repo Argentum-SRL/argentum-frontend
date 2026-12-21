@@ -262,27 +262,6 @@
   pointer-events: auto;
 }
 
-.surfaceBackLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 0;
-  background: transparent;
-  border: none;
-  color: var(--text-2);
-  font-size: 0.875rem;
-  font-weight: 500;
-  text-decoration: none;
-  cursor: pointer;
-  transition: color var(--motion-fast) var(--ease-out);
-}
-
-.surfaceBackLink:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-  border-radius: 6px;
-}
-
 .surfaceThemeToggle {
   box-shadow: none;
 }
@@ -865,10 +844,6 @@
     border-color: var(--on-dark-border);
   }
 
-  .surfaceBackLink:hover {
-    color: var(--text);
-  }
-
   .surfaceLegalLink:hover {
     color: var(--primary);
   }
@@ -939,7 +914,6 @@
   .desktopStarTwinkle,
   .desktopMoonCorona,
   .desktopPhrase,
-  .surfaceBackLink,
   .surfaceLegalLink,
   .mobile,
   .mobileHero,

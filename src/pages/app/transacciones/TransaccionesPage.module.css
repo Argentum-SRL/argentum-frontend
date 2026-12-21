@@ -97,36 +97,14 @@
   color: var(--warning-text);
 }
 
-.pendientesLink {
-  position: relative;
+.pendientesLinkTone {
   flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--warning-text);
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  padding: 4px 8px;
-  border-radius: 8px;
-  transition: background-color var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-out);
-}
-
-.pendientesLink::before {
-  content: '';
-  position: absolute;
-  inset: -9px 0;
-}
-
-:global([data-theme="dark"]) .pendientesLink,
-:global(.dark) .pendientesLink {
   color: var(--warning-text);
 }
 
-.pendientesLink:hover {
-  background: rgba(var(--warning-rgb), 0.14);
+:global([data-theme="dark"]) .pendientesLinkTone,
+:global(.dark) .pendientesLinkTone {
+  color: var(--warning-text);
 }
 
 /* ── Estados de lista ────────────────────────────────────────────────────── */
@@ -178,17 +156,10 @@
   }
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .pendientesLink:hover {
-    transform: translateX(2px);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .tabContent,
   .dayGroupsList,
-  .pendientesBanner,
-  .pendientesLink {
+  .pendientesBanner {
     transition: none;
     animation: none;
   }

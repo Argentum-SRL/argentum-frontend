@@ -537,37 +537,12 @@
   box-sizing: border-box;
 }
 
-/* Botón Expandir / Contraer */
-.expandBtn {
-  position: relative;
-  background: transparent;
-  border: none;
-  color: var(--primary);
-  font-size: 12px;
-  font-weight: 800;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: var(--space-sm) 0 var(--space-xs);
+/* Contenedor del botón Expandir / Contraer */
+.expandWrap {
   width: 100%;
   border-top: 1px solid var(--surface-alt);
+  padding-top: var(--space-xs);
   margin-top: 2px;
-  transition: color var(--motion-fast) var(--ease-out);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-/* Con -3px inferior en .payBtn y gap 8px + margin-top 2px, -7px superior evita superposición */
-.expandBtn::before {
-  content: '';
-  position: absolute;
-  inset: -7px 0;
-}
-
-.expandBtn:hover {
-  color: var(--text);
 }
 
 .errorContainer {
@@ -637,8 +612,7 @@
   .resumenImpagoBanner,
   .summaryCard,
   .itemRow,
-  .vencimientoRow,
-  .expandBtn {
+  .vencimientoRow {
     transition: none;
     animation: none;
   }

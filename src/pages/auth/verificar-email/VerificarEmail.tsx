@@ -204,10 +204,16 @@ export default function VerificarEmail() {
       >
         <form ref={formRef} onSubmit={handlePedirCodigo} noValidate>
           {!esCelular && (
-            <button type="button" onClick={() => navigate(fromPath || '/login')} className={styles.backBtn}>
-              <ArrowLeft size={14} />
-              {fromPath ? 'Volver al perfil' : 'Volver al login'}
-            </button>
+            <div className={styles.backWrap}>
+              <Button
+                variant="ghost"
+                size="sm"
+                leftIcon={<ArrowLeft size={14} />}
+                onClick={() => navigate(fromPath || '/login')}
+              >
+                {fromPath ? 'Volver al perfil' : 'Volver al login'}
+              </Button>
+            </div>
           )}
 
           <p className={styles.subtitle}>
@@ -269,28 +275,33 @@ export default function VerificarEmail() {
     >
       <form ref={formRef} onSubmit={handleVerificar} noValidate>
         {!esCelular && (
-          <button type="button" onClick={() => navigate(fromPath || '/login')} className={styles.backBtn}>
-            <ArrowLeft size={14} />
-            {fromPath ? 'Volver al perfil' : 'Volver al login'}
-          </button>
+          <div className={styles.backWrap}>
+            <Button
+              variant="ghost"
+              size="sm"
+              leftIcon={<ArrowLeft size={14} />}
+              onClick={() => navigate(fromPath || '/login')}
+            >
+              {fromPath ? 'Volver al perfil' : 'Volver al login'}
+            </Button>
+          </div>
         )}
 
         <p className={styles.subtitle}>
           Se envió un mail a{' '}
           <span className={styles.emailHighlight}>{email}</span> para seguir.{' '}
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={() => {
               setModoIngresoEmail(true)
               setCodigoTouched(false)
               setServerErrors({})
               setApiError(null)
             }}
-            className={styles.resendBtn}
-            style={{ fontSize: '0.8125rem', textDecoration: 'underline', padding: 0 }}
           >
             Cambiar
-          </button>
+          </Button>
           <br />
           Si trae un código de 6 dígitos, escribilo acá. Revisá también la carpeta de spam.
         </p>
@@ -347,14 +358,14 @@ export default function VerificarEmail() {
           {countdown > 0 ? (
             <p className={styles.countdown}>Reenviar código en {countdown}s</p>
           ) : (
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={handleReenviar}
-              disabled={reenvioLoading}
-              className={styles.resendBtn}
+              loading={reenvioLoading}
             >
-              {reenvioLoading ? 'Enviando...' : 'Reenviar código'}
-            </button>
+              Reenviar código
+            </Button>
           )}
         </div>
       </form>

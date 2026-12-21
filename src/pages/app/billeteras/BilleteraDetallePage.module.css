@@ -529,76 +529,8 @@
   flex-wrap: wrap;
 }
 
-.usarAutomaticaBtn {
-  position: relative;
-  background: none;
-  border: none;
-  padding: 0;
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--primary);
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  transition: opacity var(--motion-fast) var(--ease-out);
-}
-
-.usarAutomaticaBtn::before {
-  content: '';
-  position: absolute;
-  inset: -15px -4px;
-}
-
-.usarAutomaticaBtn:hover {
-  opacity: 0.8;
-}
-
-.usarAutomaticaBtn:active {
-  transform: scale(0.98);
-}
-
 .rendimientoAction {
   flex-shrink: 0;
-}
-
-/* ── Botón Actualizar Saldo en Header ─────────────────────────────────────── */
-.headerActualizarBtn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border-radius: 8px;
-  border: none;
-  background: var(--on-dark-surface);
-  color: var(--on-dark-text);
-  cursor: pointer;
-  transition: background var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
-  flex-shrink: 0;
-}
-
-.headerActualizarBtn::before {
-  content: '';
-  position: absolute;
-  /* toque-ok: limitado horizontalmente por gap 6px en .headerActions */
-  inset: -6px -3px;
-}
-
-.headerActualizarBtn span {
-  display: none;
-}
-
-.headerActualizarBtn:hover {
-  background: var(--on-dark-surface-hover);
-  color: var(--on-dark-text);
-}
-
-.headerActualizarBtn:active {
-  transform: scale(0.98);
-  transition-duration: var(--motion-instant);
 }
 
 /* ── Sección Controles de Saldo ───────────────────────────────────────────── */
@@ -669,10 +601,6 @@
 @media (hover: hover) and (pointer: fine) {
   .nuevaTarjetaGhost:hover {
     transform: translateY(-4px);
-  }
-
-  .headerActualizarBtn:hover {
-    transform: scale(1.02);
   }
 }
 
@@ -767,18 +695,6 @@
   .rendimientoMonto {
     font-size: 19px;
   }
-
-  .headerActualizarBtn {
-    width: auto;
-    padding: 0 var(--space-md);
-    gap: 6px;
-    font-size: 12.5px;
-    font-weight: 600;
-  }
-
-  .headerActualizarBtn span {
-    display: inline;
-  }
 }
 
 @media (min-width: 1024px) {
@@ -810,16 +726,9 @@
   .nuevaTarjetaGhost,
   .indicator,
   .rendimientoCard,
-  .usarAutomaticaBtn,
-  .headerActualizarBtn,
   .controlRow {
     transition: none;
     animation: none;
-  }
-
-  .usarAutomaticaBtn:active,
-  .headerActualizarBtn:active {
-    transform: none;
   }
 }
 

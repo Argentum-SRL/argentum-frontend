@@ -746,13 +746,15 @@ export default function TransaccionesPage() {
                 <AlertCircle size={16} strokeWidth={2.5} />
                 <span>{pendientesIA.length} transacc{pendientesIA.length > 1 ? 'iones' : 'ión'} pendiente{pendientesIA.length > 1 ? 's' : ''} de confirmación IA</span>
               </div>
-              <button 
-                type="button"
-                className={styles.pendientesLink}
+              <Button
+                variant="ghost"
+                size="sm"
+                className={styles.pendientesLinkTone}
+                rightIcon={<ArrowRight size={14} />}
                 onClick={handleViewPendientes}
               >
-                Ver pendientes <ArrowRight size={14} />
-              </button>
+                Ver pendientes
+              </Button>
             </div>
           )}
 

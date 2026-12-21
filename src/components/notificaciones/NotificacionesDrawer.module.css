@@ -62,45 +62,8 @@
   flex-shrink: 0;
 }
 
-.actionTextBtn {
-  position: relative;
-  background: none;
-  border: none;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--primary);
-  cursor: pointer;
-  padding: var(--space-xs) 0;
-  border-radius: 4px;
-  transition: transform var(--motion-fast) var(--ease-out), opacity var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.actionTextBtn::before {
-  content: '';
-  position: absolute;
-  inset: -9px -4px;
-}
-
-.actionTextBtn:hover:not(:disabled) {
-  background: var(--surface-alt);
-}
-
-.actionTextBtn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
 .configTextBtn {
   margin-left: auto;
-  color: var(--text-2);
-}
-
-.configTextBtn:hover:not(:disabled) {
-  color: var(--text);
 }
 
 /* ── Cuerpo y Área de Scroll ─────────────────────────────────────────────── */
@@ -474,30 +437,8 @@
   padding: 2px 6px 4px;
 }
 
-.mobilePillBtn {
-  position: relative;
+.mobileSilenceItem {
   flex: 1;
-  background: var(--surface-alt);
-  border: none;
-  color: var(--text-2);
-  font-size: 11px;
-  font-weight: 600;
-  padding: var(--space-xs) 0;
-  border-radius: 9999px;
-  cursor: pointer;
-  text-align: center;
-  transition: transform var(--motion-fast) var(--ease-out), opacity var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
-}
-
-.mobilePillBtn::before {
-  content: '';
-  position: absolute;
-  inset: -10px -4px; /* toque-ok: separación de 8px en .mobileSilenceRow limita expansión horizontal a -4px */
-}
-
-.mobilePillBtn:active {
-  background: var(--primary-solid);
-  color: var(--primary-contrast);
 }
 
 .cardClickable {
@@ -584,7 +525,6 @@
 @media (prefers-reduced-motion: reduce) {
   .scrollArea,
   .group,
-  .actionTextBtn,
   .cardCollapseWrap,
   .card,
   .time,
@@ -594,8 +534,7 @@
   .silenceOption,
   .mobileMenu,
   .mobileMenu[data-closing="true"],
-  .mobileMenuOption,
-  .mobilePillBtn {
+  .mobileMenuOption {
     transition: none;
     animation: none;
   }

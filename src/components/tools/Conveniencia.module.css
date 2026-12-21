@@ -387,70 +387,6 @@
   gap: 8px;
 }
 
-.sinInteresBtn {
-  position: relative;
-  height: 32px;
-  padding: 0 12px;
-  border-radius: 12px;
-  font-size: 12px;
-  font-weight: 700;
-  border: none;
-  background: var(--surface-alt);
-  color: var(--text-2);
-  cursor: pointer;
-  font-family: inherit;
-  transition: background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
-}
-
-.sinInteresBtn::before {
-  content: '';
-  position: absolute;
-  inset: -6px -4px;
-}
-
-.sinInteresBtn:hover {
-  color: var(--text);
-}
-
-.sinInteresBtn:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
-.sinInteresBtnActive {
-  background: var(--primary-solid);
-  color: var(--primary-contrast);
-  box-shadow: var(--elevation-none);
-}
-
-.inlineLinkBtn {
-  position: relative;
-  background: transparent;
-  border: none;
-  padding: 0;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--primary);
-  cursor: pointer;
-  font-family: inherit;
-}
-
-.inlineLinkBtn::before {
-  content: '';
-  position: absolute;
-  inset: -8px -4px;
-}
-
-.inlineLinkBtn:hover {
-  text-decoration: underline;
-}
-
-.inlineLinkBtn:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-  border-radius: 4px;
-}
-
 .rateSwitchRow {
   display: flex;
   align-items: center;
@@ -569,38 +505,6 @@
 
 .recapDot {
   color: var(--text-3);
-}
-
-.recapEditBtn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  background: transparent;
-  border: none;
-  padding: 0;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--primary);
-  cursor: pointer;
-  flex-shrink: 0;
-  font-family: inherit;
-}
-
-.recapEditBtn::before {
-  content: '';
-  position: absolute;
-  inset: -13px -8px;
-}
-
-.recapEditBtn:hover {
-  text-decoration: underline;
-}
-
-.recapEditBtn:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-  border-radius: 4px;
 }
 
 .assumptionsGrid {
@@ -745,43 +649,6 @@
   color: var(--text-3);
 }
 
-.chartLinkBtn {
-  position: relative;
-  width: 100%;
-  padding: 12px 16px;
-  border-radius: 12px;
-  border: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text);
-  background: var(--surface-alt);
-  cursor: pointer;
-  font-family: inherit;
-  transition: background-color var(--motion-fast) var(--ease-out);
-}
-
-.chartLinkBtn::before {
-  content: '';
-  position: absolute;
-  inset: -2px 0;
-}
-
-.chartLinkBtn:hover {
-  background: var(--border);
-}
-
-.chartLinkBtn:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
-.chartLinkIcon {
-  color: var(--text-3);
-}
-
 .chartViewHeader {
   display: flex;
   align-items: center;
@@ -790,38 +657,6 @@
   padding-bottom: var(--space-md);
   border-bottom: 1px solid var(--border);
   flex-shrink: 0;
-}
-
-.backToResultBtn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: var(--space-xs) var(--space-md);
-  border-radius: 8px;
-  border: none;
-  background: transparent;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--primary);
-  cursor: pointer;
-  font-family: inherit;
-  transition: background-color var(--motion-fast) var(--ease-out);
-}
-
-.backToResultBtn::before {
-  content: '';
-  position: absolute;
-  inset: -9px -4px;
-}
-
-.backToResultBtn:hover {
-  background: var(--surface-alt);
-}
-
-.backToResultBtn:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
 }
 
 .chartViewTag {
@@ -1203,10 +1038,6 @@
     line-height: var(--leading-tight);
   }
 
-  .chartLinkBtn {
-    font-size: 14px;
-  }
-
   .footerBar {
     gap: 12px;
   }
@@ -1232,11 +1063,8 @@
   .stepperLine,
   .cuotaChip,
   .customCuotasBox,
-  .sinInteresBtn,
   .compositeInputWrap,
   .spinIcon,
-  .chartLinkBtn,
-  .backToResultBtn,
   .summaryTile,
   .barFillContado,
   .barFillSuccess,

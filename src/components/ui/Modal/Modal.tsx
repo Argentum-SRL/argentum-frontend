@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { X } from '@/components/ui/icons'
+import { IconButton } from '../IconButton/IconButton'
 import { useAnimatedPresence } from '@/hooks/useAnimatedPresence'
 import { useDevolverFoco } from '@/hooks/useDevolverFoco'
 import { attachScrollFade } from '@/hooks/useScrollFade'
@@ -319,14 +319,11 @@ const ModalContent: React.FC<ModalContentProps> = ({
         {showHeader && (
           <div className={styles.header}>
             <div className={styles.title}>{title}</div>
-            <button 
-              type="button"
-              className={styles.closeButton} 
+            <IconButton
+              variant="close"
               onClick={onClose}
               aria-label="Cerrar modal"
-            >
-              <X size={18} />
-            </button>
+            />
           </div>
         )}
         <div ref={contentRef} className={styles.content}>

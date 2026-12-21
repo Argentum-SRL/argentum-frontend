@@ -316,9 +316,9 @@ export default function InformeEditor({
                   {recuperado && (
                     <div className={modalStyles.borradorBanner} role="status">
                       <span className={modalStyles.borradorText}>Se recuperó lo que estabas cargando.</span>
-                      <button type="button" className={modalStyles.borradorBtn} onClick={descartar}>
+                      <Button variant="ghost" size="sm" onClick={descartar}>
                         Descartar
-                      </button>
+                      </Button>
                     </div>
                   )}
 

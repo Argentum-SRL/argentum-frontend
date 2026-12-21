@@ -1,7 +1,9 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
-import { AlertCircle, X } from '@/components/ui/icons'
+import { AlertCircle } from '@/components/ui/icons'
 import { reportarErrorFrontend } from '@/services/reporteError.service'
-import Modal from '@/components/ui/Modal'
+import Button from '../Button/Button'
+import Modal from '../Modal/Modal'
+import ModalFooter from '../Modal/ModalFooter'
 import styles from './ModalErrorBoundary.module.css'
 
 interface Props {
@@ -49,6 +51,15 @@ export class ModalErrorBoundary extends Component<Props, State> {
           showHeader={false}
           autoHeight
           ariaLabel="No se pudo abrir la ventana"
+          footer={
+            <ModalFooter
+              primary={
+                <Button onClick={this.handleClose}>
+                  Cerrar
+                </Button>
+              }
+            />
+          }
         >
           <div className={styles.modalContent}>
             <div className={styles.iconWrapper}>
@@ -58,10 +69,6 @@ export class ModalErrorBoundary extends Component<Props, State> {
             <p className={styles.message}>
               Ocurrió un inconveniente al cargar el contenido de este modal. Podés cerrarlo y volver a intentar.
             </p>
-            <button type="button" className={styles.closeBtn} onClick={this.handleClose}>
-              <X size={16} />
-              <span>Cerrar</span>
-            </button>
           </div>
         </Modal>
       )

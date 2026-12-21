@@ -415,31 +415,10 @@
   color: var(--text-3);
   line-height: 1.4;
   margin: 4px 0 0;
-}
-
-.usarAutomaticaBtn {
-  position: relative;
-  background: transparent;
-  border: none;
-  color: var(--primary);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  padding: 0;
-  text-decoration: underline;
-  font-family: inherit;
-  margin-left: 4px;
-  transition: opacity var(--motion-fast) var(--ease-out);
-}
-
-.usarAutomaticaBtn::before {
-  content: '';
-  position: absolute;
-  inset: -14px -4px;
-}
-
-.usarAutomaticaBtn:hover {
-  opacity: 0.8;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
 /* ── Warning Box ──────────────────────────────────────────────────────────── */
@@ -475,8 +454,7 @@
 .settingCard,
 .settingIconBox,
 .chevronWrapper,
-.opcionesAvanzadasContent,
-.usarAutomaticaBtn {
+.opcionesAvanzadasContent {
     transition: none;
     animation: none;
   }

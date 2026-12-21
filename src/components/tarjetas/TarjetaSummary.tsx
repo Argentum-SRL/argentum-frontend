@@ -883,17 +883,19 @@ const TarjetaSummary: React.FC<TarjetaSummaryProps> = ({
 
           {/* Toggle Expandir / Contraer */}
           {onToggleExpand && (
-            <button 
-              type="button" 
-              className={styles.expandBtn} 
-              onClick={onToggleExpand}
-            >
-              {isExpanded ? (
-                <>Ocultar detalle <ChevronUp size={14} /></>
-              ) : (
-                <>Ver detalle ({totalConsumosCount} {totalConsumosCount === 1 ? 'consumo' : 'consumos'}) <ChevronDown size={14} /></>
-              )}
-            </button>
+            <div className={styles.expandWrap}>
+              <Button
+                variant="ghost"
+                size="sm"
+                fullWidth
+                rightIcon={isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                onClick={onToggleExpand}
+              >
+                {isExpanded
+                  ? 'Ocultar detalle'
+                  : `Ver detalle (${totalConsumosCount} ${totalConsumosCount === 1 ? 'consumo' : 'consumos'})`}
+              </Button>
+            </div>
           )}
         </div>
       </div>

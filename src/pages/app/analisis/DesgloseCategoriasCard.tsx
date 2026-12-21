@@ -299,13 +299,13 @@ export default function DesgloseCategoriasCard({
             <div className={styles.sectionHeaderRow}>
               <span className={styles.subcatsHeading}>Subcategorías</span>
               {selectedSubId && (
-                <button
-                  type="button"
-                  className={styles.clearSubBtn}
+                <Button
+                  variant="ghost"
+                  size="sm"
                   onClick={() => setSelectedSubId(null)}
                 >
                   Ver todas
-                </button>
+                </Button>
               )}
             </div>
 

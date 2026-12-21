@@ -650,13 +650,13 @@ export default function PresupuestoModal({
                     <span className={modalStyles.borradorText}>
                       Se recuperó lo que estabas cargando.
                     </span>
-                    <button
-                      type="button"
-                      className={modalStyles.borradorBtn}
+                    <Button
+                      variant="ghost"
+                      size="sm"
                       onClick={descartar}
                     >
                       Descartar
-                    </button>
+                    </Button>
                   </div>
                 )}
                 {localError && (

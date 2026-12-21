@@ -709,45 +709,6 @@
   line-height: 1.35;
 }
 
-.renewActionBtn {
-  position: relative;
-  height: 34px;
-  padding: 0 var(--control-pad-x);
-  border-radius: 9px;
-  background: var(--primary-solid);
-  color: var(--primary-contrast);
-  border: none;
-  font-size: 12px;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
-  white-space: nowrap; /* nowrap-ok: botón corto ("Iniciar ciclo") */
-  flex-shrink: 0;
-  transition: opacity var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-out);
-}
-
-.renewActionBtn::before {
-  content: '';
-  position: absolute;
-  inset: -5px 0;
-}
-
-.renewActionBtn:hover {
-  opacity: 0.9;
-}
-
-.renewActionBtn:active {
-  transform: scale(0.98);
-}
-
-.renewActionBtn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-  transform: none;
-}
-
 .spinIcon {
   animation: argentumSpin 1s linear infinite; /* motion-ok: giro continuo de spinner de carga argentumSpin */
 }
@@ -778,10 +739,6 @@
   .movimientosNavCard:hover .movimientosNavArrow {
     transform: translateX(2px);
   }
-
-  .renewActionBtn:hover:not(:disabled) {
-    transform: translateY(-1px);
-  }
 }
 
 @media (max-width: 767.98px) {
@@ -799,8 +756,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bodyActionBtn,
-  .renewActionBtn {
+  .bodyActionBtn {
     transition: none;
     transform: none;
   }

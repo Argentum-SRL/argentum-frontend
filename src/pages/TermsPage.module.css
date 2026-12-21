@@ -48,34 +48,6 @@
   min-width: 0;
 }
 
-.backBtn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-sm);
-  min-height: var(--control-h);
-  padding: 0 var(--space-xs);
-  background: transparent;
-  border: none;
-  border-radius: var(--radius-selector-pill);
-  color: var(--text-2);
-  font-family: inherit;
-  font-size: var(--text-base);
-  font-weight: 500;
-  cursor: pointer;
-  outline: none;
-  transition: color var(--motion-fast) var(--ease-out);
-}
-
-.backBtn:hover {
-  color: var(--text);
-}
-
-.backBtn:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
 .headerSep {
   width: 1px;
   height: 18px;
@@ -974,7 +946,6 @@
   .header,
   .mainContent,
   .footer,
-  .backBtn,
   .railLink,
   .summaryEmail,
   .inlineLink,

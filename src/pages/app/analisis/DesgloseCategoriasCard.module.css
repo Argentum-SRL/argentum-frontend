@@ -417,28 +417,6 @@
   min-width: 0;
 }
 
-.clearSubBtn {
-  position: relative;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--primary);
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0;
-}
-
-.clearSubBtn::before {
-  content: '';
-  position: absolute;
-  inset: -14px -8px;
-}
-
-.clearSubBtn:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
 .subcatList {
   display: grid;
   grid-template-columns: 1fr;

@@ -17,7 +17,7 @@ interface ButtonLinkBaseProps {
   variant?: ButtonVariant
   /** Escala de tamaño visual: sm (36px), md (44px) o lg (48px) */
   size?: ButtonSize
-  /** Forma del botón: 'rounded' (12px) o 'pill' (9999px) */
+  /** Forma del botón: 'pill' (9999px, por defecto) o 'rounded' (12px) */
   shape?: ButtonShape
   /** Si ocupa el 100% del ancho disponible */
   fullWidth?: boolean
@@ -69,7 +69,7 @@ const ButtonLink = memo(
       children,
       variant = 'primary',
       size = 'md',
-      shape = 'rounded',
+      shape = 'pill',
       fullWidth = false,
       leftIcon,
       rightIcon,
@@ -80,14 +80,14 @@ const ButtonLink = memo(
       styles.btn,
       VARIANT_CLASS_MAP[variant],
       SIZE_CLASS_MAP[size],
-      shape === 'pill' ? styles.shapePill : styles.shapeRounded,
-      leftIcon ? styles.hasLeftIcon : '',
-      rightIcon ? styles.hasRightIcon : '',
+      shape === 'rounded' ? styles.shapeRounded : styles.shapePill,
       fullWidth ? styles.fullWidth : '',
       className,
     ]
       .filter(Boolean)
       .join(' ')
+
+    const hasLabel = children !== null && children !== undefined && children !== false && children !== ''
 
     const innerContent = (
       <span className={styles.content}>
@@ -96,7 +96,7 @@ const ButtonLink = memo(
             {leftIcon}
           </span>
         )}
-        <span className={styles.label}>{children}</span>
+        {hasLabel && <span className={styles.label}>{children}</span>}
         {rightIcon && (
           <span className={styles.icon} aria-hidden="true">
             {rightIcon}

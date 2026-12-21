@@ -467,23 +467,21 @@ export const ConvenienciaForm: React.FC<ConvenienciaFormProps> = ({
                           size="lg"
                         />
                       )}
-                      <button
-                        type="button"
-                        onClick={() => handleChange('sin_interes', !formData.sin_interes)}
+                      <Button
+                        variant={formData.sin_interes ? 'primary' : 'secondary'}
+                        size="sm"
                         aria-pressed={formData.sin_interes}
-                        className={`${cStyles.sinInteresBtn} ${
-                          formData.sin_interes ? cStyles.sinInteresBtnActive : ''
-                        }`}
+                        onClick={() => handleChange('sin_interes', !formData.sin_interes)}
                       >
                         Sin interés
-                      </button>
-                      <button
-                        type="button"
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
                         onClick={() => setFixedMode(fixedMode === 'cuota' ? 'total' : 'cuota')}
-                        className={cStyles.inlineLinkBtn}
                       >
                         {fixedMode === 'cuota' ? 'Prefiero poner el total' : 'Prefiero poner cada cuota'}
-                      </button>
+                      </Button>
                     </div>
                   </div>
 
@@ -610,14 +608,14 @@ export const ConvenienciaForm: React.FC<ConvenienciaFormProps> = ({
                       Total: <strong>{formatMonto(totalFinanciadoDisplay || 0, monedaCuotasEfectiva)}</strong>
                     </span>
                   </div>
-                  <button
-                    type="button"
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    leftIcon={<Edit3 size={13} />}
                     onClick={() => setCurrentStep(2)}
-                    className={cStyles.recapEditBtn}
                   >
-                    <Edit3 size={13} />
-                    <span>Modificar</span>
-                  </button>
+                    Modificar
+                  </Button>
                 </div>
 
                 {/* Grilla de Supuestos Económicos (oculta con cuotas en dólares, D-V1.7) */}
@@ -830,34 +828,35 @@ export const ConvenienciaForm: React.FC<ConvenienciaFormProps> = ({
 
                     {/* Botón para acceder al Gráfico */}
                     <div>
-                      <button
-                        type="button"
+                      <Button
+                        variant="secondary"
+                        size="md"
+                        fullWidth
+                        rightIcon={<ArrowRight size={16} />}
                         onClick={() => {
                           setSlideDirection('forward');
                           setStep3View('grafico');
                         }}
-                        className={cStyles.chartLinkBtn}
                       >
-                        <span>Ver evolución de las cuotas</span>
-                        <ArrowRight size={16} className={cStyles.chartLinkIcon} />
-                      </button>
+                        Ver evolución de las cuotas
+                      </Button>
                     </div>
                   </div>
                 ) : (
                   /* ── VISTA B: GRÁFICO DE EVOLUCIÓN DEDICADO Y DESGLOSE TÉCNICO ── */
                   <div className={cStyles.resultStack}>
                     <div className={cStyles.chartViewHeader}>
-                      <button
-                        type="button"
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        leftIcon={<ArrowLeft size={14} />}
                         onClick={() => {
                           setSlideDirection('backward');
                           setStep3View('resultado');
                         }}
-                        className={cStyles.backToResultBtn}
                       >
-                        <ArrowLeft size={14} />
-                        <span>Volver al resultado</span>
-                      </button>
+                        Volver al resultado
+                      </Button>
                       <span className={cStyles.chartViewTag}>
                         Evolución del poder adquisitivo
                       </span>

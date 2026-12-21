@@ -396,23 +396,8 @@
   line-height: 1.4;
 }
 
-.pesificarSwitchBtn {
-  position: relative;
+.pesificarSwitchAlign {
   align-self: flex-start;
-  padding: 6px 12px;
-  background: var(--primary-solid);
-  color: var(--primary-contrast);
-  border: none;
-  border-radius: 8px;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.pesificarSwitchBtn::before {
-  content: '';
-  position: absolute;
-  inset: -9px 0;
 }
 
 /* ── Pago Mínimo Box ─────────────────────────────────────────────────────── */
@@ -608,8 +593,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .quickChip,
-  .pesificarSwitchBtn {
+  .quickChip {
     transition: none;
     transform: none;
   }

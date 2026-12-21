@@ -14,7 +14,7 @@ import {
   Trash2,
   TrendingUp,
 } from '@/components/ui/icons'
-import { MontoFit } from '@/components/ui'
+import { Button, MontoFit } from '@/components/ui'
 import Modal from '@/components/ui/Modal/Modal'
 import { useDevolverFoco } from '@/hooks/useDevolverFoco'
 import { useAnimatedPresence } from '@/hooks/useAnimatedPresence'
@@ -359,30 +359,33 @@ export default function CuentasDeBilletera({
   const barraAcciones = (
     <div className={styles.barraAcciones}>
       {puedeAgregar && (
-        <button type="button" className={styles.btnAgregar} onClick={handleAgregar}>
-          <span className={styles.agregarIcono} aria-hidden="true">
-            <Plus size={14} strokeWidth={2.4} />
-          </span>
-          <span>Agregar cuenta</span>
-        </button>
+        <Button
+          variant="ghost"
+          size="sm"
+          leftIcon={<Plus size={14} strokeWidth={2.4} />}
+          onClick={handleAgregar}
+        >
+          Agregar cuenta
+        </Button>
       )}
       {varias && actual && (
-        <button
-          type="button"
-          className={`${styles.btnSecundario} ${
-            actual.estado === 'activa' && !esSoloArchivable ? styles.btnPeligro : ''
-          }`}
+        <Button
+          variant={actual.estado === 'activa' && !esSoloArchivable ? 'danger-ghost' : 'ghost'}
+          size="sm"
+          className={styles.accionSecundariaPos}
+          leftIcon={
+            actual.estado === 'archivada' || esSoloArchivable ? (
+              <Archive size={13} strokeWidth={2} />
+            ) : (
+              <Trash2 size={13} strokeWidth={2} />
+            )
+          }
           onClick={handleAccionActual}
           title={etiquetaSecundariaLarga}
           aria-label={etiquetaSecundariaLarga}
         >
-          {actual.estado === 'archivada' || esSoloArchivable ? (
-            <Archive size={13} strokeWidth={2} aria-hidden="true" />
-          ) : (
-            <Trash2 size={13} strokeWidth={2} aria-hidden="true" />
-          )}
-          <span>{etiquetaSecundariaCorta}</span>
-        </button>
+          {etiquetaSecundariaCorta}
+        </Button>
       )}
     </div>
   )

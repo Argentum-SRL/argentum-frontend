@@ -25,7 +25,7 @@ import { prefersReducedMotionNow, useAnimatedPresence } from '@/hooks/useAnimate
 import { DISMISS_ROW_MS, POPOVER_EXIT_MS } from '@/utils/motionTimings'
 import type { Notificacion, TipoNotificacion } from '@/types'
 import Modal from '@/components/ui/Modal/Modal'
-import { EmptyState, IconButton, Skeleton } from '@/components/ui'
+import { Button, EmptyState, IconButton, Skeleton } from '@/components/ui'
 import { formatHora } from '@/utils/format'
 import { parsearAviso } from '@/utils/avisoNotificacion'
 import { posicionMenuAviso, type PosicionMenuAviso } from './menuAviso'
@@ -331,28 +331,29 @@ const NotificacionesDrawer: React.FC<NotificacionesDrawerProps> = ({ open, onClo
           {/* Subcabecera para acciones */}
           <div className={styles.actionsSubheader}>
             {notificaciones.length > 0 && unreadCount > 0 && (
-              <button
-                type="button"
-                className={styles.actionTextBtn}
+              <Button
+                variant="ghost"
+                size="sm"
+                leftIcon={<Check size={14} />}
                 onClick={marcarTodasLeidas}
                 disabled={isLoading}
                 title="Marcar todas como leídas"
               >
-                <Check size={14} />
                 Marcar todas como leídas
-              </button>
+              </Button>
             )}
-            <button
-              type="button"
-              className={`${styles.actionTextBtn} ${styles.configTextBtn}`}
+            <Button
+              variant="ghost"
+              size="sm"
+              className={styles.configTextBtn}
+              leftIcon={<Settings size={14} />}
               onClick={() => {
                 onClose()
                 navigate('/app/perfil?tab=notificaciones')
               }}
             >
-              <Settings size={14} />
-              <span>Configurar avisos</span>
-            </button>
+              Configurar avisos
+            </Button>
           </div>
 
           {/* Cuerpo del modal / Lista scrollable */}
@@ -594,36 +595,39 @@ const NotificacionesDrawer: React.FC<NotificacionesDrawerProps> = ({ open, onClo
                 <div className={styles.mobileMenuDivider} />
                 <span className={styles.mobileMenuLabel}>Silenciar:</span>
                 <div className={styles.mobileSilenceRow}>
-                  <button
-                    type="button"
-                    className={styles.mobilePillBtn}
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    className={styles.mobileSilenceItem}
                     onClick={(e) => {
                       handleSelectSilence(displayMobileNotif.id, 1, e)
                       cerrarMenus()
                     }}
                   >
                     1h
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.mobilePillBtn}
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    className={styles.mobileSilenceItem}
                     onClick={(e) => {
                       handleSelectSilence(displayMobileNotif.id, 24, e)
                       cerrarMenus()
                     }}
                   >
                     24h
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.mobilePillBtn}
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    className={styles.mobileSilenceItem}
                     onClick={(e) => {
                       handleSelectSilence(displayMobileNotif.id, 168, e)
                       cerrarMenus()
                     }}
                   >
                     7d
-                  </button>
+                  </Button>
                 </div>
 
                 <div className={styles.mobileMenuDivider} />

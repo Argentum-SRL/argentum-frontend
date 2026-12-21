@@ -100,7 +100,7 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   grid-auto-rows: 1fr;
-  gap: clamp(4px, 0.95vw, 6px);
+  gap: var(--space-sm);
   width: 100%;
   padding: var(--space-icon) 0 var(--space-lg);
   overflow: visible;

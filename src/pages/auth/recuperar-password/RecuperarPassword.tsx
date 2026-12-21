@@ -424,9 +424,9 @@ export default function RecuperarPassword() {
           </Button>
 
           <div className={styles.manualCodeToggle}>
-            <button
-              type="button"
-              className={styles.manualCodeLink}
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={() => {
                 setStepDirection('backward')
                 setModoManual(false)
@@ -434,7 +434,7 @@ export default function RecuperarPassword() {
               }}
             >
               Volver a solicitar código
-            </button>
+            </Button>
           </div>
 
           <div className={styles.backToLogin}>
@@ -562,9 +562,9 @@ export default function RecuperarPassword() {
         </Button>
 
         <div className={styles.manualCodeToggle}>
-          <button
-            type="button"
-            className={styles.manualCodeLink}
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={() => {
               setStepDirection('forward')
               setModoManual(true)
@@ -572,7 +572,7 @@ export default function RecuperarPassword() {
             }}
           >
             ¿Ya tenés un código de recuperación? Ingresalo acá
-          </button>
+          </Button>
         </div>
 
         <div className={styles.backToLogin}>

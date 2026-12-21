@@ -12,13 +12,7 @@ interface CerrarSpec {
 }
 
 const CERRAR: CerrarSpec[] = [
-  {
-    css: 'components/ui/ErrorBoundary/ModalErrorBoundary.module.css',
-    selector: '.closeBtn',
-    excepcion: 'botón con texto "Cerrar" (~40px de alto); ya cumple >= 44px con ::before { inset: -2px 0 }',
-  },
   { css: 'components/ui/IconButton/IconButton.module.css', selector: '.close' },
-  { css: 'components/ui/Modal/Modal.module.css', selector: '.closeButton' },
   { css: 'pages/admin/AnimacionPreviewPage.module.css', selector: '.closeBtn', excepcion: 'separación 8px con .minimizeBtn en .dockActions < 2*10=20px; N máximo sin superposición = 4' },
 ]
 
@@ -203,13 +197,16 @@ describe('Reglas responsive de componentes compartidos src/components/ui (F1)', 
     expect(sinProteccion).toEqual([])
   })
 
-  it('U4: Modal.module.css define .closeButton::before con inset: -6px para alcanzar 44px táctiles', () => {
-    const modalCss = stripCssComments(fs.readFileSync(path.join(UI_DIR, 'Modal/Modal.module.css'), 'utf-8'))
-    const closeBtnMatch = modalCss.match(/\.closeButton\s*\{([^}]*)\}/)
+  it('U4: Modal usa IconButton variant="close" y IconButton.module.css define .close::before con inset: -6px para alcanzar 44px táctiles', () => {
+    const modalTsx = fs.readFileSync(path.join(UI_DIR, 'Modal/Modal.tsx'), 'utf-8')
+    expect(modalTsx).toMatch(/<IconButton\b[^>]*variant="close"/)
+
+    const iconBtnCss = stripCssComments(fs.readFileSync(path.join(UI_DIR, 'IconButton/IconButton.module.css'), 'utf-8'))
+    const closeBtnMatch = iconBtnCss.match(/\.close\s*\{([^}]*)\}/)
     expect(closeBtnMatch).not.toBeNull()
     expect(closeBtnMatch![1]).toMatch(/position\s*:\s*relative/)
 
-    const beforeMatch = modalCss.match(/\.closeButton::before\s*\{([^}]*)\}/)
+    const beforeMatch = iconBtnCss.match(/\.close::before\s*\{([^}]*)\}/)
     expect(beforeMatch).not.toBeNull()
     expect(beforeMatch![1]).toMatch(/inset\s*:\s*-6px/)
   })

@@ -654,19 +654,19 @@ export default function EditBilleteraModal({
                     className={styles.tnaField}
                   />
                   {tna.trim() !== '' && tasaAutoHoy != null && entidadSeleccionada && (
-                    <p className={styles.usarAutomaticaText}>
-                      La tasa de hoy de {entidadSeleccionada.nombre} es {tasaAutoHoy}%.
-                      <button
-                        type="button"
-                        className={styles.usarAutomaticaBtn}
+                    <div className={styles.usarAutomaticaText}>
+                      <span>La tasa de hoy de {entidadSeleccionada.nombre} es {tasaAutoHoy}%.</span>
+                      <Button
+                        variant="ghost"
+                        size="sm"
                         onClick={() => {
                           dispatch({ type: 'SET_FIELD', field: 'tna', value: '' })
                           dispatch({ type: 'SET_FIELD', field: 'tnaTouched', value: true })
                         }}
                       >
                         Usar la automática
-                      </button>
-                    </p>
+                      </Button>
+                    </div>
                   )}
                 </div>
               </div>

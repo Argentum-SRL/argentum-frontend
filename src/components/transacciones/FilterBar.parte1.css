@@ -103,15 +103,17 @@
 .pill {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 0 var(--space-md);
-  height: 34px;
+  justify-content: center;
+  gap: var(--space-icon);
+  padding: 0 var(--control-pad-x);
+  height: var(--control-h-sm);
   font-size: 12.5px;
   font-weight: 600;
+  line-height: 1;
   color: var(--text-2);
   background: var(--surface);
   border: 1px solid transparent;
-  border-radius: 11px;
+  border-radius: var(--btn-radius);
   cursor: pointer;
   white-space: nowrap; /* nowrap-ok: píldora de filtro de escritorio */
   flex-shrink: 0;
@@ -164,26 +166,32 @@
   height: 100%;
   background: transparent;
   border: none;
+  border-radius: var(--btn-radius);
   padding: 0;
   font: inherit;
   line-height: 1;
   color: inherit;
   cursor: pointer;
-  text-align: inherit;
+  text-align: center;
   outline: none;
   box-sizing: border-box;
+}
+
+.pillIconFlex svg {
+  display: block;
+  flex-shrink: 0;
 }
 
 .pillIconFlex::before {
   content: '';
   position: absolute;
-  inset: -5px 0;
+  inset: -4px 0;
 }
 
 .pillIconFlex:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
-  border-radius: 8px;
+  border-radius: var(--btn-radius);
 }
 
 .pillText {
@@ -461,11 +469,11 @@
   }
 
   .pill {
-    padding-inline: var(--control-pad-x) var(--space-md);
-    height: 38px;
+    padding: 0 var(--space-lg);
+    height: var(--control-h-sm);
     font-size: 13px;
-    gap: 6px;
-    border-radius: 12px;
+    gap: var(--space-icon);
+    border-radius: var(--btn-radius);
   }
 
   .pillIconFlex {

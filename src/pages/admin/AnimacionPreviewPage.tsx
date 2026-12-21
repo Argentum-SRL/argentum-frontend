@@ -164,14 +164,15 @@ export default function AnimacionPreviewPage() {
             </p>
 
             <div className={styles.ambientCardActions}>
-              <button
-                type="button"
-                className={styles.demoBtn}
+              <Button
+                variant="primary"
+                size="md"
+                fullWidth
+                leftIcon={<Check size={16} />}
                 onClick={() => setViewMode('hero')}
               >
-                <Check size={16} />
-                <span>Comparar con pantalla de carga oficial</span>
-              </button>
+                Comparar con pantalla de carga oficial
+              </Button>
             </div>
           </div>
         </AtmosphericBackground>
@@ -202,13 +203,14 @@ export default function AnimacionPreviewPage() {
                 >
                   Ingresar
                 </Button>
-                <button
-                  type="button"
-                  className={styles.toggleLoadingBtn}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className={styles.toggleLoadingPos}
                   onClick={() => setDemoBtnLoading((prev) => !prev)}
                 >
                   {demoBtnLoading ? 'Desactivar estado loading' : 'Activar estado loading'}
-                </button>
+                </Button>
               </div>
             </div>
 
@@ -259,15 +261,16 @@ export default function AnimacionPreviewPage() {
 
       {/* ── Botón flotante para restaurar controles si fueron ocultados ───── */}
       {!showControls && (
-        <button
-          type="button"
-          className={styles.reopenControlsBtn}
+        <Button
+          variant="secondary"
+          size="sm"
+          className={styles.reopenControlsPos}
+          leftIcon={<Eye size={15} />}
           onClick={() => setShowControls(true)}
           title="Abrir panel de control (o presionar Escape)"
         >
-          <Eye size={15} />
-          <span>Controles de Preview</span>
-        </button>
+          Controles de Preview
+        </Button>
       )}
 
       {/* ── Floating Control Dock para Administradores ─────────────────────── */}
@@ -325,24 +328,24 @@ export default function AnimacionPreviewPage() {
             />
 
             {/* Alternar Tema Light / Dark */}
-            <button
-              type="button"
-              className={styles.toggleThemeBtn}
+            <Button
+              variant="secondary"
+              size="sm"
+              leftIcon={theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
               onClick={toggleTheme}
             >
-              {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
-              <span>{theme === 'dark' ? 'Modo Oscuro' : 'Modo Claro'}</span>
-            </button>
+              {theme === 'dark' ? 'Modo Oscuro' : 'Modo Claro'}
+            </Button>
 
             {/* Alternar simulación Reduced Motion */}
-            <button
-              type="button"
-              className={`${styles.toggleThemeBtn} ${simulatedReducedMotion ? styles.activeMotionBtn : ''}`}
+            <Button
+              variant={simulatedReducedMotion ? 'primary' : 'secondary'}
+              size="sm"
               onClick={() => setSimulatedReducedMotion((prev) => !prev)}
               title="Simular preferencia de movimiento reducido"
             >
-              <span>{simulatedReducedMotion ? 'Motion: Off' : 'Motion: Normal'}</span>
-            </button>
+              {simulatedReducedMotion ? 'Motion: Off' : 'Motion: Normal'}
+            </Button>
 
             {/* Selector de microcopy contextual en modo Hero */}
             {viewMode === 'hero' && (
@@ -376,14 +379,14 @@ export default function AnimacionPreviewPage() {
               {/* Intensidad Atmosférica */}
               <div className={styles.controlGroup}>
                 <span className={styles.controlLabel}>Intensidad:</span>
-                <button
-                  type="button"
-                  className={`${styles.actionIconBtn} ${ambientIntensity === 'hero' ? styles.actionIconBtnActive : ''}`}
+                <Button
+                  variant={ambientIntensity === 'hero' ? 'primary' : 'secondary'}
+                  size="sm"
                   onClick={() => setAmbientIntensity((prev) => (prev === 'ambient' ? 'hero' : 'ambient'))}
                   title="Alternar entre variante ambiental estándar y hero (loading)"
                 >
                   {ambientIntensity === 'hero' ? 'Hero (Loading)' : 'Ambiente estándar'}
-                </button>
+                </Button>
               </div>
 
               {/* Velocidad del Trazado */}
@@ -413,26 +416,26 @@ export default function AnimacionPreviewPage() {
               </div>
 
               {/* Pausar / Reanudar */}
-              <button
-                type="button"
-                className={`${styles.actionIconBtn} ${isPaused ? styles.actionIconBtnActive : ''}`}
+              <Button
+                variant={isPaused ? 'primary' : 'secondary'}
+                size="sm"
+                leftIcon={isPaused ? <Play size={13} /> : <Pause size={13} />}
                 onClick={() => setIsPaused((prev) => !prev)}
                 title={isPaused ? 'Reanudar trazado' : 'Pausar trazado'}
               >
-                {isPaused ? <Play size={13} /> : <Pause size={13} />}
-                <span>{isPaused ? 'Reanudar' : 'Pausar'}</span>
-              </button>
+                {isPaused ? 'Reanudar' : 'Pausar'}
+              </Button>
 
               {/* Reiniciar ciclo */}
-              <button
-                type="button"
-                className={styles.actionIconBtn}
+              <Button
+                variant="secondary"
+                size="sm"
+                leftIcon={<RotateCcw size={13} />}
                 onClick={() => setResetKey((prev) => prev + 1)}
                 title="Reiniciar ciclo de animación desde el inicio"
               >
-                <RotateCcw size={13} />
-                <span>Reiniciar</span>
-              </button>
+                Reiniciar
+              </Button>
             </div>
           )}
         </aside>

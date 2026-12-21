@@ -5,15 +5,17 @@
   max-width: 100%;
   box-sizing: border-box;
   height: var(--control-h);
-  padding: 0 16px;
-  border-radius: var(--control-radius);
+  padding-block: 0;
+  padding-inline: var(--btn-pad-x-md);
+  border-radius: var(--btn-radius);
   font-weight: 600;
   font-size: var(--control-font);
   line-height: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-icon, 6px);
+  text-align: center;
+  gap: var(--btn-gap-md);
   cursor: pointer;
   border: none;
   text-decoration: none;
@@ -31,104 +33,46 @@
   outline-offset: 2px;
 }
 
-/* ── Formas (rounded / pill Opción A clásica) ── */
+/* ── Formas (pill global por defecto / rounded por compatibilidad) ── */
 .shapeRounded {
   border-radius: var(--control-radius);
 }
 
 .shapePill {
-  border-radius: 9999px;
+  border-radius: var(--btn-radius);
 }
 
-/* ── Escala de tamaños (sm / md / lg) ── */
+/* ── Escala de tamaños con padding horizontal simétrico (sm / md / lg) ── */
 .sizeSm {
   height: var(--control-h-sm);
   font-size: 13px;
-  padding: 0 var(--control-pad-x);
-  gap: var(--space-icon, 6px);
+  padding: 0 var(--btn-pad-x-sm);
+  gap: var(--btn-gap-sm);
 }
 
-/* Extiende área táctil vertical de 36px a 44px en móvil sin alterar el alto visual */
+/* Garantiza área táctil mínima de 44×44px en botones sm (incluyendo etiquetas cortas de 1-2 caracteres) sin alterar el tamaño visual */
 .sizeSm::before {
   content: '';
   position: absolute;
-  inset: -4px 0;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  min-width: max(100%, 44px);
+  min-height: max(100%, 44px);
 }
 
 .sizeMd {
   height: var(--control-h);
   font-size: var(--control-font);
-  padding: 0 16px;
-  gap: var(--space-icon, 6px);
+  padding: 0 var(--btn-pad-x-md);
+  gap: var(--btn-gap-md);
 }
 
 .sizeLg {
   height: 48px;
   font-size: 15.5px;
-  padding: 0 var(--space-2xl);
-  gap: var(--space-icon, 6px);
-}
-
-/* Aire lateral estilizado para forma pill (Opción A) */
-.shapePill.sizeSm {
-  padding-inline: var(--space-lg);
-}
-
-.shapePill.sizeMd {
-  padding-inline: var(--space-xl);
-}
-
-.shapePill.sizeLg {
-  padding-inline: calc(var(--space-2xl) + var(--space-xs));
-}
-
-/* Compensación óptica horizontal (-2px a -4px) para equilibrar peso visual del ícono frente al texto */
-.sizeSm.hasLeftIcon {
-  padding-inline-start: var(--space-md);
-}
-
-.sizeSm.hasRightIcon {
-  padding-inline-end: var(--space-md);
-}
-
-.sizeMd.hasLeftIcon {
-  padding-inline-start: var(--control-pad-x);
-}
-
-.sizeMd.hasRightIcon {
-  padding-inline-end: var(--control-pad-x);
-}
-
-.sizeLg.hasLeftIcon {
-  padding-inline-start: var(--space-xl);
-}
-
-.sizeLg.hasRightIcon {
-  padding-inline-end: var(--space-xl);
-}
-
-.shapePill.sizeSm.hasLeftIcon {
-  padding-inline-start: var(--space-md);
-}
-
-.shapePill.sizeSm.hasRightIcon {
-  padding-inline-end: var(--space-md);
-}
-
-.shapePill.sizeMd.hasLeftIcon {
-  padding-inline-start: var(--space-lg);
-}
-
-.shapePill.sizeMd.hasRightIcon {
-  padding-inline-end: var(--space-lg);
-}
-
-.shapePill.sizeLg.hasLeftIcon {
-  padding-inline-start: var(--space-2xl);
-}
-
-.shapePill.sizeLg.hasRightIcon {
-  padding-inline-end: var(--space-2xl);
+  padding: 0 var(--btn-pad-x-lg);
+  gap: var(--btn-gap-lg);
 }
 
 .fullWidth {
@@ -141,6 +85,7 @@
   align-items: center;
   justify-content: center;
   gap: inherit;
+  line-height: 1;
   min-width: 0;
   transition: opacity var(--motion-fast) var(--ease-out);
 }
@@ -149,21 +94,22 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  line-height: 1;
+  line-height: 0;
   flex-shrink: 0;
 }
 
-.icon svg {
+.icon svg,
+.btn svg {
   display: block;
   flex-shrink: 0;
 }
 
 .label {
-  display: block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-width: 0;
-  line-height: inherit;
-  text-box-trim: trim-both;
-  text-box-edge: cap alphabetic;
+  line-height: 1;
 }
 
 .loaderOverlay {
@@ -326,83 +272,31 @@
 @media (max-width: 767.98px) {
   .btn {
     min-width: 0;
-    padding-inline: 16px;
+    padding-block: 8px;
+    padding-inline: var(--btn-pad-x-md);
     white-space: normal;
     text-wrap: balance;
     line-height: 1.2;
     height: auto;
     min-height: var(--control-h);
-    padding-block: 8px;
   }
 
   .btn.sizeSm {
     min-height: var(--control-h-sm);
-    padding: var(--space-icon) var(--control-pad-x);
+    padding-block: var(--space-icon);
+    padding-inline: var(--btn-pad-x-sm);
+  }
+
+  .btn.sizeMd {
+    min-height: var(--control-h);
+    padding-block: 8px;
+    padding-inline: var(--btn-pad-x-md);
   }
 
   .btn.sizeLg {
     min-height: 48px;
-    padding: var(--space-md) var(--space-2xl);
-  }
-
-  .btn.shapePill.sizeSm {
-    padding-inline: var(--space-lg);
-  }
-
-  .btn.shapePill.sizeMd {
-    padding-inline: var(--space-xl);
-  }
-
-  .btn.shapePill.sizeLg {
-    padding-inline: calc(var(--space-2xl) + var(--space-xs));
-  }
-
-  .btn.sizeSm.hasLeftIcon {
-    padding-inline-start: var(--space-md);
-  }
-
-  .btn.sizeSm.hasRightIcon {
-    padding-inline-end: var(--space-md);
-  }
-
-  .btn.sizeMd.hasLeftIcon {
-    padding-inline-start: var(--control-pad-x);
-  }
-
-  .btn.sizeMd.hasRightIcon {
-    padding-inline-end: var(--control-pad-x);
-  }
-
-  .btn.sizeLg.hasLeftIcon {
-    padding-inline-start: var(--space-xl);
-  }
-
-  .btn.sizeLg.hasRightIcon {
-    padding-inline-end: var(--space-xl);
-  }
-
-  .btn.shapePill.sizeSm.hasLeftIcon {
-    padding-inline-start: var(--space-md);
-  }
-
-  .btn.shapePill.sizeSm.hasRightIcon {
-    padding-inline-end: var(--space-md);
-  }
-
-  .btn.shapePill.sizeMd.hasLeftIcon {
-    padding-inline-start: var(--space-lg);
-  }
-
-  .btn.shapePill.sizeMd.hasRightIcon {
-    padding-inline-end: var(--space-lg);
-  }
-
-  .btn.shapePill.sizeLg.hasLeftIcon {
-    padding-inline-start: var(--space-2xl);
-  }
-
-  .btn.shapePill.sizeLg.hasRightIcon {
-    padding-inline-end: var(--space-2xl);
+    padding-block: var(--space-md);
+    padding-inline: var(--btn-pad-x-lg);
   }
 }
 

@@ -806,29 +806,57 @@ const DetalleDeCuenta: React.FC = () => {
               </IconButton>
 
               {billetera.estado !== 'archivada' && !plazoFijo && (
-                <button
-                  type="button"
-                  className={styles.headerActualizarBtn}
-                  onClick={() => setIsActualizarModalOpen(true)}
-                  title="Actualizar saldo"
-                  aria-label="Actualizar saldo"
-                >
-                  <RefreshCw size={13} />
-                  <span>Actualizar saldo</span>
-                </button>
+                esCelular ? (
+                  <IconButton
+                    variant="ghost"
+                    size="md"
+                    className={styles.headerEditSurface}
+                    onClick={() => setIsActualizarModalOpen(true)}
+                    title="Actualizar saldo"
+                    aria-label="Actualizar saldo"
+                  >
+                    <RefreshCw size={14} aria-hidden="true" />
+                  </IconButton>
+                ) : (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className={styles.headerEditSurface}
+                    leftIcon={<RefreshCw size={13} />}
+                    onClick={() => setIsActualizarModalOpen(true)}
+                    title="Actualizar saldo"
+                    aria-label="Actualizar saldo"
+                  >
+                    Actualizar saldo
+                  </Button>
+                )
               )}
 
               {puedeAgregarTarjeta && (
-                <button
-                  type="button"
-                  className={styles.headerActualizarBtn}
-                  onClick={handleCreateTarjeta}
-                  title="Agregar tarjeta"
-                  aria-label="Agregar tarjeta"
-                >
-                  <CreditCard size={13} />
-                  <span>Agregar tarjeta</span>
-                </button>
+                esCelular ? (
+                  <IconButton
+                    variant="ghost"
+                    size="md"
+                    onClick={handleCreateTarjeta}
+                    title="Agregar tarjeta"
+                    aria-label="Agregar tarjeta"
+                    className={styles.headerEditSurface}
+                  >
+                    <CreditCard size={14} aria-hidden="true" />
+                  </IconButton>
+                ) : (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={handleCreateTarjeta}
+                    title="Agregar tarjeta"
+                    aria-label="Agregar tarjeta"
+                    className={styles.headerEditSurface}
+                    leftIcon={<CreditCard size={13} />}
+                  >
+                    Agregar tarjeta
+                  </Button>
+                )
               )}
 
             </div>
@@ -903,25 +931,25 @@ const DetalleDeCuenta: React.FC = () => {
                     {rendimientoEstimado.revisar_tasa && (
                       <div className={styles.rendimientoManualRow}>
                         <span>{preguntaRevisarTasa(tasaMostrada)}</span>
-                        <button
-                          type="button"
-                          className={styles.usarAutomaticaBtn}
+                        <Button
+                          variant="ghost"
+                          size="sm"
                           onClick={handleConfirmarTasa}
                         >
                           Sí, sigue igual
-                        </button>
+                        </Button>
                       </div>
                     )}
                     {rendimientoEstimado.tna_automatica != null && (
                       <div className={styles.rendimientoManualRow}>
                         <span>Hoy en {entidadNombre}: {rendimientoEstimado.tna_automatica}%.</span>
-                        <button
-                          type="button"
-                          className={styles.usarAutomaticaBtn}
+                        <Button
+                          variant="ghost"
+                          size="sm"
                           onClick={handleUsarTasaAutomatica}
                         >
                           Usar automática
-                        </button>
+                        </Button>
                       </div>
                     )}
                   </div>

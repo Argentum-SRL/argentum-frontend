@@ -463,13 +463,14 @@ export const PagarResumenModal: React.FC<PagarResumenModalProps> = ({
                     <p className={styles.alertDesc}>
                       Podés pesificar tus consumos en dólares para pagarlos en pesos desde tu cuenta bancaria habitual con cotización oficial y percepciones.
                     </p>
-                    <button
-                      type="button"
-                      className={styles.pesificarSwitchBtn}
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      className={styles.pesificarSwitchAlign}
                       onClick={() => handleModoUSDChange('pesificar')}
                     >
                       Cambiar a pesificar
-                    </button>
+                    </Button>
                   </div>
                 )}
               </div>

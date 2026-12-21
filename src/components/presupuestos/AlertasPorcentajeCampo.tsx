@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { CollapseToggle, Collapsible, IconButton } from '@/components/ui'
+import { Button, CollapseToggle, Collapsible, IconButton } from '@/components/ui'
 import { Plus, Trash2 } from '@/components/ui/icons'
 import {
   MAX_AVISOS_PRESUPUESTO,
@@ -204,14 +204,15 @@ export default function AlertasPorcentajeCampo({
           </div>
 
           {alertas.length < MAX_AVISOS_PRESUPUESTO && (
-            <button
-              type="button"
-              className={styles.agregarBtn}
+            <Button
+              variant="ghost"
+              size="sm"
+              className={styles.agregarWrap}
+              leftIcon={<Plus size={14} strokeWidth={2.2} />}
               onClick={agregarAviso}
             >
-              <Plus size={14} strokeWidth={2.2} />
-              <span>Agregar aviso</span>
-            </button>
+              Agregar aviso
+            </Button>
           )}
 
           <p className={styles.fieldHint}>

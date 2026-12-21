@@ -883,10 +883,13 @@ export default function PresupuestoModal({
                             className={styles.catCardTop}
                             onClick={() => toggleSelection(cat.id, null)}
                             role="checkbox"
-                            aria-checked={isFull}
+                            aria-checked={isPartial ? 'mixed' : isFull}
                             aria-label={`Seleccionar categoría ${cat.nombre}`}
                             tabIndex={0}
                             onKeyDown={(e) => {
+                              const target = e.target as HTMLElement
+                              const closestInteractive = target.closest('button, a, input, select, textarea, [role="button"]')
+                              if (closestInteractive && closestInteractive !== e.currentTarget) return
                               if (e.key === ' ' || e.key === 'Enter') {
                                 e.preventDefault()
                                 toggleSelection(cat.id, null)

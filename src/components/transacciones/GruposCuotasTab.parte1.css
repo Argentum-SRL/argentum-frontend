@@ -151,12 +151,17 @@
   display: flex;
   align-items: center;
   gap: 12px;
+  width: 100%;
   padding: 12px 16px;
   cursor: pointer;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 14px;
   box-shadow: var(--elevation-xs);
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  box-sizing: border-box;
   transition: transform var(--motion-popover) var(--ease-out), box-shadow var(--motion-popover) var(--ease-out), border-color var(--motion-popover) var(--ease-out), background-color var(--motion-popover) var(--ease-out);
   -webkit-user-select: none;
   user-select: none;

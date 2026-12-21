@@ -75,8 +75,20 @@
   align-items: center;
   position: relative;
   cursor: pointer;
+  background: transparent;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
   -webkit-user-select: none;
   user-select: none;
+}
+
+.columnWrapper:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 16px;
 }
 
 .columnPaused {

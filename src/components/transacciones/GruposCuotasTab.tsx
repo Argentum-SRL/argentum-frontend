@@ -887,18 +887,11 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
 
             if (esCelular) {
               return (
-                <div
+                <button
+                  type="button"
                   key={grupo.id}
                   className={`${styles.row} ${isCancelled ? styles.rowCancelled : ''}`}
                   onClick={() => handleOpenDetail(grupo)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault()
-                      handleOpenDetail(grupo)
-                    }
-                  }}
-                  role="button"
-                  tabIndex={0}
                 >
                   <div className={styles.rowAvatar}>
                     <GrupoCuotasAvatar
@@ -944,23 +937,16 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
                       </span>
                     )}
                   </div>
-                </div>
+                </button>
               )
             }
 
             return (
-              <div 
-                key={grupo.id} 
+              <button
+                type="button"
+                key={grupo.id}
                 className={`${styles.row} ${isCancelled ? styles.rowCancelled : ''}`}
                 onClick={() => handleOpenDetail(grupo)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault()
-                    handleOpenDetail(grupo)
-                  }
-                }}
-                role="button"
-                tabIndex={0}
               >
                 {/* Left: Avatar (Subscription logo, subcategory icon or fallback) */}
                 <div className={styles.rowAvatar}>
@@ -1064,7 +1050,7 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
 
                 {/* Desktop Chevron */}
                 <ChevronRight size={16} className={styles.rowChevron} />
-              </div>
+              </button>
             )
           })}
         </div>

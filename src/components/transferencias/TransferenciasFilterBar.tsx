@@ -246,24 +246,17 @@ export const TransferenciasFilterBar: React.FC<TransferenciasFilterBarProps> = (
               className={`${styles.pill} ${periodoPreset !== 'ciclo' ? styles.pillActive : ''}`}
               ref={dateRef}
             >
-              <div
+              <button
+                type="button"
                 className={styles.pillIconFlex}
                 onClick={() => setDatePopoverOpen(!datePopoverOpen)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault()
-                    setDatePopoverOpen(!datePopoverOpen)
-                  }
-                }}
-                aria-haspopup="true"
+                aria-haspopup="dialog"
                 aria-expanded={datePopoverOpen}
               >
                 <Calendar size={14} className={styles.pillIcon} />
                 <span className={styles.pillText} title={getPeriodoLabel(periodoPreset)}>{getPeriodoLabel(periodoPreset)}</span>
                 <ChevronDown size={14} className={styles.pillChevron} />
-              </div>
+              </button>
 
               {periodoPreset !== 'ciclo' && (
                 <IconButton

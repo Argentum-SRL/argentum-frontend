@@ -101,6 +101,9 @@
   background: var(--success-bg);
   color: var(--success);
   cursor: pointer;
+  border: none;
+  font-family: inherit;
+  text-align: inherit;
 }
 
 .stepBadgeDone::before {
@@ -111,6 +114,11 @@
 
 .stepBadgeDone:hover {
   background: rgba(var(--success-rgb), 0.2);
+}
+
+.stepBadgeDone:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 .stepSeparator {

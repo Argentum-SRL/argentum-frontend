@@ -415,6 +415,9 @@ export const TabFinanzas: React.FC<TabFinanzasProps> = ({ usuario, updateUsuario
               role="button"
               tabIndex={0}
               onKeyDown={(e) => {
+                const target = e.target as HTMLElement
+                const closestInteractive = target.closest('button, a, input, select, textarea, [role="button"]')
+                if (closestInteractive && closestInteractive !== e.currentTarget) return
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault()
                   setCicloExpanded((prev) => !prev)
@@ -446,37 +449,23 @@ export const TabFinanzas: React.FC<TabFinanzasProps> = ({ usuario, updateUsuario
               {!cicloExpanded && (
                 <>
                   {/* Fila 1: Día o regla de cobro configurada */}
-                  <div
+                  <button
+                    type="button"
                     className={localStyles.cicloSummaryRow}
                     onClick={() => setCicloExpanded(true)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault()
-                        setCicloExpanded(true)
-                      }
-                    }}
                     aria-label="Modificar día de cobro"
                   >
                     <span className={localStyles.settingLabel}>Día de cobro</span>
                     <span className={localStyles.cicloValuePill}>
                       {cicloLabelText}
                     </span>
-                  </div>
+                  </button>
 
                   {/* Fila 2: Próximo reinicio de mes */}
-                  <div
+                  <button
+                    type="button"
                     className={localStyles.cicloSummaryRow}
                     onClick={() => setCicloExpanded(true)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault()
-                        setCicloExpanded(true)
-                      }
-                    }}
                     aria-label="Ver detalles del próximo reinicio de mes"
                   >
                     <span className={localStyles.settingLabel}>Próximo reinicio</span>
@@ -499,7 +488,7 @@ export const TabFinanzas: React.FC<TabFinanzasProps> = ({ usuario, updateUsuario
                         </span>
                       )}
                     </div>
-                  </div>
+                  </button>
                 </>
               )}
               <Collapsible open={cicloExpanded}>
@@ -603,17 +592,10 @@ export const TabFinanzas: React.FC<TabFinanzasProps> = ({ usuario, updateUsuario
 
       {/* ── 3. MEMORIA DE COMERCIOS (Sección Secundaria / Abajo en mobile y desktop) ── */}
       <section className={`${perfilStyles.sectionCard} ${localStyles.comerciosSection}`}>
-        <div
+        <button
+          type="button"
           className={localStyles.comerciosHeader}
           onClick={() => setComerciosExpanded((prev) => !prev)}
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault()
-              setComerciosExpanded((prev) => !prev)
-            }
-          }}
           aria-expanded={comerciosExpanded}
           aria-label="Alternar visibilidad de comercios recordados"
         >
@@ -633,7 +615,7 @@ export const TabFinanzas: React.FC<TabFinanzasProps> = ({ usuario, updateUsuario
               <ChevronDown size={18} />
             </div>
           </div>
-        </div>
+        </button>
 
         {comerciosExpanded && (
           <div className={localStyles.comerciosContent}>

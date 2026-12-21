@@ -104,6 +104,9 @@ export default function BudgetCard({
       role="button"
       tabIndex={0}
       onKeyDown={(e) => {
+        const target = e.target as HTMLElement
+        const closestInteractive = target.closest('button, a, input, select, textarea, [role="button"]')
+        if (closestInteractive && closestInteractive !== e.currentTarget) return
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault()
           onDetails()
@@ -241,8 +244,20 @@ export default function BudgetCard({
         {presupuesto.sugerencia_limite && (
           <div
             className={styles.sugerenciaBox}
+            role="button"
+            tabIndex={0}
+            aria-label={presupuesto.sugerencia_limite.texto}
             onClick={(e) => e.stopPropagation()}
-            onKeyDown={(e) => e.stopPropagation()}
+            onKeyDown={(e) => {
+              const target = e.target as HTMLElement
+              const closestInteractive = target.closest('button, a, input, select, textarea, [role="button"]')
+              if (closestInteractive && closestInteractive !== e.currentTarget) return
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault()
+                e.stopPropagation()
+                onSubirLimite?.()
+              }
+            }}
           >
             <div className={styles.sugerenciaInfo}>
               <Target size={11} className={styles.sugerenciaIcon} />

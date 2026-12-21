@@ -124,19 +124,12 @@ export default function GoalsBarChart({
             : (isDark && porcentaje < 30 ? 'var(--text)' : palette.cssText)
 
           return (
-            <div 
-              key={g.id} 
+            <button
+              type="button"
+              key={g.id}
               className={`${styles.columnWrapper} ${isPaused ? styles.columnPaused : ''}`}
               onClick={() => setActiveGoal(g)}
-              role="button"
-              tabIndex={0}
               aria-label={`Meta ${g.nombre}: ${porcentaje.toFixed(0)}% ahorrado`}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault()
-                  setActiveGoal(g)
-                }
-              }}
             >
               {/* Main Bar Column Area */}
               <div 
@@ -196,7 +189,7 @@ export default function GoalsBarChart({
               <span className={styles.budgetName} title={g.nombre}>
                 {g.nombre}
               </span>
-            </div>
+            </button>
           )
         })}
       </div>

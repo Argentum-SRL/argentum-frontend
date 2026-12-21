@@ -222,6 +222,8 @@
   background: transparent;
   border: none;
   padding: 0;
+  font: inherit;
+  color: inherit;
   text-align: left;
   outline: none;
   -webkit-tap-highlight-color: transparent;
@@ -235,6 +237,7 @@
 
 .comerciosHeader:focus-visible {
   outline: 2px solid var(--primary);
+  outline-offset: 2px;
   border-radius: var(--radius-control);
 }
 
@@ -307,6 +310,7 @@
 
 .cicloHeaderBtn:focus-visible {
   outline: 2px solid var(--primary);
+  outline-offset: 2px;
   border-radius: var(--radius-control);
 }
 
@@ -351,6 +355,9 @@
   min-height: 52px;
   overflow: hidden;
   cursor: pointer;
+  font: inherit;
+  color: inherit;
+  text-align: left;
   transition: background-color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out);
 }
 

@@ -317,4 +317,79 @@ describe('Reglas responsive de componentes compartidos src/components/ui (F1)', 
     expect(gridMatch).not.toBeNull()
     expect(gridMatch![1]).toMatch(/grid-auto-rows\s*:\s*1fr\b/)
   })
+
+  it('U9: controles pequeños móviles garantizan área táctil >= 44×44px (incluyendo ::before)', () => {
+    // 1) Button.module.css (.sizeSm::before con min-width/min-height >= 44px)
+    const buttonCss = stripCssComments(
+      fs.readFileSync(path.join(UI_DIR, 'Button/Button.module.css'), 'utf-8')
+    )
+    const sizeSmBefore = buttonCss.match(/\.sizeSm::before\s*\{([^}]*)\}/)
+    expect(sizeSmBefore).not.toBeNull()
+    expect(sizeSmBefore![1]).toMatch(/min-width\s*:\s*max\(\s*100%\s*,\s*44px\s*\)/)
+    expect(sizeSmBefore![1]).toMatch(/min-height\s*:\s*max\(\s*100%\s*,\s*44px\s*\)/)
+
+    // 2) IconButton.module.css (.sizeSm, .sizeMd, .sizeLg con width/height + 2*|inset| >= 44px)
+    const iconCss = stripCssComments(
+      fs.readFileSync(path.join(UI_DIR, 'IconButton/IconButton.module.css'), 'utf-8')
+    )
+    for (const cls of ['sizeSm', 'sizeMd', 'sizeLg']) {
+      const base = iconCss.match(new RegExp(`\\.${cls}\\s*\\{([^}]*)\\}`))
+      const before = iconCss.match(new RegExp(`\\.${cls}::before\\s*\\{([^}]*)\\}`))
+      expect(base, `Falta .${cls} en IconButton.module.css`).not.toBeNull()
+      expect(before, `Falta .${cls}::before en IconButton.module.css`).not.toBeNull()
+      const w = Number(base![1].match(/width\s*:\s*(\d+)px/)?.[1] ?? 0)
+      const h = Number(base![1].match(/height\s*:\s*(\d+)px/)?.[1] ?? 0)
+      const inset = Number(before![1].match(/inset\s*:\s*-(\d+)px/)?.[1] ?? 0)
+      expect(w + inset * 2).toBeGreaterThanOrEqual(44)
+      expect(h + inset * 2).toBeGreaterThanOrEqual(44)
+    }
+
+    // 3) CategoriaSelector.module.css (.subcatChip::before en @media (max-width: 767.98px))
+    const catCss = fs.readFileSync(
+      path.join(UI_DIR, 'CategoriaSelector/CategoriaSelector.module.css'),
+      'utf-8'
+    )
+    const catMobile = extractMediaBlock(catCss, /@media\s*\(\s*max-width\s*:\s*767\.98px\s*\)\s*\{/)
+    const subcatBefore = catMobile.match(/\.subcatChip::before\s*\{([^}]*)\}/)
+    expect(subcatBefore).not.toBeNull()
+    expect(subcatBefore![1]).toMatch(/min-width\s*:\s*max\(\s*100%\s*,\s*44px\s*\)/)
+    expect(subcatBefore![1]).toMatch(/min-height\s*:\s*max\(\s*100%\s*,\s*44px\s*\)/)
+
+    // 4) PresupuestoModal.module.css (.customSubcatBtn::before >= 44×44px)
+    const presCss = stripCssComments(
+      fs.readFileSync(path.join(SRC_DIR, 'components/presupuestos/PresupuestoModal.module.css'), 'utf-8')
+    )
+    const customBefore = presCss.match(/\.customSubcatBtn::before\s*\{([^}]*)\}/)
+    expect(customBefore).not.toBeNull()
+    expect(customBefore![1]).toMatch(/min-width\s*:\s*max\(\s*100%\s*,\s*44px\s*\)/)
+    expect(customBefore![1]).toMatch(/min-height\s*:\s*max\(\s*100%\s*,\s*44px\s*\)/)
+  })
+
+  it('U10: CategoriaSelector.module.css .categoriaGrid mantiene separación >= 8px', () => {
+    const tokensCss = stripCssComments(
+      fs.readFileSync(path.join(SRC_DIR, 'styles/tokens.css'), 'utf-8')
+    )
+    const spaceTokens: Record<string, number> = {}
+    for (const m of tokensCss.matchAll(/(--space-[a-z0-9-]+)\s*:\s*(\d+(?:\.\d+)?)px\s*;/gi)) {
+      spaceTokens[m[1]] = parseFloat(m[2])
+    }
+
+    const catCss = stripCssComments(
+      fs.readFileSync(path.join(UI_DIR, 'CategoriaSelector/CategoriaSelector.module.css'), 'utf-8')
+    )
+    const gridMatch = catCss.match(/\.categoriaGrid\s*\{([^}]*)\}/)
+    expect(gridMatch).not.toBeNull()
+    const gapMatch = gridMatch![1].match(/(?:^|[;\s])gap\s*:\s*([^;!}]+)/i)
+    expect(gapMatch).not.toBeNull()
+    const rawGap = gapMatch![1].trim()
+    let gapPx = 0
+    const varMatch = rawGap.match(/^var\(\s*(--[a-z0-9-]+)\s*\)$/i)
+    if (varMatch && spaceTokens[varMatch[1]] !== undefined) {
+      gapPx = spaceTokens[varMatch[1]]
+    } else {
+      const pxMatch = rawGap.match(/^(\d+(?:\.\d+)?)px$/i)
+      if (pxMatch) gapPx = parseFloat(pxMatch[1])
+    }
+    expect(gapPx).toBeGreaterThanOrEqual(8)
+  })
 })

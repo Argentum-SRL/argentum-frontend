@@ -671,18 +671,18 @@ export default function DashboardPage() {
             <div className={`${styles.cardHeader} ${styles.cardHeaderWithToggle}`}>
               <div className={styles.cardTitleContainer}>
                 {selectedCategoria ? (
-                  <button
-                    type="button"
-                    className={styles.backBtn}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    leftIcon={<ArrowLeft size={16} />}
                     onClick={() => {
                       setSelectedCategoria(null)
                       setSubcategoriasData([])
                     }}
                     title="Volver a categorías"
                   >
-                    <ArrowLeft size={16} />
                     <span className={styles.cardTitle} title={selectedCategoria.nombre}>{selectedCategoria.nombre}</span>
-                  </button>
+                  </Button>
                 ) : (
                   <h3 className={styles.cardTitle}>Gastos por categoría</h3>
                 )}

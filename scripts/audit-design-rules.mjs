@@ -83,6 +83,10 @@ export const RULE_DEFS = {
   R45: 'Tokens obligatorios de duración (--motion-*) y curva (--ease-*) en transition* y animation* (cero literales ms/s, ease* o cubic-bezier fuera de tokens.css)',
   R46: 'Prohibido animar propiedades de layout (width, height, margin, padding, top/left/right/bottom, background-position) y propiedades discretas (font-weight) en transition o @keyframes',
   R47: 'Cero @keyframes duplicados entre archivos, cero @keyframes muertos/huérfanos y cobertura completa de @media (prefers-reduced-motion: reduce) para transition y animation',
+  R48: 'Elemento <div/span/li onClick> interactivo sin role válido, tabIndex y onKeyDown (accesibilidad de teclado)',
+  R49: 'Pie de modal F1: máximo 2 botones y prohibido renderizar un tercer <Button>/<button> hermano de <ModalFooter> en wrappers .formFooter, modalStyles.footer o prop footer={} de <Modal> (salvo DateInput.tsx y TimeInput.tsx)',
+  R50: 'Cero bordes visibles (border != none/0 o border-color != transparent) en botones, chips y tarjetas de categorías/subcategorías',
+  R51: 'Unificación Global de Botones: 0 usos de shape="rounded" en TSX de producción, prohibido border-radius: var(--control-radius) en .footer de Modal.module.css y prohibido .hasLeftIcon/.hasRightIcon en Button.module.css',
 };
 
 // Eliminar comentarios de CSS para análisis limpio
@@ -157,9 +161,11 @@ export function auditCssFile(filePath, relPath, content) {
     R20: 0, R21: 0, R22: 0, R23: 0, R24: 0, R25: 0,
     R26: 0, R27: 0, R28: 0, R29: 0, R30: 0, R31: 0,
     R32: 0, R33: 0, R34: 0, R35: 0, R36: 0, R37: 0, R38: 0, R39: 0, R40: 0, R41: 0, R42: 0, R43: 0, R44: 0, R45: 0, R46: 0, R47: 0,
+    R48: 0, R49: 0, R50: 0, R51: 0,
   };
 
   const isSegmentedControl = relPath.endsWith('SegmentedControl.module.css');
+  const isBalanceCard = relPath.endsWith('BalanceCard.module.css');
   const cleanContent = stripCssComments(content);
 
   // R10: Total de !important
@@ -191,9 +197,11 @@ export function auditCssFile(filePath, relPath, content) {
     violations.R13 = 1;
   }
 
-  // R12: clases heredadas de selector fuera de SegmentedControl.module.css
+  // R12: clases heredadas de selector fuera de SegmentedControl.module.css (y .currencyToggle/.currencyBtn fuera de SegmentedControl y BalanceCard)
   if (!isSegmentedControl) {
-    const r12Regex = /\.(segmented[a-zA-Z0-9_-]*|methodGrid|timingGrid|planGrid|networkGrid|catGrid|tabsContainer|tabBtn)\b/g;
+    const r12Regex = isBalanceCard
+      ? /\.(segmented[a-zA-Z0-9_-]*|methodGrid|timingGrid|planGrid|networkGrid|catGrid|tabsContainer|tabBtn)\b/g
+      : /\.(segmented[a-zA-Z0-9_-]*|methodGrid|timingGrid|planGrid|networkGrid|catGrid|tabsContainer|tabBtn|currencyToggle|currencyBtn)\b/g;
     const r12Matches = cleanContent.match(r12Regex);
     if (r12Matches) {
       violations.R12 = r12Matches.length;
@@ -742,6 +750,12 @@ export function auditCssFile(filePath, relPath, content) {
 
   // R47 (parte por archivo): Cobertura completa de @media (prefers-reduced-motion: reduce)
   violations.R47 += checkR47ReducedMotionCss(normRel, content);
+
+  // R50: Cero bordes visibles en botones, chips y tarjetas de categorías/subcategorías
+  violations.R50 += checkR50Css(normRel, cleanContent);
+
+  // R51 (parte CSS): Unificación Global de Botones en Modal.module.css y Button.module.css
+  violations.R51 += checkR51Css(normRel, cleanContent);
 
   return violations;
 }
@@ -1621,6 +1635,7 @@ export function auditTsxFile(filePath, relPath, content) {
     R20: 0, R21: 0, R22: 0, R23: 0, R24: 0, R25: 0,
     R26: 0, R27: 0, R28: 0, R29: 0, R30: 0, R31: 0,
     R32: 0, R33: 0, R34: 0, R35: 0, R36: 0, R37: 0, R38: 0, R39: 0, R40: 0, R41: 0, R42: 0, R43: 0, R44: 0, R45: 0, R46: 0, R47: 0,
+    R48: 0, R49: 0, R50: 0, R51: 0,
   };
 
   const normRel = relPath.replace(/\\/g, '/');
@@ -1990,6 +2005,15 @@ export function auditTsxFile(filePath, relPath, content) {
 
   // R44 (parte TSX): R44.1 labels/accesibilidad, R44.2 ARIA error/auth/nested, R44.3 teclados/noValidate, R44.4 doble submit
   violations.R44 += checkR44Tsx(filePath, normRel, content);
+
+  // R48: <div/span/li onClick> interactivo sin role válido, tabIndex y onKeyDown
+  violations.R48 += checkR48Tsx(filePath, normRel, content);
+
+  // R49: Pie de modal F1 (máximo 2 botones y prohibido tercer botón hermano de <ModalFooter>)
+  violations.R49 += checkR49Tsx(filePath, normRel, content);
+
+  // R51 (parte TSX): Prohibido shape="rounded" en TSX de producción
+  violations.R51 += checkR51Tsx(filePath, normRel, content);
 
   return violations;
 }
@@ -3715,6 +3739,375 @@ function collectFiles(dir) {
     }
   }
   return results;
+}
+
+// ── Reglas R48, R49, R50 y R51: Candados anti-regresión Bloque 3 (Tanda 5) ──
+
+const R48_VALID_ROLES = new Set([
+  'button',
+  'option',
+  'menuitem',
+  'tab',
+  'switch',
+  'listitem',
+  'checkbox',
+  'radio',
+  'link',
+  'gridcell',
+  'treeitem',
+  'row',
+  'menuitemcheckbox',
+  'menuitemradio',
+  'combobox',
+  'slider',
+  'spinbutton',
+]);
+
+const R48_SOLO_STOP_PROP_RE =
+  /^\{\s*\(?[a-zA-Z_]*\)?\s*=>\s*(?:\{\s*)?[a-zA-Z_]+\.stopPropagation\(\)\s*;?(?:\s*\})?\s*\}$/;
+
+function extractR48Roles(initializer, sf) {
+  if (!initializer) return [];
+  if (ts.isStringLiteral(initializer)) {
+    return [initializer.text.trim()];
+  }
+  if (ts.isJsxExpression(initializer) && initializer.expression) {
+    const expr = initializer.expression;
+    if (ts.isStringLiteral(expr)) return [expr.text.trim()];
+    if (ts.isConditionalExpression(expr)) {
+      const a = ts.isStringLiteral(expr.whenTrue) ? expr.whenTrue.text.trim() : '';
+      const b = ts.isStringLiteral(expr.whenFalse) ? expr.whenFalse.text.trim() : '';
+      return [a, b].filter(Boolean);
+    }
+  }
+  const raw = initializer.getText(sf).replace(/^[\s"'{}]+|[\s"'{}]+$/g, '').trim();
+  return raw ? [raw] : [];
+}
+
+function checkR48Tsx(filePath, normRel, content) {
+  if (normRel.includes('.test.') || normRel.includes('.spec.') || !content.includes('onClick')) {
+    return 0;
+  }
+  const sf = ts.createSourceFile(filePath, content, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  let count = 0;
+
+  const visit = (node, insideKeyboardListbox = false) => {
+    let nextInsideKeyboardListbox = insideKeyboardListbox;
+
+    if (ts.isJsxElement(node)) {
+      const attrs = {};
+      for (const prop of node.openingElement.attributes.properties) {
+        if (ts.isJsxAttribute(prop)) {
+          attrs[prop.name.getText(sf)] = prop.initializer;
+        }
+      }
+      const roles = extractR48Roles(attrs.role, sf);
+      if (roles.includes('listbox') && Boolean(attrs.onKeyDown)) {
+        nextInsideKeyboardListbox = true;
+      }
+    }
+
+    if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+      const tag = node.tagName.getText(sf);
+      if (tag === 'div' || tag === 'span' || tag === 'li') {
+        const attrs = {};
+        for (const prop of node.attributes.properties) {
+          if (ts.isJsxAttribute(prop)) {
+            attrs[prop.name.getText(sf)] = prop.initializer ? prop.initializer.getText(sf) : 'true';
+          }
+        }
+        const rawRoleInit = node.attributes.properties.find(
+          (p) => ts.isJsxAttribute(p) && p.name.getText(sf) === 'role',
+        );
+        if (attrs.onClick) {
+          const rawClick = attrs.onClick.replace(/\s+/g, ' ').trim();
+          const roles = rawRoleInit && ts.isJsxAttribute(rawRoleInit)
+            ? extractR48Roles(rawRoleInit.initializer, sf)
+            : [];
+          const isStopPropOnly = R48_SOLO_STOP_PROP_RE.test(rawClick);
+          const isPresentationOrDialog =
+            roles.length > 0 && roles.every((r) => r === 'presentation' || r === 'dialog');
+
+          if (!isStopPropOnly && !isPresentationOrDialog) {
+            const hasValidRole =
+              roles.length > 0 &&
+              roles.every((r) => R48_VALID_ROLES.has(r) || r === 'presentation' || r === 'dialog');
+            const hasTabIndex = Boolean(attrs.tabIndex);
+            const hasKeyDown = Boolean(attrs.onKeyDown);
+            // Patrón WAI-ARIA listbox con aria-activedescendant: el teclado vive en el listbox padre
+            const isAriaListboxOption =
+              insideKeyboardListbox &&
+              roles.length === 1 &&
+              roles[0] === 'option' &&
+              hasTabIndex;
+
+            if (!hasValidRole || !hasTabIndex || (!hasKeyDown && !isAriaListboxOption)) {
+              count++;
+            }
+          }
+        }
+      }
+    }
+    ts.forEachChild(node, (ch) => visit(ch, nextInsideKeyboardListbox));
+  };
+
+  visit(sf, false);
+  return count;
+}
+
+function checkR49Tsx(filePath, normRel, content) {
+  if (
+    normRel.includes('.test.') ||
+    normRel.includes('.spec.') ||
+    normRel.endsWith('DateInput.tsx') ||
+    normRel.endsWith('TimeInput.tsx')
+  ) {
+    return 0;
+  }
+  if (!content.includes('footer') && !content.includes('Footer')) {
+    return 0;
+  }
+
+  const sf = ts.createSourceFile(filePath, content, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  let count = 0;
+
+  const extractExclusiveGuardKey = (jsxChild) => {
+    if (!ts.isJsxExpression(jsxChild) || !jsxChild.expression) return null;
+    const expr = jsxChild.expression;
+    if (!ts.isBinaryExpression(expr) || expr.operatorToken.kind !== ts.SyntaxKind.AmpersandAmpersandToken) {
+      return null;
+    }
+    let cond = expr.left;
+    while (ts.isParenthesizedExpression(cond)) cond = cond.expression;
+    if (ts.isBinaryExpression(cond) && cond.operatorToken.kind === ts.SyntaxKind.EqualsEqualsEqualsToken) {
+      const lhs = cond.left.getText(sf);
+      const rhs = cond.right.getText(sf);
+      if (ts.isLiteralExpression(cond.right) || ts.isStringLiteral(cond.right) || ts.isNumericLiteral(cond.right)) {
+        return { key: lhs, val: rhs };
+      }
+    }
+    return null;
+  };
+
+  const sumChildrenResults = (children) => {
+    let hasModalFooter = false;
+    let externalButtons = 0;
+    const exclusiveGroups = new Map();
+
+    for (const ch of children) {
+      const r = inspectSubtree(ch);
+      if (r.hasModalFooter) hasModalFooter = true;
+      const guard = extractExclusiveGuardKey(ch);
+      if (guard) {
+        const prev = exclusiveGroups.get(guard.key) || 0;
+        exclusiveGroups.set(guard.key, Math.max(prev, r.externalButtons));
+      } else {
+        externalButtons += r.externalButtons;
+      }
+    }
+    for (const maxBranch of exclusiveGroups.values()) {
+      externalButtons += maxBranch;
+    }
+    return { hasModalFooter, externalButtons };
+  };
+
+  const inspectSubtree = (node) => {
+    if (!node) return { hasModalFooter: false, externalButtons: 0 };
+
+    if (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node)) {
+      const open = ts.isJsxElement(node) ? node.openingElement : node;
+      const tag = open.tagName.getText(sf);
+      if (tag === 'ModalFooter') {
+        return { hasModalFooter: true, externalButtons: 0 };
+      }
+      if (tag === 'Button' || tag === 'button') {
+        return { hasModalFooter: false, externalButtons: 1 };
+      }
+      if (ts.isJsxElement(node)) {
+        return sumChildrenResults(node.children);
+      }
+      return { hasModalFooter: false, externalButtons: 0 };
+    }
+
+    if (ts.isJsxFragment(node)) {
+      return sumChildrenResults(node.children);
+    }
+
+    if (ts.isJsxExpression(node)) {
+      return inspectSubtree(node.expression);
+    }
+
+    if (ts.isParenthesizedExpression(node)) {
+      return inspectSubtree(node.expression);
+    }
+
+    if (ts.isConditionalExpression(node)) {
+      const a = inspectSubtree(node.whenTrue);
+      const b = inspectSubtree(node.whenFalse);
+      return {
+        hasModalFooter: a.hasModalFooter || b.hasModalFooter,
+        externalButtons: Math.max(a.externalButtons, b.externalButtons),
+      };
+    }
+
+    if (ts.isBinaryExpression(node)) {
+      const op = node.operatorToken.kind;
+      if (op === ts.SyntaxKind.AmpersandAmpersandToken) {
+        return inspectSubtree(node.right);
+      }
+      if (op === ts.SyntaxKind.BarBarToken || op === ts.SyntaxKind.QuestionQuestionToken) {
+        const a = inspectSubtree(node.left);
+        const b = inspectSubtree(node.right);
+        return {
+          hasModalFooter: a.hasModalFooter || b.hasModalFooter,
+          externalButtons: Math.max(a.externalButtons, b.externalButtons),
+        };
+      }
+    }
+
+    let hasModalFooter = false;
+    let externalButtons = 0;
+    ts.forEachChild(node, (ch) => {
+      const r = inspectSubtree(ch);
+      if (r.hasModalFooter) hasModalFooter = true;
+      externalButtons += r.externalButtons;
+    });
+    return { hasModalFooter, externalButtons };
+  };
+
+  const visit = (node, insideCheckedFooter = false) => {
+    if (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node)) {
+      const open = ts.isJsxElement(node) ? node.openingElement : node;
+      const tag = open.tagName.getText(sf);
+
+      if (tag === 'Modal') {
+        for (const attr of open.attributes.properties) {
+          if (ts.isJsxAttribute(attr) && attr.name.getText(sf) === 'footer' && attr.initializer) {
+            const res = inspectSubtree(attr.initializer);
+            if ((res.hasModalFooter && res.externalButtons > 0) || (!res.hasModalFooter && res.externalButtons > 2)) {
+              count++;
+            }
+          }
+        }
+      }
+
+      if (!insideCheckedFooter && ts.isJsxElement(node)) {
+        let clsText = '';
+        for (const attr of open.attributes.properties) {
+          if (ts.isJsxAttribute(attr) && attr.name.getText(sf) === 'className' && attr.initializer) {
+            clsText = attr.initializer.getText(sf);
+          }
+        }
+        if (/\bformFooter\b|modalStyles\.footer\b/.test(clsText)) {
+          const res = inspectSubtree(node);
+          if ((res.hasModalFooter && res.externalButtons > 0) || (!res.hasModalFooter && res.externalButtons > 2)) {
+            count++;
+          }
+          // No volver a inspeccionar wrappers anidados del mismo pie
+          return;
+        }
+      }
+    }
+    ts.forEachChild(node, (ch) => visit(ch, insideCheckedFooter));
+  };
+
+  visit(sf, false);
+  return count;
+}
+
+const R50_BASE_SELECTOR_RE =
+  /\.(?:catBtn|catCard|catCardSelected|catCardExpanded|subcatChip|subcatChipActive|presetPill)\b/;
+const R50_DESGLOSE_SELECTOR_RE = /\.(?:catRow|subcatRow|donutLegendItem)\b/;
+
+function checkR50Css(normRel, cleanContent) {
+  let count = 0;
+  const isDesglose = normRel.endsWith('DesgloseCategoriasCard.module.css');
+  const blocks = parseCssBlocks(cleanContent);
+
+  for (const b of blocks) {
+    if (b.selector.startsWith('@') || b.body.includes('{')) continue;
+    const matchesTarget =
+      R50_BASE_SELECTOR_RE.test(b.selector) ||
+      (isDesglose && R50_DESGLOSE_SELECTOR_RE.test(b.selector));
+    if (!matchesTarget) continue;
+
+    const decls = b.body.split(';');
+    for (const rawDecl of decls) {
+      const decl = rawDecl.trim();
+      if (!decl) continue;
+      const colonIdx = decl.indexOf(':');
+      if (colonIdx === -1) continue;
+      const prop = decl.substring(0, colonIdx).trim().toLowerCase();
+      const val = decl
+        .substring(colonIdx + 1)
+        .replace(/!important/gi, '')
+        .trim()
+        .toLowerCase();
+
+      if (prop === 'border') {
+        if (!/^(?:none|0|0px|0\s+none)$/.test(val)) {
+          count++;
+        }
+      } else if (prop === 'border-color') {
+        if (val !== 'transparent') {
+          count++;
+        }
+      }
+    }
+  }
+  return count;
+}
+
+function checkR51Css(normRel, cleanContent) {
+  let count = 0;
+
+  if (normRel.endsWith('components/ui/Modal/Modal.module.css')) {
+    const blocks = parseCssBlocks(cleanContent);
+    for (const b of blocks) {
+      if (b.selector.startsWith('@') || b.body.includes('{')) continue;
+      if (/\.(?:footer|footerActions|footerSecondary|footerPrimary|footerPrimaryOnly)\b/.test(b.selector)) {
+        if (/border-radius\s*:\s*var\(\s*--control-radius\s*\)/i.test(b.body)) {
+          count++;
+        }
+      }
+    }
+  }
+
+  if (normRel.endsWith('components/ui/Button/Button.module.css')) {
+    const matches = cleanContent.match(/\.(?:hasLeftIcon|hasRightIcon)\b/g);
+    if (matches) {
+      count += matches.length;
+    }
+  }
+
+  return count;
+}
+
+function checkR51Tsx(filePath, normRel, content) {
+  if (normRel.includes('.test.') || normRel.includes('.spec.') || !content.includes('rounded')) {
+    return 0;
+  }
+  const sf = ts.createSourceFile(filePath, content, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  let count = 0;
+
+  const visit = (node) => {
+    if (ts.isJsxAttribute(node) && node.name.getText(sf) === 'shape' && node.initializer) {
+      if (ts.isStringLiteral(node.initializer) && node.initializer.text === 'rounded') {
+        count++;
+      } else if (
+        ts.isJsxExpression(node.initializer) &&
+        node.initializer.expression &&
+        ts.isStringLiteral(node.initializer.expression) &&
+        node.initializer.expression.text === 'rounded'
+      ) {
+        count++;
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+
+  visit(sf);
+  return count;
 }
 
 // Función principal

@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo, useRef, type ReactNode } from 'react'
 import { Download, SlidersHorizontal } from '@/components/ui/icons'
-import { ErrorState, IconButton, Skeleton } from '@/components/ui'
+import { Button, ErrorState, IconButton, Skeleton } from '@/components/ui'
 import { sileo } from 'sileo'
 import { getErrorMessage, isRequestCanceled } from '@/utils/errorMessages'
 import SegmentedControl, { type SegmentedControlOption } from '@/components/ui/SegmentedControl'
@@ -269,15 +269,15 @@ export default function AnalisisPage() {
           {esCelular && vistaActiva !== 'informes' && (
             <div className={styles.mobileControlsBar}>
               <div className={styles.mobileLeftActions}>
-                <button
-                  type="button"
-                  className={styles.mobileFilterBtn}
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  leftIcon={<SlidersHorizontal size={15} />}
                   onClick={() => setSidebarOpen(true)}
                   aria-label="Abrir filtros"
                 >
-                  <SlidersHorizontal size={15} />
-                  <span>Filtros</span>
-                </button>
+                  Filtros
+                </Button>
               </div>
               {pedidoDescarga !== null && (
                 <IconButton variant="subtle" size="md" onClick={() => setDescargarModalOpen(true)} aria-label="Descargar análisis" title="Descargar">

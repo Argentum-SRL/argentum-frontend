@@ -117,36 +117,6 @@
   gap: 8px;
 }
 
-.mobileFilterBtn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 36px;
-  padding: 0 var(--control-pad-x);
-  border-radius: 9999px;
-  color: var(--primary);
-  background: var(--surface-alt);
-  border: none;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: var(--elevation-xs);
-  user-select: none;
-  transition: background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
-}
-
-.mobileFilterBtn::before {
-  content: '';
-  position: absolute;
-  inset: -5px 0;
-}
-
-.mobileFilterBtn:active {
-  transform: scale(0.97);
-}
-
 /* ── Sección de Tarjeta Activa ── */
 .cardSection {
   width: 100%;
@@ -193,8 +163,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .summarySection,
-  .cardSection,
-  .mobileFilterBtn {
+  .cardSection {
     transition: none;
     animation: none;
   }

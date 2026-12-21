@@ -16,12 +16,12 @@ import {
   ChevronUp
 } from '@/components/ui/icons'
 import Modal from '@/components/ui/Modal/Modal'
-import { Button, IconButton, ModalFooter } from '@/components/ui'
+import { Button, IconButton, ModalFooter, MontoFit } from '@/components/ui'
 import goalsService from '@/services/goals.service'
 import type { Goal, GoalMovement } from '@/types/goals'
 import { EstadoMeta } from '@/types/goals'
 import type { Billetera } from '@/types'
-import { formatMonto, formatFecha, formatFechaCorta } from '@/utils/format'
+import { formatMonto, formatMontoCorto, formatFecha, formatFechaCorta } from '@/utils/format'
 import { sileo } from 'sileo'
 import { useModal } from '@/hooks/useModal'
 import { useTheme } from '@/hooks/useTheme'
@@ -360,14 +360,20 @@ export default function GoalDetailModal({
               <div className={styles.amountBlock}>
                 <span className={styles.amountLabel}>Ahorrado</span>
                 <div className={styles.currentAmount}>
-                  {formatMonto(actual, goal.moneda as 'ARS' | 'USD')}
+                  <MontoFit
+                    completo={formatMonto(actual, goal.moneda as 'ARS' | 'USD')}
+                    corto={formatMontoCorto(actual, goal.moneda as 'ARS' | 'USD')}
+                  />
                 </div>
               </div>
 
               <div className={`${styles.amountBlock} ${styles.targetBlock}`}>
                 <span className={styles.amountLabel}>Objetivo</span>
                 <div className={styles.targetAmount}>
-                  {formatMonto(objetivo, goal.moneda as 'ARS' | 'USD')}
+                  <MontoFit
+                    completo={formatMonto(objetivo, goal.moneda as 'ARS' | 'USD')}
+                    corto={formatMontoCorto(objetivo, goal.moneda as 'ARS' | 'USD')}
+                  />
                 </div>
               </div>
             </div>
@@ -470,7 +476,10 @@ export default function GoalDetailModal({
 
                         <div className={styles.movAmountGroup}>
                           <span className={`${styles.movAmount} ${isAporte ? styles.amountPositive : styles.amountNegative}`}>
-                            {isAporte ? '+' : '-'}{formatMonto(m.monto, (m.moneda_movimiento || goal.moneda) as 'ARS' | 'USD')}
+                            <MontoFit
+                              completo={`${isAporte ? '+' : '-'}${formatMonto(m.monto, (m.moneda_movimiento || goal.moneda) as 'ARS' | 'USD')}`}
+                              corto={`${isAporte ? '+' : '-'}${formatMontoCorto(m.monto, (m.moneda_movimiento || goal.moneda) as 'ARS' | 'USD')}`}
+                            />
                           </span>
                           <IconButton
                             variant="danger-ghost"

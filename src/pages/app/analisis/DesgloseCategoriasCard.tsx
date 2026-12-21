@@ -483,7 +483,10 @@ export default function DesgloseCategoriasCard({
             <div className={styles.donutCenterLabel}>
               <span className={styles.donutCenterCaption}>Total</span>
               <span className={styles.donutCenterValue}>
-                {formatMonto(gastoTotal, monedaVisual)}
+                <MontoFit
+                  completo={formatMonto(gastoTotal, monedaVisual)}
+                  corto={formatMontoCorto(gastoTotal, monedaVisual)}
+                />
               </span>
             </div>
           </div>

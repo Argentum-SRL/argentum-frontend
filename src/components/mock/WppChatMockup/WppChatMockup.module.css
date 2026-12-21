@@ -154,6 +154,7 @@
   color: #111B21;
   line-height: 1.15;
   margin: 0;
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -599,6 +600,7 @@
 .waComposerPlaceholder {
   font-size: 0.75rem;
   color: #667781;
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

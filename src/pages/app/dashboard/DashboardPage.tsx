@@ -30,13 +30,13 @@ import ConsejoCard from '@/components/dashboard/ConsejoCard/ConsejoCard'
 import { debeMostrarLineaSaldo, debeMostrarTarjetaFinDeMes } from '@/utils/finDeMes'
 import { PerfilFinancieroCard } from '@/components/perfil/PerfilFinancieroCard'
 import { BalanceCard } from '@/components/dashboard/BalanceCard'
-import { formatMonto, formatFechaCorta } from '@/utils/format'
+import { formatMonto, formatMontoCorto, formatFechaCorta } from '@/utils/format'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { sortBilleteras } from '@/lib/utils/billeteras.utils'
 import { nombreCuenta } from '@/lib/utils/cuentas.utils'
 import MovimientoAvatar from '@/components/ui/MovimientoAvatar'
 import MovimientoIconos from '@/components/transacciones/MovimientoIconos'
-import { EmptyState, WidgetErrorBoundary, BalanceCardSkeleton, DashboardListSkeleton, InsightsCardSkeleton, Button, ButtonLink, IconButton, Collapsible } from '@/components/ui'
+import { EmptyState, WidgetErrorBoundary, BalanceCardSkeleton, DashboardListSkeleton, InsightsCardSkeleton, Button, ButtonLink, IconButton, Collapsible, MontoFit } from '@/components/ui'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import AvisosConfianza from '@/components/dashboard/AvisosConfianza/AvisosConfianza'
 import PlazosFijosVencidos from '@/components/billeteras/PlazosFijosVencidos'
@@ -831,7 +831,12 @@ export default function DashboardPage() {
                           </div>
                           <span className={styles.itemLeader} aria-hidden="true" />
                           <div className={styles.pagoRight}>
-                            <div className={styles.itemAmount}>{formatMonto(p.monto, p.moneda)}</div>
+                            <div className={styles.itemAmount}>
+                              <MontoFit
+                                completo={formatMonto(p.monto, p.moneda)}
+                                corto={formatMontoCorto(p.monto, p.moneda)}
+                              />
+                            </div>
                             {isFacturaPagada ? (
                               <span className={facturaStyles.pagadaBadge}>Pagada</span>
                             ) : isFacturaVencida ? (
@@ -987,7 +992,10 @@ export default function DashboardPage() {
                             return (
                               <div className={`${styles.itemAmount} ${amountColorClass}`}>
                                 <span className={styles.amountValue}>
-                                  {sign}{formatMonto(Math.abs(m.monto), m.moneda)}
+                                  <MontoFit
+                                    completo={`${sign}${formatMonto(Math.abs(m.monto), m.moneda)}`}
+                                    corto={`${sign}${formatMontoCorto(Math.abs(m.monto), m.moneda)}`}
+                                  />
                                 </span>
                                 {!isEspejoReintegro && m.reintegro && (() => {
                                   const { monto: rMonto, estado: rEstado, fecha_recibido: rFecha } = m.reintegro

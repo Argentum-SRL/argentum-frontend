@@ -49,6 +49,7 @@
   color: var(--text);
   margin: 0;
   letter-spacing: -0.01em;
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -58,6 +59,7 @@
   font-size: 12px;
   font-weight: 500;
   color: var(--text-3);
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

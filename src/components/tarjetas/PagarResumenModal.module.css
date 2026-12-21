@@ -165,6 +165,8 @@
   letter-spacing: -0.03em;
   line-height: 1.15;
   font-family: 'Figtree', sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: total a liquidar protegido por MontoFit */
   min-width: 0;
   width: 100%;
 }
@@ -242,6 +244,7 @@
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+  min-width: 0;
   font-size: 12.5px;
   color: var(--text-2);
   font-weight: 500;
@@ -249,12 +252,18 @@
 
 .breakdownVal {
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: importe de desglose en modal de pago */
   color: var(--text);
+  min-width: 0;
 }
 
 .debtValue {
   color: var(--warning-text);
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: deuda vencida o financiada en modal de pago */
+  min-width: 0;
 }
 
 .breakdownDivider {
@@ -277,6 +286,8 @@
 .breakdownTotalVal {
   font-size: 16px;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: total del resumen protegido por MontoFit */
   color: var(--text);
   flex: 1;
   min-width: 0;
@@ -315,6 +326,7 @@
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+  min-width: 0;
   font-size: 12.5px;
   color: var(--text-2);
 }
@@ -323,6 +335,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
+  min-width: 0;
 }
 
 .helpIcon {
@@ -334,7 +347,10 @@
 
 .pesificacionVal {
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: cotización/importe en pesificación */
   color: var(--text);
+  min-width: 0;
 }
 
 .pesificacionTotalRow {
@@ -342,6 +358,7 @@
   justify-content: space-between;
   align-items: baseline;
   gap: 8px;
+  min-width: 0;
 }
 
 .pesificacionTotalLabel {
@@ -355,6 +372,8 @@
 .pesificacionTotalVal {
   font-size: 17px;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: total pesificado protegido por MontoFit */
   color: var(--primary);
   flex: 1;
   min-width: 0;
@@ -419,6 +438,7 @@
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+  min-width: 0;
   font-size: 12.5px;
   font-weight: 600;
   color: var(--text-2);
@@ -428,6 +448,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
+  min-width: 0;
 }
 
 .minimoBadge {
@@ -443,7 +464,10 @@
 .minimoVal {
   font-size: 13.5px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: monto de pago mínimo en modal de pago */
   color: var(--text);
+  min-width: 0;
 }
 
 /* ── Dynamic Alerts ──────────────────────────────────────────────────────── */

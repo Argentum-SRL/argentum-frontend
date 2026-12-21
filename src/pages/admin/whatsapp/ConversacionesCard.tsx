@@ -244,7 +244,9 @@ export const ConversacionesCard: React.FC<ConversacionesCardProps> = ({
                   return (
                     <div key={`${c.fecha}-${idx}`} className={styles.mobileConvItem}>
                       <div className={styles.mobileConvTop}>
-                        <span className={styles.mobileConvWho}>{c.email || 'Sin email'}</span>
+                        <span className={styles.mobileConvWho} title={c.email || 'Sin email'}>
+                          {c.email || 'Sin email'}
+                        </span>
                         <span className={styles.mobileConvWhen}>
                           {formatearFechaHoraCortaAr(c.fecha)}
                         </span>

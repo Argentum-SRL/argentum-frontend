@@ -173,6 +173,8 @@
   text-align: center;
   font-size: 16px;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: monto de barra protegido por MontoFit */
   color: var(--bar-content-color, var(--text));
   letter-spacing: -0.4px;
   line-height: 1.1;
@@ -181,6 +183,8 @@
 .percentText {
   font-size: 12px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: porcentaje corto de barra */
   color: var(--bar-content-color, var(--text-2));
   opacity: 0.88;
   line-height: 1;
@@ -288,6 +292,7 @@
   align-items: baseline;
   flex-wrap: wrap;
   gap: 8px;
+  min-width: 0;
 }
 
 .sheetSummaryLabel {
@@ -300,13 +305,19 @@
 .sheetSummaryValue {
   font-size: 15px;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: monto en sheet de barra de presupuesto */
   color: var(--text);
+  min-width: 0;
 }
 
 .sheetSummaryLimit {
   font-size: 12px;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: límite en sheet de barra de presupuesto */
   color: var(--text-3);
+  min-width: 0;
 }
 
 .sheetProgressBar {
@@ -331,7 +342,9 @@
   gap: 8px;
   font-size: 12px;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   color: var(--text-2);
+  min-width: 0;
 }
 
 /* Ritmo row in mobile sheet */
@@ -526,6 +539,7 @@
   }
 
   .chartTitle {
+    min-width: 0;
     max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;

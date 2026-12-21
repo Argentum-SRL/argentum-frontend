@@ -156,6 +156,7 @@
 
 .optionLabel {
   pointer-events: none;
+  min-width: 0;
   white-space: nowrap; /* nowrap-ok: etiqueta corta de rueda */
   overflow: hidden;
   text-overflow: ellipsis;

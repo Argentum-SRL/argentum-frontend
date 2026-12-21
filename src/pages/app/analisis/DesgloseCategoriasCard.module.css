@@ -280,8 +280,13 @@
 }
 
 .donutCenterValue {
+  width: 100%;
+  max-width: 112px;
+  min-width: 0;
   font-size: 0.9375rem;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: total centro del donut protegido por MontoFit */
   color: var(--text);
 }
 
@@ -311,6 +316,7 @@
 
 .donutTooltipVal {
   font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
   color: var(--text-2);
 }
 
@@ -492,18 +498,24 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
+  min-width: 0;
 }
 
 .subcatAmount {
   font-size: 0.875rem;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: monto de subcategoría en drilldown */
   color: var(--text);
+  min-width: 0;
 }
 
 .subcatPct {
   font-size: 0.75rem;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   color: var(--primary);
+  flex-shrink: 0;
 }
 
 .movsCountBadge {
@@ -580,6 +592,8 @@
 .movAmount {
   font-size: 0.8125rem;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: monto de movimiento en drilldown */
   color: var(--text);
   flex-shrink: 0;
 }

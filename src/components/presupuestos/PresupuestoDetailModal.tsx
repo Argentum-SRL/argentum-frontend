@@ -16,13 +16,13 @@ import {
   TrendingUp,
   Bell,
 } from '@/components/ui/icons'
-import { Button, IconButton, ModalFooter, StepTransition, type StepTransitionDirection } from '@/components/ui'
+import { Button, IconButton, ModalFooter, MontoFit, StepTransition, type StepTransitionDirection } from '@/components/ui'
 import Modal from '@/components/ui/Modal/Modal'
 import modalStyles from '@/components/ui/Modal/Modal.module.css'
 import presupuestoService from '@/services/presupuesto.service'
 import transaccionService from '@/services/transaccion.service'
 import type { Presupuesto, PeriodoPresupuesto, Categoria, Billetera, Transaccion } from '@/types'
-import { formatMonto, formatFecha, formatFechaCorta } from '@/utils/format'
+import { formatMonto, formatMontoCorto, formatFecha, formatFechaCorta } from '@/utils/format'
 import { sileo } from 'sileo'
 import { useModal } from '@/hooks/useModal'
 import { getErrorMessage } from '@/utils/errorMessages'
@@ -512,14 +512,20 @@ export default function PresupuestoDetailModal({
                   <div className={styles.amountBlock}>
                     <span className={styles.amountLabel}>Gastado este ciclo</span>
                     <div className={styles.spentAmount}>
-                      {formatMonto(gastado, moneda)}
+                      <MontoFit
+                        completo={formatMonto(gastado, moneda)}
+                        corto={formatMontoCorto(gastado, moneda)}
+                      />
                     </div>
                   </div>
 
                   <div className={`${styles.amountBlock} ${styles.limitBlock}`}>
                     <span className={styles.amountLabel}>Límite asignado</span>
                     <div className={styles.limitAmount}>
-                      {formatMonto(limite, moneda)}
+                      <MontoFit
+                        completo={formatMonto(limite, moneda)}
+                        corto={formatMontoCorto(limite, moneda)}
+                      />
                     </div>
                   </div>
                 </div>
@@ -774,7 +780,10 @@ export default function PresupuestoDetailModal({
                               </div>
                             </div>
                             <span className={styles.txAmount}>
-                              -{formatMonto(Number(t.monto), t.moneda as 'ARS' | 'USD')}
+                              <MontoFit
+                                completo={`-${formatMonto(Number(t.monto), t.moneda as 'ARS' | 'USD')}`}
+                                corto={`-${formatMontoCorto(Number(t.monto), t.moneda as 'ARS' | 'USD')}`}
+                              />
                             </span>
                           </div>
                         )

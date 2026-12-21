@@ -98,7 +98,10 @@
 .filaAhorroMonto {
   font-size: 14px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: monto de ahorro en fila de herramientas */
   color: var(--text);
+  flex-shrink: 0;
 }
 
 .lineaAhorrosTexto {

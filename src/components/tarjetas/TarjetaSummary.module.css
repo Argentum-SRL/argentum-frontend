@@ -246,8 +246,11 @@
 .itemMonto {
   font-size: 13.5px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: monto de cuota protegido por MontoFit */
   color: var(--text);
   text-align: right;
+  min-width: 0;
 }
 
 /* ── Footer y Liquidación ── */
@@ -275,14 +278,20 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
   font-size: 12px;
   color: var(--text-2);
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 
 .debtValue {
   color: var(--warning-text);
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: monto de deuda en desglose de resumen */
 }
 
 /* Total Principal (Hero) */
@@ -292,6 +301,7 @@
   align-items: baseline;
   gap: 8px;
   padding: 0;
+  min-width: 0;
 }
 
 .heroTotalLabel {
@@ -306,6 +316,8 @@
 .heroTotalValue {
   font-size: 17px;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: total a pagar protegido por MontoFit */
   color: var(--text);
   letter-spacing: -0.02em;
   flex: 1;
@@ -346,6 +358,8 @@
 .minimoVal {
   font-size: 12px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: monto de pago mínimo estimado */
   color: var(--text-2);
 }
 
@@ -357,12 +371,14 @@
   background: var(--surface-alt);
   border-radius: 12px;
   padding: var(--space-md);
+  min-width: 0;
 }
 
 .monedaBlock {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
 }
 
 .monedaMainRow {
@@ -370,6 +386,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 8px;
+  min-width: 0;
 }
 
 .monedaBadgeGroup {
@@ -417,6 +434,8 @@
 
 .monedaEstimacionVal {
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: estimación en pesos de resumen en dólares */
   color: var(--text-2);
   font-size: 11px;
 }
@@ -461,6 +480,7 @@
 .vencimientoValue {
   font-size: 12px;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
   color: var(--text);
   display: flex;
   align-items: center;

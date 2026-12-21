@@ -7,9 +7,9 @@ import {
   Target,
   ArrowRight
 } from '@/components/ui/icons'
-import { Button } from '@/components/ui'
+import { Button, MontoFit } from '@/components/ui'
 import type { Presupuesto } from '@/types'
-import { formatMonto, formatFechaCorta } from '@/utils/format'
+import { formatMonto, formatMontoCorto, formatFechaCorta } from '@/utils/format'
 import { SubcategoriaIcon } from '@/components/ui/SubcategoriaIcon'
 import { etiquetaPeriodoPresupuesto } from '@/lib/utils/presupuesto.utils'
 import styles from './BudgetCard.module.css'
@@ -183,14 +183,20 @@ export default function BudgetCard({
           <div className={styles.spentGroup}>
             <span className={styles.metricsLabel}>Gastado</span>
             <div className={styles.spentValue}>
-              {formatMonto(gastado, moneda)}
+              <MontoFit
+                completo={formatMonto(gastado, moneda)}
+                corto={formatMontoCorto(gastado, moneda)}
+              />
             </div>
           </div>
 
           <div className={styles.limitGroup}>
             <span className={styles.metricsLabel}>Límite</span>
             <div className={styles.limitValue}>
-              {formatMonto(limite, moneda)}
+              <MontoFit
+                completo={formatMonto(limite, moneda)}
+                corto={formatMontoCorto(limite, moneda)}
+              />
             </div>
           </div>
         </div>
@@ -213,14 +219,23 @@ export default function BudgetCard({
               <span>Sin ciclo vigente</span>
             ) : isSuperado ? (
               <span className={styles.exceededNote}>
-                Excedido por{' '}
+                <span className={styles.remainingPrefix}>Excedido por</span>
                 <strong className={styles.exceededAmount}>
-                  {formatMonto(excedido, moneda)}
+                  <MontoFit
+                    completo={formatMonto(excedido, moneda)}
+                    corto={formatMontoCorto(excedido, moneda)}
+                  />
                 </strong>
               </span>
             ) : (
               <>
-                Te quedan <span className={styles.remainingAmount}>{formatMonto(disponible, moneda)}</span>
+                <span className={styles.remainingPrefix}>Te quedan</span>
+                <span className={styles.remainingAmount}>
+                  <MontoFit
+                    completo={formatMonto(disponible, moneda)}
+                    corto={formatMontoCorto(disponible, moneda)}
+                  />
+                </span>
               </>
             )}
           </span>

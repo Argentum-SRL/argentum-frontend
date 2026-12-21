@@ -1,14 +1,14 @@
 import { useState, useRef, useEffect, type FormEvent } from 'react'
 import { esPunteroFino } from '@/utils/foco'
 import { Wallet, Check, AlertTriangle, CheckCircle2, ArrowLeft, ChevronLeft } from '@/components/ui/icons'
-import { TextoConAyuda, Button, IconButton, ModalFooter, Checkbox, StepTransition, type StepTransitionDirection } from '@/components/ui'
+import { TextoConAyuda, Button, IconButton, ModalFooter, MontoFit, Checkbox, StepTransition, type StepTransitionDirection } from '@/components/ui'
 import { AYUDAS } from '@/data/ayudas'
 import type { Billetera, ControlSaldoPreview } from '@/types'
 import Modal from '@/components/ui/Modal/Modal'
 import MontoInput from '@/components/ui/MontoInput/MontoInput'
 import billeteraService from '@/services/billetera.service'
 import { nuevaClaveOperacion } from '@/services/api'
-import { formatFechaCorta, formatMonto } from '@/utils/format'
+import { formatFechaCorta, formatMonto, formatMontoCorto } from '@/utils/format'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
 import { sileo } from 'sileo'
@@ -375,13 +375,19 @@ export default function ActualizarSaldoModal({
                     <div className={styles.diffRow}>
                       <span className={styles.diffLabel}>En Argentum figuran</span>
                       <span className={styles.diffVal}>
-                        {formatMonto(preview.saldo_registrado, billetera.moneda)}
+                        <MontoFit
+                          completo={formatMonto(preview.saldo_registrado, billetera.moneda)}
+                          corto={formatMontoCorto(preview.saldo_registrado, billetera.moneda)}
+                        />
                       </span>
                     </div>
                     <div className={styles.diffRow}>
                       <span className={styles.diffLabel}>Vos tenés</span>
                       <span className={styles.diffValBold}>
-                        {formatMonto(preview.saldo_declarado, billetera.moneda)}
+                        <MontoFit
+                          completo={formatMonto(preview.saldo_declarado, billetera.moneda)}
+                          corto={formatMontoCorto(preview.saldo_declarado, billetera.moneda)}
+                        />
                       </span>
                     </div>
 
@@ -396,9 +402,18 @@ export default function ActualizarSaldoModal({
                             : styles.diffSurplusBadge
                         }
                       >
-                        {preview.diferencia < 0
-                          ? `Faltan ${formatMonto(Math.abs(preview.diferencia), billetera.moneda)}`
-                          : `Sobran ${formatMonto(Math.abs(preview.diferencia), billetera.moneda)}`}
+                        <MontoFit
+                          completo={
+                            preview.diferencia < 0
+                              ? `Faltan ${formatMonto(Math.abs(preview.diferencia), billetera.moneda)}`
+                              : `Sobran ${formatMonto(Math.abs(preview.diferencia), billetera.moneda)}`
+                          }
+                          corto={
+                            preview.diferencia < 0
+                              ? `Faltan ${formatMontoCorto(Math.abs(preview.diferencia), billetera.moneda)}`
+                              : `Sobran ${formatMontoCorto(Math.abs(preview.diferencia), billetera.moneda)}`
+                          }
+                        />
                       </span>
                     </div>
                   </div>

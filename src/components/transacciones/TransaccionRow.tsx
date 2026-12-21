@@ -8,9 +8,9 @@ import {
 import { BadgePercent } from 'lucide-react'
 import type { Transaccion, Billetera, Categoria } from '@/types'
 import MovimientoAvatar from '@/components/ui/MovimientoAvatar'
-import { IconButton } from '@/components/ui'
+import { IconButton, MontoFit } from '@/components/ui'
 import MovimientoIconos from './MovimientoIconos'
-import { formatFechaCorta, formatMonto } from '@/utils/format'
+import { formatFechaCorta, formatMonto, formatMontoCorto } from '@/utils/format'
 import { getBankById, findBankByNombre, getBankLogoUrl } from '@/lib/utils/billeteras.utils'
 import { useViewport } from '@/hooks/useViewport'
 import styles from './TransaccionRow.module.css'
@@ -207,13 +207,14 @@ const TransaccionRowInner = memo(({
             ? styles.amountIngreso
             : styles.amountEgreso
           const amountSign = isEspejoReintegro ? '+' : isIngreso ? '+' : '-'
-          const amountNumber = formatMonto(Math.abs(transaccion.monto), transaccion.moneda)
+          const absMonto = Math.abs(transaccion.monto)
+          const amountCompleto = `${amountSign}${formatMonto(absMonto, transaccion.moneda)}`
+          const amountCorto = `${amountSign}${formatMontoCorto(absMonto, transaccion.moneda)}`
 
           return (
             <div className={`${styles.amount} ${amountColorClass}`}>
               <span className={styles.amountValue}>
-                <span className={styles.amountSign}>{amountSign}</span>
-                <span className={styles.amountNumber}>{amountNumber}</span>
+                <MontoFit completo={amountCompleto} corto={amountCorto} />
               </span>
               {!isEspejoReintegro && transaccion.reintegro && (() => {
                 const { monto: rMonto, estado: rEstado, fecha_recibido: rFecha } = transaccion.reintegro

@@ -11,7 +11,7 @@ import {
 } from 'recharts'
 import { Calendar, CreditCard, Sparkles } from '@/components/ui/icons'
 import SegmentedControl from '@/components/ui/SegmentedControl'
-import { Button, Collapsible, CollapseToggle, EmptyState, ErrorState } from '@/components/ui'
+import { Button, Collapsible, CollapseToggle, EmptyState, ErrorState, MontoFit } from '@/components/ui'
 import { sileo } from 'sileo'
 import { getErrorMessage, isRequestCanceled } from '@/utils/errorMessages'
 import analisisService, {
@@ -227,14 +227,20 @@ export default function ProyeccionCuotasCard({
               <div className={styles.metricItem}>
                 <span className={styles.metricLabel}>Compromiso este mes</span>
                 <span className={styles.metricVal}>
-                  {formatMonto(data.kpis.compromiso_mes_actual, monedaVisual)}
+                  <MontoFit
+                    completo={formatMonto(data.kpis.compromiso_mes_actual, monedaVisual)}
+                    corto={formatMontoCorto(data.kpis.compromiso_mes_actual, monedaVisual)}
+                  />
                 </span>
               </div>
 
               <div className={styles.metricItem}>
                 <span className={styles.metricLabel}>Total cuotas en ventana</span>
                 <span className={styles.metricVal}>
-                  {formatMonto(data.kpis.total_cuotas_ventana, monedaVisual)}
+                  <MontoFit
+                    completo={formatMonto(data.kpis.total_cuotas_ventana, monedaVisual)}
+                    corto={formatMontoCorto(data.kpis.total_cuotas_ventana, monedaVisual)}
+                  />
                 </span>
               </div>
 
@@ -471,10 +477,16 @@ export default function ProyeccionCuotasCard({
 
                       <div className={styles.planRight}>
                         <span className={styles.planPending}>
-                          {formatMonto(plan.saldo_pendiente, monedaVisual)}
+                          <MontoFit
+                            completo={formatMonto(plan.saldo_pendiente, monedaVisual)}
+                            corto={formatMontoCorto(plan.saldo_pendiente, monedaVisual)}
+                          />
                         </span>
                         <span className={styles.planInstallment}>
-                          {formatMonto(plan.monto_cuota, monedaVisual)} / mes
+                          <MontoFit
+                            completo={`${formatMonto(plan.monto_cuota, monedaVisual)} / mes`}
+                            corto={`${formatMontoCorto(plan.monto_cuota, monedaVisual)} / mes`}
+                          />
                         </span>
                       </div>
                     </div>

@@ -95,7 +95,7 @@
 }
 
 .infoArea {
-  flex: 1;
+  flex: 1 1 0%;
   min-width: 0;
   overflow: hidden;
   display: flex;
@@ -174,27 +174,32 @@
   align-items: flex-end;
   justify-content: center;
   gap: 2px;
-  flex-shrink: 0;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
   text-align: right;
-  min-width: max-content;
   z-index: 1;
 }
 
 .amount {
   display: inline-flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 6px;
+  max-width: 100%;
+  min-width: 0;
   font-size: 15px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
-  white-space: nowrap; /* nowrap-ok: monto de fila de movimiento */
+  white-space: nowrap; /* nowrap-ok: monto de fila de movimiento protegido por MontoFit */
 }
 
 .amountValue {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 2px;
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .amountSign {
@@ -232,6 +237,10 @@
   .avatarTransferenciaWrap {
     width: 38px;
     height: 38px;
+  }
+
+  .amountArea {
+    max-width: 45%;
   }
 }
 

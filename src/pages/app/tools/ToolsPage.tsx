@@ -14,7 +14,7 @@ import pageStyles from './ToolsPage.module.css';
 import { useAuth } from '@/hooks/useAuth';
 import { useScrollFade } from '@/hooks/useScrollFade';
 import ImportacionResumenSection from '@/components/tools/importacion/ImportacionResumenSection';
-import { formatMonto } from '@/utils/format';
+import { formatMonto, formatMontoCorto } from '@/utils/format';
 import { monedaCompraPermitirse } from '@/utils/permitirse';
 import { TOOL_TABS, pestanaInicial, type TabId } from './toolsTabs';
 import { useTituloPagina } from '@/hooks/useTituloPagina'
@@ -210,10 +210,12 @@ export default function ToolsPage() {
                           {
                             label: 'Gasto por mes',
                             value: formatMonto(gastoFijoMonto || 0, 'ARS'),
+                            valorCorto: formatMontoCorto(gastoFijoMonto || 0, 'ARS'),
                           },
                           {
                             label: 'Plata disponible',
                             value: formatMonto(financialContext?.saldo_disponible || 0, 'ARS'),
+                            valorCorto: formatMontoCorto(financialContext?.saldo_disponible || 0, 'ARS'),
                           },
                         ]}
                         onEdit={volverGastoFijo}
@@ -243,6 +245,10 @@ export default function ToolsPage() {
                       canAffordForm.precio_total || 0,
                       monedaCompraPermitirse(canAffordForm.moneda, usuario?.moneda_principal),
                     ),
+                    valorCorto: formatMontoCorto(
+                      canAffordForm.precio_total || 0,
+                      monedaCompraPermitirse(canAffordForm.moneda, usuario?.moneda_principal),
+                    ),
                   },
                   {
                     label: 'Modalidad',
@@ -250,7 +256,8 @@ export default function ToolsPage() {
                   },
                   {
                     label: 'Plata disponible',
-                    value: formatMonto(financialContext?.saldo_disponible || 0, 'ARS')
+                    value: formatMonto(financialContext?.saldo_disponible || 0, 'ARS'),
+                    valorCorto: formatMontoCorto(financialContext?.saldo_disponible || 0, 'ARS'),
                   }
                 ]}
                 onEdit={resetCanAfford}

@@ -307,6 +307,7 @@
   font-weight: 500;
   line-height: 1.25;
   color: var(--text);
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

@@ -8,11 +8,10 @@ import {
   Wallet,
 } from '@/components/ui/icons'
 import { BadgePercent } from 'lucide-react'
-import { TransferenciaDualAvatar } from '@/components/ui'
+import { TransferenciaDualAvatar, MontoFit } from '@/components/ui'
 import { resolverBilleterasTransferencia } from '@/lib/utils/transferenciaVisual.utils'
 import MovimientoIconos from './MovimientoIconos'
-import { formatMonto } from '@/utils/format'
-import { formatFechaCorta } from '@/utils/format'
+import { formatMonto, formatMontoCorto, formatFechaCorta } from '@/utils/format'
 import { useViewport } from '@/hooks/useViewport'
 import styles from './MovimientoRow.module.css'
 
@@ -199,10 +198,10 @@ const MovimientoRowInner = memo(({
       <div className={styles.amountArea}>
         <div className={`${styles.amount} ${amountColorClass}`}>
           <span className={styles.amountValue}>
-            {sign && <span className={styles.amountSign}>{sign}</span>}
-            <span className={styles.amountNumber}>
-              {formatMonto(Math.abs(movimiento.monto), movimiento.moneda)}
-            </span>
+            <MontoFit
+              completo={`${sign}${formatMonto(Math.abs(movimiento.monto), movimiento.moneda)}`}
+              corto={`${sign}${formatMontoCorto(Math.abs(movimiento.monto), movimiento.moneda)}`}
+            />
           </span>
           {!isEspejoReintegro && movimiento.reintegro && (() => {
             const { monto: rMonto, estado: rEstado, fecha_recibido: rFecha } = movimiento.reintegro

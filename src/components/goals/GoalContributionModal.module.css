@@ -68,6 +68,7 @@
   color: var(--text);
   margin: 0;
   line-height: 1.2;
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -124,6 +125,8 @@
 .balanceInfo {
   font-size: 12px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: saldo disponible de billetera en selector */
   color: var(--primary);
 }
 
@@ -194,11 +197,15 @@
 }
 
 .summaryStatValue {
+  display: block;
+  width: 100%;
+  min-width: 0;
   font-size: 15px;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: importe proyectado protegido por MontoFit */
   color: var(--text);
   letter-spacing: -0.3px;
-  overflow-wrap: anywhere;
 }
 
 .statGreen {
@@ -222,6 +229,7 @@
   align-items: center;
   font-size: 12px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   color: var(--text-3);
 }
 
@@ -283,10 +291,16 @@
   font-size: 12.5px;
   color: var(--text-2);
   line-height: var(--leading-normal);
+  min-width: 0;
+  flex: 1 1 0%;
 }
 
 .bold {
+  display: block;
+  min-width: 0;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: impacto en meta protegido por MontoFit */
   color: var(--text);
 }
 

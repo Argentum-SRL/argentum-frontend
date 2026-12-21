@@ -15,13 +15,13 @@ import type { Billetera } from '@/types'
 import goalsService from '@/services/goals.service'
 import BilleteraCard from '@/components/billeteras/BilleteraCard'
 import SelectableSurface from '@/components/ui/SelectableSurface'
-import { formatMonto } from '@/utils/format'
+import { formatMonto, formatMontoCorto } from '@/utils/format'
 import { sortBilleteras } from '@/lib/utils/billeteras.utils'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import styles from './GoalContributionModal.module.css'
 import MontoInput from '@/components/ui/MontoInput/MontoInput'
 import { sileo } from 'sileo'
-import { TextoConAyuda, DateInput, Button, IconButton, ModalFooter, StepTransition, type StepTransitionDirection } from '@/components/ui'
+import { TextoConAyuda, DateInput, Button, IconButton, ModalFooter, MontoFit, StepTransition, type StepTransitionDirection } from '@/components/ui'
 import { AYUDAS } from '@/data/ayudas'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
@@ -586,13 +586,19 @@ function AporteORetiroModal({
                       <div className={styles.summaryStatBox}>
                         <span className={styles.summaryStatLabel}>Importe a operar</span>
                         <span className={`${styles.summaryStatValue} ${tipo === 'aporte' ? styles.statGreen : styles.statRed}`}>
-                          {tipo === 'aporte' ? '+' : '-'} {formatMonto(monto || 0, moneda)}
+                          <MontoFit
+                            completo={`${tipo === 'aporte' ? '+' : '-'}${formatMonto(monto || 0, moneda)}`}
+                            corto={`${tipo === 'aporte' ? '+' : '-'}${formatMontoCorto(monto || 0, moneda)}`}
+                          />
                         </span>
                       </div>
                       <div className={styles.summaryStatBox}>
                         <span className={styles.summaryStatLabel}>Nuevo acumulado</span>
                         <span className={styles.summaryStatValue}>
-                          {formatMonto(nuevoMontoActual, goal.moneda as 'ARS' | 'USD')}
+                          <MontoFit
+                            completo={formatMonto(nuevoMontoActual, goal.moneda as 'ARS' | 'USD')}
+                            corto={formatMontoCorto(nuevoMontoActual, goal.moneda as 'ARS' | 'USD')}
+                          />
                         </span>
                       </div>
                     </div>
@@ -649,7 +655,12 @@ function AporteORetiroModal({
                         <ArrowRight size={15} color="var(--primary)" aria-hidden="true" />
                         <div className={styles.resultInfo}>
                           Impacto en meta: <br />
-                          <span className={styles.bold}>{formatMonto(resultInGoalCurrency, goal.moneda as 'ARS' | 'USD')}</span>
+                          <span className={styles.bold}>
+                            <MontoFit
+                              completo={formatMonto(resultInGoalCurrency, goal.moneda as 'ARS' | 'USD')}
+                              corto={formatMontoCorto(resultInGoalCurrency, goal.moneda as 'ARS' | 'USD')}
+                            />
+                          </span>
                         </div>
                       </div>
                     </div>

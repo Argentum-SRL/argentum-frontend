@@ -229,6 +229,7 @@
   font-weight: 600;
   color: var(--text);
   line-height: 1.25;
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -503,6 +504,8 @@
 /* Campos */
 .montoHeroField {
   width: 100%;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
   margin-bottom: 0;
 }
 

@@ -193,6 +193,7 @@
   font-size: 13px;
   font-weight: 750;
   color: var(--text);
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -218,17 +219,23 @@
   border-radius: 6px;
   font-size: 12px;
   max-width: 100%;
+  min-width: 0;
 }
 
 .summaryPillLabel {
   color: var(--text-3);
   font-weight: 600;
   font-size: 11px;
+  flex-shrink: 0;
 }
 
 .summaryPillValue {
   color: var(--text);
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: valor numérico en pill protegido por MontoFit */
+  min-width: 0;
+  max-width: 100%;
 }
 
 .summaryEditArea {

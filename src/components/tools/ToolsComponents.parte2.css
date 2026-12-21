@@ -256,8 +256,11 @@
 .contextStatValue {
   font-size: 15px;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: cifra de contexto financiero en herramientas */
   color: var(--text);
   line-height: 1.2;
+  min-width: 0;
 }
 
 .contextStatValuePositive,

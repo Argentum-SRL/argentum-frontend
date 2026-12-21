@@ -102,6 +102,7 @@
   font-size: 0.875rem;
   font-weight: 600;
   color: var(--text);
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -110,6 +111,7 @@
 .categoryTag {
   font-size: 0.75rem;
   color: var(--text-2);
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

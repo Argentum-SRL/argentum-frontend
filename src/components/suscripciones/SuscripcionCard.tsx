@@ -2,11 +2,11 @@ import React, { useMemo, useState } from 'react'
 import { Edit2, Play, Pause, Trash2, CreditCard, Wallet, Bell, Calendar, TrendingUp } from '@/components/ui/icons'
 import type { Suscripcion, Billetera, TarjetaCredito, Categoria, Subcategoria } from '@/types'
 import { findServicioCatalogo } from '@/lib/constants/suscripciones'
-import { formatMonto, formatFechaCorta } from '@/utils/format'
+import { formatMonto, formatMontoCorto, formatFechaCorta } from '@/utils/format'
 import { SubcategoriaIcon } from '@/components/ui/SubcategoriaIcon'
 import { getSubcategoriaVisual, getCategoriaVisual } from '@/lib/utils/categoria.utils'
 import { sugerirCategoriaNombre } from '@/lib/utils/sugerirCategoriaSuscripcion'
-import { IconButton } from '@/components/ui'
+import { IconButton, MontoFit } from '@/components/ui'
 import styles from './SuscripcionCard.module.css'
 import { nombreCuenta } from '@/lib/utils/cuentas.utils'
 
@@ -214,7 +214,10 @@ const SuscripcionCard: React.FC<SuscripcionCardProps> = ({
         <div className={styles.montoSection}>
           <div className={styles.montoGroup}>
             <span className={styles.montoReal}>
-              {formatMonto(suscripcion.precio_actual?.monto || 0, suscripcion.precio_actual?.moneda || 'ARS')}
+              <MontoFit
+                completo={formatMonto(suscripcion.precio_actual?.monto || 0, suscripcion.precio_actual?.moneda || 'ARS')}
+                corto={formatMontoCorto(suscripcion.precio_actual?.monto || 0, suscripcion.precio_actual?.moneda || 'ARS')}
+              />
             </span>
             {suscripcion.frecuencia !== 'mensual' && suscripcion.costo_mensual_equivalente && (
               <span 
@@ -225,7 +228,10 @@ const SuscripcionCard: React.FC<SuscripcionCardProps> = ({
                   }
                 }}
               >
-                / {formatMonto(suscripcion.costo_mensual_equivalente, suscripcion.precio_actual?.moneda || 'ARS')} mes
+                <MontoFit
+                  completo={`/ ${formatMonto(suscripcion.costo_mensual_equivalente, suscripcion.precio_actual?.moneda || 'ARS')} mes`}
+                  corto={`/ ${formatMontoCorto(suscripcion.costo_mensual_equivalente, suscripcion.precio_actual?.moneda || 'ARS')} mes`}
+                />
               </span>
             )}
           </div>

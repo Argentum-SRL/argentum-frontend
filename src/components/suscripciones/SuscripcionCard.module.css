@@ -140,6 +140,8 @@
   gap: 4px;
   font-size: 12px;
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
 }
 
 .chipUrgencia {
@@ -171,16 +173,34 @@
   flex: 1 1 140px;
 }
 
+.montoGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  max-width: 100%;
+}
+
 .montoReal {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
   font-size: 20px;
   font-weight: 800;
   line-height: var(--leading-tight);
   letter-spacing: -0.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: importe principal de suscripción protegido por MontoFit */
 }
 
 .montoEquiv {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
   font-size: 12px;
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: equivalente mensual de suscripción protegido por MontoFit */
 }
 
 .vinculacion {

@@ -6,10 +6,10 @@ import {
   Target,
   CheckCircle2
 } from '@/components/ui/icons'
-import { Button } from '@/components/ui'
+import { Button, MontoFit } from '@/components/ui'
 import type { Goal } from '@/types/goals'
 import { EstadoMeta } from '@/types/goals'
-import { formatMonto, formatFechaCorta } from '@/utils/format'
+import { formatMonto, formatMontoCorto, formatFechaCorta } from '@/utils/format'
 import { useTheme } from '@/hooks/useTheme'
 import { colorMetaSeguro } from '@/styles/contraste'
 import styles from './GoalCard.module.css'
@@ -135,14 +135,20 @@ export default function GoalCard({ goal, onContribute, onDetails }: GoalCardProp
           <div className={styles.savedGroup}>
             <span className={styles.metricsLabel}>Ahorrado</span>
             <div className={styles.savedValue}>
-              {formatMonto(actual, goal.moneda as 'ARS' | 'USD')}
+              <MontoFit
+                completo={formatMonto(actual, goal.moneda as 'ARS' | 'USD')}
+                corto={formatMontoCorto(actual, goal.moneda as 'ARS' | 'USD')}
+              />
             </div>
           </div>
 
           <div className={styles.targetGroup}>
             <span className={styles.metricsLabel}>Objetivo</span>
             <div className={styles.targetValue}>
-              {formatMonto(objetivo, goal.moneda as 'ARS' | 'USD')}
+              <MontoFit
+                completo={formatMonto(objetivo, goal.moneda as 'ARS' | 'USD')}
+                corto={formatMontoCorto(objetivo, goal.moneda as 'ARS' | 'USD')}
+              />
             </div>
           </div>
         </div>
@@ -164,7 +170,15 @@ export default function GoalCard({ goal, onContribute, onDetails }: GoalCardProp
             {isCompleted ? (
               <span className={styles.completedNote}>¡Objetivo alcanzado!</span>
             ) : (
-              <>Faltan <span className={styles.remainingAmount}>{formatMonto(restante, goal.moneda as 'ARS' | 'USD')}</span></>
+              <>
+                <span className={styles.remainingPrefix}>Faltan</span>
+                <span className={styles.remainingAmount}>
+                  <MontoFit
+                    completo={formatMonto(restante, goal.moneda as 'ARS' | 'USD')}
+                    corto={formatMontoCorto(restante, goal.moneda as 'ARS' | 'USD')}
+                  />
+                </span>
+              </>
             )}
           </span>
         </div>

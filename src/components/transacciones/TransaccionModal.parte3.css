@@ -538,6 +538,7 @@
 
   .montoHeroField {
     font-size: 26px;
+    font-variant-numeric: tabular-nums;
     line-height: var(--leading-none);
   }
 }

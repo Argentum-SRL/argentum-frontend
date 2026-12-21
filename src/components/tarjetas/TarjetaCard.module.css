@@ -262,6 +262,7 @@
   color: var(--card-preview-light-text);
   font-weight: 700;
   letter-spacing: 0.1em;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

@@ -294,6 +294,7 @@
   letter-spacing: 0.08em;
   margin: 0 0 var(--space-icon);
   line-height: 1;
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

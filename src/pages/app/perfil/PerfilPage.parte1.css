@@ -206,6 +206,7 @@
   color: var(--text);
   margin: 0;
   line-height: 1.2;
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

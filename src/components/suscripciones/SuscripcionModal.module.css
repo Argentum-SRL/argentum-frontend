@@ -442,6 +442,7 @@
   font-weight: 700;
   color: var(--text);
   line-height: 1.2;
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -510,6 +511,8 @@
 
 .montoHeroField {
   width: 100%;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
 }
 
 .formField {

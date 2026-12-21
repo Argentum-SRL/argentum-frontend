@@ -107,13 +107,17 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
+  min-width: 0;
   margin-bottom: var(--modal-field-gap);
 }
 
 .dates {
   font-size: 14px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   color: var(--text-2);
+  min-width: 0;
 }
 
 .statusBadge {
@@ -160,31 +164,48 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
+  gap: 8px;
+  min-width: 0;
 }
 
 .amounts {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  flex: 1 1 0%;
+  min-width: 0;
 }
 
 .usedAmount {
+  display: block;
+  width: 100%;
+  min-width: 0;
   font-size: 16px;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: monto usado histórico protegido por MontoFit */
   color: var(--text);
 }
 
 .limitAmount {
+  display: block;
+  width: 100%;
+  min-width: 0;
   font-size: 12px;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: límite histórico protegido por MontoFit */
   color: var(--text-3);
 }
 
 .percent {
   font-size: 20px;
   font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: porcentaje corto de cumplimiento histórico */
   line-height: var(--leading-tight);
   color: var(--text);
+  flex-shrink: 0;
 }
 
 @media (hover: hover) and (pointer: fine) {

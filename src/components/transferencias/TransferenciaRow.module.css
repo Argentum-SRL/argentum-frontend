@@ -96,6 +96,7 @@
 
 .metaDesc {
   color: var(--text-2);
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -264,6 +265,7 @@
   }
 
   .metaDesc {
+    min-width: 0;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;

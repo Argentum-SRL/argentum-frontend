@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { Plus } from '@/components/ui/icons'
-import { TextoConAyuda, Button, ErrorState, PageSummaryBar, SuscripcionesSkeleton } from '@/components/ui'
+import { TextoConAyuda, Button, ErrorState, PageSummaryBar, SuscripcionesSkeleton, MontoFit } from '@/components/ui'
 import { AYUDAS } from '@/data/ayudas'
 import { sileo } from 'sileo'
 import { useModal } from '@/hooks/useModal'
@@ -438,7 +438,12 @@ const SuscripcionesPage: React.FC = () => {
                 {suscripcionesActivas.length} activa{suscripcionesActivas.length !== 1 ? 's' : ''}
               </span>
             </div>
-            <span className={styles.cardAmount}>{formatCurrency(totalMensualARS)}</span>
+            <span className={styles.cardAmount}>
+              <MontoFit
+                completo={formatCurrency(totalMensualARS)}
+                corto={formatMontoCorto(totalMensualARS, 'ARS')}
+              />
+            </span>
             <div className={styles.cardSubline}>
               <span>
                 {totalMensualUSD > 0

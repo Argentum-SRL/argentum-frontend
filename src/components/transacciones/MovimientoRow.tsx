@@ -3,11 +3,11 @@ import type { MovimientoItem, Categoria, Billetera } from '@/types'
 import TransaccionRow from './TransaccionRow'
 import {
   ArrowRightLeft,
+  BadgePercent,
   TrendingUp,
   SlidersHorizontal,
   Wallet,
 } from '@/components/ui/icons'
-import { BadgePercent } from 'lucide-react'
 import { TransferenciaDualAvatar, MontoFit } from '@/components/ui'
 import { resolverBilleterasTransferencia } from '@/lib/utils/transferenciaVisual.utils'
 import MovimientoIconos from './MovimientoIconos'

@@ -1,8 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { ScrollText } from 'lucide-react'
 import { sileo } from 'sileo'
-import { Clock, MessageSquare, RefreshCw, Users } from '@/components/ui/icons'
+import { Clock, MessageSquare, RefreshCw, ScrollText, Users } from '@/components/ui/icons'
 import {
   AdminSummaryBarSkeleton,
   Button,

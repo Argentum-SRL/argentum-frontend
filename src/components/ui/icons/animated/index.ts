@@ -38,6 +38,11 @@ export {
 } from './arrow';
 
 export {
+  BadgePercent,
+  BadgePercentIcon
+} from './badge-percent';
+
+export {
   Banknote,
   BanknoteIcon
 } from './banknote';
@@ -46,6 +51,11 @@ export {
   Bell,
   BellIcon
 } from './bell';
+
+export {
+  BellOff,
+  BellOffIcon
+} from './bell-off';
 
 export {
   Calculator,
@@ -158,16 +168,6 @@ export {
 } from './filter';
 
 export {
-  Globe,
-  GlobeIcon
-} from './globe';
-
-export {
-  GripHorizontal,
-  GripHorizontalIcon
-} from './grip-horizontal';
-
-export {
   HelpCircle,
   HelpCircleIcon,
   CircleHelp,
@@ -183,6 +183,11 @@ export {
   Home,
   HomeIcon
 } from './home';
+
+export {
+  Inbox,
+  InboxIcon
+} from './inbox';
 
 export {
   Info,
@@ -222,14 +227,6 @@ export {
   Lightbulb,
   LightbulbIcon
 } from './lightbulb';
-
-export {
-  Loader2,
-  Loader2Icon,
-  LoaderCircle,
-  LoaderCircleIcon,
-  LunarLoader,
-} from './loader';
 
 export {
   Lock,
@@ -278,6 +275,11 @@ export {
 } from './phone';
 
 export {
+  PiggyBank,
+  PiggyBankIcon
+} from './piggy-bank';
+
+export {
   Play,
   PlayIcon,
   Pause,
@@ -313,9 +315,19 @@ export {
 } from './save';
 
 export {
+  ScrollText,
+  ScrollTextIcon
+} from './scroll-text';
+
+export {
   Search,
   SearchIcon
 } from './search';
+
+export {
+  Send,
+  SendIcon
+} from './send';
 
 export {
   Settings,
@@ -357,6 +369,16 @@ export {
 } from './target';
 
 export {
+  ThumbsDown,
+  ThumbsDownIcon
+} from './thumbs-down';
+
+export {
+  ThumbsUp,
+  ThumbsUpIcon
+} from './thumbs-up';
+
+export {
   ArrowRightLeft,
   ArrowRightLeftIcon,
   ArrowLeftRight,
@@ -388,6 +410,11 @@ export {
   Trophy,
   TrophyIcon
 } from './trophy';
+
+export {
+  Undo2,
+  Undo2Icon
+} from './undo-2';
 
 export {
   Unlink,

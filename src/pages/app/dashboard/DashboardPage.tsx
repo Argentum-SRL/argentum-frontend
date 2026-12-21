@@ -2,13 +2,13 @@ import { useState, useEffect, useLayoutEffect, useCallback, memo, useMemo, useRe
 import { Link, useNavigate } from 'react-router-dom'
 import { 
   ArrowUpDown, 
+  BadgePercent,
   ChevronRight,
   CheckCircle,
   AlertCircle,
   ArrowLeft,
   MessageSquare,
 } from '@/components/ui/icons'
-import { BadgePercent } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import { useViewport } from '@/hooks/useViewport'
 import { useScrollFade } from '@/hooks/useScrollFade'

@@ -1,5 +1,5 @@
 import { useState, useMemo, memo } from 'react'
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown } from '@/components/ui/icons'
 import type { MovimientoItem, Categoria, Billetera } from '@/types'
 import DayGroup from './DayGroup'
 import styles from './ProximosBloque.module.css'

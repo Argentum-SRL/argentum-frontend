@@ -6,8 +6,8 @@ import {
   Undo2,
   ArrowLeftRight,
   PiggyBank,
-  type LucideIcon,
-} from 'lucide-react'
+  type IconProps,
+} from '@/components/ui/icons'
 import { iconosConNombre } from '@/utils/movimientoIconos'
 import styles from './MovimientoIconos.module.css'
 
@@ -15,7 +15,7 @@ interface MovimientoIconosProps {
   iconos?: string[]
 }
 
-const ICON_COMPONENTS: Record<string, LucideIcon> = {
+const ICON_COMPONENTS: Record<string, React.ComponentType<IconProps>> = {
   credito: CreditCard,
   suscripcion: RefreshCw,
   reintegro: BadgePercent,

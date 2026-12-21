@@ -3,7 +3,7 @@ import SegmentedControl from '@/components/ui/SegmentedControl'
 import MontoInput from '@/components/ui/MontoInput/MontoInput'
 import { DateInput, Collapsible } from '@/components/ui'
 import { formatFechaCorta, formatMonto } from '@/utils/format'
-import { BadgePercent } from 'lucide-react'
+import { BadgePercent } from '@/components/ui/icons'
 import type { useReintegro } from './useReintegro'
 import styles from './ReintegroBloque.module.css'
 

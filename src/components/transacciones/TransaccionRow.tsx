@@ -1,11 +1,11 @@
 import { memo, useMemo } from 'react'
 import { 
+  BadgePercent,
   Trash2, 
   Wallet,
   Banknote,
   ChevronRight
 } from '@/components/ui/icons'
-import { BadgePercent } from 'lucide-react'
 import type { Transaccion, Billetera, Categoria } from '@/types'
 import MovimientoAvatar from '@/components/ui/MovimientoAvatar'
 import { IconButton, MontoFit } from '@/components/ui'

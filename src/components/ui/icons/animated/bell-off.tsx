@@ -4,16 +4,18 @@ import { useParentHover, mergeRefs, buildIconSvgStyle } from '../core/use-parent
 import type { IconProps } from '../core/types';
 import { EASINGS } from '../motion/easings';
 
-const meridianVariants: Variants = {
-  normal: { x: 0 },
+// Trazo diagonal animado para reforzar el estado silenciado
+const slashVariants: Variants = {
+  normal: { pathLength: 1, opacity: 1 },
   animate: {
-    x: [0, 3, -3, 0],
-    transition: { duration: 0.6, ease: EASINGS.argentum },
+    pathLength: [0, 1],
+    opacity: 1,
+    transition: { duration: 0.4, ease: EASINGS.argentum },
   },
-  reduced: { x: 0 },
+  reduced: { pathLength: 1, opacity: 1 },
 };
 
-export const Globe = forwardRef<SVGSVGElement, IconProps>(
+export const BellOff = forwardRef<SVGSVGElement, IconProps>(
   ({ size = 24, strokeWidth = 2, className, isHovered, ...props }, ref) => {
     const { svgRef, controls, handleMouseEnter, handleMouseLeave, handleTouchStart, handleTouchEnd } =
       useParentHover({ isHovered });
@@ -30,6 +32,7 @@ export const Globe = forwardRef<SVGSVGElement, IconProps>(
         strokeWidth={strokeWidth}
         strokeLinecap="round"
         strokeLinejoin="round"
+        aria-hidden="true"
         className={className}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
@@ -39,17 +42,18 @@ export const Globe = forwardRef<SVGSVGElement, IconProps>(
         overflow={props.overflow ?? 'visible'}
         style={buildIconSvgStyle(props.style)}
       >
-        <circle cx="12" cy="12" r="10" />
-        <line x1="2" x2="22" y1="12" y2="12" />
+        <path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5" />
+        <path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7" />
+        <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
         <motion.path
-          d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"
+          d="m2 2 20 20"
           animate={controls}
-          variants={meridianVariants}
+          variants={slashVariants}
         />
       </motion.svg>
     );
   }
 );
 
-Globe.displayName = 'Globe';
-export const GlobeIcon = Globe;
+BellOff.displayName = 'BellOff';
+export const BellOffIcon = BellOff;

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { sileo } from 'sileo'
-import { ScrollText } from 'lucide-react'
+import { ScrollText } from '@/components/ui/icons'
 import { Button, EmptyState, SelectInput, type SelectOption } from '@/components/ui'
 import { AdminRegistroSkeleton } from '@/components/ui'
 import { useScrollFade } from '@/hooks/useScrollFade'

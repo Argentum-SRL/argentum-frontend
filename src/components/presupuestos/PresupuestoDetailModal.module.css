@@ -65,9 +65,15 @@
   flex-direction: column;
   padding: var(--modal-header-gap) var(--modal-pad-x) var(--modal-footer-gap); /* Separación oficial v3 */
   overflow-y: auto;
+  overflow-x: clip;
+  scrollbar-width: none;
   min-height: 0;
   flex: 1;
   scroll-padding-block: var(--scroll-fade-v);
+}
+
+.body::-webkit-scrollbar {
+  display: none;
 }
 
 /* ── Identity Card ─────────────────────────────────────────────────────────── */

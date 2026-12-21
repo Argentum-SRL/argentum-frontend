@@ -365,13 +365,6 @@ export const PagarResumenModal: React.FC<PagarResumenModalProps> = ({
       <div
         className={styles.modalContainer}
         data-modal-frame
-        style={{
-          flex: '1 1 auto',
-          minHeight: 0,
-          display: 'flex',
-          flexDirection: 'column',
-          overflow: 'hidden',
-        }}
       >
         {/* Header */}
         <div className={styles.modalHeader}>
@@ -420,13 +413,6 @@ export const PagarResumenModal: React.FC<PagarResumenModalProps> = ({
         <div
           ref={modalBodyRef}
           className={styles.modalBody}
-          style={{
-            flex: '1 1 auto',
-            minHeight: 0,
-            overflowY: 'auto',
-            overflowX: 'hidden',
-            WebkitOverflowScrolling: 'touch',
-          }}
         >
           {/* ═══════════ ETAPA 1 (USD): Modo de pago y Billetera a debitar ═══════════ */}
           {monedaAPagar === 'USD' && step === 1 && (

@@ -211,9 +211,15 @@
 
 .panelScroll {
   overflow-y: auto;
+  overflow-x: clip;
+  scrollbar-width: none;
   overscroll-behavior: contain;
   flex: 1 1 auto;
   min-height: 0;
+}
+
+.panelScroll::-webkit-scrollbar {
+  display: none;
 }
 
 /* ── Lista de cuentas (sin bordes ni ruido decorativo) ──────────────────── */

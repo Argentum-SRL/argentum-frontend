@@ -594,10 +594,10 @@ export default function TransaccionesPage() {
         <div className={styles.titleGroup}>
           <h1>Transacciones</h1>
           {loadingPeriodo || !periodoActual ? (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', height: '18px', width: '100%', maxWidth: 220 }} aria-hidden="true">
-              <Skeleton variant="text" width="55%" height={12} style={{ maxWidth: 110 }} />
-              <span style={{ color: 'var(--text-3)' }}>·</span>
-              <Skeleton variant="text" width="40%" height={12} style={{ maxWidth: 75 }} />
+            <div className={styles.subtitleSkeleton} aria-hidden="true">
+              <Skeleton variant="text" width="55%" height={12} className={styles.subtitleSkeletonPrimary} />
+              <span className={styles.subtitleSkeletonDot}>·</span>
+              <Skeleton variant="text" width="40%" height={12} className={styles.subtitleSkeletonSecondary} />
             </div>
           ) : (
             <p className={styles.subtitle}>{periodoActual.label} · {loading ? '—' : `${totalItems} movimientos`}</p>

@@ -161,12 +161,18 @@
 .content {
   padding: var(--modal-header-gap) var(--modal-pad-x) var(--modal-footer-gap);
   overflow-y: auto;
+  overflow-x: clip;
+  scrollbar-width: none;
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
   gap: var(--modal-block-gap);
   scroll-padding-block: var(--scroll-fade-v);
+}
+
+.content::-webkit-scrollbar {
+  display: none;
 }
 
 .footer {

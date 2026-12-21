@@ -11,9 +11,8 @@ export const BanderaArgentina: React.FC<{ className?: string }> = ({ className }
     height="14"
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
-    className={className}
+    className={`${styles.flagSvg}${className ? ` ${className}` : ''}`}
     aria-hidden="true"
-    style={{ borderRadius: '2px', overflow: 'hidden', flexShrink: 0, border: '1px solid var(--border-subtle)' }}
   >
     {/* Franja superior celeste */}
     <rect width="20" height="4.66" fill="#75AADB" />
@@ -35,9 +34,8 @@ export const BanderaUSA: React.FC<{ className?: string }> = ({ className }) => (
     height="14"
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
-    className={className}
+    className={`${styles.flagSvg}${className ? ` ${className}` : ''}`}
     aria-hidden="true"
-    style={{ borderRadius: '2px', overflow: 'hidden', flexShrink: 0, border: '1px solid var(--border-subtle)' }}
   >
     <rect width="20" height="14" fill="#B22234" />
     <path d="M0 1.55h20M0 3.65h20M0 5.75h20M0 7.85h20M0 9.95h20M0 12.05h20" stroke="#FFFFFF" strokeWidth="1.08" />

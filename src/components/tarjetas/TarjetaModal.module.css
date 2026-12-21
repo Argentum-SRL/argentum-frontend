@@ -486,6 +486,7 @@
   display: flex;
   justify-content: flex-start;
   align-items: center;
+  min-width: 0;
   z-index: 2;
   min-height: clamp(18px, 6.5cqi, 26px);
 }
@@ -494,6 +495,7 @@
   height: clamp(18px, 6.8cqi, 26px);
   max-width: clamp(75px, 28cqi, 110px);
   object-fit: contain;
+  flex-shrink: 0;
 }
 
 .bankLogoOnLight {
@@ -506,6 +508,11 @@
   font-weight: 800;
   letter-spacing: 0.05em;
   line-height: 1.2;
+  min-width: 0;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .cardMid {
@@ -561,18 +568,22 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
+  gap: var(--space-sm);
+  min-width: 0;
   z-index: 2;
 }
 
 .cardInfoRow {
   display: flex;
   gap: clamp(8px, 3.8cqi, 16px);
+  min-width: 0;
 }
 
 .cardInfoGroup {
   display: flex;
   flex-direction: column;
   gap: 0px;
+  min-width: 0;
 }
 
 .cardInfoLabel {

@@ -50,7 +50,6 @@
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scroll-padding: 0 var(--space-2xl);
-  scroll-padding-left: var(--space-2xl);
   padding: var(--space-2xl) var(--space-2xl) var(--space-lg);
   -ms-overflow-style: none;
 }
@@ -451,7 +450,6 @@
     gap: var(--space-2xl);
     padding: var(--space-3xl) var(--space-3xl) var(--space-2xl);
     scroll-padding: 0 var(--space-3xl);
-    scroll-padding-left: var(--space-3xl);
   }
 
   .barArea {

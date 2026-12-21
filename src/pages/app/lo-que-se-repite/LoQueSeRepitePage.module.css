@@ -29,6 +29,19 @@
   line-height: 1.45;
 }
 
+.subtitleSkeleton {
+  height: 18px;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 240px;
+  min-width: 0;
+}
+
+.subtitleSkeletonBar {
+  max-width: 240px;
+}
+
 /* ── Aviso Undo En Página ─────────────────────────────────────────────────── */
 
 .undoBanner {

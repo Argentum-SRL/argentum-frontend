@@ -7,6 +7,7 @@ import { attachScrollFade } from '@/hooks/useScrollFade'
 import { useViewport } from '@/hooks/useViewport'
 import { triggerHapticToggle } from '@/utils/haptics'
 import { MODAL_EXIT_MS } from '@/utils/motionTimings'
+import { acquireBodyScrollLock } from '@/utils/bodyScrollLock'
 import { calcularDesplazamientoSwipe, debeCerrarPorSwipe } from './swipeSheet'
 import styles from './Modal.module.css'
 
@@ -35,8 +36,7 @@ export interface ModalProps {
   stepDots?: ModalStepDots
 }
 
-// Estado a nivel de módulo para modales apilados (bloqueo de scroll y Escape jerárquico)
-let openModalCount = 0
+// Estado a nivel de módulo para modales apilados (Escape jerárquico)
 const modalEscapeStack: Array<() => void> = []
 
 if (typeof window !== 'undefined') {
@@ -153,20 +153,14 @@ const ModalContent: React.FC<ModalContentProps> = ({
   useEffect(() => {
     if (!isOpen) return
 
-    openModalCount++
-    if (openModalCount === 1) {
-      document.body.style.overflow = 'hidden'
-    }
+    const releaseScrollLock = acquireBodyScrollLock()
 
     if (closeOnEscape) {
       modalEscapeStack.push(onClose)
     }
 
     return () => {
-      openModalCount = Math.max(0, openModalCount - 1)
-      if (openModalCount === 0) {
-        document.body.style.overflow = 'unset'
-      }
+      releaseScrollLock()
 
       if (closeOnEscape) {
         const idx = modalEscapeStack.lastIndexOf(onClose)

@@ -508,6 +508,11 @@
   flex-shrink: 0;
 }
 
+.svgIcon {
+  flex-shrink: 0;
+  display: block;
+}
+
 /* ── Barra inferior flotante estilo WhatsApp actual (Liquid Glass) ── */
 .waComposer {
   position: absolute;

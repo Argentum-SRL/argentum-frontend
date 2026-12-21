@@ -104,6 +104,14 @@
   background: var(--surface-alt);
 }
 
+.flagSvg {
+  border-radius: 2px;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 1px solid var(--border-subtle);
+  display: block;
+}
+
 .monedaFlag {
   width: 20px;
   height: 14px;

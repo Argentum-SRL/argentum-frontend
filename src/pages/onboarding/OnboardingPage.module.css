@@ -176,11 +176,17 @@
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: safe center;
   align-items: center;
   min-height: 0;
   overflow-y: auto;
+  overflow-x: clip;
+  scrollbar-width: none;
   padding: 8px 6px;
+}
+
+.desktopSurfaceBody::-webkit-scrollbar {
+  display: none;
 }
 
 .desktopFormWrap {

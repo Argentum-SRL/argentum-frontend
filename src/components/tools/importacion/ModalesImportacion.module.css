@@ -35,7 +35,13 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  overflow-x: clip;
+  scrollbar-width: none;
   scroll-padding-block: var(--scroll-fade-v);
+}
+
+.formBody::-webkit-scrollbar {
+  display: none;
 }
 
 /* ── Botones y Footer ─────────────────────────────────────────────────────── */

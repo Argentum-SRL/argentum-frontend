@@ -47,7 +47,7 @@ function rubberbandDesktop(overshoot: number, dimension: number, constant = 0.35
 function MoonIcon({ size = 28, color = 'currentColor' }: { size?: number, color?: string } = {}) {
   const maskId = `moon-${useId().replace(/[^a-z0-9]/gi, '')}`
   return (
-    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 100 100" overflow="visible" style={{ flexShrink: 0 }} aria-hidden="true">
       <defs>
         <mask id={maskId}>
           <circle cx="50" cy="50" r="24" fill="white" />

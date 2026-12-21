@@ -36,6 +36,28 @@
   margin: 0;
 }
 
+.subtitleSkeleton {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 18px;
+  width: 100%;
+  max-width: 220px;
+  min-width: 0;
+}
+
+.subtitleSkeletonPrimary {
+  max-width: 110px;
+}
+
+.subtitleSkeletonSecondary {
+  max-width: 75px;
+}
+
+.subtitleSkeletonDot {
+  color: var(--text-3);
+}
+
 /* " transacción" — oculto en mobile, visible en desktop */
 .btnSuffix {
   display: none;

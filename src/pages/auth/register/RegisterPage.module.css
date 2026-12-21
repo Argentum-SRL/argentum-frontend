@@ -115,14 +115,19 @@
 
 .turnstileWrap {
   display: flex;
-  justify-content: center;
+  justify-content: safe center;
   align-items: center;
   margin: 4px 0 8px;
   min-height: 60px;
   max-width: 100%;
   /* scroll-pad-ok: contenedor del widget externo de Cloudflare Turnstile sin sombras ni chips propios */
   overflow-x: auto;
+  scrollbar-width: none;
   animation: argentumContentIn var(--motion-content) var(--ease-out) backwards;
+}
+
+.turnstileWrap::-webkit-scrollbar {
+  display: none;
 }
 
 @media (max-width: 767.98px) {

@@ -46,6 +46,8 @@ export const RealCardPreview: React.FC<RealCardPreviewProps> = ({
   className = '',
 }) => {
   const chipClipId = useId()
+  const chipGradId = useId()
+  const walletLabel = billeteraNombre || 'ARGENTUM'
   const formatDDMM = (isoDateStr?: string): string | null => {
     if (!isoDateStr) return null
     if (isoDateStr.includes('/') && isoDateStr.length >= 3) return isoDateStr
@@ -150,8 +152,9 @@ export const RealCardPreview: React.FC<RealCardPreviewProps> = ({
           <div 
             className={styles.walletNamePreview} 
             style={{ color: textColor }}
+            title={walletLabel}
           >
-            {(billeteraNombre || 'ARGENTUM').toUpperCase()}
+            {walletLabel.toUpperCase()}
           </div>
         )}
       </div>
@@ -159,9 +162,9 @@ export const RealCardPreview: React.FC<RealCardPreviewProps> = ({
       <div className={styles.cardMid}>
         <div className={styles.chipContainer}>
           {/* Chip EMV limpio y fino */}
-          <svg viewBox="0 0 100 74" className={styles.chipSvg}>
+          <svg viewBox="0 0 100 74" className={styles.chipSvg} overflow="visible" aria-hidden="true">
             <defs>
-              <linearGradient id={isGoldOrLight ? 'chipGoldGradient' : 'chipSilverGradient'} x1="0%" y1="0%" x2="100%" y2="100%">
+              <linearGradient id={chipGradId} x1="0%" y1="0%" x2="100%" y2="100%">
                 {isGoldOrLight ? (
                   <>
                     <stop offset="0%" stopColor="#F5E6A3" />
@@ -178,7 +181,7 @@ export const RealCardPreview: React.FC<RealCardPreviewProps> = ({
                 <rect x="0" y="0" width="100" height="74" rx="10" />
               </clipPath>
             </defs>
-            <rect x="0" y="0" width="100" height="74" rx="10" fill={`url(#${isGoldOrLight ? 'chipGoldGradient' : 'chipSilverGradient'})`} />
+            <rect x="0" y="0" width="100" height="74" rx="10" fill={`url(#${chipGradId})`} />
             
             <g stroke="rgba(0,0,0,0.35)" strokeWidth="2" strokeLinecap="butt" clipPath={`url(#${chipClipId})`}>
               <path d="M 0 25 L 34 25" />
@@ -200,6 +203,8 @@ export const RealCardPreview: React.FC<RealCardPreviewProps> = ({
               stroke="currentColor" 
               strokeWidth="2.5" 
               strokeLinecap="round" 
+              overflow="visible"
+              aria-hidden="true"
               className={styles.contactlessSvg}
             >
               <path d="M 6 9 Q 8.5 12 6 15" />

@@ -104,7 +104,6 @@
   padding: var(--space-lg);
 }
 
-/* El foco visual lo marca .unifiedCard:focus-within para evitar recorte en overflow: hidden */
 .inputArea .montoOverride > div:focus-within {
   box-shadow: none;
 }

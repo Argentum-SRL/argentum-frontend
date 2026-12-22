@@ -100,6 +100,8 @@ export interface CanAffordResult {
   titulo: string;
   linea_principal: string;
   lineas_plan?: string[];
+  /** Desde el 35% de lo que entra: cuánto pesan las cuotas del mes que viene con la compra. */
+  linea_peso_cuotas?: string | null;
   linea_ahorros?: string | null;
   ahorros?: AhorrosDetalle | null;
   linea_liberacion?: string | null;

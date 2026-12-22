@@ -157,6 +157,7 @@ export function lineasOrdenadasPermitirse(
   if (resultado.linea_cotizacion) salida.push(resultado.linea_cotizacion);
   if (resultado.linea_principal) salida.push(resultado.linea_principal);
   if (resultado.linea_cuentas) salida.push(resultado.linea_cuentas);
+  if (resultado.linea_peso_cuotas) salida.push(resultado.linea_peso_cuotas);
   if (resultado.linea_ahorros) salida.push(resultado.linea_ahorros);
   salida.push(...lineasSecundariasPermitirse(resultado));
   return salida;

@@ -55,5 +55,21 @@ describe('armarPedidoQueEs', () => {
     expect(armarPedidoQueEs('paso_por_mi_cuenta', 'paso_por_mi_cuenta', null)).toEqual({ accion: 'nada' })
     expect(armarPedidoQueEs({ opcionInicial: 'paso_por_mi_cuenta', opcion: 'paso_por_mi_cuenta', gastoId: null })).toEqual({ accion: 'nada' })
   })
-})
 
+  it('me_debian: la persona elegida, un nombre nuevo o el error si falta (7.1 T7b)', () => {
+    const base = { opcionInicial: 'me_pagaron', opcion: 'me_debian' } as const
+    expect(armarPedidoQueEs({ ...base, quien: { deudaId: 'd1', nombre: '' } })).toEqual({
+      accion: 'cobrar',
+      quien: { deuda_id: 'd1' },
+    })
+    expect(armarPedidoQueEs({ ...base, quien: { deudaId: null, nombre: '  Juan ' } })).toEqual({
+      accion: 'cobrar',
+      quien: { nombre: 'Juan' },
+    })
+    expect(armarPedidoQueEs({ ...base, quien: { deudaId: null, nombre: '  ' } })).toEqual({
+      accion: 'error',
+      mensaje: 'Elegí quién te devolvió la plata.',
+    })
+    expect(armarPedidoQueEs(base)).toMatchObject({ accion: 'error' })
+  })
+})

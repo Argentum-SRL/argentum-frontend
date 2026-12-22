@@ -129,6 +129,48 @@ export interface RecordatoriosResponse {
   items: Recordatorio[]
 }
 
+// ── Saldos negativos y descubierto ────────────────────────────────────────
+
+export type RespuestaDescubierto = 'si' | 'no' | 'no_se'
+export type EstadoSaldoNegativo = 'pregunta' | 'descubierto' | 'falta_anotar' | 'al_dia'
+
+export interface CuentaDescubierto {
+  billetera_id: string
+  nombre: string
+  moneda: MonedaDeuda
+  saldo: MontoApi
+  estado: EstadoSaldoNegativo
+  respuesta: RespuestaDescubierto | null
+  puede_tener_descubierto: boolean
+  deuda_id: string | null
+  usado: MontoApi
+  /** Uno o dos renglones ya redactados por el servidor. */
+  texto: string
+}
+
+// ── Repartir un gasto y cobrar ────────────────────────────────────────────
+
+/** Una persona del gasto; sin monto, partes iguales. */
+export interface ParteReparto {
+  nombre: string
+  monto?: number
+}
+
+export interface VistaReparto {
+  mi_parte: MontoApi
+  /** En el orden en que se mandaron las personas. */
+  partes: MontoApi[]
+}
+
+export interface GastoRepartido {
+  transaccion_id: string
+  mi_parte: MontoApi
+  deudas: DeudaResumen[]
+}
+
+/** Quién devolvió la plata: una deuda de Te deben o un nombre nuevo. */
+export type QuienDevolvio = { deuda_id: string } | { nombre: string }
+
 // ── Lo que se manda ────────────────────────────────────────────────────────
 
 /** Qué se anota: me prestó alguien, un préstamo en cuotas, un adelanto o le presté a alguien. */

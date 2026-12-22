@@ -3,6 +3,8 @@ import { useState, useEffect } from 'react'
 import { Modal, Skeleton } from '@/components/ui'
 import TransaccionModal, { type TransaccionModalProps } from './TransaccionModal'
 import QueEsEstaPlataModal from './QueEsEstaPlataModal'
+import DeudaDeTransaccionModal from './DeudaDeTransaccionModal'
+import { esParteDeDeuda } from './deudaDeTransaccion'
 import transaccionService from '@/services/transaccion.service'
 import type { Transaccion } from '@/types'
 
@@ -51,6 +53,17 @@ export function TransaccionModalEntrada(props: TransaccionModalEntradaProps) {
   }, [currentTargetId])
 
   if (!open) return null
+
+  // Caso 0 (7.1 T7b): plata de una deuda, que se cambia desde Deudas
+  if (transaccion && esParteDeDeuda(transaccion)) {
+    return (
+      <DeudaDeTransaccionModal
+        transaccion={transaccion}
+        onClose={props.onClose}
+        onSuccess={() => props.onSuccess?.()}
+      />
+    )
+  }
 
   // Caso 1: Espejo con tipo_espejo "parte"
   if (isEspejoParte && transaccion) {

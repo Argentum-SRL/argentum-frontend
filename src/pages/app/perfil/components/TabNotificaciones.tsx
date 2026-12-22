@@ -29,7 +29,7 @@ import { armarPedidoNotificaciones } from './notificacionesForm'
 
 const defaultNotificationFormState = {
   cuota_vence_activo: true,
-  cuota_vence_anticipacion_dias: 3,
+  cuota_vence_anticipacion_dias: 2,
   cuota_vence_web: true,
   cuota_vence_whatsapp: false,
   presupuestos_activo: true,
@@ -80,7 +80,7 @@ const buildInitialState = (config: ConfiguracionNotificacion | null): Notificati
     cuota_vence_activo: Boolean(
       config.cuota_vence_activo ?? config.cuota_vence_web ?? true,
     ),
-    cuota_vence_anticipacion_dias: config.cuota_vence_anticipacion_dias ?? 3,
+    cuota_vence_anticipacion_dias: config.cuota_vence_anticipacion_dias ?? 2,
     cuota_vence_web: Boolean(config.cuota_vence_web),
     cuota_vence_whatsapp: Boolean(config.cuota_vence_whatsapp),
     presupuestos_activo: Boolean(config.presupuestos_activo ?? true),
@@ -335,22 +335,23 @@ const NotificacionesForm: React.FC<NotificacionesFormProps> = ({ initialConfig, 
             </div>
 
             <div className={localStyles.cardStack}>
-              {/* Row 1: Vencimiento de Tarjetas y Cuotas */}
+              {/* Row 1: Recordatorios de todo lo que vence (7.1 T5) */}
               <div className={localStyles.settingRow}>
                 <div className={localStyles.settingRowHeader}>
                   <div className={localStyles.settingInfo}>
                     <div className={localStyles.settingLabelGroup}>
-                      <span className={localStyles.settingLabel}>Vencimiento de tarjetas y cuotas</span>
+                      <span className={localStyles.settingLabel}>Recordatorios de lo que vence</span>
                     </div>
                     <span className={localStyles.settingSubtitle}>
-                      Aviso previo al cierre y vencimiento para evitar intereses.
+                      Tarjetas, cuotas, préstamos y lo que quedaron en devolverte: unos días
+                      antes y el mismo día.
                     </span>
                   </div>
                   <div className={localStyles.settingActions}>
                     <Switch
                       checked={form.cuota_vence_activo}
                       onChange={() => handleToggle('cuota_vence_activo')}
-                      ariaLabel="Activar recordatorio de vencimiento de tarjetas y cuotas"
+                      ariaLabel="Activar recordatorios de lo que vence"
                     />
                   </div>
                 </div>
@@ -364,7 +365,7 @@ const NotificacionesForm: React.FC<NotificacionesFormProps> = ({ initialConfig, 
                       min={1}
                       max={30}
                       formatLabel={(val) => `${val} ${val === 1 ? 'día antes' : 'días antes'}`}
-                      ariaLabel="Anticipación de vencimiento de tarjetas"
+                      ariaLabel="Anticipación de los recordatorios"
                     />
                   </div>
                 </Collapsible>

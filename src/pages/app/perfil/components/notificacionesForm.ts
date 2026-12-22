@@ -47,7 +47,7 @@ export interface NotificationFormState {
 
 export const ESTADO_NOTIFICACIONES_POR_DEFECTO: NotificationFormState = {
   cuota_vence_activo: true,
-  cuota_vence_anticipacion_dias: 3,
+  cuota_vence_anticipacion_dias: 2,
   cuota_vence_web: true,
   cuota_vence_whatsapp: false,
   presupuestos_activo: true,
@@ -102,7 +102,7 @@ export function armarPedidoNotificaciones(
     cuota_vence_activo: Boolean(
       config.cuota_vence_activo ?? config.cuota_vence_web ?? true,
     ),
-    cuota_vence_anticipacion_dias: config.cuota_vence_anticipacion_dias ?? 3,
+    cuota_vence_anticipacion_dias: config.cuota_vence_anticipacion_dias ?? 2,
     cuota_vence_web: Boolean(config.cuota_vence_web),
     cuota_vence_whatsapp: Boolean(config.cuota_vence_whatsapp),
     presupuestos_activo: Boolean(config.presupuestos_activo ?? true),

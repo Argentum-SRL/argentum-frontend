@@ -1,9 +1,12 @@
 import { useState, useCallback, useMemo } from 'react'
 import type { GastoParaVincular } from '@/types'
+import deudasService from '@/services/deudas.service'
 import transaccionService from '@/services/transaccion.service'
 import { useSimulacionBackend } from '@/hooks/useSimulacionBackend'
 import {
   armarPedidoQueEs,
+  SIN_ELEGIR,
+  type EleccionQuien,
   type OpcionQueEsEstaPlata,
   type ResultadoArmarPedidoQueEs,
 } from '@/utils/queEsEstaPlata'
@@ -32,12 +35,14 @@ export function useQueEsEstaPlata({
 
   const [opcion, setOpcion] = useState<OpcionQueEsEstaPlata>(opcionInicial)
   const [gastoId, setGastoId] = useState<string | null>(null)
+  const [quien, setQuien] = useState<EleccionQuien>(SIN_ELEGIR)
 
   const [prevInicial, setPrevInicial] = useState<OpcionQueEsEstaPlata>(opcionInicial)
   if (opcionInicial !== prevInicial) {
     setPrevInicial(opcionInicial)
     setOpcion(opcionInicial)
     setGastoId(null)
+    setQuien(SIN_ELEGIR)
   }
 
   const claveSimulacion = useMemo(() => {
@@ -68,8 +73,9 @@ export function useQueEsEstaPlata({
       opcionInicial,
       opcion,
       gastoId,
+      quien,
     })
-  }, [opcionInicial, opcion, gastoId])
+  }, [opcionInicial, opcion, gastoId, quien])
 
   const validar = useCallback((): { valido: boolean; mensaje?: string } => {
     const pedido = armarPedido()
@@ -88,6 +94,8 @@ export function useQueEsEstaPlata({
           pedido.payload,
           clave
         )
+      } else if (pedido.accion === 'cobrar') {
+        await deudasService.cobrar(transaccionId, pedido.quien, clave)
       }
     },
     [armarPedido]
@@ -98,6 +106,8 @@ export function useQueEsEstaPlata({
     setOpcion,
     gastoId,
     setGastoId,
+    quien,
+    setQuien,
     gastos,
     cargandoGastos,
     validar,

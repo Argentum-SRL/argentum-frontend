@@ -30,6 +30,7 @@ import { PresionFuturaCard } from '@/components/tarjetas/PresionFuturaCard'
 import RegistrarRendimientoModal from '@/components/billeteras/RegistrarRendimientoModal'
 import PlazosFijosVencidos from '@/components/billeteras/PlazosFijosVencidos'
 import AvisosDeCuenta from '@/components/billeteras/AvisosDeCuenta'
+import SaldoNegativo from '@/components/billeteras/SaldoNegativo'
 import ActualizarSaldoModal from '@/components/billeteras/ActualizarSaldoModal'
 import { DEFAULT_WALLET_BG, EFECTIVO_BG } from '@/lib/constants/banks'
 import {
@@ -983,6 +984,13 @@ const DetalleDeCuenta: React.FC = () => {
       {/* V6: plazo fijo vencido de esta cuenta (3A) y avisos de la cuenta (16A) */}
       <PlazosFijosVencidos billeteraId={billetera.id} onActualizado={refreshData} />
       <AvisosDeCuenta billeteraId={billetera.id} version={billetera.saldo_actual} />
+      {/* 7.1 T7b: cuenta en negativo (pregunta del descubierto o falta anotar) */}
+      <SaldoNegativo
+        billeteraId={billetera.id}
+        version={billetera.saldo_actual}
+        onActualizarSaldo={() => setIsActualizarModalOpen(true)}
+        onActualizado={refreshData}
+      />
 
       {/* Switch de pestañas solo para mobile (solo si la cuenta lleva tarjetas) */}
       {esCelular && conTarjetas && (

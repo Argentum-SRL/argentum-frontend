@@ -1,0 +1,17 @@
+/* Pregunta del descubierto (7.1 T7b). */
+.parrafo,
+.ayuda {
+  margin: 0;
+  line-height: var(--leading-normal);
+  overflow-wrap: anywhere;
+}
+
+.parrafo {
+  font-size: 0.9375rem;
+  color: var(--text);
+}
+
+.ayuda {
+  font-size: 13px;
+  color: var(--text-2);
+}

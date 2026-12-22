@@ -6,13 +6,19 @@ import type {
   AltaDeudaPayload,
   CancelarDeudaPayload,
   ClaseAlta,
+  CuentaDescubierto,
   CuotaEstimada,
   DetalleDeuda,
   DeudaCerrada,
   DeudaUpdatePayload,
+  GastoRepartido,
   PagoDeudaPayload,
+  ParteReparto,
+  QuienDevolvio,
   RecordatoriosResponse,
+  RespuestaDescubierto,
   ResumenDeudas,
+  VistaReparto,
 } from '@/types/deudas'
 
 const RUTA_ALTA: Record<ClaseAlta, string> = {
@@ -27,6 +33,13 @@ function invalidarNumeros(): void {
   invalidateBilleteras()
   invalidateResumen()
   invalidatePresupuestos()
+}
+
+/** Repartir o cobrar cambia un movimiento ya cargado: Transacciones vuelve a pedir su lista. */
+function avisarMovimientos(): void {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('argentum:transaccion-creada', { detail: null }))
+  }
 }
 
 const deudasService = {
@@ -133,6 +146,83 @@ const deudasService = {
   eliminar: async (id: string): Promise<void> => {
     await api.delete(`/deudas/${id}`)
     invalidarNumeros()
+  },
+
+  /** La deuda de una transacción (movimiento_deuda_id). */
+  getPorMovimiento: async (movimientoId: string, signal?: AbortSignal): Promise<DetalleDeuda> => {
+    const { data } = await api.get<DetalleDeuda>(`/deudas/por-movimiento/${movimientoId}`, { signal })
+    return data
+  },
+
+  verReparto: async (
+    monto: number,
+    personas: ParteReparto[],
+    signal?: AbortSignal
+  ): Promise<VistaReparto> => {
+    const { data } = await api.post<VistaReparto>(
+      '/deudas/gastos-compartidos/vista-previa',
+      { monto, personas },
+      { signal }
+    )
+    return data
+  },
+
+  repartir: async (
+    transaccionId: string,
+    personas: ParteReparto[],
+    clave?: string
+  ): Promise<GastoRepartido> => {
+    const { data } = await api.post<GastoRepartido>(
+      '/deudas/gastos-compartidos',
+      { transaccion_id: transaccionId, personas },
+      encabezadoClave(clave)
+    )
+    invalidarNumeros()
+    avisarMovimientos()
+    return data
+  },
+
+  /** "Me devolvió plata que me debía": la plata que entró baja lo que debe esa persona. */
+  cobrar: async (
+    transaccionId: string,
+    quien: QuienDevolvio,
+    clave?: string
+  ): Promise<DetalleDeuda> => {
+    const { data } = await api.post<DetalleDeuda>(
+      '/deudas/cobros',
+      { transaccion_id: transaccionId, ...quien },
+      encabezadoClave(clave)
+    )
+    invalidarNumeros()
+    avisarMovimientos()
+    return data
+  },
+
+  deshacerCobro: async (transaccionId: string): Promise<void> => {
+    await api.post(`/deudas/cobros/${transaccionId}/deshacer`)
+    invalidarNumeros()
+    avisarMovimientos()
+  },
+
+  getSaldosNegativos: async (signal?: AbortSignal): Promise<CuentaDescubierto[]> => {
+    const { data } = await api.get<CuentaDescubierto[]>('/deudas/saldos-negativos', { signal })
+    return data
+  },
+
+  getDescubierto: async (billeteraId: string, signal?: AbortSignal): Promise<CuentaDescubierto> => {
+    const { data } = await api.get<CuentaDescubierto>(`/deudas/descubierto/${billeteraId}`, { signal })
+    return data
+  },
+
+  responderDescubierto: async (
+    billeteraId: string,
+    respuesta: RespuestaDescubierto
+  ): Promise<CuentaDescubierto> => {
+    const { data } = await api.put<CuentaDescubierto>(`/deudas/descubierto/${billeteraId}`, {
+      respuesta,
+    })
+    invalidarNumeros()
+    return data
   },
 }
 

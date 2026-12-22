@@ -37,7 +37,7 @@ describe('Pantalla Deudas: menú, rutas y límites (PD)', () => {
     expect(pagina).toContain('useResumenDeudas()')
     expect(pagina).not.toContain('getResumen(')
     const servicio = leer('src/services/deudas.service.ts')
-    expect(servicio.match(/encabezadoClave\(clave\)/g)).toHaveLength(4)
+    expect(servicio.match(/encabezadoClave\(clave\)/g)).toHaveLength(6)
     for (const f of ['NuevaDeudaModal', 'PagoDeudaModal', 'PerdonarDeudaModal']) {
       expect(leer(`src/components/deudas/${f}.tsx`), f).toContain('claveRef.current')
     }

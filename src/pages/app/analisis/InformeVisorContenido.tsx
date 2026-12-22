@@ -55,6 +55,7 @@ export default function InformeVisorContenido({
       {tiposActivos.includes('desglose_categorias') && visorData && (
         <DesgloseCategoriasCard
           categorias={visorData.desglose_categorias}
+          deudas={visorData.deudas}
           monedaVisual={monedaVis}
           gastoTotal={visorData.kpis.gastos_totales}
           queryParams={visorQueryParams}

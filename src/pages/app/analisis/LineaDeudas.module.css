@@ -1,0 +1,113 @@
+/* Deudas al pie del desglose de categorías (7.1 T7b): aparte de los gastos, con su aclaración. */
+.bloque {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+  margin-top: var(--space-lg);
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--border);
+}
+
+.cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.titulo {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: var(--leading-snug);
+  color: var(--text);
+}
+
+.enlace {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  position: relative;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--primary);
+  text-decoration: none;
+  border-radius: 6px;
+}
+
+.enlace::before {
+  content: '';
+  position: absolute;
+  inset: -12px -8px;
+}
+
+.enlace:hover {
+  text-decoration: underline;
+}
+
+.enlace:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.aclaracion {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: var(--leading-normal);
+  color: var(--text-2);
+}
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.fila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  min-width: 0;
+  padding: var(--space-sm) 0;
+}
+
+.filaNeto {
+  border-top: 1px solid var(--border);
+}
+
+.etiqueta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: var(--leading-normal);
+  color: var(--text);
+}
+
+.cantidad {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.monto {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 60%;
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.montoSale {
+  color: var(--text);
+}
+
+.montoEntra {
+  color: var(--success);
+}

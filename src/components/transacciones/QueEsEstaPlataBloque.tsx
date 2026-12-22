@@ -4,7 +4,10 @@ import { SelectableSurface } from '@/components/ui'
 import MovimientoAvatar from '@/components/ui/MovimientoAvatar'
 import { conSigno, formatFechaCorta, formatMonto } from '@/utils/format'
 import type { Categoria } from '@/types'
+import { ETIQUETA_QUE_ES, type OpcionQueEsEstaPlata } from '@/utils/queEsEstaPlata'
+import QuienDevolvioCampo from './QuienDevolvioCampo'
 import type { useQueEsEstaPlata } from './useQueEsEstaPlata'
+import fieldStyles from '@/components/ui/Field/Field.module.css'
 import styles from './QueEsEstaPlataBloque.module.css'
 
 function formatDDMM(fechaIso?: string | null): string {
@@ -15,15 +18,18 @@ export interface QueEsEstaPlataBloqueProps {
   hook: ReturnType<typeof useQueEsEstaPlata>
   moneda: string
   categorias?: Categoria[]
+  error?: string
 }
 
-export function QueEsEstaPlataBloque({ hook, moneda, categorias }: QueEsEstaPlataBloqueProps) {
+export function QueEsEstaPlataBloque({ hook, moneda, categorias, error }: QueEsEstaPlataBloqueProps) {
   const gastoLabelId = useId()
   const {
     opcion,
     setOpcion,
     gastoId,
     setGastoId,
+    quien,
+    setQuien,
     gastos,
     cargandoGastos,
   } = hook
@@ -35,20 +41,25 @@ export function QueEsEstaPlataBloque({ hook, moneda, categorias }: QueEsEstaPlat
       </h3>
 
       <div data-modal-field>
-        <SegmentedControl<'me_pagaron' | 'parte_de_gasto' | 'paso_por_mi_cuenta'>
-          layout="stacked"
+        <SegmentedControl<OpcionQueEsEstaPlata>
+          layout="wrap"
           fullWidth
           size="lg"
           ariaLabel="¿Qué es esta plata?"
           value={opcion}
           onChange={setOpcion}
           options={[
-            { value: 'me_pagaron', label: 'Me pagaron' },
-            { value: 'parte_de_gasto', label: 'Me devolvieron parte de un gasto' },
-            { value: 'paso_por_mi_cuenta', label: 'Solo pasó por mi cuenta' },
+            { value: 'me_pagaron', label: ETIQUETA_QUE_ES.me_pagaron },
+            { value: 'parte_de_gasto', label: ETIQUETA_QUE_ES.parte_de_gasto },
+            { value: 'me_debian', label: ETIQUETA_QUE_ES.me_debian },
+            { value: 'paso_por_mi_cuenta', label: ETIQUETA_QUE_ES.paso_por_mi_cuenta },
           ]}
         />
       </div>
+
+      {opcion === 'me_debian' && (
+        <QuienDevolvioCampo moneda={moneda} eleccion={quien} onElegir={setQuien} />
+      )}
 
       {opcion === 'parte_de_gasto' && (
         <div
@@ -107,6 +118,8 @@ export function QueEsEstaPlataBloque({ hook, moneda, categorias }: QueEsEstaPlat
           )}
         </div>
       )}
+
+      {error && !hook.validar().valido && <p className={fieldStyles.error} role="alert">{error}</p>}
     </div>
   )
 }

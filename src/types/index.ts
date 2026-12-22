@@ -393,6 +393,9 @@ export interface Transaccion {
   reintegro?: ReintegroInfo | null
   reintegro_de_id?: string | null
   tipo_espejo?: 'reintegro' | 'parte' | null
+  /** 7.1: qué parte de una deuda es esta plata (null si no es de una deuda). */
+  rol_deuda?: 'pedido' | 'devuelto' | 'prestado' | 'cobrado' | 'costo' | 'perdon' | null
+  movimiento_deuda_id?: string | null
 }
 
 export interface GastoParaVincular {
@@ -527,7 +530,7 @@ export interface DashboardResumen {
 
 export interface CompromisoDisponibleItem {
   id: string
-  tipo: 'suscripcion' | 'cuota' | 'resumen_tarjeta' | 'factura' | 'dolares_con_pesos'
+  tipo: 'suscripcion' | 'cuota' | 'resumen_tarjeta' | 'factura' | 'deuda' | 'dolares_con_pesos'
   nombre: string
   monto: number | string
   fecha_cobro: string
@@ -576,7 +579,7 @@ export interface PagoDashboard {
   moneda: 'ARS' | 'USD'
   fecha_cobro: string
   dias_restantes: number
-  tipo: 'suscripcion' | 'cuota' | 'resumen_tarjeta' | 'factura'
+  tipo: 'suscripcion' | 'cuota' | 'resumen_tarjeta' | 'factura' | 'deuda'
   tarjeta_id?: string
   color?: string
   red?: string
@@ -585,6 +588,8 @@ export interface PagoDashboard {
   es_vencido?: boolean
   factura_id?: string
   estado_factura?: 'pendiente' | 'vencida' | 'pagada'
+  deuda_id?: string | null
+  es_estimado?: boolean
 }
 
 export interface Factura {

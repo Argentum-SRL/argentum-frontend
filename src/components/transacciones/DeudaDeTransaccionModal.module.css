@@ -1,0 +1,70 @@
+/* Movimiento de una deuda abierto desde Transacciones (7.1 T7b). */
+.monto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-sm);
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.fecha {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--text-2);
+}
+
+.texto,
+.error {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: var(--leading-normal);
+  overflow-wrap: anywhere;
+}
+
+.texto {
+  color: var(--text-2);
+}
+
+.error {
+  color: var(--error);
+}
+
+.accion {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  width: 100%;
+  height: var(--control-h);
+  padding: 0 var(--space-xs);
+  border: none;
+  border-radius: var(--control-radius);
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease-out);
+}
+
+.accion:hover {
+  background: var(--surface-alt);
+}
+
+.accion:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .accion {
+    transition: none;
+  }
+}

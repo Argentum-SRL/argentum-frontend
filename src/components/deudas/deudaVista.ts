@@ -6,49 +6,19 @@ import type {
   DetalleDeuda,
   DeudaCerrada,
   DeudaResumen,
-  MontoApi,
   MovimientoDeuda,
   Recordatorio,
 } from '@/types/deudas'
-import { formatFecha, formatMonto } from '@/utils/format'
+import { formatMonto } from '@/utils/format'
+import { cuandoEs, diasEntre, numeroDe, plural } from '@/utils/deudasTexto'
+
+export { cuandoEs, diasEntre, fechaCercana, numeroDe, plural } from '@/utils/deudasTexto'
 
 export type PestanaDeudas = 'debes' | 'te_deben' | 'recordatorios'
-
-export function numeroDe(valor: MontoApi | null | undefined): number {
-  const n = Number(valor ?? 0)
-  return Number.isFinite(n) ? n : 0
-}
 
 /** Pestaña pedida en la dirección (?tab=); por defecto, lo que debés. */
 export function pestanaDeudas(tab: string | null): PestanaDeudas {
   return tab === 'te_deben' || tab === 'recordatorios' ? tab : 'debes'
-}
-
-function fechaLocal(iso: string): Date {
-  const [anio, mes, dia] = iso.slice(0, 10).split('-').map(Number)
-  return new Date(anio, mes - 1, dia)
-}
-
-/** Días de una fecha a otra (positivo si la segunda es más adelante). */
-export function diasEntre(desde: string, hasta: string): number {
-  return Math.round((fechaLocal(hasta).getTime() - fechaLocal(desde).getTime()) / 86_400_000)
-}
-
-export function plural(n: number, uno: string, varios: string): string {
-  return n === 1 ? `1 ${uno}` : `${n} ${varios}`
-}
-
-/** "05/01"; con el año solo si falta (o pasó) casi un año, para que no haya dudas. */
-export function fechaCercana(fecha: string, hoy: string): string {
-  return formatFecha(fecha, { incluirAnio: Math.abs(diasEntre(hoy, fecha)) > 330 })
-}
-
-/** "hoy", "mañana" o "el 05/01". */
-export function cuandoEs(fecha: string, hoy: string): string {
-  const dias = diasEntre(hoy, fecha)
-  if (dias === 0) return 'hoy'
-  if (dias === 1) return 'mañana'
-  return `el ${fechaCercana(fecha, hoy)}`
 }
 
 export interface LineaDeuda {

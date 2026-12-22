@@ -222,6 +222,12 @@ export const AYUDAS: Record<ClaveAyuda, AyudaContenido> = {
           'Plata que no es tuya y que vas a pasar a otra persona. No es ni ' +
           'gasto ni ingreso.',
       },
+      {
+        titulo: 'Me devolvió plata que me debía',
+        texto:
+          'Lo que le habías prestado a alguien. **No es un ingreso**: ' +
+          'baja lo que falta que te devuelva.',
+      },
     ],
     ejemplo:
       'Un amigo te pasa **$15.000** para que le pagues la entrada de un ' +

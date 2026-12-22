@@ -2,14 +2,18 @@ import type { Billetera } from '@/types'
 import type { DetalleDeuda } from '@/types/deudas'
 import DeudaDetalleModal from './DeudaDetalleModal'
 import EditarDeudaModal from './EditarDeudaModal'
+import FaltaPlataModal from './FaltaPlataModal'
 import NuevaDeudaModal from './NuevaDeudaModal'
 import PagoDeudaModal from './PagoDeudaModal'
 import PerdonarDeudaModal from './PerdonarDeudaModal'
+import PlanSalidaModal from './PlanSalidaModal'
 import type { ModoPago } from './pagoDeuda'
 
 /** Un solo modal de deudas abierto por vez. */
 export type VentanaDeudas =
   | { tipo: 'nueva' }
+  | { tipo: 'plan' }
+  | { tipo: 'falta_plata' }
   | { tipo: 'detalle'; id: string }
   | { tipo: 'pago'; detalle: DetalleDeuda; modo: ModoPago; cuota?: number | null }
   | { tipo: 'editar'; detalle: DetalleDeuda }
@@ -39,6 +43,12 @@ export default function VentanasDeudas({
         onSuccess={onCambio}
       />
     )
+  }
+  if (modal.tipo === 'plan') {
+    return <PlanSalidaModal onClose={onClose} onDetalle={(id) => onAbrir({ tipo: 'detalle', id })} />
+  }
+  if (modal.tipo === 'falta_plata') {
+    return <FaltaPlataModal onClose={onClose} onAnotar={() => onAbrir({ tipo: 'nueva' })} />
   }
   if (modal.tipo === 'detalle') {
     return (

@@ -166,3 +166,10 @@ tests/test_reglas_texto_web*.py en backend, y reglasTextoWeb.ts y textosCartelit
 - Repartir: el interruptor "Repartir con otros" (ExtrasEgreso) guarda primero el gasto y después abre RepartirGastoModal (modal repartirGasto del registro). Cuánto es cada parte lo dice el servidor (vista previa). Reintegro o repartir, uno de los dos. Con tarjeta o en cuotas no se ofrece.
 - Una transacción que es parte de una deuda abre DeudaDeTransaccionModal (Ver la deuda; "No era de una deuda" si era un cobro) y no el formulario.
 - TransaccionModal arranca con estadoInicial (pasosTransaccion.ts): si el primer render fuera vacío, la elección automática pondría la cuenta principal y al guardar una edición el movimiento cambiaría de cuenta.
+
+### Plan para salir, ¿te falta plata? y atrasos (bloque 7.1, T8a)
+- En Debés, debajo de las deudas, AyudasDeudas abre las dos ventanas (VentanasDeudas: plan y falta_plata). Sin deudas solo aparece "¿Te falta plata?".
+- PlanSalidaModal: primero lo atrasado, después el monto de más (propone el del servidor) y el orden, con "La más cara primero" o "La más chica primero" (si dan igual, no se elige). FaltaPlataModal: monto y cuándo se devuelve; las opciones vienen ordenadas del servidor.
+- Fechas, ahorros, costos y textos son del servidor (P5): salidaVista.ts solo los escribe. useConsulta pide de nuevo cuando se deja de escribir y mantiene lo anterior mientras tanto.
+- DeudaDetalleModal muestra atraso (qué significa y qué hacer) y valor_hoy tal como vienen del servidor.
+- Los tipos de "Lo que se repite" pasaron a src/types/patrones.ts (index.ts había pasado las 1.300 líneas); se siguen importando desde @/types.

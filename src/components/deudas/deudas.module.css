@@ -397,6 +397,88 @@
   background: var(--error-bg);
 }
 
+/* ── Plan para salir y ¿te falta plata? (T8a) ─────────────────────────────── */
+.ayudas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-sm);
+}
+
+.resultado {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: var(--leading-snug);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.orden {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--primary-subtle);
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.salida {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  min-width: 0;
+  padding: var(--space-md) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.salida:last-child {
+  border-bottom: none;
+}
+
+.salidaCorta {
+  opacity: 0.7;
+}
+
+.salidaCabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-md);
+  min-width: 0;
+}
+
+.salidaCosto {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: var(--leading-snug);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.salidaAviso {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: var(--leading-normal);
+  color: var(--warning-text, var(--text));
+}
+
+@media (min-width: 768px) {
+  .ayudas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-md);
+  }
+}
+
 @media (max-width: 767.98px) {
   .fila {
     gap: var(--space-sm);

@@ -13,6 +13,7 @@ import {
 } from '@/components/ui'
 import type { SummaryBarItem } from '@/components/ui/PageSummaryBar/PageSummaryBar'
 import SegmentedControl from '@/components/ui/SegmentedControl'
+import AyudasDeudas from '@/components/deudas/AyudasDeudas'
 import DeudaCard from '@/components/deudas/DeudaCard'
 import DeudasCerradas from '@/components/deudas/DeudasCerradas'
 import VentanasDeudas, { type VentanaDeudas } from '@/components/deudas/VentanasDeudas'
@@ -200,7 +201,14 @@ export default function DeudasPage() {
         </div>
       )}
       {sentido === 'debes' && (
-        <OtrasDeudas cuotas={cuotas} resumenesDeTarjeta={tarjetas} hoy={hoy} />
+        <>
+          <AyudasDeudas
+            conDeudas={lista.some((d) => numeroDe(d.saldo) > 0)}
+            onPlan={() => setModal({ tipo: 'plan' })}
+            onFaltaPlata={() => setModal({ tipo: 'falta_plata' })}
+          />
+          <OtrasDeudas cuotas={cuotas} resumenesDeTarjeta={tarjetas} hoy={hoy} />
+        </>
       )}
       <DeudasCerradas
         key={sentido}

@@ -261,7 +261,7 @@
   {"id":"pages/app/dashboard/DashboardPage.tsx:288","archivo":"pages/app/dashboard/DashboardPage.tsx","linea":288,"tipo":"error","titulo":"No se pudieron cargar los datos. Probá de nuevo.","largo":48},
   {"id":"pages/app/dashboard/DashboardPage.tsx:335","archivo":"pages/app/dashboard/DashboardPage.tsx","linea":335,"tipo":"error","titulo":"No se pudieron cargar los datos. Probá de nuevo.","largo":48},
   {"id":"pages/app/dashboard/DashboardPage.tsx:402","archivo":"pages/app/dashboard/DashboardPage.tsx","linea":402,"tipo":"error","titulo":"No se pudo cargar el detalle de subcategorías. Probá de nuevo.","largo":62},
-  {"id":"pages/app/deudas/DeudasPage.tsx:145","archivo":"pages/app/deudas/DeudasPage.tsx","linea":145,"tipo":"error","titulo":"No se pudo abrir la deuda. Probá de nuevo.","largo":42},
+  {"id":"pages/app/deudas/DeudasPage.tsx:146","archivo":"pages/app/deudas/DeudasPage.tsx","linea":146,"tipo":"error","titulo":"No se pudo abrir la deuda. Probá de nuevo.","largo":42},
   {"id":"pages/app/lo-que-se-repite/LoQueSeRepitePage.tsx:198","archivo":"pages/app/lo-que-se-repite/LoQueSeRepitePage.tsx","linea":198,"tipo":"error","titulo":"No se pudo guardar el cambio. Probá de nuevo.","largo":45},
   {"id":"pages/app/lo-que-se-repite/LoQueSeRepitePage.tsx:226","archivo":"pages/app/lo-que-se-repite/LoQueSeRepitePage.tsx","linea":226,"tipo":"action","titulo":"No se va a mostrar más.","largo":23},
   {"id":"pages/app/lo-que-se-repite/LoQueSeRepitePage.tsx:238","archivo":"pages/app/lo-que-se-repite/LoQueSeRepitePage.tsx","linea":238,"tipo":"error","titulo":"No se pudo guardar el cambio. Probá de nuevo.","largo":45},

@@ -84,6 +84,14 @@ export interface MovimientoDeuda {
   futuro: boolean
 }
 
+/** Qué significa un atraso, ya explicado por el servidor (7.1 T8a). */
+export interface ExplicacionAtraso {
+  dias: number
+  titulo: string
+  texto: string
+  que_hacer: string
+}
+
 export interface DetalleDeuda {
   resumen: DeudaResumen
   estado: EstadoDeuda
@@ -97,6 +105,10 @@ export interface DetalleDeuda {
   nota: string | null
   cuotas: CuotaDetalle[]
   movimientos: MovimientoDeuda[]
+  /** Vacío si está al día. */
+  atraso?: ExplicacionAtraso | null
+  /** Lo que falta en pesos de hoy, si la inflación ya lo cambió (solo personas, en pesos). */
+  valor_hoy?: MontoApi | null
 }
 
 export interface CuotaEstimada {
@@ -211,3 +223,57 @@ export interface DeudaUpdatePayload {
   billetera_id?: string
 }
 
+// ─── Plan para salir y ¿me falta plata? (7.1 T8a) ───
+
+export interface PlanAtrasada {
+  deuda_id: string
+  nombre: string
+  monto: MontoApi
+  dias_atraso: number
+}
+
+export interface PasoPlan {
+  deuda_id: string
+  nombre: string
+  tipo: TipoDeuda
+  saldo: MontoApi
+  motivo: string
+  termina: string | null
+}
+
+export type ModoPlan = 'cara' | 'chica'
+
+export interface CaminoPlan {
+  modo: ModoPlan
+  titulo: string
+  detalle: string
+  texto: string | null
+  pasos: PasoPlan[]
+}
+
+export interface PlanSalida {
+  moneda: MonedaDeuda
+  monedas: MonedaDeuda[]
+  extra: MontoApi
+  extra_sugerido: MontoApi | null
+  te_queda: MontoApi | null
+  al_dia: PlanAtrasada[]
+  total_al_dia: MontoApi
+  como_venis: string | null
+  caminos: CaminoPlan[]
+}
+
+/** Una forma de conseguir la plata; costo vacío si no hay dato o no alcanza. */
+export interface SalidaPlata {
+  clave: string
+  titulo: string
+  texto: string
+  costo: MontoApi | null
+  alcanza: boolean
+  aviso: string | null
+}
+
+export interface FaltaPlata {
+  salidas: SalidaPlata[]
+  hay_dato: boolean
+}

@@ -11,9 +11,12 @@ import type {
   DetalleDeuda,
   DeudaCerrada,
   DeudaUpdatePayload,
+  FaltaPlata,
   GastoRepartido,
+  MonedaDeuda,
   PagoDeudaPayload,
   ParteReparto,
+  PlanSalida,
   QuienDevolvio,
   RecordatoriosResponse,
   RespuestaDescubierto,
@@ -60,6 +63,26 @@ const deudasService = {
 
   getDetalle: async (id: string, signal?: AbortSignal): Promise<DetalleDeuda> => {
     const { data } = await api.get<DetalleDeuda>(`/deudas/${id}`, { signal })
+    return data
+  },
+
+  /** Sin monto de más, el servidor usa el que sugiere. */
+  getPlanSalida: async (
+    moneda: MonedaDeuda | null,
+    extra: number | null,
+    signal?: AbortSignal
+  ): Promise<PlanSalida> => {
+    const params = { ...(moneda ? { moneda } : {}), ...(extra !== null ? { extra } : {}) }
+    const { data } = await api.get<PlanSalida>('/deudas/plan-salida', { params, signal })
+    return data
+  },
+
+  /** plazo: 0 es hasta el próximo cobro; si no, meses. */
+  getFaltaPlata: async (monto: number, plazo: number, signal?: AbortSignal): Promise<FaltaPlata> => {
+    const { data } = await api.get<FaltaPlata>('/deudas/me-falta-plata', {
+      params: { monto, plazo },
+      signal,
+    })
     return data
   },
 

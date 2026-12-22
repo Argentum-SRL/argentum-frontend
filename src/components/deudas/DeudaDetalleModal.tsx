@@ -281,8 +281,21 @@ export default function DeudaDetalleModal({
               </span>
             </>
           )}
+          {numeroDe(detalle.valor_hoy) > 0 && (
+            <p className={styles.parrafo}>
+              {`Por la inflación, equivale a unos ${formatMonto(numeroDe(detalle.valor_hoy), resumen.moneda)} de hoy. Es para que lo sepas: no cambia lo anotado.`}
+            </p>
+          )}
           {detalle.nota && <p className={styles.parrafo}>{detalle.nota}</p>}
         </div>
+
+        {detalle.atraso && (
+          <section className={styles.grupo} aria-label="Qué significa el atraso">
+            <h3 className={styles.grupoTitulo}>{detalle.atraso.titulo}</h3>
+            <p className={styles.parrafo}>{detalle.atraso.texto}</p>
+            <p className={styles.parrafo}>{detalle.atraso.que_hacer}</p>
+          </section>
+        )}
 
         {descubierto && (
           <p className={styles.parrafo}>

@@ -28,6 +28,7 @@ function getRouteRank(pathname: string): RouteRank {
   if (pathname === '/app/metas') return { zone: 'app', order: 5 }
   if (pathname.startsWith('/app/metas/')) return { zone: 'app', order: 5.5 }
   if (pathname === '/app/suscripciones') return { zone: 'app', order: 6 }
+  if (pathname === '/app/deudas') return { zone: 'app', order: 6.5 }
   if (pathname === '/app/lo-que-se-repite') return { zone: 'app', order: 7 }
   if (pathname === '/app/herramientas') return { zone: 'app', order: 8 }
   if (pathname === '/app/perfil') return { zone: 'app', order: 9 }

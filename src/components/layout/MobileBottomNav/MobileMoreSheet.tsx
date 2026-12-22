@@ -2,6 +2,7 @@ import { useRef, useState, type FC, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   Activity,
+  Banknote,
   Target,
   RefreshCw,
   Repeat,
@@ -109,6 +110,7 @@ export const MobileMoreSheet: FC<MobileMoreSheetProps> = ({
   const mainItems: MenuItemConfig[] = [
     { id: 'metas', label: 'Metas', Icon: Target, path: '/app/metas' },
     { id: 'suscripciones', label: 'Suscripciones', Icon: RefreshCw, path: '/app/suscripciones' },
+    { id: 'deudas', label: 'Deudas', Icon: Banknote, path: '/app/deudas' },
     { id: 'herramientas', label: 'Herramientas', Icon: Calculator, path: '/app/herramientas' },
     { id: 'analisis', label: 'Análisis', Icon: Activity, path: '/app/analisis' },
     ...(isAdmin ? [

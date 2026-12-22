@@ -147,3 +147,12 @@ tests/test_reglas_texto_web*.py en backend, y reglasTextoWeb.ts y textosCartelit
   `NotificacionesDrawer` mediante `useAbrirPanelNotificaciones`
   (`src/context/PanelNotificacionesContext.ts`, provisto por `AppLayout`).
 - El encabezado de celular oculto de `AppLayout` (`.mobileHeader` y sus estilos) ya no existe.
+
+### Deudas (bloque 7.1, T7a)
+- Pantalla /app/deudas (pages/app/deudas/DeudasPage.tsx) con tres partes por ?tab=: Debés (por defecto), te_deben y recordatorios. ?deuda={id} abre el detalle. En el menú va entre Suscripciones y Herramientas, para todos. /app/tarjetas (enlace de los avisos de resumen) lleva a Billeteras.
+- Los números son del servidor (GET /deudas/resumen, /cerradas, /recordatorios y /{id}): el front no suma ni resta. Fuera del módulo, cualquier pantalla lee deudas solo con el hook useResumenDeudas (P5); importar components/deudas desde afuera o importar de más desde adentro lo frena eslint (no-restricted-imports).
+- Archivos: textos y orden en deudaVista.ts, altas en formDeuda.ts, pagos en pagoDeuda.ts y edición en edicionDeuda.ts (funciones puras con su test); un modal abierto por vez en VentanasDeudas.tsx.
+- Nunca se pide una tasa ni un dato técnico (P2): alcanza con monto y cuotas, la cuota se estima en vivo y se cambia después en Editar. Lo estimado siempre dice "estimado". Toda alta o pago puede ir sin cuenta ("Se anota sin cambiar ningún saldo").
+- Lo atrasado va primero y en rojo, con cuándo venció, sin tono de reto (P3). Las tarjetas y las compras en cuotas aparecen aparte con su enlace y no suman.
+- Las cerradas quedan plegadas abajo: desde su detalle se borra un pago o un perdón mal anotado y la deuda vuelve a abrirse.
+- El menú de arriba (.desktopHeader) usa minmax(max-content, 1fr) a la derecha: con más íconos se corre, no se encima.

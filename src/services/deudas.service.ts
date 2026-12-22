@@ -1,0 +1,139 @@
+import api, { encabezadoClave } from './api'
+import { invalidateBilleteras } from './billetera.service'
+import { invalidateResumen } from './dashboard.service'
+import { invalidatePresupuestos } from './presupuesto.service'
+import type {
+  AltaDeudaPayload,
+  CancelarDeudaPayload,
+  ClaseAlta,
+  CuotaEstimada,
+  DetalleDeuda,
+  DeudaCerrada,
+  DeudaUpdatePayload,
+  PagoDeudaPayload,
+  RecordatoriosResponse,
+  ResumenDeudas,
+} from '@/types/deudas'
+
+const RUTA_ALTA: Record<ClaseAlta, string> = {
+  persona: '/deudas/personas',
+  prestamo: '/deudas/prestamos',
+  adelanto: '/deudas/adelantos',
+  prestado: '/deudas/te-deben',
+}
+
+/** Una deuda mueve cuentas, el inicio y los presupuestos (el costo de una cuota es gasto). */
+function invalidarNumeros(): void {
+  invalidateBilleteras()
+  invalidateResumen()
+  invalidatePresupuestos()
+}
+
+const deudasService = {
+  getResumen: async (signal?: AbortSignal): Promise<ResumenDeudas> => {
+    const { data } = await api.get<ResumenDeudas>('/deudas/resumen', { signal })
+    return data
+  },
+
+  getCerradas: async (signal?: AbortSignal): Promise<DeudaCerrada[]> => {
+    const { data } = await api.get<DeudaCerrada[]>('/deudas/cerradas', { signal })
+    return data
+  },
+
+  getRecordatorios: async (signal?: AbortSignal): Promise<RecordatoriosResponse> => {
+    const { data } = await api.get<RecordatoriosResponse>('/deudas/recordatorios', { signal })
+    return data
+  },
+
+  getDetalle: async (id: string, signal?: AbortSignal): Promise<DetalleDeuda> => {
+    const { data } = await api.get<DetalleDeuda>(`/deudas/${id}`, { signal })
+    return data
+  },
+
+  getCuotaEstimada: async (
+    monto: number,
+    cuotas: number,
+    signal?: AbortSignal
+  ): Promise<CuotaEstimada> => {
+    const { data } = await api.get<CuotaEstimada>('/deudas/cuota-estimada', {
+      params: { monto, cuotas },
+      signal,
+    })
+    return data
+  },
+
+  crear: async (
+    clase: ClaseAlta,
+    payload: AltaDeudaPayload,
+    clave?: string
+  ): Promise<DetalleDeuda> => {
+    const { data } = await api.post<DetalleDeuda>(RUTA_ALTA[clase], payload, encabezadoClave(clave))
+    invalidarNumeros()
+    return data
+  },
+
+  pagar: async (id: string, payload: PagoDeudaPayload, clave?: string): Promise<DetalleDeuda> => {
+    const { data } = await api.post<DetalleDeuda>(
+      `/deudas/${id}/pagos`,
+      payload,
+      encabezadoClave(clave)
+    )
+    invalidarNumeros()
+    return data
+  },
+
+  cancelar: async (
+    id: string,
+    payload: CancelarDeudaPayload,
+    clave?: string
+  ): Promise<DetalleDeuda> => {
+    const { data } = await api.post<DetalleDeuda>(
+      `/deudas/${id}/cancelar`,
+      payload,
+      encabezadoClave(clave)
+    )
+    invalidarNumeros()
+    return data
+  },
+
+  perdonar: async (id: string, familiar: boolean, clave?: string): Promise<DetalleDeuda> => {
+    const { data } = await api.post<DetalleDeuda>(
+      `/deudas/${id}/perdonar`,
+      { familiar },
+      encabezadoClave(clave)
+    )
+    invalidarNumeros()
+    return data
+  },
+
+  marcarNoPagada: async (id: string, numero: number): Promise<DetalleDeuda> => {
+    const { data } = await api.post<DetalleDeuda>(`/deudas/${id}/cuotas/${numero}/no-pagada`)
+    invalidarNumeros()
+    return data
+  },
+
+  editar: async (id: string, payload: DeudaUpdatePayload): Promise<DetalleDeuda> => {
+    const { data } = await api.patch<DetalleDeuda>(`/deudas/${id}`, payload)
+    invalidarNumeros()
+    return data
+  },
+
+  informarCuotaReal: async (id: string, cuota: number): Promise<DetalleDeuda> => {
+    const { data } = await api.post<DetalleDeuda>(`/deudas/${id}/cuota-real`, { cuota })
+    invalidarNumeros()
+    return data
+  },
+
+  borrarMovimiento: async (id: string, movimientoId: string): Promise<DetalleDeuda> => {
+    const { data } = await api.delete<DetalleDeuda>(`/deudas/${id}/movimientos/${movimientoId}`)
+    invalidarNumeros()
+    return data
+  },
+
+  eliminar: async (id: string): Promise<void> => {
+    await api.delete(`/deudas/${id}`)
+    invalidarNumeros()
+  },
+}
+
+export default deudasService

@@ -16,6 +16,7 @@ const SELECTORES: [string, RegExp][] = [
   ['components/transferencias/TransferenciaModal.tsx', /'pase_origen'[\s\S]*'pase_destino'/],
   ['components/goals/GoalContributionModal.tsx', /cuentasPara\(billeteras, 'aporte'/],
   ['components/goals/PaseMetaModal.tsx', /cuentasDelOtroLado\(billeteras, goal, tipo\)/],
+  ['components/deudas/formDeuda.ts', /cuentasPara\(billeteras, 'gasto'\)/],
   ['components/tools/importacion/ModalBilleteraUSD.tsx', /'pago_tarjeta'/],
   ['components/tools/importacion/SeleccionTarjetaYBilletera.tsx', /'pago_tarjeta'/],
 ]

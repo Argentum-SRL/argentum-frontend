@@ -59,7 +59,8 @@
   height: 56px;
   padding: 0 max(clamp(20px, calc(4px + 1.5625vw), 24px), env(safe-area-inset-right, 0px)) 0 max(clamp(20px, calc(4px + 1.5625vw), 24px), env(safe-area-inset-left, 0px));
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  /* La derecha nunca mide menos que su contenido: con más íconos el menú se corre, no se encima */
+  grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr);
   align-items: center;
   gap: clamp(12px, calc(-4px + 1.5625vw), 16px);
   z-index: var(--z-nav);

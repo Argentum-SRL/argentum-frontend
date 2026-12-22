@@ -127,6 +127,43 @@ export const PresionFuturaSkeleton = memo(function PresionFuturaSkeleton({
 })
 PresionFuturaSkeleton.displayName = 'PresionFuturaSkeleton'
 
+export interface DeudasSkeletonProps {
+  count?: number
+  className?: string
+}
+
+/**
+ * Esqueleto de las tarjetas de Deudas: mismo grid y misma forma que DeudaCard.
+ */
+export const DeudasSkeleton = memo(function DeudasSkeleton({
+  count = 3,
+  className = '',
+}: DeudasSkeletonProps) {
+  return (
+    <div
+      role="status"
+      aria-label="Cargando deudas..."
+      className={`${modulosStyles.deudasGrid} ${className}`.trim()}
+    >
+      <span className={styles.srOnly}>Cargando deudas...</span>
+      {Array.from({ length: count }).map((_, i) => (
+        <div key={i} className={modulosStyles.deudasCard} aria-hidden="true">
+          <div className={modulosStyles.deudasCabecera}>
+            <Skeleton variant="rounded" width={38} height={38} borderRadius={11} />
+            <div className={modulosStyles.deudasTextos}>
+              <Skeleton variant="text" width={i % 2 === 0 ? '55%' : '40%'} height={16} />
+              <Skeleton variant="text" width="70%" height={13} />
+            </div>
+          </div>
+          <Skeleton variant="text" width="45%" height={24} />
+          <Skeleton variant="rounded" width="100%" height={6} borderRadius={999} />
+        </div>
+      ))}
+    </div>
+  )
+})
+DeudasSkeleton.displayName = 'DeudasSkeleton'
+
 export interface InformeVisorSkeletonProps {
   className?: string
 }

@@ -27,6 +27,8 @@ const AREAS = [
   'src/components/dashboard',
   'src/pages/app/metas',
   'src/components/goals',
+  'src/pages/app/deudas',
+  'src/components/deudas',
   'src/pages/app/lo-que-se-repite',
   'src/components/ciclo',
   'src/pages/auth',

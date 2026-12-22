@@ -11,7 +11,7 @@ const TYPES_PATH = path.join(ROOT, 'src/types/index.ts')
 const CAMPOS_N4: Array<{ campo: string; ariaLabel: string }> = [
   {
     campo: 'cuota_vence_activo',
-    ariaLabel: 'Activar recordatorio de vencimiento de tarjetas y cuotas',
+    ariaLabel: 'Activar recordatorios de lo que vence',
   },
   {
     campo: 'presupuestos_activo',
@@ -94,6 +94,19 @@ describe('TabNotificaciones — avisos apagables (N4)', () => {
       expect(bloqueDefault, `${campo} en defaultNotificationFormState`).toContain(`${campo}: true`)
       expect(bloqueInitial, `${campo} en buildInitialState`).toContain(`config.${campo}`)
     }
+  })
+
+  it('NT.3: los recordatorios salen 2 días antes si la persona no eligió (7.1 T5), y se respeta lo elegido', () => {
+    expect(armarPedidoNotificaciones(null).cuota_vence_anticipacion_dias).toBe(2)
+    expect(
+      armarPedidoNotificaciones({ cuota_vence_anticipacion_dias: 5 } as ConfiguracionNotificacion)
+        .cuota_vence_anticipacion_dias
+    ).toBe(5)
+    const src = fs.readFileSync(TAB_PATH, 'utf-8')
+    expect(src).toContain('cuota_vence_anticipacion_dias: 2,')
+    expect(src).toContain('cuota_vence_anticipacion_dias ?? 2')
+    expect(src).toContain('Recordatorios de lo que vence')
+    expect(src).not.toContain('Vencimiento de tarjetas y cuotas')
   })
 
   it('GI.1: no muestra Gastos fuera de lo común ni su toggle', () => {

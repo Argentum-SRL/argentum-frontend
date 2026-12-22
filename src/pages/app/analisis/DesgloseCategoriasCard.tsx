@@ -14,6 +14,7 @@ import { useViewport } from '@/hooks/useViewport'
 import analisisService, {
   type AnalisisCategoriaItem,
   type AnalisisComercioItem,
+  type AnalisisDeudas,
   type AnalisisMovimientoDrilldown,
   type AnalisisQueryParams,
 } from '@/services/analisis.service'
@@ -26,12 +27,14 @@ import {
 import { getCategoriaColor, getSubcategoriaColor } from '@/lib/utils/categoriaColores'
 import ChartLoadingState from './ChartLoadingState'
 import ComerciosLista from './ComerciosLista'
+import LineaDeudas from './LineaDeudas'
 import comerciosStyles from './ComerciosLista.module.css'
 import styles from './DesgloseCategoriasCard.module.css'
 
 interface DesgloseCategoriasCardProps {
   categorias: AnalisisCategoriaItem[]
   comercios?: AnalisisComercioItem[]
+  deudas?: AnalisisDeudas | null
   agruparPor?: 'rubro' | 'comercio'
   onAgruparPorChange?: (modo: 'rubro' | 'comercio') => void
   monedaVisual: 'ARS' | 'USD'
@@ -47,6 +50,7 @@ interface DesgloseCategoriasCardProps {
 export default function DesgloseCategoriasCard({
   categorias,
   comercios = [],
+  deudas = null,
   agruparPor,
   onAgruparPorChange,
   monedaVisual,
@@ -621,6 +625,7 @@ export default function DesgloseCategoriasCard({
           )}
         </div>
       )}
+          {!selectedCat && <LineaDeudas deudas={deudas} monedaVisual={monedaVisual} />}
         </>
       </Collapsible>
     </section>

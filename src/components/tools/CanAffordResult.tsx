@@ -36,6 +36,7 @@ export const CanAffordResult: React.FC<CanAffordResultProps> = ({
     lineas_plan,
     linea_cotizacion,
     linea_cuentas,
+    linea_peso_cuotas,
     linea_ahorros,
     ahorros,
   } = resultado;
@@ -91,6 +92,13 @@ export const CanAffordResult: React.FC<CanAffordResultProps> = ({
       {linea_cuentas && (
         <p className={styles.lineaSecundaria}>
           {linea_cuentas}
+        </p>
+      )}
+
+      {/* Cuánto pesan las cuotas del mes que viene (compras y préstamos), desde el 35% */}
+      {linea_peso_cuotas && (
+        <p className={styles.lineaSecundaria}>
+          {linea_peso_cuotas}
         </p>
       )}
 

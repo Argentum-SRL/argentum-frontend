@@ -25,6 +25,11 @@ export interface ModalPayloadMap {
     tarjetas: TarjetaCredito[]
     onSuccess: (tx?: Transaccion | null) => Promise<void> | void
   }
+  /** 7.1 T7b: repartir un gasto ya guardado. */
+  repartirGasto: {
+    transaccion: Transaccion
+    onSuccess: () => Promise<void> | void
+  }
   tarjeta: {
     tarjeta: TarjetaCredito | null
     billeteras: Billetera[]

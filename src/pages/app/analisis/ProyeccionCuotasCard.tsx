@@ -9,7 +9,7 @@ import {
   CartesianGrid,
   Tooltip,
 } from 'recharts'
-import { Calendar, CreditCard, Sparkles } from '@/components/ui/icons'
+import { Banknote, Calendar, CreditCard, Sparkles } from '@/components/ui/icons'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import { Button, Collapsible, CollapseToggle, EmptyState, ErrorState, MontoFit } from '@/components/ui'
 import { sileo } from 'sileo'
@@ -27,6 +27,7 @@ import {
 import { useViewport } from '@/hooks/useViewport'
 import ChartBarShadowFilter from '@/components/ui/ChartShadowFilter/ChartShadowFilter'
 import ChartLoadingState from './ChartLoadingState'
+import { origenDelPlan, textoPlanesEnCurso, textoPlanesQueTerminan } from './deudasAnalisis'
 import styles from './ProyeccionCuotasCard.module.css'
 
 interface ProyeccionCuotasCardProps {
@@ -150,6 +151,8 @@ export default function ProyeccionCuotasCard({
   }, [fetchProyeccion])
 
   const alivio = data?.kpis.mes_mayor_alivio ?? null
+  // 7.1 T7b: las cuotas de préstamos y adelantos ya vienen sumadas en las cuotas
+  const conPrestamos = (data?.kpis.total_deudas_ventana ?? 0) > 0
   const mostrarControlesHeader = !ocultarControlesHeader && isExpanded
 
   return (
@@ -242,12 +245,17 @@ export default function ProyeccionCuotasCard({
                     corto={formatMontoCorto(data.kpis.total_cuotas_ventana, monedaVisual)}
                   />
                 </span>
+                {conPrestamos && (
+                  <span className={styles.metricLabel}>
+                    De préstamos: {formatMonto(data.kpis.total_deudas_ventana ?? 0, monedaVisual)}
+                  </span>
+                )}
               </div>
 
               <div className={styles.metricItem}>
                 <span className={styles.metricLabel}>Planes en curso</span>
                 <span className={styles.metricVal}>
-                  {data.kpis.cantidad_planes_activos} compras en cuotas
+                  {textoPlanesEnCurso(data.kpis.cantidad_planes_activos, conPrestamos)}
                 </span>
               </div>
 
@@ -257,8 +265,7 @@ export default function ProyeccionCuotasCard({
                   <span>
                     En <strong>{alivio.mes_texto}</strong> terminás{' '}
                     <strong>
-                      {alivio.planes_finalizados}{' '}
-                      {alivio.planes_finalizados === 1 ? 'compra' : 'compras'}
+                      {textoPlanesQueTerminan(alivio.planes_finalizados, conPrestamos)}
                     </strong>{' '}
                     y liberás <strong>{formatMonto(alivio.monto_liberado, monedaVisual)}/mes</strong>
                   </span>
@@ -357,6 +364,12 @@ export default function ProyeccionCuotasCard({
                                   <span>Cuotas ({p.cantidad_cuotas}):</span>
                                   <strong>{formatMonto(p.monto_cuotas, monedaVisual)}</strong>
                                 </div>
+                                {p.monto_deudas > 0 && (
+                                  <div className={styles.tooltipRow}>
+                                    <span>De préstamos:</span>
+                                    <strong>{formatMonto(p.monto_deudas, monedaVisual)}</strong>
+                                  </div>
+                                )}
                                 <div className={styles.tooltipRow}>
                                   <span>Suscripciones:</span>
                                   <strong>{formatMonto(p.monto_suscripciones, monedaVisual)}</strong>
@@ -437,7 +450,7 @@ export default function ProyeccionCuotasCard({
                   <div className={styles.legendRow}>
                     <span className={styles.legendItem}>
                       <span className={styles.dot} style={{ background: cuotasBarColor }} />
-                      Cuotas de compras
+                      {conPrestamos ? 'Cuotas de compras y préstamos' : 'Cuotas de compras'}
                     </span>
                     <span className={styles.legendItem}>
                       <span className={styles.dot} style={{ background: subsBarColor }} />
@@ -458,12 +471,12 @@ export default function ProyeccionCuotasCard({
                     <div key={plan.id} className={styles.planRow}>
                       <div className={styles.planLeft}>
                         <div className={styles.planIconBox}>
-                          <CreditCard size={16} />
+                          {plan.es_deuda ? <Banknote size={16} /> : <CreditCard size={16} />}
                         </div>
                         <div className={styles.planTexts}>
                           <span className={styles.planTitle} title={plan.descripcion}>{plan.descripcion}</span>
                           <span className={styles.planSub}>
-                            {plan.tarjeta_nombre} · Restan {plan.cuotas_restantes} de {plan.cantidad_cuotas}{' '}
+                            {origenDelPlan(plan)} · Restan {plan.cuotas_restantes} de {plan.cantidad_cuotas}{' '}
                             cuotas · Termina en <strong>{plan.ultimo_mes_texto}</strong>
                           </span>
                           <div className={styles.progressTrack}>

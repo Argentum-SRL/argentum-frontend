@@ -16,7 +16,7 @@ Sin explicaciones y sin vueltas. Solo: indicaciones, prompts, pushear o no, coma
 - general.md: verificación y candado, el front no hace cuentas de plata, texto anterior del encabezado.
 - estilos.md: tokens, sombras y contención, z-index, prohibiciones absolutas, skeletons, barras del sistema y PWA, márgenes de módulos, recortes y popovers, tema claro y oscuro, espaciado Gestalt.
 - modales_controles.md: selectores (SegmentedControl), anatomía y espaciado de modales, altura de modales, componentes de dominio, controles base, foco y movimiento, botones, formularios e inputs.
-- pantallas.md: celular, tablet y escritorio, pantallas de referencia, perfil, seguridad, notificaciones, banners, dropdowns, monedas, botones de cierre y colapso, Análisis, admin, avisos.
+- pantallas.md: celular, tablet y escritorio, pantallas de referencia, perfil, seguridad, notificaciones, banners, dropdowns, monedas, botones de cierre y colapso, Análisis, admin, avisos, Deudas (7.1).
 - cuentas.md: decisiones permanentes de UI y Dashboard y todo varias cuentas (fecha de saldo, apartado, tasas, rendimientos, cuotas sin tarjeta, validaciones, plazo fijo vencido y avisos de cuentas).
 - agents_viejo.md: lo que solo decía AGENTS.md hasta el 15/12/2026 (puede tener números viejos; mandan tokens.css y este archivo).
 

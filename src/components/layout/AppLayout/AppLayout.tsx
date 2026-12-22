@@ -13,7 +13,7 @@ import {
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard, Wallet, ArrowUpDown, Activity, PieChart, Target, RefreshCw, Repeat,
-  Bell, Search, Sun, Moon, LogOut, ChevronDown, User,
+  Banknote, Bell, Search, Sun, Moon, LogOut, ChevronDown, User,
   Calculator, Shield
 } from '@/components/ui/icons'
 import { IconButton } from '@/components/ui'
@@ -68,6 +68,7 @@ const NAV_BASE = [
   { label: 'Presupuestos',   path: '/app/presupuestos',   Icon: PieChart        },
   { label: 'Metas',          path: '/app/metas',          Icon: Target          },
   { label: 'Suscripciones',  path: '/app/suscripciones',  Icon: RefreshCw       },
+  { label: 'Deudas',         path: '/app/deudas',         Icon: Banknote        },
 ]
 
 

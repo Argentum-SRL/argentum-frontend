@@ -323,6 +323,7 @@ export default function AnalisisPage() {
                   <DesgloseCategoriasCard
                     categorias={data?.desglose_categorias ?? []}
                     comercios={data?.desglose_comercios ?? []}
+                    deudas={data?.deudas}
                     agruparPor={agruparPor}
                     onAgruparPorChange={setAgruparPor}
                     monedaVisual={monedaVisual}

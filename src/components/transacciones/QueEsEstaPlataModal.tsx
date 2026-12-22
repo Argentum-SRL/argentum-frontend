@@ -7,17 +7,29 @@ import { TextoConAyuda } from '@/components/ui'
 import { AYUDAS } from '@/data/ayudas'
 import { Trash2 } from '@/components/ui/icons'
 import { formatFechaCorta, formatMonto } from '@/utils/format'
+import deudasService from '@/services/deudas.service'
 import transaccionService from '@/services/transaccion.service'
 import { nuevaClaveOperacion } from '@/services/api'
 import { useModal } from '@/hooks/useModal'
 import { sileo } from 'sileo'
 import { getErrorMessage } from '@/utils/errorMessages'
+import {
+  armarPedidoQueEs,
+  ETIQUETA_QUE_ES,
+  SIN_ELEGIR,
+  type EleccionQuien,
+  type OpcionQueEsEstaPlata,
+} from '@/utils/queEsEstaPlata'
+import QuienDevolvioCampo from './QuienDevolvioCampo'
 import type { Transaccion } from '@/types'
 import styles from './QueEsEstaPlataBloque.module.css'
 
 function formatDDMM(fechaIso?: string | null): string {
   return formatFechaCorta(fechaIso)
 }
+
+/** Esta plata hoy figura como parte de un gasto: puede pasar a cualquiera de las otras. */
+type OpcionModal = Exclude<OpcionQueEsEstaPlata, 'parte_de_gasto'>
 
 export interface QueEsEstaPlataModalProps {
   open: boolean
@@ -33,12 +45,14 @@ export function QueEsEstaPlataModal({
   onSuccess,
 }: QueEsEstaPlataModalProps) {
   const { confirm } = useModal()
-  const [opcion, setOpcion] = useState<'me_pagaron' | 'paso_por_mi_cuenta'>('me_pagaron')
+  const [opcion, setOpcion] = useState<OpcionModal>('me_pagaron')
+  const [quien, setQuien] = useState<EleccionQuien>(SIN_ELEGIR)
   const [prevOpen, setPrevOpen] = useState(open)
   if (open !== prevOpen) {
     setPrevOpen(open)
     if (open) {
       setOpcion('me_pagaron')
+      setQuien(SIN_ELEGIR)
     }
   }
   const [gastoPadre, setGastoPadre] = useState<Transaccion | null>(null)
@@ -83,16 +97,28 @@ export function QueEsEstaPlataModal({
 
   const handleGuardar = async () => {
     if (saving) return
+    const pedido = armarPedidoQueEs({ opcionInicial: 'parte_de_gasto', opcion, quien })
+    if (pedido.accion === 'nada') return
+    if (pedido.accion === 'error') {
+      sileo.error({ title: pedido.mensaje })
+      return
+    }
     setSaving(true)
     try {
       const clave = claveOperacionRef.current || nuevaClaveOperacion()
-      const updated = await transaccionService.responderQueEsEstaPlata(
-        transaccion.id,
-        { opcion },
-        clave
-      )
-      sileo.success({ title: 'Transacción actualizada.' })
-      onSuccess?.(updated)
+      if (pedido.accion === 'cobrar') {
+        await deudasService.cobrar(transaccion.id, pedido.quien, clave)
+        sileo.success({ title: 'Devolución guardada.' })
+        onSuccess?.()
+      } else {
+        const updated = await transaccionService.responderQueEsEstaPlata(
+          transaccion.id,
+          pedido.payload,
+          clave
+        )
+        sileo.success({ title: 'Transacción actualizada.' })
+        onSuccess?.(updated)
+      }
       onClose()
     } catch (e) {
       console.error(e)
@@ -144,19 +170,24 @@ export function QueEsEstaPlataModal({
         </p>
 
         <div data-modal-field>
-          <SegmentedControl<'me_pagaron' | 'paso_por_mi_cuenta'>
-            layout="stacked"
+          <SegmentedControl<OpcionModal>
+            layout="wrap"
             fullWidth
             size="lg"
             ariaLabel="¿Qué es esta plata?"
             value={opcion}
             onChange={setOpcion}
             options={[
-              { value: 'me_pagaron', label: 'Me pagaron' },
-              { value: 'paso_por_mi_cuenta', label: 'Solo pasó por mi cuenta' },
+              { value: 'me_pagaron', label: ETIQUETA_QUE_ES.me_pagaron },
+              { value: 'me_debian', label: ETIQUETA_QUE_ES.me_debian },
+              { value: 'paso_por_mi_cuenta', label: ETIQUETA_QUE_ES.paso_por_mi_cuenta },
             ]}
           />
         </div>
+
+        {opcion === 'me_debian' && (
+          <QuienDevolvioCampo moneda={transaccion.moneda} eleccion={quien} onElegir={setQuien} />
+        )}
 
         <button
           type="button"

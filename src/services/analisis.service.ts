@@ -128,6 +128,13 @@ export interface AnalisisInflacionInfo {
   nota: string
 }
 
+/** Deudas del período (7.1 T4b): línea propia con signo, fuera de gastos e ingresos. */
+export interface AnalisisDeudas {
+  lineas: { rol: string; etiqueta: string; monto: number; cantidad_movimientos: number }[]
+  neto: number
+  aclaracion: string
+}
+
 export interface AnalisisResumenResponse {
   moneda_modo: MonedaModoAnalisis
   moneda_visual: 'ARS' | 'USD'
@@ -141,6 +148,7 @@ export interface AnalisisResumenResponse {
   serie_ciclos: AnalisisCicloPunto[]
   desglose_categorias: AnalisisCategoriaItem[]
   desglose_comercios?: AnalisisComercioItem[]
+  deudas?: AnalisisDeudas | null
   totales_terminados?: {
     ingresos: number | null
     gastos: number
@@ -259,6 +267,8 @@ export interface ProyeccionMesPunto {
   rango_texto: string
   mes_nombre?: string
   monto_cuotas: number
+  /** De las cuotas, las de préstamos y adelantos (ya están dentro de monto_cuotas). */
+  monto_deudas?: number
   monto_suscripciones: number
   monto_total: number
   cantidad_cuotas: number
@@ -279,6 +289,8 @@ export interface ProyeccionPlanActivo {
   ultimo_mes_texto?: string
   ultimo_mes_nombre_corto?: string
   progreso_pct: number
+  es_deuda?: boolean
+  es_estimado?: boolean
 }
 
 export interface ProyeccionCompromisosResponse {
@@ -287,6 +299,7 @@ export interface ProyeccionCompromisosResponse {
   kpis: {
     compromiso_mes_actual: number
     total_cuotas_ventana: number
+    total_deudas_ventana?: number
     carga_mensual_suscripciones: number
     cantidad_planes_activos: number
     mes_mayor_alivio: {

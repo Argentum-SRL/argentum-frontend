@@ -41,6 +41,8 @@ const USO_ESPERADO: Record<Exclude<ClaveAyuda, 'montosAnalisis'>, string[]> = {
   // V6: plazo fijo vencido y avisos de la cuenta
   plazoFijoVencido: ['components/billeteras/PlazoFijoVencidoModal.tsx'],
   avisosCuenta: ['components/billeteras/AvisosDeCuenta.tsx'],
+  // 7.1 T7a: pantalla Deudas
+  deudas: ['pages/app/deudas/DeudasPage.tsx'],
 };
 
 const CLAVES_ESPERADAS: ClaveAyuda[] = [
@@ -65,6 +67,7 @@ const CLAVES_ESPERADAS: ClaveAyuda[] = [
   'metaConCuentas',
   'plazoFijoVencido',
   'avisosCuenta',
+  'deudas',
 ];
 
 const TERMINOS_PROHIBIDOS = [
@@ -80,7 +83,7 @@ const TERMINOS_PROHIBIDOS = [
 ];
 
 describe('AYUDAS (catálogo centralizado de ayuda contextual — fase_k1)', () => {
-  it('AY.1: contiene exactamente las 21 claves del catálogo', () => {
+  it('AY.1: contiene exactamente las 22 claves del catálogo', () => {
     expect(Object.keys(AYUDAS).sort()).toEqual([...CLAVES_ESPERADAS].sort());
   });
 

@@ -187,9 +187,11 @@ export {
   InsightsCardSkeleton,
   PresionFuturaSkeleton,
   InformeVisorSkeleton,
+  DeudasSkeleton,
   type InsightsCardSkeletonProps,
   type PresionFuturaSkeletonProps,
   type InformeVisorSkeletonProps,
+  type DeudasSkeletonProps,
   type SkeletonProps,
 } from './Skeleton'
 export {

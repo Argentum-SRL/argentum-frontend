@@ -44,7 +44,8 @@ import {
   armarPayloadTransaccion, errorFechaSinTarjeta, errorPlanCuotas, fechaMaximaCuota, primerVencimientoEfectivo,
 } from './payloadTransaccion'
 import AvisoSaldoAnterior from './AvisoSaldoAnterior'
-import { ReintegroSwitchCard } from './ReintegroBloque'
+import ExtrasEgreso from './ExtrasEgreso'
+import { useRepartirGasto } from './useRepartirGasto'
 import ReintegroPaso from './ReintegroPaso'
 import { estadoInicial, formReducer, calcularPasosConClaves, todayLocal } from './pasosTransaccion'
 import { useReintegro } from './useReintegro'
@@ -155,6 +156,11 @@ export default function TransaccionModal({
     moneda,
     isEdit,
     onReintegroQuitado: () => onSuccess(transaccion),
+  })
+
+  const repartir = useRepartirGasto({
+    tipo, metodoPago, sinTarjeta: esSinTarjeta, enDolaresConPesos: esDebitoUsdEnPesos,
+    tieneReintegro: reintegroHook.tieneReintegro, transaccion, onSuccess,
   })
 
   const [subcategorias, setSubcategorias] = useState<Subcategoria[]>([])
@@ -663,18 +669,19 @@ export default function TransaccionModal({
         limpiar()
         onSuccess(savedTx)
         onClose()
+        if (repartir.activo && savedTx) repartir.abrir(savedTx)
       } else if (transaccion) {
         savedTx = await transaccionService.updateTransaccion(transaccion.id, payload)
+        // Primero se confirma: repartir o anotar una devolución pide el movimiento confirmado
+        if (isPendienteIA) await transaccionService.confirmarIA(transaccion.id)
         if (savedTx) await guardarExtrasPostTx(transaccion.id)
-        if (isPendienteIA) {
-          await transaccionService.confirmarIA(transaccion.id)
-          sileo.success({ title: 'Transacción confirmada.' })
-        } else {
-          sileo.success({ title: 'Transacción actualizada.' })
-        }
+        sileo.success({ title: isPendienteIA ? 'Transacción confirmada.' : 'Transacción actualizada.' })
         limpiar()
         onSuccess(savedTx)
-        await evaluarMemoriaPostGuardado(transaccion)
+        if (repartir.activo && savedTx) {
+          onClose()
+          repartir.abrir(savedTx)
+        } else await evaluarMemoriaPostGuardado(transaccion)
       }
     } catch (e) {
       console.error(e)
@@ -1191,14 +1198,16 @@ export default function TransaccionModal({
                       hook={queEsPlataHook}
                       moneda={moneda}
                       categorias={categorias}
+                      error={fieldErrors.que_es}
                     />
                   )}
 
-                  {/* En egresos: botón switch para habilitar reintegro */}
+                  {/* En egresos: reintegro o repartir con otros */}
                   {tipo === 'egreso' && !isCuotaHija && (
-                    <ReintegroSwitchCard
+                    <ExtrasEgreso
                       tieneReintegro={reintegroHook.tieneReintegro}
-                      onToggle={handleToggleReintegroFromStep3}
+                      onToggleReintegro={handleToggleReintegroFromStep3}
+                      repartir={repartir}
                     />
                   )}
 

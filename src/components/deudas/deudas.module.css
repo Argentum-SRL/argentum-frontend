@@ -1,0 +1,496 @@
+/* ─── deudas.module.css — Tarjetas, listas y formularios de Deudas (7.1 T7a) ─── */
+
+/* ── Tarjeta de una deuda ─────────────────────────────────────────────────── */
+.card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-md);
+  min-width: 0;
+  padding: var(--space-lg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--elevation-sm);
+  box-sizing: border-box;
+}
+
+.cardAbrir {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cardAbrir:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 4px;
+}
+
+.cardCabecera {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-width: 0;
+}
+
+.icono {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--primary-subtle);
+  color: var(--primary);
+}
+
+.cardTextos,
+.filaTextos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  flex: 1;
+  min-width: 0;
+}
+
+.cardNombre {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: var(--leading-snug);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.cardLinea {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: var(--leading-normal);
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.cardLineaAtrasada {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: var(--leading-normal);
+  color: var(--error);
+}
+
+.cardMontos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-md);
+  min-width: 0;
+}
+
+.cardMontoGrupo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  flex: 1 1 0%;
+  min-width: 0;
+}
+
+.cardMontoDerecha {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.cardEtiqueta {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: var(--leading-snug);
+  color: var(--text-2);
+}
+
+.cardMonto {
+  width: 100%;
+  min-width: 0;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: monto de la deuda protegido por MontoFit */
+  color: var(--text);
+}
+
+.cardMontoChico {
+  width: 100%;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* nowrap-ok: monto de la cuota protegido por MontoFit */
+  color: var(--text-2);
+}
+
+/* ── Avance de las cuotas ─────────────────────────────────────────────────── */
+.barra {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-alt);
+}
+
+.barraRelleno {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+  transform: translateX(-100%);
+  transition: transform var(--motion-sheet) var(--ease-out);
+}
+
+/* ── Listas ───────────────────────────────────────────────────────────────── */
+.grupos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xl);
+}
+
+.grupo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.grupoTitulo {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: var(--leading-snug);
+  color: var(--text);
+}
+
+.lista,
+.listaSimple {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lista {
+  gap: var(--space-sm);
+}
+
+.fila {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-md) var(--space-lg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: background-color var(--motion-fast) var(--ease-out);
+}
+
+.fila:hover {
+  background: var(--surface-2);
+}
+
+.fila:focus-visible,
+.opcion:focus-visible,
+.accion:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.filaSimple {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+  min-height: 44px;
+  padding: var(--space-sm) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.filaSimple:last-child {
+  border-bottom: none;
+}
+
+.filaTitulo {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: var(--leading-snug);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.filaMonto {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 45%;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: var(--leading-snug);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.filaNota {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: var(--leading-normal);
+  color: var(--text-2);
+}
+
+.montoCobro {
+  color: var(--success);
+}
+
+/* ── Elegir qué anotar ────────────────────────────────────────────────────── */
+.opcion {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  width: 100%;
+  padding: var(--space-md);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-alt);
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: border-color var(--motion-fast) var(--ease-out);
+}
+
+.opcion:hover {
+  border-color: var(--primary);
+}
+
+.opcionTexto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  flex: 1;
+  min-width: 0;
+}
+
+.opcionTitulo {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: var(--leading-snug);
+  color: var(--text);
+}
+
+.opcionDetalle {
+  font-size: 13px;
+  line-height: var(--leading-normal);
+  color: var(--text-2);
+}
+
+.opcionFlecha {
+  flex-shrink: 0;
+  color: var(--text-3);
+}
+
+/* ── Formularios ──────────────────────────────────────────────────────────── */
+.campoEtiqueta {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: var(--leading-snug);
+  color: var(--text-2);
+}
+
+.campoError {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: var(--leading-normal);
+  color: var(--error);
+}
+
+.ayudaTexto,
+.parrafo {
+  margin: 0;
+  font-size: 13px;
+  line-height: var(--leading-normal);
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.masDatos {
+  align-self: flex-start;
+}
+
+/* ── Detalle ──────────────────────────────────────────────────────────────── */
+.resumenCaja {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  min-width: 0;
+  padding: var(--space-lg);
+  border-radius: 16px;
+  background: var(--page);
+}
+
+.accion {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-sm);
+  width: 100%;
+  height: var(--control-h);
+  padding: 0 var(--space-xs);
+  border: none;
+  border-radius: var(--control-radius);
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease-out);
+}
+
+.accion:hover {
+  background: var(--surface-alt);
+}
+
+.accion:disabled {
+  opacity: var(--control-disabled-opacity);
+  cursor: default;
+}
+
+.accionPeligro {
+  color: var(--error);
+}
+
+.accionPeligro:hover {
+  background: var(--error-bg);
+}
+
+/* ── Plan para salir y ¿te falta plata? (T8a) ─────────────────────────────── */
+.ayudas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-sm);
+}
+
+.resultado {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: var(--leading-snug);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.orden {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--primary-subtle);
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.salida {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  min-width: 0;
+  padding: var(--space-md) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.salida:last-child {
+  border-bottom: none;
+}
+
+.salidaCorta {
+  opacity: 0.7;
+}
+
+.salidaCabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-md);
+  min-width: 0;
+}
+
+.salidaCosto {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: var(--leading-snug);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.salidaAviso {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: var(--leading-normal);
+  color: var(--warning-text, var(--text));
+}
+
+@media (min-width: 768px) {
+  .ayudas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-md);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .fila {
+    gap: var(--space-sm);
+    padding: var(--space-md);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .barraRelleno,
+  .fila,
+  .opcion,
+  .accion {
+    transition: none;
+  }
+}

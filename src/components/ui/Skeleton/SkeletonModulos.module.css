@@ -115,6 +115,44 @@
   box-sizing: border-box;
 }
 
+/* ── Deudas Skeleton (tarjetas de la pantalla Deudas) ─────────────────────── */
+.deudasGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: var(--space-md);
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.deudasCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  min-width: 0;
+  max-width: 100%;
+  padding: var(--space-lg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-sizing: border-box;
+}
+
+.deudasCabecera {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-width: 0;
+}
+
+.deudasTextos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-icon);
+  flex: 1;
+  min-width: 0;
+}
+
 /* ── Informe Visor Skeleton (Análisis / Mis Informes) ─────────────────────── */
 .informeVisorSkeleton {
   display: flex;

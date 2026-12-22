@@ -23,6 +23,7 @@ const AnalisisPage = lazy(() => import('@/pages/app/analisis/AnalisisPage'))
 const PresupuestosPage = lazy(() => import('@/pages/app/presupuestos/PresupuestosPage'))
 const MetasPage = lazy(() => import('@/pages/app/metas/MetasPage'))
 const SuscripcionesPage = lazy(() => import('@/pages/app/suscripciones/SuscripcionesPage'))
+const DeudasPage = lazy(() => import('@/pages/app/deudas/DeudasPage'))
 const LoQueSeRepitePage = lazy(() => import('@/pages/app/lo-que-se-repite/LoQueSeRepitePage'))
 const PerfilPage = lazy(() => import('@/pages/app/perfil/PerfilPage'))
 const ToolsPage = lazy(() => import('@/pages/app/tools/ToolsPage'))
@@ -120,6 +121,9 @@ const router = createBrowserRouter([
               { path: '/app/metas', element: <MetasPage />, errorElement: <PageErrorBoundary /> },
               { path: '/app/metas/:id', element: <Navigate to="/app/metas" replace /> },
               { path: '/app/suscripciones', element: <SuscripcionesPage />, errorElement: <PageErrorBoundary /> },
+              { path: '/app/deudas', element: <DeudasPage />, errorElement: <PageErrorBoundary /> },
+              // Los avisos de resumen de tarjeta traen este enlace: las tarjetas viven en Billeteras
+              { path: '/app/tarjetas', element: <Navigate to="/app/billeteras" replace /> },
               { path: '/app/herramientas', element: <ToolsPage />, errorElement: <PageErrorBoundary /> },
               { path: '/app/perfil', element: <PerfilPage />, errorElement: <PageErrorBoundary /> },
               // Rutas legacy — redirigen a la página unificada de perfil

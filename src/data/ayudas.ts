@@ -41,7 +41,8 @@ export type ClaveAyuda =
   | 'cuentaSiSoloNombras'
   | 'metaConCuentas'
   | 'plazoFijoVencido'
-  | 'avisosCuenta';
+  | 'avisosCuenta'
+  | 'deudas';
 
 export const AYUDAS: Record<ClaveAyuda, AyudaContenido> = {
   montosAnalisis: {
@@ -221,6 +222,12 @@ export const AYUDAS: Record<ClaveAyuda, AyudaContenido> = {
           'Plata que no es tuya y que vas a pasar a otra persona. No es ni ' +
           'gasto ni ingreso.',
       },
+      {
+        titulo: 'Me devolvió plata que me debía',
+        texto:
+          'Lo que le habías prestado a alguien. **No es un ingreso**: ' +
+          'baja lo que falta que te devuelva.',
+      },
     ],
     ejemplo:
       'Un amigo te pasa **$15.000** para que le pagues la entrada de un ' +
@@ -373,5 +380,33 @@ export const AYUDAS: Record<ClaveAyuda, AyudaContenido> = {
     nota:
       'En una cuenta del día a día solo cuenta lo que pasa de lo que gastás ' +
       'en un mes. En la campanita te llega como mucho un aviso por mes.',
+  },
+  deudas: {
+    titulo: 'Cómo funcionan las deudas',
+    opciones: [
+      {
+        titulo: 'Debés',
+        texto:
+          'Préstamos, adelantos de sueldo y lo que te prestó alguien. Las ' +
+          'cuotas **se anotan solas** el día que vencen: no hace falta ' +
+          'cargarlas.',
+      },
+      {
+        titulo: 'Te deben',
+        texto:
+          'Lo que prestaste. **No cuenta como plata tuya** hasta que te la ' +
+          'devuelven.',
+      },
+      {
+        titulo: 'Recordatorios',
+        texto: 'Todo lo que vence en los próximos 30 días, también tarjetas y cuotas.',
+      },
+    ],
+    ejemplo:
+      'Le prestás **$20.000** a Juan: tu cuenta baja, pero no es un gasto. ' +
+      'Cuando te los devuelve, tu cuenta sube y tampoco es un ingreso.',
+    nota:
+      'De un préstamo, solo los intereses cuentan como gasto. Si no sabés ' +
+      'cuánto es la cuota, se estima y la cambiás cuando te la cobren.',
   },
 };

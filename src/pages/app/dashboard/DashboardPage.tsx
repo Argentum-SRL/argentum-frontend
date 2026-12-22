@@ -40,6 +40,9 @@ import { EmptyState, WidgetErrorBoundary, BalanceCardSkeleton, DashboardListSkel
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import AvisosConfianza from '@/components/dashboard/AvisosConfianza/AvisosConfianza'
 import PlazosFijosVencidos from '@/components/billeteras/PlazosFijosVencidos'
+import PreguntaDescubierto from '@/components/billeteras/PreguntaDescubierto'
+import DeudasInicio from '@/components/dashboard/DeudasInicio/DeudasInicio'
+import { enlaceDeuda } from '@/utils/deudasTexto'
 
 function formatDDMM(fechaIso?: string | null): string {
   if (!fechaIso) return ''
@@ -459,25 +462,24 @@ export default function DashboardPage() {
         id: c.id,
         nombre: c.nombre,
         monto: Number(c.monto) || 0,
-        tipo: c.tipo,
+        // La tarjeta de saldo muestra las deudas como un renglón común
+        tipo: c.tipo === 'deuda' ? undefined : c.tipo,
         monto_usd: c.monto_usd != null ? Number(c.monto_usd) : undefined,
         cotizacion: c.cotizacion != null ? Number(c.cotizacion) : undefined,
         percepcion: c.percepcion != null ? Number(c.percepcion) : undefined,
       }))
     }
 
-    const list: Array<{ id: string; nombre: string; monto: number; tipo: 'suscripcion' | 'cuota' | 'resumen_tarjeta' | 'factura' }> = []
+    const list: Array<{ id: string; nombre: string; monto: number; tipo?: 'suscripcion' | 'cuota' | 'resumen_tarjeta' | 'factura' }> = []
     const pagosFiltrados = (data?.proximos_pagos ?? []).filter(p => p.moneda === moneda)
 
     for (const p of pagosFiltrados) {
-      if (p.tipo === 'suscripcion' || p.tipo === 'cuota' || p.tipo === 'resumen_tarjeta' || p.tipo === 'factura') {
-        list.push({
-          id: p.id,
-          nombre: p.nombre || (p.tipo === 'suscripcion' ? 'Suscripción' : 'Cuota'),
-          monto: Number(p.monto) || 0,
-          tipo: p.tipo,
-        })
-      }
+      list.push({
+        id: p.id,
+        nombre: p.nombre || (p.tipo === 'suscripcion' ? 'Suscripción' : 'Cuota'),
+        monto: Number(p.monto) || 0,
+        tipo: p.tipo === 'deuda' ? undefined : p.tipo,
+      })
     }
 
     if (list.length === 0) {
@@ -610,6 +612,11 @@ export default function DashboardPage() {
       <PlazosFijosVencidos
         onActualizado={() => { void fetchData() }}
         variant={esCelular ? 'hero' : 'default'}
+      />
+      <PreguntaDescubierto
+        onActualizado={() => { void fetchData() }}
+        variant={esCelular ? 'hero' : 'default'}
+        version={lastDataUpdate?.timestamp}
       />
     </>
   )
@@ -798,6 +805,8 @@ export default function DashboardPage() {
                           navigate(p.billetera_id ? `/app/billeteras/${p.billetera_id}` : '/app/billeteras')
                         } else if (p.tipo === 'cuota') {
                           navigate('/app/transacciones')
+                        } else if (p.tipo === 'deuda') {
+                          navigate(enlaceDeuda(p.deuda_id))
                         }
                       }
 
@@ -825,6 +834,8 @@ export default function DashboardPage() {
                                   {`• ${p.billetera_nombre}`}
                                 </span>
                               </p>
+                            ) : p.tipo === 'deuda' && p.es_estimado ? (
+                              <p className={styles.itemSub}>{fechaTxt}, estimado</p>
                             ) : (
                               <p className={styles.itemSub}>{fechaTxt}</p>
                             )}
@@ -858,6 +869,11 @@ export default function DashboardPage() {
           </WidgetErrorBoundary>
         </div>
       </div>
+
+      {/* ── Debés y Te deben (solo si hay deudas en la moneda elegida) ─────── */}
+      <WidgetErrorBoundary title="Deudas">
+        <DeudasInicio moneda={moneda} version={lastDataUpdate?.timestamp} />
+      </WidgetErrorBoundary>
 
       {!customRange && (
         <WidgetErrorBoundary title="Un dato para vos">

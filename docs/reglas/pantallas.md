@@ -76,7 +76,7 @@ Copia textual de lo que decía CLAUDE.md hasta el 15/12/2026, ordenada por tema 
     - **Textos Directos y No Paternalistas:**
       - Subtítulos y etiquetas breves de 1 renglón ("Aviso previo al cierre y vencimiento para evitar intereses", "Avisos al alcanzar el tope de una categoría", etc.), sin condescendencia ni explicaciones burocráticas largas.
     - **Arquitectura de Grilla 2 Columnas Desktop (`min-width: 1024px`) y 1 en Mobile:**
-      - *Columna 1 (Pagos y compromisos):* Vencimiento de tarjetas y cuotas (switch + Stepper de anticipación), Límites de presupuesto (switch + Stepper de umbral), y Suscripciones y servicios (switch + Stepper de anticipación).
+      - *Columna 1 (Pagos y compromisos):* Recordatorios de lo que vence (switch + Stepper de anticipación), Límites de presupuesto (switch + Stepper de umbral), y Suscripciones y servicios (switch + Stepper de anticipación).
       - *Columna 2 (Monitoreo y hábitos):* Metas cumplidas (switch), Recordatorio por inactividad (switch + Stepper de días), Gastos inusuales (switch), y Resumen semanal en app (switch).
       - *Sección Inferior (`.bottomSection`):* Reporte mensual por WhatsApp al día de corte (switch) y Horario de entrega (selector con `TimeInput`).
     - **Optimización de Espacio en Pantallas Chicas (Móviles / iPhone SE 375x667):**
@@ -147,3 +147,29 @@ tests/test_reglas_texto_web*.py en backend, y reglasTextoWeb.ts y textosCartelit
   `NotificacionesDrawer` mediante `useAbrirPanelNotificaciones`
   (`src/context/PanelNotificacionesContext.ts`, provisto por `AppLayout`).
 - El encabezado de celular oculto de `AppLayout` (`.mobileHeader` y sus estilos) ya no existe.
+
+### Deudas (bloque 7.1, T7a)
+- Pantalla /app/deudas (pages/app/deudas/DeudasPage.tsx) con tres partes por ?tab=: Debés (por defecto), te_deben y recordatorios. ?deuda={id} abre el detalle. En el menú va entre Suscripciones y Herramientas, para todos. /app/tarjetas (enlace de los avisos de resumen) lleva a Billeteras.
+- Los números son del servidor (GET /deudas/resumen, /cerradas, /recordatorios y /{id}): el front no suma ni resta. Fuera del módulo, cualquier pantalla lee deudas solo con el hook useResumenDeudas (P5); importar components/deudas desde afuera o importar de más desde adentro lo frena eslint (no-restricted-imports).
+- Archivos: textos y orden en deudaVista.ts, altas en formDeuda.ts, pagos en pagoDeuda.ts y edición en edicionDeuda.ts (funciones puras con su test); un modal abierto por vez en VentanasDeudas.tsx.
+- Nunca se pide una tasa ni un dato técnico (P2): alcanza con monto y cuotas, la cuota se estima en vivo y se cambia después en Editar. Lo estimado siempre dice "estimado". Toda alta o pago puede ir sin cuenta ("Se anota sin cambiar ningún saldo").
+- Lo atrasado va primero y en rojo, con cuándo venció, sin tono de reto (P3). Las tarjetas y las compras en cuotas aparecen aparte con su enlace y no suman.
+- Las cerradas quedan plegadas abajo: desde su detalle se borra un pago o un perdón mal anotado y la deuda vuelve a abrirse.
+- El menú de arriba (.desktopHeader) usa minmax(max-content, 1fr) a la derecha: con más íconos se corre, no se encima.
+
+### Deudas en el resto de la app (bloque 7.1, T7b)
+- Inicio: DeudasInicio (Debés y Te deben de la moneda elegida, con useResumenDeudas; sin deudas no aparece), PreguntaDescubierto entre los avisos (una por vez) y los pagos tipo deuda de Próximos pagos, que abren /app/deudas?deuda={id} (enlaceDeuda). Textos y orden en src/utils/deudasTexto.ts.
+- Detalle de la cuenta: SaldoNegativo muestra el texto del servidor (GET /deudas/descubierto/{id}) y las acciones de descubierto.ts. Nunca se pide el límite ni la tasa, solo Sí, No o No sé.
+- Análisis: LineaDeudas va al pie del desglose de categorías (también en los informes), con signo y fuera de los totales. En la proyección, las cuotas de préstamos ya están dentro de las cuotas y se dicen aparte (deudasAnalisis.ts).
+- ¿Me lo puedo permitir?: linea_peso_cuotas, después de las cuentas.
+- "¿Qué es esta plata?" suma "Me devolvió plata que me debía" (QuienDevolvioCampo; POST /deudas/cobros). El selector usa layout="wrap": con cuatro opciones largas, en columnas se encimaban.
+- Repartir: el interruptor "Repartir con otros" (ExtrasEgreso) guarda primero el gasto y después abre RepartirGastoModal (modal repartirGasto del registro). Cuánto es cada parte lo dice el servidor (vista previa). Reintegro o repartir, uno de los dos. Con tarjeta o en cuotas no se ofrece.
+- Una transacción que es parte de una deuda abre DeudaDeTransaccionModal (Ver la deuda; "No era de una deuda" si era un cobro) y no el formulario.
+- TransaccionModal arranca con estadoInicial (pasosTransaccion.ts): si el primer render fuera vacío, la elección automática pondría la cuenta principal y al guardar una edición el movimiento cambiaría de cuenta.
+
+### Plan para salir, ¿te falta plata? y atrasos (bloque 7.1, T8a)
+- En Debés, debajo de las deudas, AyudasDeudas abre las dos ventanas (VentanasDeudas: plan y falta_plata). Sin deudas solo aparece "¿Te falta plata?".
+- PlanSalidaModal: primero lo atrasado, después el monto de más (propone el del servidor) y el orden, con "La más cara primero" o "La más chica primero" (si dan igual, no se elige). FaltaPlataModal: monto y cuándo se devuelve; las opciones vienen ordenadas del servidor.
+- Fechas, ahorros, costos y textos son del servidor (P5): salidaVista.ts solo los escribe. useConsulta pide de nuevo cuando se deja de escribir y mantiene lo anterior mientras tanto.
+- DeudaDetalleModal muestra atraso (qué significa y qué hacer) y valor_hoy tal como vienen del servidor.
+- Los tipos de "Lo que se repite" pasaron a src/types/patrones.ts (index.ts había pasado las 1.300 líneas); se siguen importando desde @/types.

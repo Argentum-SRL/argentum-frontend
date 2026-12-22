@@ -1,0 +1,96 @@
+/* Repartir un gasto (7.1 T7b): personas en renglones y cómo queda, con la estética de Deudas. */
+.parrafo,
+.error {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.parrafo {
+  font-size: 0.875rem;
+  line-height: var(--leading-normal);
+  color: var(--text-2);
+}
+
+.parrafo strong {
+  color: var(--text);
+}
+
+.etiqueta {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: var(--leading-snug);
+  color: var(--text-2);
+}
+
+.persona {
+  min-width: 0;
+}
+
+.filaNombre {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.nombre {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Baja lo que ocupa la etiqueta, para quedar a la altura del campo */
+.quitar {
+  flex-shrink: 0;
+  margin-top: var(--space-3xl);
+}
+
+.sumar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.vista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: var(--space-md) var(--space-lg);
+  border-radius: 14px;
+  background: var(--page);
+}
+
+.linea {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-md);
+  font-size: 0.875rem;
+  line-height: var(--leading-normal);
+  color: var(--text-2);
+}
+
+.linea dt {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.linea dd {
+  flex-shrink: 0;
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.lineaMia {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.error {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: var(--leading-normal);
+  color: var(--error);
+}

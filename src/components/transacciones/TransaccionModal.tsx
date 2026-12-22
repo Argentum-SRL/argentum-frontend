@@ -46,7 +46,7 @@ import {
 import AvisoSaldoAnterior from './AvisoSaldoAnterior'
 import { ReintegroSwitchCard } from './ReintegroBloque'
 import ReintegroPaso from './ReintegroPaso'
-import { initialState, formReducer, calcularPasosConClaves, todayLocal } from './pasosTransaccion'
+import { estadoInicial, formReducer, calcularPasosConClaves, todayLocal } from './pasosTransaccion'
 import { useReintegro } from './useReintegro'
 import QueEsEstaPlataBloque from './QueEsEstaPlataBloque'
 import { useQueEsEstaPlata } from './useQueEsEstaPlata'
@@ -77,7 +77,7 @@ export default function TransaccionModal({
   }, [onCloseProp])
   const isEdit = !!transaccion
   const isCuotaHija = isEdit && !!transaccion?.es_cuota_hija
-  const [state, dispatch] = useReducer(formReducer, initialState)
+  const [state, dispatch] = useReducer(formReducer, { transaccion: transaccion ?? null, billeteras, billeteraInicialId, tipoInicial }, estadoInicial)
   const carouselRef = useRef<HTMLDivElement>(null)
   const slidesContainerRef = useRef<HTMLDivElement>(null)
   const cardRefs = useRef<Map<string, HTMLDivElement>>(new Map())

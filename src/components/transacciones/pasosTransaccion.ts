@@ -125,6 +125,14 @@ export const initialState: FormState = {
   primerVencimiento: '',
 }
 
+/**
+ * Estado del primer render: ya con el movimiento o la cuenta pedida. Si arrancara vacío, la
+ * elección automática pondría la cuenta principal y al guardar el movimiento cambiaría de cuenta.
+ */
+export function estadoInicial(datos: Omit<Extract<FormAction, { type: 'RESET' }>, 'type'>): FormState {
+  return formReducer(initialState, { type: 'RESET', ...datos })
+}
+
 export function formReducer(state: FormState, action: FormAction): FormState {
   switch (action.type) {
     case 'RESET':

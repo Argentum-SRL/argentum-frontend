@@ -5,6 +5,7 @@ import { DateInput, Collapsible } from '@/components/ui'
 import { formatFechaCorta, formatMonto } from '@/utils/format'
 import { BadgePercent } from '@/components/ui/icons'
 import type { useReintegro } from './useReintegro'
+import ReintegroResumen from './ReintegroResumen'
 import styles from './ReintegroBloque.module.css'
 
 function formatDDMM(fechaIso?: string | null): string {
@@ -101,6 +102,9 @@ export function ReintegroBloque({ reintegro, isEdit, onToggleOff }: ReintegroBlo
     quitarReintegroInmediato,
     moneda,
     montoCompra,
+    opcionesResumen,
+    resumenElegido,
+    setResumenElegido,
   } = reintegro
 
   const handleToggle = () => {
@@ -128,24 +132,33 @@ export function ReintegroBloque({ reintegro, isEdit, onToggleOff }: ReintegroBlo
       <Collapsible open={tieneReintegro}>
         <div className={styles.bloqueCampos}>
           {isCompraRecibida && reintegroExistente ? (
-            /* Al EDITAR una compra recibida: texto y botón para quitar reintegro */
-            <div className={styles.recibidoCard}>
-              <span className={styles.recibidoTexto}>
-                Te devolvieron {formatMonto(reintegroExistente.monto, moneda)} el{' '}
-                {formatDDMM(reintegroExistente.fecha_recibido)}.
-              </span>
-              <button
-                type="button"
-                className={styles.quitarBtn}
-                onClick={async () => {
-                  await quitarReintegroInmediato()
-                  onToggleOff?.()
-                }}
+            /* Al EDITAR una compra recibida: texto, botón para quitar reintegro y selector de resumen */
+            <>
+              <div className={styles.recibidoCard}>
+                <span className={styles.recibidoTexto}>
+                  Te devolvieron {formatMonto(reintegroExistente.monto, moneda)} el{' '}
+                  {formatDDMM(reintegroExistente.fecha_recibido)}.
+                </span>
+                <button
+                  type="button"
+                  className={styles.quitarBtn}
+                  onClick={async () => {
+                    await quitarReintegroInmediato()
+                    onToggleOff?.()
+                  }}
+                  disabled={isQuitting}
+                >
+                  {isQuitting ? 'Quitando...' : 'Quitar reintegro'}
+                </button>
+              </div>
+              <ReintegroResumen
+                opciones={opcionesResumen}
+                elegido={resumenElegido}
+                onElegir={setResumenElegido}
+                yaCargado
                 disabled={isQuitting}
-              >
-                {isQuitting ? 'Quitando...' : 'Quitar reintegro'}
-              </button>
-            </div>
+              />
+            </>
           ) : (
             <>
               {/* ¿Cuánto te devuelven? */}
@@ -237,6 +250,16 @@ export function ReintegroBloque({ reintegro, isEdit, onToggleOff }: ReintegroBlo
                     onChange={setFechaRecibido}
                   />
                 </div>
+              )}
+
+              {/* Selector de resumen cuando corresponde y el reintegro ya llegó */}
+              {yaRecibido && (
+                <ReintegroResumen
+                  opciones={opcionesResumen}
+                  elegido={resumenElegido}
+                  onElegir={setResumenElegido}
+                  yaCargado={false}
+                />
               )}
             </>
           )}

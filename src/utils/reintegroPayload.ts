@@ -1,4 +1,5 @@
 import { montoDesdePorcentaje } from './ayudasEscritura'
+import type { DestinoReintegro } from './reintegroResumen'
 
 export interface EntradaArmarPayloadReintegro {
   tieneReintegro: boolean
@@ -13,6 +14,9 @@ export interface EntradaArmarPayloadReintegro {
   fechaCompra: string
   fechaRecibido: string
   hoy: string
+  reintegroExistente?: { monto: number; fecha_recibido: string | null } | null
+  resumenActual?: DestinoReintegro | null
+  resumenElegido?: DestinoReintegro | null
 }
 
 export type ResultadoArmarPayloadReintegro =
@@ -24,6 +28,7 @@ export type ResultadoArmarPayloadReintegro =
         monto: number
         recibido: boolean
         fecha_recibido?: string
+        resumen?: DestinoReintegro
       }
     }
 
@@ -47,6 +52,9 @@ export function armarPayloadReintegro(
     fechaCompra,
     fechaRecibido,
     hoy,
+    reintegroExistente,
+    resumenActual,
+    resumenElegido,
   } = entrada
 
   if (!tieneReintegro) {
@@ -56,8 +64,24 @@ export function armarPayloadReintegro(
     return { accion: 'nada' }
   }
 
-  // Si ya era una compra recibida y no se quitó, permanece intacto
+  const resumenCambiado: DestinoReintegro | null =
+    resumenElegido != null && resumenElegido !== resumenActual
+      ? resumenElegido
+      : null
+
+  // Si ya era una compra recibida y no se quitó, solo guarda si cambió de resumen
   if (isCompraRecibidaInicial) {
+    if (resumenCambiado && reintegroExistente) {
+      return {
+        accion: 'guardar',
+        payload: {
+          monto: reintegroExistente.monto,
+          recibido: true,
+          fecha_recibido: reintegroExistente.fecha_recibido ?? hoy,
+          resumen: resumenCambiado,
+        },
+      }
+    }
     return { accion: 'nada' }
   }
 
@@ -89,6 +113,7 @@ export function armarPayloadReintegro(
     monto: number
     recibido: boolean
     fecha_recibido?: string
+    resumen?: DestinoReintegro
   } = {
     monto,
     recibido: yaRecibido,
@@ -96,6 +121,11 @@ export function armarPayloadReintegro(
 
   if (fRecibido !== undefined) {
     payload.fecha_recibido = fRecibido
+  }
+
+  // Con "Todavía no" nunca se envía resumen
+  if (yaRecibido && resumenCambiado) {
+    payload.resumen = resumenCambiado
   }
 
   return {

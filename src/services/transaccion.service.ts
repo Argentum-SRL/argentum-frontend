@@ -1,5 +1,6 @@
 import api, { encabezadoClave } from './api'
 import type { Transaccion, SugerenciaPesosResponse, GastoParaVincular } from '@/types'
+import type { DestinoReintegro, OpcionesResumenReintegro } from '@/utils/reintegroResumen'
 import { invalidateBilleteras } from './billetera.service'
 import { invalidateResumen } from './dashboard.service'
 import { invalidatePresupuestos } from './presupuesto.service'
@@ -116,7 +117,23 @@ const transaccionService = {
     return response.data
   },
 
-  setReintegro: async (id: string, data: { monto: number; recibido: boolean; fecha_recibido?: string }) => {
+  getResumenReintegro: async (id: string, signal?: AbortSignal) => {
+    const response = await api.get<OpcionesResumenReintegro>(
+      `/transacciones/${id}/reintegro/resumen`,
+      { signal }
+    )
+    return response.data
+  },
+
+  setReintegro: async (
+    id: string,
+    data: {
+      monto: number
+      recibido: boolean
+      fecha_recibido?: string
+      resumen?: DestinoReintegro
+    }
+  ) => {
     const response = await api.put<Transaccion>(`/transacciones/${id}/reintegro`, data)
     invalidateBilleteras()
     invalidateResumen()
@@ -169,6 +186,7 @@ const transaccionService = {
   }
 }
 
+export const getResumenReintegro = transaccionService.getResumenReintegro
 export const setReintegro = transaccionService.setReintegro
 export const quitarReintegro = transaccionService.quitarReintegro
 export const getGastosParaVincular = transaccionService.getGastosParaVincular

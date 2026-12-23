@@ -5,6 +5,7 @@ import { useSimulacionBackend } from '@/hooks/useSimulacionBackend'
 import { getErrorMessage } from '@/utils/errorMessages'
 import {
   camposPago,
+  categoriaDeCompras,
   claveSimulacionPago,
   errorPago,
   llevaDiferencia,
@@ -34,10 +35,10 @@ export function usePagoResumen({
     pagoActual?.diferencia_tipo ?? 'cargos_banco',
   )
   const [categoriaId, setCategoriaId] = useState<string | null>(
-    pagoActual?.diferencia_categoria_id ?? null,
+    categoriaDeCompras(pagoActual).categoriaId,
   )
   const [subcategoriaId, setSubcategoriaId] = useState<string | null>(
-    pagoActual?.diferencia_subcategoria_id ?? null,
+    categoriaDeCompras(pagoActual).subcategoriaId,
   )
   const [ultimaDiferencia, setUltimaDiferencia] = useState<number>(
     pagoActual ? Number(pagoActual.diferencia_monto) || 0 : 0,
@@ -48,8 +49,8 @@ export function usePagoResumen({
   if (pagoActual !== prevPago) {
     setPrevPago(pagoActual)
     setTipo(pagoActual?.diferencia_tipo ?? 'cargos_banco')
-    setCategoriaId(pagoActual?.diferencia_categoria_id ?? null)
-    setSubcategoriaId(pagoActual?.diferencia_subcategoria_id ?? null)
+    setCategoriaId(categoriaDeCompras(pagoActual).categoriaId)
+    setSubcategoriaId(categoriaDeCompras(pagoActual).subcategoriaId)
     setUltimaDiferencia(pagoActual ? Number(pagoActual.diferencia_monto) || 0 : 0)
   }
 

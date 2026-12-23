@@ -89,6 +89,15 @@ export interface CamposPagoPatch {
   diferencia_subcategoria_id?: string | null
 }
 
+/** Categoría ya elegida para las compras que no se cargaron. La de los cargos o intereses no cuenta: se elige de nuevo. */
+export function categoriaDeCompras(pago: PagoResumen | null): { categoriaId: string | null; subcategoriaId: string | null } {
+  if (pago?.diferencia_tipo !== 'compras_no_cargadas') return { categoriaId: null, subcategoriaId: null }
+  return {
+    categoriaId: pago.diferencia_categoria_id ?? null,
+    subcategoriaId: pago.diferencia_subcategoria_id ?? null,
+  }
+}
+
 /** Campos adicionales para el PATCH al guardar la edición de un pago del resumen. */
 export function camposPago({
   total,

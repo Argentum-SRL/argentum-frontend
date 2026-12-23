@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { PagoResumen } from '@/types'
 import {
   camposPago,
+  categoriaDeCompras,
   claveSimulacionPago,
   errorPago,
   esPagoResumen,
@@ -51,6 +52,22 @@ describe('pagoResumen', () => {
       expect(llevaDiferencia({ pago_resumen_vencimiento: null, moneda_original: null })).toBe(false)
       expect(llevaDiferencia(null)).toBe(false)
       expect(llevaDiferencia(undefined)).toBe(false)
+    })
+  })
+
+  describe('categoriaDeCompras', () => {
+    const guardada = { diferencia_categoria_id: 'cat-1', diferencia_subcategoria_id: 'sub-1' }
+
+    it('trae la categoría guardada solo si la diferencia eran compras', () => {
+      expect(categoriaDeCompras({ ...PAGO_BASE, ...guardada, diferencia_tipo: 'compras_no_cargadas' }))
+        .toEqual({ categoriaId: 'cat-1', subcategoriaId: 'sub-1' })
+    })
+
+    it('empieza vacía si eran cargos o intereses, o si no había diferencia', () => {
+      const vacia = { categoriaId: null, subcategoriaId: null }
+      expect(categoriaDeCompras({ ...PAGO_BASE, ...guardada, diferencia_tipo: 'cargos_banco' })).toEqual(vacia)
+      expect(categoriaDeCompras({ ...PAGO_BASE, ...guardada, diferencia_tipo: 'intereses' })).toEqual(vacia)
+      expect(categoriaDeCompras(null)).toEqual(vacia)
     })
   })
 

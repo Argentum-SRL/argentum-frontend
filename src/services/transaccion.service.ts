@@ -1,5 +1,11 @@
 import api, { encabezadoClave } from './api'
-import type { Transaccion, SugerenciaPesosResponse, GastoParaVincular } from '@/types'
+import type {
+  Transaccion,
+  SugerenciaPesosResponse,
+  GastoParaVincular,
+  PagoResumen,
+  DiferenciaPagoTipo,
+} from '@/types'
 import type { DestinoReintegro, OpcionesResumenReintegro } from '@/utils/reintegroResumen'
 import { invalidateBilleteras } from './billetera.service'
 import { invalidateResumen } from './dashboard.service'
@@ -22,6 +28,13 @@ export interface TransaccionFilters {
   limit?: number
 }
 
+export type ActualizarTransaccion = Partial<Transaccion> & {
+  monto_total_pago?: number
+  diferencia_tipo?: DiferenciaPagoTipo | null
+  diferencia_categoria_id?: string | null
+  diferencia_subcategoria_id?: string | null
+}
+
 const transaccionService = {
   getTransacciones: async (filters: TransaccionFilters = {}, signal?: AbortSignal) => {
     const params = new URLSearchParams()
@@ -42,6 +55,18 @@ const transaccionService = {
 
   getTransaccion: async (id: string) => {
     const response = await api.get<Transaccion>(`/transacciones/${id}`)
+    return response.data
+  },
+
+  getPagoResumen: async (
+    id: string,
+    params?: { monto_total?: number; moneda?: 'ARS' | 'USD' },
+    signal?: AbortSignal
+  ) => {
+    const response = await api.get<PagoResumen>(`/transacciones/${id}/pago`, {
+      params,
+      signal,
+    })
     return response.data
   },
 
@@ -78,7 +103,7 @@ const transaccionService = {
     return response.data
   },
 
-  updateTransaccion: async (id: string, data: Partial<Transaccion>) => {
+  updateTransaccion: async (id: string, data: ActualizarTransaccion) => {
     const response = await api.patch<Transaccion>(`/transacciones/${id}`, data)
     invalidateBilleteras()
     invalidateResumen()
@@ -186,6 +211,7 @@ const transaccionService = {
   }
 }
 
+export const getPagoResumen = transaccionService.getPagoResumen
 export const getResumenReintegro = transaccionService.getResumenReintegro
 export const setReintegro = transaccionService.setReintegro
 export const quitarReintegro = transaccionService.quitarReintegro

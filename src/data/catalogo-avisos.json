@@ -128,12 +128,12 @@
   {"id":"components/transacciones/QueEsEstaPlataModal.tsx:125","archivo":"components/transacciones/QueEsEstaPlataModal.tsx","linea":125,"tipo":"error","titulo":"No se pudo actualizar la transacción. Probá de nuevo.","largo":53},
   {"id":"components/transacciones/RepartirGastoModal.tsx:88","archivo":"components/transacciones/RepartirGastoModal.tsx","linea":88,"tipo":"success","titulo":"Gasto repartido. Tu parte: {formatMonto(numeroDe(r.mi_parte), moneda)}.","largo":69},
   {"id":"components/transacciones/RepartirGastoModal.tsx:92","archivo":"components/transacciones/RepartirGastoModal.tsx","linea":92,"tipo":"error","titulo":"No se pudo repartir el gasto. Probá de nuevo.","largo":45},
-  {"id":"components/transacciones/TransaccionModal.tsx:218","archivo":"components/transacciones/TransaccionModal.tsx","linea":218,"tipo":"error","titulo":"Elegí primero una categoría.","largo":28},
-  {"id":"components/transacciones/TransaccionModal.tsx:638","archivo":"components/transacciones/TransaccionModal.tsx","linea":638,"tipo":"error","titulo":"No se pudo guardar el reintegro. Probá de nuevo.","largo":48},
-  {"id":"components/transacciones/TransaccionModal.tsx:651","archivo":"components/transacciones/TransaccionModal.tsx","linea":651,"tipo":"error","titulo":"No se pudo cambiar el motivo del ingreso. Probá de nuevo.","largo":57},
-  {"id":"components/transacciones/TransaccionModal.tsx:666","archivo":"components/transacciones/TransaccionModal.tsx","linea":666,"tipo":"success","titulo":"Compra en cuotas guardada.","largo":26},
-  {"id":"components/transacciones/TransaccionModal.tsx:678","archivo":"components/transacciones/TransaccionModal.tsx","linea":678,"tipo":"success","titulo":"Transacción actualizada.","largo":24},
-  {"id":"components/transacciones/TransaccionModal.tsx:701","archivo":"components/transacciones/TransaccionModal.tsx","linea":701,"tipo":"error","titulo":"No se pudo guardar la transacción. Probá de nuevo.","largo":50},
+  {"id":"components/transacciones/TransaccionModal.tsx:233","archivo":"components/transacciones/TransaccionModal.tsx","linea":233,"tipo":"error","titulo":"Elegí primero una categoría.","largo":28},
+  {"id":"components/transacciones/TransaccionModal.tsx:606","archivo":"components/transacciones/TransaccionModal.tsx","linea":606,"tipo":"error","titulo":"No se pudo guardar el reintegro. Probá de nuevo.","largo":48},
+  {"id":"components/transacciones/TransaccionModal.tsx:619","archivo":"components/transacciones/TransaccionModal.tsx","linea":619,"tipo":"error","titulo":"No se pudo cambiar el motivo del ingreso. Probá de nuevo.","largo":57},
+  {"id":"components/transacciones/TransaccionModal.tsx:634","archivo":"components/transacciones/TransaccionModal.tsx","linea":634,"tipo":"success","titulo":"Compra en cuotas guardada.","largo":26},
+  {"id":"components/transacciones/TransaccionModal.tsx:647","archivo":"components/transacciones/TransaccionModal.tsx","linea":647,"tipo":"success","titulo":"Transacción actualizada.","largo":24},
+  {"id":"components/transacciones/TransaccionModal.tsx:670","archivo":"components/transacciones/TransaccionModal.tsx","linea":670,"tipo":"error","titulo":"No se pudo guardar la transacción. Probá de nuevo.","largo":50},
   {"id":"components/transacciones/useEliminarTransaccion.ts:34","archivo":"components/transacciones/useEliminarTransaccion.ts","linea":34,"tipo":"success","titulo":"Cuota eliminada.","largo":16},
   {"id":"components/transacciones/useEliminarTransaccion.ts:39","archivo":"components/transacciones/useEliminarTransaccion.ts","linea":39,"tipo":"error","titulo":"No se pudo eliminar la cuota. Probá de nuevo.","largo":45},
   {"id":"components/transacciones/useEliminarTransaccion.ts:58","archivo":"components/transacciones/useEliminarTransaccion.ts","linea":58,"tipo":"success","titulo":"Transacción eliminada.","largo":22},
@@ -336,5 +336,5 @@
   {"id":"pages/auth/verificar-email/VerificarEmail.tsx:173","archivo":"pages/auth/verificar-email/VerificarEmail.tsx","linea":173,"tipo":"error","titulo":"No se pudo mandar otro código. Probá de nuevo.","largo":46},
   {"id":"pages/TermsPage.tsx:298","archivo":"pages/TermsPage.tsx","linea":298,"tipo":"success","titulo":"Correo copiado.","largo":15},
   {"id":"pages/TermsPage.tsx:302","archivo":"pages/TermsPage.tsx","linea":302,"tipo":"error","titulo":"No se pudo copiar el correo.","largo":28},
-  {"id":"services/transaccion.service.ts:72","archivo":"services/transaccion.service.ts","linea":72,"tipo":"info","titulo":"Vas a ver cada cuota en Transacciones cuando vence la tarjeta.","largo":62}
+  {"id":"services/transaccion.service.ts:97","archivo":"services/transaccion.service.ts","linea":97,"tipo":"info","titulo":"Vas a ver cada cuota en Transacciones cuando vence la tarjeta.","largo":62}
 ]

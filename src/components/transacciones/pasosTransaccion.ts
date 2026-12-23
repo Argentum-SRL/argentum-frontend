@@ -1,4 +1,4 @@
-import type { Transaccion, Billetera } from '@/types'
+import type { Transaccion, Billetera, Subcategoria } from '@/types'
 import { sortBilleteras } from '@/lib/utils/billeteras.utils'
 import { admiteUso } from '@/lib/utils/cuentas.utils'
 
@@ -205,4 +205,126 @@ export function formReducer(state: FormState, action: FormAction): FormState {
     default:
       return state
   }
+}
+
+/** Las clases del módulo de estilos del modal. */
+export type SlideStyles = Readonly<Record<string, string>>
+
+/** Clases CSS de entrada y salida para cada paso del modal de transacción. */
+export function getSlideCls(
+  target: number,
+  step: number,
+  direction: 'forward' | 'back',
+  styles: SlideStyles,
+): string {
+  if (step === target) return `${styles.slide} ${styles.slideVisible}`
+  const fwd = direction === 'forward'
+  if (target === 1) return `${styles.slide} ${fwd ? styles.slideExitLeft : styles.slideExitRight}`
+  if (target === 2) {
+    return `${styles.slide} ${step < 2 ? styles.slideEnterRight : styles.slideExitLeft}`
+  }
+  if (target === 3) {
+    const cls =
+      step < 3
+        ? fwd ? styles.slideEnterRight : styles.slideEnterLeft
+        : fwd ? styles.slideExitLeft : styles.slideExitRight
+    return `${styles.slide} ${cls}`
+  }
+  return `${styles.slide} ${fwd ? styles.slideEnterRight : styles.slideEnterLeft}`
+}
+
+/** Nombre de la subcategoría elegida, desde el catálogo o la transacción cargada. */
+export function resolverSubcategoriaNombre(
+  subcategoriaId: string,
+  subcategorias: Subcategoria[],
+  transaccion?: Transaccion | null,
+): string {
+  if (!subcategoriaId) return ''
+  const found = subcategorias.find((s) => s.id === subcategoriaId)
+  if (found) return found.nombre
+  if (transaccion?.subcategoria_id === subcategoriaId && transaccion?.subcategoria?.nombre) {
+    return transaccion.subcategoria.nombre
+  }
+  return ''
+}
+
+/** Indica si un ingreso con esa subcategoría muestra el bloque "¿Qué es esta plata?". */
+export function esSubcategoriaQueEsEstaPlata(
+  tipo: 'ingreso' | 'egreso',
+  subcategoriaNombre: string,
+): boolean {
+  if (tipo !== 'ingreso') return false
+  const nom = subcategoriaNombre.trim().toLowerCase()
+  return nom === 'cobros de personas' || nom === 'pasó por mi cuenta' || nom === 'paso por mi cuenta'
+}
+
+/** Filtra y ordena las billeteras visibles en el carrusel según método de pago y moneda. */
+export function filtrarBilleterasCarousel(
+  billeterasMoneda: Billetera[],
+  utiles: Billetera[],
+  metodoPago: FormState['metodoPago'],
+  tipo: FormState['tipo'],
+  moneda: FormState['moneda'],
+  esSinTarjeta: boolean,
+): Billetera[] {
+  let filtered = billeterasMoneda
+  if (metodoPago === 'efectivo') {
+    filtered = filtered.filter((b) => b.es_efectivo)
+  } else if (metodoPago === 'debito' || metodoPago === 'transferencia') {
+    filtered = filtered.filter((b) => !b.es_efectivo)
+    if (tipo === 'egreso' && moneda === 'USD' && !esSinTarjeta) {
+      const enPesos = utiles.filter((b) => b.moneda === 'ARS' && !b.es_efectivo)
+      filtered = [...filtered, ...enPesos]
+    }
+  }
+  return sortBilleteras(filtered, moneda)
+}
+
+export type MetodoPagoKey = FormState['metodoPago']
+
+/** Lista ordenada de métodos de pago disponibles según tipo y cuentas o tarjetas activas. */
+export function metodosDisponibles(
+  tipo: 'ingreso' | 'egreso',
+  hasBancos: boolean,
+  hasCredito: boolean,
+  hasEfectivo: boolean,
+): MetodoPagoKey[] {
+  if (tipo === 'ingreso') {
+    const out: MetodoPagoKey[] = []
+    if (hasBancos) out.push('transferencia')
+    if (hasEfectivo) out.push('efectivo')
+    return out.length > 0 ? out : ['transferencia']
+  }
+  const out: MetodoPagoKey[] = []
+  if (hasBancos) out.push('debito', 'transferencia')
+  if (hasCredito) out.push('credito')
+  if (hasEfectivo) out.push('efectivo')
+  return out.length > 0 ? out : ['efectivo']
+}
+
+/** Elige el método de pago preferido cuando el actual dejó de estar disponible. */
+export function metodoPreferido(
+  disponibles: MetodoPagoKey[],
+  billeterasMoneda: Billetera[],
+  hasBancos: boolean,
+  tipo: 'ingreso' | 'egreso',
+): MetodoPagoKey {
+  const bestWallet = billeterasMoneda.find((b) => b.es_principal) || billeterasMoneda[0]
+  const preferred =
+    bestWallet?.es_efectivo || !hasBancos
+      ? disponibles.find((m) => m === 'efectivo') || disponibles[0]
+      : disponibles.find((m) => m !== 'efectivo') || disponibles[0]
+  return preferred || (tipo === 'ingreso' ? 'transferencia' : 'debito')
+}
+
+/** Primera billetera ordenada que coincide con efectivo o cuenta bancaria. */
+export function primeraBilleteraParaMetodo(
+  billeterasMoneda: Billetera[],
+  moneda: FormState['moneda'],
+  quiereEfectivo: boolean,
+): Billetera | undefined {
+  return sortBilleteras(
+    billeterasMoneda.filter((b) => b.es_efectivo === quiereEfectivo),
+    moneda,
+  )[0]
 }

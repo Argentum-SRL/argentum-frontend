@@ -243,7 +243,8 @@ describe('VG2: cobertura del resto de la web', () => {
     expect(src).toContain("'¿De qué cuenta salen las cuotas?'")
     expect(src).toContain("{(metodoPago === 'credito' || esSinTarjeta) && (")
     expect(src).toContain('sinTarjeta: esSinTarjeta,')
-    expect(src).toContain("if (tipo === 'egreso' && moneda === 'USD' && !esSinTarjeta) {")
+    expect(leer('components/transacciones/pasosTransaccion.ts'))
+      .toContain("if (tipo === 'egreso' && moneda === 'USD' && !esSinTarjeta) {")
   })
 
   it('CW.17: la lista de compras en cuotas muestra la cuenta cuando no hay tarjeta', () => {

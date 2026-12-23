@@ -1,10 +1,17 @@
 import React, { useState, useMemo, useEffect, useRef, useId } from 'react'
 import { esPunteroFino } from '@/utils/foco'
 import { CreditCard, CheckCircle2, Edit3, AlertTriangle, Info, Check, DollarSign, ArrowRightLeft, ChevronLeft, ArrowRight } from '@/components/ui/icons'
-import type { TarjetaCredito, Billetera, PagarTarjetaPayload, Categoria, ResultadoPagoTarjeta } from '@/types'
+import type {
+  TarjetaCredito,
+  Billetera,
+  PagarTarjetaPayload,
+  Categoria,
+  ResultadoPagoTarjeta,
+  DiferenciaPagoTipo,
+} from '@/types'
 import Modal from '@/components/ui/Modal/Modal'
 import MontoInput from '@/components/ui/MontoInput/MontoInput'
-import CategoriaSelector from '@/components/ui/CategoriaSelector/CategoriaSelector'
+import DiferenciaPago from './DiferenciaPago'
 import categoriaService from '@/services/categoria.service'
 import { formatMonto, formatMontoCorto } from '@/utils/format'
 import { MontoFit } from '@/components/ui/MontoFit/MontoFit'
@@ -67,15 +74,12 @@ export const PagarResumenModal: React.FC<PagarResumenModalProps> = ({
   const modalBodyRef = useRef<HTMLDivElement>(null)
   const uid = useId()
   const walletGroupLabelId = `${uid}-wallet-group`
-  const radioCargosId = `${uid}-diff-cargos`
-  const radioInteresesId = `${uid}-diff-intereses`
-  const radioComprasId = `${uid}-diff-compras`
   const cotizacionInputId = `${uid}-cotizacion`
   const montoPesosInputId = `${uid}-monto-pesos`
   const montoPercepcionInputId = `${uid}-monto-percepcion`
 
   // Diferencia / Excedente opciones
-  const [diferenciaTipo, setDiferenciaTipo] = useState<'cargos_banco' | 'intereses' | 'compras_no_cargadas'>('cargos_banco')
+  const [diferenciaTipo, setDiferenciaTipo] = useState<DiferenciaPagoTipo>('cargos_banco')
   const [diferenciaCategoriaId, setDiferenciaCategoriaId] = useState<string | null>(null)
   const [diferenciaSubcategoriaId, setDiferenciaSubcategoriaId] = useState<string | null>(null)
   const [categorias, setCategorias] = useState<Categoria[]>([])
@@ -610,101 +614,20 @@ export const PagarResumenModal: React.FC<PagarResumenModalProps> = ({
 
                     {/* Bloque de excedente cuando montoCustom > totalAPagar */}
                     {isExcedente && (
-                      <div className={styles.excedenteCard}>
-                        <fieldset className={styles.excedenteFieldset}>
-                          <legend className={styles.excedenteLegend}>
-                            Pagás {formatMonto(diferencia, monedaAPagar)} más que el total que calcula Argentum.
-                          </legend>
-
-                          <div className={styles.excedenteOpciones}>
-                            <label
-                              htmlFor={radioCargosId}
-                              className={`${styles.excedenteOpcion} ${diferenciaTipo === 'cargos_banco' ? styles.excedenteOpcionActiva : ''}`}
-                            >
-                              <div className={styles.excedenteRadioRow}>
-                                <input
-                                  id={radioCargosId}
-                                  type="radio"
-                                  name="diferencia_tipo"
-                                  checked={diferenciaTipo === 'cargos_banco'}
-                                  onChange={() => setDiferenciaTipo('cargos_banco')}
-                                  className={styles.excedenteRadio}
-                                />
-                                <div className={styles.excedenteTextos}>
-                                  <span className={styles.excedenteOpcionLabel}>
-                                    Cargos del banco (comisiones e impuestos)
-                                  </span>
-                                  <span className={styles.excedenteOpcionSublabel}>
-                                    Se anota como gasto en Banco &gt; Impuestos.
-                                  </span>
-                                </div>
-                              </div>
-                            </label>
-
-                            <label
-                              htmlFor={radioInteresesId}
-                              className={`${styles.excedenteOpcion} ${diferenciaTipo === 'intereses' ? styles.excedenteOpcionActiva : ''}`}
-                            >
-                              <div className={styles.excedenteRadioRow}>
-                                <input
-                                  id={radioInteresesId}
-                                  type="radio"
-                                  name="diferencia_tipo"
-                                  checked={diferenciaTipo === 'intereses'}
-                                  onChange={() => setDiferenciaTipo('intereses')}
-                                  className={styles.excedenteRadio}
-                                />
-                                <div className={styles.excedenteTextos}>
-                                  <span className={styles.excedenteOpcionLabel}>
-                                    Intereses por no pagar el total
-                                  </span>
-                                  <span className={styles.excedenteOpcionSublabel}>
-                                    Se anota como gasto en Banco &gt; Intereses.
-                                  </span>
-                                </div>
-                              </div>
-                            </label>
-
-                            <div
-                              className={`${styles.excedenteOpcion} ${diferenciaTipo === 'compras_no_cargadas' ? styles.excedenteOpcionActiva : ''}`}
-                            >
-                              <label htmlFor={radioComprasId} className={styles.excedenteRadioRow}>
-                                <input
-                                  id={radioComprasId}
-                                  type="radio"
-                                  name="diferencia_tipo"
-                                  checked={diferenciaTipo === 'compras_no_cargadas'}
-                                  onChange={() => setDiferenciaTipo('compras_no_cargadas')}
-                                  className={styles.excedenteRadio}
-                                />
-                                <div className={styles.excedenteTextos}>
-                                  <span className={styles.excedenteOpcionLabel}>
-                                    Compras que no cargué
-                                  </span>
-                                </div>
-                              </label>
-
-                              {diferenciaTipo === 'compras_no_cargadas' && (
-                                <div className={styles.excedenteCategoriaSelectorWrap}>
-                                  <CategoriaSelector
-                                    categorias={categorias}
-                                    categoriaId={diferenciaCategoriaId || ''}
-                                    subcategoriaId={diferenciaSubcategoriaId || ''}
-                                    tipo="egreso"
-                                    onSelectCategoria={(id) => {
-                                      setDiferenciaCategoriaId(id)
-                                      setDiferenciaSubcategoriaId(null)
-                                    }}
-                                    onSelectSubcategoria={(id) => {
-                                      setDiferenciaSubcategoriaId(id)
-                                    }}
-                                  />
-                                </div>
-                              )}
-                            </div>
-                          </div>
-                        </fieldset>
-                      </div>
+                      <DiferenciaPago
+                        leyenda={`Pagás ${formatMonto(diferencia, monedaAPagar)} más que el total que calcula Argentum.`}
+                        tipo={diferenciaTipo}
+                        categoriaId={diferenciaCategoriaId}
+                        subcategoriaId={diferenciaSubcategoriaId}
+                        categorias={categorias}
+                        onTipo={setDiferenciaTipo}
+                        onCategoria={(id) => {
+                          setDiferenciaCategoriaId(id || null)
+                          setDiferenciaSubcategoriaId(null)
+                        }}
+                        onSubcategoria={(id) => setDiferenciaSubcategoriaId(id || null)}
+                        disabled={isPaying}
+                      />
                     )}
                   </div>
                 )}

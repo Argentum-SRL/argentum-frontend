@@ -396,6 +396,7 @@ export interface Transaccion {
   /** 7.1: qué parte de una deuda es esta plata (null si no es de una deuda). */
   rol_deuda?: 'pedido' | 'devuelto' | 'prestado' | 'cobrado' | 'costo' | 'perdon' | null
   movimiento_deuda_id?: string | null
+  pago_resumen_vencimiento?: string | null
 }
 
 export interface GastoParaVincular {
@@ -719,6 +720,17 @@ export interface ResumenDeCompraResponse {
   fecha_vencimiento: string
 }
 
+export type DiferenciaPagoTipo = 'cargos_banco' | 'intereses' | 'compras_no_cargadas'
+
+export interface PagoResumen {
+  monto_total: number
+  moneda: 'ARS' | 'USD'
+  diferencia_monto: number
+  diferencia_tipo: DiferenciaPagoTipo | null
+  diferencia_categoria_id: string | null
+  diferencia_subcategoria_id: string | null
+}
+
 export interface PagarTarjetaPayload {
   monto?: number
   fecha_pago?: string
@@ -729,7 +741,7 @@ export interface PagarTarjetaPayload {
   cotizacion_personalizada?: number
   monto_pesos_personalizado?: number
   monto_percepcion_personalizado?: number
-  diferencia_tipo?: 'cargos_banco' | 'intereses' | 'compras_no_cargadas'
+  diferencia_tipo?: DiferenciaPagoTipo
   diferencia_categoria_id?: string | null
   diferencia_subcategoria_id?: string | null
 }

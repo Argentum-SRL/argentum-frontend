@@ -433,7 +433,9 @@ describe('Skeletons responsive y mirroring (fase_g3_skeletons_responsive)', () =
   it('TransaccionModalEntrada.tsx muestra Modal con Skeleton cuando cargandoCompra es true en lugar de retornar null', () => {
     const modalEntrada = fs.readFileSync(path.resolve(rootDir, 'src/components/transacciones/TransaccionModalEntrada.tsx'), 'utf-8')
     expect(modalEntrada).not.toMatch(/if\s*\(\s*cargandoCompra\s*\|\|\s*!compraPadre\s*\)\s*\{[\s\S]*?return\s+null/)
-    expect(modalEntrada).toMatch(/if\s*\(\s*cargandoCompra\s*\)\s*\{[\s\S]*?<Modal[\s\S]*?<Skeleton/)
+    expect(modalEntrada).toMatch(/function CargandoMovimientoModal[\s\S]*?<Modal[\s\S]*?<Skeleton/)
+    expect(modalEntrada).toMatch(/if\s*\(\s*cargandoCompra\s*\)\s*\{\s*return <CargandoMovimientoModal/)
+    expect(modalEntrada).toMatch(/if\s*\(\s*cargandoPago\s*\)\s*\{\s*return <CargandoMovimientoModal/)
   })
 
   it('AnalisisPage.tsx usa Skeleton en el subtítulo y ya no renderiza el literal "Cargando..."', () => {

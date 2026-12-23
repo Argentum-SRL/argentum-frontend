@@ -12,7 +12,7 @@ import {
   Wallet,
 } from '@/components/ui/icons'
 import Modal from '@/components/ui/Modal/Modal'
-import type { Transaccion, Billetera, Categoria, TarjetaCredito, Subcategoria } from '@/types'
+import type { Transaccion, Billetera, Categoria, TarjetaCredito, Subcategoria, PagoResumen } from '@/types'
 import transaccionService from '@/services/transaccion.service'
 import categoriaService from '@/services/categoria.service'
 import { nuevaClaveOperacion } from '@/services/api'
@@ -22,6 +22,7 @@ import SegmentedControl from '@/components/ui/SegmentedControl'
 import MontoInput from '@/components/ui/MontoInput/MontoInput'
 import { sileo } from 'sileo'
 import { getErrorMessage } from '@/utils/errorMessages'
+import { formatMonto } from '@/utils/format'
 import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
 import { useBorrador } from '@/hooks/useBorrador'
 import modalStyles from '@/components/ui/Modal/Modal.module.css'
@@ -29,8 +30,9 @@ import fieldStyles from '@/components/ui/Field/Field.module.css'
 import { DateInput, SelectableSurface, Button, IconButton, ModalFooter } from '@/components/ui'
 import BilleteraCard from '@/components/billeteras/BilleteraCard'
 import RealCardPreview from '@/components/tarjetas/RealCardPreview'
+import DiferenciaPago from '@/components/tarjetas/DiferenciaPago'
 import { RED_LABEL } from '@/lib/utils/tarjeta.utils'
-import { sortBilleteras, isBankLight } from '@/lib/utils/billeteras.utils'
+import { isBankLight } from '@/lib/utils/billeteras.utils'
 import { cuentasPara, nombreCuenta } from '@/lib/utils/cuentas.utils'
 import { useMemoriaComercio } from './useMemoriaComercio'
 import MemoriaComercioDialog from './MemoriaComercioDialog'
@@ -47,7 +49,21 @@ import AvisoSaldoAnterior from './AvisoSaldoAnterior'
 import ExtrasEgreso from './ExtrasEgreso'
 import { useRepartirGasto } from './useRepartirGasto'
 import ReintegroPaso from './ReintegroPaso'
-import { estadoInicial, formReducer, calcularPasosConClaves, todayLocal } from './pasosTransaccion'
+import {
+  estadoInicial,
+  formReducer,
+  calcularPasosConClaves,
+  todayLocal,
+  getSlideCls,
+  resolverSubcategoriaNombre,
+  esSubcategoriaQueEsEstaPlata,
+  filtrarBilleterasCarousel,
+  metodosDisponibles,
+  metodoPreferido,
+  primeraBilleteraParaMetodo,
+  type MetodoPagoKey,
+} from './pasosTransaccion'
+import { usePagoResumen } from './usePagoResumen'
 import { useReintegro } from './useReintegro'
 import QueEsEstaPlataBloque from './QueEsEstaPlataBloque'
 import { useQueEsEstaPlata } from './useQueEsEstaPlata'
@@ -57,6 +73,7 @@ export interface TransaccionModalProps {
   open: boolean
   onClose: () => void
   transaccion?: Transaccion | null
+  pagoResumen?: PagoResumen | null
   billeteraInicialId?: string
   tipoInicial?: 'egreso' | 'ingreso'
   billeteras: Billetera[]
@@ -67,7 +84,7 @@ export interface TransaccionModalProps {
 
 
 export default function TransaccionModal({
-  open, onClose: onCloseProp, transaccion, billeteraInicialId, tipoInicial, billeteras, categorias, tarjetas, onSuccess,
+  open, onClose: onCloseProp, transaccion, pagoResumen, billeteraInicialId, tipoInicial, billeteras, categorias, tarjetas, onSuccess,
 }: TransaccionModalProps) {
   const metodoPagoLabelId = useId()
   const origenLabelId = useId()
@@ -158,6 +175,14 @@ export default function TransaccionModal({
     onReintegroQuitado: () => onSuccess(transaccion),
   })
 
+  const pago = usePagoResumen({
+    transaccion,
+    pago: pagoResumen,
+    monto,
+    moneda,
+    dolaresConPesos: esDebitoUsdEnPesos,
+  })
+
   const repartir = useRepartirGasto({
     tipo, metodoPago, sinTarjeta: esSinTarjeta, enDolaresConPesos: esDebitoUsdEnPesos,
     tieneReintegro: reintegroHook.tieneReintegro, transaccion, onSuccess,
@@ -174,21 +199,11 @@ export default function TransaccionModal({
     return () => { active = false }
   }, [categoriaId])
 
-  const subcategoriaNombre = useMemo(() => {
-    if (!subcategoriaId) return ''
-    const found = subcategorias.find((s) => s.id === subcategoriaId)
-    if (found) return found.nombre
-    if (transaccion?.subcategoria_id === subcategoriaId && transaccion?.subcategoria?.nombre) {
-      return transaccion.subcategoria.nombre
-    }
-    return ''
-  }, [subcategoriaId, subcategorias, transaccion])
-
-  const mostrarQueEsEstaPlata = useMemo(() => {
-    if (tipo !== 'ingreso') return false
-    const nom = subcategoriaNombre.trim().toLowerCase()
-    return nom === 'cobros de personas' || nom === 'pasó por mi cuenta' || nom === 'paso por mi cuenta'
-  }, [tipo, subcategoriaNombre])
+  const subcategoriaNombre = useMemo(
+    () => resolverSubcategoriaNombre(subcategoriaId, subcategorias, transaccion),
+    [subcategoriaId, subcategorias, transaccion]
+  )
+  const mostrarQueEsEstaPlata = esSubcategoriaQueEsEstaPlata(tipo, subcategoriaNombre)
 
   const queEsPlataHook = useQueEsEstaPlata({
     subcategoriaNombre: mostrarQueEsEstaPlata ? subcategoriaNombre : null,
@@ -293,70 +308,27 @@ export default function TransaccionModal({
   }, [tipo, tarjetas, tarjetaId])
 
   const availableMethods = useMemo(() => {
-    const methods: Array<{
-      key: 'debito' | 'transferencia' | 'credito' | 'efectivo'
-      icon: React.ReactNode
-      label: string
-    }> = []
-    if (tipo === 'ingreso') {
-      if (hasBancos) {
-        methods.push({ key: 'transferencia', icon: <ArrowRightLeft size={18} strokeWidth={2.2} />, label: 'Transferencia' })
-      }
-      if (hasEfectivo) {
-        methods.push({ key: 'efectivo', icon: <Banknote size={18} strokeWidth={2.2} />, label: 'Efectivo' })
-      }
-      if (methods.length === 0) {
-        methods.push({ key: 'transferencia', icon: <ArrowRightLeft size={18} strokeWidth={2.2} />, label: 'Transferencia' })
-      }
-      return methods
+    const ui: Record<MetodoPagoKey, { icon: React.ReactNode; label: string }> = {
+      debito: { icon: <CreditCard size={18} strokeWidth={2.2} />, label: 'Débito' },
+      transferencia: { icon: <ArrowRightLeft size={18} strokeWidth={2.2} />, label: 'Transferencia' },
+      credito: { icon: <Layers size={18} strokeWidth={2.2} />, label: 'Crédito' },
+      efectivo: { icon: <Banknote size={18} strokeWidth={2.2} />, label: 'Efectivo' },
     }
-    if (hasBancos) {
-      methods.push({ key: 'debito', icon: <CreditCard size={18} strokeWidth={2.2} />, label: 'Débito' })
-      methods.push({ key: 'transferencia', icon: <ArrowRightLeft size={18} strokeWidth={2.2} />, label: 'Transferencia' })
-    }
-    if (hasCredito) {
-      methods.push({ key: 'credito', icon: <Layers size={18} strokeWidth={2.2} />, label: 'Crédito' })
-    }
-    if (hasEfectivo) {
-      methods.push({ key: 'efectivo', icon: <Banknote size={18} strokeWidth={2.2} />, label: 'Efectivo' })
-    }
-    if (methods.length === 0) {
-      methods.push({ key: 'efectivo', icon: <Banknote size={18} strokeWidth={2.2} />, label: 'Efectivo' })
-    }
-    return methods
+    return metodosDisponibles(tipo, hasBancos, hasCredito, hasEfectivo).map((key) => ({ key, ...ui[key] }))
   }, [tipo, hasBancos, hasCredito, hasEfectivo])
 
   // Auto-ajuste de método de pago cuando cambia moneda, tipo o billeteras disponibles
   useEffect(() => {
-    if (!open) return
-    const isCurrentValid = availableMethods.some(m => m.key === metodoPago)
-    if (!isCurrentValid) {
-      const bestWallet = billeterasMoneda.find(b => b.es_principal) || billeterasMoneda[0]
-      const preferred = (bestWallet?.es_efectivo || !hasBancos)
-        ? (availableMethods.find(m => m.key === 'efectivo')?.key || availableMethods[0]?.key)
-        : (availableMethods.find(m => m.key !== 'efectivo')?.key || availableMethods[0]?.key)
-
-      dispatch({ type: 'SET_FIELD', field: 'metodoPago', value: preferred || (tipo === 'ingreso' ? 'transferencia' : 'debito') })
-    }
+    if (!open || availableMethods.some((m) => m.key === metodoPago)) return
+    const next = metodoPreferido(availableMethods.map((m) => m.key), billeterasMoneda, hasBancos, tipo)
+    dispatch({ type: 'SET_FIELD', field: 'metodoPago', value: next })
   }, [open, availableMethods, metodoPago, billeterasMoneda, hasBancos, tipo])
 
   // Billeteras ordenadas: La cuenta principal primero, luego de mayor a menor saldo
-  const billeterasCarousel = useMemo(() => {
-    let filtered = billeterasMoneda
-
-    // Luego filtramos por tipo según el método de pago
-    if (metodoPago === 'efectivo') {
-      filtered = filtered.filter(b => b.es_efectivo)
-    } else if (metodoPago === 'debito' || metodoPago === 'transferencia') {
-      filtered = filtered.filter(b => !b.es_efectivo)
-      if (tipo === 'egreso' && moneda === 'USD' && !esSinTarjeta) {
-        const enPesos = utiles.filter(b => b.moneda === 'ARS' && !b.es_efectivo)
-        filtered = [...filtered, ...enPesos]
-      }
-    }
-
-    return sortBilleteras(filtered, moneda)
-  }, [billeterasMoneda, metodoPago, moneda, tipo, utiles, esSinTarjeta])
+  const billeterasCarousel = useMemo(
+    () => filtrarBilleterasCarousel(billeterasMoneda, utiles, metodoPago, tipo, moneda, esSinTarjeta),
+    [billeterasMoneda, utiles, metodoPago, tipo, moneda, esSinTarjeta]
+  )
   const puedeSinTarjeta = admiteSinTarjeta && billeterasMoneda.some(b => !b.es_efectivo)
 
   const handleSelectTipo = (nuevoTipo: 'egreso' | 'ingreso') => {
@@ -366,12 +338,8 @@ export default function TransaccionModal({
     if (nuevoTipo === 'ingreso' && (metodoPago === 'credito' || metodoPago === 'debito')) {
       const nextMethod = hasBancos ? 'transferencia' : 'efectivo'
       dispatch({ type: 'SET_FIELD', field: 'metodoPago', value: nextMethod })
-      const firstWallet = sortBilleteras(billeterasMoneda, moneda).find(
-        (b) => (nextMethod === 'efectivo' ? b.es_efectivo : !b.es_efectivo)
-      )
-      if (firstWallet) {
-        dispatch({ type: 'SET_FIELD', field: 'billeteraId', value: firstWallet.id })
-      }
+      const firstWallet = primeraBilleteraParaMetodo(billeterasMoneda, moneda, nextMethod === 'efectivo')
+      if (firstWallet) dispatch({ type: 'SET_FIELD', field: 'billeteraId', value: firstWallet.id })
     }
   }
 
@@ -384,23 +352,13 @@ export default function TransaccionModal({
       if (tarjetasCarousel.length > 0) {
         dispatch({ type: 'SET_FIELD', field: 'tarjetaId', value: tarjetasCarousel[0].id })
         if (tarjetasCarousel[0].billetera_id) {
-          dispatch({
-            type: 'SET_FIELD',
-            field: 'billeteraId',
-            value: tarjetasCarousel[0].billetera_id,
-          })
+          dispatch({ type: 'SET_FIELD', field: 'billeteraId', value: tarjetasCarousel[0].billetera_id })
         }
       }
       return
     }
-    const quiereEfectivo = key === 'efectivo'
-    const candidatas = sortBilleteras(
-      billeterasMoneda.filter((b) => b.es_efectivo === quiereEfectivo),
-      moneda
-    )
-    if (candidatas.length > 0) {
-      dispatch({ type: 'SET_FIELD', field: 'billeteraId', value: candidatas[0].id })
-    }
+    const candidata = primeraBilleteraParaMetodo(billeterasMoneda, moneda, key === 'efectivo')
+    if (candidata) dispatch({ type: 'SET_FIELD', field: 'billeteraId', value: candidata.id })
   }
 
   // Auto-selección de billetera (principal primero, luego mayor saldo)
@@ -498,6 +456,14 @@ export default function TransaccionModal({
     enfocarPrimerError(slidesContainerRef.current, [focoId || campo, campo])
   }
 
+  const validarPago = () => {
+    const err = pago.validar()
+    if (!err) return true
+    if (step !== 1) dispatch({ type: 'SET_STEP', step: 1, direction: 'back' })
+    fallarCampo(err.campo, err.mensaje, err.campo === 'monto' ? 'tx-monto' : undefined)
+    return false
+  }
+
   const goNext = () => {
     setFieldErrors({})
     if (step === 1) {
@@ -513,6 +479,7 @@ export default function TransaccionModal({
         )
         return
       }
+      if (!validarPago()) return
     } else if (step === 2) {
       if (!Number.isInteger(cantidadCuotas) || cantidadCuotas < 1 || cantidadCuotas > 120) {
         fallarCampo('cantidad_cuotas', 'Las cuotas tienen que ser entre 1 y 120.')
@@ -616,6 +583,7 @@ export default function TransaccionModal({
       fallarCampo(errorFecha.campo, errorFecha.mensaje, 'cuota-primer-vencimiento')
       return
     }
+    if (!validarPago()) return
 
     submittingRef.current = true
     dispatch({ type: 'SET_FIELD', field: 'isSubmitting', value: true })
@@ -671,7 +639,8 @@ export default function TransaccionModal({
         onClose()
         if (repartir.activo && savedTx) repartir.abrir(savedTx)
       } else if (transaccion) {
-        savedTx = await transaccionService.updateTransaccion(transaccion.id, payload)
+        const payloadEdicion = payload.monto ? { ...payload, ...pago.campos(payload.monto) } : payload
+        savedTx = await transaccionService.updateTransaccion(transaccion.id, payloadEdicion)
         // Primero se confirma: repartir o anotar una devolución pide el movimiento confirmado
         if (isPendienteIA) await transaccionService.confirmarIA(transaccion.id)
         if (savedTx) await guardarExtrasPostTx(transaccion.id)
@@ -769,23 +738,6 @@ export default function TransaccionModal({
       </div>
     ) : null
 
-  const getSlideCls = (target: number) => {
-    if (step === target) return `${styles.slide} ${styles.slideVisible}`
-    const fwd = slideDirection === 'forward'
-    if (target === 1) return `${styles.slide} ${fwd ? styles.slideExitLeft : styles.slideExitRight}`
-    if (target === 2) {
-      return `${styles.slide} ${step < 2 ? styles.slideEnterRight : styles.slideExitLeft}`
-    }
-    if (target === 3) {
-      const cls =
-        step < 3
-          ? fwd ? styles.slideEnterRight : styles.slideEnterLeft
-          : fwd ? styles.slideExitLeft : styles.slideExitRight
-      return `${styles.slide} ${cls}`
-    }
-    return `${styles.slide} ${fwd ? styles.slideEnterRight : styles.slideEnterLeft}`
-  }
-
   return (
     <>
     <Modal
@@ -813,7 +765,7 @@ export default function TransaccionModal({
         >
 
           {/* ════════════════════ PASO 1: Monto y Origen ════════════════════ */}
-          <div className={getSlideCls(1)} data-modal-frame>
+          <div className={getSlideCls(1, step, slideDirection, styles)} data-modal-frame>
             <form 
               className={styles.formContainer}
               noValidate
@@ -892,14 +844,43 @@ export default function TransaccionModal({
                       }}
                       error={fieldErrors.monto || null}
                       moneda={moneda}
-                      onMonedaChange={(m) =>
+                      onMonedaChange={(m) => {
                         dispatch({ type: 'SET_FIELD', field: 'moneda', value: m })
-                      }
+                        if (fieldErrors.billetera_id || fieldErrors.monto) setFieldErrors({})
+                      }}
                       disabled={isCuotaHija}
                       autoFocus={step === 1 && esPunteroFino()}
                       allowDecimals
                     />
                   </div>
+
+                  {/* Diferencia al editar un pago del resumen */}
+                  {pago.diferencia > 0 && (
+                    <div data-modal-block data-field="diferencia">
+                      <DiferenciaPago
+                        leyenda={`Pagaste ${formatMonto(pago.diferencia, moneda)} más de lo que debías. ¿Qué fue?`}
+                        tipo={pago.tipo}
+                        categoriaId={pago.categoriaId}
+                        subcategoriaId={pago.subcategoriaId}
+                        categorias={categorias}
+                        onTipo={(t) => {
+                          pago.elegirTipo(t)
+                          if (fieldErrors.diferencia) setFieldErrors({})
+                        }}
+                        onCategoria={(id) => {
+                          pago.elegirCategoria(id)
+                          if (fieldErrors.diferencia) setFieldErrors({})
+                        }}
+                        onSubcategoria={pago.elegirSubcategoria}
+                        disabled={isSubmitting}
+                      />
+                      {fieldErrors.diferencia && (
+                        <p id="tx-diferencia-error" className={fieldStyles.error} role="alert">
+                          {fieldErrors.diferencia}
+                        </p>
+                      )}
+                    </div>
+                  )}
 
                   {/* Bloque 2: Método de Pago (se oculta automáticamente si solo hay 1 método disponible) */}
                   {availableMethods.length > 1 && (
@@ -942,6 +923,7 @@ export default function TransaccionModal({
                   <div data-modal-block>
                     <div
                       data-modal-field
+                      data-field={metodoPago === 'credito' ? 'tarjeta_id' : 'billetera_id'}
                       role="group"
                       aria-labelledby={origenLabelId}
                     >
@@ -1020,7 +1002,11 @@ export default function TransaccionModal({
                                   key={b.id}
                                   selected={billeteraId === b.id}
                                   context="modal"
-                                  onClick={() => !isCuotaHija && dispatch({ type: 'SET_FIELD', field: 'billeteraId', value: b.id })}
+                                  onClick={() => {
+                                    if (isCuotaHija) return
+                                    dispatch({ type: 'SET_FIELD', field: 'billeteraId', value: b.id })
+                                    if (fieldErrors.billetera_id) setFieldErrors({})
+                                  }}
                                   disabled={isCuotaHija}
                                   ref={(el) => setCardNode(b.id, el as HTMLDivElement | null)}
                                   title={`Seleccionar cuenta ${nombreCuenta(b)}`}
@@ -1041,6 +1027,11 @@ export default function TransaccionModal({
                           </div>
                         )
                       )}
+                      {fieldErrors.billetera_id && (
+                        <p id="tx-billetera-error" className={fieldStyles.error} role="alert">
+                          {fieldErrors.billetera_id}
+                        </p>
+                      )}
                     </div>
                   </div>
 
@@ -1055,7 +1046,7 @@ export default function TransaccionModal({
           {/* ════════════════════ PASO 2: Plan de cuotas (crédito o sin tarjeta) ════════════════════ */}
           {(metodoPago === 'credito' || esSinTarjeta) && (
             <PasoPlanCuotas
-              slideClassName={getSlideCls(2)}
+              slideClassName={getSlideCls(2, step, slideDirection, styles)}
               header={renderStepHeader('Plan de cuotas')}
               onContinuar={goNext}
               footer={renderStepFooter('Atrás', goBack, 'Continuar')}
@@ -1095,7 +1086,7 @@ export default function TransaccionModal({
           )}
 
           {/* ════════════════════ PASO 3: Detalles y Categoría ════════════════════ */}
-          <div className={getSlideCls(3)} data-modal-frame>
+          <div className={getSlideCls(3, step, slideDirection, styles)} data-modal-frame>
             <form
               className={styles.formContainer}
               noValidate
@@ -1243,7 +1234,7 @@ export default function TransaccionModal({
 
           {/* ════════════════════ PASO 5: Resumen de Cobro (Débito USD en pesos) ════════════════════ */}
           {esDebitoUsdEnPesos && (
-            <div className={getSlideCls(5)} data-modal-frame>
+            <div className={getSlideCls(5, step, slideDirection, styles)} data-modal-frame>
               {(step === 5 || step === 4) && (
                 <form 
                   className={styles.formContainer}

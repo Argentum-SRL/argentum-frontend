@@ -403,7 +403,7 @@ export default function TransaccionesPage() {
     const tx = mov?.transaccion || pendientesIA.find(t => t.id === rawId)
     if (!tx) return
 
-    if (tx.es_cuota_hija) {
+    if (tx.es_cuota_hija && !tx.reintegro_de_id) {
       confirm({
         title: '¿Eliminás esta cuota?',
         description: 'Se eliminará únicamente esta cuota pendiente. El resto del plan de cuotas se mantendrá intacto.',

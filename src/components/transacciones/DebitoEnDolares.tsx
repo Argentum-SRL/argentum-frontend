@@ -12,6 +12,7 @@ interface DebitoEnDolaresProps {
   billeteraNombre?: string
   descripcion?: string
   categoriaNombre?: string
+  conPercepcion?: boolean
   onChangeMontoPesos: (monto: number | null) => void
   autoFocus?: boolean
 }
@@ -20,6 +21,7 @@ export function DebitoEnDolares({
   montoUsd,
   montoPesos,
   billeteraNombre,
+  conPercepcion = true,
   onChangeMontoPesos,
   autoFocus = false,
 }: DebitoEnDolaresProps) {
@@ -28,6 +30,7 @@ export function DebitoEnDolares({
   const { cotizacion, cotizacionTarjeta, percepcion, montoPesosSugerido, loading, sinCotizacion } = useDebitoEnDolares({
     montoUsd,
     enabled: Boolean(montoUsd && montoUsd > 0),
+    conPercepcion,
     onMontoPesosCalculado: (sugerido) => {
       // Si el monto USD cambió o si todavía no hay monto en pesos asignado, aplicar sugerido
       if (montoUsd !== prevMontoUsdRef.current || montoPesos === null || montoPesos === 0) {
@@ -36,6 +39,8 @@ export function DebitoEnDolares({
       }
     },
   })
+
+  const cotizacionAplicada = conPercepcion ? cotizacionTarjeta : (cotizacion ?? cotizacionTarjeta)
 
   const esMontoSugerido =
     montoPesosSugerido != null && montoPesos === montoPesosSugerido
@@ -98,14 +103,16 @@ export function DebitoEnDolares({
               <span className={styles.pulseDot} />
               <span>Calculando cotización estimada de hoy...</span>
             </div>
-          ) : cotizacion != null && cotizacionTarjeta != null ? (
+          ) : cotizacion != null && cotizacionAplicada != null ? (
             <div className={styles.calcBody}>
               <div className={styles.formulaRow}>
                 <div className={styles.formulaText}>
                   <span>
-                    <strong>US$ {montoUsd}</strong> × <strong>{formatMonto(cotizacionTarjeta)}</strong>
+                    <strong>US$ {montoUsd}</strong> × <strong>{formatMonto(cotizacionAplicada)}</strong>
                   </span>
-                  <span className={styles.formulaTag}>dólar tarjeta</span>
+                  <span className={styles.formulaTag}>
+                    {conPercepcion ? 'dólar tarjeta' : 'dólar oficial'}
+                  </span>
                 </div>
 
                 {!esMontoSugerido && montoPesosSugerido != null && (
@@ -120,9 +127,13 @@ export function DebitoEnDolares({
               </div>
 
               <div className={styles.rateDetailRow}>
-                <span>
-                  Oficial <strong>{formatMonto(cotizacion)}</strong> + <strong>{percepcion}%</strong> de percepción
-                </span>
+                {conPercepcion ? (
+                  <span>
+                    Oficial <strong>{formatMonto(cotizacion)}</strong> + <strong>{percepcion}%</strong> de percepción
+                  </span>
+                ) : (
+                  <span>La percepción va aparte, en su propio movimiento.</span>
+                )}
               </div>
 
               <p className={styles.disclaimerText}>

@@ -7,6 +7,13 @@ export function esPagoResumen(
   return Boolean(tx?.pago_resumen_vencimiento)
 }
 
+/** Indica si un pago del resumen usa la lógica de diferencia (los hechos en dólares con pesos no la llevan). */
+export function llevaDiferencia(
+  tx?: Pick<Transaccion, 'pago_resumen_vencimiento' | 'moneda_original'> | null,
+): boolean {
+  return esPagoResumen(tx) && !tx?.moneda_original
+}
+
 /** Clave de simulación para consultar al servidor cómo quedaría la diferencia al cambiar monto o moneda. */
 export function claveSimulacionPago(
   pago: PagoResumen | null,

@@ -5,7 +5,7 @@ import TransaccionModal, { type TransaccionModalProps } from './TransaccionModal
 import QueEsEstaPlataModal from './QueEsEstaPlataModal'
 import DeudaDeTransaccionModal from './DeudaDeTransaccionModal'
 import { esParteDeDeuda } from './deudaDeTransaccion'
-import { esPagoResumen } from './pagoResumen'
+import { llevaDiferencia } from './pagoResumen'
 import transaccionService from '@/services/transaccion.service'
 import type { PagoResumen, Transaccion } from '@/types'
 
@@ -51,7 +51,7 @@ export function TransaccionModalEntrada(props: TransaccionModalEntradaProps) {
       !esParteDeDeuda(transaccion) &&
       !isEspejoParte &&
       !isEspejoReintegro &&
-      esPagoResumen(transaccion)
+      llevaDiferencia(transaccion)
   )
 
   const [compraPadre, setCompraPadre] = useState<Transaccion | null>(null)

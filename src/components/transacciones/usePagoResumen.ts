@@ -7,6 +7,7 @@ import {
   camposPago,
   claveSimulacionPago,
   errorPago,
+  llevaDiferencia,
   type CamposPagoPatch,
 } from './pagoResumen'
 
@@ -26,7 +27,8 @@ export function usePagoResumen({
   moneda,
   dolaresConPesos,
 }: UsePagoResumenOptions) {
-  const pagoActual = pago ?? null
+  // Solo aplica diferencia y regla dolaresConPesos cuando hay pagoResumen válido
+  const pagoActual = pago && (!transaccion || llevaDiferencia(transaccion)) ? pago : null
 
   const [tipo, setTipo] = useState<DiferenciaPagoTipo>(
     pagoActual?.diferencia_tipo ?? 'cargos_banco',

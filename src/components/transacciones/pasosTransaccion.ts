@@ -258,28 +258,6 @@ export function esSubcategoriaQueEsEstaPlata(
   return nom === 'cobros de personas' || nom === 'pasó por mi cuenta' || nom === 'paso por mi cuenta'
 }
 
-/** Filtra y ordena las billeteras visibles en el carrusel según método de pago y moneda. */
-export function filtrarBilleterasCarousel(
-  billeterasMoneda: Billetera[],
-  utiles: Billetera[],
-  metodoPago: FormState['metodoPago'],
-  tipo: FormState['tipo'],
-  moneda: FormState['moneda'],
-  esSinTarjeta: boolean,
-): Billetera[] {
-  let filtered = billeterasMoneda
-  if (metodoPago === 'efectivo') {
-    filtered = filtered.filter((b) => b.es_efectivo)
-  } else if (metodoPago === 'debito' || metodoPago === 'transferencia') {
-    filtered = filtered.filter((b) => !b.es_efectivo)
-    if (tipo === 'egreso' && moneda === 'USD' && !esSinTarjeta) {
-      const enPesos = utiles.filter((b) => b.moneda === 'ARS' && !b.es_efectivo)
-      filtered = [...filtered, ...enPesos]
-    }
-  }
-  return sortBilleteras(filtered, moneda)
-}
-
 export type MetodoPagoKey = FormState['metodoPago']
 
 /** Lista ordenada de métodos de pago disponibles según tipo y cuentas o tarjetas activas. */

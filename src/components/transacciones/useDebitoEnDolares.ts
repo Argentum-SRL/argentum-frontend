@@ -4,12 +4,14 @@ import transaccionService from '@/services/transaccion.service'
 export interface UseDebitoEnDolaresOptions {
   montoUsd: number | null
   enabled: boolean
+  conPercepcion?: boolean
   onMontoPesosCalculado?: (monto: number | null) => void
 }
 
 export function useDebitoEnDolares({
   montoUsd,
   enabled,
+  conPercepcion = true,
   onMontoPesosCalculado,
 }: UseDebitoEnDolaresOptions) {
   const [cotizacion, setCotizacion] = useState<number | null>(null)
@@ -46,7 +48,11 @@ export function useDebitoEnDolares({
       abortControllerRef.current = controller
 
       try {
-        const data = await transaccionService.getSugerenciaPesos(montoUsd, controller.signal)
+        const data = await transaccionService.getSugerenciaPesos(
+          montoUsd,
+          controller.signal,
+          conPercepcion,
+        )
         setPercepcion(data.percepcion ?? 30)
 
         if (data.cotizacion != null && data.monto_pesos != null) {
@@ -82,7 +88,7 @@ export function useDebitoEnDolares({
         abortControllerRef.current.abort()
       }
     }
-  }, [montoUsd, enabled])
+  }, [montoUsd, enabled, conPercepcion])
 
   return {
     cotizacion,

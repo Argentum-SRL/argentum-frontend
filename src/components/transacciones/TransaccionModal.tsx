@@ -57,12 +57,13 @@ import {
   getSlideCls,
   resolverSubcategoriaNombre,
   esSubcategoriaQueEsEstaPlata,
-  filtrarBilleterasCarousel,
   metodosDisponibles,
   metodoPreferido,
   primeraBilleteraParaMetodo,
   type MetodoPagoKey,
 } from './pasosTransaccion'
+import { cuentaEnPesosDeUnMovimientoEnDolares, cuentasParaElegir } from './cuentasDeTransaccion'
+import { esPagoResumen } from './pagoResumen'
 import { usePagoResumen } from './usePagoResumen'
 import { useReintegro } from './useReintegro'
 import QueEsEstaPlataBloque from './QueEsEstaPlataBloque'
@@ -152,7 +153,7 @@ export default function TransaccionModal({
   } = state
 
   const billeteraSeleccionada = billeteras.find(b => b.id === billeteraId)
-  const esDebitoUsdEnPesos = moneda === 'USD' && tipo === 'egreso' && (metodoPago === 'debito' || metodoPago === 'transferencia') && billeteraSeleccionada?.moneda === 'ARS'
+  const esDebitoUsdEnPesos = moneda === 'USD' && tipo === 'egreso' && metodoPago !== 'credito' && billeteraSeleccionada?.moneda === 'ARS'
   // VG2: compra en cuotas sin tarjeta (cada cuota sale sola de la cuenta elegida)
   const admiteSinTarjeta = !isEdit && tipo === 'egreso' && (metodoPago === 'debito' || metodoPago === 'transferencia')
   const esSinTarjeta = sinTarjeta && admiteSinTarjeta
@@ -284,6 +285,9 @@ export default function TransaccionModal({
 
   // Cuentas que sirven para este movimiento, y las de la moneda seleccionada
   const guardadaId = transaccion?.billetera_id
+  const cuentaGuardadaEnPesos = useMemo(
+    () => cuentaEnPesosDeUnMovimientoEnDolares(transaccion, billeteras),
+    [transaccion, billeteras])
   const utiles = useMemo(
     () => cuentasPara(billeteras, tipo === 'ingreso' ? 'ingreso' : 'gasto', guardadaId)
       .filter(b => b.estado === 'activa' || b.id === guardadaId),
@@ -300,8 +304,9 @@ export default function TransaccionModal({
   }, [billeterasMoneda, tipo, moneda, utiles])
 
   const hasEfectivo = useMemo(() => {
-    return billeterasMoneda.some(b => b.es_efectivo)
-  }, [billeterasMoneda])
+    if (billeterasMoneda.some(b => b.es_efectivo)) return true
+    return tipo === 'egreso' && moneda === 'USD' && Boolean(cuentaGuardadaEnPesos?.es_efectivo)
+  }, [billeterasMoneda, tipo, moneda, cuentaGuardadaEnPesos])
 
   const hasCredito = useMemo(() => {
     return tipo === 'egreso' && tarjetas.some(t => t.estado === 'activa' || t.id === tarjetaId)
@@ -326,8 +331,11 @@ export default function TransaccionModal({
 
   // Billeteras ordenadas: La cuenta principal primero, luego de mayor a menor saldo
   const billeterasCarousel = useMemo(
-    () => filtrarBilleterasCarousel(billeterasMoneda, utiles, metodoPago, tipo, moneda, esSinTarjeta),
-    [billeterasMoneda, utiles, metodoPago, tipo, moneda, esSinTarjeta]
+    () => cuentasParaElegir({
+      billeterasMoneda, utiles, metodoPago, tipo, moneda,
+      sinTarjeta: esSinTarjeta, guardada: cuentaGuardadaEnPesos, metodoGuardado: transaccion?.metodo_pago,
+    }),
+    [billeterasMoneda, utiles, metodoPago, tipo, moneda, esSinTarjeta, cuentaGuardadaEnPesos, transaccion?.metodo_pago]
   )
   const puedeSinTarjeta = admiteSinTarjeta && billeterasMoneda.some(b => !b.es_efectivo)
 
@@ -1255,6 +1263,7 @@ export default function TransaccionModal({
                           billeteraSeleccionada && nombreCuenta(billeteraSeleccionada)}
                         descripcion={descripcion}
                         categoriaNombre={categorias.find(c => c.id === categoriaId)?.nombre}
+                        conPercepcion={!esPagoResumen(transaccion)}
                         onChangeMontoPesos={(val) => dispatch({ type: 'SET_FIELD', field: 'montoPesosDebito', value: val })}
                         autoFocus={step === 5 && esPunteroFino()}
                       />

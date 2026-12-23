@@ -5,6 +5,7 @@ import {
   claveSimulacionPago,
   errorPago,
   esPagoResumen,
+  llevaDiferencia,
 } from './pagoResumen'
 
 const PAGO_BASE: PagoResumen = {
@@ -28,6 +29,28 @@ describe('pagoResumen', () => {
       expect(esPagoResumen({ pago_resumen_vencimiento: '' })).toBe(false)
       expect(esPagoResumen(null)).toBe(false)
       expect(esPagoResumen(undefined)).toBe(false)
+    })
+  })
+
+  describe('llevaDiferencia', () => {
+    it('devuelve true si es pago del resumen y no tiene moneda_original', () => {
+      expect(llevaDiferencia({ pago_resumen_vencimiento: '2026-12-10', moneda_original: null })).toBe(true)
+      expect(llevaDiferencia({ pago_resumen_vencimiento: '2026-12-10' })).toBe(true)
+    })
+
+    it('devuelve false si es pago del resumen hecho en pesos para dólares (tiene moneda_original)', () => {
+      const txDolaresConPesos = {
+        pago_resumen_vencimiento: '2026-12-10',
+        moneda_original: 'USD' as const,
+      }
+      expect(esPagoResumen(txDolaresConPesos)).toBe(true)
+      expect(llevaDiferencia(txDolaresConPesos)).toBe(false)
+    })
+
+    it('devuelve false si no es pago del resumen o falta la transacción', () => {
+      expect(llevaDiferencia({ pago_resumen_vencimiento: null, moneda_original: null })).toBe(false)
+      expect(llevaDiferencia(null)).toBe(false)
+      expect(llevaDiferencia(undefined)).toBe(false)
     })
   })
 

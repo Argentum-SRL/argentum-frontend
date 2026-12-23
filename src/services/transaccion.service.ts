@@ -75,8 +75,16 @@ const transaccionService = {
     return response.data
   },
 
-  getSugerenciaPesos: async (montoUsd: number, signal?: AbortSignal) => {
-    const response = await api.get<SugerenciaPesosResponse>(`/transacciones/sugerencia-pesos?monto_usd=${montoUsd}`, { signal })
+  getSugerenciaPesos: async (
+    montoUsd: number,
+    signal?: AbortSignal,
+    conPercepcion: boolean = true,
+  ) => {
+    const sufijo = conPercepcion ? '' : '&con_percepcion=false'
+    const response = await api.get<SugerenciaPesosResponse>(
+      `/transacciones/sugerencia-pesos?monto_usd=${montoUsd}${sufijo}`,
+      { signal },
+    )
     return response.data
   },
 

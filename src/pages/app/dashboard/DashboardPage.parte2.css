@@ -282,7 +282,7 @@
 .itemSubConAviso {
   flex-wrap: wrap;
   gap: 0;
-  margin-left: -12px;
+  margin-left: -12px; /* r03-ok: alineación óptica, el punto que abre el renglón queda afuera */
   clip-path: inset(0 0 0 12px);
 }
 

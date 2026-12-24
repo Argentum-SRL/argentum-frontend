@@ -123,14 +123,14 @@ export const AYUDAS: Record<ClaveAyuda, AyudaContenido> = {
   pagarResumen: {
     titulo: 'Por qué el pago no es otro gasto',
     intro:
-      'Lo que comprás con tarjeta ya cuenta como gasto: en un pago, el día ' +
-      'de la compra, y en cuotas, en el mes de cada cuota. Pagar el resumen ' +
-      'solo saca la plata de tu cuenta; si fuera otro gasto, lo estarías ' +
+      'Lo que comprás con tarjeta ya cuenta como gasto cuando vence el ' +
+      'resumen, o el día que lo pagás si es antes. Pagar el resumen solo ' +
+      'saca la plata de tu cuenta; si fuera otro gasto, lo estarías ' +
       'contando dos veces.',
     ejemplo:
-      'En octubre compraste zapatillas por **$60.000** en un pago. En ' +
-      'noviembre pagás el resumen: el gasto quedó en octubre y en noviembre ' +
-      'solo baja tu cuenta.',
+      'El 20 de octubre compraste zapatillas por **$60.000** en un pago y ' +
+      'el resumen vence el 5 de noviembre: el gasto cuenta en noviembre. ' +
+      'Cuando pagás el resumen solo baja tu cuenta.',
   },
   cierreVencimiento: {
     titulo: 'Fechas de la tarjeta',
@@ -179,9 +179,11 @@ export const AYUDAS: Record<ClaveAyuda, AyudaContenido> = {
   compraEnCuotas: {
     titulo: 'Compras en cuotas',
     intro:
-      'Cada cuota cuenta como gasto en el mes en que vence, no todo junto ' +
-      'el día de la compra. Sin tarjeta (Mercado Crédito y parecidos), cada ' +
-      'cuota sale sola de la cuenta que elegiste el día que vence.',
+      'Cada cuota cuenta como gasto cuando vence, o el día que la pagás si ' +
+      'es antes, no todo junto el día de la compra. Con tarjeta en un pago ' +
+      'es igual: cuenta entera cuando vence el resumen. Sin tarjeta ' +
+      '(Mercado Crédito y parecidos), cada cuota sale sola de la cuenta que ' +
+      'elegiste el día que vence.',
     ejemplo:
       'Compraste una tele de **$600.000** en 6 cuotas de **$100.000**: cada ' +
       'mes suma **$100.000** a tus gastos.',

@@ -34,6 +34,8 @@ interface TransaccionRowProps {
   cuentaComo?: 'gasto' | 'ingreso' | 'nada'
   saldoDespues?: number | null
   cuotaTexto?: string | null
+  /** Compra con tarjeta en un pago: "Cuenta el 10/01" o "Compra del 24/12". */
+  cuandoCuenta?: string | null
   modo?: 'general' | 'billetera'
   isMobile?: boolean
 }
@@ -52,6 +54,7 @@ const TransaccionRowInner = memo(({
   onDelete,
   hideWallet = false,
   cuentaComo,
+  cuandoCuenta,
   isMobile,
 }: TransaccionRowInnerProps) => {
   const isIngreso = transaccion.tipo === 'ingreso'
@@ -155,6 +158,13 @@ const TransaccionRowInner = memo(({
               {categoryDisplayText}
             </span>
 
+            {cuandoCuenta && (
+              <>
+                <div className={styles.metaBullet}>•</div>
+                <span className={styles.cuandoCuenta}>{cuandoCuenta}</span>
+              </>
+            )}
+
             {!hideWallet && (
               <>
                 <div className={styles.metaBullet}>•</div>
@@ -179,11 +189,18 @@ const TransaccionRowInner = memo(({
           </div>
         ) : (
           /* Subtítulo limpio solo en celular */
-          <div className={styles.mobileSubtitleRow}>
-            <span className={styles.mobileCategoryText} title={categoryDisplayText}>
-              {categoryDisplayText}
-            </span>
-          </div>
+          <>
+            <div className={styles.mobileSubtitleRow}>
+              <span className={styles.mobileCategoryText} title={categoryDisplayText}>
+                {categoryDisplayText}
+              </span>
+            </div>
+            {cuandoCuenta && (
+              <div className={styles.mobileSubtitleRow}>
+                <span className={styles.cuandoCuenta}>{cuandoCuenta}</span>
+              </div>
+            )}
+          </>
         )}
       </div>
 

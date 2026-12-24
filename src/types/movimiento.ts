@@ -25,6 +25,10 @@ export interface MovimientoItem {
   monto_destino: number | null
   moneda_destino: string | null
   transaccion: Transaccion | null
+  /** Compra con tarjeta en un pago que todavía no suma: día en que va a contar. */
+  cuenta_el?: string | null
+  /** Compra con tarjeta en un pago: día en que se compró, si no es el que se muestra. */
+  fecha_compra?: string | null
 }
 
 export interface TotalesMoneda {

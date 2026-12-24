@@ -12,6 +12,7 @@ import { TransferenciaDualAvatar, MontoFit } from '@/components/ui'
 import { resolverBilleterasTransferencia } from '@/lib/utils/transferenciaVisual.utils'
 import MovimientoIconos from './MovimientoIconos'
 import { formatMonto, formatMontoCorto, formatFechaCorta } from '@/utils/format'
+import { textoCuandoCuenta } from '@/utils/cuentaTarjeta'
 import { useViewport } from '@/hooks/useViewport'
 import styles from './MovimientoRow.module.css'
 
@@ -65,6 +66,7 @@ const MovimientoRowInner = memo(({
         cuentaComo={movimiento.cuenta_como}
         saldoDespues={movimiento.saldo_despues}
         cuotaTexto={movimiento.cuota_texto}
+        cuandoCuenta={textoCuandoCuenta(movimiento)}
         modo={modo}
         isMobile={isMobile}
       />

@@ -193,4 +193,44 @@ describe('AYUDAS (catálogo centralizado de ayuda contextual — fase_k1)', () =
         'corregirlo.',
     });
   });
+
+  it('AY.7: la tarjeta en un pago cuenta cuando vence el resumen', () => {
+    expect(AYUDAS.pagarResumen.intro).toBe(
+      'Lo que comprás con tarjeta ya cuenta como gasto cuando vence el ' +
+        'resumen, o el día que lo pagás si es antes. Pagar el resumen solo ' +
+        'saca la plata de tu cuenta; si fuera otro gasto, lo estarías ' +
+        'contando dos veces.',
+    );
+    expect(AYUDAS.pagarResumen.ejemplo).toBe(
+      'El 20 de octubre compraste zapatillas por **$60.000** en un pago y ' +
+        'el resumen vence el 5 de noviembre: el gasto cuenta en noviembre. ' +
+        'Cuando pagás el resumen solo baja tu cuenta.',
+    );
+    expect(AYUDAS.compraEnCuotas.intro).toBe(
+      'Cada cuota cuenta como gasto cuando vence, o el día que la pagás si ' +
+        'es antes, no todo junto el día de la compra. Con tarjeta en un pago ' +
+        'es igual: cuenta entera cuando vence el resumen. Sin tarjeta ' +
+        '(Mercado Crédito y parecidos), cada cuota sale sola de la cuenta que ' +
+        'elegiste el día que vence.',
+    );
+    expect(AYUDAS.compraEnCuotas.ejemplo).toBe(
+      'Compraste una tele de **$600.000** en 6 cuotas de **$100.000**: cada ' +
+        'mes suma **$100.000** a tus gastos.',
+    );
+
+    for (const [clave, contenido] of Object.entries(AYUDAS)) {
+      const textos = [
+        contenido.titulo,
+        contenido.intro ?? '',
+        contenido.ejemplo ?? '',
+        contenido.nota ?? '',
+        ...(contenido.opciones ?? []).flatMap((o) => [o.titulo, o.texto]),
+      ];
+      for (const texto of textos) {
+        expect(texto, `${clave} todavía menciona la regla vieja`).not.toContain(
+          'el día de la compra, y en cuotas',
+        );
+      }
+    }
+  });
 });

@@ -404,20 +404,29 @@ export default function TransaccionesPage() {
     if (!tx) return
 
     if (tx.es_cuota_hija && !tx.reintegro_de_id) {
+      // Compra con tarjeta en un pago: borra la compra entera en el servidor
+      const esCompraEnUnPago = Boolean(mov && mov.grupo_cuotas_id && mov.cuota_texto === null)
       confirm({
-        title: '¿Eliminás esta cuota?',
-        description: 'Se eliminará únicamente esta cuota pendiente. El resto del plan de cuotas se mantendrá intacto.',
+        title: esCompraEnUnPago ? '¿Eliminás esta compra?' : '¿Eliminás esta cuota?',
+        description: esCompraEnUnPago
+          ? 'Se va a borrar para siempre y no hay forma de recuperarla.'
+          : 'Se eliminará únicamente esta cuota pendiente. El resto del plan de cuotas se mantendrá intacto.',
         variant: 'danger',
-        confirmLabel: 'Eliminar cuota',
+        confirmLabel: esCompraEnUnPago ? 'Eliminar' : 'Eliminar cuota',
         onConfirm: async () => {
           try {
             await transaccionService.deleteCuotaIndividual(rawId)
-            sileo.success({ title: 'Cuota eliminada.' })
+            sileo.success({ title: esCompraEnUnPago ? 'Compra eliminada.' : 'Cuota eliminada.' })
             refresh()
           } catch (e) {
             console.error(e)
-                        sileo.error({
-              title: getErrorMessage(e, 'No se pudo eliminar la cuota. Probá de nuevo.'),
+            sileo.error({
+              title: getErrorMessage(
+                e,
+                esCompraEnUnPago
+                  ? 'No se pudo eliminar la compra. Probá de nuevo.'
+                  : 'No se pudo eliminar la cuota. Probá de nuevo.',
+              ),
             })
           }
         },

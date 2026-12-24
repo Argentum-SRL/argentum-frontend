@@ -570,6 +570,8 @@ export interface MovimientoDashboard {
   iconos?: string[]
   reintegro_de_id?: string | null
   tipo_espejo?: 'reintegro' | 'parte' | null
+  cuenta_el?: string | null
+  fecha_compra?: string | null
 }
 
 export interface PagoDashboard {

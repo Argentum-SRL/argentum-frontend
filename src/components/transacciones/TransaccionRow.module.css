@@ -150,6 +150,18 @@
   min-width: 0;
 }
 
+/* Compra con tarjeta en un pago: cuándo cuenta o de qué día es */
+.cuandoCuenta {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-2);
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .metaBullet {
   color: var(--text-3);
   font-size: 12px;

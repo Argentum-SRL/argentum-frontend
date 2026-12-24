@@ -277,6 +277,34 @@
   white-space: nowrap;
 }
 
+/* Con "Cuenta el 10/01" la fecha nunca se corta: se achica la cuenta o baja de renglón.
+   El punto separador va adelante de cada dato y el que abre un renglón queda recortado. */
+.itemSubConAviso {
+  flex-wrap: wrap;
+  gap: 0;
+  margin-left: -12px;
+  clip-path: inset(0 0 0 12px);
+}
+
+.itemSubConAviso > span {
+  position: relative;
+  padding-left: 12px;
+}
+
+.itemSubConAviso > span::before {
+  content: '•' / '';
+  position: absolute;
+  left: 3px;
+}
+
+.itemSubConAviso .itemSubAviso {
+  min-width: 0;
+}
+
+.itemSubConAviso .itemSubCuenta {
+  flex: 1 1 64px;
+}
+
 .itemLeader {
   display: none;
 }

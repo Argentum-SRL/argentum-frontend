@@ -937,8 +937,8 @@ export default function DashboardPage() {
                       )
                       const isAporte = isMeta && m.tipo === 'egreso'
                       const isRetiro = isMeta && m.tipo === 'ingreso'
+                      const cuandoCuenta = textoCuandoCuenta(m)
                       const cuentaSubTitle = [
-                        textoCuandoCuenta(m),
                         m.billetera_nombre,
                         isAporte ? 'Aporte a meta' : '',
                         isRetiro ? 'Retiro de meta' : '',
@@ -972,15 +972,18 @@ export default function DashboardPage() {
                             <p className={styles.itemName} title={m.titulo || m.descripcion || m.subcategoria_nombre || 'Sin descripción'}>
                               {m.titulo || m.descripcion || m.subcategoria_nombre || 'Sin descripción'}
                             </p>
-                            <p className={`${styles.itemSub} ${styles.itemSubMovimiento}`}>
+                            <p className={`${styles.itemSub} ${styles.itemSubMovimiento} ${cuandoCuenta ? styles.itemSubConAviso : ''}`}>
                               <span className={styles.itemSubFecha}>
                                 {formatFechaCorta(m.fecha)}
                               </span>
+                              {cuandoCuenta && (
+                                <span className={styles.itemSubAviso}>{cuandoCuenta}</span>
+                              )}
                               <span
                                 className={styles.itemSubCuenta}
                                 title={cuentaSubTitle}
                               >
-                                {`• ${cuentaSubTitle}`}
+                                {cuandoCuenta ? cuentaSubTitle : `• ${cuentaSubTitle}`}
                               </span>
                             </p>
                           </div>

@@ -212,10 +212,11 @@ const TransaccionRowInner = memo(({
             iconos.includes('reintegro') ||
             (transaccion.descripcion && transaccion.descripcion.toLowerCase().startsWith('reintegro'))
           )
-          const amountColorClass = isEspejoReintegro
-            ? styles.amountIngreso
-            : cuentaComo === 'nada'
+          // Lo que todavía no cuenta va en gris, también un reintegro (igual que en Inicio)
+          const amountColorClass = cuentaComo === 'nada'
             ? styles.amountNada
+            : isEspejoReintegro
+            ? styles.amountIngreso
             : isAporteMeta
             ? styles.amountApartado
             : isRetiroMeta

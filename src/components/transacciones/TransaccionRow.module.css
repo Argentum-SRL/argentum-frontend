@@ -221,6 +221,13 @@
   min-width: 0;
 }
 
+/* En celular la fecha nunca se corta: si no entra, baja de renglón */
+.mobileSubtitleRow .cuandoCuenta {
+  flex-shrink: 1;
+  white-space: normal;
+  overflow: visible;
+}
+
 .mobileCategoryText {
   font-size: 12px;
   font-weight: 500;

@@ -140,10 +140,10 @@ const MovimientoRowInner = memo(({
     ? '-'
     : ''
 
-  const amountColorClass = isEspejoReintegro
-    ? styles.amountIngreso
-    : movimiento.cuenta_como === 'nada'
+  const amountColorClass = movimiento.cuenta_como === 'nada'
     ? styles.amountNada
+    : isEspejoReintegro
+    ? styles.amountIngreso
     : movimiento.cuenta_como === 'ingreso'
     ? styles.amountIngreso
     : styles.amountEgreso

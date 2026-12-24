@@ -152,6 +152,7 @@
 
 /* Compra con tarjeta en un pago: cuándo cuenta o de qué día es */
 .cuandoCuenta {
+  min-width: 0;
   flex-shrink: 0;
   font-size: 12px;
   font-weight: 500;

@@ -20,7 +20,6 @@ import { Button, IconButton, ModalFooter, MontoFit, StepTransition, type StepTra
 import Modal from '@/components/ui/Modal/Modal'
 import modalStyles from '@/components/ui/Modal/Modal.module.css'
 import presupuestoService from '@/services/presupuesto.service'
-import transaccionService from '@/services/transaccion.service'
 import type { Presupuesto, PeriodoPresupuesto, Categoria, Billetera, Transaccion } from '@/types'
 import { formatMonto, formatMontoCorto, formatFecha, formatFechaCorta } from '@/utils/format'
 import { sileo } from 'sileo'
@@ -135,7 +134,7 @@ export default function PresupuestoDetailModal({
   const isPaused = presupuesto?.estado === 'pausado'
   const moneda = (presupuesto?.moneda || 'ARS') as 'ARS' | 'USD'
 
-  // ── 2. Cargar Transacciones del Ciclo Actual ────────────────────────────────
+  // ── 2. Cargar Transacciones del Ciclo Actual (regla única del servidor) ─────
   useEffect(() => {
     if (!open || !presupuesto) return
     const controller = new AbortController()
@@ -143,47 +142,15 @@ export default function PresupuestoDetailModal({
     const loadTransacciones = async () => {
       setLoadingTx(true)
       try {
-        const catIds = Array.from(
-          new Set(
-            (presupuesto.categorias || [])
-              .map(c => c.categoria_id)
-              .filter((id): id is string => Boolean(id))
-          )
-        )
-
-        // Si NO hay periodo activo (p es undefined o no tiene fechas delimitadas),
-        // este presupuesto no tiene gastos en un ciclo vigente
         if (!p?.fecha_inicio || !p?.fecha_fin) {
           setTransacciones([])
           setLoadingTx(false)
           return
         }
 
-        const txList = await transaccionService.getTransacciones({
-          categoria_ids: catIds.length > 0 ? catIds : undefined,
-          fecha_desde: p.fecha_inicio,
-          fecha_hasta: p.fecha_fin,
-          tipo: 'egreso'
-        }, controller.signal)
-
+        const txList = await presupuestoService.getTransacciones(presupuesto.id, controller.signal)
         if (!controller.signal.aborted) {
-          // Filtrar adicionalmente si hay subcategorías específicas en el presupuesto
-          const subcatIds = new Set(
-            (presupuesto.categorias || [])
-              .filter(c => c.es_subcategoria && c.subcategoria_id)
-              .map(c => c.subcategoria_id)
-          )
-
-          let filtered = txList
-          if (subcatIds.size > 0) {
-            filtered = txList.filter(t => {
-              // Si la transacción coincide con la subcategoría o si la categoría principal no exige subcat
-              if (t.subcategoria_id && subcatIds.has(t.subcategoria_id)) return true
-              return (presupuesto.categorias || []).some(c => !c.es_subcategoria && c.categoria_id === t.categoria_id)
-            })
-          }
-
-          setTransacciones(filtered.sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime()))
+          setTransacciones(txList)
         }
       } catch (err) {
         if (err instanceof Error && (err.name === 'AbortError' || err.name === 'CanceledError')) return
@@ -467,12 +434,16 @@ export default function PresupuestoDetailModal({
                   </div>
                 </div>
 
-                {/* Categorías Asociadas */}
-                {presupuesto.categorias && presupuesto.categorias.length > 0 && (
-                  <div className={styles.categorySection} data-modal-field>
-                    <span className={styles.sectionMiniLabel}>Categorías controladas</span>
-                    <div className={styles.categoryChipsList}>
-                      {presupuesto.categorias.map((c, i) => (
+                {/* Categorías Asociadas (o asignación manual) */}
+                <div className={styles.categorySection} data-modal-field>
+                  <span className={styles.sectionMiniLabel}>
+                    {presupuesto.categorias && presupuesto.categorias.length > 0
+                      ? 'Categorías controladas'
+                      : 'Modo de seguimiento'}
+                  </span>
+                  <div className={styles.categoryChipsList}>
+                    {presupuesto.categorias && presupuesto.categorias.length > 0 ? (
+                      presupuesto.categorias.map((c, i) => (
                         <span key={i} className={styles.catChip} title={c.nombre}>
                           <SubcategoriaIcon 
                             nombre={c.es_subcategoria ? c.nombre : null} 
@@ -481,10 +452,15 @@ export default function PresupuestoDetailModal({
                           />
                           <span>{c.nombre}</span>
                         </span>
-                      ))}
-                    </div>
+                      ))
+                    ) : (
+                      <span className={styles.catChip}>
+                        <PieChart size={13} />
+                        <span>Asignación manual</span>
+                      </span>
+                    )}
                   </div>
-                )}
+                </div>
               </div>
 
               {/* Banner de aviso cuando no hay ciclo activo */}

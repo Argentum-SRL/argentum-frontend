@@ -137,12 +137,23 @@ export function armarPayloadTransaccion({
   const {
     tipo, monto, moneda, descripcion, categoriaId, subcategoriaId, fecha, metodoPago, tarjetaId,
     cantidadCuotas, cuotaInicial, tasaInteres, proximoResumen, montoPesosDebito, primerVencimiento,
+    presupuestoId, excluirPresupuestos,
   } = estado
+  const asignacionPresupuesto = tipo === 'egreso'
+    ? {
+      presupuesto_id: excluirPresupuestos ? null : (presupuestoId || null),
+      excluir_presupuestos: Boolean(excluirPresupuestos),
+    }
+    : {
+      presupuesto_id: null,
+      excluir_presupuestos: false,
+    }
   if (isCuotaHija) {
     return {
       descripcion: descripcion.trim(),
       categoria_id: categoriaId,
       subcategoria_id: subcategoriaId || null,
+      ...asignacionPresupuesto,
     }
   }
   // Sanitización de cuotas para el envío
@@ -162,6 +173,7 @@ export function armarPayloadTransaccion({
     fecha,
     metodo_pago: metodoPago,
     tarjeta_id: (metodoPago === 'credito' && tarjetaId) ? tarjetaId : null,
+    ...asignacionPresupuesto,
     origen: isEdit ? undefined : ('manual' as const),
     es_padre_cuotas: enCuotas ? true : undefined,
     primer_vencimiento_manual: enCuotas && esSinTarjeta

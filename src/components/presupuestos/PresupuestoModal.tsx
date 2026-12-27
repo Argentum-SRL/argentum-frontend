@@ -305,11 +305,6 @@ export default function PresupuestoModal({
         return
       }
     }
-    if (step === 2 && selectedCategorias.length === 0) {
-      setFieldErrors({ categorias: 'Seleccioná al menos una categoría' })
-      enfocarPrimerError(modalFormRef.current, ['presupuesto-categorias'])
-      return
-    }
 
     setFieldErrors({})
     dispatch({ type: 'SET_FIELD', field: 'localError', value: null })
@@ -523,10 +518,6 @@ export default function PresupuestoModal({
       dispatch({ type: 'SET_FIELD', field: 'localError', value: 'El monto no puede tener más de 2 decimales' })
       return
     }
-    if (selectedCategorias.length === 0) {
-      dispatch({ type: 'SET_FIELD', field: 'localError', value: 'Seleccioná al menos una categoría' })
-      return
-    }
     const errorAlertas = validarAlertasFormulario(alertasPorcentajes)
     if (errorAlertas) {
       setAlertasExpanded(true)
@@ -601,7 +592,7 @@ export default function PresupuestoModal({
   // Resumen visual de selección en el footer
   const selectedSummary = useMemo(() => {
     const totalSelected = selectedCategorias.length
-    if (totalSelected === 0) return '0 seleccionadas'
+    if (totalSelected === 0) return 'Solo gastos asignados a mano'
     const catIds = new Set(selectedCategorias.map(s => s.categoria_id).filter(Boolean))
     const count = catIds.size
     return count === 1 ? '1 categoría' : `${count} categorías`

@@ -1,16 +1,6 @@
 import { useState, useMemo, useEffect, useReducer, useRef, useCallback, useId } from 'react'
 import { esPunteroFino } from '@/utils/foco'
-import {
-  ArrowUpRight,
-  ArrowDownLeft,
-  CreditCard,
-  ArrowRightLeft,
-  Layers,
-  Banknote,
-  ChevronLeft,
-  Trash2,
-  Wallet,
-} from '@/components/ui/icons'
+import { ArrowUpRight, ArrowDownLeft, CreditCard, ArrowRightLeft, Layers, Banknote, ChevronLeft, Trash2, Wallet } from '@/components/ui/icons'
 import Modal from '@/components/ui/Modal/Modal'
 import type { Transaccion, Billetera, Categoria, TarjetaCredito, Subcategoria } from '@/types'
 import transaccionService from '@/services/transaccion.service'
@@ -44,6 +34,7 @@ import {
   armarPayloadTransaccion, errorFechaSinTarjeta, errorPlanCuotas, fechaMaximaCuota, primerVencimientoEfectivo,
 } from './payloadTransaccion'
 import AvisoSaldoAnterior from './AvisoSaldoAnterior'
+import CampoPresupuestoTransaccion from './CampoPresupuestoTransaccion'
 import ExtrasEgreso from './ExtrasEgreso'
 import { useRepartirGasto } from './useRepartirGasto'
 import ReintegroPaso from './ReintegroPaso'
@@ -94,21 +85,11 @@ export default function TransaccionModal({
   }, [open])
 
   const {
-    sugerenciaClave,
-    origenSugerencia,
-    marcarCategoriaManual,
-    evaluarMemoriaPostGuardado,
-    showMemoriaDialog,
-    memoriaDialogData,
-    cerrarMemoriaDialog,
+    sugerenciaClave, origenSugerencia, marcarCategoriaManual, evaluarMemoriaPostGuardado,
+    showMemoriaDialog, memoriaDialogData, cerrarMemoriaDialog,
   } = useMemoriaComercio({
-    open,
-    isEdit,
-    descripcion: state.descripcion,
-    tipo: state.tipo,
-    categoriaId: state.categoriaId,
-    subcategoriaId: state.subcategoriaId,
-    categorias,
+    open, isEdit, descripcion: state.descripcion, tipo: state.tipo,
+    categoriaId: state.categoriaId, subcategoriaId: state.subcategoriaId, categorias,
     onAutoSelectCategoria: (catId: string, subcatId: string) => {
       dispatch({ type: 'SET_FIELD', field: 'categoriaId', value: catId })
       dispatch({ type: 'SET_FIELD', field: 'subcategoriaId', value: subcatId })
@@ -121,17 +102,12 @@ export default function TransaccionModal({
     else cardRefs.current.delete(id)
   }, [])
 
-  const { handleDeleteTransaction } = useEliminarTransaccion({
-    transaccion,
-    isCuotaHija,
-    onSuccess,
-    onClose,
-  })
+  const { handleDeleteTransaction } = useEliminarTransaccion({ transaccion, isCuotaHija, onSuccess, onClose })
 
   const {
     step, slideDirection, tipo, monto, moneda, descripcion, categoriaId, subcategoriaId,
     billeteraId, tarjetaId, fecha, metodoPago, cantidadCuotas, cuotaInicial, proximoResumen, tasaInteres, isSubmitting,
-    montoPesosDebito, sinTarjeta, primerVencimiento,
+    montoPesosDebito, sinTarjeta, primerVencimiento, presupuestoId, excluirPresupuestos,
   } = state
 
   const billeteraSeleccionada = billeteras.find(b => b.id === billeteraId)
@@ -1202,7 +1178,20 @@ export default function TransaccionModal({
                     />
                   )}
 
-                  {/* En egresos: reintegro o repartir con otros */}
+                  {/* En egresos: presupuesto (manual/exclusión) + reintegro o repartir */}
+                  {tipo === 'egreso' && (
+                    <CampoPresupuestoTransaccion
+                      open={open}
+                      categoriaId={categoriaId}
+                      subcategoriaId={subcategoriaId}
+                      presupuestoId={presupuestoId}
+                      excluirPresupuestos={excluirPresupuestos}
+                      onChange={(pId, excluir) => {
+                        dispatch({ type: 'SET_FIELD', field: 'presupuestoId', value: pId })
+                        dispatch({ type: 'SET_FIELD', field: 'excluirPresupuestos', value: excluir })
+                      }}
+                    />
+                  )}
                   {tipo === 'egreso' && !isCuotaHija && (
                     <ExtrasEgreso
                       tieneReintegro={reintegroHook.tieneReintegro}

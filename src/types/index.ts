@@ -396,6 +396,9 @@ export interface Transaccion {
   /** 7.1: qué parte de una deuda es esta plata (null si no es de una deuda). */
   rol_deuda?: 'pedido' | 'devuelto' | 'prestado' | 'cobrado' | 'costo' | 'perdon' | null
   movimiento_deuda_id?: string | null
+  /** Asignación manual o exclusión de presupuestos */
+  presupuesto_id?: string | null
+  excluir_presupuestos?: boolean
 }
 
 export interface GastoParaVincular {

@@ -151,11 +151,13 @@ describe('VG2: lo que se manda al servidor', () => {
     expect(edicion).toHaveProperty('origen', undefined)
   })
 
-  it('CW.9: una cuota ya anotada solo cambia descripción y categoría', () => {
+  it('CW.9: una cuota ya anotada solo cambia descripción, categoría y presupuesto', () => {
     expect(armarPayloadTransaccion({ ...BASE, isCuotaHija: true })).toEqual({
       descripcion: 'Zapatillas',
       categoria_id: 'cat',
       subcategoria_id: null,
+      presupuesto_id: null,
+      excluir_presupuestos: false,
     })
   })
 

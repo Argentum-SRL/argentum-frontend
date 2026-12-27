@@ -56,12 +56,17 @@ export default function CampoPresupuestoTransaccion({
   }, [presupuestos, categoriaId, subcategoriaId])
 
   const options = useMemo<SelectOption[]>(() => {
+    const nombresAuto = coincidenciasAuto.map((p) => p.nombre).join(', ')
+    const labelAuto = nombresAuto
+      ? `Automático (${nombresAuto})`
+      : 'Automático (sin presupuesto)'
+
     const lista: SelectOption[] = [
       {
         value: VALOR_AUTO,
-        label: 'Automático (según categoría)',
+        label: labelAuto,
         icon: <Sparkles size={15} />,
-        searchText: 'automatico segun categoria',
+        searchText: `automatico segun categoria sin presupuesto ${nombresAuto}`,
       },
     ]
 
@@ -84,7 +89,7 @@ export default function CampoPresupuestoTransaccion({
     })
 
     return lista
-  }, [presupuestos])
+  }, [presupuestos, coincidenciasAuto])
 
   // Si no hay presupuestos creados y tampoco está editando una asignación/exclusión previa, no recargamos el paso
   if (presupuestos.length === 0 && !presupuestoId && !excluirPresupuestos) {
@@ -107,31 +112,23 @@ export default function CampoPresupuestoTransaccion({
     }
   }
 
-  let textoAyuda: string
-  if (excluirPresupuestos) {
-    textoAyuda = 'Este gasto no se va a sumar en ningún presupuesto.'
-  } else if (presupuestoId) {
-    textoAyuda = 'Entra únicamente en el presupuesto elegido, sin depender de la categoría.'
-  } else if (coincidenciasAuto.length > 0) {
-    const nombres = coincidenciasAuto.map((p) => p.nombre).join(', ')
-    textoAyuda = `Por categoría entra automáticamente en: ${nombres}.`
-  } else {
-    textoAyuda = 'No coincide con ningún presupuesto automático; podés elegir uno a mano.'
-  }
-
   return (
-    <div data-modal-block className={styles.fieldWrap}>
-      <SelectInput
-        id="tx-presupuesto"
-        label="Presupuesto"
-        sheetTitle="Asignar a un presupuesto"
-        value={valorActual}
-        onChange={handleSelect}
-        options={options}
-        searchable={presupuestos.length >= 6}
-        searchPlaceholder="Buscar presupuesto..."
-      />
-      <p className={styles.hint}>{textoAyuda}</p>
+    <div data-modal-block className={styles.presupuestoBar}>
+      <label htmlFor="tx-presupuesto" className={styles.inlineLabel}>
+        Presupuesto
+      </label>
+      <div className={styles.selectWrap}>
+        <SelectInput
+          id="tx-presupuesto"
+          size="sm"
+          sheetTitle="Asignar a un presupuesto"
+          value={valorActual}
+          onChange={handleSelect}
+          options={options}
+          searchable={presupuestos.length >= 6}
+          searchPlaceholder="Buscar presupuesto..."
+        />
+      </div>
     </div>
   )
 }

@@ -1,12 +1,23 @@
-.fieldWrap {
+.presupuestoBar {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
 }
 
-.hint {
-  margin: 0;
-  font-size: var(--text-xs, 12px);
-  line-height: 1.4;
+.inlineLabel {
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
   color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+.selectWrap {
+  flex: 1;
+  min-width: 0;
 }

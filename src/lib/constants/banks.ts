@@ -89,7 +89,7 @@ export const BANKS: BankDefinition[] = [
     colorTexto: 'white',
     colorAcento: '#7E00C9',
     colorAcentoDark: '#D08BFF',
-    logoPath: 'prex.svg',
+    logoPath: 'prex.png',
   },
   {
     id: 'paypal',
@@ -144,7 +144,7 @@ export const BANKS: BankDefinition[] = [
     colorTexto: 'white',
     colorAcento: '#6A0DAD',
     colorAcentoDark: '#C084FC',
-    logoPath: 'brubank.svg',
+    logoPath: 'brubank.png',
   },
   {
     id: 'lemon',
@@ -164,7 +164,7 @@ export const BANKS: BankDefinition[] = [
     colorTexto: 'white',
     colorAcento: '#007567',
     colorAcentoDark: '#2DD4BF',
-    logoPath: 'cuantadni.svg',   // nombre real en assets
+    logoPath: 'cuentadni.png',
   },
 
   // ── Bancos tradicionales ───────────────────────────────────────────────────
@@ -209,7 +209,7 @@ export const BANKS: BankDefinition[] = [
     colorTexto: 'white',
     colorAcento: '#0052A3',
     colorAcentoDark: '#60A5FA',
-    logoPath: 'macro.svg',
+    logoPath: 'macro.png',
     gradiente: 'linear-gradient(135deg, #0066CC 0%, #004C99 100%)',
   },
   {
@@ -241,7 +241,7 @@ export const BANKS: BankDefinition[] = [
     colorTexto: 'white',
     colorAcento: '#003DA5',
     colorAcentoDark: '#6EA4F0',
-    logoPath: 'hipotecario.svg',
+    logoPath: 'hipotecario.png',
   },
   {
     id: 'icbc',
@@ -251,7 +251,7 @@ export const BANKS: BankDefinition[] = [
     colorTexto: 'white',
     colorAcento: '#B80F2A',
     colorAcentoDark: '#F87171',
-    logoPath: 'icbc.svg',
+    logoPath: 'icbc.png',
   },
   {
     id: 'hsbc',
@@ -271,7 +271,7 @@ export const BANKS: BankDefinition[] = [
     colorTexto: 'white',
     colorAcento: '#C20024',
     colorAcentoDark: '#FB7185',
-    logoPath: 'supraville.svg',  // nombre real en assets
+    logoPath: 'supervielle.png',
   },
   {
     id: 'bancosantafe',

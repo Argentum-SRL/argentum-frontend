@@ -1,6 +1,7 @@
 import type { Transaccion, Billetera, Subcategoria } from '@/types'
 import { sortBilleteras } from '@/lib/utils/billeteras.utils'
 import { admiteUso } from '@/lib/utils/cuentas.utils'
+import { formatFechaCorta } from '@/utils/format'
 
 export type PasoNumero = 1 | 2 | 3 | 4 | 5
 
@@ -82,6 +83,8 @@ export interface FormState {
   montoPesosDebito: number | null
   /** Para cuántos dólares se eligieron esos pesos: si el monto cambia, dejan de valer */
   montoPesosDeUsd: number | null
+  /** De qué día es el dólar con el que se calcularon; null si se escribieron o son los que se pagaron */
+  montoPesosDeFecha: string | null
   /** VG2: compra en cuotas sin tarjeta; las cuotas salen solas de la cuenta elegida */
   sinTarjeta: boolean
   /** VG2: fecha de la primera cuota sin tarjeta elegida a mano ('' = un mes después de la compra) */
@@ -100,6 +103,7 @@ export type FormAction =
       billeteraInicialId?: string
       tipoInicial?: 'egreso' | 'ingreso'
     }
+  | { type: 'SUGERIR_PESOS'; monto: number | null }
   | { type: 'SET_STEP'; step: 1 | 2 | 3 | 4 | 5; direction: 'forward' | 'back' }
   | { [K in keyof FormState]: { type: 'SET_FIELD'; field: K; value: FormState[K] } }[keyof FormState]
 
@@ -128,6 +132,7 @@ export const initialState: FormState = {
   isSubmitting: false,
   montoPesosDebito: null,
   montoPesosDeUsd: null,
+  montoPesosDeFecha: null,
   sinTarjeta: false,
   primerVencimiento: '',
   presupuestoId: '',
@@ -207,6 +212,10 @@ export function formReducer(state: FormState, action: FormAction): FormState {
           metodoPago: metodoInicial,
         }
       }
+    case 'SUGERIR_PESOS':
+      return {
+        ...state, montoPesosDebito: action.monto, montoPesosDeUsd: state.monto, montoPesosDeFecha: state.fecha,
+      }
     case 'SET_STEP':
       return { ...state, step: action.step, slideDirection: action.direction }
     case 'SET_FIELD':
@@ -214,7 +223,7 @@ export function formReducer(state: FormState, action: FormAction): FormState {
         return { ...state, tarjetaId: action.value, proximoResumen: false }
       }
       if (action.field === 'montoPesosDebito') {
-        return { ...state, montoPesosDebito: action.value, montoPesosDeUsd: state.monto }
+        return { ...state, montoPesosDebito: action.value, montoPesosDeUsd: state.monto, montoPesosDeFecha: null }
       }
       return { ...state, [action.field]: action.value }
     default:
@@ -222,9 +231,37 @@ export function formReducer(state: FormState, action: FormAction): FormState {
   }
 }
 
-/** Pesos que salen por un gasto en dólares, o null si el monto en dólares cambió y hay que calcularlos de nuevo. */
-export function pesosDelDebito(state: Pick<FormState, 'monto' | 'montoPesosDebito' | 'montoPesosDeUsd'>): number | null {
-  return state.montoPesosDeUsd === state.monto ? state.montoPesosDebito : null
+/**
+ * Pesos que salen por un gasto en dólares, o null si hay que calcularlos de nuevo: cambió el monto
+ * en dólares, o cambió el día y los pesos los había calculado la app con el dólar de otro día.
+ */
+export function pesosDelDebito(
+  state: Pick<FormState, 'monto' | 'fecha' | 'montoPesosDebito' | 'montoPesosDeUsd' | 'montoPesosDeFecha'>,
+): number | null {
+  if (state.montoPesosDeUsd !== state.monto) return null
+  if (state.montoPesosDeFecha !== null && state.montoPesosDeFecha !== state.fecha) return null
+  return state.montoPesosDebito
+}
+
+/** De dónde salen los pesos sugeridos: el cambio de ese mismo movimiento o el dólar de ese día. */
+export function textosDelCambio(origen: 'movimiento' | 'dia', fecha: string | undefined, hoy: string = todayLocal()) {
+  const dia = !fecha || fecha >= hoy ? 'de hoy' : `del ${formatFechaCorta(fecha)}`
+  if (origen === 'movimiento') {
+    return {
+      dia,
+      insignia: 'Mismo cambio',
+      titulo: 'Monto calculado con el cambio que ya tenía',
+      aclaracion: 'Los pesos salen del mismo cambio que ya tenía. Podés ajustarlos si en tu banco figura otro valor.',
+    }
+  }
+  return {
+    dia,
+    insignia: 'Sugerido automático',
+    titulo: `Monto calculado según la cotización oficial ${dia}`,
+    aclaracion:
+      `El monto se completó con la cotización estimada ${dia}. ` +
+      'Podés ajustarlo si en tu banco figura otro valor.',
+  }
 }
 
 /** Las clases del módulo de estilos del modal. */

@@ -79,12 +79,18 @@ const transaccionService = {
     montoUsd: number,
     signal?: AbortSignal,
     conPercepcion: boolean = true,
+    fecha?: string,
+    transaccionId?: string,
   ) => {
-    const sufijo = conPercepcion ? '' : '&con_percepcion=false'
-    const response = await api.get<SugerenciaPesosResponse>(
-      `/transacciones/sugerencia-pesos?monto_usd=${montoUsd}${sufijo}`,
-      { signal },
-    )
+    const response = await api.get<SugerenciaPesosResponse>('/transacciones/sugerencia-pesos', {
+      params: {
+        monto_usd: montoUsd,
+        ...(conPercepcion ? {} : { con_percepcion: false }),
+        ...(fecha ? { fecha } : {}),
+        ...(transaccionId ? { transaccion_id: transaccionId } : {}),
+      },
+      signal,
+    })
     return response.data
   },
 

@@ -426,6 +426,8 @@ export interface SugerenciaPesosResponse {
   percepcion: number
   monto_pesos: number | null
   cotizacion_tarjeta: number | null
+  /** "movimiento": el cambio con el que ya se pagó. "dia": el oficial de esa fecha, estimado. */
+  origen?: 'movimiento' | 'dia'
 }
 
 export interface TransferenciaInterna {

@@ -284,7 +284,7 @@ export const AYUDAS: Record<ClaveAyuda, AyudaContenido> = {
     intro:
       'Si pagás algo en dólares con débito o transferencia desde una cuenta ' +
       'en pesos, la app te sugiere cuántos pesos se descontaron: el dólar ' +
-      'oficial de hoy más la percepción, un recargo que suma el banco a ' +
+      'oficial de ese día más la percepción, un recargo que suma el banco a ' +
       'esas compras. Si tu banco te cobró otro monto, cambialo antes de ' +
       'guardar.',
     ejemplo:

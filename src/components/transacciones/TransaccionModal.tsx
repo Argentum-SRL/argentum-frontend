@@ -1255,6 +1255,9 @@ export default function TransaccionModal({
                         descripcion={descripcion}
                         categoriaNombre={categorias.find(c => c.id === categoriaId)?.nombre}
                         conPercepcion={!esPagoResumen(transaccion)}
+                        fecha={fecha}
+                        transaccionId={transaccion?.id}
+                        onSugerirPesos={(val) => dispatch({ type: 'SUGERIR_PESOS', monto: val })}
                         onChangeMontoPesos={(val) => dispatch({ type: 'SET_FIELD', field: 'montoPesosDebito', value: val })}
                         autoFocus={step === 5 && esPunteroFino()}
                       />

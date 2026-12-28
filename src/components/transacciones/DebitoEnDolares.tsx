@@ -3,6 +3,7 @@ import { formatMonto } from '@/utils/format'
 import { TextoConAyuda } from '@/components/ui'
 import { AYUDAS } from '@/data/ayudas'
 import MontoInput from '@/components/ui/MontoInput/MontoInput'
+import { textosDelCambio } from './pasosTransaccion'
 import { useDebitoEnDolares } from './useDebitoEnDolares'
 import styles from './DebitoEnDolares.module.css'
 
@@ -13,6 +14,10 @@ interface DebitoEnDolaresProps {
   descripcion?: string
   categoriaNombre?: string
   conPercepcion?: boolean
+  fecha?: string
+  transaccionId?: string
+  /** Pesos que calculó la app; onChangeMontoPesos son los que escribe la persona */
+  onSugerirPesos: (monto: number | null) => void
   onChangeMontoPesos: (monto: number | null) => void
   autoFocus?: boolean
 }
@@ -22,32 +27,38 @@ export function DebitoEnDolares({
   montoPesos,
   billeteraNombre,
   conPercepcion = true,
+  fecha,
+  transaccionId,
+  onSugerirPesos,
   onChangeMontoPesos,
   autoFocus = false,
 }: DebitoEnDolaresProps) {
   const prevMontoUsdRef = useRef(montoUsd)
 
-  const { cotizacion, cotizacionTarjeta, percepcion, montoPesosSugerido, loading, sinCotizacion } = useDebitoEnDolares({
+  const { cotizacion, cotizacionTarjeta, percepcion, montoPesosSugerido, origen, loading, sinCotizacion } = useDebitoEnDolares({
     montoUsd,
     enabled: Boolean(montoUsd && montoUsd > 0),
     conPercepcion,
+    fecha,
+    transaccionId,
     onMontoPesosCalculado: (sugerido) => {
       // Si el monto USD cambió o si todavía no hay monto en pesos asignado, aplicar sugerido
       if (montoUsd !== prevMontoUsdRef.current || montoPesos === null || montoPesos === 0) {
         prevMontoUsdRef.current = montoUsd
-        onChangeMontoPesos(sugerido)
+        onSugerirPesos(sugerido)
       }
     },
   })
 
   const cotizacionAplicada = conPercepcion ? cotizacionTarjeta : (cotizacion ?? cotizacionTarjeta)
 
+  const cambio = textosDelCambio(origen, fecha)
   const esMontoSugerido =
     montoPesosSugerido != null && montoPesos === montoPesosSugerido
 
   const handleRestablecerSugerido = () => {
     if (montoPesosSugerido != null) {
-      onChangeMontoPesos(montoPesosSugerido)
+      onSugerirPesos(montoPesosSugerido)
     }
   }
 
@@ -72,9 +83,9 @@ export function DebitoEnDolares({
         {montoPesosSugerido != null && (
           <span
             className={esMontoSugerido ? styles.badgeSugerido : styles.badgeModificado}
-            title={esMontoSugerido ? 'Monto calculado según la cotización oficial de hoy' : 'Monto editado manualmente'}
+            title={esMontoSugerido ? cambio.titulo : 'Monto editado manualmente'}
           >
-            {esMontoSugerido ? 'Sugerido automático' : 'Modificado'}
+            {esMontoSugerido ? cambio.insignia : 'Modificado'}
           </span>
         )}
       </div>
@@ -101,7 +112,7 @@ export function DebitoEnDolares({
           {loading ? (
             <div className={styles.loadingRow}>
               <span className={styles.pulseDot} />
-              <span>Calculando cotización estimada de hoy...</span>
+              <span>Calculando cotización estimada {cambio.dia}...</span>
             </div>
           ) : cotizacion != null && cotizacionAplicada != null ? (
             <div className={styles.calcBody}>
@@ -110,9 +121,11 @@ export function DebitoEnDolares({
                   <span>
                     <strong>US$ {montoUsd}</strong> × <strong>{formatMonto(cotizacionAplicada)}</strong>
                   </span>
-                  <span className={styles.formulaTag}>
-                    {conPercepcion ? 'dólar tarjeta' : 'dólar oficial'}
-                  </span>
+                  {origen === 'dia' && (
+                    <span className={styles.formulaTag}>
+                      {conPercepcion ? 'dólar tarjeta' : 'dólar oficial'}
+                    </span>
+                  )}
                 </div>
 
                 {!esMontoSugerido && montoPesosSugerido != null && (
@@ -126,26 +139,27 @@ export function DebitoEnDolares({
                 )}
               </div>
 
-              <div className={styles.rateDetailRow}>
-                {conPercepcion ? (
-                  <span>
-                    Oficial <strong>{formatMonto(cotizacion)}</strong> + <strong>{percepcion}%</strong> de percepción
-                  </span>
-                ) : (
-                  <span>La percepción va aparte, en su propio movimiento.</span>
-                )}
-              </div>
+              {(origen === 'dia' || !conPercepcion) && (
+                <div className={styles.rateDetailRow}>
+                  {conPercepcion ? (
+                    <span>
+                      Oficial <strong>{formatMonto(cotizacion)}</strong> + <strong>{percepcion}%</strong> de percepción
+                    </span>
+                  ) : (
+                    <span>La percepción va aparte, en su propio movimiento.</span>
+                  )}
+                </div>
+              )}
 
               <p className={styles.disclaimerText}>
-                El monto se completó con la cotización estimada de hoy.
-                Podés ajustarlo si en tu banco figura otro valor.
+                {cambio.aclaracion}
               </p>
             </div>
           ) : (
             <div className={styles.fallbackRow}>
               <span>
                 {sinCotizacion
-                  ? 'No se pudo obtener la cotización oficial de hoy. ' +
+                  ? `No se pudo obtener la cotización oficial ${cambio.dia}. ` +
                     'Ingresá el monto que figura en tu homebanking.'
                   : 'Ingresá el importe en pesos que te debitó el banco.'}
               </span>

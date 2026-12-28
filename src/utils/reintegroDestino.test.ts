@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Billetera } from '@/types'
-import { cuentaElegida, cuentasDelReintegro, destinoElegido, destinoRecordado } from './reintegroDestino'
+import { cuentaElegida, cuentasDelReintegro, destinoElegido, destinoRecordado, esReintegroEnPesos } from './reintegroDestino'
 import { armarPayloadReintegro, type EntradaArmarPayloadReintegro } from './reintegroPayload'
 
 const cuentas = [{ id: 'mp' }, { id: 'galicia' }]
@@ -32,6 +32,18 @@ describe('a dónde volvió un reintegro de tarjeta', () => {
     const todas = [b('mp'), b('efectivo', { es_efectivo: true }), b('usd', { moneda: 'USD' }), b('vieja', { estado: 'archivada' }), b('fci', { es_inversion: true })]
     expect(cuentasDelReintegro(todas, 'ARS').map((x) => x.id)).toEqual(['mp', 'efectivo'])
     expect(cuentasDelReintegro(todas, 'USD').map((x) => x.id)).toEqual(['usd'])
+    // Una compra en dólares con tarjeta también puede volver en pesos
+    expect(cuentasDelReintegro(todas, 'USD', null, true).map((x) => x.id)).toEqual(['usd', 'mp', 'efectivo'])
+    expect(cuentasDelReintegro(todas, 'ARS', null, true).map((x) => x.id)).toEqual(['mp', 'efectivo'])
+  })
+
+  it('vuelve en pesos solo una compra en dólares a una cuenta en pesos', () => {
+    const lista = [{ id: 'mp', moneda: 'ARS' as const }, { id: 'usd', moneda: 'USD' as const }]
+    expect(esReintegroEnPesos('USD', 'cuenta', 'mp', lista)).toBe(true)
+    expect(esReintegroEnPesos('USD', 'cuenta', 'usd', lista)).toBe(false)
+    expect(esReintegroEnPesos('USD', 'resumen', 'mp', lista)).toBe(false)
+    expect(esReintegroEnPesos('USD', 'cuenta', null, lista)).toBe(false)
+    expect(esReintegroEnPesos('ARS', 'cuenta', 'mp', lista)).toBe(false)
   })
 })
 

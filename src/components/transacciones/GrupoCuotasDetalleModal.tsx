@@ -26,6 +26,7 @@ import Modal from '@/components/ui/Modal/Modal'
 import GrupoCuotasAvatar from './GrupoCuotasAvatar'
 import ReintegroBloque, { ReintegroSwitchCard } from './ReintegroBloque'
 import { useReintegro } from './useReintegro'
+import { errorReintegro } from '@/utils/reintegroPayload'
 import { sileo } from 'sileo'
 import { textoPagadoEnPesos } from '@/utils/cuentaTarjeta'
 import { getErrorMessage } from '@/utils/errorMessages'
@@ -614,6 +615,14 @@ export default function GrupoCuotasDetalleModal({
                     onSubmit={async (e) => {
                       e.preventDefault()
                       if (savingReintegro || !selectedGrupo.transaccion_padre_id) return
+                      if (reintegroHook.tieneReintegro && errorReintegro(reintegroHook)) {
+                        sileo.error({
+                          title: reintegroHook.enPesos
+                            ? 'Ingresá cuántos pesos te devolvieron.'
+                            : 'Revisá el monto del reintegro.',
+                        })
+                        return
+                      }
                       setSavingReintegro(true)
                       try {
                         await reintegroHook.guardarReintegro(selectedGrupo.transaccion_padre_id)

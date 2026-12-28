@@ -11,7 +11,8 @@ import {
 import { TransferenciaDualAvatar, MontoFit } from '@/components/ui'
 import { resolverBilleterasTransferencia } from '@/lib/utils/transferenciaVisual.utils'
 import MovimientoIconos from './MovimientoIconos'
-import { formatMonto, formatMontoCorto, formatFechaCorta } from '@/utils/format'
+import { formatMonto, formatMontoCorto } from '@/utils/format'
+import { textoReintegro } from '@/utils/textoReintegro'
 import { etiquetaCompraTarjeta } from '@/utils/cuentaTarjeta'
 import { useViewport } from '@/hooks/useViewport'
 import styles from './MovimientoRow.module.css'
@@ -31,10 +32,6 @@ interface MovimientoRowProps {
 
 type MovimientoRowInnerProps = Omit<MovimientoRowProps, 'isMobile'> & {
   isMobile: boolean
-}
-
-function formatDDMM(fechaIso?: string | null): string {
-  return formatFechaCorta(fechaIso)
 }
 
 const MovimientoRowInner = memo(({
@@ -206,14 +203,11 @@ const MovimientoRowInner = memo(({
             />
           </span>
           {!isEspejoReintegro && movimiento.reintegro && (() => {
-            const { monto: rMonto, estado: rEstado, fecha_recibido: rFecha } = movimiento.reintegro
-            const label = rEstado === 'recibido'
-              ? `Te devolvieron ${formatMonto(rMonto, movimiento.moneda)} el ${formatDDMM(rFecha)}`
-              : `Reintegro de ${formatMonto(rMonto, movimiento.moneda)} pendiente`
+            const label = textoReintegro(movimiento.reintegro, movimiento.moneda)
             return (
               <span
                 className={
-                  rEstado === 'recibido'
+                  movimiento.reintegro.estado === 'recibido'
                     ? styles.reintegroIconRecibido
                     : styles.reintegroIconPendiente
                 }

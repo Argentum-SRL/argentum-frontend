@@ -192,7 +192,8 @@ const transaccionService = {
   setReintegro: async (
     id: string,
     data: {
-      monto: number
+      monto?: number
+      monto_pesos?: number
       recibido: boolean
       fecha_recibido?: string
       resumen?: DestinoReintegro

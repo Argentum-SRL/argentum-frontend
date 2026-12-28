@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import type { Billetera, TarjetaCredito } from '@/types'
 import { nombreCuenta } from '@/lib/utils/cuentas.utils'
-import { configInicial, cuentasPagoTarjeta, errorConfig, textoEstado } from './debitoAutomatico'
+import {
+  configInicial, cuentasPagoTarjeta, errorConfig, hayQuePreguntarVencidos, payloadDebito, textoEstado, textosVencidos,
+} from './debitoAutomatico'
 
 function cuenta(id: string, cambios: Partial<Billetera> = {}): Billetera {
   return {
@@ -60,5 +62,33 @@ describe('débito automático de la tarjeta', () => {
     expect(textoEstado(prendida, todas)).toBe(`Se paga sola: el total, desde ${nombreCuenta(galicia)}`)
     expect(textoEstado({ ...prendida, debito_automatico_monto: 'minimo' }, todas)).toBe(`Se paga sola: el mínimo, desde ${nombreCuenta(galicia)}`)
     expect(textoEstado(prendida, [])).toBe('Se paga sola: el total')
+  })
+})
+
+describe('resúmenes que ya habían vencido', () => {
+  const prendida = { debito_automatico: true, debito_automatico_dolares: 'pesos' as const }
+
+  it('pregunta al prenderlo o al empezar a anotar los dólares', () => {
+    expect(hayQuePreguntarVencidos({ debito_automatico: false }, prendida)).toBe(true)
+    expect(hayQuePreguntarVencidos({}, prendida)).toBe(true)
+    expect(hayQuePreguntarVencidos({ ...prendida, debito_automatico_dolares: 'no' }, prendida)).toBe(true)
+    expect(hayQuePreguntarVencidos(prendida, { ...prendida, debito_automatico_dolares: 'dolares' })).toBe(false)
+    expect(hayQuePreguntarVencidos(prendida, { ...prendida, debito_automatico_dolares: 'no' })).toBe(false)
+    expect(hayQuePreguntarVencidos({ debito_automatico: false }, { ...prendida, debito_automatico: false })).toBe(false)
+  })
+
+  it('solo dice que los cobraron si la persona lo dijo', () => {
+    const config = { ...configInicial(visa, todas), debito_automatico: true }
+    const vencidos = [{ vencimiento: '2026-11-10', moneda: 'ARS' as const, monto: 50000 }]
+    expect(payloadDebito(config, true, vencidos, 'cobrados').debito_automatico_vencidos).toBe('cobrados')
+    expect(payloadDebito(config, true, vencidos, null).debito_automatico_vencidos).toBe('pendientes')
+    expect(payloadDebito(config, true, [], 'cobrados')).toEqual(config)
+    expect(payloadDebito(config, false, vencidos, 'cobrados')).toEqual(config)
+    expect(payloadDebito({ ...config, debito_automatico: false }, true, vencidos, 'cobrados')).toEqual({ debito_automatico: false })
+  })
+
+  it('habla de uno o de varios', () => {
+    expect(textosVencidos(1).pregunta).toBe('¿El banco ya te cobró este resumen?')
+    expect(textosVencidos(2).pregunta).toBe('¿El banco ya te cobró estos resúmenes?')
   })
 })

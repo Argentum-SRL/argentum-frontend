@@ -31,6 +31,7 @@ import { debeMostrarLineaSaldo, debeMostrarTarjetaFinDeMes } from '@/utils/finDe
 import { PerfilFinancieroCard } from '@/components/perfil/PerfilFinancieroCard'
 import { BalanceCard } from '@/components/dashboard/BalanceCard'
 import { formatMonto, formatMontoCorto, formatFechaCorta } from '@/utils/format'
+import { textoReintegro } from '@/utils/textoReintegro'
 import { etiquetaCompraTarjeta } from '@/utils/cuentaTarjeta'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { sortBilleteras } from '@/lib/utils/billeteras.utils'
@@ -44,14 +45,6 @@ import PlazosFijosVencidos from '@/components/billeteras/PlazosFijosVencidos'
 import PreguntaDescubierto from '@/components/billeteras/PreguntaDescubierto'
 import DeudasInicio from '@/components/dashboard/DeudasInicio/DeudasInicio'
 import { enlaceDeuda } from '@/utils/deudasTexto'
-
-function formatDDMM(fechaIso?: string | null): string {
-  if (!fechaIso) return ''
-  const clean = fechaIso.split('T')[0]
-  const parts = clean.split('-')
-  if (parts.length < 3) return fechaIso
-  return `${parts[2]}/${parts[1]}`
-}
 
 import MobileGreeting from './MobileGreeting'
 import FacturaPanel from '@/components/facturas/FacturaPanel'
@@ -1019,15 +1012,12 @@ export default function DashboardPage() {
                                   />
                                 </span>
                                 {!isEspejoReintegro && m.reintegro && (() => {
-                                  const { monto: rMonto, estado: rEstado, fecha_recibido: rFecha } = m.reintegro
-                                  const rLabel = rEstado === 'recibido'
-                                    ? `Te devolvieron ${formatMonto(rMonto, m.moneda)} el ${formatDDMM(rFecha)}`
-                                    : `Reintegro de ${formatMonto(rMonto, m.moneda)} pendiente`
+                                  const rLabel = textoReintegro(m.reintegro, m.moneda)
                                   return (
                                     <span
                                       className={styles.dashboardReintegroIcon}
                                       style={{
-                                        color: rEstado === 'recibido' ? 'var(--success)' : 'var(--text-2)',
+                                        color: m.reintegro.estado === 'recibido' ? 'var(--success)' : 'var(--text-2)',
                                       }}
                                       title={rLabel}
                                       aria-label={rLabel}

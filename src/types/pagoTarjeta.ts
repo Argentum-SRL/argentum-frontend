@@ -59,3 +59,12 @@ export interface DebitoAutomaticoConfig {
   debito_automatico_dolares: 'pesos' | 'dolares' | 'no'
   debito_automatico_billetera_usd_id: string | null
 }
+
+/** Resumen vencido sin pagar de una tarjeta al prender o ampliar el débito automático. */
+export interface VencidoSinPagar {
+  vencimiento: string
+  moneda: 'ARS' | 'USD'
+  monto: number
+}
+
+export type RespuestaVencidos = 'cobrados' | 'pendientes'

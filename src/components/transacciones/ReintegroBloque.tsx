@@ -2,16 +2,13 @@ import { useId } from 'react'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import MontoInput from '@/components/ui/MontoInput/MontoInput'
 import { DateInput, Collapsible } from '@/components/ui'
-import { formatFechaCorta, formatMonto } from '@/utils/format'
+import { formatMonto } from '@/utils/format'
+import { textoReintegro } from '@/utils/textoReintegro'
 import { BadgePercent } from '@/components/ui/icons'
 import type { useReintegro } from './useReintegro'
 import ReintegroDestino from './ReintegroDestino'
 import ReintegroResumen from './ReintegroResumen'
 import styles from './ReintegroBloque.module.css'
-
-function formatDDMM(fechaIso?: string | null): string {
-  return formatFechaCorta(fechaIso)
-}
 
 export interface ReintegroSwitchCardProps {
   tieneReintegro: boolean
@@ -112,6 +109,9 @@ export function ReintegroBloque({ reintegro, isEdit, onToggleOff }: ReintegroBlo
     cuentaId,
     setCuentaId,
     cuentas,
+    enPesos,
+    montoPesos,
+    setMontoPesos,
   } = reintegro
 
   const handleToggle = () => {
@@ -143,8 +143,7 @@ export function ReintegroBloque({ reintegro, isEdit, onToggleOff }: ReintegroBlo
             <>
               <div className={styles.recibidoCard}>
                 <span className={styles.recibidoTexto}>
-                  Te devolvieron {formatMonto(reintegroExistente.monto, moneda)} el{' '}
-                  {formatDDMM(reintegroExistente.fecha_recibido)}.
+                  {textoReintegro(reintegroExistente, moneda)}.
                 </span>
                 <button
                   type="button"
@@ -166,6 +165,9 @@ export function ReintegroBloque({ reintegro, isEdit, onToggleOff }: ReintegroBlo
                   onElegirCuenta={setCuentaId}
                   cuentas={cuentas}
                   moneda={moneda}
+                  enPesos={enPesos}
+                  montoPesos={montoPesos}
+                  onMontoPesos={setMontoPesos}
                   disabled={isQuitting}
                 />
               )}
@@ -181,68 +183,70 @@ export function ReintegroBloque({ reintegro, isEdit, onToggleOff }: ReintegroBlo
             </>
           ) : (
             <>
-              {/* ¿Cuánto te devuelven? */}
-              <div className={styles.preguntaGrupo} role="group" aria-labelledby={cuantoLabelId}>
-                <span id={cuantoLabelId} className={styles.preguntaLabel}>¿Cuánto te devuelven?</span>
-                <SegmentedControl<'monto' | 'porcentaje' | 'todo'>
-                  ariaLabel="¿Cuánto te devuelven?"
-                  fullWidth
-                  size="lg"
-                  value={modoMonto}
-                  onChange={setModoMonto}
-                  options={[
-                    { value: 'monto', label: 'Monto' },
-                    { value: 'porcentaje', label: 'Porcentaje' },
-                    { value: 'todo', label: 'Todo' },
-                  ]}
-                />
-                {modoMonto === 'todo' ? (
-                  montoCompra != null && (
-                    <div className={styles.porcentajeWrapper}>
-                      <span className={styles.sonMontoTexto}>
-                        Son{' '}
-                        <strong className={styles.sonMontoValor}>
-                          {formatMonto(montoCompra, moneda)}
-                        </strong>
-                      </span>
-                    </div>
-                  )
-                ) : modoMonto === 'monto' ? (
-                  <MontoInput
-                    value={montoManual}
-                    onChange={setMontoManual}
-                    moneda={moneda}
-                    placeholder="0"
-                    allowDecimals={true}
+              {/* ¿Cuánto te devuelven? (si vuelve en pesos, se ingresa en el bloque de destino) */}
+              <Collapsible open={!enPesos}>
+                <div className={styles.preguntaGrupo} role="group" aria-labelledby={cuantoLabelId}>
+                  <span id={cuantoLabelId} className={styles.preguntaLabel}>¿Cuánto te devuelven?</span>
+                  <SegmentedControl<'monto' | 'porcentaje' | 'todo'>
+                    ariaLabel="¿Cuánto te devuelven?"
+                    fullWidth
+                    size="lg"
+                    value={modoMonto}
+                    onChange={setModoMonto}
+                    options={[
+                      { value: 'monto', label: 'Monto' },
+                      { value: 'porcentaje', label: 'Porcentaje' },
+                      { value: 'todo', label: 'Todo' },
+                    ]}
                   />
-                ) : (
-                  <div className={styles.porcentajeWrapper}>
-                    <input
-                      type="number"
-                      inputMode="decimal"
-                      aria-label="Porcentaje de reintegro"
-                      min={1}
-                      max={100}
-                      value={porcentaje ?? ''}
-                      onChange={(e) => {
-                        const val = e.target.value === '' ? null : Number(e.target.value)
-                        setPorcentaje(val)
-                      }}
-                      onWheel={(e) => e.currentTarget.blur()}
-                      placeholder="Ej: 25"
-                      className={styles.porcentajeInput}
+                  {modoMonto === 'todo' ? (
+                    montoCompra != null && (
+                      <div className={styles.porcentajeWrapper}>
+                        <span className={styles.sonMontoTexto}>
+                          Son{' '}
+                          <strong className={styles.sonMontoValor}>
+                            {formatMonto(montoCompra, moneda)}
+                          </strong>
+                        </span>
+                      </div>
+                    )
+                  ) : modoMonto === 'monto' ? (
+                    <MontoInput
+                      value={montoManual}
+                      onChange={setMontoManual}
+                      moneda={moneda}
+                      placeholder="0"
+                      allowDecimals={true}
                     />
-                    {montoCalculadoPorcentaje != null && (
-                      <span className={styles.sonMontoTexto}>
-                        Son{' '}
-                        <strong className={styles.sonMontoValor}>
-                          {formatMonto(montoCalculadoPorcentaje, moneda)}
-                        </strong>
-                      </span>
-                    )}
-                  </div>
-                )}
-              </div>
+                  ) : (
+                    <div className={styles.porcentajeWrapper}>
+                      <input
+                        type="number"
+                        inputMode="decimal"
+                        aria-label="Porcentaje de reintegro"
+                        min={1}
+                        max={100}
+                        value={porcentaje ?? ''}
+                        onChange={(e) => {
+                          const val = e.target.value === '' ? null : Number(e.target.value)
+                          setPorcentaje(val)
+                        }}
+                        onWheel={(e) => e.currentTarget.blur()}
+                        placeholder="Ej: 25"
+                        className={styles.porcentajeInput}
+                      />
+                      {montoCalculadoPorcentaje != null && (
+                        <span className={styles.sonMontoTexto}>
+                          Son{' '}
+                          <strong className={styles.sonMontoValor}>
+                            {formatMonto(montoCalculadoPorcentaje, moneda)}
+                          </strong>
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </Collapsible>
 
               {/* ¿Ya te lo devolvieron? */}
               <div className={styles.preguntaGrupo} role="group" aria-labelledby={recibidoLabelId}>
@@ -281,6 +285,9 @@ export function ReintegroBloque({ reintegro, isEdit, onToggleOff }: ReintegroBlo
                   onElegirCuenta={setCuentaId}
                   cuentas={cuentas}
                   moneda={moneda}
+                  enPesos={enPesos}
+                  montoPesos={montoPesos}
+                  onMontoPesos={setMontoPesos}
                 />
               )}
 

@@ -116,7 +116,7 @@ export const PagarResumenModal: React.FC<PagarResumenModalProps> = ({
     )
   }, [billeteras])
 
-  const [prevIsOpen, setPrevIsOpen] = useState(isOpen)
+  const [prevIsOpen, setPrevIsOpen] = useState(false)
   if (isOpen !== prevIsOpen) {
     setPrevIsOpen(isOpen)
     if (isOpen) {

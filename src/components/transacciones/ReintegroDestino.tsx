@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import type { Billetera } from '@/types'
 import { SelectInput } from '@/components/ui'
+import MontoInput from '@/components/ui/MontoInput/MontoInput'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import { nombreCuenta } from '@/lib/utils/cuentas.utils'
 import type { DestinoPlata } from '@/utils/reintegroDestino'
@@ -13,6 +14,9 @@ export interface ReintegroDestinoProps {
   onElegirCuenta: (cuentaId: string | null) => void
   cuentas: Billetera[]
   moneda: 'ARS' | 'USD'
+  enPesos: boolean
+  montoPesos: number | null
+  onMontoPesos: (valor: number | null) => void
   disabled?: boolean
 }
 
@@ -24,10 +28,14 @@ export function ReintegroDestino({
   onElegirCuenta,
   cuentas,
   moneda,
+  enPesos,
+  montoPesos,
+  onMontoPesos,
   disabled = false,
 }: ReintegroDestinoProps) {
   const uid = useId()
   const labelId = `${uid}-destino`
+  const montoPesosId = `${uid}-monto-pesos`
 
   return (
     <div className={styles.preguntaGrupo} role="group" aria-labelledby={labelId}>
@@ -48,21 +56,39 @@ export function ReintegroDestino({
 
       {destino === 'cuenta' &&
         (cuentas.length > 0 ? (
-          <SelectInput
-            id={`${uid}-cuenta`}
-            label="¿A qué cuenta?"
-            value={cuentaId ?? ''}
-            onChange={(val) => onElegirCuenta(val || null)}
-            options={cuentas.map((b) => ({
-              value: b.id,
-              label: nombreCuenta(b),
-            }))}
-            disabled={disabled}
-          />
+          <>
+            <SelectInput
+              id={`${uid}-cuenta`}
+              label="¿A qué cuenta?"
+              value={cuentaId ?? ''}
+              onChange={(val) => onElegirCuenta(val || null)}
+              options={cuentas.map((b) => ({
+                value: b.id,
+                label: nombreCuenta(b),
+              }))}
+              disabled={disabled}
+            />
+            {enPesos && (
+              <div className={styles.preguntaGrupo}>
+                <label htmlFor={montoPesosId} className={styles.preguntaLabel}>
+                  ¿Cuántos pesos te devolvieron?
+                </label>
+                <MontoInput
+                  id={montoPesosId}
+                  value={montoPesos}
+                  onChange={onMontoPesos}
+                  moneda="ARS"
+                  placeholder="0"
+                  allowDecimals={true}
+                  disabled={disabled}
+                />
+              </div>
+            )}
+          </>
         ) : (
           <p className={styles.resumenTexto}>
             {moneda === 'USD'
-              ? 'No tenés cuentas en dólares.'
+              ? 'No tenés cuentas para elegir.'
               : 'No tenés cuentas en pesos.'}
           </p>
         ))}

@@ -1,6 +1,6 @@
 import type { RestoCategoriasItem } from './resumenes'
 import type { CamposDeBilleteraCuenta } from './cuentas'
-import type { DebitoAutomaticoConfig } from './pagoTarjeta'
+import type { DebitoAutomaticoConfig, RespuestaVencidos } from './pagoTarjeta'
 
 export * from './pagoTarjeta'
 
@@ -424,6 +424,8 @@ export interface ReintegroInfo {
   fecha_recibido: string | null
   destino?: 'resumen' | 'cuenta' | null
   billetera_id?: string | null
+  moneda?: 'ARS' | 'USD' | null
+  monto_pesos?: number | null
 }
 
 export interface SugerenciaPesosResponse {
@@ -835,6 +837,7 @@ export interface TarjetaCreditoCreate extends Partial<DebitoAutomaticoConfig> {
   moneda: string
   percepcion_moneda_extranjera?: number
   color?: string
+  debito_automatico_vencidos?: RespuestaVencidos
 }
 
 export interface PresupuestoCategoriaResponse {

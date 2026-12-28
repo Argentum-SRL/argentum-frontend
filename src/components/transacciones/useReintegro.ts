@@ -8,6 +8,7 @@ import {
   cuentasDelReintegro,
   destinoElegido,
   destinoRecordado,
+  esReintegroEnPesos,
   type DestinoPlata,
 } from '@/utils/reintegroDestino'
 import { armarPayloadReintegro } from '@/utils/reintegroPayload'
@@ -53,6 +54,9 @@ export function useReintegro({
   const [tieneReintegro, setTieneReintegro] = useState<boolean>(teniaReintegroInicial)
   const [modoMonto, setModoMonto] = useState<'monto' | 'porcentaje' | 'todo'>('monto')
   const [montoManual, setMontoManual] = useState<number | null>(reintegroExistente?.monto ?? null)
+  const [montoPesos, setMontoPesos] = useState<number | null>(
+    reintegroExistente?.monto_pesos ?? null
+  )
   const [porcentaje, setPorcentaje] = useState<number | null>(null)
   const [yaRecibido, setYaRecibido] = useState<boolean>(
     reintegroExistente ? reintegroExistente.estado === 'recibido' : true
@@ -80,6 +84,7 @@ export function useReintegro({
     setTieneReintegro(Boolean(r))
     setModoMonto('monto')
     setMontoManual(r?.monto ?? null)
+    setMontoPesos(r?.monto_pesos ?? null)
     setPorcentaje(null)
     setYaRecibido(r ? r.estado === 'recibido' : true)
     setFechaRecibido(r?.fecha_recibido || todayLocal())
@@ -151,13 +156,17 @@ export function useReintegro({
     !quitado && reintegroExistente?.estado === 'recibido'
       ? (reintegroExistente.billetera_id ?? null)
       : null
+  const montoPesosActual: number | null =
+    !quitado && reintegroExistente?.estado === 'recibido'
+      ? (reintegroExistente.monto_pesos ?? null)
+      : null
 
   const recordadoActivo =
     recordado && recordado.tarjetaId === tarjetaIdActiva ? recordado : null
 
   const cuentas = useMemo(
-    () => cuentasDelReintegro(billeteras, moneda, cuentaActualReintegro),
-    [billeteras, moneda, cuentaActualReintegro]
+    () => cuentasDelReintegro(billeteras, moneda, cuentaActualReintegro, conDestino),
+    [billeteras, moneda, cuentaActualReintegro, conDestino]
   )
 
   const destino = destinoElegido(
@@ -184,6 +193,11 @@ export function useReintegro({
 
   const isCompraRecibida = isCompraRecibidaInicial && tieneReintegro
 
+  const enPesos =
+    (yaRecibido || isCompraRecibida) &&
+    conDestino &&
+    esReintegroEnPesos(moneda, destino, cuentaId, cuentas)
+
   const debeGuardarReintegro = teniaReintegroInicial || tieneReintegro
 
   const quitarReintegroInmediato = useCallback(async () => {
@@ -198,6 +212,7 @@ export function useReintegro({
     setQuitado(true)
     setTieneReintegro(false)
     setMontoManual(null)
+    setMontoPesos(null)
     setPorcentaje(null)
     setOpcionesResumen(null)
     setResumenElegido(null)
@@ -228,6 +243,9 @@ export function useReintegro({
       cuentaId,
       destinoActual: destinoActualReintegro,
       cuentaActual: cuentaActualReintegro,
+      enPesos,
+      montoPesos,
+      montoPesosActual,
     })
 
     if (res.accion === 'quitar') {
@@ -255,6 +273,9 @@ export function useReintegro({
     cuentaId,
     destinoActualReintegro,
     cuentaActualReintegro,
+    enPesos,
+    montoPesos,
+    montoPesosActual,
   ])
 
   return {
@@ -289,5 +310,8 @@ export function useReintegro({
     cuentaId,
     setCuentaId: setCuentaManual,
     cuentas,
+    enPesos,
+    montoPesos,
+    setMontoPesos,
   }
 }

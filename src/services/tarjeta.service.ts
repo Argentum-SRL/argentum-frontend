@@ -1,5 +1,5 @@
 import api, { encabezadoClave } from './api'
-import type { TarjetaCredito, TarjetaCreditoCreate, ResumenTarjeta, PresionFuturaData, PagarTarjetaPayload, SimularPesificacionResponse, ResultadoPagoTarjeta, ResumenDeCompraResponse, DeudaPendienteTarjeta } from '@/types'
+import type { TarjetaCredito, TarjetaCreditoCreate, ResumenTarjeta, PresionFuturaData, PagarTarjetaPayload, SimularPesificacionResponse, ResultadoPagoTarjeta, ResumenDeCompraResponse, DeudaPendienteTarjeta, VencidoSinPagar } from '@/types'
 
 const tarjetaService = {
   getTarjetas: async (signal?: AbortSignal): Promise<TarjetaCredito[]> => {
@@ -21,6 +21,18 @@ const tarjetaService = {
 
   getDeudaPendiente: async (id: string, signal?: AbortSignal): Promise<DeudaPendienteTarjeta> => {
     const { data } = await api.get<DeudaPendienteTarjeta>(`/tarjetas/${id}/deuda-pendiente`, { signal })
+    return data
+  },
+
+  getVencidosSinPagar: async (
+    id: string,
+    dolares: 'pesos' | 'dolares' | 'no',
+    signal?: AbortSignal,
+  ): Promise<VencidoSinPagar[]> => {
+    const { data } = await api.get<VencidoSinPagar[]>(`/tarjetas/${id}/vencidos-sin-pagar`, {
+      params: { dolares },
+      signal,
+    })
     return data
   },
 

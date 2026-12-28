@@ -39,16 +39,31 @@ export function cuentaElegida(
   return cuentas[0]?.id ?? null
 }
 
-/** Cuentas activas de la misma moneda que pueden recibir el reintegro, sin inversiones. */
+/** Cuentas activas que pueden recibir el reintegro, sin inversiones. */
 export function cuentasDelReintegro(
   billeteras: Billetera[],
   moneda: 'ARS' | 'USD',
   guardadaId?: string | null,
+  conPesos = false,
 ): Billetera[] {
-  return cuentasPara(billeteras, 'ingreso', guardadaId).filter(
-    (b) =>
-      b.estado === 'activa' &&
-      b.moneda === moneda &&
-      tipoDeCuenta(b) !== 'inversion',
+  const elegibles = cuentasPara(billeteras, 'ingreso', guardadaId).filter(
+    (b) => b.estado === 'activa' && tipoDeCuenta(b) !== 'inversion',
   )
+  const deMoneda = elegibles.filter((b) => b.moneda === moneda)
+  if (moneda === 'USD' && conPesos) {
+    return [...deMoneda, ...elegibles.filter((b) => b.moneda === 'ARS')]
+  }
+  return deMoneda
+}
+
+/** Indica si una compra en dólares recibe el reintegro en una cuenta en pesos. */
+export function esReintegroEnPesos(
+  moneda: 'ARS' | 'USD',
+  destino: DestinoPlata | null | undefined,
+  cuentaId: string | null | undefined,
+  cuentas: Pick<Billetera, 'id' | 'moneda'>[],
+): boolean {
+  if (moneda !== 'USD' || destino !== 'cuenta' || !cuentaId) return false
+  const cuenta = cuentas.find((c) => c.id === cuentaId)
+  return cuenta?.moneda === 'ARS'
 }

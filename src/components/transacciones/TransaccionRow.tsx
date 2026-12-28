@@ -10,15 +10,12 @@ import type { Transaccion, Billetera, Categoria } from '@/types'
 import MovimientoAvatar from '@/components/ui/MovimientoAvatar'
 import { IconButton, MontoFit } from '@/components/ui'
 import MovimientoIconos from './MovimientoIconos'
-import { formatFechaCorta, formatMonto, formatMontoCorto } from '@/utils/format'
+import { formatMonto, formatMontoCorto } from '@/utils/format'
+import { textoReintegro } from '@/utils/textoReintegro'
 import { getBankById, findBankByNombre, getBankLogoUrl } from '@/lib/utils/billeteras.utils'
 import { useViewport } from '@/hooks/useViewport'
 import styles from './TransaccionRow.module.css'
 import { nombreCuenta } from '@/lib/utils/cuentas.utils'
-
-function formatDDMM(fechaIso?: string | null): string {
-  return formatFechaCorta(fechaIso)
-}
 
 interface TransaccionRowProps {
   transaccion: Transaccion
@@ -235,14 +232,11 @@ const TransaccionRowInner = memo(({
                 <MontoFit completo={amountCompleto} corto={amountCorto} />
               </span>
               {!isEspejoReintegro && transaccion.reintegro && (() => {
-                const { monto: rMonto, estado: rEstado, fecha_recibido: rFecha } = transaccion.reintegro
-                const label = rEstado === 'recibido'
-                  ? `Te devolvieron ${formatMonto(rMonto, transaccion.moneda)} el ${formatDDMM(rFecha)}`
-                  : `Reintegro de ${formatMonto(rMonto, transaccion.moneda)} pendiente`
+                const label = textoReintegro(transaccion.reintegro, transaccion.moneda)
                 return (
                   <span
                     className={
-                      rEstado === 'recibido'
+                      transaccion.reintegro.estado === 'recibido'
                         ? styles.reintegroIconRecibido
                         : styles.reintegroIconPendiente
                     }

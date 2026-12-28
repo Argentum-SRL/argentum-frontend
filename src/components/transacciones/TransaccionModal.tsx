@@ -57,6 +57,7 @@ import { cuentaEnPesosDeUnMovimientoEnDolares, cuentasParaElegir } from './cuent
 import { esPagoResumen } from './pagoResumen'
 import { usePagoResumen } from './usePagoResumen'
 import { useReintegro } from './useReintegro'
+import { errorReintegro } from '@/utils/reintegroPayload'
 import QueEsEstaPlataBloque from './QueEsEstaPlataBloque'
 import { useQueEsEstaPlata } from './useQueEsEstaPlata'
 import { useEliminarTransaccion } from './useEliminarTransaccion'
@@ -484,13 +485,9 @@ export default function TransaccionModal({
         return
       }
     } else if (step === 4 && reintegroHook.tieneReintegro) {
-      const mR = reintegroHook.montoFinal
-      if (!mR || mR <= 0) {
-        fallarCampo('reintegro', 'Ingresá el monto o el porcentaje del reintegro.')
-        return
-      }
-      if (monto && mR > Number(monto)) {
-        fallarCampo('reintegro', 'El reintegro no puede ser más que la compra.')
+      const errReintegro = errorReintegro(reintegroHook)
+      if (errReintegro) {
+        fallarCampo('reintegro', errReintegro)
         return
       }
     }
@@ -536,13 +533,9 @@ export default function TransaccionModal({
       }
     }
     if (tipo === 'egreso' && !isCuotaHija && reintegroHook.tieneReintegro) {
-      const mR = reintegroHook.montoFinal
-      if (!mR || mR <= 0) {
-        fallarCampo('reintegro', 'Ingresá el monto o el porcentaje del reintegro.')
-        return
-      }
-      if (monto && mR > Number(monto)) {
-        fallarCampo('reintegro', 'El reintegro no puede ser más que la compra.')
+      const errReintegro = errorReintegro(reintegroHook)
+      if (errReintegro) {
+        fallarCampo('reintegro', errReintegro)
         return
       }
     }

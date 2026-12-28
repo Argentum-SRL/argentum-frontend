@@ -23,10 +23,14 @@ export interface EntradaArmarPayloadReintegro {
   cuentaId?: string | null
   destinoActual?: DestinoPlata | null
   cuentaActual?: string | null
+  enPesos?: boolean
+  montoPesos?: number | null
+  montoPesosActual?: number | null
 }
 
 export interface PayloadReintegro {
-  monto: number
+  monto?: number
+  monto_pesos?: number
   recibido: boolean
   fecha_recibido?: string
   resumen?: DestinoReintegro
@@ -70,6 +74,9 @@ export function armarPayloadReintegro(
     cuentaId,
     destinoActual,
     cuentaActual,
+    enPesos,
+    montoPesos,
+    montoPesosActual,
   } = entrada
 
   if (!tieneReintegro) {
@@ -97,7 +104,7 @@ export function armarPayloadReintegro(
   const resumenParaEnviar: DestinoReintegro | null =
     conDestino && destino === 'cuenta' ? null : resumenCambiado
 
-  // Si ya era una compra recibida y no se quitó, guarda si cambió resumen, destino o cuenta
+  // Si ya era una compra recibida y no se quitó, guarda si cambió resumen, destino, cuenta o pesos
   if (isCompraRecibidaInicial) {
     const destinoBase: DestinoPlata = destinoActual ?? 'resumen'
     const cambioDestino =
@@ -106,16 +113,27 @@ export function armarPayloadReintegro(
       destinoValido === 'cuenta' &&
       Boolean(cuentaId) &&
       cuentaId !== (cuentaActual ?? null)
+    const cambioMontoPesos =
+      Boolean(enPesos) && (montoPesos ?? null) !== (montoPesosActual ?? null)
 
     if (
-      (resumenParaEnviar || cambioDestino || cambioCuenta) &&
+      (resumenParaEnviar || cambioDestino || cambioCuenta || cambioMontoPesos) &&
       reintegroExistente
     ) {
-      const payload: PayloadReintegro = {
-        monto: reintegroExistente.monto,
-        recibido: true,
-        fecha_recibido: reintegroExistente.fecha_recibido ?? hoy,
+      if (enPesos && (!montoPesos || montoPesos <= 0)) {
+        return { accion: 'nada' }
       }
+      const payload: PayloadReintegro = enPesos
+        ? {
+            monto_pesos: montoPesos!,
+            recibido: true,
+            fecha_recibido: reintegroExistente.fecha_recibido ?? hoy,
+          }
+        : {
+            monto: reintegroExistente.monto,
+            recibido: true,
+            fecha_recibido: reintegroExistente.fecha_recibido ?? hoy,
+          }
       if (destinoValido) {
         payload.destino = destinoValido
         if (destinoValido === 'cuenta' && cuentaId) {
@@ -133,17 +151,24 @@ export function armarPayloadReintegro(
     return { accion: 'nada' }
   }
 
-  const monto =
-    modoMonto === 'todo'
-      ? montoCompra
-      : modoMonto === 'monto'
-        ? montoManual
-        : montoCompra && porcentaje && porcentaje > 0
-          ? montoDesdePorcentaje(montoCompra, porcentaje)
-          : null
+  let monto: number | null = null
+  if (enPesos) {
+    if (!montoPesos || montoPesos <= 0) {
+      return { accion: 'nada' }
+    }
+  } else {
+    monto =
+      modoMonto === 'todo'
+        ? montoCompra
+        : modoMonto === 'monto'
+          ? montoManual
+          : montoCompra && porcentaje && porcentaje > 0
+            ? montoDesdePorcentaje(montoCompra, porcentaje)
+            : null
 
-  if (!monto || monto <= 0) {
-    return { accion: 'nada' }
+    if (!monto || monto <= 0) {
+      return { accion: 'nada' }
+    }
   }
 
   let fRecibido: string | undefined = undefined
@@ -157,10 +182,15 @@ export function armarPayloadReintegro(
     }
   }
 
-  const payload: PayloadReintegro = {
-    monto,
-    recibido: yaRecibido,
-  }
+  const payload: PayloadReintegro = enPesos
+    ? {
+        monto_pesos: montoPesos!,
+        recibido: yaRecibido,
+      }
+    : {
+        monto: monto!,
+        recibido: yaRecibido,
+      }
 
   if (fRecibido !== undefined) {
     payload.fecha_recibido = fRecibido
@@ -184,3 +214,22 @@ export function armarPayloadReintegro(
   }
 }
 
+
+/** Qué falta o está mal en el monto del reintegro antes de guardarlo; null si está bien. */
+export function errorReintegro(reintegro: {
+  enPesos: boolean
+  montoPesos: number | null
+  montoFinal: number | null
+  montoCompra: number | null
+}): string | null {
+  const monto = reintegro.enPesos ? reintegro.montoPesos : reintegro.montoFinal
+  if (!monto || monto <= 0) {
+    return reintegro.enPesos
+      ? 'Ingresá cuántos pesos te devolvieron.'
+      : 'Ingresá el monto o el porcentaje del reintegro.'
+  }
+  if (!reintegro.enPesos && reintegro.montoCompra && monto > Number(reintegro.montoCompra)) {
+    return 'El reintegro no puede ser más que la compra.'
+  }
+  return null
+}

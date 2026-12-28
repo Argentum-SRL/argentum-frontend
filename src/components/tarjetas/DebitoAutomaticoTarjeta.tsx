@@ -1,6 +1,12 @@
-import React, { useId, useMemo, useState } from 'react'
+import React, { useEffect, useId, useMemo, useState } from 'react'
 import { sileo } from 'sileo'
-import type { Billetera, DebitoAutomaticoConfig, TarjetaCredito } from '@/types'
+import type {
+  Billetera,
+  DebitoAutomaticoConfig,
+  RespuestaVencidos,
+  TarjetaCredito,
+  VencidoSinPagar,
+} from '@/types'
 import {
   Button,
   Collapsible,
@@ -11,14 +17,20 @@ import {
   Switch,
 } from '@/components/ui'
 import { nombreCuenta } from '@/lib/utils/cuentas.utils'
+import { invalidateBilleteras } from '@/services/billetera.service'
+import { invalidateResumen } from '@/services/dashboard.service'
+import { invalidatePresupuestos } from '@/services/presupuesto.service'
 import tarjetaService from '@/services/tarjeta.service'
 import { getErrorMessage } from '@/utils/errorMessages'
 import {
   configInicial,
   cuentasPagoTarjeta,
   errorConfig,
+  hayQuePreguntarVencidos,
+  payloadDebito,
   textoEstado,
 } from './debitoAutomatico'
+import VencidosSinPagar from './VencidosSinPagar'
 import styles from './DebitoAutomaticoTarjeta.module.css'
 
 export interface DebitoAutomaticoTarjetaProps {
@@ -54,6 +66,9 @@ const DebitoAutomaticoTarjeta: React.FC<DebitoAutomaticoTarjetaProps> = ({
   )
   const [errores, setErrores] = useState<Record<string, string>>({})
   const [guardando, setGuardando] = useState(false)
+  const [vencidos, setVencidos] = useState<VencidoSinPagar[]>([])
+  const [respuestaVencidos, setRespuestaVencidos] =
+    useState<RespuestaVencidos | null>(null)
 
   // Reinicia el formulario al abrir el modal con los datos vigentes de la tarjeta.
   const [prevAbierto, setPrevAbierto] = useState(abierto)
@@ -63,8 +78,39 @@ const DebitoAutomaticoTarjeta: React.FC<DebitoAutomaticoTarjetaProps> = ({
       setConfig(configInicial(tarjeta, billeteras))
       setErrores({})
       setGuardando(false)
+      setVencidos([])
+      setRespuestaVencidos(null)
     }
   }
+
+  const preguntarVencidos = hayQuePreguntarVencidos(tarjeta, config)
+
+  // Consulta resúmenes vencidos sin pagar al prender o ampliar el débito automático.
+  useEffect(() => {
+    if (!abierto || !preguntarVencidos) return
+    const controller = new AbortController()
+    tarjetaService
+      .getVencidosSinPagar(
+        tarjeta.id,
+        config.debito_automatico_dolares,
+        controller.signal,
+      )
+      .then((lista) => {
+        if (!controller.signal.aborted) {
+          setVencidos(lista)
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setVencidos([])
+        }
+      })
+    return () => {
+      controller.abort()
+    }
+  }, [abierto, preguntarVencidos, tarjeta.id, config.debito_automatico_dolares])
+
+  const vencidosActivos = preguntarVencidos ? vencidos : []
 
   const cuentasPesos = useMemo(
     () =>
@@ -103,10 +149,18 @@ const DebitoAutomaticoTarjeta: React.FC<DebitoAutomaticoTarjetaProps> = ({
     setGuardando(true)
     setErrores({})
     try {
-      const payload = config.debito_automatico
-        ? config
-        : { debito_automatico: false }
+      const payload = payloadDebito(
+        config,
+        preguntarVencidos,
+        vencidosActivos,
+        respuestaVencidos,
+      )
       await tarjetaService.updateTarjeta(tarjeta.id, payload)
+      if (payload.debito_automatico_vencidos === 'cobrados') {
+        invalidateBilleteras()
+        invalidateResumen()
+        invalidatePresupuestos()
+      }
       const estabaPrendido = Boolean(tarjeta.debito_automatico)
       const tituloExito = !config.debito_automatico
         ? 'Débito automático apagado.'
@@ -328,6 +382,13 @@ const DebitoAutomaticoTarjeta: React.FC<DebitoAutomaticoTarjetaProps> = ({
                   </div>
                 )}
               </div>
+
+              <VencidosSinPagar
+                vencidos={vencidosActivos}
+                respuesta={respuestaVencidos}
+                onResponder={setRespuestaVencidos}
+                disabled={guardando}
+              />
             </div>
           </Collapsible>
         </div>

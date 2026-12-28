@@ -205,6 +205,7 @@ const EXCEPCIONES: ReadonlyArray<readonly [string, string, CategoriaChica]> = [
   ['components/tools/ToolsComponents.parte2.css', '.contextStatLabel', 'eyebrow'],
   ['components/tools/ToolsComponents.parte3.css', '.tooltipLabel', 'grafico'],
   ['components/tools/ToolsComponents.parte3.css', '.badge', 'chip-badge'],
+  ['components/transacciones/CampoPresupuestoTransaccion.module.css', '.inlineLabel', 'eyebrow'],
   ['components/transacciones/DebitoEnDolares.module.css', '.fieldLabel', 'eyebrow'],
   ['components/transacciones/DebitoEnDolares.module.css', '.badgeSugerido', 'chip-badge'],
   ['components/transacciones/DebitoEnDolares.module.css', '.badgeModificado', 'chip-badge'],

@@ -8,6 +8,7 @@ import { getErrorMessage } from '@/utils/errorMessages'
 import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
 import fieldStyles from '@/components/ui/Field/Field.module.css'
 import grupoCuotasService from '@/services/grupoCuotas.service'
+import CampoPresupuestoTransaccion from './CampoPresupuestoTransaccion'
 import PrecioContadoCampo from './PrecioContadoCampo'
 import {
   CreditCard,
@@ -51,6 +52,9 @@ export interface GrupoCuotasEditarModalProps {
   setEditCategoriaId: (id: string) => void
   editSubcategoriaId: string
   setEditSubcategoriaId: (id: string) => void
+  editPresupuestoId: string
+  editExcluirPresupuestos: boolean
+  setEditPresupuesto: (presupuestoId: string, excluir: boolean) => void
   saving: boolean
   goEditStep1: () => void
   goEditStep2: (e?: React.FormEvent) => void
@@ -86,6 +90,9 @@ export default function GrupoCuotasEditarModal({
   setEditCategoriaId,
   editSubcategoriaId,
   setEditSubcategoriaId,
+  editPresupuestoId,
+  editExcluirPresupuestos,
+  setEditPresupuesto,
   saving,
   goEditStep1,
   goEditStep2,
@@ -510,7 +517,18 @@ export default function GrupoCuotasEditarModal({
                         />
                       </div>
 
-                      {/* Bloque 3: Precio contado */}
+                      {/* Bloque 3: Presupuesto (mismo campo que al cargar la compra) */}
+                      <CampoPresupuestoTransaccion
+                        id="edit-cuota-presupuesto"
+                        open={!!editingGrupo}
+                        categoriaId={editCategoriaId}
+                        subcategoriaId={editSubcategoriaId}
+                        presupuestoId={editPresupuestoId}
+                        excluirPresupuestos={editExcluirPresupuestos}
+                        onChange={setEditPresupuesto}
+                      />
+
+                      {/* Bloque 4: Precio contado */}
                       <div data-modal-block>
                         <PrecioContadoCampo
                           id="edit-cuota-precio-contado"

@@ -43,6 +43,7 @@ import GrupoCuotasAvatar from './GrupoCuotasAvatar'
 import GrupoCuotasDetalleModal from './GrupoCuotasDetalleModal'
 import GrupoCuotasEditarModal from './GrupoCuotasEditarModal'
 import { cuentasPara } from '@/lib/utils/cuentas.utils'
+import { cambiosMontoYPresupuesto } from './cambiosGrupoCuotas'
 import { textoConfirmarSinTarjeta } from './payloadTransaccion'
 
 interface GruposCuotasTabProps {
@@ -71,6 +72,7 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
   const [editMonto, setEditMonto] = useState<number | null>(null)
   const [editCategoriaId, setEditCategoriaId] = useState('')
   const [editSubcategoriaId, setEditSubcategoriaId] = useState('')
+  const [editPresupuesto, setEditPresupuesto] = useState({ id: '', excluir: false })
   const [saving, setSaving] = useState(false)
 
   // States for the 2-slide Detail & Prepay modal
@@ -306,6 +308,7 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
     setEditMonto(grupo.monto_total)
     setEditCategoriaId(grupo.categoria_id || '')
     setEditSubcategoriaId(grupo.subcategoria_id || '')
+    setEditPresupuesto({ id: grupo.presupuesto_id || '', excluir: Boolean(grupo.excluir_presupuestos) })
 
     const matchingTarjeta = tarjetas.find(t => t.nombre === grupo.tarjeta_nombre)
     setEditTarjetaId(matchingTarjeta ? matchingTarjeta.id : (tarjetas[0]?.id || ''))
@@ -529,8 +532,8 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
       setSaving(true)
       try {
         const payload: GrupoCuotasUpdate = {
+          ...cambiosMontoYPresupuesto(editingGrupo, editMonto, editPresupuesto),
           descripcion: editDesc.trim(),
-          monto_total_nuevo: editMonto,
           categoria_id: editCategoriaId || null,
           subcategoria_id: editSubcategoriaId || null
         }
@@ -1104,6 +1107,9 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
         setEditFechaTouched={setEditFechaTouched}
         categorias={categorias}
         editCategoriaId={editCategoriaId}
+        editPresupuestoId={editPresupuesto.id}
+        editExcluirPresupuestos={editPresupuesto.excluir}
+        setEditPresupuesto={(id, excluir) => setEditPresupuesto({ id, excluir })}
         setEditCategoriaId={setEditCategoriaId}
         editSubcategoriaId={editSubcategoriaId}
         setEditSubcategoriaId={setEditSubcategoriaId}

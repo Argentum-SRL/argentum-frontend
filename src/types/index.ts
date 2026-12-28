@@ -1096,6 +1096,9 @@ export interface GrupoCuotasResumen {
   estado: 'activo' | 'cancelado' | 'completado'
   categoria_id?: string | null
   subcategoria_id?: string | null
+  /** Presupuesto elegido a mano para la compra, o si queda afuera de todos */
+  presupuesto_id?: string | null
+  excluir_presupuestos?: boolean
   suscripcion_id?: string | null
   reintegro?: ReintegroInfo | null
   precio_contado?: number | null
@@ -1113,6 +1116,9 @@ export interface GrupoCuotasUpdate {
   /** VD: compra sin tarjeta; día en que sale la próxima cuota (las siguientes, una por mes) */
   proxima_cuota?: string | null
   precio_contado?: number | null
+  /** Van siempre juntos; sin mandarlos, el presupuesto no cambia */
+  presupuesto_id?: string | null
+  excluir_presupuestos?: boolean
 }
 
 export interface PlanCuotas {

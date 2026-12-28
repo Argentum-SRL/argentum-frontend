@@ -126,7 +126,8 @@ export const AYUDAS: Record<ClaveAyuda, AyudaContenido> = {
       'Lo que comprás con tarjeta ya cuenta como gasto cuando vence el ' +
       'resumen, o el día que terminás de pagarlo si es antes. Pagar el resumen solo ' +
       'saca la plata de tu cuenta; si fuera otro gasto, lo estarías ' +
-      'contando dos veces.',
+      'contando dos veces. Si pagás con pesos lo que compraste en dólares, ' +
+      'ese gasto cuenta por lo que te salió en pesos.',
     ejemplo:
       'El 20 de octubre compraste zapatillas por **$60.000** en un pago y ' +
       'el resumen vence el 5 de noviembre: el gasto cuenta en noviembre. ' +
@@ -192,7 +193,8 @@ export const AYUDAS: Record<ClaveAyuda, AyudaContenido> = {
     titulo: 'Reintegro o devolución',
     intro:
       'Se anota en la misma compra: la compra queda con su monto completo y ' +
-      'la plata que vuelve se ve aparte.',
+      'la plata que vuelve se ve aparte. Si la compra fue con tarjeta, ' +
+      'elegís si volvió al resumen o a una cuenta.',
     opciones: [
       {
         titulo: 'Reintegro',

@@ -1098,6 +1098,7 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
         suscripciones={suscripciones}
         detailProgressPercent={detailProgressPercent}
         detailMatchingWallets={detailMatchingWallets}
+        billeteras={billeteras}
         billeteraSeleccionada={billeteraSeleccionada}
         saving={saving}
         handleCloseDetail={handleCloseDetail}

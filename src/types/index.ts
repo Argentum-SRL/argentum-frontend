@@ -1,5 +1,8 @@
 import type { RestoCategoriasItem } from './resumenes'
 import type { CamposDeBilleteraCuenta } from './cuentas'
+import type { DebitoAutomaticoConfig } from './pagoTarjeta'
+
+export * from './pagoTarjeta'
 
 export type {
   Contenedor,
@@ -419,6 +422,8 @@ export interface ReintegroInfo {
   estado: 'pendiente' | 'recibido'
   monto: number
   fecha_recibido: string | null
+  destino?: 'resumen' | 'cuenta' | null
+  billetera_id?: string | null
 }
 
 export interface SugerenciaPesosResponse {
@@ -576,6 +581,7 @@ export interface MovimientoDashboard {
   iconos?: string[]
   reintegro_de_id?: string | null
   tipo_espejo?: 'reintegro' | 'parte' | null
+  monto_dolares?: number | null
   cuenta_el?: string | null
   fecha_compra?: string | null
 }
@@ -711,17 +717,6 @@ export interface BloqueResumenMoneda {
   total_estimado_ars?: number | null
 }
 
-export interface SimularPesificacionResponse {
-  fecha_cierre: string
-  monto_usd: number
-  cotizacion_oficial?: number | null
-  cotizacion_disponible: boolean
-  porcentaje_percepcion: number
-  monto_convertido_ars?: number | null
-  monto_percepcion_ars?: number | null
-  total_estimado_ars?: number | null
-}
-
 export interface ResumenDeCompraResponse {
   fecha_cierre: string
   fecha_vencimiento: string
@@ -757,44 +752,10 @@ export interface EliminarCompraPayload {
   diferencia_categoria_id?: string | null
   diferencia_subcategoria_id?: string | null
 }
-export interface DeudaPendienteTarjeta { ars: number; usd: number }
-
-export interface PagarTarjetaPayload {
-  monto?: number
-  fecha_pago?: string
-  fecha_resumen?: string
-  moneda?: 'ARS' | 'USD'
-  billetera_id?: string
-  pesificar?: boolean
-  cotizacion_personalizada?: number
-  monto_pesos_personalizado?: number
-  monto_percepcion_personalizado?: number
-  diferencia_tipo?: DiferenciaPagoTipo
-  diferencia_categoria_id?: string | null
-  diferencia_subcategoria_id?: string | null
-}
-
-export interface ResultadoPagoTarjeta {
-  id: string
-  usuario_id: string
-  tipo: string
-  monto: number
-  moneda: string
-  fecha: string
-  descripcion: string
-  categoria_id?: string | null
-  subcategoria_id?: string | null
-  metodo_pago?: string | null
-  billetera_id?: string | null
-  tarjeta_id?: string | null
-  suscripcion_id?: string | null
-  estado_verificacion?: string | null
-  fecha_creacion?: string | null
-  cuotas_pagadas_count: number
-  moneda_pagada: string
-  monto_pagado: number
-  saldo_arrastrado_generado?: number | null
-  monto_diferencia?: number | null
+export interface DeudaPendienteTarjeta {
+  ars: number
+  usd: number
+  suscripciones?: string[]
 }
 
 export interface ResumenImpago {
@@ -832,7 +793,7 @@ export interface ResumenTarjeta {
   resumenes_anteriores?: ResumenAnterior[]
 }
 
-export interface TarjetaCredito {
+export interface TarjetaCredito extends Partial<DebitoAutomaticoConfig> {
   id: string
   usuario_id: string
   billetera_id: string
@@ -857,9 +818,10 @@ export interface TarjetaCredito {
   resumen_actual?: ResumenTarjeta
   cuotas_recalculadas?: number
   resumen_impago?: ResumenImpago | null
+  paga_dolares_con?: 'pesos' | 'dolares' | null
 }
 
-export interface TarjetaCreditoCreate {
+export interface TarjetaCreditoCreate extends Partial<DebitoAutomaticoConfig> {
   billetera_id: string
   nombre: string
   apodo?: string | null
@@ -1103,7 +1065,11 @@ export interface GrupoCuotasResumen {
   vencimiento_adelanto?: string | null
   total_pagado: number
   total_pendiente: number
+  /** Compra en dólares pagada con pesos: lo que salió hasta ahora y si algo es estimado. */
+  pagado_en_pesos?: number | null
+  pesos_estimados?: boolean
   moneda: 'ARS' | 'USD'
+  tarjeta_id?: string | null
   tarjeta_nombre: string | null
   /** VG2: compra en cuotas sin tarjeta y la cuenta de la que salen las cuotas */
   sin_tarjeta?: boolean

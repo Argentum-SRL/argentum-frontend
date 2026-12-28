@@ -1,4 +1,5 @@
 import { montoDesdePorcentaje } from './ayudasEscritura'
+import type { DestinoPlata } from './reintegroDestino'
 import type { DestinoReintegro } from './reintegroResumen'
 
 export interface EntradaArmarPayloadReintegro {
@@ -17,6 +18,20 @@ export interface EntradaArmarPayloadReintegro {
   reintegroExistente?: { monto: number; fecha_recibido: string | null } | null
   resumenActual?: DestinoReintegro | null
   resumenElegido?: DestinoReintegro | null
+  conDestino?: boolean
+  destino?: DestinoPlata | null
+  cuentaId?: string | null
+  destinoActual?: DestinoPlata | null
+  cuentaActual?: string | null
+}
+
+export interface PayloadReintegro {
+  monto: number
+  recibido: boolean
+  fecha_recibido?: string
+  resumen?: DestinoReintegro
+  destino?: DestinoPlata
+  billetera_id?: string
 }
 
 export type ResultadoArmarPayloadReintegro =
@@ -24,12 +39,7 @@ export type ResultadoArmarPayloadReintegro =
   | { accion: 'nada' }
   | {
       accion: 'guardar'
-      payload: {
-        monto: number
-        recibido: boolean
-        fecha_recibido?: string
-        resumen?: DestinoReintegro
-      }
+      payload: PayloadReintegro
     }
 
 /**
@@ -55,6 +65,11 @@ export function armarPayloadReintegro(
     reintegroExistente,
     resumenActual,
     resumenElegido,
+    conDestino,
+    destino,
+    cuentaId,
+    destinoActual,
+    cuentaActual,
   } = entrada
 
   if (!tieneReintegro) {
@@ -69,17 +84,50 @@ export function armarPayloadReintegro(
       ? resumenElegido
       : null
 
-  // Si ya era una compra recibida y no se quitó, solo guarda si cambió de resumen
+  // Con 'cuenta' sin cuenta elegible no se manda destino 'cuenta'.
+  const destinoValido: DestinoPlata | null =
+    conDestino && destino
+      ? destino === 'cuenta'
+        ? cuentaId
+          ? 'cuenta'
+          : null
+        : 'resumen'
+      : null
+
+  const resumenParaEnviar: DestinoReintegro | null =
+    conDestino && destino === 'cuenta' ? null : resumenCambiado
+
+  // Si ya era una compra recibida y no se quitó, guarda si cambió resumen, destino o cuenta
   if (isCompraRecibidaInicial) {
-    if (resumenCambiado && reintegroExistente) {
+    const destinoBase: DestinoPlata = destinoActual ?? 'resumen'
+    const cambioDestino =
+      destinoValido !== null && destinoValido !== destinoBase
+    const cambioCuenta =
+      destinoValido === 'cuenta' &&
+      Boolean(cuentaId) &&
+      cuentaId !== (cuentaActual ?? null)
+
+    if (
+      (resumenParaEnviar || cambioDestino || cambioCuenta) &&
+      reintegroExistente
+    ) {
+      const payload: PayloadReintegro = {
+        monto: reintegroExistente.monto,
+        recibido: true,
+        fecha_recibido: reintegroExistente.fecha_recibido ?? hoy,
+      }
+      if (destinoValido) {
+        payload.destino = destinoValido
+        if (destinoValido === 'cuenta' && cuentaId) {
+          payload.billetera_id = cuentaId
+        }
+      }
+      if (resumenParaEnviar) {
+        payload.resumen = resumenParaEnviar
+      }
       return {
         accion: 'guardar',
-        payload: {
-          monto: reintegroExistente.monto,
-          recibido: true,
-          fecha_recibido: reintegroExistente.fecha_recibido ?? hoy,
-          resumen: resumenCambiado,
-        },
+        payload,
       }
     }
     return { accion: 'nada' }
@@ -109,12 +157,7 @@ export function armarPayloadReintegro(
     }
   }
 
-  const payload: {
-    monto: number
-    recibido: boolean
-    fecha_recibido?: string
-    resumen?: DestinoReintegro
-  } = {
+  const payload: PayloadReintegro = {
     monto,
     recibido: yaRecibido,
   }
@@ -123,9 +166,16 @@ export function armarPayloadReintegro(
     payload.fecha_recibido = fRecibido
   }
 
-  // Con "Todavía no" nunca se envía resumen
-  if (yaRecibido && resumenCambiado) {
-    payload.resumen = resumenCambiado
+  if (yaRecibido && destinoValido) {
+    payload.destino = destinoValido
+    if (destinoValido === 'cuenta' && cuentaId) {
+      payload.billetera_id = cuentaId
+    }
+  }
+
+  // Con "Todavía no" o destino 'cuenta' nunca se envía resumen
+  if (yaRecibido && resumenParaEnviar) {
+    payload.resumen = resumenParaEnviar
   }
 
   return {

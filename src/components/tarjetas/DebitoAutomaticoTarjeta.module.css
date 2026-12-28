@@ -1,0 +1,49 @@
+/* Estilos del control y modal de débito automático de la tarjeta. */
+
+.estadoBtn {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  margin-top: var(--space-2xs);
+  white-space: normal;
+  height: auto;
+  min-height: var(--control-h-sm);
+  padding-block: var(--space-xs);
+  line-height: var(--leading-snug);
+}
+
+.switchRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.switchLabel {
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--text);
+  line-height: var(--leading-snug);
+  cursor: pointer;
+}
+
+.etiqueta {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-2);
+  line-height: var(--leading-snug);
+}
+
+.ayuda {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--text-2);
+}
+
+.opciones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--modal-block-gap);
+  padding-top: var(--space-xs);
+}

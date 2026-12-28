@@ -1,9 +1,19 @@
 import { useState, useMemo, useCallback, useEffect } from 'react'
-import type { Transaccion } from '@/types'
+import type { Billetera, Transaccion } from '@/types'
+import tarjetaService from '@/services/tarjeta.service'
 import transaccionService from '@/services/transaccion.service'
 import { montoDesdePorcentaje } from '@/utils/ayudasEscritura'
+import {
+  cuentaElegida,
+  cuentasDelReintegro,
+  destinoElegido,
+  destinoRecordado,
+  type DestinoPlata,
+} from '@/utils/reintegroDestino'
 import { armarPayloadReintegro } from '@/utils/reintegroPayload'
 import type { DestinoReintegro, OpcionesResumenReintegro } from '@/utils/reintegroResumen'
+
+const SIN_BILLETERAS: Billetera[] = []
 
 function todayLocal(): string {
   const d = new Date()
@@ -16,6 +26,8 @@ export interface UseReintegroOptions {
   fechaCompra: string
   moneda: 'ARS' | 'USD'
   isEdit: boolean
+  tarjetaId?: string | null
+  billeteras?: Billetera[]
   onReintegroQuitado?: () => void
 }
 
@@ -25,8 +37,12 @@ export function useReintegro({
   fechaCompra,
   moneda,
   isEdit,
+  tarjetaId = null,
+  billeteras = SIN_BILLETERAS,
   onReintegroQuitado,
 }: UseReintegroOptions) {
+  const tarjetaIdActiva = tarjetaId ?? null
+  const conDestino = tarjetaIdActiva != null
   const reintegroExistente = transaccion?.reintegro ?? null
   const [quitado, setQuitado] = useState(false)
   const teniaReintegroInicial = Boolean(!quitado && reintegroExistente)
@@ -47,6 +63,13 @@ export function useReintegro({
   const [isQuitting, setIsQuitting] = useState(false)
   const [opcionesResumen, setOpcionesResumen] = useState<OpcionesResumenReintegro | null>(null)
   const [resumenElegido, setResumenElegido] = useState<DestinoReintegro | null>(null)
+  const [destinoManual, setDestinoManual] = useState<DestinoPlata | null>(null)
+  const [cuentaManual, setCuentaManual] = useState<string | null>(null)
+  const [recordado, setRecordado] = useState<{
+    tarjetaId: string
+    destino: DestinoPlata
+    billetera_id: string | null
+  } | null>(null)
 
   // Reset al cambiar transacción
   const [prevTx, setPrevTx] = useState(transaccion)
@@ -62,6 +85,16 @@ export function useReintegro({
     setFechaRecibido(r?.fecha_recibido || todayLocal())
     setOpcionesResumen(null)
     setResumenElegido(null)
+    setDestinoManual(null)
+    setCuentaManual(null)
+  }
+
+  // Limpia la elección manual al cambiar de tarjeta
+  const [prevTarjetaId, setPrevTarjetaId] = useState(tarjetaIdActiva)
+  if (tarjetaIdActiva !== prevTarjetaId) {
+    setPrevTarjetaId(tarjetaIdActiva)
+    setDestinoManual(null)
+    setCuentaManual(null)
   }
 
   const transaccionId = transaccion?.id ?? null
@@ -86,6 +119,59 @@ export function useReintegro({
       controller.abort()
     }
   }, [transaccionId, isEdit, tieneReintegro, reintegroExistente])
+
+  // Recuerda a dónde volvió el último reintegro de esta tarjeta
+  useEffect(() => {
+    if (!tieneReintegro || !tarjetaIdActiva) return
+    const controller = new AbortController()
+    tarjetaService
+      .getUltimoReintegro(tarjetaIdActiva, controller.signal)
+      .then((res) => {
+        if (!controller.signal.aborted) {
+          setRecordado({
+            tarjetaId: tarjetaIdActiva,
+            destino: res.destino,
+            billetera_id: res.billetera_id,
+          })
+        }
+      })
+      .catch(() => {
+        // Si falla, no se muestra error y se usa el valor por defecto
+      })
+    return () => {
+      controller.abort()
+    }
+  }, [tieneReintegro, tarjetaIdActiva])
+
+  const destinoActualReintegro: DestinoPlata | null =
+    !quitado && reintegroExistente?.estado === 'recibido'
+      ? (reintegroExistente.destino ?? null)
+      : null
+  const cuentaActualReintegro: string | null =
+    !quitado && reintegroExistente?.estado === 'recibido'
+      ? (reintegroExistente.billetera_id ?? null)
+      : null
+
+  const recordadoActivo =
+    recordado && recordado.tarjetaId === tarjetaIdActiva ? recordado : null
+
+  const cuentas = useMemo(
+    () => cuentasDelReintegro(billeteras, moneda, cuentaActualReintegro),
+    [billeteras, moneda, cuentaActualReintegro]
+  )
+
+  const destino = destinoElegido(
+    destinoManual,
+    destinoActualReintegro,
+    destinoRecordado(recordadoActivo, cuentas)
+  )
+
+  const cuentaId = cuentaElegida(
+    cuentaManual,
+    cuentaActualReintegro,
+    recordadoActivo?.billetera_id ?? null,
+    cuentas
+  )
 
   // Monto calculado a partir del porcentaje
   const montoCalculadoPorcentaje = useMemo(() => {
@@ -115,6 +201,8 @@ export function useReintegro({
     setPorcentaje(null)
     setOpcionesResumen(null)
     setResumenElegido(null)
+    setDestinoManual(null)
+    setCuentaManual(null)
     onReintegroQuitado?.()
   }, [transaccion?.id, onReintegroQuitado])
 
@@ -135,6 +223,11 @@ export function useReintegro({
       reintegroExistente,
       resumenActual: opcionesResumen?.donde ?? null,
       resumenElegido,
+      conDestino,
+      destino,
+      cuentaId,
+      destinoActual: destinoActualReintegro,
+      cuentaActual: cuentaActualReintegro,
     })
 
     if (res.accion === 'quitar') {
@@ -157,6 +250,11 @@ export function useReintegro({
     reintegroExistente,
     opcionesResumen?.donde,
     resumenElegido,
+    conDestino,
+    destino,
+    cuentaId,
+    destinoActualReintegro,
+    cuentaActualReintegro,
   ])
 
   return {
@@ -185,5 +283,11 @@ export function useReintegro({
     opcionesResumen,
     resumenElegido,
     setResumenElegido,
+    conDestino,
+    destino,
+    setDestino: setDestinoManual,
+    cuentaId,
+    setCuentaId: setCuentaManual,
+    cuentas,
   }
 }

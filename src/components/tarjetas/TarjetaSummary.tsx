@@ -18,6 +18,7 @@ import { AYUDAS } from '@/data/ayudas'
 import { MontoFit } from '@/components/ui/MontoFit/MontoFit'
 import PagarResumenModal from './PagarResumenModal'
 import FechasResumenModal from './FechasResumenModal'
+import DebitoAutomaticoTarjeta from './DebitoAutomaticoTarjeta'
 import { puedeCambiarFechasResumen } from './fechasResumen'
 import { claveAvisoImpago } from './avisoImpago'
 import DebitoAutomaticoBadge from '@/components/ui/DebitoAutomaticoBadge/DebitoAutomaticoBadge'
@@ -481,6 +482,14 @@ const TarjetaSummary: React.FC<TarjetaSummaryProps> = ({
                 Corregir fechas de este resumen
               </Button>
             )}
+            <DebitoAutomaticoTarjeta
+              tarjeta={tarjeta}
+              billeteras={billeteras}
+              onGuardado={() => {
+                fetchResumen()
+                if (onRefresh) onRefresh()
+              }}
+            />
           </div>
         </div>
         <IconButton
@@ -926,8 +935,6 @@ const TarjetaSummary: React.FC<TarjetaSummaryProps> = ({
           saldoArrastrado={payingMoneda === 'USD' ? (payingTicket.saldoArrastradoUSD || 0) : (payingTicket.saldoArrastradoARS || payingTicket.saldoArrastrado || 0)}
           pagoMinimoEstimado={payingMoneda === 'USD' ? (payingTicket.pagoMinimoUSD || 0) : (payingTicket.pagoMinimoARS || payingTicket.pagoMinimoEstimado || 0)}
           pagoMinimoAclaracion={payingTicket.pagoMinimoAclaracion}
-          cotizacionOficialPropuesta={payingTicket.cotizacionOficialUSD}
-          porcentajePercepcion={payingTicket.porcentajePercepcionUSD}
           onConfirm={handleConfirmarPago}
           isPaying={isPaying}
         />

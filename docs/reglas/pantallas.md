@@ -167,6 +167,10 @@ tests/test_reglas_texto_web*.py en backend, y reglasTextoWeb.ts y textosCartelit
 - Una transacción que es parte de una deuda abre DeudaDeTransaccionModal (Ver la deuda; "No era de una deuda" si era un cobro) y no el formulario.
 - TransaccionModal arranca con estadoInicial (pasosTransaccion.ts): si el primer render fuera vacío, la elección automática pondría la cuenta principal y al guardar una edición el movimiento cambiaría de cuenta.
 - Reintegro en resumen pagado: al editar una compra con reintegro recibido cuyo resumen ya se pagó, ReintegroResumen (src/utils/reintegroResumen.ts, GET /transacciones/{id}/reintegro/resumen) deja elegir "El ya pagado" o "El siguiente" y solo manda resumen en el PUT si cambió la elección; con "Todavía no" nunca se envía.
+- Reintegro de una compra con tarjeta: ReintegroDestino pregunta "¿A dónde volvió la plata?" ("Al resumen" o "A una cuenta"); arranca en lo guardado o en lo último usado con esa tarjeta (GET /tarjetas/{id}/ultimo-reintegro). "¿En qué resumen va?" sale solo con "Al resumen".
+- Pagar el resumen en dólares: PagarResumenModal pregunta con qué se pagó (arranca en lo último usado con esa tarjeta, paga_dolares_con). Con pesos, PagoConPesos pide un solo total y el día; vacío queda estimado por el servidor. Con dólares no se aclara nada.
+- Compra en dólares pagada con pesos: en la lista y en Inicio va el monto en pesos y los dólares en la etiqueta (`etiquetaCompraTarjeta`, `monto_dolares` del servidor); su detalle dice lo que salió en pesos y si es estimado (`textoPagadoEnPesos`).
+- Débito automático de la tarjeta: DebitoAutomaticoTarjeta, en el resumen de la tarjeta, debajo de las fechas. Apagado por defecto.
 
 ### Plan para salir, ¿te falta plata? y atrasos (bloque 7.1, T8a)
 - En Debés, debajo de las deudas, AyudasDeudas abre las dos ventanas (VentanasDeudas: plan y falta_plata). Sin deudas solo aparece "¿Te falta plata?".

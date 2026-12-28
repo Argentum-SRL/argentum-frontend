@@ -294,102 +294,12 @@
   text-align: right;
 }
 
-/* ── Pesificación Card ───────────────────────────────────────────────────── */
-.pesificacionCard {
-  background: var(--surface-2);
-  border: none;
-  border-radius: 14px;
-  padding: var(--space-lg);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
-.pesificacionHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.pesificacionTitle {
-  font-size: 11px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--primary);
-}
-
-.pesificacionRow {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  min-width: 0;
-  font-size: 12.5px;
+/* ── Pago con pesos (ayuda del estimado) ─────────────────────────────────── */
+.pesosHint {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
   color: var(--text-2);
-}
-
-.pesificacionLabelWithHelp {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
-}
-
-.helpIcon {
-  display: inline-flex;
-  align-items: center;
-  color: var(--text-3);
-  cursor: help;
-}
-
-.pesificacionVal {
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap; /* nowrap-ok: cotización/importe en pesificación */
-  color: var(--text);
-  min-width: 0;
-}
-
-.pesificacionTotalRow {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 8px;
-  min-width: 0;
-}
-
-.pesificacionTotalLabel {
-  font-size: 12px;
-  font-weight: 800;
-  text-transform: uppercase;
-  color: var(--primary);
-  letter-spacing: 0.04em;
-}
-
-.pesificacionTotalVal {
-  font-size: 17px;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap; /* nowrap-ok: total pesificado protegido por MontoFit */
-  color: var(--primary);
-  flex: 1;
-  min-width: 0;
-  text-align: right;
-}
-
-.cotizacionAlert {
-  background: var(--warning-bg);
-  border: 1px solid var(--warning-border);
-  color: var(--warning-text);
-  padding: 8px 12px;
-  border-radius: 10px;
-  font-size: 12px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
 
 .walletMissingAlert {

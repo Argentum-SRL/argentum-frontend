@@ -87,24 +87,36 @@ const tarjetaService = {
   },
   simularPesificacion: async (
     id: string,
-    fechaResumen?: string,
-    montoUsd?: number,
-    cotizacion?: number,
-    montoPesos?: number,
-    montoPercepcion?: number,
+    {
+      fechaResumen,
+      montoUsd,
+      fechaPago,
+    }: {
+      fechaResumen?: string
+      montoUsd?: number
+      fechaPago?: string
+    } = {},
     signal?: AbortSignal
   ): Promise<SimularPesificacionResponse> => {
     const params: Record<string, unknown> = {}
     if (fechaResumen) params.fecha_resumen = fechaResumen
     if (montoUsd !== undefined && montoUsd !== null) params.monto_usd = montoUsd
-    if (cotizacion !== undefined && cotizacion !== null) params.cotizacion = cotizacion
-    if (montoPesos !== undefined && montoPesos !== null) params.monto_pesos = montoPesos
-    if (montoPercepcion !== undefined && montoPercepcion !== null) params.monto_percepcion = montoPercepcion
+    if (fechaPago) params.fecha_pago = fechaPago
 
     const { data } = await api.get<SimularPesificacionResponse>(`/tarjetas/${id}/simular-pesificacion`, {
       params,
-      signal
+      signal,
     })
+    return data
+  },
+  getUltimoReintegro: async (
+    id: string,
+    signal?: AbortSignal
+  ): Promise<{ destino: 'resumen' | 'cuenta'; billetera_id: string | null }> => {
+    const { data } = await api.get<{ destino: 'resumen' | 'cuenta'; billetera_id: string | null }>(
+      `/tarjetas/${id}/ultimo-reintegro`,
+      { signal }
+    )
     return data
   },
   getPresionFutura: async (

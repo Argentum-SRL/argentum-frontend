@@ -20,6 +20,7 @@ import {
   etiquetaPago,
   hayDeMas,
   leyendaDeMas,
+  montoPasado,
   montosIniciales,
   montosTodo,
   textoPagado,
@@ -71,7 +72,9 @@ export default function CompraPagadaModal({
 
   const montosActivos = eleccion === 'todo' ? montosTodo(pagos) : montos
   const sobra = deMas(pagos, montosActivos)
-  const mostrarDiferencia = hayDeMas(sobra)
+  const hayErrorMonto = pagos.some((p) => Boolean(errores[campoMontoPago(p.pago_id)]))
+  const mostrarDiferencia =
+    hayDeMas(sobra) && !montoPasado(pagos, montos, eleccion) && !hayErrorMonto
 
   const cerrar = () => {
     if (!guardando) onClose()

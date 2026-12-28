@@ -163,7 +163,11 @@ export function formReducer(state: FormState, action: FormAction): FormState {
         if (action.transaccion.tipo === 'ingreso' && (metodoDeducido === 'debito' || metodoDeducido === 'credito')) {
           metodoDeducido = wallet?.es_efectivo ? 'efectivo' : 'transferencia'
         }
-        const esDebitoOriginalUSD = action.transaccion.moneda === 'ARS' && action.transaccion.moneda_original === 'USD' && Number(action.transaccion.monto_original) > 0
+        const esDebitoOriginalUSD =
+          action.transaccion.moneda === 'ARS' &&
+          action.transaccion.moneda_original === 'USD' &&
+          Number(action.transaccion.monto_original) > 0 &&
+          !action.transaccion.es_cuota_hija
         const monedaInicial = esDebitoOriginalUSD ? 'USD' : action.transaccion.moneda
         const montoInicial = esDebitoOriginalUSD ? Number(action.transaccion.monto_original) : action.transaccion.monto
         const pesosInicial = esDebitoOriginalUSD ? Number(action.transaccion.monto) : null

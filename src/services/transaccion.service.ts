@@ -196,6 +196,8 @@ const transaccionService = {
       recibido: boolean
       fecha_recibido?: string
       resumen?: DestinoReintegro
+      destino?: 'resumen' | 'cuenta'
+      billetera_id?: string
     }
   ) => {
     const response = await api.put<Transaccion>(`/transacciones/${id}/reintegro`, data)

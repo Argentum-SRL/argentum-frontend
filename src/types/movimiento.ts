@@ -25,6 +25,8 @@ export interface MovimientoItem {
   monto_destino: number | null
   moneda_destino: string | null
   transaccion: Transaccion | null
+  /** Compra en dólares con tarjeta pagada con pesos: los dólares que costó. */
+  monto_dolares?: number | null
   /** Compra con tarjeta en un pago que todavía no suma: día en que va a contar. */
   cuenta_el?: string | null
   /** Compra con tarjeta en un pago: día en que se compró, si no es el que se muestra. */

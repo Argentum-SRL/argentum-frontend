@@ -28,6 +28,19 @@ describe('Con qué arranca el modal de transacción (EI)', () => {
     expect(nueva()).toBe('principal')
   })
 
+  it('EI.4 en dólares con débito se corrigen los dólares; una compra con tarjeta ya pagada queda en pesos', () => {
+    const tx = {
+      tipo: 'egreso', monto: 26000, moneda: 'ARS', monto_original: 20, moneda_original: 'USD', fecha: '2026-12-21',
+      billetera_id: 'otra', metodo_pago: 'debito', descripcion: 'Steam',
+    } as Transaccion
+    const ver = (cambios: Partial<Transaccion> = {}) => {
+      const estado = estadoInicial({ transaccion: { ...tx, ...cambios }, billeteras: BILLETERAS })
+      return [estado.moneda, estado.monto, estado.montoPesosDebito]
+    }
+    expect(ver()).toEqual(['USD', 20, 26000])
+    expect(ver({ es_cuota_hija: true, metodo_pago: 'credito' })).toEqual(['ARS', 26000, null])
+  })
+
   it('EI.3 el modal usa ese estado para arrancar', () => {
     const modal = fs.readFileSync(path.resolve(__dirname, 'TransaccionModal.tsx'), 'utf-8')
     expect(modal).toMatch(/useReducer\(formReducer, \{[^}]*billeteraInicialId[^}]*\}, estadoInicial\)/)

@@ -50,7 +50,10 @@ export function DebitoEnDolares({
     },
   })
 
-  const cotizacionAplicada = conPercepcion ? cotizacionTarjeta : (cotizacion ?? cotizacionTarjeta)
+  const incluyePercepcion = conPercepcion || (origen === 'dia' && percepcion > 0)
+  const cotizacionAplicada = incluyePercepcion
+    ? cotizacionTarjeta
+    : (cotizacion ?? cotizacionTarjeta)
 
   const cambio = textosDelCambio(origen, fecha)
   const esMontoSugerido =
@@ -123,7 +126,7 @@ export function DebitoEnDolares({
                   </span>
                   {origen === 'dia' && (
                     <span className={styles.formulaTag}>
-                      {conPercepcion ? 'dólar tarjeta' : 'dólar oficial'}
+                      {incluyePercepcion ? 'dólar tarjeta' : 'dólar oficial'}
                     </span>
                   )}
                 </div>
@@ -139,9 +142,9 @@ export function DebitoEnDolares({
                 )}
               </div>
 
-              {(origen === 'dia' || !conPercepcion) && (
+              {origen === 'dia' && (
                 <div className={styles.rateDetailRow}>
-                  {conPercepcion ? (
+                  {incluyePercepcion ? (
                     <span>
                       Oficial <strong>{formatMonto(cotizacion)}</strong> + <strong>{percepcion}%</strong> de percepción
                     </span>

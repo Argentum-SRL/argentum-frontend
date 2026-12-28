@@ -24,6 +24,8 @@ import BilleteraCard from '@/components/billeteras/BilleteraCard'
 import SelectableSurface from '@/components/ui/SelectableSurface'
 import { TextoConAyuda, Button, IconButton, ModalFooter } from '@/components/ui'
 import { AYUDAS } from '@/data/ayudas'
+import PagoConPesos from './PagoConPesos'
+import { hayEstimado, hoyLocal, modoInicial } from './dolaresConPesos'
 import styles from './PagarResumenModal.module.css'
 import { cuentasPara, nombreCuenta } from '@/lib/utils/cuentas.utils'
 
@@ -39,8 +41,6 @@ export interface PagarResumenModalProps {
   saldoArrastrado: number
   pagoMinimoEstimado: number
   pagoMinimoAclaracion?: string
-  cotizacionOficialPropuesta?: number | null
-  porcentajePercepcion?: number | null
   onConfirm: (payload: PagarTarjetaPayload) => Promise<ResultadoPagoTarjeta | void>
   isPaying: boolean
   fechaResumen?: string
@@ -60,8 +60,6 @@ export const PagarResumenModal: React.FC<PagarResumenModalProps> = ({
   saldoArrastrado,
   pagoMinimoEstimado,
   pagoMinimoAclaracion,
-  cotizacionOficialPropuesta,
-  porcentajePercepcion = 30,
   onConfirm,
   isPaying,
   fechaResumen,
@@ -73,10 +71,8 @@ export const PagarResumenModal: React.FC<PagarResumenModalProps> = ({
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const modalBodyRef = useRef<HTMLDivElement>(null)
   const uid = useId()
+  const modoGroupLabelId = `${uid}-modo-group`
   const walletGroupLabelId = `${uid}-wallet-group`
-  const cotizacionInputId = `${uid}-cotizacion`
-  const montoPesosInputId = `${uid}-monto-pesos`
-  const montoPercepcionInputId = `${uid}-monto-percepcion`
 
   // Diferencia / Excedente opciones
   const [diferenciaTipo, setDiferenciaTipo] = useState<DiferenciaPagoTipo>('cargos_banco')
@@ -88,14 +84,13 @@ export const PagarResumenModal: React.FC<PagarResumenModalProps> = ({
   const [step, setStep] = useState<1 | 2>(1)
   const carouselRef = useRef<HTMLDivElement>(null)
   const cardRefs = useRef<Map<string, HTMLDivElement>>(new Map())
-  const [modoUSD, setModoUSD] = useState<'dolares' | 'pesificar'>('dolares')
+  const [modoUSD, setModoUSD] = useState<'dolares' | 'pesificar'>('pesificar')
   const [billeteraUSDId, setBilleteraUSDId] = useState<string>('')
   const [billeteraARSId, setBilleteraARSId] = useState<string>('')
 
-  // Pesificación custom inputs
-  const [cotizacionCustom, setCotizacionCustom] = useState<string | null>(null)
-  const [montoPesosCustom, setMontoPesosCustom] = useState<string>('')
-  const [montoPercepcionCustom, setMontoPercepcionCustom] = useState<string>('')
+  // Pago con pesos (monto real opcional y día de pago)
+  const [totalPesos, setTotalPesos] = useState<number | null>(null)
+  const [fechaPago, setFechaPago] = useState<string>(() => hoyLocal())
 
   useEffect(() => {
     if (isOpen) {
@@ -135,14 +130,13 @@ export const PagarResumenModal: React.FC<PagarResumenModalProps> = ({
       setBilleteraUSDId(defaultUSD)
       const defaultARS = billeterasARS.find(b => b.id === tarjeta.billetera_id)?.id || billeterasARS[0]?.id || ''
       setBilleteraARSId(defaultARS)
-      if (billeterasUSD.length === 0 && monedaAPagar === 'USD') {
-        setModoUSD('pesificar')
-      } else {
-        setModoUSD('dolares')
-      }
-      setCotizacionCustom(null)
-      setMontoPesosCustom('')
-      setMontoPercepcionCustom('')
+      setModoUSD(
+        monedaAPagar === 'USD'
+          ? modoInicial(tarjeta.paga_dolares_con, billeterasARS.length > 0, billeterasUSD.length > 0)
+          : 'dolares'
+      )
+      setTotalPesos(null)
+      setFechaPago(hoyLocal())
       setFieldErrors({})
     }
   }
@@ -175,7 +169,7 @@ export const PagarResumenModal: React.FC<PagarResumenModalProps> = ({
     }
   }
 
-  const cotizacionEfectiva = cotizacionCustom ?? (cotizacionOficialPropuesta ? String(cotizacionOficialPropuesta) : '')
+  const hoy = hoyLocal()
 
   const numMonto = tipoPago === 'total'
     ? totalAPagar
@@ -194,12 +188,7 @@ export const PagarResumenModal: React.FC<PagarResumenModalProps> = ({
 
   const isExcedenteValid = !isExcedente || diferenciaTipo === 'cargos_banco' || diferenciaTipo === 'intereses' || (diferenciaTipo === 'compras_no_cargadas' && Boolean(diferenciaCategoriaId))
 
-  // Simulación de Pesificación con el backend
-  const cotizacionNum = parseFloat(cotizacionEfectiva) || 0
-  const percPercent = porcentajePercepcion ?? 30
-  const montoPesosCustomNum = montoPesosCustom !== '' ? parseFloat(montoPesosCustom) : undefined
-  const montoPercepcionCustomNum = montoPercepcionCustom !== '' ? parseFloat(montoPercepcionCustom) : undefined
-
+  // Simulación del estimado en pesos con el backend
   const {
     simulacion: pesificacionSim,
     cargando: cargandoPesificacion,
@@ -208,14 +197,18 @@ export const PagarResumenModal: React.FC<PagarResumenModalProps> = ({
     tarjetaId: tarjeta?.id,
     fechaResumen,
     montoUsd: isPesificacion ? numMonto : null,
-    cotizacion: cotizacionNum > 0 ? cotizacionNum : undefined,
-    montoPesos: montoPesosCustomNum,
-    montoPercepcion: montoPercepcionCustomNum,
+    fechaPago,
     enabled: isPesificacion && numMonto > 0,
   })
 
-  const isPesificacionValid = monedaAPagar === 'USD' && modoUSD === 'pesificar'
-    ? (cotizacionNum > 0 && billeteraARSId !== '' && Boolean(pesificacionSim) && !errorPesificacion)
+  const tieneTotalPesos = totalPesos !== null && totalPesos > 0
+  const tieneEstimadoValido = !cargandoPesificacion && hayEstimado(pesificacionSim, errorPesificacion)
+  const isPesificacionValid = isPesificacion
+    ? (
+        billeteraARSId !== '' &&
+        Boolean(fechaPago) &&
+        (tieneTotalPesos || (totalPesos === null && tieneEstimadoValido))
+      )
     : true
 
   const isDolaresDirectoValid = monedaAPagar === 'USD' && modoUSD === 'dolares'
@@ -274,9 +267,8 @@ export const PagarResumenModal: React.FC<PagarResumenModalProps> = ({
             billetera_id: billeteraARSId,
             monto: montoFinal,
             fecha_resumen: fechaResumen,
-            cotizacion_personalizada: cotizacionNum > 0 ? cotizacionNum : undefined,
-            monto_pesos_personalizado: montoPesosCustom !== '' ? parseFloat(montoPesosCustom) : undefined,
-            monto_percepcion_personalizado: montoPercepcionCustom !== '' ? parseFloat(montoPercepcionCustom) : undefined
+            fecha_pago: fechaPago,
+            total_pesos: tieneTotalPesos ? totalPesos : undefined,
           })
         }
       }
@@ -421,27 +413,32 @@ export const PagarResumenModal: React.FC<PagarResumenModalProps> = ({
           {/* ═══════════ ETAPA 1 (USD): Modo de pago y Billetera a debitar ═══════════ */}
           {monedaAPagar === 'USD' && step === 1 && (
             <div className={styles.stepContainer} data-modal-stack>
-              {/* Selector de Modo: Dólares vs Pesificar */}
+              {/* Selector de Modo: Con pesos vs Con dólares */}
               <div data-modal-block>
-                <SegmentedControl<'dolares' | 'pesificar'>
-                  options={[
-                    {
-                      value: 'dolares',
-                      label: 'Pagar en dólares',
-                      icon: <DollarSign size={15} strokeWidth={2.2} />,
-                    },
-                    {
-                      value: 'pesificar',
-                      label: 'Pesificar',
-                      icon: <ArrowRightLeft size={15} strokeWidth={2} />,
-                    },
-                  ]}
-                  value={modoUSD}
-                  onChange={handleModoUSDChange}
-                  fullWidth
-                  size="lg"
-                  ariaLabel="Modo de pago en dólares"
-                />
+                <div className={styles.formField} data-modal-field role="group" aria-labelledby={modoGroupLabelId}>
+                  <span id={modoGroupLabelId} className={styles.fieldLabel}>
+                    ¿Con qué lo pagaste?
+                  </span>
+                  <SegmentedControl<'dolares' | 'pesificar'>
+                    options={[
+                      {
+                        value: 'pesificar',
+                        label: 'Con pesos',
+                        icon: <ArrowRightLeft size={15} strokeWidth={2} />,
+                      },
+                      {
+                        value: 'dolares',
+                        label: 'Con dólares',
+                        icon: <DollarSign size={15} strokeWidth={2.2} />,
+                      },
+                    ]}
+                    value={modoUSD}
+                    onChange={handleModoUSDChange}
+                    fullWidth
+                    size="lg"
+                    ariaLabel="¿Con qué lo pagaste?"
+                  />
+                </div>
 
                 {/* Alerta si elige pagar en USD pero no tiene billetera USD */}
                 {modoUSD === 'dolares' && billeterasUSD.length === 0 && (
@@ -451,7 +448,7 @@ export const PagarResumenModal: React.FC<PagarResumenModalProps> = ({
                       <span>No tenés una cuenta en dólares activa</span>
                     </div>
                     <p className={styles.alertDesc}>
-                      Podés pesificar tus consumos en dólares para pagarlos en pesos desde tu cuenta bancaria habitual con cotización oficial y percepciones.
+                      Si lo pagaste con pesos, elegí la cuenta en pesos de donde salió.
                     </p>
                     <Button
                       variant="primary"
@@ -459,7 +456,7 @@ export const PagarResumenModal: React.FC<PagarResumenModalProps> = ({
                       className={styles.pesificarSwitchAlign}
                       onClick={() => handleModoUSDChange('pesificar')}
                     >
-                      Cambiar a pesificar
+                      Lo pagué con pesos
                     </Button>
                   </div>
                 )}
@@ -672,122 +669,31 @@ export const PagarResumenModal: React.FC<PagarResumenModalProps> = ({
                 </div>
               )}
 
-              {/* Tarjeta especial de Pesificación con campos editables */}
+              {/* Pago con pesos: monto real opcional y fecha de pago */}
               {monedaAPagar === 'USD' && modoUSD === 'pesificar' && (
-                <div className={styles.pesificacionCard} data-modal-block>
-                  <div className={styles.pesificacionHeader}>
-                    <span className={styles.pesificacionTitle}>
-                      Conversión oficial y percepción
-                    </span>
-                  </div>
-
-                  {(!cotizacionOficialPropuesta && !cotizacionCustom) && (
-                    <div className={styles.cotizacionAlert}>
-                      <AlertTriangle size={15} />
-                      <span>Ingresá el dólar oficial vendedor del día del pago.</span>
-                    </div>
-                  )}
-
-                  <div className={styles.pesificacionRow}>
-                    <span>Monto en dólares</span>
-                    <span className={styles.pesificacionVal}>{formatMonto(numMonto, 'USD')}</span>
-                  </div>
-
-                  <div className={styles.pesificacionRow}>
-                    <label htmlFor={cotizacionInputId} className={styles.pesificacionLabelWithHelp}>
-                      Cotización oficial aplicada
-                      <span title="Dólar oficial vendedor del día del pago (o del vencimiento, si pagás después)" className={styles.helpIcon}>
-                        <Info size={13} aria-hidden="true" />
-                      </span>
-                    </label>
-                    <div className={styles.inlineMontoWrapper}>
-                      <MontoInput
-                        id={cotizacionInputId}
-                        name="cotizacion_personalizada"
-                        moneda="ARS"
-                        compact
-                        variant="outlined"
-                        hideCurrency
-                        allowDecimals
-                        enterKeyHint="next"
-                        placeholder="1.050,00"
-                        value={cotizacionNum > 0 ? cotizacionNum : null}
-                        onChange={(val) => {
-                          setCotizacionCustom(val !== null ? String(val) : '')
-                          if (fieldErrors.cotizacion_personalizada) {
-                            setFieldErrors((prev) => ({ ...prev, cotizacion_personalizada: '' }))
-                          }
-                        }}
-                        error={fieldErrors.cotizacion_personalizada}
-                      />
-                    </div>
-                  </div>
-
-                  <div className={styles.pesificacionRow}>
-                    <label htmlFor={montoPesosInputId}>Monto convertido</label>
-                    <div className={styles.inlineMontoWrapper}>
-                      <MontoInput
-                        id={montoPesosInputId}
-                        name="monto_pesos_personalizado"
-                        moneda="ARS"
-                        compact
-                        variant="outlined"
-                        allowDecimals
-                        value={montoPesosCustom !== '' ? Number(montoPesosCustom) : (pesificacionSim?.monto_convertido_ars ?? null)}
-                        onChange={(val) => {
-                          setMontoPesosCustom(val !== null ? String(val) : '')
-                          if (fieldErrors.monto_pesos_personalizado) {
-                            setFieldErrors((prev) => ({ ...prev, monto_pesos_personalizado: '' }))
-                          }
-                        }}
-                        placeholder={pesificacionSim?.monto_convertido_ars != null ? String(pesificacionSim.monto_convertido_ars) : '0'}
-                        error={fieldErrors.monto_pesos_personalizado}
-                      />
-                    </div>
-                  </div>
-
-                  <div className={styles.pesificacionRow}>
-                    <label htmlFor={montoPercepcionInputId}>Percepción impositiva ({percPercent}%)</label>
-                    <div className={styles.inlineMontoWrapper}>
-                      <MontoInput
-                        id={montoPercepcionInputId}
-                        name="monto_percepcion_personalizado"
-                        moneda="ARS"
-                        compact
-                        variant="outlined"
-                        allowDecimals
-                        value={montoPercepcionCustom !== '' ? Number(montoPercepcionCustom) : (pesificacionSim?.monto_percepcion_ars ?? null)}
-                        onChange={(val) => {
-                          setMontoPercepcionCustom(val !== null ? String(val) : '')
-                          if (fieldErrors.monto_percepcion_personalizado) {
-                            setFieldErrors((prev) => ({ ...prev, monto_percepcion_personalizado: '' }))
-                          }
-                        }}
-                        placeholder={pesificacionSim?.monto_percepcion_ars != null ? String(pesificacionSim.monto_percepcion_ars) : '0'}
-                        error={fieldErrors.monto_percepcion_personalizado}
-                      />
-                    </div>
-                  </div>
-
-                  <div className={styles.breakdownDivider} />
-
-                  <div className={styles.pesificacionTotalRow}>
-                    <span className={styles.pesificacionTotalLabel}>Total final a debitar</span>
-                    {cargandoPesificacion ? (
-                      <span className={styles.pesificacionTotalVal}>Calculando…</span>
-                    ) : errorPesificacion ? (
-                      <span className={styles.pesificacionTotalVal}>No se pudo calcular</span>
-                    ) : pesificacionSim?.total_estimado_ars != null ? (
-                      <MontoFit
-                        className={styles.pesificacionTotalVal}
-                        completo={formatMonto(pesificacionSim.total_estimado_ars, 'ARS')}
-                        corto={formatMontoCorto(pesificacionSim.total_estimado_ars, 'ARS')}
-                      />
-                    ) : (
-                      <span className={styles.pesificacionTotalVal}>Calculando…</span>
-                    )}
-                  </div>
-                </div>
+                <PagoConPesos
+                  totalPesos={totalPesos}
+                  onChangeTotalPesos={(val) => {
+                    setTotalPesos(val)
+                    if (fieldErrors.total_pesos) {
+                      setFieldErrors((prev) => ({ ...prev, total_pesos: '' }))
+                    }
+                  }}
+                  fechaPago={fechaPago}
+                  onChangeFechaPago={(val) => {
+                    setFechaPago(val)
+                    if (fieldErrors.fecha_pago) {
+                      setFieldErrors((prev) => ({ ...prev, fecha_pago: '' }))
+                    }
+                  }}
+                  maxFecha={hoy}
+                  simulacion={pesificacionSim}
+                  cargando={cargandoPesificacion}
+                  errorSimulacion={errorPesificacion}
+                  errorTotalPesos={fieldErrors.total_pesos}
+                  errorFechaPago={fieldErrors.fecha_pago}
+                  disabled={isPaying}
+                />
               )}
 
               {/* Bloque de pago mínimo y advertencias */}

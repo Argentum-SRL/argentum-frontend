@@ -10,6 +10,7 @@ import {
   etiquetaPago,
   hayDeMas,
   leyendaDeMas,
+  montoPasado,
   montosIniciales,
   textoPagado,
 } from './compraPagada'
@@ -143,6 +144,22 @@ describe('compraPagada', () => {
       expect(leyendaDeMas({ ARS: 0, USD: 15.5 })).toBe(
         `Quedan ${formatMonto(15.5, 'USD')} de más. ¿A qué corresponden?`,
       )
+    })
+  })
+
+  describe('montoPasado (con error no se muestra lo que queda de más)', () => {
+    const pagos = [pago({ pago_id: 'p1', monto_total: 160000 }), pago({ pago_id: 'p2', moneda: 'USD', monto_total: 50 })]
+
+    it.each([
+      [{ p1: 160000, p2: 50 }, false],
+      [{ p1: 160000.01, p2: 50 }, true],
+      [{ p1: 999999, p2: 0 }, true],
+      [{ p1: 0, p2: 50.5 }, true],
+      [{ p1: null, p2: undefined }, false],
+      [{}, false],
+    ])('%j', (montos, esperado) => {
+      expect(montoPasado(pagos, montos, 'menos')).toBe(esperado)
+      expect(montoPasado(pagos, montos, 'todo')).toBe(false)
     })
   })
 

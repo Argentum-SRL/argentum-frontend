@@ -27,6 +27,7 @@ import GrupoCuotasAvatar from './GrupoCuotasAvatar'
 import ReintegroBloque, { ReintegroSwitchCard } from './ReintegroBloque'
 import { useReintegro } from './useReintegro'
 import { sileo } from 'sileo'
+import { textoPagadoEnPesos } from '@/utils/cuentaTarjeta'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { nombreCuenta } from '@/lib/utils/cuentas.utils'
 
@@ -40,6 +41,7 @@ export interface GrupoCuotasDetalleModalProps {
   suscripciones?: Suscripcion[]
   detailProgressPercent: number
   detailMatchingWallets: Billetera[]
+  billeteras: Billetera[]
   billeteraSeleccionada: string
   saving: boolean
   handleCloseDetail: () => void
@@ -67,6 +69,7 @@ export default function GrupoCuotasDetalleModal({
   suscripciones = [],
   detailProgressPercent,
   detailMatchingWallets,
+  billeteras,
   billeteraSeleccionada,
   saving,
   handleCloseDetail,
@@ -87,6 +90,7 @@ export default function GrupoCuotasDetalleModal({
   // VG2: sin tarjeta no hay resumen al que adelantar; se ofrece prepagar
   const sinTarjeta = Boolean(selectedGrupo?.sin_tarjeta)
   const tieneTarjeta = !sinTarjeta && Boolean(selectedGrupo?.tarjeta_nombre || selectedGrupo?.vencimiento_adelanto)
+  const pagadoEnPesos = selectedGrupo ? textoPagadoEnPesos(selectedGrupo) : null
   const esPagoUnico = selectedGrupo ? selectedGrupo.cantidad_cuotas === 1 : false
   const esCancelada = selectedGrupo?.estado === 'cancelado'
   const tienePendientes = Boolean(selectedGrupo && selectedGrupo.cantidad_pendientes > 0 && !esCancelada)
@@ -115,6 +119,8 @@ export default function GrupoCuotasDetalleModal({
     fechaCompra: selectedGrupo?.fecha_compra ? selectedGrupo.fecha_compra.split('T')[0] : '',
     moneda: (selectedGrupo?.moneda as 'ARS' | 'USD') || 'ARS',
     isEdit: true,
+    tarjetaId: selectedGrupo?.tarjeta_id ?? null,
+    billeteras,
   })
   const enCurso = saving || savingReintegro
   return (
@@ -348,6 +354,12 @@ export default function GrupoCuotasDetalleModal({
                               </div>
                             )}
                           </>
+                        )}
+
+                        {pagadoEnPesos && (
+                          <div className={styles.noticeBox}>
+                            <span>{pagadoEnPesos}</span>
+                          </div>
                         )}
 
                         {tasasResumen && (

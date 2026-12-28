@@ -5,6 +5,7 @@ import { DateInput, Collapsible } from '@/components/ui'
 import { formatFechaCorta, formatMonto } from '@/utils/format'
 import { BadgePercent } from '@/components/ui/icons'
 import type { useReintegro } from './useReintegro'
+import ReintegroDestino from './ReintegroDestino'
 import ReintegroResumen from './ReintegroResumen'
 import styles from './ReintegroBloque.module.css'
 
@@ -105,6 +106,12 @@ export function ReintegroBloque({ reintegro, isEdit, onToggleOff }: ReintegroBlo
     opcionesResumen,
     resumenElegido,
     setResumenElegido,
+    conDestino,
+    destino,
+    setDestino,
+    cuentaId,
+    setCuentaId,
+    cuentas,
   } = reintegro
 
   const handleToggle = () => {
@@ -151,13 +158,26 @@ export function ReintegroBloque({ reintegro, isEdit, onToggleOff }: ReintegroBlo
                   {isQuitting ? 'Quitando...' : 'Quitar reintegro'}
                 </button>
               </div>
-              <ReintegroResumen
-                opciones={opcionesResumen}
-                elegido={resumenElegido}
-                onElegir={setResumenElegido}
-                yaCargado
-                disabled={isQuitting}
-              />
+              {conDestino && (
+                <ReintegroDestino
+                  destino={destino}
+                  onElegirDestino={setDestino}
+                  cuentaId={cuentaId}
+                  onElegirCuenta={setCuentaId}
+                  cuentas={cuentas}
+                  moneda={moneda}
+                  disabled={isQuitting}
+                />
+              )}
+              {(!conDestino || destino === 'resumen') && (
+                <ReintegroResumen
+                  opciones={opcionesResumen}
+                  elegido={resumenElegido}
+                  onElegir={setResumenElegido}
+                  yaCargado
+                  disabled={isQuitting}
+                />
+              )}
             </>
           ) : (
             <>
@@ -252,8 +272,20 @@ export function ReintegroBloque({ reintegro, isEdit, onToggleOff }: ReintegroBlo
                 </div>
               )}
 
-              {/* Selector de resumen cuando corresponde y el reintegro ya llegó */}
-              {yaRecibido && (
+              {/* A dónde volvió la plata (solo tarjeta de crédito y si ya llegó) */}
+              {yaRecibido && conDestino && (
+                <ReintegroDestino
+                  destino={destino}
+                  onElegirDestino={setDestino}
+                  cuentaId={cuentaId}
+                  onElegirCuenta={setCuentaId}
+                  cuentas={cuentas}
+                  moneda={moneda}
+                />
+              )}
+
+              {/* Selector de resumen cuando corresponde y el reintegro vuelve al resumen */}
+              {yaRecibido && (!conDestino || destino === 'resumen') && (
                 <ReintegroResumen
                   opciones={opcionesResumen}
                   elegido={resumenElegido}

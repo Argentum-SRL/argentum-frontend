@@ -199,7 +199,8 @@ describe('AYUDAS (catálogo centralizado de ayuda contextual — fase_k1)', () =
       'Lo que comprás con tarjeta ya cuenta como gasto cuando vence el ' +
         'resumen, o el día que terminás de pagarlo si es antes. Pagar el resumen solo ' +
         'saca la plata de tu cuenta; si fuera otro gasto, lo estarías ' +
-        'contando dos veces.',
+        'contando dos veces. Si pagás con pesos lo que compraste en dólares, ' +
+        'ese gasto cuenta por lo que te salió en pesos.',
     );
     expect(AYUDAS.pagarResumen.ejemplo).toBe(
       'El 20 de octubre compraste zapatillas por **$60.000** en un pago y ' +

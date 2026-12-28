@@ -31,6 +31,27 @@ describe('archivarTarjeta', () => {
     })
   })
 
+  describe('suscripciones que se siguen cobrando', () => {
+    const base = '"Visa" no va a aparecer más para compras nuevas. Tus movimientos quedan como están.'
+
+    it.each([
+      [[], base],
+      [undefined, base],
+      [['  '], base],
+      [['Netflix'], `${base} Netflix se sigue cobrando con esta tarjeta.`],
+      [['Netflix', 'Spotify'], `${base} Netflix y Spotify se siguen cobrando con esta tarjeta.`],
+      [['iCloud', 'Netflix', 'Spotify'], `${base} iCloud, Netflix y Spotify se siguen cobrando con esta tarjeta.`],
+    ])('sin deuda, con %j', (suscripciones, esperado) => {
+      expect(textoArchivar('Visa', { ars: 0, usd: 0, suscripciones })).toBe(esperado)
+    })
+
+    it('con deuda va al final', () => {
+      expect(textoArchivar('Visa', { ars: 10000, usd: 0, suscripciones: ['Netflix'] })).toBe(
+        `Te quedan ${formatMonto(10000, 'ARS')} por pagar en "Visa". Las cuotas siguen contando y las pagás desde acá, como siempre. La tarjeta no va a aparecer más para compras nuevas. Netflix se sigue cobrando con esta tarjeta.`,
+      )
+    })
+  })
+
   describe('tarjetasParaComprar', () => {
     it('filtra las archivadas y conserva las activas en orden', () => {
       const lista = [

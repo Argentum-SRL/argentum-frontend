@@ -6,9 +6,7 @@ export interface UseSimularPesificacionOptions {
   tarjetaId?: string | null
   fechaResumen?: string
   montoUsd?: number | null
-  cotizacion?: number | null
-  montoPesos?: number | null
-  montoPercepcion?: number | null
+  fechaPago?: string
   enabled?: boolean
 }
 
@@ -16,9 +14,7 @@ export function useSimularPesificacion({
   tarjetaId,
   fechaResumen,
   montoUsd,
-  cotizacion,
-  montoPesos,
-  montoPercepcion,
+  fechaPago,
   enabled = true,
 }: UseSimularPesificacionOptions) {
   const esInvalido =
@@ -28,27 +24,20 @@ export function useSimularPesificacion({
     montoUsd === null ||
     montoUsd <= 0
 
-  const cotizacionValida = cotizacion !== undefined && cotizacion !== null && cotizacion > 0 ? cotizacion : undefined
-  const montoPesosValido = montoPesos !== undefined && montoPesos !== null && montoPesos > 0 ? montoPesos : undefined
-  const montoPercepcionValido =
-    montoPercepcion !== undefined && montoPercepcion !== null && montoPercepcion >= 0
-      ? montoPercepcion
-      : undefined
-
   const clave = esInvalido
     ? null
-    : `${tarjetaId}:${fechaResumen ?? ''}:${montoUsd}:${cotizacionValida ?? ''}:${montoPesosValido ?? ''}:${montoPercepcionValido ?? ''}`
+    : `${tarjetaId}:${fechaResumen ?? ''}:${montoUsd}:${fechaPago ?? ''}`
 
   const { datos: simulacion, cargando, error } = useSimulacionBackend<SimularPesificacionResponse>(
     clave,
     (signal) =>
       tarjetaService.simularPesificacion(
         tarjetaId as string,
-        fechaResumen,
-        montoUsd as number,
-        cotizacionValida,
-        montoPesosValido,
-        montoPercepcionValido,
+        {
+          fechaResumen,
+          montoUsd: montoUsd as number,
+          fechaPago,
+        },
         signal
       )
   )

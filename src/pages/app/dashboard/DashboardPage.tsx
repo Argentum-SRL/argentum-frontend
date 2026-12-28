@@ -31,7 +31,7 @@ import { debeMostrarLineaSaldo, debeMostrarTarjetaFinDeMes } from '@/utils/finDe
 import { PerfilFinancieroCard } from '@/components/perfil/PerfilFinancieroCard'
 import { BalanceCard } from '@/components/dashboard/BalanceCard'
 import { formatMonto, formatMontoCorto, formatFechaCorta } from '@/utils/format'
-import { textoCuandoCuenta } from '@/utils/cuentaTarjeta'
+import { etiquetaCompraTarjeta } from '@/utils/cuentaTarjeta'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { sortBilleteras } from '@/lib/utils/billeteras.utils'
 import { nombreCuenta } from '@/lib/utils/cuentas.utils'
@@ -937,7 +937,7 @@ export default function DashboardPage() {
                       )
                       const isAporte = isMeta && m.tipo === 'egreso'
                       const isRetiro = isMeta && m.tipo === 'ingreso'
-                      const cuandoCuenta = textoCuandoCuenta(m)
+                      const cuandoCuenta = etiquetaCompraTarjeta(m)
                       const cuentaSubTitle = [
                         m.billetera_nombre,
                         isAporte ? 'Aporte a meta' : '',

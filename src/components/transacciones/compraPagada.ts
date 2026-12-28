@@ -117,6 +117,24 @@ export function deMas(
   return suma
 }
 
+/** Indica si al elegir 'menos' algún pago tiene un monto mayor que su monto_total. */
+export function montoPasado(
+  pagos: PagoQueSobra[],
+  montos: Record<string, number | null | undefined>,
+  eleccion: EleccionCompraPagada,
+): boolean {
+  if (eleccion !== 'menos') return false
+  return pagos.some((p) => {
+    const valor = montos[p.pago_id]
+    return (
+      valor !== null &&
+      valor !== undefined &&
+      Number.isFinite(valor) &&
+      valor > Number(p.monto_total)
+    )
+  })
+}
+
 /** Indica si queda algún excedente en pesos o en dólares. */
 export function hayDeMas(sobra: DeMasPorMoneda): boolean {
   return sobra.ARS > 0 || sobra.USD > 0

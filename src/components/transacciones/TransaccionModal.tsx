@@ -150,6 +150,8 @@ export default function TransaccionModal({
     fechaCompra: fecha,
     moneda,
     isEdit,
+    tarjetaId: metodoPago === 'credito' ? tarjetaId || null : null,
+    billeteras,
     onReintegroQuitado: () => onSuccess(transaccion),
   })
 

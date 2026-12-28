@@ -80,6 +80,8 @@ export interface FormState {
   tasaInteres: number
   isSubmitting: boolean
   montoPesosDebito: number | null
+  /** Para cuántos dólares se eligieron esos pesos: si el monto cambia, dejan de valer */
+  montoPesosDeUsd: number | null
   /** VG2: compra en cuotas sin tarjeta; las cuotas salen solas de la cuenta elegida */
   sinTarjeta: boolean
   /** VG2: fecha de la primera cuota sin tarjeta elegida a mano ('' = un mes después de la compra) */
@@ -125,6 +127,7 @@ export const initialState: FormState = {
   tasaInteres: 0,
   isSubmitting: false,
   montoPesosDebito: null,
+  montoPesosDeUsd: null,
   sinTarjeta: false,
   primerVencimiento: '',
   presupuestoId: '',
@@ -172,6 +175,7 @@ export function formReducer(state: FormState, action: FormAction): FormState {
           fecha: action.transaccion.fecha.split('T')[0],
           metodoPago: metodoDeducido,
           montoPesosDebito: pesosInicial,
+          montoPesosDeUsd: esDebitoOriginalUSD ? montoInicial : null,
           presupuestoId: action.transaccion.presupuesto_id || '',
           excluirPresupuestos: Boolean(action.transaccion.excluir_presupuestos),
         }
@@ -209,10 +213,18 @@ export function formReducer(state: FormState, action: FormAction): FormState {
       if (action.field === 'tarjetaId') {
         return { ...state, tarjetaId: action.value, proximoResumen: false }
       }
+      if (action.field === 'montoPesosDebito') {
+        return { ...state, montoPesosDebito: action.value, montoPesosDeUsd: state.monto }
+      }
       return { ...state, [action.field]: action.value }
     default:
       return state
   }
+}
+
+/** Pesos que salen por un gasto en dólares, o null si el monto en dólares cambió y hay que calcularlos de nuevo. */
+export function pesosDelDebito(state: Pick<FormState, 'monto' | 'montoPesosDebito' | 'montoPesosDeUsd'>): number | null {
+  return state.montoPesosDeUsd === state.monto ? state.montoPesosDebito : null
 }
 
 /** Las clases del módulo de estilos del modal. */

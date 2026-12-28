@@ -42,7 +42,7 @@ import { useRepartirGasto } from './useRepartirGasto'
 import ReintegroPaso from './ReintegroPaso'
 import {
   estadoInicial,
-  formReducer,
+  formReducer, pesosDelDebito,
   calcularPasosConClaves,
   todayLocal,
   getSlideCls,
@@ -125,8 +125,9 @@ export default function TransaccionModal({
   const {
     step, slideDirection, tipo, monto, moneda, descripcion, categoriaId, subcategoriaId,
     billeteraId, tarjetaId, fecha, metodoPago, cantidadCuotas, cuotaInicial, proximoResumen, tasaInteres, isSubmitting,
-    montoPesosDebito, sinTarjeta, primerVencimiento, presupuestoId, excluirPresupuestos,
+    sinTarjeta, primerVencimiento, presupuestoId, excluirPresupuestos,
   } = state
+  const montoPesosDebito = pesosDelDebito(state)
 
   const billeteraSeleccionada = billeteras.find(b => b.id === billeteraId)
   const esDebitoUsdEnPesos = moneda === 'USD' && tipo === 'egreso' && metodoPago !== 'credito' && billeteraSeleccionada?.moneda === 'ARS'

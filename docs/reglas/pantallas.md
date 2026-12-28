@@ -171,6 +171,7 @@ tests/test_reglas_texto_web*.py en backend, y reglasTextoWeb.ts y textosCartelit
 - Pagar el resumen en dólares: PagarResumenModal pregunta con qué se pagó (arranca en lo último usado con esa tarjeta, paga_dolares_con). Con pesos, PagoConPesos pide un solo total y el día; vacío queda estimado por el servidor. Con dólares no se aclara nada.
 - Compra en dólares pagada con pesos: en la lista y en Inicio va el monto en pesos y los dólares en la etiqueta (`etiquetaCompraTarjeta`, `monto_dolares` del servidor); su detalle dice lo que salió en pesos y si es estimado (`textoPagadoEnPesos`).
 - Débito automático de la tarjeta: DebitoAutomaticoTarjeta, en el resumen de la tarjeta, debajo de las fechas. Apagado por defecto. Al prenderlo con resúmenes vencidos sin pagar los muestra y pregunta si el banco ya los cobró (VencidosSinPagar), sin nada elegido; sin respuesta quedan como deuda. Mientras quede algo de eso sin pagar (vencido_a_mano del resumen), debajo dice "Lo que ya venció lo pagás vos."
+- Resumen de la tarjeta (TarjetaSummary): cada número sale de la moneda que se muestra (totalesResumen.ts), nunca de los totales sueltos del servidor, que son de la moneda de la tarjeta. "Resumen Pagado" solo si no queda nada en pesos ni en dólares.
 - Reintegro de una compra en dólares con tarjeta a una cuenta en pesos: se piden los pesos que llegaron en lugar de los dólares. El texto del reintegro sale siempre de textoReintegro.
 
 ### Plan para salir, ¿te falta plata? y atrasos (bloque 7.1, T8a)

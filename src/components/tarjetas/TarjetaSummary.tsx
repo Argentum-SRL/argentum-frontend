@@ -21,6 +21,12 @@ import FechasResumenModal from './FechasResumenModal'
 import DebitoAutomaticoTarjeta from './DebitoAutomaticoTarjeta'
 import { puedeCambiarFechasResumen } from './fechasResumen'
 import { claveAvisoImpago } from './avisoImpago'
+import {
+  monedasParaMostrar,
+  monedasParaPagar,
+  resumenPagado,
+  totalesDeMoneda,
+} from './totalesResumen'
 import DebitoAutomaticoBadge from '@/components/ui/DebitoAutomaticoBadge/DebitoAutomaticoBadge'
 import MovimientoAvatar from '@/components/ui/MovimientoAvatar'
 import styles from './TarjetaSummary.module.css'
@@ -38,15 +44,8 @@ interface TicketData {
   cierre: string
   vencimiento: string
   cuotas: CuotaResumen[]
-  total: number
-  totalOriginal?: number
-  totalVencidoAnterior?: number
-  saldoArrastrado?: number
   itemsSaldoArrastrado?: ItemSaldoArrastrado[]
-  totalAPagar?: number
-  pagoMinimoEstimado?: number
   pagoMinimoAclaracion?: string
-  isFuture?: boolean
   isPast?: boolean
   pagado?: boolean
   // Multimoneda
@@ -56,8 +55,6 @@ interface TicketData {
   totalVencidoAnteriorUSD?: number
   saldoArrastradoARS?: number
   saldoArrastradoUSD?: number
-  itemsSaldoArrastradoARS?: ItemSaldoArrastrado[]
-  itemsSaldoArrastradoUSD?: ItemSaldoArrastrado[]
   totalAPagarARS?: number
   totalAPagarUSD?: number
   pagoMinimoARS?: number
@@ -165,7 +162,6 @@ const TarjetaSummary: React.FC<TarjetaSummaryProps> = ({
           cierre: ant.fecha_cierre,
           vencimiento: ant.fecha_vencimiento,
           cuotas: ant.cuotas,
-          total: Number(ant.total),
           totalARS: ant.total_ars !== undefined ? Number(ant.total_ars) : (ant.moneda === 'ARS' ? Number(ant.total) : 0),
           totalUSD: ant.total_usd !== undefined ? Number(ant.total_usd) : (ant.moneda === 'USD' ? Number(ant.total) : 0),
           isPast: true,
@@ -180,19 +176,16 @@ const TarjetaSummary: React.FC<TarjetaSummaryProps> = ({
 
     const tPagarARS = bARS ? Number(bARS.total_a_pagar) : (resumen.total_actual_ars !== undefined ? Number(resumen.total_actual_ars) : 0)
     const tPagarUSD = bUSD ? Number(bUSD.total_a_pagar) : (resumen.total_actual_usd !== undefined ? Number(resumen.total_actual_usd) : 0)
+    const itemsSaldoArrastrado = resumen.totales_por_moneda
+      ? [...(bARS?.items_saldo_arrastrado || []), ...(bUSD?.items_saldo_arrastrado || [])]
+      : (resumen.items_saldo_arrastrado || [])
 
     list.push({
       title: 'Resumen Actual',
       cierre: resumen.fecha_cierre_proximo,
       vencimiento: resumen.fecha_vencimiento_proximo,
       cuotas: resumen.cuotas_resumen_actual,
-      total: Number(resumen.total_comprometido_resumen_actual),
-      totalOriginal: resumen.total_original_resumen_actual !== undefined ? Number(resumen.total_original_resumen_actual) : undefined,
-      totalVencidoAnterior: resumen.total_deuda_vencida_anterior !== undefined ? Number(resumen.total_deuda_vencida_anterior) : undefined,
-      saldoArrastrado: resumen.saldo_arrastrado_impago !== undefined ? Number(resumen.saldo_arrastrado_impago) : 0,
-      itemsSaldoArrastrado: resumen.items_saldo_arrastrado || [],
-      totalAPagar: resumen.total_a_pagar_resumen_actual !== undefined ? Number(resumen.total_a_pagar_resumen_actual) : undefined,
-      pagoMinimoEstimado: resumen.pago_minimo_estimado !== undefined ? Number(resumen.pago_minimo_estimado) : 0,
+      itemsSaldoArrastrado,
       pagoMinimoAclaracion: resumen.pago_minimo_aclaracion,
       // Multimoneda
       totalARS: bARS ? Number(bARS.total_cuotas_periodo) : Number(resumen.total_actual_ars || 0),
@@ -201,8 +194,6 @@ const TarjetaSummary: React.FC<TarjetaSummaryProps> = ({
       totalVencidoAnteriorUSD: bUSD ? Number(bUSD.total_deuda_vencida_anterior) : 0,
       saldoArrastradoARS: bARS ? Number(bARS.saldo_arrastrado_impago) : 0,
       saldoArrastradoUSD: bUSD ? Number(bUSD.saldo_arrastrado_impago) : 0,
-      itemsSaldoArrastradoARS: bARS?.items_saldo_arrastrado || [],
-      itemsSaldoArrastradoUSD: bUSD?.items_saldo_arrastrado || [],
       totalAPagarARS: tPagarARS,
       totalAPagarUSD: tPagarUSD,
       pagoMinimoARS: bARS ? Number(bARS.pago_minimo_estimado) : 0,
@@ -218,7 +209,6 @@ const TarjetaSummary: React.FC<TarjetaSummaryProps> = ({
     proxVenc.setMonth(proxVenc.getMonth() + 1)
 
     // 3. Append next statement
-    const bFutureUSD = resumen.totales_por_moneda?.USD
     const futARS = Number(resumen.total_siguiente_ars ?? (tarjeta.moneda === 'ARS' ? resumen.total_comprometido_resumen_siguiente : 0))
     const futUSD = Number(resumen.total_siguiente_usd ?? (tarjeta.moneda === 'USD' ? resumen.total_comprometido_resumen_siguiente : 0))
 
@@ -227,13 +217,8 @@ const TarjetaSummary: React.FC<TarjetaSummaryProps> = ({
       cierre: proxCierre.toISOString(),
       vencimiento: proxVenc.toISOString(),
       cuotas: resumen.cuotas_resumen_siguiente || [],
-      total: Number(resumen.total_comprometido_resumen_siguiente),
-      isFuture: true,
       totalARS: futARS,
-      totalUSD: futUSD,
-      cotizacionOficialUSD: bFutureUSD?.cotizacion_oficial_estimada,
-      porcentajePercepcionUSD: bFutureUSD?.porcentaje_percepcion,
-      totalEstimadoARSUSD: bFutureUSD?.total_estimado_ars ? Number(bFutureUSD.total_estimado_ars) : null
+      totalUSD: futUSD
     })
 
     return list
@@ -288,8 +273,6 @@ const TarjetaSummary: React.FC<TarjetaSummaryProps> = ({
       cierre: '',
       vencimiento: impago.vencimiento,
       cuotas: [],
-      total: impago.monto,
-      totalAPagar: impago.monto,
       totalARS: impago.moneda === 'ARS' ? impago.monto : 0,
       totalUSD: impago.moneda === 'USD' ? impago.monto : 0,
       isPast: true,
@@ -310,8 +293,6 @@ const TarjetaSummary: React.FC<TarjetaSummaryProps> = ({
       cierre: '',
       vencimiento: impago.vencimiento,
       cuotas: [],
-      total: impago.monto,
-      totalAPagar: impago.monto,
       totalARS: impago.moneda === 'ARS' ? impago.monto : 0,
       totalUSD: impago.moneda === 'USD' ? impago.monto : 0,
       isPast: true,
@@ -394,6 +375,7 @@ const TarjetaSummary: React.FC<TarjetaSummaryProps> = ({
 
   if (!currentTicket) return null
 
+  const payingTotales = payingTicket ? totalesDeMoneda(payingTicket, payingMoneda) : null
   const totalConsumosCount = currentTicket.cuotas.length + (currentTicket.itemsSaldoArrastrado?.length || 0)
 
   return (
@@ -600,11 +582,12 @@ const TarjetaSummary: React.FC<TarjetaSummaryProps> = ({
         {/* Totales y Liquidación */}
         <div className={styles.summaryFooter}>
           {(() => {
-            const hasARS = (currentTicket.totalARS && currentTicket.totalARS > 0) || (currentTicket.totalAPagarARS && currentTicket.totalAPagarARS > 0)
-            const hasUSD = (currentTicket.totalUSD && currentTicket.totalUSD > 0) || (currentTicket.totalAPagarUSD && currentTicket.totalAPagarUSD > 0)
-            const isBimonetario = hasARS && hasUSD
+            const monedas = monedasParaMostrar(currentTicket)
 
-            if (isBimonetario) {
+            if (monedas.length === 2) {
+              const totARS = totalesDeMoneda(currentTicket, 'ARS')
+              const totUSD = totalesDeMoneda(currentTicket, 'USD')
+
               return (
                 <div className={styles.bimonedaContainer}>
                   {/* Bloque Pesos */}
@@ -616,40 +599,40 @@ const TarjetaSummary: React.FC<TarjetaSummaryProps> = ({
                       </div>
                       <MontoFit
                         className={styles.heroTotalValue}
-                        completo={formatMonto(currentTicket.totalAPagarARS || 0, 'ARS')}
-                        corto={formatMontoCorto(currentTicket.totalAPagarARS || 0, 'ARS')}
+                        completo={formatMonto(totARS.aPagar, 'ARS')}
+                        corto={formatMontoCorto(totARS.aPagar, 'ARS')}
                       />
                     </div>
 
                     {/* Solo mostrar desglose si hay deuda anterior o saldo financiado */}
-                    {((currentTicket.totalVencidoAnteriorARS || 0) > 0 || (currentTicket.saldoArrastradoARS || 0) > 0) && (
+                    {(totARS.vencidoAnterior > 0 || totARS.saldoArrastrado > 0) && (
                       <div className={styles.breakdownList}>
                         <div className={styles.breakdownRow}>
                           <span>Cuotas del período</span>
-                          <span>{formatMonto(currentTicket.totalARS || 0, 'ARS')}</span>
+                          <span>{formatMonto(totARS.periodo, 'ARS')}</span>
                         </div>
-                        {(currentTicket.totalVencidoAnteriorARS || 0) > 0 && (
+                        {totARS.vencidoAnterior > 0 && (
                           <div className={styles.breakdownRow}>
                             <span>Deuda anterior</span>
-                            <span className={styles.debtValue}>+{formatMonto(currentTicket.totalVencidoAnteriorARS!, 'ARS')}</span>
+                            <span className={styles.debtValue}>+{formatMonto(totARS.vencidoAnterior, 'ARS')}</span>
                           </div>
                         )}
-                        {(currentTicket.saldoArrastradoARS || 0) > 0 && (
+                        {totARS.saldoArrastrado > 0 && (
                           <div className={styles.breakdownRow}>
                             <span>Saldo financiado</span>
-                            <span className={styles.debtValue}>+{formatMonto(currentTicket.saldoArrastradoARS!, 'ARS')}</span>
+                            <span className={styles.debtValue}>+{formatMonto(totARS.saldoArrastrado, 'ARS')}</span>
                           </div>
                         )}
                       </div>
                     )}
 
-                    {currentTicket.pagoMinimoARS !== undefined && currentTicket.pagoMinimoARS > 0 && (
+                    {totARS.pagoMinimo > 0 && (
                       <div className={styles.minimoRow}>
                         <span className={styles.minimoLabel}>
                           Pago mínimo
                           <span className={styles.minimoTag}>Estimado</span>
                         </span>
-                        <span className={styles.minimoVal}>{formatMonto(currentTicket.pagoMinimoARS, 'ARS')}</span>
+                        <span className={styles.minimoVal}>{formatMonto(totARS.pagoMinimo, 'ARS')}</span>
                       </div>
                     )}
                   </div>
@@ -665,35 +648,35 @@ const TarjetaSummary: React.FC<TarjetaSummaryProps> = ({
                       </div>
                       <MontoFit
                         className={styles.heroTotalValue}
-                        completo={formatMonto(currentTicket.totalAPagarUSD || 0, 'USD')}
-                        corto={formatMontoCorto(currentTicket.totalAPagarUSD || 0, 'USD')}
+                        completo={formatMonto(totUSD.aPagar, 'USD')}
+                        corto={formatMontoCorto(totUSD.aPagar, 'USD')}
                       />
                     </div>
 
                     {/* Solo mostrar desglose si hay deuda anterior o saldo financiado */}
-                    {((currentTicket.totalVencidoAnteriorUSD || 0) > 0 || (currentTicket.saldoArrastradoUSD || 0) > 0) && (
+                    {(totUSD.vencidoAnterior > 0 || totUSD.saldoArrastrado > 0) && (
                       <div className={styles.breakdownList}>
                         <div className={styles.breakdownRow}>
                           <span>Cuotas del período</span>
-                          <span>{formatMonto(currentTicket.totalUSD || 0, 'USD')}</span>
+                          <span>{formatMonto(totUSD.periodo, 'USD')}</span>
                         </div>
-                        {(currentTicket.totalVencidoAnteriorUSD || 0) > 0 && (
+                        {totUSD.vencidoAnterior > 0 && (
                           <div className={styles.breakdownRow}>
                             <span>Deuda anterior</span>
-                            <span className={styles.debtValue}>+{formatMonto(currentTicket.totalVencidoAnteriorUSD!, 'USD')}</span>
+                            <span className={styles.debtValue}>+{formatMonto(totUSD.vencidoAnterior, 'USD')}</span>
                           </div>
                         )}
-                        {(currentTicket.saldoArrastradoUSD || 0) > 0 && (
+                        {totUSD.saldoArrastrado > 0 && (
                           <div className={styles.breakdownRow}>
                             <span>Saldo financiado</span>
-                            <span className={styles.debtValue}>+{formatMonto(currentTicket.saldoArrastradoUSD!, 'USD')}</span>
+                            <span className={styles.debtValue}>+{formatMonto(totUSD.saldoArrastrado, 'USD')}</span>
                           </div>
                         )}
                       </div>
                     )}
 
                     {((currentTicket.totalEstimadoARSUSD !== undefined && currentTicket.totalEstimadoARSUSD !== null) ||
-                      (currentTicket.pagoMinimoUSD !== undefined && currentTicket.pagoMinimoUSD > 0)) && (
+                      totUSD.pagoMinimo > 0) && (
                       <div className={styles.monedaSubRow}>
                         {currentTicket.totalEstimadoARSUSD !== undefined && currentTicket.totalEstimadoARSUSD !== null && (
                           <div className={styles.monedaEstimacionRow}>
@@ -705,13 +688,13 @@ const TarjetaSummary: React.FC<TarjetaSummaryProps> = ({
                             </span>
                           </div>
                         )}
-                        {currentTicket.pagoMinimoUSD !== undefined && currentTicket.pagoMinimoUSD > 0 && (
+                        {totUSD.pagoMinimo > 0 && (
                           <div className={styles.minimoRow}>
                             <span className={styles.minimoLabel}>
                               Pago mínimo
                               <span className={styles.minimoTag}>Estimado</span>
                             </span>
-                            <span className={styles.minimoVal}>{formatMonto(currentTicket.pagoMinimoUSD, 'USD')}</span>
+                            <span className={styles.minimoVal}>{formatMonto(totUSD.pagoMinimo, 'USD')}</span>
                           </div>
                         )}
                       </div>
@@ -721,11 +704,11 @@ const TarjetaSummary: React.FC<TarjetaSummaryProps> = ({
               )
             }
 
-            const ticketMoneda = (hasUSD && !hasARS) ? 'USD' : tarjeta.moneda
-            const hasPriorDebt = (currentTicket.totalVencidoAnterior !== undefined && currentTicket.totalVencidoAnterior > 0)
-            const hasRefinanced = (currentTicket.saldoArrastrado !== undefined && currentTicket.saldoArrastrado > 0)
+            const ticketMoneda = monedas[0] ?? tarjeta.moneda
+            const tot = totalesDeMoneda(currentTicket, ticketMoneda)
+            const hasPriorDebt = tot.vencidoAnterior > 0
+            const hasRefinanced = tot.saldoArrastrado > 0
             const hasBreakdown = hasPriorDebt || hasRefinanced
-            const displayTotal = currentTicket.totalAPagar !== undefined ? currentTicket.totalAPagar : currentTicket.total
 
             return (
               <div className={styles.singleMonedaBlock}>
@@ -734,18 +717,18 @@ const TarjetaSummary: React.FC<TarjetaSummaryProps> = ({
                   <div className={styles.breakdownList}>
                     <div className={styles.breakdownRow}>
                       <span>Cuotas del período</span>
-                      <span>{formatMonto(currentTicket.total, ticketMoneda)}</span>
+                      <span>{formatMonto(tot.periodo, ticketMoneda)}</span>
                     </div>
                     {hasPriorDebt && (
                       <div className={styles.breakdownRow}>
                         <span>Deuda anterior</span>
-                        <span className={styles.debtValue}>+{formatMonto(currentTicket.totalVencidoAnterior!, ticketMoneda)}</span>
+                        <span className={styles.debtValue}>+{formatMonto(tot.vencidoAnterior, ticketMoneda)}</span>
                       </div>
                     )}
                     {hasRefinanced && (
                       <div className={styles.breakdownRow}>
                         <span>Saldo financiado</span>
-                        <span className={styles.debtValue}>+{formatMonto(currentTicket.saldoArrastrado!, ticketMoneda)}</span>
+                        <span className={styles.debtValue}>+{formatMonto(tot.saldoArrastrado, ticketMoneda)}</span>
                       </div>
                     )}
                   </div>
@@ -756,8 +739,8 @@ const TarjetaSummary: React.FC<TarjetaSummaryProps> = ({
                   <span className={styles.heroTotalLabel}>Total a pagar</span>
                   <MontoFit
                     className={styles.heroTotalValue}
-                    completo={formatMonto(displayTotal, ticketMoneda)}
-                    corto={formatMontoCorto(displayTotal, ticketMoneda)}
+                    completo={formatMonto(tot.aPagar, ticketMoneda)}
+                    corto={formatMontoCorto(tot.aPagar, ticketMoneda)}
                   />
                 </div>
 
@@ -772,14 +755,14 @@ const TarjetaSummary: React.FC<TarjetaSummaryProps> = ({
                   </div>
                 )}
 
-                {currentTicket.pagoMinimoEstimado !== undefined && currentTicket.pagoMinimoEstimado > 0 && (
+                {tot.pagoMinimo > 0 && (
                   <div className={styles.minimoRow}>
                     <span className={styles.minimoLabel}>
                       Pago mínimo
                       <span className={styles.minimoTag}>Estimado</span>
                     </span>
                     <span className={styles.minimoVal}>
-                      {formatMonto(currentTicket.pagoMinimoEstimado, ticketMoneda)}
+                      {formatMonto(tot.pagoMinimo, ticketMoneda)}
                     </span>
                   </div>
                 )}
@@ -788,16 +771,10 @@ const TarjetaSummary: React.FC<TarjetaSummaryProps> = ({
           })()}
           
           {(() => {
-            const hasARS = Boolean((currentTicket.totalARS && currentTicket.totalARS > 0) || (currentTicket.totalAPagarARS && currentTicket.totalAPagarARS > 0))
-            const hasUSD = Boolean((currentTicket.totalUSD && currentTicket.totalUSD > 0) || (currentTicket.totalAPagarUSD && currentTicket.totalAPagarUSD > 0))
-            const isPaid = Boolean(
-              currentTicket.pagado || (
-                currentTicket.cuotas.length > 0 && 
-                currentTicket.cuotas.every(c => c.pagada) && 
-                (!currentTicket.saldoArrastrado || currentTicket.saldoArrastrado === 0)
-              )
-            )
-            const sinNadaParaPagar = !hasARS && !hasUSD && !isPaid
+            const monedasMostradas = monedasParaMostrar(currentTicket)
+            const isPaid = resumenPagado(currentTicket)
+            const paraPagar = monedasParaPagar(currentTicket)
+            const sinNadaParaPagar = !isPaid && monedasMostradas.length === 0
             const esUrgente = isVencePronto(currentTicket.vencimiento) && !sinNadaParaPagar
 
             return (
@@ -834,7 +811,7 @@ const TarjetaSummary: React.FC<TarjetaSummaryProps> = ({
                       )
                     }
 
-                    if (sinNadaParaPagar) {
+                    if (paraPagar.length === 0) {
                       return (
                         <div className={styles.sinDeudaText}>
                           No hay nada para pagar en este resumen.
@@ -842,12 +819,10 @@ const TarjetaSummary: React.FC<TarjetaSummaryProps> = ({
                       )
                     }
 
-                    const isBimonetario = hasARS && hasUSD
-
-                    if (isBimonetario) {
+                    if (monedasMostradas.length === 2) {
                       return (
                         <div className={styles.buttonsRow}>
-                          {(currentTicket.totalAPagarARS || 0) > 0 && (
+                          {paraPagar.includes('ARS') && (
                             <Button
                               variant="primary"
                               size="md"
@@ -858,7 +833,7 @@ const TarjetaSummary: React.FC<TarjetaSummaryProps> = ({
                               Pagar Pesos
                             </Button>
                           )}
-                          {(currentTicket.totalAPagarUSD || 0) > 0 && (
+                          {paraPagar.includes('USD') && (
                             <Button
                               variant="primary"
                               size="md"
@@ -874,7 +849,7 @@ const TarjetaSummary: React.FC<TarjetaSummaryProps> = ({
                       )
                     }
 
-                    const targetMoneda = (hasUSD && !hasARS) ? 'USD' : 'ARS'
+                    const targetMoneda = paraPagar[0]
                     return (
                       <Button
                         variant="primary"
@@ -911,7 +886,7 @@ const TarjetaSummary: React.FC<TarjetaSummaryProps> = ({
         </div>
       </div>
 
-      {payingTicket && (
+      {payingTicket && payingTotales && (
         <PagarResumenModal
           isOpen={isPagarModalOpen}
           onClose={() => {
@@ -926,15 +901,11 @@ const TarjetaSummary: React.FC<TarjetaSummaryProps> = ({
           fechaResumen={modalFechaResumen || payingTicket.vencimiento}
           initialTipoPago={modalInitialTipoPago}
           initialMonto={modalInitialMonto}
-          totalAPagar={
-            payingMoneda === 'USD'
-              ? (payingTicket.totalAPagarUSD ?? payingTicket.totalUSD ?? 0)
-              : (payingTicket.totalAPagarARS ?? payingTicket.totalAPagar ?? payingTicket.total)
-          }
-          cuotasPeriodo={payingMoneda === 'USD' ? (payingTicket.totalUSD || 0) : (payingTicket.totalARS || payingTicket.total)}
-          deudaVencidaAnterior={payingMoneda === 'USD' ? (payingTicket.totalVencidoAnteriorUSD || 0) : (payingTicket.totalVencidoAnteriorARS || payingTicket.totalVencidoAnterior || 0)}
-          saldoArrastrado={payingMoneda === 'USD' ? (payingTicket.saldoArrastradoUSD || 0) : (payingTicket.saldoArrastradoARS || payingTicket.saldoArrastrado || 0)}
-          pagoMinimoEstimado={payingMoneda === 'USD' ? (payingTicket.pagoMinimoUSD || 0) : (payingTicket.pagoMinimoARS || payingTicket.pagoMinimoEstimado || 0)}
+          totalAPagar={payingTotales.aPagar}
+          cuotasPeriodo={payingTotales.periodo}
+          deudaVencidaAnterior={payingTotales.vencidoAnterior}
+          saldoArrastrado={payingTotales.saldoArrastrado}
+          pagoMinimoEstimado={payingTotales.pagoMinimo}
           pagoMinimoAclaracion={payingTicket.pagoMinimoAclaracion}
           onConfirm={handleConfirmarPago}
           isPaying={isPaying}

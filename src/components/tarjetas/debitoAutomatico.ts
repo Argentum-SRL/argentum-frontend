@@ -54,6 +54,17 @@ export function textoEstado(
   return `Se paga sola: ${parteMonto}, desde ${nombreCuenta(cuenta)}`
 }
 
+/** Aviso cuando hay deuda ya vencida que el débito automático no paga. */
+export function textoVencidoAMano(
+  tarjeta: Pick<TarjetaCredito, 'debito_automatico'>,
+  vencidoAMano?: boolean,
+): string | null {
+  if (!tarjeta.debito_automatico || !vencidoAMano) {
+    return null
+  }
+  return 'Lo que ya venció lo pagás vos.'
+}
+
 /** Configuración inicial al abrir el modal de débito automático. */
 export function configInicial(
   tarjeta: TarjetaDebitoCampos,

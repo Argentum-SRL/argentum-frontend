@@ -29,6 +29,7 @@ import {
   hayQuePreguntarVencidos,
   payloadDebito,
   textoEstado,
+  textoVencidoAMano,
 } from './debitoAutomatico'
 import VencidosSinPagar from './VencidosSinPagar'
 import styles from './DebitoAutomaticoTarjeta.module.css'
@@ -36,6 +37,7 @@ import styles from './DebitoAutomaticoTarjeta.module.css'
 export interface DebitoAutomaticoTarjetaProps {
   tarjeta: TarjetaCredito
   billeteras: Billetera[]
+  vencidoAMano?: boolean
   onGuardado: () => void
 }
 
@@ -52,6 +54,7 @@ const OPCIONES_DOLARES: Array<{
 const DebitoAutomaticoTarjeta: React.FC<DebitoAutomaticoTarjetaProps> = ({
   tarjeta,
   billeteras,
+  vencidoAMano,
   onGuardado,
 }) => {
   const uid = useId()
@@ -182,6 +185,8 @@ const DebitoAutomaticoTarjeta: React.FC<DebitoAutomaticoTarjetaProps> = ({
     }
   }
 
+  const avisoVencidoAMano = textoVencidoAMano(tarjeta, vencidoAMano)
+
   return (
     <>
       <Button
@@ -194,6 +199,9 @@ const DebitoAutomaticoTarjeta: React.FC<DebitoAutomaticoTarjetaProps> = ({
       >
         {textoEstado(tarjeta, billeteras)}
       </Button>
+      {avisoVencidoAMano && (
+        <span className={styles.ayuda}>{avisoVencidoAMano}</span>
+      )}
 
       <Modal
         isOpen={abierto}

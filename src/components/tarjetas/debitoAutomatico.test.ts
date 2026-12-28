@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Billetera, TarjetaCredito } from '@/types'
 import { nombreCuenta } from '@/lib/utils/cuentas.utils'
 import {
-  configInicial, cuentasPagoTarjeta, errorConfig, hayQuePreguntarVencidos, payloadDebito, textoEstado, textosVencidos,
+  configInicial, cuentasPagoTarjeta, errorConfig, hayQuePreguntarVencidos, payloadDebito, textoEstado, textosVencidos, textoVencidoAMano,
 } from './debitoAutomatico'
 
 function cuenta(id: string, cambios: Partial<Billetera> = {}): Billetera {
@@ -62,6 +62,13 @@ describe('débito automático de la tarjeta', () => {
     expect(textoEstado(prendida, todas)).toBe(`Se paga sola: el total, desde ${nombreCuenta(galicia)}`)
     expect(textoEstado({ ...prendida, debito_automatico_monto: 'minimo' }, todas)).toBe(`Se paga sola: el mínimo, desde ${nombreCuenta(galicia)}`)
     expect(textoEstado(prendida, [])).toBe('Se paga sola: el total')
+  })
+
+  it('aclara que lo que ya venció se paga a mano', () => {
+    expect(textoVencidoAMano({ debito_automatico: true }, true)).toBe('Lo que ya venció lo pagás vos.')
+    expect(textoVencidoAMano({ debito_automatico: true }, false)).toBeNull()
+    expect(textoVencidoAMano({ debito_automatico: true })).toBeNull()
+    expect(textoVencidoAMano({ debito_automatico: false }, true)).toBeNull()
   })
 })
 

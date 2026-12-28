@@ -485,6 +485,7 @@ const TarjetaSummary: React.FC<TarjetaSummaryProps> = ({
             <DebitoAutomaticoTarjeta
               tarjeta={tarjeta}
               billeteras={billeteras}
+              vencidoAMano={resumen?.vencido_a_mano}
               onGuardado={() => {
                 fetchResumen()
                 if (onRefresh) onRefresh()

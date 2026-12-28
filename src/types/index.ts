@@ -793,6 +793,7 @@ export interface ResumenTarjeta {
   cuotas_resumen_siguiente: CuotaResumen[]
   resumenes_futuros: ResumenFuturo[]
   resumenes_anteriores?: ResumenAnterior[]
+  vencido_a_mano?: boolean
 }
 
 export interface TarjetaCredito extends Partial<DebitoAutomaticoConfig> {

@@ -41,6 +41,11 @@
   color: var(--text-2);
 }
 
+.estadoBtn + .ayuda {
+  margin-top: var(--space-xs);
+  text-align: center;
+}
+
 .opciones {
   display: flex;
   flex-direction: column;

@@ -544,6 +544,10 @@
   white-space: nowrap; /* nowrap-ok: monto de gasto protegido por MontoFit */
 }
 
+.txAmount.txAmountDevuelto {
+  color: var(--success);
+}
+
 /* ── History Items ─────────────────────────────────────────────────────────── */
 .suggestionBanner {
   background: var(--warning-bg);

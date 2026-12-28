@@ -9,6 +9,7 @@ const VALOR_AUTO = '__auto__'
 const VALOR_EXCLUIR = '__excluir__'
 
 interface CampoPresupuestoTransaccionProps {
+  id?: string
   open: boolean
   categoriaId: string
   subcategoriaId: string
@@ -18,6 +19,7 @@ interface CampoPresupuestoTransaccionProps {
 }
 
 export default function CampoPresupuestoTransaccion({
+  id = 'tx-presupuesto',
   open,
   categoriaId,
   subcategoriaId,
@@ -113,21 +115,23 @@ export default function CampoPresupuestoTransaccion({
   }
 
   return (
-    <div data-modal-block className={styles.presupuestoBar}>
-      <label htmlFor="tx-presupuesto" className={styles.inlineLabel}>
-        Presupuesto
-      </label>
-      <div className={styles.selectWrap}>
-        <SelectInput
-          id="tx-presupuesto"
-          size="sm"
-          sheetTitle="Asignar a un presupuesto"
-          value={valorActual}
-          onChange={handleSelect}
-          options={options}
-          searchable={presupuestos.length >= 6}
-          searchPlaceholder="Buscar presupuesto..."
-        />
+    <div data-modal-block>
+      <div className={styles.presupuestoBar}>
+        <label htmlFor={id} className={styles.inlineLabel}>
+          Presupuesto
+        </label>
+        <div className={styles.selectWrap}>
+          <SelectInput
+            id={id}
+            size="sm"
+            sheetTitle="Asignar a un presupuesto"
+            value={valorActual}
+            onChange={handleSelect}
+            options={options}
+            searchable={presupuestos.length >= 6}
+            searchPlaceholder="Buscar presupuesto..."
+          />
+        </div>
       </div>
     </div>
   )

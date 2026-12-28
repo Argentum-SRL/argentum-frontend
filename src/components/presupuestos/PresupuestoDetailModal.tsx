@@ -31,6 +31,7 @@ import { etiquetaPeriodoPresupuesto } from '@/lib/utils/presupuesto.utils'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import MovimientoAvatar from '@/components/ui/MovimientoAvatar'
 import { textoAvisos } from './alertasPresupuesto'
+import { montoDeDetalle } from './montoDeDetalle'
 import styles from './PresupuestoDetailModal.module.css'
 import { nombreCuenta } from '@/lib/utils/cuentas.utils'
 
@@ -755,11 +756,8 @@ export default function PresupuestoDetailModal({
                                 </span>
                               </div>
                             </div>
-                            <span className={styles.txAmount}>
-                              <MontoFit
-                                completo={`-${formatMonto(Number(t.monto), t.moneda as 'ARS' | 'USD')}`}
-                                corto={`-${formatMontoCorto(Number(t.monto), t.moneda as 'ARS' | 'USD')}`}
-                              />
+                            <span className={`${styles.txAmount} ${Number(t.monto) < 0 ? styles.txAmountDevuelto : ''}`}>
+                              <MontoFit {...montoDeDetalle(Number(t.monto), t.moneda as 'ARS' | 'USD')} />
                             </span>
                           </div>
                         )

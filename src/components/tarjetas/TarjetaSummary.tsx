@@ -19,6 +19,7 @@ import { MontoFit } from '@/components/ui/MontoFit/MontoFit'
 import PagarResumenModal from './PagarResumenModal'
 import FechasResumenModal from './FechasResumenModal'
 import { puedeCambiarFechasResumen } from './fechasResumen'
+import { claveAvisoImpago } from './avisoImpago'
 import DebitoAutomaticoBadge from '@/components/ui/DebitoAutomaticoBadge/DebitoAutomaticoBadge'
 import MovimientoAvatar from '@/components/ui/MovimientoAvatar'
 import styles from './TarjetaSummary.module.css'
@@ -98,7 +99,7 @@ const TarjetaSummary: React.FC<TarjetaSummaryProps> = ({
   const [modalInitialTipoPago, setModalInitialTipoPago] = useState<'total' | 'otro'>('total')
   const [modalInitialMonto, setModalInitialMonto] = useState<number | null>(null)
   const [modalFechaResumen, setModalFechaResumen] = useState<string | undefined>(undefined)
-  const [dismissedNotifId, setDismissedNotifId] = useState<string | null>(null)
+  const [avisoOculto, setAvisoOculto] = useState<string | null>(null)
   const claveOperacionRef = useRef<string>('')
 
   useEffect(() => {
@@ -325,7 +326,7 @@ const TarjetaSummary: React.FC<TarjetaSummaryProps> = ({
   const handleArchivarResumenImpago = async () => {
     if (!tarjeta.resumen_impago) return
     const notifId = tarjeta.resumen_impago.notificacion_id
-    setDismissedNotifId(notifId)
+    setAvisoOculto(claveAvisoImpago(tarjeta.resumen_impago))
     try {
       await notificacionService.archivar(notifId)
     } catch {
@@ -364,7 +365,7 @@ const TarjetaSummary: React.FC<TarjetaSummaryProps> = ({
         sileo.success({ title: 'Pago del resumen guardado.' })
       }
       setIsPagarModalOpen(false)
-      setDismissedNotifId(tarjeta.resumen_impago?.notificacion_id || null)
+      setAvisoOculto(claveAvisoImpago(tarjeta.resumen_impago))
       fetchResumen()
       if (onRefresh) onRefresh()
       return res
@@ -397,7 +398,7 @@ const TarjetaSummary: React.FC<TarjetaSummaryProps> = ({
   return (
     <div className={styles.summaryContainer}>
       {/* Aviso Resumen Impago */}
-      {tarjeta.resumen_impago && tarjeta.resumen_impago.notificacion_id !== dismissedNotifId && (
+      {tarjeta.resumen_impago && claveAvisoImpago(tarjeta.resumen_impago) !== avisoOculto && (
         <div className={styles.resumenImpagoBanner} role="alert">
           <div className={styles.resumenImpagoContent}>
             <AlertCircle size={18} className={styles.resumenImpagoIcon} />

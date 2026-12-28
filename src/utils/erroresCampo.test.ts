@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
-import { enfocarPrimerError, erroresPorCampo } from './erroresCampo'
+import { enfocarPrimerError, erroresPorCampo, llevarErrorALaVista } from './erroresCampo'
 
 const FRONT_ROOT = path.resolve(__dirname, '../..')
 
@@ -132,5 +132,32 @@ describe('erroresCampo (Parte E)', () => {
       }
     }
     expect(faltantes).toEqual([])
+  })
+
+  it('EC.6 llevarErrorALaVista espera a que el mensaje se dibuje y lo trae a la pantalla', () => {
+    const scrollIntoView = vi.fn()
+    const pendientes: Array<() => void> = []
+    const dibujados: Record<string, unknown> = {}
+    vi.stubGlobal('requestAnimationFrame', (fn: () => void) => pendientes.push(fn))
+    vi.stubGlobal('document', { getElementById: (id: string) => dibujados[id] ?? null })
+    try {
+      llevarErrorALaVista('tx-diferencia-error')
+      expect(scrollIntoView).not.toHaveBeenCalled()
+      dibujados['tx-diferencia-error'] = { scrollIntoView }
+      pendientes.forEach((fn) => fn())
+      expect(scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' })
+
+      llevarErrorALaVista('no-existe')
+      expect(() => pendientes.forEach((fn) => fn())).not.toThrow()
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('EC.7 al editar un pago sin elegir la categoría, el error se trae a la vista', () => {
+    const src = fs.readFileSync(path.join(FRONT_ROOT, 'src/components/transacciones/TransaccionModal.tsx'), 'utf8')
+    const id = src.match(/llevarErrorALaVista\('([^']+)'\)/)?.[1]
+    expect(id).toBeTruthy()
+    expect(src).toContain(`id="${id}"`)
   })
 })

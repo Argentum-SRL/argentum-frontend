@@ -155,3 +155,13 @@ export function enfocarPrimerError(
   }
   return false
 }
+
+/**
+ * Trae a la vista el mensaje de error con ese id, ya dibujado. Para bloques más altos
+ * que la pantalla, donde el foco queda arriba y el mensaje abajo.
+ */
+export function llevarErrorALaVista(id: string): void {
+  requestAnimationFrame(() => {
+    document.getElementById(id)?.scrollIntoView({ block: 'nearest' })
+  })
+}

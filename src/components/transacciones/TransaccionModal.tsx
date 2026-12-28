@@ -13,7 +13,7 @@ import MontoInput from '@/components/ui/MontoInput/MontoInput'
 import { sileo } from 'sileo'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { formatMonto } from '@/utils/format'
-import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
+import { erroresPorCampo, enfocarPrimerError, llevarErrorALaVista } from '@/utils/erroresCampo'
 import { useBorrador } from '@/hooks/useBorrador'
 import modalStyles from '@/components/ui/Modal/Modal.module.css'
 import fieldStyles from '@/components/ui/Field/Field.module.css'
@@ -445,6 +445,7 @@ export default function TransaccionModal({
     if (!err) return true
     if (step !== 1) dispatch({ type: 'SET_STEP', step: 1, direction: 'back' })
     fallarCampo(err.campo, err.mensaje, err.campo === 'monto' ? 'tx-monto' : undefined)
+    if (err.campo === 'diferencia') llevarErrorALaVista('tx-diferencia-error')
     return false
   }
 

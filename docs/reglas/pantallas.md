@@ -174,3 +174,4 @@ tests/test_reglas_texto_web*.py en backend, y reglasTextoWeb.ts y textosCartelit
 - Fechas, ahorros, costos y textos son del servidor (P5): salidaVista.ts solo los escribe. useConsulta pide de nuevo cuando se deja de escribir y mantiene lo anterior mientras tanto.
 - DeudaDetalleModal muestra atraso (qué significa y qué hacer) y valor_hoy tal como vienen del servidor.
 - Los tipos de "Lo que se repite" pasaron a src/types/patrones.ts (index.ts había pasado las 1.300 líneas); se siguen importando desde @/types.
+- **Tarjetas, cuotas y dólares** (turno 3, 28/12/2026): al editar una compra en cuotas, el monto y el presupuesto se mandan solo si cambiaron (`cambiosGrupoCuotas.ts`). En un gasto en dólares pagado en pesos, si cambian los dólares los pesos se calculan de nuevo (`pesosDelDebito`). En el detalle de un presupuesto lo devuelto suma, en verde y con "+" (`montoDeDetalle.ts`).

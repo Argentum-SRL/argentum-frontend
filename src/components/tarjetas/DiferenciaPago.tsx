@@ -90,7 +90,7 @@ export function DiferenciaPago({
           </label>
 
           <div
-            className={`${styles.excedenteOpcion} ${tipo === 'compras_no_cargadas' ? styles.excedenteOpcionActiva : ''}`}
+            className={`${styles.excedenteOpcion} ${styles.excedenteOpcionConCategoria} ${tipo === 'compras_no_cargadas' ? styles.excedenteOpcionActiva : ''}`}
           >
             <label htmlFor={radioComprasId} className={styles.excedenteRadioRow}>
               <input

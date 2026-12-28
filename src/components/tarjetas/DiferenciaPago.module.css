@@ -62,6 +62,16 @@
   cursor: pointer;
 }
 
+/* El aire lo pone la fila y no la tarjeta: tocar en cualquier parte la elige */
+.excedenteOpcion.excedenteOpcionConCategoria {
+  padding: 0;
+  gap: 0;
+}
+
+.excedenteOpcionConCategoria .excedenteRadioRow {
+  padding: var(--space-md);
+}
+
 .excedenteRadio {
   margin-top: var(--space-xs);
   accent-color: var(--primary);
@@ -88,6 +98,7 @@
 }
 
 .excedenteCategoriaSelectorWrap {
+  margin: 0 var(--space-md) var(--space-md);
   padding-top: 8px;
   border-top: 1px dashed var(--border);
 }

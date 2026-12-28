@@ -284,6 +284,60 @@
   gap: var(--space-sm);
 }
 
+/* ── Tarjeta informativa de modo Solo manual ─────────────────────────────── */
+.manualModeCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  padding: var(--space-xl);
+  border-radius: 14px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border-subtle);
+}
+
+:global([data-theme="dark"]) .manualModeCard,
+:global(.dark) .manualModeCard {
+  background: var(--surface-2);
+  border-color: var(--border);
+}
+
+.manualModeIcon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--primary-subtle);
+  color: var(--primary);
+}
+
+.manualModeBody {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 340px;
+}
+
+.manualModeTitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.manualModeDesc {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--text-2);
+}
+
 /* ── Tarjeta de Categoría (Fila Completa, Tactil y Espaciosa) ─────────────── */
 .catCard {
   background: var(--page);

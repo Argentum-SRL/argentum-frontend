@@ -84,6 +84,10 @@ export interface FormState {
   sinTarjeta: boolean
   /** VG2: fecha de la primera cuota sin tarjeta elegida a mano ('' = un mes después de la compra) */
   primerVencimiento: string
+  /** Asignación manual a un presupuesto puntual ('' = automático por categoría) */
+  presupuestoId: string
+  /** True si el movimiento se excluye explícitamente de todos los presupuestos */
+  excluirPresupuestos: boolean
 }
 
 export type FormAction =
@@ -123,6 +127,8 @@ export const initialState: FormState = {
   montoPesosDebito: null,
   sinTarjeta: false,
   primerVencimiento: '',
+  presupuestoId: '',
+  excluirPresupuestos: false,
 }
 
 /**
@@ -166,6 +172,8 @@ export function formReducer(state: FormState, action: FormAction): FormState {
           fecha: action.transaccion.fecha.split('T')[0],
           metodoPago: metodoDeducido,
           montoPesosDebito: pesosInicial,
+          presupuestoId: action.transaccion.presupuesto_id || '',
+          excluirPresupuestos: Boolean(action.transaccion.excluir_presupuestos),
         }
       } else {
         const tipoInicialVal = action.tipoInicial || 'egreso'

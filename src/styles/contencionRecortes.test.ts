@@ -590,14 +590,14 @@ describe('Bloque 4 Tanda 5 — Bloque 2: Contratos de integridad del Bloque 4 so
     }
   })
 
-  it('B4-24: los 4 SVGs de marca de bancos siguen presentes e intactos', () => {
-    const bankSvgs = [
+  it('B4-24: los 4 logos de marca de bancos siguen presentes e intactos', () => {
+    const bankLogos = [
       'assets/banks/bancoprovincia.svg',
-      'assets/banks/hipotecario.svg',
-      'assets/banks/icbc.svg',
+      'assets/banks/hipotecario.png',
+      'assets/banks/icbc.png',
       'assets/banks/naranjax.svg',
     ]
-    for (const rel of bankSvgs) {
+    for (const rel of bankLogos) {
       const abs = path.join(SRC_DIR, rel)
       expect(fs.existsSync(abs), `${rel} debe existir`).toBe(true)
       const stat = fs.statSync(abs)

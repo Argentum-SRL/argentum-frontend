@@ -5,7 +5,8 @@ import type {
   PresupuestoUpdate, 
   PeriodoPresupuesto,
   ResumenPresupuestosResponse,
-  SugerenciaRubro
+  SugerenciaRubro,
+  Transaccion,
 } from '@/types'
 import { createKeyedUserCache } from '@/utils/sessionCleanup'
 import { nombreArchivoExcel } from '@/utils/excelPresupuestos'
@@ -70,6 +71,11 @@ const presupuestoService = {
   eliminarPresupuesto: async (id: string): Promise<void> => {
     await api.delete(`/presupuestos/${id}`)
     invalidatePresupuestos()
+  },
+
+  getTransacciones: async (id: string, signal?: AbortSignal): Promise<Transaccion[]> => {
+    const response = await api.get<Transaccion[]>(`/presupuestos/${id}/transacciones`, { signal })
+    return response.data
   },
 
   getHistorial: async (id: string, signal?: AbortSignal): Promise<PeriodoPresupuesto[]> => {

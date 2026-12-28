@@ -5,7 +5,8 @@ import {
   ArrowLeftRight,
   TrendingUp,
   Target,
-  ArrowRight
+  ArrowRight,
+  SlidersHorizontal
 } from '@/components/ui/icons'
 import { Button, MontoFit } from '@/components/ui'
 import type { Presupuesto } from '@/types'
@@ -157,7 +158,7 @@ export default function BudgetCard({
       </div>
 
       {/* ── Category Micro-chips ──────────────────────────────── */}
-      {presupuesto.categorias && presupuesto.categorias.length > 0 && (
+      {presupuesto.categorias && presupuesto.categorias.length > 0 ? (
         <div className={styles.categoryChips}>
           {presupuesto.categorias.slice(0, 2).map((c, i) => (
             <span key={i} className={styles.chip} title={c.nombre}>
@@ -174,6 +175,13 @@ export default function BudgetCard({
               +{presupuesto.categorias.length - 2}
             </span>
           )}
+        </div>
+      ) : (
+        <div className={styles.categoryChips}>
+          <span className={styles.chip} title="Solo suma gastos asignados a mano">
+            <SlidersHorizontal size={12} aria-hidden="true" />
+            <span className={styles.chipText}>Solo manual</span>
+          </span>
         </div>
       )}
 

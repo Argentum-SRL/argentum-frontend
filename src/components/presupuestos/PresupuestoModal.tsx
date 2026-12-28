@@ -12,6 +12,8 @@ import {
   Check,
   AlertCircle,
   Trash2,
+  Layers,
+  SlidersHorizontal,
 } from '@/components/ui/icons'
 import Modal from '@/components/ui/Modal/Modal'
 import { Button, IconButton, ModalFooter, Input, Collapsible, StepTransition, type StepTransitionDirection } from '@/components/ui'
@@ -53,6 +55,7 @@ interface FormState {
   moneda: 'ARS' | 'USD'
   periodo: 'semanal' | 'quincenal' | 'mensual'
   renovacion: 'automatica' | 'manual'
+  modoInclusion: 'categorias' | 'manual'
   selectedCategorias: { categoria_id: string | null; subcategoria_id: string | null }[]
   alertasPorcentajes: Array<number | null>
   searchQuery: string
@@ -72,6 +75,7 @@ const initialState: FormState = {
   moneda: 'ARS',
   periodo: 'mensual',
   renovacion: 'automatica',
+  modoInclusion: 'categorias',
   selectedCategorias: [],
   alertasPorcentajes: [80, 100],
   searchQuery: '',
@@ -90,6 +94,7 @@ function formReducer(state: FormState, action: FormAction): FormState {
           moneda: action.presupuesto.moneda as 'ARS' | 'USD',
           periodo: action.presupuesto.periodo as FormState['periodo'],
           renovacion: action.presupuesto.renovacion as FormState['renovacion'],
+          modoInclusion: action.presupuesto.categorias.length === 0 ? 'manual' : 'categorias',
           selectedCategorias: action.presupuesto.categorias.map(c => ({
             categoria_id: c.categoria_id || null,
             subcategoria_id: c.subcategoria_id || null
@@ -141,7 +146,7 @@ export default function PresupuestoModal({
   const periodoLabelId = useId()
 
   const {
-    step, nombre, monto, moneda, periodo, renovacion, selectedCategorias, alertasPorcentajes, searchQuery, localError, isSubmitting
+    step, nombre, monto, moneda, periodo, renovacion, modoInclusion, selectedCategorias, alertasPorcentajes, searchQuery, localError, isSubmitting
   } = state
 
   const setField = useCallback(<K extends keyof FormState>(field: K, value: FormState[K]) => {
@@ -239,7 +244,7 @@ export default function PresupuestoModal({
 
   const { recuperado, descartar, limpiar } = useBorrador(
     presupuesto ? `presupuesto:${presupuesto.id}` : 'presupuesto:nuevo',
-    { nombre, monto, moneda, periodo, renovacion, selectedCategorias },
+    { nombre, monto, moneda, periodo, renovacion, modoInclusion, selectedCategorias },
     (b) => {
       if (typeof b.nombre === 'string') setField('nombre', b.nombre)
       if (typeof b.monto === 'number') setField('monto', b.monto)
@@ -247,7 +252,12 @@ export default function PresupuestoModal({
       if (typeof b.periodo === 'string') {
         setField('periodo', b.periodo as typeof periodo)
       }
-      if (typeof b.renovacion === 'boolean') setField('renovacion', b.renovacion)
+      if (b.renovacion === 'automatica' || b.renovacion === 'manual') {
+        setField('renovacion', b.renovacion)
+      }
+      if (b.modoInclusion === 'categorias' || b.modoInclusion === 'manual') {
+        setField('modoInclusion', b.modoInclusion)
+      }
       if (Array.isArray(b.selectedCategorias)) {
         setField('selectedCategorias', b.selectedCategorias as typeof selectedCategorias)
       }
@@ -305,9 +315,13 @@ export default function PresupuestoModal({
         return
       }
     }
-    if (step === 2 && selectedCategorias.length === 0) {
-      setFieldErrors({ categorias: 'Seleccioná al menos una categoría' })
-      enfocarPrimerError(modalFormRef.current, ['presupuesto-categorias'])
+
+    if (step === 2 && modoInclusion === 'categorias' && selectedCategorias.length === 0) {
+      dispatch({
+        type: 'SET_FIELD',
+        field: 'localError',
+        value: 'Elegí al menos una categoría o cambiá a «Solo manual».',
+      })
       return
     }
 
@@ -390,6 +404,7 @@ export default function PresupuestoModal({
   }, [egresoCategorias, selectedCategorias, isPresetActive, localError, PRESET_ESENCIALES, PRESET_OCIO])
 
   const toggleSelection = (catId: string, subId: string | null) => {
+    if (localError) dispatch({ type: 'SET_FIELD', field: 'localError', value: null })
     const catSubs = allSubcategorias.filter(s => s.categoria_id === catId)
     
     if (subId === null) {
@@ -523,10 +538,6 @@ export default function PresupuestoModal({
       dispatch({ type: 'SET_FIELD', field: 'localError', value: 'El monto no puede tener más de 2 decimales' })
       return
     }
-    if (selectedCategorias.length === 0) {
-      dispatch({ type: 'SET_FIELD', field: 'localError', value: 'Seleccioná al menos una categoría' })
-      return
-    }
     const errorAlertas = validarAlertasFormulario(alertasPorcentajes)
     if (errorAlertas) {
       setAlertasExpanded(true)
@@ -537,14 +548,16 @@ export default function PresupuestoModal({
 
     dispatch({ type: 'SET_FIELD', field: 'isSubmitting', value: true })
     try {
-      // Deduplicar categorías seleccionadas
+      // Deduplicar categorías seleccionadas (en modo manual siempre queda vacío)
       const seen = new Set<string>()
-      const dedupedCategorias = selectedCategorias.filter(c => {
-        const key = `${c.categoria_id}_${c.subcategoria_id}`
-        if (seen.has(key)) return false
-        seen.add(key)
-        return true
-      })
+      const dedupedCategorias = modoInclusion === 'manual'
+        ? []
+        : selectedCategorias.filter(c => {
+            const key = `${c.categoria_id}_${c.subcategoria_id}`
+            if (seen.has(key)) return false
+            seen.add(key)
+            return true
+          })
 
       const alertasOrdenadas = alertasPorcentajes
         .filter((v): v is number => v !== null)
@@ -598,14 +611,22 @@ export default function PresupuestoModal({
     }
   }
 
+  const handleModoInclusionChange = useCallback((modo: 'categorias' | 'manual') => {
+    setField('modoInclusion', modo)
+    if (modo === 'manual') {
+      dispatch({ type: 'SET_FIELD', field: 'searchQuery', value: '' })
+    }
+  }, [setField])
+
   // Resumen visual de selección en el footer
   const selectedSummary = useMemo(() => {
+    if (modoInclusion === 'manual') return 'Solo gastos asignados a mano'
     const totalSelected = selectedCategorias.length
-    if (totalSelected === 0) return '0 seleccionadas'
+    if (totalSelected === 0) return 'Ninguna categoría seleccionada'
     const catIds = new Set(selectedCategorias.map(s => s.categoria_id).filter(Boolean))
     const count = catIds.size
     return count === 1 ? '1 categoría' : `${count} categorías`
-  }, [selectedCategorias])
+  }, [modoInclusion, selectedCategorias])
 
   return (
     <Modal
@@ -794,6 +815,38 @@ export default function PresupuestoModal({
                   </div>
                 )}
 
+                {/* Selector de modo: por categorías o solo asignación manual */}
+                <div data-modal-block>
+                  <SegmentedControl<'categorias' | 'manual'>
+                    options={[
+                      { value: 'categorias', label: 'Por categorías', icon: <Layers size={15} /> },
+                      { value: 'manual', label: 'Solo manual', icon: <SlidersHorizontal size={15} /> },
+                    ]}
+                    value={modoInclusion}
+                    onChange={handleModoInclusionChange}
+                    ariaLabel="Cómo suma gastos este presupuesto"
+                    fullWidth
+                    ocultarIconosEnCelular
+                    size="md"
+                  />
+                </div>
+
+                {modoInclusion === 'manual' ? (
+                  <div data-modal-block>
+                    <div className={styles.manualModeCard}>
+                      <div className={styles.manualModeIcon} aria-hidden="true">
+                        <SlidersHorizontal size={22} strokeWidth={1.75} />
+                      </div>
+                      <div className={styles.manualModeBody}>
+                        <p className={styles.manualModeTitle}>Solo gastos asignados a mano</p>
+                        <p className={styles.manualModeDesc}>
+                          No suma gastos automáticamente por categoría. Al cargar o editar un gasto, elegís este presupuesto en el paso Detalles.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <>
                 {/* Buscador Superior + Atajos Rápidos */}
                 <div data-modal-block>
                   <Input
@@ -993,6 +1046,8 @@ export default function PresupuestoModal({
                   )}
                   </div>
                 </div>
+                  </>
+                )}
               </div>
 
               <div className={`${modalStyles.footer} ${styles.formFooterStep2}`}>

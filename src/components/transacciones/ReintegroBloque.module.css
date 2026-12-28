@@ -312,6 +312,26 @@
   cursor: not-allowed;
 }
 
+.resumenTextos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.resumenTexto {
+  font-size: 13px;
+  color: var(--text-2);
+  line-height: var(--leading-normal);
+  margin: 0;
+}
+
+.resumenAviso {
+  font-size: 13px;
+  color: var(--warning-text);
+  line-height: var(--leading-normal);
+  margin: 0;
+}
+
 @media (max-width: 767.98px) {
   .settingCard {
     padding: var(--space-md);

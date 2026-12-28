@@ -1,5 +1,12 @@
 import api, { encabezadoClave } from './api'
-import type { Transaccion, SugerenciaPesosResponse, GastoParaVincular } from '@/types'
+import type {
+  Transaccion,
+  SugerenciaPesosResponse,
+  GastoParaVincular,
+  PagoResumen,
+  DiferenciaPagoTipo,
+} from '@/types'
+import type { DestinoReintegro, OpcionesResumenReintegro } from '@/utils/reintegroResumen'
 import { invalidateBilleteras } from './billetera.service'
 import { invalidateResumen } from './dashboard.service'
 import { invalidatePresupuestos } from './presupuesto.service'
@@ -19,6 +26,13 @@ export interface TransaccionFilters {
   es_cuota_hija?: boolean
   skip?: number
   limit?: number
+}
+
+export type ActualizarTransaccion = Partial<Transaccion> & {
+  monto_total_pago?: number
+  diferencia_tipo?: DiferenciaPagoTipo | null
+  diferencia_categoria_id?: string | null
+  diferencia_subcategoria_id?: string | null
 }
 
 const transaccionService = {
@@ -44,13 +58,33 @@ const transaccionService = {
     return response.data
   },
 
+  getPagoResumen: async (
+    id: string,
+    params?: { monto_total?: number; moneda?: 'ARS' | 'USD' },
+    signal?: AbortSignal
+  ) => {
+    const response = await api.get<PagoResumen>(`/transacciones/${id}/pago`, {
+      params,
+      signal,
+    })
+    return response.data
+  },
+
   getPendientesIA: async (signal?: AbortSignal) => {
     const response = await api.get<Transaccion[]>('/transacciones/pendientes', { signal })
     return response.data
   },
 
-  getSugerenciaPesos: async (montoUsd: number, signal?: AbortSignal) => {
-    const response = await api.get<SugerenciaPesosResponse>(`/transacciones/sugerencia-pesos?monto_usd=${montoUsd}`, { signal })
+  getSugerenciaPesos: async (
+    montoUsd: number,
+    signal?: AbortSignal,
+    conPercepcion: boolean = true,
+  ) => {
+    const sufijo = conPercepcion ? '' : '&con_percepcion=false'
+    const response = await api.get<SugerenciaPesosResponse>(
+      `/transacciones/sugerencia-pesos?monto_usd=${montoUsd}${sufijo}`,
+      { signal },
+    )
     return response.data
   },
 
@@ -77,7 +111,7 @@ const transaccionService = {
     return response.data
   },
 
-  updateTransaccion: async (id: string, data: Partial<Transaccion>) => {
+  updateTransaccion: async (id: string, data: ActualizarTransaccion) => {
     const response = await api.patch<Transaccion>(`/transacciones/${id}`, data)
     invalidateBilleteras()
     invalidateResumen()
@@ -116,7 +150,23 @@ const transaccionService = {
     return response.data
   },
 
-  setReintegro: async (id: string, data: { monto: number; recibido: boolean; fecha_recibido?: string }) => {
+  getResumenReintegro: async (id: string, signal?: AbortSignal) => {
+    const response = await api.get<OpcionesResumenReintegro>(
+      `/transacciones/${id}/reintegro/resumen`,
+      { signal }
+    )
+    return response.data
+  },
+
+  setReintegro: async (
+    id: string,
+    data: {
+      monto: number
+      recibido: boolean
+      fecha_recibido?: string
+      resumen?: DestinoReintegro
+    }
+  ) => {
     const response = await api.put<Transaccion>(`/transacciones/${id}/reintegro`, data)
     invalidateBilleteras()
     invalidateResumen()
@@ -169,6 +219,8 @@ const transaccionService = {
   }
 }
 
+export const getPagoResumen = transaccionService.getPagoResumen
+export const getResumenReintegro = transaccionService.getResumenReintegro
 export const setReintegro = transaccionService.setReintegro
 export const quitarReintegro = transaccionService.quitarReintegro
 export const getGastosParaVincular = transaccionService.getGastosParaVincular

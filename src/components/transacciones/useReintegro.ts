@@ -1,8 +1,9 @@
-import { useState, useMemo, useCallback } from 'react'
+import { useState, useMemo, useCallback, useEffect } from 'react'
 import type { Transaccion } from '@/types'
 import transaccionService from '@/services/transaccion.service'
 import { montoDesdePorcentaje } from '@/utils/ayudasEscritura'
 import { armarPayloadReintegro } from '@/utils/reintegroPayload'
+import type { DestinoReintegro, OpcionesResumenReintegro } from '@/utils/reintegroResumen'
 
 function todayLocal(): string {
   const d = new Date()
@@ -27,8 +28,11 @@ export function useReintegro({
   onReintegroQuitado,
 }: UseReintegroOptions) {
   const reintegroExistente = transaccion?.reintegro ?? null
-  const teniaReintegroInicial = Boolean(reintegroExistente)
-  const isCompraRecibidaInicial = Boolean(isEdit && reintegroExistente?.estado === 'recibido')
+  const [quitado, setQuitado] = useState(false)
+  const teniaReintegroInicial = Boolean(!quitado && reintegroExistente)
+  const isCompraRecibidaInicial = Boolean(
+    !quitado && isEdit && reintegroExistente?.estado === 'recibido'
+  )
 
   const [tieneReintegro, setTieneReintegro] = useState<boolean>(teniaReintegroInicial)
   const [modoMonto, setModoMonto] = useState<'monto' | 'porcentaje' | 'todo'>('monto')
@@ -41,19 +45,47 @@ export function useReintegro({
     reintegroExistente?.fecha_recibido || todayLocal()
   )
   const [isQuitting, setIsQuitting] = useState(false)
+  const [opcionesResumen, setOpcionesResumen] = useState<OpcionesResumenReintegro | null>(null)
+  const [resumenElegido, setResumenElegido] = useState<DestinoReintegro | null>(null)
 
   // Reset al cambiar transacción
   const [prevTx, setPrevTx] = useState(transaccion)
   if (transaccion !== prevTx) {
     setPrevTx(transaccion)
     const r = transaccion?.reintegro ?? null
+    setQuitado(false)
     setTieneReintegro(Boolean(r))
     setModoMonto('monto')
     setMontoManual(r?.monto ?? null)
     setPorcentaje(null)
     setYaRecibido(r ? r.estado === 'recibido' : true)
     setFechaRecibido(r?.fecha_recibido || todayLocal())
+    setOpcionesResumen(null)
+    setResumenElegido(null)
   }
+
+  const transaccionId = transaccion?.id ?? null
+
+  useEffect(() => {
+    if (!isEdit || !transaccionId || !tieneReintegro) return
+    const controller = new AbortController()
+    transaccionService
+      .getResumenReintegro(transaccionId, controller.signal)
+      .then((res) => {
+        if (!controller.signal.aborted) {
+          setOpcionesResumen(res)
+        }
+      })
+      .catch(() => {
+        // Si falla no muestra nada (queda null; sin cartelito)
+        if (!controller.signal.aborted) {
+          setOpcionesResumen(null)
+        }
+      })
+    return () => {
+      controller.abort()
+    }
+  }, [transaccionId, isEdit, tieneReintegro, reintegroExistente])
 
   // Monto calculado a partir del porcentaje
   const montoCalculadoPorcentaje = useMemo(() => {
@@ -77,9 +109,12 @@ export function useReintegro({
         setIsQuitting(false)
       }
     }
+    setQuitado(true)
     setTieneReintegro(false)
     setMontoManual(null)
     setPorcentaje(null)
+    setOpcionesResumen(null)
+    setResumenElegido(null)
     onReintegroQuitado?.()
   }, [transaccion?.id, onReintegroQuitado])
 
@@ -97,6 +132,9 @@ export function useReintegro({
       fechaCompra,
       fechaRecibido,
       hoy: todayLocal(),
+      reintegroExistente,
+      resumenActual: opcionesResumen?.donde ?? null,
+      resumenElegido,
     })
 
     if (res.accion === 'quitar') {
@@ -116,6 +154,9 @@ export function useReintegro({
     isEdit,
     fechaCompra,
     fechaRecibido,
+    reintegroExistente,
+    opcionesResumen?.donde,
+    resumenElegido,
   ])
 
   return {
@@ -141,5 +182,8 @@ export function useReintegro({
     debeGuardarReintegro,
     moneda,
     montoCompra,
+    opcionesResumen,
+    resumenElegido,
+    setResumenElegido,
   }
 }

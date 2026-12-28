@@ -504,100 +504,6 @@
   margin-top: var(--space-2xs);
 }
 
-/* ── Excedente / Pago Mayor que Total ────────────────────────────────────── */
-.excedenteCard {
-  background: var(--surface-alt);
-  border: none;
-  border-radius: 14px;
-  padding: var(--space-lg);
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.excedenteFieldset {
-  border: none;
-  padding: 0;
-  margin: 0;
-  min-inline-size: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.excedenteLegend {
-  padding: 0;
-  margin: 0 0 8px;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--primary);
-  line-height: 1.35;
-}
-
-.excedenteOpciones {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.excedenteOpcion {
-  background: var(--surface);
-  border: 1.5px solid transparent;
-  border-radius: 12px;
-  padding: 12px;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  transition: transform var(--motion-fast) var(--ease-out), opacity var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
-}
-
-.excedenteOpcion:hover {
-  border-color: var(--primary);
-}
-
-.excedenteOpcion.excedenteOpcionActiva {
-  border-color: var(--primary);
-  background: color-mix(in srgb, var(--primary) 4%, var(--surface));
-}
-
-.excedenteRadioRow {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  cursor: pointer;
-}
-
-.excedenteRadio {
-  margin-top: var(--space-xs);
-  accent-color: var(--primary);
-  cursor: pointer;
-}
-
-.excedenteTextos {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.excedenteOpcionLabel {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text);
-  line-height: 1.3;
-}
-
-.excedenteOpcionSublabel {
-  font-size: 12px;
-  color: var(--text-2);
-  line-height: 1.35;
-}
-
-.excedenteCategoriaSelectorWrap {
-  padding-top: 8px;
-  border-top: 1px dashed var(--border);
-}
-
 /* ── Responsive Mobile ───────────────────────────────────────────────────── */
 @media (max-width: 767.98px) {
   .modalHeader {
@@ -624,8 +530,7 @@
     transition: none;
     transform: none;
   }
-  .montoHeroCard,
-  .excedenteOpcion {
+  .montoHeroCard {
     transition: none;
     animation: none;
   }

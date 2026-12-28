@@ -399,6 +399,7 @@ export interface Transaccion {
   /** Asignación manual o exclusión de presupuestos */
   presupuesto_id?: string | null
   excluir_presupuestos?: boolean
+  pago_resumen_vencimiento?: string | null
 }
 
 export interface GastoParaVincular {
@@ -724,6 +725,17 @@ export interface ResumenDeCompraResponse {
   fecha_vencimiento: string
 }
 
+export type DiferenciaPagoTipo = 'cargos_banco' | 'intereses' | 'compras_no_cargadas'
+
+export interface PagoResumen {
+  monto_total: number
+  moneda: 'ARS' | 'USD'
+  diferencia_monto: number
+  diferencia_tipo: DiferenciaPagoTipo | null
+  diferencia_categoria_id: string | null
+  diferencia_subcategoria_id: string | null
+}
+
 export interface PagarTarjetaPayload {
   monto?: number
   fecha_pago?: string
@@ -734,7 +746,7 @@ export interface PagarTarjetaPayload {
   cotizacion_personalizada?: number
   monto_pesos_personalizado?: number
   monto_percepcion_personalizado?: number
-  diferencia_tipo?: 'cargos_banco' | 'intereses' | 'compras_no_cargadas'
+  diferencia_tipo?: DiferenciaPagoTipo
   diferencia_categoria_id?: string | null
   diferencia_subcategoria_id?: string | null
 }

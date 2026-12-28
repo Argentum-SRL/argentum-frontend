@@ -166,6 +166,7 @@ tests/test_reglas_texto_web*.py en backend, y reglasTextoWeb.ts y textosCartelit
 - Repartir: el interruptor "Repartir con otros" (ExtrasEgreso) guarda primero el gasto y después abre RepartirGastoModal (modal repartirGasto del registro). Cuánto es cada parte lo dice el servidor (vista previa). Reintegro o repartir, uno de los dos. Con tarjeta o en cuotas no se ofrece.
 - Una transacción que es parte de una deuda abre DeudaDeTransaccionModal (Ver la deuda; "No era de una deuda" si era un cobro) y no el formulario.
 - TransaccionModal arranca con estadoInicial (pasosTransaccion.ts): si el primer render fuera vacío, la elección automática pondría la cuenta principal y al guardar una edición el movimiento cambiaría de cuenta.
+- Reintegro en resumen pagado: al editar una compra con reintegro recibido cuyo resumen ya se pagó, ReintegroResumen (src/utils/reintegroResumen.ts, GET /transacciones/{id}/reintegro/resumen) deja elegir "El ya pagado" o "El siguiente" y solo manda resumen en el PUT si cambió la elección; con "Todavía no" nunca se envía.
 
 ### Plan para salir, ¿te falta plata? y atrasos (bloque 7.1, T8a)
 - En Debés, debajo de las deudas, AyudasDeudas abre las dos ventanas (VentanasDeudas: plan y falta_plata). Sin deudas solo aparece "¿Te falta plata?".

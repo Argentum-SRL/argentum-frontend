@@ -197,7 +197,7 @@ describe('AYUDAS (catálogo centralizado de ayuda contextual — fase_k1)', () =
   it('AY.7: la tarjeta en un pago cuenta cuando vence el resumen', () => {
     expect(AYUDAS.pagarResumen.intro).toBe(
       'Lo que comprás con tarjeta ya cuenta como gasto cuando vence el ' +
-        'resumen, o el día que lo pagás si es antes. Pagar el resumen solo ' +
+        'resumen, o el día que terminás de pagarlo si es antes. Pagar el resumen solo ' +
         'saca la plata de tu cuenta; si fuera otro gasto, lo estarías ' +
         'contando dos veces.',
     );
@@ -207,7 +207,7 @@ describe('AYUDAS (catálogo centralizado de ayuda contextual — fase_k1)', () =
         'Cuando pagás el resumen solo baja tu cuenta.',
     );
     expect(AYUDAS.compraEnCuotas.intro).toBe(
-      'Cada cuota cuenta como gasto cuando vence, o el día que la pagás si ' +
+      'Cada cuota cuenta como gasto cuando vence, o el día que terminás de pagar el resumen si ' +
         'es antes, no todo junto el día de la compra. Con tarjeta en un pago ' +
         'es igual: cuenta entera cuando vence el resumen. Sin tarjeta ' +
         '(Mercado Crédito y parecidos), cada cuota sale sola de la cuenta que ' +

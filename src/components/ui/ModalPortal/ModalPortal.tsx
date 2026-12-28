@@ -4,6 +4,7 @@ import BankPickerModal from '@/components/billeteras/BankPickerModal'
 import EditBilleteraModal from '@/components/billeteras/EditBilleteraModal'
 import TransaccionModalEntrada from '@/components/transacciones/TransaccionModalEntrada'
 import RepartirGastoModal from '@/components/transacciones/RepartirGastoModal'
+import CompraPagadaModal from '@/components/transacciones/CompraPagadaModal'
 import TarjetaModal from '@/components/tarjetas/TarjetaModal'
 import FilterBarMobileDrawer from '@/components/transacciones/FilterBarMobileDrawer'
 import { ConfirmModal } from '@/components/ui/ConfirmModal/ConfirmModal'
@@ -27,6 +28,7 @@ export function ModalPortal() {
   const editBilleteraData = typedModals.editBilletera?.data
   const transaccionData = typedModals.transaccion?.data
   const repartirData = typedModals.repartirGasto?.data
+  const compraPagadaData = typedModals.compraPagada?.data
   const tarjetaData = typedModals.tarjeta?.data
   const filterDrawerData = typedModals.transaccionFilters?.data
   const presupuestoData = typedModals.presupuesto?.data
@@ -85,6 +87,17 @@ export function ModalPortal() {
             transaccion={repartirData.transaccion}
             onClose={() => closeModal('repartirGasto')}
             onSuccess={repartirData.onSuccess}
+          />
+        </ModalErrorBoundary>
+      )}
+
+      {typedModals.compraPagada?.isOpen && compraPagadaData && (
+        <ModalErrorBoundary modalName="compraPagada" onClose={() => closeModal('compraPagada')}>
+          <CompraPagadaModal
+            compraId={compraPagadaData.compraId}
+            pagos={compraPagadaData.pagos}
+            onClose={() => closeModal('compraPagada')}
+            onSuccess={compraPagadaData.onSuccess}
           />
         </ModalErrorBoundary>
       )}

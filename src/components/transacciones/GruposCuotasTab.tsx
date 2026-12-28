@@ -10,6 +10,7 @@ import { nuevaClaveOperacion } from '@/services/api'
 import billeteraService from '@/services/billetera.service'
 import categoriaService from '@/services/categoria.service'
 import tarjetaService from '@/services/tarjeta.service'
+import transaccionService from '@/services/transaccion.service'
 import suscripcionService from '@/services/suscripcion.service'
 import type {
   GrupoCuotasResumen,
@@ -45,6 +46,7 @@ import GrupoCuotasEditarModal from './GrupoCuotasEditarModal'
 import { cuentasPara } from '@/lib/utils/cuentas.utils'
 import { cambiosMontoYPresupuesto } from './cambiosGrupoCuotas'
 import { textoConfirmarSinTarjeta } from './payloadTransaccion'
+import { useCompraPagada } from './useCompraPagada'
 
 interface GruposCuotasTabProps {
   refreshTrigger?: number
@@ -156,6 +158,7 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
   }, [selectedGrupo])
 
   const { confirm } = useModal()
+  const { preguntarSiEstabaPagada } = useCompraPagada()
   const { lastDataUpdate } = useNotificaciones()
 
   const fetchGrupos = useCallback(async () => {
@@ -425,13 +428,30 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
     setDetailSlide('detail')
   }
 
-  const handleCancelar = (grupo: GrupoCuotasResumen) => {
+  const handleCancelar = async (grupo: GrupoCuotasResumen) => {
     const esSingular = grupo.cantidad_pendientes === 1
+    const baseDesc = esSingular
+      ? 'La cuota que falta deja de figurar en tus vencimientos futuros. Esta acción no mueve plata ni registra un pago.'
+      : 'Las cuotas que faltan dejan de figurar en tus vencimientos futuros. Esta acción no mueve plata ni registra un pago.'
+    const reintegro = grupo.reintegro
+    let ajustaDevolucion =
+      !grupo.sin_tarjeta &&
+      reintegro != null &&
+      Number(grupo.total_pagado) > 0 &&
+      Number(reintegro.monto) > Number(grupo.total_pagado)
+    if (ajustaDevolucion && reintegro?.estado === 'recibido' && grupo.transaccion_padre_id) {
+      // La que ya entró en un resumen pagado no se toca: no hay nada que avisar
+      ajustaDevolucion = await transaccionService
+        .getResumenReintegro(grupo.transaccion_padre_id)
+        .then((r) => r.donde !== 'pagado')
+        .catch(() => false)
+    }
+    const description = ajustaDevolucion
+      ? `${baseDesc} La devolución pasa a contar por los ${formatMonto(grupo.total_pagado, grupo.moneda)} que pagaste.`
+      : baseDesc
     confirm({
       title: esSingular ? '¿Cancelás la cuota restante?' : '¿Cancelás las cuotas restantes?',
-      description: esSingular
-        ? 'La cuota que falta deja de figurar en tus vencimientos futuros. Esta acción no mueve plata ni registra un pago.'
-        : 'Las cuotas que faltan dejan de figurar en tus vencimientos futuros. Esta acción no mueve plata ni registra un pago.',
+      description,
       variant: 'danger',
       confirmLabel: esSingular ? 'Cancelar cuota' : 'Cancelar cuotas',
       onConfirm: async () => {
@@ -617,9 +637,17 @@ export default function GruposCuotasTab({ refreshTrigger, onRefreshNeeded, onOpe
     await ejecutarGuardado()
   }
 
-  const handleDeleteClick = (id: string) => {
+  const handleDeleteClick = async (id: string) => {
     const grupo = grupos.find(g => g.id === id) || selectedGrupo
     const tienePagadas = (grupo?.cantidad_pagadas ?? 0) > 0
+    if (grupo && tienePagadas && !grupo.sin_tarjeta && grupo.transaccion_padre_id) {
+      const abrio = await preguntarSiEstabaPagada(grupo.transaccion_padre_id, () => {
+        handleCloseDetail()
+        fetchGrupos()
+        onRefreshNeeded?.()
+      })
+      if (abrio) return
+    }
     confirm({
       title: '¿Eliminás esta compra en cuotas?',
       description: tienePagadas

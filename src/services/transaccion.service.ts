@@ -4,6 +4,8 @@ import type {
   SugerenciaPesosResponse,
   GastoParaVincular,
   PagoResumen,
+  PagoQueSobra,
+  EliminarCompraPayload,
   DiferenciaPagoTipo,
 } from '@/types'
 import type { DestinoReintegro, OpcionesResumenReintegro } from '@/utils/reintegroResumen'
@@ -148,6 +150,29 @@ const transaccionService = {
     }
   },
 
+  getPagosQueSobran: async (id: string, signal?: AbortSignal) => {
+    const response = await api.get<{ pagos: PagoQueSobra[] }>(
+      `/transacciones/${id}/pagos-que-sobran`,
+      { signal }
+    )
+    return response.data
+  },
+
+  eliminarCompra: async (id: string, payload: EliminarCompraPayload, clave?: string) => {
+    const response = await api.post<{ pagos_corregidos: number }>(
+      `/transacciones/${id}/eliminar-compra`,
+      payload,
+      encabezadoClave(clave)
+    )
+    invalidateBilleteras()
+    invalidateResumen()
+    invalidatePresupuestos()
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('argentum:transaccion-creada', { detail: null }))
+    }
+    return response.data
+  },
+
   confirmarIA: async (id: string) => {
     const response = await api.post<Transaccion>(`/transacciones/${id}/confirmar`)
     invalidateBilleteras()
@@ -226,6 +251,8 @@ const transaccionService = {
 }
 
 export const getPagoResumen = transaccionService.getPagoResumen
+export const getPagosQueSobran = transaccionService.getPagosQueSobran
+export const eliminarCompra = transaccionService.eliminarCompra
 export const getResumenReintegro = transaccionService.getResumenReintegro
 export const setReintegro = transaccionService.setReintegro
 export const quitarReintegro = transaccionService.quitarReintegro

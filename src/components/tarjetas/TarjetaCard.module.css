@@ -177,6 +177,32 @@
   border-radius: inherit;
 }
 
+/* Cartelito visible sobre el frente cuando la tarjeta está archivada (legible en claras y oscuras) */
+.archivadaBadge {
+  position: absolute;
+  top: clamp(10px, 4.2cqi, 14px);
+  right: clamp(12px, 5.8cqi, 20px);
+  z-index: 3;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--btn-radius);
+  border: 1px solid var(--on-light-border);
+  background: var(--card-preview-light-bg);
+  color: var(--card-preview-light-text);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: var(--leading-none);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  box-shadow: var(--elevation-xs);
+  pointer-events: none;
+}
+
+.archivadaBadgeOnLight {
+  border-color: var(--on-dark-border);
+  background: var(--card-preview-dark-bg);
+  color: var(--on-dark-text);
+}
+
 .cardBack {
   position: relative;
   display: flex;

@@ -3,6 +3,7 @@ import { sileo } from 'sileo'
 import { getErrorMessage } from '@/utils/errorMessages'
 import transaccionService from '@/services/transaccion.service'
 import type { Transaccion } from '@/types'
+import { useCompraPagada } from './useCompraPagada'
 
 interface UseEliminarTransaccionProps {
   transaccion?: Transaccion | null
@@ -18,8 +19,9 @@ export function useEliminarTransaccion({
   onClose,
 }: UseEliminarTransaccionProps) {
   const { confirm } = useModal()
+  const { preguntarSiEstabaPagada } = useCompraPagada()
 
-  const handleDeleteTransaction = () => {
+  const handleDeleteTransaction = async () => {
     if (!transaccion) return
 
     if (isCuotaHija) {
@@ -43,6 +45,12 @@ export function useEliminarTransaccion({
         },
       })
       return
+    }
+
+    if (transaccion.es_padre_cuotas && transaccion.tarjeta_id) {
+      if (await preguntarSiEstabaPagada(transaccion.id, onSuccess, onClose)) {
+        return
+      }
     }
 
     confirm({

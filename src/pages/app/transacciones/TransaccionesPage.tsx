@@ -23,6 +23,7 @@ import FilterBar from '@/components/transacciones/FilterBar'
 import DayGroup from '@/components/transacciones/DayGroup'
 import ProximosBloque from '@/components/transacciones/ProximosBloque'
 import GruposCuotasTab from '@/components/transacciones/GruposCuotasTab'
+import { useCompraPagada } from '@/components/transacciones/useCompraPagada'
 import { EmptyState, ErrorState, PageSummaryBar, Button } from '@/components/ui'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import { useTituloPagina } from '@/hooks/useTituloPagina'
@@ -115,6 +116,7 @@ export default function TransaccionesPage() {
 
   const sentinelRef = useRef<HTMLDivElement | null>(null)
   const { open, confirm } = useModal()
+  const { preguntarSiEstabaPagada } = useCompraPagada()
 
   const showMonedaFilter = useMemo(() => {
     return billeteras.some(b => b.moneda === 'USD') || movimientos.some(m => m.moneda === 'USD')
@@ -397,7 +399,7 @@ export default function TransaccionesPage() {
     setActiveTab('cuotas')
   }, [setActiveTab])
 
-  const handleDelete = useCallback((id: string) => {
+  const handleDelete = useCallback(async (id: string) => {
     const rawId = id.includes(':') ? id.split(':')[1] : id
     const mov = movimientos.find(m => m.id === id || (m.transaccion && m.transaccion.id === rawId))
     const tx = mov?.transaccion || pendientesIA.find(t => t.id === rawId)
@@ -406,6 +408,9 @@ export default function TransaccionesPage() {
     if (tx.es_cuota_hija && !tx.reintegro_de_id) {
       // Compra con tarjeta en un pago: borra la compra entera en el servidor
       const esCompraEnUnPago = Boolean(mov && mov.grupo_cuotas_id && mov.cuota_texto === null)
+      if (esCompraEnUnPago) {
+        if (await preguntarSiEstabaPagada(rawId, refresh)) return
+      }
       confirm({
         title: esCompraEnUnPago ? '¿Eliminás esta compra?' : '¿Eliminás esta cuota?',
         description: esCompraEnUnPago
@@ -434,6 +439,10 @@ export default function TransaccionesPage() {
       return
     }
 
+    if (tx.es_padre_cuotas && tx.tarjeta_id) {
+      if (await preguntarSiEstabaPagada(rawId, refresh)) return
+    }
+
     confirm({
       title: '¿Eliminás esta transacción?',
       description: 'Se va a borrar para siempre y no hay forma de recuperarla.',
@@ -452,7 +461,7 @@ export default function TransaccionesPage() {
         }
       },
     })
-  }, [movimientos, pendientesIA, confirm, refresh])
+  }, [movimientos, pendientesIA, confirm, refresh, preguntarSiEstabaPagada])
 
   const openNewTransaccion = useCallback(() => {
     open('transaccion', {

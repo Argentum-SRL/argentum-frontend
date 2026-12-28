@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Edit2, Archive, Trash2 } from '@/components/ui/icons'
+import { Edit2, Archive, RotateCcw, Trash2 } from '@/components/ui/icons'
 import type { TarjetaCredito, Billetera } from '@/types'
 import { RED_LABEL } from '@/lib/utils/tarjeta.utils'
 import RealCardPreview from './RealCardPreview'
@@ -11,14 +11,25 @@ interface TarjetaCardProps {
   billetera?: Billetera
   onEdit: (tarjeta: TarjetaCredito) => void
   onArchive: (tarjeta: TarjetaCredito) => void
+  onReactivar?: (tarjeta: TarjetaCredito) => void
   onDelete: (tarjeta: TarjetaCredito) => void
   isShrunk?: boolean
 }
 
-const TarjetaCard: React.FC<TarjetaCardProps> = ({ tarjeta, billetera, onEdit, onArchive, onDelete, isShrunk }) => {
+const TarjetaCard: React.FC<TarjetaCardProps> = ({
+  tarjeta,
+  billetera,
+  onEdit,
+  onArchive,
+  onReactivar,
+  onDelete,
+  isShrunk,
+}) => {
   const [isFlipped, setIsFlipped] = useState(false)
   const [isFlipping, setIsFlipping] = useState(false)
   const [flipDirection, setFlipDirection] = useState<'toBack' | 'toFront' | null>(null)
+
+  const estaArchivada = tarjeta.estado === 'archivada'
 
   // Extraer últimos 4 dígitos del nombre de la tarjeta
   const ultimos4 = tarjeta.nombre.replace('•••• ', '').slice(-4)
@@ -101,6 +112,13 @@ const TarjetaCard: React.FC<TarjetaCardProps> = ({ tarjeta, billetera, onEdit, o
               proximoCierre={tarjeta.proximo_cierre}
               proximoVencimiento={tarjeta.proximo_vencimiento}
             />
+            {estaArchivada && (
+              <span
+                className={`${styles.archivadaBadge} ${isDarkText ? styles.archivadaBadgeOnLight : ''}`}
+              >
+                Archivada
+              </span>
+            )}
           </div>
 
           {/* Cara Posterior */}
@@ -142,25 +160,41 @@ const TarjetaCard: React.FC<TarjetaCardProps> = ({ tarjeta, billetera, onEdit, o
                 <span>Editar</span>
               </button>
 
-              <button
-                type="button"
-                className={styles.backActionBtn}
-                onClick={(e) => { e.stopPropagation(); onArchive(tarjeta) }}
-                title="Archivar"
-              >
-                <Archive size={14} />
-                <span>Archivar</span>
-              </button>
+              {estaArchivada ? (
+                onReactivar && (
+                  <button
+                    type="button"
+                    className={styles.backActionBtn}
+                    onClick={(e) => { e.stopPropagation(); onReactivar(tarjeta) }}
+                    title="Reactivar"
+                  >
+                    <RotateCcw size={14} />
+                    <span>Reactivar</span>
+                  </button>
+                )
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    className={styles.backActionBtn}
+                    onClick={(e) => { e.stopPropagation(); onArchive(tarjeta) }}
+                    title="Archivar"
+                  >
+                    <Archive size={14} />
+                    <span>Archivar</span>
+                  </button>
 
-              <button
-                type="button"
-                className={`${styles.backActionBtn} ${styles.backActionBtnDelete}`}
-                onClick={(e) => { e.stopPropagation(); onDelete(tarjeta) }}
-                title="Eliminar"
-              >
-                <Trash2 size={14} />
-                <span>Eliminar</span>
-              </button>
+                  <button
+                    type="button"
+                    className={`${styles.backActionBtn} ${styles.backActionBtnDelete}`}
+                    onClick={(e) => { e.stopPropagation(); onDelete(tarjeta) }}
+                    title="Eliminar"
+                  >
+                    <Trash2 size={14} />
+                    <span>Eliminar</span>
+                  </button>
+                </>
+              )}
             </div>
 
             {/* Pista de giro */}

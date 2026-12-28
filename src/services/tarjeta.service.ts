@@ -1,5 +1,5 @@
 import api, { encabezadoClave } from './api'
-import type { TarjetaCredito, TarjetaCreditoCreate, ResumenTarjeta, PresionFuturaData, PagarTarjetaPayload, SimularPesificacionResponse, ResultadoPagoTarjeta, ResumenDeCompraResponse } from '@/types'
+import type { TarjetaCredito, TarjetaCreditoCreate, ResumenTarjeta, PresionFuturaData, PagarTarjetaPayload, SimularPesificacionResponse, ResultadoPagoTarjeta, ResumenDeCompraResponse, DeudaPendienteTarjeta } from '@/types'
 
 const tarjetaService = {
   getTarjetas: async (signal?: AbortSignal): Promise<TarjetaCredito[]> => {
@@ -7,8 +7,20 @@ const tarjetaService = {
     return data
   },
 
-  getTarjetasPorBilletera: async (billeteraId: string, signal?: AbortSignal): Promise<TarjetaCredito[]> => {
-    const { data } = await api.get<TarjetaCredito[]>(`/tarjetas/billetera/${billeteraId}`, { signal })
+  getTarjetasPorBilletera: async (
+    billeteraId: string,
+    signal?: AbortSignal,
+    conDeuda = false,
+  ): Promise<TarjetaCredito[]> => {
+    const { data } = await api.get<TarjetaCredito[]>(`/tarjetas/billetera/${billeteraId}`, {
+      params: conDeuda ? { con_deuda: true } : undefined,
+      signal,
+    })
+    return data
+  },
+
+  getDeudaPendiente: async (id: string, signal?: AbortSignal): Promise<DeudaPendienteTarjeta> => {
+    const { data } = await api.get<DeudaPendienteTarjeta>(`/tarjetas/${id}/deuda-pendiente`, { signal })
     return data
   },
 

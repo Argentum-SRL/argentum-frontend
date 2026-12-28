@@ -27,6 +27,8 @@ import ProximosBloque from '@/components/transacciones/ProximosBloque'
 import TarjetaCard from '@/components/tarjetas/TarjetaCard'
 import TarjetaSummary from '@/components/tarjetas/TarjetaSummary'
 import { PresionFuturaCard } from '@/components/tarjetas/PresionFuturaCard'
+import { tarjetasParaComprar } from '@/components/tarjetas/archivarTarjeta'
+import { useArchivarTarjeta } from '@/components/tarjetas/useArchivarTarjeta'
 import RegistrarRendimientoModal from '@/components/billeteras/RegistrarRendimientoModal'
 import PlazosFijosVencidos from '@/components/billeteras/PlazosFijosVencidos'
 import AvisosDeCuenta from '@/components/billeteras/AvisosDeCuenta'
@@ -118,6 +120,11 @@ const DetalleDeCuenta: React.FC = () => {
       }
     }
   }, [tarjetaIdParam])
+
+  const aplicarTarjetas = useCallback((cards: TarjetaCredito[]) => {
+    setTarjetas(cards)
+    setSelectedTarjetaIndex((prev) => (prev >= cards.length ? 0 : prev))
+  }, [])
 
   // Resetear la expansion al cambiar de tarjeta
   const [prevTarjetaIndex, setPrevTarjetaIndex] = useState(selectedTarjetaIndex)
@@ -257,9 +264,9 @@ const DetalleDeCuenta: React.FC = () => {
 
         // Cargar tarjetas si no es efectivo
         if (billetera && !billetera.es_efectivo) {
-          const data = await tarjetaService.getTarjetasPorBilletera(id, controller.signal)
+          const data = await tarjetaService.getTarjetasPorBilletera(id, controller.signal, true)
           if (!controller.signal.aborted) {
-            setTarjetas(data)
+            aplicarTarjetas(data)
             checkUrlParams(data)
           }
         }
@@ -341,7 +348,7 @@ const DetalleDeCuenta: React.FC = () => {
       const [movRes, bill, cards, ajustesRes] = await Promise.all([
         movimientoService.getMovimientos({ modo: 'billetera', billetera_id: id, skip: 0, limit: 100 }),
         billeteraService.getById(id),
-        tarjetaService.getTarjetasPorBilletera(id),
+        tarjetaService.getTarjetasPorBilletera(id, undefined, true),
         billeteraService.getAjustes(id),
       ])
       setMovimientos(movRes.items)
@@ -351,7 +358,7 @@ const DetalleDeCuenta: React.FC = () => {
       setProximosTotal(movRes.proximos_total ?? 0)
       setBilletera(bill)
       void cargarContenedores()
-      setTarjetas(cards)
+      aplicarTarjetas(cards)
       setAjustesData(ajustesRes)
       checkUrlParams(cards)
       if (!bill.es_efectivo) {
@@ -378,7 +385,7 @@ const DetalleDeCuenta: React.FC = () => {
     } finally {
       setLoadingData(false)
     }
-  }, [id, checkUrlParams, cargarContenedores])
+  }, [id, checkUrlParams, cargarContenedores, aplicarTarjetas])
 
   const handleRetryData = useCallback(() => {
     if (loadingData) return
@@ -460,7 +467,7 @@ const DetalleDeCuenta: React.FC = () => {
         tipoInicial: tipo,
         billeteras,
         categorias,
-        tarjetas,
+        tarjetas: tarjetasParaComprar(tarjetas),
         onSuccess: refreshData,
       },
     })
@@ -586,11 +593,13 @@ const DetalleDeCuenta: React.FC = () => {
     })
   }
 
-  const loadTarjetas = async () => {
+  const loadTarjetas = useCallback(async () => {
     if (!id) return
-    const data = await tarjetaService.getTarjetasPorBilletera(id)
-    setTarjetas(data)
-  }
+    const data = await tarjetaService.getTarjetasPorBilletera(id, undefined, true)
+    aplicarTarjetas(data)
+  }, [id, aplicarTarjetas])
+
+  const { archivar: handleArchiveTarjeta, reactivar: handleReactivarTarjeta } = useArchivarTarjeta(loadTarjetas)
 
   const handleCreateTarjeta = async () => {
     try {
@@ -625,27 +634,6 @@ const DetalleDeCuenta: React.FC = () => {
     }
   }
 
-  const handleArchiveTarjeta = async (tarjeta: TarjetaCredito) => {
-    confirm({
-      title: 'Archivar tarjeta',
-      description: `¿Estás seguro de que querés archivar "${tarjeta.nombre}"?`,
-      variant: 'warning',
-      confirmLabel: 'Archivar',
-      onConfirm: async () => {
-        try {
-          await tarjetaService.archivarTarjeta(tarjeta.id)
-          sileo.success({ title: 'Tarjeta archivada.' })
-          const data = await tarjetaService.getTarjetasPorBilletera(id!)
-          setTarjetas(data)
-        } catch (err: unknown) {
-          sileo.error({
-            title: getErrorMessage(err, 'No se pudo archivar la tarjeta. Probá de nuevo.'),
-          })
-        }
-      }
-    })
-  }
-
   const handleDeleteTarjeta = async (tarjeta: TarjetaCredito) => {
     confirm({
       title: '¿Eliminás esta tarjeta?',
@@ -656,7 +644,7 @@ const DetalleDeCuenta: React.FC = () => {
         try {
           await tarjetaService.deleteTarjeta(tarjeta.id)
           sileo.success({ title: 'Tarjeta eliminada.' })
-          setTarjetas(tarjetas.filter(t => t.id !== tarjeta.id))
+          aplicarTarjetas(tarjetas.filter(t => t.id !== tarjeta.id))
         } catch (err: unknown) {
           sileo.error({
             title: getErrorMessage(
@@ -1156,6 +1144,7 @@ const DetalleDeCuenta: React.FC = () => {
                         billetera={billetera}
                         onEdit={handleEditTarjeta}
                         onArchive={handleArchiveTarjeta}
+                        onReactivar={handleReactivarTarjeta}
                         onDelete={handleDeleteTarjeta}
                         isShrunk={isResumenExpanded}
                       />

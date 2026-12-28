@@ -738,6 +738,27 @@ export interface PagoResumen {
   diferencia_subcategoria_id: string | null
 }
 
+export interface PagoQueSobra {
+  pago_id: string
+  fecha: string
+  vencimiento: string
+  tarjeta_nombre: string
+  moneda: 'ARS' | 'USD'
+  monto_total: number
+  monto_necesario: number
+  en_pesos: number | null
+  diferencia_tipo: DiferenciaPagoTipo | null
+  diferencia_categoria_id: string | null
+  diferencia_subcategoria_id: string | null
+}
+export interface EliminarCompraPayload {
+  pagos: Array<{ pago_id: string; monto_total: number }>
+  diferencia_tipo?: DiferenciaPagoTipo
+  diferencia_categoria_id?: string | null
+  diferencia_subcategoria_id?: string | null
+}
+export interface DeudaPendienteTarjeta { ars: number; usd: number }
+
 export interface PagarTarjetaPayload {
   monto?: number
   fecha_pago?: string

@@ -1,7 +1,7 @@
 import type { CreatePayload } from '@/components/billeteras/BankPickerModal'
 import type { EditPayload } from '@/components/billeteras/EditBilleteraModal'
 import type { ConfirmModalOptions } from '@/hooks/useModal'
-import type { Billetera, Categoria, Transaccion, TarjetaCredito, Presupuesto, SugerenciaPresupuesto } from '@/types'
+import type { Billetera, Categoria, Transaccion, TarjetaCredito, Presupuesto, SugerenciaPresupuesto, PagoQueSobra } from '@/types'
 import type { Goal } from '@/types/goals'
 import type { TransaccionFilters } from '@/services/transaccion.service'
 
@@ -28,6 +28,12 @@ export interface ModalPayloadMap {
   /** 7.1 T7b: repartir un gasto ya guardado. */
   repartirGasto: {
     transaccion: Transaccion
+    onSuccess: () => Promise<void> | void
+  }
+  /** Borrar una compra con tarjeta que ya entró en pagos del resumen. */
+  compraPagada: {
+    compraId: string
+    pagos: PagoQueSobra[]
     onSuccess: () => Promise<void> | void
   }
   tarjeta: {

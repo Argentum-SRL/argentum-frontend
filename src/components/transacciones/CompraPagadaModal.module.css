@@ -1,0 +1,33 @@
+/* Modal para borrar una compra con tarjeta que ya tenía pagos de resumen. */
+.parrafo,
+.ayuda,
+.error {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.parrafo {
+  font-size: 0.875rem;
+  line-height: var(--leading-normal);
+  color: var(--text-2);
+}
+
+.etiqueta {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: var(--leading-snug);
+  color: var(--text-2);
+}
+
+.ayuda {
+  font-size: 0.8125rem;
+  line-height: var(--leading-normal);
+  color: var(--text-3);
+}
+
+.error {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: var(--leading-normal);
+  color: var(--error);
+}

@@ -73,6 +73,7 @@ export function ModalPortal() {
             transaccion={transaccionData.transaccion}
             billeteraInicialId={transaccionData.billeteraInicialId}
             tipoInicial={transaccionData.tipoInicial}
+            ingresoInicial={transaccionData.ingresoInicial}
             billeteras={transaccionData.billeteras}
             categorias={transaccionData.categorias}
             tarjetas={transaccionData.tarjetas}

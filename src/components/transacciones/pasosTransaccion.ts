@@ -1,4 +1,4 @@
-import type { Transaccion, Billetera, Subcategoria } from '@/types'
+import type { Transaccion, Billetera, Subcategoria, Categoria, AltaCobro } from '@/types'
 import { sortBilleteras } from '@/lib/utils/billeteras.utils'
 import { admiteUso } from '@/lib/utils/cuentas.utils'
 import { formatFechaCorta } from '@/utils/format'
@@ -102,6 +102,8 @@ export type FormAction =
       billeteras: Billetera[]
       billeteraInicialId?: string
       tipoInicial?: 'egreso' | 'ingreso'
+      ingresoInicial?: AltaCobro | null
+      categorias?: Categoria[]
     }
   | { type: 'SUGERIR_PESOS'; monto: number | null }
   | { type: 'SET_STEP'; step: 1 | 2 | 3 | 4 | 5; direction: 'forward' | 'back' }
@@ -187,6 +189,36 @@ export function formReducer(state: FormState, action: FormAction): FormState {
           montoPesosDeUsd: esDebitoOriginalUSD ? montoInicial : null,
           presupuestoId: action.transaccion.presupuesto_id || '',
           excluirPresupuestos: Boolean(action.transaccion.excluir_presupuestos),
+        }
+      } else if (action.ingresoInicial) {
+        const pre = action.ingresoInicial
+        const activas = action.billeteras.filter(b => b.estado === 'activa' && admiteUso(b, 'ingreso'))
+        const sorted = sortBilleteras(activas)
+        const monedaInicial = pre.moneda || 'ARS'
+        const cuentaPre = pre.billetera_id
+          ? activas.find(b => b.id === pre.billetera_id && b.moneda === monedaInicial)
+          : undefined
+        const best = cuentaPre || sorted.find(b => b.moneda === monedaInicial) || sorted[0]
+        const hasBancosInMoneda = sorted.some(b => !b.es_efectivo && b.moneda === monedaInicial)
+        const metodoInicial: 'efectivo' | 'transferencia' =
+          !hasBancosInMoneda || best?.es_efectivo ? 'efectivo' : 'transferencia'
+        const categoriaValida = !pre.categoria_id
+          ? false
+          : action.categorias
+            ? action.categorias.some(c => c.id === pre.categoria_id && c.estado === 'activa')
+            : true
+
+        return {
+          ...initialState,
+          tipo: 'ingreso',
+          monto: null,
+          moneda: monedaInicial,
+          billeteraId: best?.id || '',
+          metodoPago: metodoInicial,
+          fecha: pre.fecha || todayLocal(),
+          descripcion: pre.nombre || '',
+          categoriaId: categoriaValida ? (pre.categoria_id || '') : '',
+          subcategoriaId: categoriaValida ? (pre.subcategoria_id || '') : '',
         }
       } else {
         const tipoInicialVal = action.tipoInicial || 'egreso'

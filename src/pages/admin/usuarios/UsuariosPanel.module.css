@@ -424,6 +424,7 @@
 .infoLabel {
   font-size: 13px;
   color: var(--text-2);
+  flex-shrink: 0;
 }
 
 .infoVal {

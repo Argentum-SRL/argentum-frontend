@@ -41,6 +41,7 @@ export interface NotificationFormState {
   resumen_impago_activo: boolean
   reintegro_pendiente_activo: boolean
   consejos_activo: boolean
+  preguntas_cobro_activo: boolean
   whatsapp_hora_envio: number
   whatsapp_minuto_envio: number
 }
@@ -86,6 +87,7 @@ export const ESTADO_NOTIFICACIONES_POR_DEFECTO: NotificationFormState = {
   resumen_impago_activo: true,
   reintegro_pendiente_activo: true,
   consejos_activo: true,
+  preguntas_cobro_activo: true,
   whatsapp_hora_envio: 9,
   whatsapp_minuto_envio: 0,
 }
@@ -141,6 +143,7 @@ export function armarPedidoNotificaciones(
     resumen_impago_activo: Boolean(config.resumen_impago_activo ?? true),
     reintegro_pendiente_activo: Boolean(config.reintegro_pendiente_activo ?? true),
     consejos_activo: Boolean(config.consejos_activo ?? true),
+    preguntas_cobro_activo: Boolean(config.preguntas_cobro_activo ?? true),
     whatsapp_hora_envio: config.whatsapp_hora_envio ?? 9,
     whatsapp_minuto_envio: config.whatsapp_minuto_envio ?? 0,
   }

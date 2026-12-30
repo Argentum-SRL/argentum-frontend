@@ -17,7 +17,7 @@ import { sileo } from 'sileo'
 import { useNotificaciones } from '@/hooks/useNotificaciones'
 import { useModal } from '@/hooks/useModal'
 import { triggerBienvenidaFinancieraOnce, resetBienvenidaTriggerState } from '@/utils/bienvenidaFinancieraManager'
-import { dashboardService } from '@/services/dashboard.service'
+import { dashboardService, invalidateDashboardCache } from '@/services/dashboard.service'
 import type {
   DashboardResumen,
   Billetera,
@@ -27,6 +27,7 @@ import type {
 } from '@/types'
 import FinDeMesCard from '@/components/dashboard/FinDeMesCard/FinDeMesCard'
 import ConsejoCard from '@/components/dashboard/ConsejoCard/ConsejoCard'
+import PreguntaCobroCard from '@/components/dashboard/PreguntaCobroCard/PreguntaCobroCard'
 import { debeMostrarLineaSaldo, debeMostrarTarjetaFinDeMes } from '@/utils/finDeMes'
 import { PerfilFinancieroCard } from '@/components/perfil/PerfilFinancieroCard'
 import { BalanceCard } from '@/components/dashboard/BalanceCard'
@@ -872,6 +873,18 @@ export default function DashboardPage() {
       {!customRange && (
         <WidgetErrorBoundary title="Un dato para vos">
           <ConsejoCard />
+        </WidgetErrorBoundary>
+      )}
+
+      {!customRange && (
+        <WidgetErrorBoundary title="Tus cobros">
+          <PreguntaCobroCard
+            onActualizado={() => {
+              invalidateDashboardCache()
+              void fetchData()
+              void fetchFinDeMes()
+            }}
+          />
         </WidgetErrorBoundary>
       )}
 

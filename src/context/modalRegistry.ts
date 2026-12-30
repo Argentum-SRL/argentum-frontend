@@ -1,7 +1,7 @@
 import type { CreatePayload } from '@/components/billeteras/BankPickerModal'
 import type { EditPayload } from '@/components/billeteras/EditBilleteraModal'
 import type { ConfirmModalOptions } from '@/hooks/useModal'
-import type { Billetera, Categoria, Transaccion, TarjetaCredito, Presupuesto, SugerenciaPresupuesto, PagoQueSobra } from '@/types'
+import type { Billetera, Categoria, Transaccion, TarjetaCredito, Presupuesto, SugerenciaPresupuesto, PagoQueSobra, AltaCobro } from '@/types'
 import type { Goal } from '@/types/goals'
 import type { TransaccionFilters } from '@/services/transaccion.service'
 
@@ -20,6 +20,7 @@ export interface ModalPayloadMap {
     transaccion: Transaccion | null
     billeteraInicialId?: string
     tipoInicial?: 'egreso' | 'ingreso'
+    ingresoInicial?: AltaCobro | null
     billeteras: Billetera[]
     categorias: Categoria[]
     tarjetas: TarjetaCredito[]

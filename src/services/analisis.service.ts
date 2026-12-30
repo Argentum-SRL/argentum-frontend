@@ -224,6 +224,7 @@ export interface ComparativaCiclosResponse {
   moneda_visual: 'ARS' | 'USD'
   pesos_de_hoy?: AnalisisPesosDeHoy
   inflacion?: AnalisisInflacionInfo | null
+  duracion_texto?: string | null
   ciclo_anio_pasado?: string | null
   ciclos_disponibles: ComparativaCicloMeta[]
   ciclo_a: ComparativaCicloMeta

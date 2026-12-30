@@ -52,6 +52,8 @@ export interface UsuarioAdmin extends UsuarioAdminResumen {
   ultimo_uso_whatsapp: string | null
   tiene_contrasena: boolean
   costo_mes: CostoUsuarioMes | null
+  mes_texto?: string
+  cobros_texto?: string[]
 }
 
 export interface ConteosEstadoAdmin {

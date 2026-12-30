@@ -29,7 +29,7 @@ const USO_ESPERADO: Record<Exclude<ClaveAyuda, 'montosAnalisis'>, string[]> = {
   aporteMeta: ['components/goals/GoalContributionModal.tsx'],
   presupuestos: ['pages/app/presupuestos/PresupuestosPage.tsx'],
   suscripciones: ['pages/app/suscripciones/SuscripcionesPage.tsx'],
-  ciclo: ['pages/app/perfil/components/TabFinanzas.tsx'],
+  ciclo: ['components/ciclo/CobrosCard.tsx'],
   gastoEnDolares: ['components/transacciones/DebitoEnDolares.tsx'],
   rendimientoPorAno: [
     'components/billeteras/BankPickerModal.tsx',

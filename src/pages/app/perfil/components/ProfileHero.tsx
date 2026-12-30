@@ -1,4 +1,5 @@
 import React from 'react'
+import { REGLA_MAP } from '@/lib/utils/ciclo'
 import {
   Camera,
   Trash2,
@@ -76,7 +77,7 @@ export const ProfileHero: React.FC<ProfileHeroProps> = ({
     if (usuario.ciclo_tipo === 'dia_fijo') {
       return `Día ${usuario.ciclo_valor || '1'} del mes`
     }
-    return usuario.ciclo_valor ? usuario.ciclo_valor.replace(/_/g, ' ') : 'Regla personalizada'
+    return REGLA_MAP[usuario.ciclo_valor ?? ''] ?? 'Día 1 de cada mes'
   }
 
   const getEdadLabel = () => {
@@ -225,7 +226,7 @@ export const ProfileHero: React.FC<ProfileHeroProps> = ({
                 )}
               </span>
               <span className={styles.glanceSep} aria-hidden="true">•</span>
-              <span className={styles.glanceItem} title="Ciclo financiero">
+              <span className={styles.glanceItem} title="Tu mes">
                 <Calendar size={12} className={styles.glanceIcon} />
                 <span className={styles.glanceValue}>{getCicloLabel()}</span>
               </span>

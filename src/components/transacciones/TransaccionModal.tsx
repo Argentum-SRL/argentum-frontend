@@ -2,7 +2,7 @@ import { useState, useMemo, useEffect, useReducer, useRef, useCallback, useId } 
 import { esPunteroFino } from '@/utils/foco'
 import { ArrowUpRight, ArrowDownLeft, CreditCard, ArrowRightLeft, Layers, Banknote, ChevronLeft, Trash2, Wallet } from '@/components/ui/icons'
 import Modal from '@/components/ui/Modal/Modal'
-import type { Transaccion, Billetera, Categoria, TarjetaCredito, Subcategoria, PagoResumen } from '@/types'
+import type { Transaccion, Billetera, Categoria, TarjetaCredito, Subcategoria, PagoResumen, AltaCobro } from '@/types'
 import transaccionService from '@/services/transaccion.service'
 import categoriaService from '@/services/categoria.service'
 import { nuevaClaveOperacion } from '@/services/api'
@@ -69,6 +69,7 @@ export interface TransaccionModalProps {
   pagoResumen?: PagoResumen | null
   billeteraInicialId?: string
   tipoInicial?: 'egreso' | 'ingreso'
+  ingresoInicial?: AltaCobro | null
   billeteras: Billetera[]
   categorias: Categoria[]
   tarjetas: TarjetaCredito[]
@@ -77,7 +78,7 @@ export interface TransaccionModalProps {
 
 
 export default function TransaccionModal({
-  open, onClose: onCloseProp, transaccion, pagoResumen, billeteraInicialId, tipoInicial, billeteras, categorias, tarjetas, onSuccess,
+  open, onClose: onCloseProp, transaccion, pagoResumen, billeteraInicialId, tipoInicial, ingresoInicial: ingresoPre = null, billeteras, categorias, tarjetas, onSuccess,
 }: TransaccionModalProps) {
   const metodoPagoLabelId = useId()
   const origenLabelId = useId()
@@ -88,7 +89,7 @@ export default function TransaccionModal({
   }, [onCloseProp])
   const isEdit = !!transaccion
   const isCuotaHija = isEdit && !!transaccion?.es_cuota_hija
-  const [state, dispatch] = useReducer(formReducer, { transaccion: transaccion ?? null, billeteras, billeteraInicialId, tipoInicial }, estadoInicial)
+  const [state, dispatch] = useReducer(formReducer, { transaccion: transaccion ?? null, billeteras, billeteraInicialId, tipoInicial, ingresoInicial: ingresoPre, categorias }, estadoInicial)
   const carouselRef = useRef<HTMLDivElement>(null)
   const slidesContainerRef = useRef<HTMLDivElement>(null)
   const cardRefs = useRef<Map<string, HTMLDivElement>>(new Map())
@@ -110,6 +111,7 @@ export default function TransaccionModal({
     open, isEdit, descripcion: state.descripcion, tipo: state.tipo,
     categoriaId: state.categoriaId, subcategoriaId: state.subcategoriaId, categorias,
     onAutoSelectCategoria: (catId: string, subcatId: string) => {
+      if (ingresoPre?.categoria_id) return
       dispatch({ type: 'SET_FIELD', field: 'categoriaId', value: catId })
       dispatch({ type: 'SET_FIELD', field: 'subcategoriaId', value: subcatId })
     },
@@ -224,15 +226,9 @@ export default function TransaccionModal({
   useEffect(() => {
     submittingRef.current = false
     if (open) {
-      dispatch({
-        type: 'RESET',
-        transaccion: transaccion || null,
-        billeteras,
-        billeteraInicialId,
-        tipoInicial,
-      })
+      dispatch({ type: 'RESET', transaccion: transaccion || null, billeteras, billeteraInicialId, tipoInicial, ingresoInicial: ingresoPre, categorias })
     }
-  }, [open, transaccion, billeteras, billeteraInicialId, tipoInicial, isEdit])
+  }, [open, transaccion, billeteras, billeteraInicialId, tipoInicial, ingresoPre, categorias, isEdit])
 
 
   // Si cambia la tarjeta seleccionada, actualizar la billeteraId automáticamente
@@ -422,7 +418,7 @@ export default function TransaccionModal({
       }
     },
     {
-      activo: open && !isCuotaHija,
+      activo: open && !isCuotaHija && !ingresoPre,
       alDescartar: () =>
         dispatch({
           type: 'RESET',
@@ -815,6 +811,7 @@ export default function TransaccionModal({
                         </Button>
                       </div>
                     )}
+                    {ingresoPre?.ultima_vez && <div className={modalStyles.borradorBanner} role="status"><span className={modalStyles.borradorText}>{ingresoPre.ultima_vez}</span></div>}
                     <MontoInput
                       id="tx-monto"
                       name="monto"

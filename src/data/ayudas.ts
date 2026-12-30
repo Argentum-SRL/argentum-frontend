@@ -74,7 +74,7 @@ export const AYUDAS: Record<ClaveAyuda, AyudaContenido> = {
     titulo: 'Cuánto te queda a fin de mes',
     intro:
       'Parte de la plata que tenés hoy en tus cuentas, le suma lo que ' +
-      'todavía vas a cobrar en este ciclo y le resta lo que ya sabés que ' +
+      'todavía vas a cobrar en este mes y le resta lo que ya sabés que ' +
       'vas a pagar: resúmenes de tarjeta, cuotas, suscripciones y tus ' +
       'gastos de todos los días según cómo venís gastando. Solo cuenta la ' +
       'plata para gastar: las cuentas del día a día y los apartados de los ' +
@@ -82,7 +82,7 @@ export const AYUDAS: Record<ClaveAyuda, AyudaContenido> = {
       'que apartaste para ahorrar o para una meta.',
     ejemplo:
       'Tenés **$300.000**, te vence la tarjeta por **$180.000** y en lo que ' +
-      'queda del ciclo solés gastar **$90.000**: a fin de mes te quedan ' +
+      'queda del mes solés gastar **$90.000**: a fin de mes te quedan ' +
       '**$30.000**.',
     nota:
       'Si hace varios días que no cargás movimientos, el número puede no ' +
@@ -273,13 +273,13 @@ export const AYUDAS: Record<ClaveAyuda, AyudaContenido> = {
       'aparece anotado solo.',
   },
   ciclo: {
-    titulo: 'Tu ciclo',
+    titulo: 'Tu mes',
     intro:
       'En vez de ir del 1 al 30, tus números van del día en que cobrás ' +
       'hasta el día anterior al próximo cobro. Así fin de mes quiere decir ' +
       'hasta que vuelvas a cobrar.',
     ejemplo:
-      'Si cobrás el 5, tu ciclo va del 5 de un mes al 4 del siguiente.',
+      'Si cobrás el 5, tu mes va del 5 de un mes al 4 del siguiente. Si un mes cobrás el 7, arranca el 7.',
   },
   gastoEnDolares: {
     titulo: 'Gasto en dólares con pesos',

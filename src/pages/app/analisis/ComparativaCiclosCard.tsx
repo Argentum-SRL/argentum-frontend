@@ -307,6 +307,10 @@ export default function ComparativaCiclosCard({
         </div>
       )}
 
+      {data?.duracion_texto && (
+        <p className={styles.duracionTexto}>{data.duracion_texto}</p>
+      )}
+
       {/* Resumen global del duelo */}
       {data && (
         <div className={styles.summaryStrip}>

@@ -12,7 +12,10 @@ export interface FinDeMesCardProps {
 
 export const FinDeMesCard: React.FC<FinDeMesCardProps> = ({ tarjeta }) => {
   const filas = tarjeta.filas ?? []
-  const lineasFallback = filas.length === 0 ? lineasFinDeMes(tarjeta) : []
+  const lineasFallback =
+    filas.length === 0
+      ? lineasFinDeMes(tarjeta).filter((linea) => linea !== tarjeta.linea_cobro)
+      : []
   const progreso = tarjeta.progreso_ciclo ?? null
 
   return (
@@ -29,6 +32,9 @@ export const FinDeMesCard: React.FC<FinDeMesCardProps> = ({ tarjeta }) => {
         <p className={styles.subtitulo}>
           <TextoConAyuda texto={tarjeta.subtitulo} ayuda={AYUDAS.finDeMes} />
         </p>
+        {tarjeta.linea_cobro && (
+          <p className={styles.lineaCobro}>{tarjeta.linea_cobro}</p>
+        )}
       </div>
 
       {progreso && (

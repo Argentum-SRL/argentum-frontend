@@ -68,6 +68,7 @@ const defaultNotificationFormState = {
   resumen_impago_activo: true,
   reintegro_pendiente_activo: true,
   consejos_activo: true,
+  preguntas_cobro_activo: true,
   whatsapp_hora_envio: 9,
   whatsapp_minuto_envio: 0,
 }
@@ -119,6 +120,7 @@ const buildInitialState = (config: ConfiguracionNotificacion | null): Notificati
     resumen_impago_activo: Boolean(config.resumen_impago_activo ?? true),
     reintegro_pendiente_activo: Boolean(config.reintegro_pendiente_activo ?? true),
     consejos_activo: Boolean(config.consejos_activo ?? true),
+    preguntas_cobro_activo: Boolean(config.preguntas_cobro_activo ?? true),
     whatsapp_hora_envio: config.whatsapp_hora_envio ?? 9,
     whatsapp_minuto_envio: config.whatsapp_minuto_envio ?? 0,
   }
@@ -680,6 +682,27 @@ const NotificacionesForm: React.FC<NotificacionesFormProps> = ({ initialConfig, 
                       checked={form.consejos_activo}
                       onChange={() => handleToggle('consejos_activo')}
                       ariaLabel="Activar consejos en el Inicio"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 8: Preguntarme por mis cobros */}
+              <div className={localStyles.settingRow}>
+                <div className={localStyles.settingRowHeader}>
+                  <div className={localStyles.settingInfo}>
+                    <div className={localStyles.settingLabelGroup}>
+                      <span className={localStyles.settingLabel}>Preguntarme por mis cobros</span>
+                    </div>
+                    <span className={localStyles.settingSubtitle}>
+                      ¿Ya cobraste? Te lo pregunto una sola vez por cobro.
+                    </span>
+                  </div>
+                  <div className={localStyles.settingActions}>
+                    <Switch
+                      checked={form.preguntas_cobro_activo}
+                      onChange={() => handleToggle('preguntas_cobro_activo')}
+                      ariaLabel="Activar preguntas sobre mis cobros"
                     />
                   </div>
                 </div>

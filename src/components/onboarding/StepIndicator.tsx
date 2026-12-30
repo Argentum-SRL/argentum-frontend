@@ -6,7 +6,7 @@ interface Props {
   current: number
 }
 
-const LABELS = ['Datos', 'Ciclo', 'Moneda', 'WhatsApp']
+const LABELS = ['Datos', 'Tu mes', 'Moneda', 'WhatsApp']
 
 export default function StepIndicator({ total, current }: Props) {
   return (

@@ -1,0 +1,203 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.bloqueDetalle {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  width: 100%;
+}
+
+.etiqueta {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-2);
+  line-height: var(--leading-snug);
+}
+
+.opcionesLista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  width: 100%;
+}
+
+.opcionFila {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-height: 44px;
+  padding: var(--space-md) var(--space-lg);
+  border-radius: var(--radius-control);
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--text-base);
+  font-weight: 500;
+  line-height: var(--leading-snug);
+  text-align: left;
+  cursor: pointer;
+  width: 100%;
+  box-sizing: border-box;
+  outline: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out);
+}
+
+.opcionFila:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.opcionFila:disabled {
+  opacity: var(--control-disabled-opacity);
+  cursor: not-allowed;
+}
+
+.opcionFilaActiva {
+  border-color: var(--primary);
+  background: var(--primary-subtle);
+}
+
+:global([data-theme="dark"]) .opcionFila,
+:global(.dark) .opcionFila {
+  background: var(--surface-2);
+  border-color: var(--border);
+}
+
+:global([data-theme="dark"]) .opcionFilaActiva,
+:global(.dark) .opcionFilaActiva {
+  background: var(--primary-subtle);
+  border-color: var(--primary);
+}
+
+.radioCirculo {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-control);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--primary-contrast);
+  transition: border-color var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out);
+}
+
+.opcionFilaActiva .radioCirculo {
+  border-color: var(--primary-solid);
+  background: var(--primary-solid);
+}
+
+.opcionTexto {
+  flex: 1;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+.panelControl {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  background: var(--surface-2);
+  border-radius: var(--radius-control);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.panelControl .rueda {
+  flex: none; /* en columna, la rueda no se estira: mantiene su alto y se desliza */
+  max-width: 240px;
+}
+
+.ajusteBloque {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  width: 100%;
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.ajusteEtiqueta {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--text-2);
+  line-height: var(--leading-snug);
+}
+
+.rangoGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+  width: 100%;
+}
+
+.aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border-radius: var(--radius-control);
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.avisoIcono {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.avisoTexto {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  overflow-wrap: break-word;
+}
+
+.error {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
+  color: var(--error);
+}
+
+@media (max-width: 767.98px) {
+  .panelControl {
+    padding: var(--space-md);
+  }
+
+  .panelControl .rueda {
+    max-width: 200px;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .opcionFila:hover:not(:disabled):not(.opcionFilaActiva) {
+    background: var(--surface-alt);
+  }
+
+  :global([data-theme="dark"]) .opcionFila:hover:not(:disabled):not(.opcionFilaActiva),
+  :global(.dark) .opcionFila:hover:not(:disabled):not(.opcionFilaActiva) {
+    background: var(--surface-hover);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .opcionFila,
+  .radioCirculo {
+    transition: none;
+  }
+}

@@ -1,5 +1,9 @@
 import api from '@/services/api'
-import type { CotizacionesDolarResponse, EstadoOnboarding } from '@/types/index'
+import type {
+  CotizacionesDolarResponse,
+  EstadoOnboarding,
+  OnboardingCicloCobrosRequest,
+} from '@/types/index'
 
 export async function getEstadoOnboarding(signal?: AbortSignal): Promise<EstadoOnboarding> {
   const res = await api.get('/onboarding/estado', { signal })
@@ -21,11 +25,15 @@ export async function guardarDatosPersonales(params: {
   return res.data
 }
 
-export async function guardarCicloFinanciero(params: {
-  ciclo_tipo: string
-  ciclo_valor: string
-  ciclo_ajuste_direccion?: string | null
-}) {
+export async function guardarCicloFinanciero(
+  params:
+    | {
+        ciclo_tipo: string
+        ciclo_valor: string
+        ciclo_ajuste_direccion?: string | null
+      }
+    | OnboardingCicloCobrosRequest
+) {
   const res = await api.post('/onboarding/ciclo-financiero', params)
   return res.data
 }

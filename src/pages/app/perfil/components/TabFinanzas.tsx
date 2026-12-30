@@ -1,22 +1,19 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react'
-import { Coins, Calendar, Receipt, Save, Check, ChevronDown, Target, AlertCircle } from '@/components/ui/icons'
+import { Coins, Receipt, Save, Check, ChevronDown, Target } from '@/components/ui/icons'
 import { PRIORIDADES, alternarPrioridad, mismasPrioridades } from '@/utils/prioridades'
 import type { Usuario, CotizacionesDolarResponse } from '@/types'
 import usuarioService from '@/services/usuario.service'
-import { getCotizaciones, getPreviewFechaCobro } from '@/services/onboarding.service'
+import { getCotizaciones } from '@/services/onboarding.service'
 import { invalidateDashboardCache } from '@/services/dashboard.service'
 import { useViewport } from '@/hooks/useViewport'
 import { sileo } from 'sileo'
 import { getErrorMessage } from '@/utils/errorMessages'
 import { erroresPorCampo, enfocarPrimerError } from '@/utils/erroresCampo'
 import fieldStyles from '@/components/ui/Field/Field.module.css'
-import { CicloFinancieroSelector, type CicloValue } from '@/components/ciclo/CicloFinancieroSelector'
-import { REGLA_MAP } from '@/lib/utils/ciclo'
-import { formatFechaCorta } from '@/utils/format'
+import CobrosCard from '@/components/ciclo/CobrosCard'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import ComerciosRecordados from './ComerciosRecordados'
-import { TextoConAyuda, Skeleton, Button, CollapseToggle, Collapsible, Switch } from '@/components/ui'
-import { AYUDAS } from '@/data/ayudas'
+import { Skeleton, Button, Switch } from '@/components/ui'
 import perfilStyles from '../PerfilPage.module.css'
 import localStyles from './TabFinanzas.module.css'
 
@@ -37,7 +34,7 @@ const OPCIONES_TIPO_DOLAR: { value: 'oficial' | 'mep' | 'blue' | 'tarjeta'; labe
   { value: 'tarjeta', label: 'Dólar Tarjeta', desc: 'Oficial + percepción exterior' },
 ]
 
-function formatARS(valor: number | null | undefined): string {
+function formatPesos(valor: number | null | undefined): string {
   if (valor == null) return ''
   return new Intl.NumberFormat('es-AR', {
     style: 'currency',
@@ -58,60 +55,58 @@ export const TabFinanzas: React.FC<TabFinanzasProps> = ({ usuario, updateUsuario
   const [cotizaciones, setCotizaciones] = useState<CotizacionesDolarResponse | null>(null)
   const [loadingCotizaciones, setLoadingCotizaciones] = useState(true)
 
-  // ── 2. Ciclo Financiero State ───────────────────────────────────────────
-  // "Día hábil bancario" en primera posición y seleccionado por defecto
-  const initialCicloTipo: 'dia_fijo' | 'regla' =
-    (usuario?.ciclo_tipo as 'dia_fijo' | 'regla') || 'regla'
-  const initialCicloValor =
-    usuario?.ciclo_valor || (initialCicloTipo === 'regla' ? 'primer_dia_habil' : '1')
-  const initialCicloDir =
-    initialCicloTipo === 'regla'
-      ? null
-      : ((usuario?.ciclo_ajuste_direccion as 'anterior' | 'posterior' | null) ?? 'anterior')
-
-  const [ciclo, setCiclo] = useState<CicloValue>({
-    tipo: initialCicloTipo,
-    valor: initialCicloValor,
-    direccion: initialCicloDir,
-  })
-
-  // Estado de colapso de ciclo (colapsado por defecto para igualar la altura con Moneda de cuenta)
-  const [cicloExpanded, setCicloExpanded] = useState(false)
-  const [cicloPreview, setCicloPreview] = useState<{
-    proxima_fecha_cobro: string
-    fue_ajustada: boolean
-  } | null>(null)
-  const [loadingCicloPreview, setLoadingCicloPreview] = useState(false)
-
-  // ── 3. Prioridades State ────────────────────────────────────────────────
+  // ── 2. Prioridades State ────────────────────────────────────────────────
   const initialPrioridades = usuario?.prioridades_consejos || []
   const [prioridades, setPrioridades] = useState<number[]>(initialPrioridades)
 
-  // Estado unificado de guardado
+  // Estado de guardado para moneda y prioridades
   const [isSaving, setIsSaving] = useState(false)
 
   // En móvil (< 1024px), colapsar comercios por defecto para no abrumar la pantalla
-  const { esCelular, esEscritorio } = useViewport()
+  const { esEscritorio } = useViewport()
   const [comerciosExpanded, setComerciosExpanded] = useState(() => esEscritorio)
 
-  // Sync state if usuario prop changes
-  const [prevUsuario, setPrevUsuario] = useState(usuario)
-  if (usuario !== prevUsuario) {
-    setPrevUsuario(usuario)
-    setMonedaPrincipal((usuario?.moneda_principal as 'ARS' | 'USD') || 'ARS')
-    setMonedaSecundariaActiva(!!usuario?.moneda_secundaria_activa)
-    setTipoDolar((usuario?.tipo_dolar as 'oficial' | 'mep' | 'blue' | 'tarjeta') || 'oficial')
-    const syncTipo: 'dia_fijo' | 'regla' =
-      (usuario?.ciclo_tipo as 'dia_fijo' | 'regla') || 'regla'
-    setCiclo({
-      tipo: syncTipo,
-      valor: usuario?.ciclo_valor || (syncTipo === 'regla' ? 'primer_dia_habil' : '1'),
-      direccion:
-        syncTipo === 'regla'
-          ? null
-          : ((usuario?.ciclo_ajuste_direccion as 'anterior' | 'posterior' | null) ?? 'anterior'),
+  // Sincroniza solo los campos que cambiaron en el servidor para no pisar cambios locales sin guardar (ej. al guardar un cobro)
+  const [prevSync, setPrevSync] = useState({
+    id: usuario?.id ?? null,
+    monedaPrincipal: initialMonedaPrincipal,
+    monedaSecundaria: initialMonedaSecundaria,
+    tipoDolar: initialTipoDolar,
+    prioridades: initialPrioridades,
+  })
+  const nextId = usuario?.id ?? null
+  const nextMonedaPrincipal = (usuario?.moneda_principal as 'ARS' | 'USD') || 'ARS'
+  const nextMonedaSecundaria = !!usuario?.moneda_secundaria_activa
+  const nextTipoDolar = (usuario?.tipo_dolar as 'oficial' | 'mep' | 'blue' | 'tarjeta') || 'oficial'
+  const nextPrioridades = usuario?.prioridades_consejos || []
+
+  if (
+    nextId !== prevSync.id ||
+    nextMonedaPrincipal !== prevSync.monedaPrincipal ||
+    nextMonedaSecundaria !== prevSync.monedaSecundaria ||
+    nextTipoDolar !== prevSync.tipoDolar ||
+    !mismasPrioridades(nextPrioridades, prevSync.prioridades)
+  ) {
+    const cambioUsuario = nextId !== prevSync.id
+    setPrevSync({
+      id: nextId,
+      monedaPrincipal: nextMonedaPrincipal,
+      monedaSecundaria: nextMonedaSecundaria,
+      tipoDolar: nextTipoDolar,
+      prioridades: nextPrioridades,
     })
-    setPrioridades(usuario?.prioridades_consejos || [])
+    if (cambioUsuario || nextMonedaPrincipal !== prevSync.monedaPrincipal) {
+      setMonedaPrincipal(nextMonedaPrincipal)
+    }
+    if (cambioUsuario || nextMonedaSecundaria !== prevSync.monedaSecundaria) {
+      setMonedaSecundariaActiva(nextMonedaSecundaria)
+    }
+    if (cambioUsuario || nextTipoDolar !== prevSync.tipoDolar) {
+      setTipoDolar(nextTipoDolar)
+    }
+    if (cambioUsuario || !mismasPrioridades(nextPrioridades, prevSync.prioridades)) {
+      setPrioridades(nextPrioridades)
+    }
   }
 
   // Fetch dollar quotes
@@ -128,72 +123,6 @@ export const TabFinanzas: React.FC<TabFinanzasProps> = ({ usuario, updateUsuario
     return () => controller.abort()
   }, [])
 
-  // Sincronizar preview del próximo cobro para mostrar en la vista colapsada
-  useEffect(() => {
-    const isValid =
-      ciclo.tipo === 'dia_fijo'
-        ? !isNaN(parseInt(ciclo.valor, 10)) && parseInt(ciclo.valor, 10) >= 1 && parseInt(ciclo.valor, 10) <= 31
-        : Boolean(ciclo.valor)
-
-    if (!isValid) return
-
-    const controller = new AbortController()
-    const timer = setTimeout(async () => {
-      setLoadingCicloPreview(true)
-      try {
-        const data = await getPreviewFechaCobro(
-          {
-            tipo: ciclo.tipo,
-            valor: ciclo.valor,
-            direccion: ciclo.tipo === 'regla' ? null : ciclo.direccion,
-          },
-          controller.signal
-        )
-        setCicloPreview(data)
-      } catch (err) {
-        if (err instanceof Error && (err.name === 'AbortError' || err.name === 'CanceledError')) {
-          return
-        }
-        setCicloPreview(null)
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoadingCicloPreview(false)
-        }
-      }
-    }, 200)
-
-    return () => {
-      clearTimeout(timer)
-      controller.abort()
-    }
-  }, [ciclo.tipo, ciclo.valor, ciclo.direccion])
-
-  const cicloLabelText = useMemo(() => {
-    if (ciclo.tipo === 'regla') {
-      return REGLA_MAP[ciclo.valor] || '1° día hábil del mes'
-    }
-    return `Día ${ciclo.valor} del mes`
-  }, [ciclo.tipo, ciclo.valor])
-
-  const fechaCobro = cicloPreview?.proxima_fecha_cobro
-
-  const proximoCobroTextoCorto = useMemo(() => {
-    if (!fechaCobro) return 'Calculando...'
-    return formatFechaCorta(fechaCobro) || fechaCobro
-  }, [fechaCobro])
-
-  const proximoCobroTexto = useMemo(() => {
-    if (!fechaCobro) return 'Calculando...'
-    try {
-      const dt = new Date(fechaCobro + 'T12:00:00')
-      const weekday = dt.toLocaleDateString('es-AR', { weekday: 'long' })
-      const diaCap = weekday.charAt(0).toUpperCase() + weekday.slice(1)
-      return `${diaCap} ${formatFechaCorta(fechaCobro)}`
-    } catch {
-      return formatFechaCorta(fechaCobro) || fechaCobro
-    }
-  }, [fechaCobro])
-
   // Detect dirty state for Moneda
   const isMonedaDirty = useMemo(() => {
     const origPrincipal = (usuario?.moneda_principal as 'ARS' | 'USD') || 'ARS'
@@ -207,35 +136,17 @@ export const TabFinanzas: React.FC<TabFinanzasProps> = ({ usuario, updateUsuario
     )
   }, [monedaPrincipal, monedaSecundariaActiva, tipoDolar, usuario])
 
-  // Detect dirty state for Ciclo
-  const isCicloDirty = useMemo(() => {
-    const origTipo = (usuario?.ciclo_tipo as 'dia_fijo' | 'regla') || 'regla'
-    const origValor =
-      usuario?.ciclo_valor || (origTipo === 'regla' ? 'primer_dia_habil' : '1')
-    const origDir =
-      origTipo === 'regla'
-        ? null
-        : ((usuario?.ciclo_ajuste_direccion as 'anterior' | 'posterior' | null) ?? 'anterior')
-
-    return (
-      ciclo.tipo !== origTipo ||
-      ciclo.valor !== origValor ||
-      ciclo.direccion !== origDir
-    )
-  }, [ciclo, usuario])
-
   // Detect dirty state for Prioridades
   const isPrioridadesDirty = useMemo(() => {
     const orig = usuario?.prioridades_consejos || []
     return !mismasPrioridades(prioridades, orig)
   }, [prioridades, usuario])
 
-  const isDirty = isMonedaDirty || isCicloDirty || isPrioridadesDirty
+  const isDirty = isMonedaDirty || isPrioridadesDirty
 
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const formRef = useRef<HTMLFormElement>(null)
 
-  // ── 3. Guardado Unificado (Cero duplicidad de botones) ─────────────────────
   const handleSaveAll = async (e?: React.FormEvent) => {
     if (e) e.preventDefault()
     if (!isDirty || isSaving) return
@@ -245,18 +156,8 @@ export const TabFinanzas: React.FC<TabFinanzasProps> = ({ usuario, updateUsuario
       nuevos.tipo_dolar = 'Elegí qué dólar usar de referencia.'
     }
 
-    if (ciclo.tipo === 'dia_fijo') {
-      const diaNum = parseInt(ciclo.valor, 10)
-      if (isNaN(diaNum) || diaNum < 1 || diaNum > 31) {
-        nuevos.ciclo_valor = 'El día de corte tiene que ser del 1 al 31.'
-      }
-    } else if (ciclo.tipo === 'regla' && !ciclo.valor) {
-      nuevos.ciclo_valor = 'Elegí un día hábil.'
-    }
-
     if (Object.keys(nuevos).length > 0) {
       setFieldErrors(nuevos)
-      if (nuevos.ciclo_valor) setCicloExpanded(true)
       enfocarPrimerError(formRef.current, Object.keys(nuevos))
       return
     }
@@ -273,14 +174,6 @@ export const TabFinanzas: React.FC<TabFinanzasProps> = ({ usuario, updateUsuario
         })
         updatedUser = u1
       }
-      if (isCicloDirty) {
-        const u2 = await usuarioService.actualizarCicloFinanciero({
-          ciclo_tipo: ciclo.tipo,
-          ciclo_valor: ciclo.valor,
-          ciclo_ajuste_direccion: ciclo.tipo === 'regla' ? null : ciclo.direccion,
-        })
-        updatedUser = u2
-      }
       if (isPrioridadesDirty) {
         const u3 = await usuarioService.actualizarPrioridadesConsejos(prioridades)
         updatedUser = u3
@@ -294,13 +187,12 @@ export const TabFinanzas: React.FC<TabFinanzasProps> = ({ usuario, updateUsuario
       const campos = erroresPorCampo(err)
       if (Object.keys(campos).length > 0) {
         setFieldErrors(campos)
-        if (campos.ciclo_valor || campos.ciclo_tipo) setCicloExpanded(true)
         enfocarPrimerError(formRef.current, Object.keys(campos))
       } else {
         sileo.error({
           title: getErrorMessage(
             err,
-            'No se pudo guardar la configuración financiera. Probá de nuevo.'
+            'No se pudo guardar la configuración financiera. Probá de nuevo.',
           ),
         })
       }
@@ -326,7 +218,6 @@ export const TabFinanzas: React.FC<TabFinanzasProps> = ({ usuario, updateUsuario
             </div>
 
             <div className={localStyles.formStack}>
-              {/* Fila Moneda Principal (Adaptativa y 100% libre de espacio muerto en móvil) */}
               <div className={localStyles.monedaBlock}>
                 <span className={localStyles.settingLabel}>Moneda principal</span>
                 <div className={localStyles.monedaControlWrap}>
@@ -341,7 +232,6 @@ export const TabFinanzas: React.FC<TabFinanzasProps> = ({ usuario, updateUsuario
                 </div>
               </div>
 
-              {/* Fila Operar en Dólares (Conciso y sin wrap en mobile) */}
               <div className={localStyles.settingRow}>
                 <span className={localStyles.settingLabel}>Operar también en dólares</span>
                 <Switch
@@ -356,7 +246,6 @@ export const TabFinanzas: React.FC<TabFinanzasProps> = ({ usuario, updateUsuario
                 />
               </div>
 
-              {/* Grid 2x2 Compacto de Cotizaciones (Cero scroll excesivo en mobile) */}
               {monedaSecundariaActiva && (
                 <div className={localStyles.dolarSection}>
                   <div className={localStyles.dolarGrid}>
@@ -384,7 +273,7 @@ export const TabFinanzas: React.FC<TabFinanzasProps> = ({ usuario, updateUsuario
                             {loadingCotizaciones ? (
                               <Skeleton variant="text" width={56} height={18} />
                             ) : cotiz?.venta ? (
-                              <span className={localStyles.dolarPriceVenta}>{formatARS(cotiz.venta)}</span>
+                              <span className={localStyles.dolarPriceVenta}>{formatPesos(cotiz.venta)}</span>
                             ) : (
                               <span className={localStyles.dolarPriceCompra}>No disponible</span>
                             )}
@@ -407,122 +296,11 @@ export const TabFinanzas: React.FC<TabFinanzasProps> = ({ usuario, updateUsuario
             </div>
           </section>
 
-          {/* Card 2: Ciclo de Ingresos y Cobro (Colapsable estilo Comercios Recordados para igualar altura con Moneda) */}
-          <section className={perfilStyles.sectionCard}>
-            <div
-              className={localStyles.cicloHeaderBtn}
-              onClick={() => setCicloExpanded((prev) => !prev)}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => {
-                const target = e.target as HTMLElement
-                const closestInteractive = target.closest('button, a, input, select, textarea, [role="button"]')
-                if (closestInteractive && closestInteractive !== e.currentTarget) return
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault()
-                  setCicloExpanded((prev) => !prev)
-                }
-              }}
-              aria-expanded={cicloExpanded}
-              aria-label="Alternar visibilidad de ciclo de ingresos y cobro"
-            >
-              <div className={localStyles.cicloHeaderInner}>
-                <div className={perfilStyles.sectionIconWrap} style={{ color: 'var(--success)' }}>
-                  <Calendar size={18} />
-                </div>
-                <div className={localStyles.cicloHeaderText}>
-                  <h3 className={localStyles.cicloTitle} title="Ciclo de ingresos y cobro">
-                    <TextoConAyuda
-                      texto="Ciclo de ingresos y cobro"
-                      ayuda={AYUDAS.ciclo}
-                    />
-                  </h3>
-                </div>
-                <CollapseToggle
-                  expanded={cicloExpanded}
-                  as="div"
-                />
-              </div>
-            </div>
-
-            <div className={localStyles.formStack}>
-              {!cicloExpanded && (
-                <>
-                  {/* Fila 1: Día o regla de cobro configurada */}
-                  <button
-                    type="button"
-                    className={localStyles.cicloSummaryRow}
-                    onClick={() => setCicloExpanded(true)}
-                    aria-label="Modificar día de cobro"
-                  >
-                    <span className={localStyles.settingLabel}>Día de cobro</span>
-                    <span className={localStyles.cicloValuePill}>
-                      {cicloLabelText}
-                    </span>
-                  </button>
-
-                  {/* Fila 2: Próximo reinicio de mes */}
-                  <button
-                    type="button"
-                    className={localStyles.cicloSummaryRow}
-                    onClick={() => setCicloExpanded(true)}
-                    aria-label="Ver detalles del próximo reinicio de mes"
-                  >
-                    <span className={localStyles.settingLabel}>Próximo reinicio</span>
-                    <div className={localStyles.cicloDateGroup}>
-                      <span className={localStyles.cicloDateText}>
-                        {loadingCicloPreview
-                          ? 'Calculando...'
-                          : esCelular
-                            ? proximoCobroTextoCorto
-                            : proximoCobroTexto}
-                      </span>
-                      {cicloPreview?.fue_ajustada && (
-                        <span
-                          className={localStyles.cicloAdjustBadge}
-                          title="Ajustado por feriado bancario"
-                          aria-label="Ajustado por feriado bancario"
-                        >
-                          <AlertCircle size={11} />
-                          <span className={localStyles.cicloAdjustText}>Ajustado</span>
-                        </span>
-                      )}
-                    </div>
-                  </button>
-                </>
-              )}
-              <Collapsible open={cicloExpanded}>
-                <div
-                  className={localStyles.cicloExpandedContent}
-                  data-field="ciclo_valor"
-                  aria-invalid={fieldErrors.ciclo_valor ? true : undefined}
-                  aria-describedby={
-                    fieldErrors.ciclo_valor ? 'finanzas-ciclo-error' : undefined
-                  }
-                >
-                  <CicloFinancieroSelector
-                    value={ciclo}
-                    onChange={(next) => {
-                      setCiclo(next)
-                      if (fieldErrors.ciclo_valor || fieldErrors.ciclo_tipo) {
-                        setFieldErrors((p) => ({
-                          ...p,
-                          ciclo_valor: '',
-                          ciclo_tipo: '',
-                        }))
-                      }
-                    }}
-                    disabled={isSaving}
-                  />
-                  {(fieldErrors.ciclo_valor || fieldErrors.ciclo_tipo) && (
-                    <p id="finanzas-ciclo-error" className={fieldStyles.error}>
-                      {fieldErrors.ciclo_valor || fieldErrors.ciclo_tipo}
-                    </p>
-                  )}
-                </div>
-              </Collapsible>
-            </div>
-          </section>
+          {/* Card 2: Cómo cobrás (guarda en el momento sin pasar por la barra inferior) */}
+          <CobrosCard
+            usuario={usuario}
+            updateUsuario={updateUsuario}
+          />
         </div>
 
         {/* ── PRIORIDADES DE CONSEJOS (¿Qué es lo más importante para vos?) ── */}
@@ -563,7 +341,7 @@ export const TabFinanzas: React.FC<TabFinanzasProps> = ({ usuario, updateUsuario
           </div>
         </section>
 
-        {/* ── BARRA UNIFICADA DE GUARDADO (Cero botones duplicados en pantalla) ── */}
+        {/* ── BARRA UNIFICADA DE GUARDADO (moneda y prioridades) ── */}
         <div className={localStyles.unifiedActionBar}>
           <div className={localStyles.dirtyStatusText}>
             {isDirty ? (

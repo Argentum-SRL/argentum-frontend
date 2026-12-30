@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { sileo } from 'sileo'
-import { Activity, ArrowLeft, ShieldCheck, Wallet } from '@/components/ui/icons'
+import { Activity, ArrowLeft, Calendar, ShieldCheck, Wallet } from '@/components/ui/icons'
 import { ConfirmModal } from '@/components/ui/ConfirmModal/ConfirmModal'
 import { AdminUsuarioDetalleSkeleton, Button, EmptyState, IconButton, TextoConAyuda } from '@/components/ui'
 import { useAuth } from '@/hooks/useAuth'
@@ -33,7 +33,7 @@ interface UsuarioDetalleProps {
 
 const PASOS_INICIO: Record<string, string> = {
   datos_personales: 'Datos personales',
-  ciclo_financiero: 'Ciclo financiero',
+  ciclo_financiero: 'Cómo cobra',
   moneda: 'Moneda',
 }
 
@@ -301,6 +301,39 @@ export const UsuarioDetalle: React.FC<UsuarioDetalleProps> = ({
           </div>
         </div>
       </section>
+
+      {(usuario.mes_texto || (usuario.cobros_texto && usuario.cobros_texto.length > 0)) && (
+        <section className={styles.sectionCard}>
+          <div className={styles.sectionHeader}>
+            <div className={styles.sectionIconWrap}>
+              <Calendar size={18} />
+            </div>
+            <div className={styles.sectionHeaderText}>
+              <h3>Cómo cobra</h3>
+            </div>
+          </div>
+
+          <div className={styles.infoRows}>
+            {usuario.mes_texto && (
+              <div className={styles.infoRow}>
+                <span className={styles.infoLabel}>Su mes</span>
+                <span className={styles.infoVal}>{usuario.mes_texto}</span>
+              </div>
+            )}
+            {usuario.cobros_texto &&
+              usuario.cobros_texto.map((linea, idx) => (
+                <div key={idx} className={styles.infoRow}>
+                  <span className={styles.infoLabel}>
+                    {usuario.cobros_texto && usuario.cobros_texto.length > 1
+                      ? `Cobro ${idx + 1}`
+                      : 'Cobro'}
+                  </span>
+                  <span className={styles.infoVal}>{linea}</span>
+                </div>
+              ))}
+          </div>
+        </section>
+      )}
 
       <section className={styles.sectionCard}>
         <div className={styles.sectionHeader}>

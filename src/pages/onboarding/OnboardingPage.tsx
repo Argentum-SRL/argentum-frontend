@@ -34,9 +34,9 @@ const ONBOARDING_PASOS_INFO = [
   },
   {
     numero: 2,
-    etiqueta: 'Ciclo financiero',
+    etiqueta: 'Cómo cobrás',
     titular: 'Tu mes,\na tu ritmo.',
-    bajada: 'Definí cuándo arranca tu ciclo para medir tu plata de cobro a cobro.',
+    bajada: 'Contanos cómo cobrás y medimos tu plata de cobro a cobro.',
     faseLunar: 0.29,
   },
   {

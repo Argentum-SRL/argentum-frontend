@@ -3,6 +3,7 @@ import type { CamposDeBilleteraCuenta } from './cuentas'
 import type { DebitoAutomaticoConfig, RespuestaVencidos } from './pagoTarjeta'
 
 export * from './pagoTarjeta'
+export * from './cobros'
 
 export type {
   Contenedor,
@@ -199,6 +200,7 @@ export interface EditarCicloFinancieroRequest {
   ciclo_tipo: 'dia_fijo' | 'regla'
   ciclo_valor: string
   ciclo_ajuste_direccion?: 'anterior' | 'posterior' | null
+  mes?: 'siempre'
 }
 
 export interface EditarMonedaRequest {
@@ -1022,6 +1024,7 @@ export interface ConfiguracionNotificacion {
   resumen_impago_activo?: boolean
   reintegro_pendiente_activo?: boolean
   consejos_activo?: boolean
+  preguntas_cobro_activo?: boolean
   whatsapp_hora_envio: number
   whatsapp_minuto_envio: number
   updated_at?: string | null

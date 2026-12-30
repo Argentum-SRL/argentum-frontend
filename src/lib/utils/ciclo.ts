@@ -1,4 +1,4 @@
-// Definición de tipo para opciones de regla de ciclo financiero
+// Definición de tipo para opciones de regla del mes
 export interface ReglaCicloOpcion {
   id: string
   label: string
@@ -7,7 +7,7 @@ export interface ReglaCicloOpcion {
   destacada?: boolean
 }
 
-// Lista única de reglas de ciclo financiero vigentes y sus textos visibles
+// Lista única de reglas de día hábil vigentes y sus textos visibles
 export const REGLAS_CICLO: ReglaCicloOpcion[] = [
   {
     id: 'primer_dia_habil',
@@ -41,7 +41,7 @@ export const REGLA_MAP: Record<string, string> = Object.fromEntries(
 
 export function getCicloLabel(ciclo_tipo: string | null, ciclo_valor: string | null): string {
   if (!ciclo_tipo || !ciclo_valor) return ''
-  if (ciclo_tipo === 'dia_fijo') return `Ciclo: día ${ciclo_valor}`
-  return `Ciclo: ${REGLA_MAP[ciclo_valor] ?? ciclo_valor}`
+  if (ciclo_tipo === 'dia_fijo') return `Tu mes: día ${ciclo_valor}`
+  return `Tu mes: ${REGLA_MAP[ciclo_valor] ?? ciclo_valor}`
 }
 

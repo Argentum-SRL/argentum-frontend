@@ -64,6 +64,14 @@
   line-height: 1.4;
 }
 
+.lineaCobro {
+  font-size: 13px;
+  color: var(--text-2);
+  margin: 0;
+  line-height: var(--leading-normal);
+  overflow-wrap: break-word;
+}
+
 .progressSection {
   display: flex;
   flex-direction: column;

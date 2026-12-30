@@ -45,6 +45,10 @@ const CAMPOS_N4: Array<{ campo: string; ariaLabel: string }> = [
     campo: 'consejos_activo',
     ariaLabel: 'Activar consejos en el Inicio',
   },
+  {
+    campo: 'preguntas_cobro_activo',
+    ariaLabel: 'Activar preguntas sobre mis cobros',
+  },
 ]
 
 describe('TabNotificaciones — avisos apagables (N4)', () => {

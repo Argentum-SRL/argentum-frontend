@@ -1,0 +1,341 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.skeletonStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  width: 100%;
+}
+
+.listaCobros {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  width: 100%;
+}
+
+.cobroFila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  min-height: 44px;
+  padding: var(--space-md) var(--space-lg);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+  box-sizing: border-box;
+  outline: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out);
+}
+
+.cobroFila:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.cobroInfo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  flex: 1;
+  min-width: 0;
+}
+
+.cobroTituloFila {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.cobroNombre {
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--text);
+  line-height: var(--leading-snug);
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.marcaArranca {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: var(--leading-none);
+  color: var(--primary);
+  background: var(--primary-subtle);
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: 9999px;
+}
+
+.partesLista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  padding-left: var(--space-sm);
+  border-left: 2px solid var(--border);
+}
+
+.parteItem {
+  font-size: var(--text-xs);
+  color: var(--text-2);
+  line-height: var(--leading-normal);
+  overflow-wrap: break-word;
+}
+
+.cobroTexto {
+  font-size: var(--text-sm);
+  color: var(--text-2);
+  line-height: var(--leading-normal);
+  overflow-wrap: break-word;
+}
+
+.cobroDetalle {
+  font-size: var(--text-xs);
+  color: var(--text-3);
+  line-height: var(--leading-normal);
+  overflow-wrap: break-word;
+}
+
+.filaChevron {
+  color: var(--text-3);
+  flex-shrink: 0;
+}
+
+.pieMes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.mesTexto {
+  font-size: var(--text-sm);
+  color: var(--text-2);
+  line-height: var(--leading-normal);
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.pieAgregar {
+  display: flex;
+  width: 100%;
+}
+
+/* ── Modales de CobrosCard ── */
+.accionesLista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--modal-option-gap);
+  width: 100%;
+}
+
+.accionFila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  min-height: 44px;
+  padding: var(--space-md) var(--space-md);
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-control);
+  font-family: inherit;
+  font-size: var(--text-base);
+  font-weight: 500;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  box-sizing: border-box;
+  outline: none;
+  touch-action: manipulation;
+  transition: background-color var(--motion-fast) var(--ease-out);
+}
+
+.accionFila:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.accionFila:disabled {
+  opacity: var(--control-disabled-opacity);
+  cursor: not-allowed;
+}
+
+.accionPeligro {
+  color: var(--error);
+}
+
+.modalSubtitulo {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-2);
+  line-height: var(--leading-normal);
+}
+
+.juntarLista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--modal-option-gap);
+  width: 100%;
+}
+
+.juntarFila {
+  padding: var(--space-sm) var(--space-md);
+  background: var(--surface-2);
+  border-radius: var(--radius-control);
+  box-sizing: border-box;
+}
+
+.juntarLabel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  min-width: 0;
+}
+
+.mesOpciones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--modal-option-gap);
+  width: 100%;
+}
+
+.mesOpcionFila {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-height: 44px;
+  padding: var(--space-md) var(--space-lg);
+  border-radius: var(--radius-control);
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  width: 100%;
+  box-sizing: border-box;
+  outline: none;
+  touch-action: manipulation;
+  transition: background-color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out);
+}
+
+.mesOpcionFila:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.mesOpcionActiva {
+  border-color: var(--primary);
+  background: var(--primary-subtle);
+}
+
+:global([data-theme="dark"]) .mesOpcionFila,
+:global(.dark) .mesOpcionFila {
+  background: var(--surface-2);
+  border-color: var(--border);
+}
+
+:global([data-theme="dark"]) .mesOpcionActiva,
+:global(.dark) .mesOpcionActiva {
+  background: var(--primary-subtle);
+  border-color: var(--primary);
+}
+
+.radioCirculo {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-control);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--primary-contrast);
+  transition: border-color var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out);
+}
+
+.mesOpcionActiva .radioCirculo {
+  border-color: var(--primary-solid);
+  background: var(--primary-solid);
+}
+
+.mesOpcionTextos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  flex: 1;
+  min-width: 0;
+}
+
+.ruedaWrap {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-sm) 0;
+}
+
+.rueda {
+  max-width: 220px;
+}
+
+@media (max-width: 767.98px) {
+  .cobroFila {
+    padding: var(--space-md);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cobroFila:hover {
+    background: var(--surface-alt);
+    border-color: var(--primary);
+  }
+
+  .accionFila:hover:not(:disabled) {
+    background: var(--surface-alt);
+  }
+
+  .mesOpcionFila:hover:not(:disabled):not(.mesOpcionActiva) {
+    background: var(--surface-alt);
+  }
+
+  :global([data-theme="dark"]) .cobroFila:hover,
+  :global(.dark) .cobroFila:hover,
+  :global([data-theme="dark"]) .accionFila:hover:not(:disabled),
+  :global(.dark) .accionFila:hover:not(:disabled),
+  :global([data-theme="dark"]) .mesOpcionFila:hover:not(:disabled):not(.mesOpcionActiva),
+  :global(.dark) .mesOpcionFila:hover:not(:disabled):not(.mesOpcionActiva) {
+    background: var(--surface-hover);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cobroFila,
+  .accionFila,
+  .mesOpcionFila,
+  .radioCirculo {
+    transition: none;
+  }
+}

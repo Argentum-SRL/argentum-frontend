@@ -727,6 +727,11 @@
   box-sizing: border-box;
 }
 
+/* El botón no se achica: "Empezar otro período" entra entero al lado del ícono */
+.noPeriodBanner > button {
+  flex-shrink: 0;
+}
+
 .noPeriodText {
   display: flex;
   flex-direction: column;

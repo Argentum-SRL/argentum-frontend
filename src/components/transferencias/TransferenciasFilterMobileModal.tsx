@@ -124,8 +124,8 @@ export const TransferenciasFilterMobileModal: React.FC<TransferenciasFilterMobil
           <div className={styles.drawerSectionTitle}>Período</div>
           <SegmentedControl<'ciclo' | 'ciclo_anterior' | 'ultimos_30d' | 'todos'>
             options={[
-              { value: 'ciclo', label: 'Este ciclo' },
-              { value: 'ciclo_anterior', label: 'Ciclo anterior' },
+              { value: 'ciclo', label: 'Este mes' },
+              { value: 'ciclo_anterior', label: 'Mes anterior' },
               { value: 'ultimos_30d', label: 'Últimos 30 días' },
               { value: 'todos', label: 'Todos' },
             ]}

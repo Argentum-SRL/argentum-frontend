@@ -167,11 +167,11 @@ describe('AYUDAS (catálogo centralizado de ayuda contextual — fase_k1)', () =
     expect(AYUDAS.presupuestos).toEqual({
       titulo: 'Cómo funcionan los presupuestos',
       intro:
-        'Ponés un tope de gasto para una categoría en cada ciclo. La app te ' +
+        'Ponés un tope de gasto para una categoría en cada período. La app te ' +
         'muestra cuánto llevás y te avisa cuando llegás a los porcentajes que ' +
         'elegiste, por ejemplo al 80% y al 100%.',
       ejemplo:
-        'Presupuesto de **$100.000** para salidas. Pasó la mitad del ciclo y ' +
+        'Presupuesto de **$100.000** para salidas. Pasó la mitad del mes y ' +
         'gastaste **$70.000**: vas a ver A este ritmo llegás a unos ' +
         '**$140.000**.',
       nota:

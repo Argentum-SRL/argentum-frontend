@@ -688,7 +688,7 @@ export default function TransaccionesPage() {
               mobileVariant="strip"
               items={[
                 {
-                  label: 'Balance del ciclo',
+                  label: 'Balance del mes',
                   value: `${resumen.balance < 0 ? '-' : '+'}${balanceFmt.completo}`,
                   valorCorto: `${resumen.balance < 0 ? '-' : '+'}${balanceFmt.corto}`,
                   highlight: true,
@@ -803,7 +803,7 @@ export default function TransaccionesPage() {
                 ) : grupos.length === 0 ? (
                   <EmptyState
                     icon={ArrowLeftRight}
-                    title={hasActiveFilters ? 'No se encontraron resultados' : 'Sin movimientos en este ciclo'}
+                    title={hasActiveFilters ? 'No se encontraron resultados' : 'Sin movimientos en este mes'}
                     description={
                       hasActiveFilters 
                         ? 'No encontramos transacciones con esos filtros.' 

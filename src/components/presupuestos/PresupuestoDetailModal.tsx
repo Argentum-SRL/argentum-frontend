@@ -302,11 +302,11 @@ export default function PresupuestoDetailModal({
     try {
       const updated = await presupuestoService.renovarPresupuesto(presupuesto.id)
       setFreshPresupuesto(updated)
-      sileo.success({ title: 'Nuevo ciclo del presupuesto iniciado.' })
+      sileo.success({ title: 'Empezó otro período del presupuesto.' })
       onSuccess?.()
     } catch (err: unknown) {
             sileo.error({
-        title: getErrorMessage(err, 'No se pudo iniciar el nuevo ciclo. Probá de nuevo.'),
+        title: getErrorMessage(err, 'No se pudo empezar otro período. Probá de nuevo.'),
       })
     } finally {
       setIsRenewing(false)
@@ -317,7 +317,7 @@ export default function PresupuestoDetailModal({
     if (!presupuesto) return
     confirm({
       title: '¿Eliminás este presupuesto?',
-      description: 'Se borra con su historial de ciclos. Tus gastos no cambian.',
+      description: 'Se borra con sus períodos anteriores. Tus gastos no cambian.',
       variant: 'danger',
       confirmLabel: 'Eliminar presupuesto',
       cancelLabel: 'Cancelar',
@@ -468,8 +468,8 @@ export default function PresupuestoDetailModal({
               {!p && !isPaused && presupuesto.estado === 'activo' && (
                 <div className={styles.noPeriodBanner}>
                   <div className={styles.noPeriodText}>
-                    <span className={styles.noPeriodTitle}>Sin ciclo activo</span>
-                    <p className={styles.noPeriodDesc}>El período anterior finalizó. Iniciá un nuevo ciclo para comenzar a medir gastos.</p>
+                    <span className={styles.noPeriodTitle}>Sin período en curso</span>
+                    <p className={styles.noPeriodDesc}>El período anterior terminó. Empezá otro para seguir midiendo tus gastos.</p>
                   </div>
                   <Button
                     variant="primary"
@@ -478,7 +478,7 @@ export default function PresupuestoDetailModal({
                     onClick={handleRenovar}
                     loading={isRenewing}
                   >
-                    Iniciar ciclo
+                    Empezar otro período
                   </Button>
                 </div>
               )}
@@ -487,7 +487,7 @@ export default function PresupuestoDetailModal({
               <div className={styles.heroCard}>
                 <div className={styles.heroAmounts}>
                   <div className={styles.amountBlock}>
-                    <span className={styles.amountLabel}>Gastado este ciclo</span>
+                    <span className={styles.amountLabel}>Gastado en este período</span>
                     <div className={styles.spentAmount}>
                       <MontoFit
                         completo={formatMonto(gastado, moneda)}
@@ -573,16 +573,16 @@ export default function PresupuestoDetailModal({
                 type="button"
                 className={styles.movimientosNavCard}
                 onClick={() => handleGoStep(2)}
-                title="Ver gastos del ciclo e historial"
+                title="Ver gastos y períodos anteriores"
               >
                 <div className={styles.movimientosNavLeft}>
                   <div className={styles.movimientosNavIconBox}>
                     <Receipt size={16} />
                   </div>
                   <div className={styles.movimientosNavInfo}>
-                    <span className={styles.movimientosNavTitle}>Gastos e historial de ciclos</span>
+                    <span className={styles.movimientosNavTitle}>Gastos y períodos anteriores</span>
                     <span className={styles.movimientosNavSub}>
-                      {transacciones.length} {transacciones.length === 1 ? 'gasto registrado' : 'gastos registrados'} · {historial.length} {historial.length === 1 ? 'ciclo anterior' : 'ciclos anteriores'}
+                      {transacciones.length} {transacciones.length === 1 ? 'gasto registrado' : 'gastos registrados'} · {historial.length} {historial.length === 1 ? 'período anterior' : 'períodos anteriores'}
                     </span>
                   </div>
                 </div>
@@ -665,13 +665,13 @@ export default function PresupuestoDetailModal({
                 options={[
                   {
                     value: 'gastos',
-                    label: 'Gastos del ciclo',
+                    label: 'Gastos del período',
                     icon: <Receipt size={15} strokeWidth={2} />,
                     badge: transacciones.length,
                   },
                   {
                     value: 'historial',
-                    label: 'Historial de ciclos',
+                    label: 'Períodos anteriores',
                     icon: <History size={15} strokeWidth={2} />,
                     badge: historial.length,
                   },
@@ -706,9 +706,9 @@ export default function PresupuestoDetailModal({
                       <EmptyState
                         variant="compact"
                         icon={Receipt}
-                        title="Sin período activo"
-                        description="Este presupuesto no tiene un ciclo vigente actualmente. Podés iniciar un nuevo ciclo para comenzar a medir gastos."
-                        actionLabel={!isPaused && presupuesto.estado === 'activo' ? (isRenewing ? 'Iniciando...' : 'Iniciar nuevo ciclo') : undefined}
+                        title="Sin período en curso"
+                        description="Este presupuesto no tiene un período en curso. Empezá otro para seguir midiendo tus gastos."
+                        actionLabel={!isPaused && presupuesto.estado === 'activo' ? (isRenewing ? 'Empezando...' : 'Empezar otro período') : undefined}
                         onActionClick={!isPaused && presupuesto.estado === 'activo' ? handleRenovar : undefined}
                       />
                     </div>
@@ -717,7 +717,7 @@ export default function PresupuestoDetailModal({
                       <EmptyState
                         variant="compact"
                         icon={Receipt}
-                        title="Sin gastos este ciclo"
+                        title="Sin gastos en este período"
                         description="No hay consumos registrados en las categorías de este presupuesto."
                       />
                     </div>
@@ -782,8 +782,8 @@ export default function PresupuestoDetailModal({
                       <EmptyState
                         variant="compact"
                         icon={History}
-                        title="Sin periodos anteriores"
-                        description="Aún no hay ciclos cerrados para este presupuesto."
+                        title="Sin períodos anteriores"
+                        description="Cuando termine el período en curso, lo vas a ver acá."
                       />
                     </div>
                   ) : (

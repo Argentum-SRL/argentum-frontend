@@ -118,7 +118,7 @@ export const ExplicativoFinancieroModal: React.FC<ExplicativoFinancieroModalProp
           ) : (
             <div role="tabpanel" aria-label="Fin de mes" data-modal-stack>
               <div className={styles.introBox}>
-                La tarjeta «¿Cómo llegás a fin de mes?» te dice con cuánta plata llegarías al último día de tu ciclo si gastás como en tus meses anteriores.
+                La tarjeta «¿Cómo llegás a fin de mes?» te dice con cuánta plata llegarías al último día de tu mes si gastás como en tus meses anteriores.
               </div>
 
               <div className={styles.sectionTitle} data-modal-section-title>Qué te muestra</div>
@@ -130,7 +130,7 @@ export const ExplicativoFinancieroModal: React.FC<ExplicativoFinancieroModalProp
                     <span>El número grande</span>
                   </div>
                   <p className={styles.modeDesc}>
-                    Es lo que te quedaría al terminar el ciclo, en un mes flojo y en uno bueno. Sale de lo que tenés libre hoy, lo que vas a cobrar antes del cierre y lo que gastaste en tus meses anteriores.
+                    Es lo que te quedaría al terminar tu mes, en uno flojo y en uno bueno. Sale de lo que tenés libre hoy, lo que vas a cobrar antes del cierre y lo que gastaste en tus meses anteriores.
                   </p>
                 </div>
 

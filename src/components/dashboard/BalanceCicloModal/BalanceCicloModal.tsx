@@ -9,12 +9,12 @@ interface BalanceCicloModalProps {
 
 const BalanceCicloModal: React.FC<BalanceCicloModalProps> = ({ isOpen, onClose }) => {
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="¿Qué es el balance del ciclo?">
+    <Modal isOpen={isOpen} onClose={onClose} title="¿Qué es el balance del mes?">
       <div className={styles.modalContent} data-modal-stack>
         <section className={styles.section} data-modal-block>
           <h3 data-modal-section-title>Qué muestra</h3>
           <p>
-            El balance del ciclo es la diferencia entre todo lo que entró y todo lo que salió de tus billeteras durante el período actual. Si es positivo, ingresaste más de lo que gastaste. Si es negativo, gastaste más de lo que ingresaste.
+            El balance del mes es la diferencia entre todo lo que entró y todo lo que salió de tus billeteras durante tu mes. Si es positivo, ingresaste más de lo que gastaste. Si es negativo, gastaste más de lo que ingresaste.
           </p>
         </section>
 

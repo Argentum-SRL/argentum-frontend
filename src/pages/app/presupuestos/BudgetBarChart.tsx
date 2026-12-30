@@ -66,7 +66,7 @@ export default function BudgetBarChart({
     return (
       <div className={styles.chartWrapper}>
         <div className={styles.chartHeader}>
-          <span className={styles.chartTitle}>Presupuestos del ciclo</span>
+          <span className={styles.chartTitle}>Presupuestos del período</span>
           <span className={styles.chartSubtitle}>Sin periodos activos</span>
         </div>
         <p style={{ padding: '32px 16px', textAlign: 'center', color: 'var(--text-3)', fontSize: '0.9rem' }}>
@@ -87,7 +87,7 @@ export default function BudgetBarChart({
   return (
     <div className={styles.chartWrapper}>
       <div className={styles.chartHeader}>
-        <span className={styles.chartTitle}>Presupuestos del ciclo</span>
+        <span className={styles.chartTitle}>Presupuestos del período</span>
         <span className={styles.chartSubtitle}>
           {validPresupuestos.length} {validPresupuestos.length === 1 ? 'activo' : 'activos'}
         </span>
@@ -245,7 +245,7 @@ export default function BudgetBarChart({
             {activePresupuesto.periodo_actual && (
               <div className={styles.sheetSummaryCard}>
                 <div className={styles.sheetSummaryRow}>
-                  <span className={styles.sheetSummaryLabel}>Gastado este ciclo</span>
+                  <span className={styles.sheetSummaryLabel}>Gastado en este período</span>
                   <span className={styles.sheetSummaryValue}>
                     {formatMonto(activePresupuesto.periodo_actual.monto_usado, activePresupuesto.moneda)}
                     <span className={styles.sheetSummaryLimit}>
@@ -334,7 +334,7 @@ export default function BudgetBarChart({
                 </div>
                 <div className={styles.sheetActionText}>
                   <span className={styles.sheetActionTitle}>Editar presupuesto</span>
-                  <span className={styles.sheetActionSubtitle}>Modificá el límite, categorías o ciclo</span>
+                  <span className={styles.sheetActionSubtitle}>Modificá el límite, categorías o período</span>
                 </div>
                 <ChevronRight size={16} className={styles.sheetChevron} />
               </button>

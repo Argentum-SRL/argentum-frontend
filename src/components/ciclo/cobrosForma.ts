@@ -4,6 +4,8 @@ import type {
   Cobro,
   CobroDicho,
   CobroPatch,
+  CobrosResponse,
+  DiaSiempre,
   FormaCobro,
   MonedaCobro,
   OnboardingCicloCobrosRequest,
@@ -54,6 +56,18 @@ export interface EstadoAltaCobros {
   inicioVarios: EleccionInicioMesVarios
   mesDia: number
 }
+
+/** Lo elegido en "Cuándo arranca tu mes". `opcion`: el id de un cobro, una de las otras o '' si falta elegir. */
+export interface EleccionMes {
+  opcion: string
+  /** true: el día de la rueda; false: el que ya tiene ("Último día hábil") */
+  otroDia: boolean
+  dia: number
+}
+
+export type PedidoMes =
+  | { tipo: 'cobro'; id: string }
+  | ({ tipo: 'siempre' } & Omit<DiaSiempre, 'texto'>)
 
 export interface GuardaUnica {
   correr: <T>(fn: () => Promise<T>) => Promise<T | undefined>
@@ -457,6 +471,66 @@ export function armarPedidoVistaPrevia(
   }
 
   return { cobros, mes }
+}
+
+type DatosMes = Pick<CobrosResponse, 'mes_modo' | 'cobros' | 'terminados' | 'dia_siempre'>
+
+/** True si lo que tiene se puede mostrar en la rueda: un día del 1 al 31, sin día hábil. */
+export function esDiaDeRueda(dia: DiaSiempre): boolean {
+  return dia.ciclo_tipo === 'dia_fijo' && !dia.ciclo_ajuste_direccion
+}
+
+/** Cómo abre "Cuándo arranca tu mes": siempre con lo que la persona tiene hoy. */
+export function eleccionMesInicial(datos: DatosMes): EleccionMes {
+  const { dia_siempre: dia } = datos
+  const numero = dia.ciclo_tipo === 'dia_fijo' ? Number.parseInt(dia.ciclo_valor, 10) : 1
+  let opcion = 'siempre'
+  if (datos.mes_modo === 'cobro') {
+    const arranca = datos.cobros.find((c) => c.arranca_mes)
+    const loTermino = datos.terminados.some((c) => c.arranca_mes)
+    opcion = arranca ? arranca.id : loTermino ? '' : 'el_que_mas_paga'
+  }
+  return {
+    opcion,
+    otroDia: esDiaDeRueda(dia),
+    dia: numero >= 1 && numero <= 31 ? numero : 1,
+  }
+}
+
+/** El día que quedaría con "Siempre el mismo día". */
+export function diaElegido(datos: DatosMes, eleccion: EleccionMes): Omit<DiaSiempre, 'texto'> {
+  if (eleccion.otroDia) {
+    return {
+      ciclo_tipo: 'dia_fijo',
+      ciclo_valor: String(eleccion.dia),
+      ciclo_ajuste_direccion: null,
+    }
+  }
+  const { ciclo_tipo, ciclo_valor, ciclo_ajuste_direccion } = datos.dia_siempre
+  return { ciclo_tipo, ciclo_valor, ciclo_ajuste_direccion }
+}
+
+/** Qué hay que guardar, o null si quedó como estaba. */
+export function armarPedidoMes(datos: DatosMes, eleccion: EleccionMes): PedidoMes | null {
+  const inicial = eleccionMesInicial(datos)
+  if (eleccion.opcion === 'siempre') {
+    const dia = diaElegido(datos, eleccion)
+    const antes = datos.dia_siempre
+    const igual =
+      inicial.opcion === 'siempre' &&
+      dia.ciclo_tipo === antes.ciclo_tipo &&
+      dia.ciclo_valor === antes.ciclo_valor &&
+      (dia.ciclo_ajuste_direccion ?? null) === (antes.ciclo_ajuste_direccion ?? null)
+    return igual ? null : { tipo: 'siempre', ...dia }
+  }
+  if (
+    !eleccion.opcion ||
+    eleccion.opcion === 'el_que_mas_paga' ||
+    eleccion.opcion === inicial.opcion
+  ) {
+    return null
+  }
+  return { tipo: 'cobro', id: eleccion.opcion }
 }
 
 export function clasificarErrorCargaCobros(err: unknown): 'viejo' | 'error' {

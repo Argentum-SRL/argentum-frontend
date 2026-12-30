@@ -1,11 +1,12 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
-import type { Cobro } from '@/types/cobros'
+import type { Cobro, CobrosResponse } from '@/types/cobros'
 import {
   armarCobro,
   armarPatchCambioCobro,
   armarPedidoAlta,
+  armarPedidoMes,
   armarPedidoVistaPrevia,
   borradorDesdeCobro,
   cambiarFormaBorrador,
@@ -13,6 +14,7 @@ import {
   clasificarErrorCargaCobros,
   crearBorradorVacio,
   crearGuardaUnica,
+  eleccionMesInicial,
   OPCIONES_COBROS_DEFECTO,
   validarBorrador,
   type BorradorCobro,
@@ -483,5 +485,77 @@ describe('Textos visibles de los archivos tocados por sueldos_s6', () => {
       [crearBorradorVacio('sin_fecha'), 'Sin fecha fija'],
     ]
     for (const [borrador, texto] of casos) expect(resumenCortoBorrador(borrador)).toBe(texto)
+  })
+})
+
+describe('cobrosForma — "Cuándo arranca tu mes"', () => {
+  const cobro = (id: string, arranca_mes = false) => ({ id, arranca_mes, puede_arrancar: true }) as Cobro
+  const datos = (cambios: Partial<CobrosResponse> = {}) =>
+    ({
+      mes_modo: 'fijo',
+      cobros: [cobro('a'), cobro('b')],
+      terminados: [],
+      dia_siempre: { ciclo_tipo: 'dia_fijo', ciclo_valor: '1', ciclo_ajuste_direccion: null, texto: 'El 1 de cada mes' },
+      ...cambios,
+    }) as CobrosResponse
+  const ultimoHabil = {
+    ciclo_tipo: 'regla',
+    ciclo_valor: 'ultimo_dia_habil',
+    ciclo_ajuste_direccion: null,
+    texto: 'Último día hábil',
+  } as const
+  const cincoAnterior = {
+    ciclo_tipo: 'dia_fijo',
+    ciclo_valor: '5',
+    ciclo_ajuste_direccion: 'anterior',
+    texto: 'El 5 o el día hábil anterior',
+  } as const
+
+  it.each([
+    ['día 1', datos()],
+    ['último día hábil', datos({ dia_siempre: ultimoHabil })],
+    ['el 5 o el hábil anterior', datos({ dia_siempre: cincoAnterior })],
+    ['con el que más me paga, sin resolver', datos({ mes_modo: 'cobro' })],
+    ['cuando cobro', datos({ mes_modo: 'cobro', cobros: [cobro('a', true)], dia_siempre: ultimoHabil })],
+  ])('guardar sin tocar nada no manda nada: %s', (_, d) => {
+    expect(armarPedidoMes(d, eleccionMesInicial(d))).toBeNull()
+  })
+
+  it('abre marcado lo que tiene hoy', () => {
+    expect(eleccionMesInicial(datos({ dia_siempre: ultimoHabil }))).toEqual({ opcion: 'siempre', otroDia: false, dia: 1 })
+    expect(eleccionMesInicial(datos({ dia_siempre: cincoAnterior }))).toEqual({ opcion: 'siempre', otroDia: false, dia: 5 })
+    expect(eleccionMesInicial(datos({ mes_modo: 'cobro' })).opcion).toBe('el_que_mas_paga')
+    expect(eleccionMesInicial(datos({ mes_modo: 'cobro', cobros: [cobro('a'), cobro('b', true)] })).opcion).toBe('b')
+    // Terminó el que arrancaba: no hay nada marcado hasta que elija
+    const terminado = datos({ mes_modo: 'cobro', terminados: [cobro('z', true)] })
+    expect(eleccionMesInicial(terminado).opcion).toBe('')
+    expect(armarPedidoMes(terminado, eleccionMesInicial(terminado))).toBeNull()
+  })
+
+  it('de "cuando cobro" a "Siempre el mismo día" vuelve al día que tenía, con su regla', () => {
+    const d = datos({ mes_modo: 'cobro', cobros: [cobro('a', true)], dia_siempre: ultimoHabil })
+    expect(armarPedidoMes(d, { ...eleccionMesInicial(d), opcion: 'siempre' })).toEqual({
+      tipo: 'siempre',
+      ciclo_tipo: 'regla',
+      ciclo_valor: 'ultimo_dia_habil',
+      ciclo_ajuste_direccion: null,
+    })
+  })
+
+  it('manda solo lo que cambió', () => {
+    const d = datos({ dia_siempre: cincoAnterior })
+    const e = eleccionMesInicial(d)
+    expect(armarPedidoMes(d, { ...e, otroDia: true })).toEqual({
+      tipo: 'siempre',
+      ciclo_tipo: 'dia_fijo',
+      ciclo_valor: '5',
+      ciclo_ajuste_direccion: null,
+    })
+    expect(armarPedidoMes(d, { ...e, opcion: 'b' })).toEqual({ tipo: 'cobro', id: 'b' })
+    const paga = datos({ mes_modo: 'cobro' })
+    expect(armarPedidoMes(paga, { ...eleccionMesInicial(paga), opcion: 'siempre' })).toMatchObject({
+      tipo: 'siempre',
+      ciclo_valor: '1',
+    })
   })
 })

@@ -136,9 +136,9 @@ export const TransferenciasFilterBar: React.FC<TransferenciasFilterBarProps> = (
   const getPeriodoLabel = (preset: PeriodoPresetFilter) => {
     switch (preset) {
       case 'ciclo':
-        return 'Este ciclo'
+        return 'Este mes'
       case 'ciclo_anterior':
-        return 'Ciclo anterior'
+        return 'Mes anterior'
       case 'ultimos_30d':
         return 'Últimos 30 días'
       case 'todos':
@@ -270,7 +270,7 @@ export const TransferenciasFilterBar: React.FC<TransferenciasFilterBarProps> = (
                     e.stopPropagation()
                     onPeriodoPresetChange('ciclo')
                   }}
-                  aria-label="Restablecer período al ciclo actual"
+                  aria-label="Volver a este mes"
                 >
                   <X size={13} aria-hidden="true" />
                 </IconButton>
@@ -293,7 +293,7 @@ export const TransferenciasFilterBar: React.FC<TransferenciasFilterBarProps> = (
                         setDatePopoverOpen(false)
                       }}
                     >
-                      Este ciclo
+                      Este mes
                     </button>
                     <button
                       type="button"
@@ -303,7 +303,7 @@ export const TransferenciasFilterBar: React.FC<TransferenciasFilterBarProps> = (
                         setDatePopoverOpen(false)
                       }}
                     >
-                      Ciclo anterior
+                      Mes anterior
                     </button>
                     <button
                       type="button"

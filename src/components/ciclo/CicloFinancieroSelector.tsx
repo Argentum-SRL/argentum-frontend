@@ -237,7 +237,7 @@ export const CicloFinancieroSelector: React.FC<Props> = ({
           ]}
           value={tipo}
           onChange={(val) => handleModeChange(val as 'dia_fijo' | 'regla')}
-          ariaLabel="Modalidad de ciclo de cobro"
+          ariaLabel="Cómo empieza tu mes"
           fullWidth
           size="md"
         />

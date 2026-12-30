@@ -494,7 +494,7 @@ export default function PresupuestoModal({
     if (!presupuesto) return
     confirm({
       title: '¿Eliminás este presupuesto?',
-      description: 'Se borra con su historial de ciclos. Tus gastos no cambian.',
+      description: 'Se borra con sus períodos anteriores. Tus gastos no cambian.',
       variant: 'danger',
       confirmLabel: 'Eliminar presupuesto',
       cancelLabel: 'Cancelar',

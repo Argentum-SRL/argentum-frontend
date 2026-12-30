@@ -256,7 +256,7 @@ export default function PresupuestosPage() {
   const handleDelete = (p: Presupuesto) => {
     confirm({
       title: '¿Eliminás este presupuesto?',
-      description: 'Se borra con su historial de ciclos. Tus gastos no cambian.',
+      description: 'Se borra con sus períodos anteriores. Tus gastos no cambian.',
       variant: 'danger',
       confirmLabel: 'Eliminar presupuesto',
       cancelLabel: 'Cancelar',
@@ -309,7 +309,7 @@ export default function PresupuestosPage() {
           : null
 
       items.push({
-        label: 'Gastado este ciclo',
+        label: 'Gastado en este período',
         value: gastadoLabel,
         valorCorto: gastadoCorto,
         highlight: true,

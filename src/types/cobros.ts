@@ -59,10 +59,19 @@ export interface Cobro {
   partes: ParteCobro[]
 }
 
+/** El día fijo de hoy o, si el mes arranca al cobrar, el que tenía antes. */
+export interface DiaSiempre {
+  ciclo_tipo: 'dia_fijo' | 'regla'
+  ciclo_valor: string
+  ciclo_ajuste_direccion: AjusteCobro | null
+  texto: string
+}
+
 export interface CobrosResponse {
   mes_modo: ModoMes
   mes_texto: string
   aviso_deja_de_arrancar: string
+  dia_siempre: DiaSiempre
   cobros: Cobro[]
   terminados: Cobro[]
   opciones: OpcionesCobros

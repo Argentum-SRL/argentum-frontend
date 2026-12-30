@@ -94,7 +94,7 @@ export default function DashboardMockup() {
         <div className={styles.card}>
           {/* Balance */}
           <p className={styles.balanceLabel}>
-            Balance del ciclo
+            Balance del mes
           </p>
           <p className={styles.balanceValue}>
             {fmtARS(balance)},80

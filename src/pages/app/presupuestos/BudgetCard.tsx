@@ -224,7 +224,7 @@ export default function BudgetCard({
           </span>
           <span className={styles.remainingText}>
             {!p ? (
-              <span>Sin ciclo vigente</span>
+              <span>Sin período en curso</span>
             ) : isSuperado ? (
               <span className={styles.exceededNote}>
                 <span className={styles.remainingPrefix}>Excedido por</span>

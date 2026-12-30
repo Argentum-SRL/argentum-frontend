@@ -153,7 +153,7 @@ export const FinancialContextBanner: React.FC<FinancialContextBannerProps> = ({
           <span>
             {esCelular
               ? 'Poco historial: análisis estimado.'
-              : 'Tenés poco historial en Argentum. El análisis financiero puede ser menos preciso hasta que registres más ciclos.'}
+              : 'Tenés poco historial en Argentum. El análisis financiero puede ser menos preciso hasta que registres más meses.'}
           </span>
         </div>
       )}

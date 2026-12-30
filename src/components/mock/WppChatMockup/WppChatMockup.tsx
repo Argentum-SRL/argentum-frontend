@@ -32,7 +32,7 @@ const SCENARIOS: readonly Scenario[] = [
           <>
             Anoté <strong>$12.480</strong> en <strong>Supermercado</strong>.
             <br />
-            Llevás <strong>$84.200</strong> gastados este ciclo.
+            Llevás <strong>$84.200</strong> gastados este mes.
           </>
         ),
       },
@@ -75,7 +75,7 @@ const SCENARIOS: readonly Scenario[] = [
         time: '19:15',
         text: (
           <>
-            Te quedan <strong>$36.000</strong> disponibles en <strong>Salidas</strong> (64% usado este ciclo).
+            Te quedan <strong>$36.000</strong> disponibles en <strong>Salidas</strong> (64% usado este mes).
           </>
         ),
       },

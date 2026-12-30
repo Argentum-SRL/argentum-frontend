@@ -282,7 +282,7 @@ const NotificacionesForm: React.FC<NotificacionesFormProps> = ({ initialConfig, 
               Alertas en la app y WhatsApp
             </h4>
             <p className={localStyles.noticeDescription}>
-              Avisos y alertas en la app web. Resumen mensual al corte de ciclo por WhatsApp.
+              Avisos y alertas en la app web. Resumen de fin de mes por WhatsApp.
             </p>
           </div>
         </div>
@@ -731,7 +731,7 @@ const NotificacionesForm: React.FC<NotificacionesFormProps> = ({ initialConfig, 
               <div className={localStyles.settingRowHeader}>
                 <div className={localStyles.settingInfo}>
                   <div className={localStyles.settingLabelGroup}>
-                    <span className={localStyles.settingLabel}>Resumen de cierre de ciclo</span>
+                    <span className={localStyles.settingLabel}>Resumen de fin de mes</span>
                   </div>
                   <span className={localStyles.settingSubtitle}>
                     Balance mensual enviado a WhatsApp el día de corte.
@@ -741,7 +741,7 @@ const NotificacionesForm: React.FC<NotificacionesFormProps> = ({ initialConfig, 
                   <Switch
                     checked={form.resumen_ciclo_activo}
                     onChange={() => handleToggle('resumen_ciclo_activo')}
-                    ariaLabel="Activar resumen de cierre de ciclo por WhatsApp"
+                    ariaLabel="Activar resumen de fin de mes por WhatsApp"
                   />
                 </div>
               </div>

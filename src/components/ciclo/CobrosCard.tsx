@@ -29,15 +29,20 @@ import VistaPreviaMes from './VistaPreviaMes'
 import {
   armarCobro,
   armarPatchCambioCobro,
+  armarPedidoMes,
   borradorDesdeCobro,
   clasificarErrorCargaCobros,
   crearBorradorVacio,
   crearGuardaUnica,
+  diaElegido,
   DIAS_MES_OPCIONES,
+  eleccionMesInicial,
+  esDiaDeRueda,
   formaPuedeArrancar,
   OPCIONES_COBROS_DEFECTO,
   validarBorrador,
   type BorradorCobro,
+  type EleccionMes,
 } from './cobrosForma'
 import styles from './CobrosCard.module.css'
 
@@ -45,6 +50,33 @@ export interface CobrosCardProps {
   usuario: Usuario | null
   updateUsuario: (u: Usuario) => void
 }
+
+interface OpcionMesFilaProps {
+  titulo: string
+  texto?: string
+  activa: boolean
+  disabled: boolean
+  onClick: () => void
+}
+
+const OpcionMesFila: React.FC<OpcionMesFilaProps> = ({ titulo, texto, activa, disabled, onClick }) => (
+  <button
+    type="button"
+    role="radio"
+    aria-checked={activa}
+    disabled={disabled}
+    className={[styles.mesOpcionFila, activa ? styles.mesOpcionActiva : ''].filter(Boolean).join(' ')}
+    onClick={onClick}
+  >
+    <span className={styles.radioCirculo} aria-hidden="true">
+      {activa && <Check size={13} />}
+    </span>
+    <span className={styles.mesOpcionTextos}>
+      <span className={styles.cobroNombre}>{titulo}</span>
+      {texto && <span className={styles.cobroTexto}>{texto}</span>}
+    </span>
+  </button>
+)
 
 type VistaModalCobro = 'acciones' | 'cambiar' | 'juntar'
 
@@ -82,8 +114,7 @@ export const CobrosCard: React.FC<CobrosCardProps> = ({
 
   // Modal de cuándo arranca tu mes
   const [modalMes, setModalMes] = useState(false)
-  const [eleccionMes, setEleccionMes] = useState<string>('siempre')
-  const [mesDia, setMesDia] = useState<number>(1)
+  const [eleccionMes, setEleccionMes] = useState<EleccionMes>({ opcion: '', otroDia: true, dia: 1 })
 
   const [intento, setIntento] = useState(0)
 
@@ -158,17 +189,8 @@ export const CobrosCard: React.FC<CobrosCardProps> = ({
   }
 
   const abrirModalMes = () => {
-    const actualArranca = cobros.find((c) => c.arranca_mes && c.puede_arrancar)
-    if (data?.mes_modo === 'cobro' && actualArranca) {
-      setEleccionMes(actualArranca.id)
-    } else {
-      setEleccionMes('siempre')
-    }
-    const diaUsuario =
-      usuario?.ciclo_tipo === 'dia_fijo'
-        ? Number.parseInt(usuario.ciclo_valor ?? '1', 10)
-        : 1
-    setMesDia(Number.isInteger(diaUsuario) && diaUsuario >= 1 && diaUsuario <= 31 ? diaUsuario : 1)
+    if (!data) return
+    setEleccionMes(eleccionMesInicial(data))
     setModalMes(true)
   }
 
@@ -350,21 +372,26 @@ export const CobrosCard: React.FC<CobrosCardProps> = ({
   }
 
   const handleGuardarMes = async () => {
-    if (isSaving) return
+    if (isSaving || !data) return
+    const pedido = armarPedidoMes(data, eleccionMes)
+    if (!pedido) {
+      setModalMes(false)
+      return
+    }
     await guardaRef.current.correr(async () => {
       setIsSaving(true)
       try {
-        if (eleccionMes === 'siempre') {
+        if (pedido.tipo === 'siempre') {
           await usuarioService.actualizarCicloFinanciero({
             mes: 'siempre',
-            ciclo_tipo: 'dia_fijo',
-            ciclo_valor: String(mesDia),
-            ciclo_ajuste_direccion: null,
+            ciclo_tipo: pedido.ciclo_tipo,
+            ciclo_valor: pedido.ciclo_valor,
+            ciclo_ajuste_direccion: pedido.ciclo_ajuste_direccion,
           })
           const res = await cobrosService.getCobros()
           await sincronizarTrasCambio(res)
         } else {
-          const res = await cobrosService.editarCobro(eleccionMes, { arranca_mes: true })
+          const res = await cobrosService.editarCobro(pedido.id, { arranca_mes: true })
           await sincronizarTrasCambio(res)
         }
         setModalMes(false)
@@ -380,28 +407,20 @@ export const CobrosCard: React.FC<CobrosCardProps> = ({
   }
 
   const pedidoVistaPreviaMes = useMemo<VistaPreviaCobrosRequest | null>(() => {
-    if (!modalMes) return null
+    if (!modalMes || !data || !eleccionMes.opcion) return null
+    const { opcion } = eleccionMes
     const cobrosDichos = cobros.map((c) => {
       const borrador = borradorDesdeCobro(c, opciones)
-      return armarCobro(borrador, {
-        arrancaMes: eleccionMes !== 'siempre' && c.id === eleccionMes,
-        incluirMoneda: true,
-      })
+      return armarCobro(borrador, { arrancaMes: c.id === opcion, incluirMoneda: true })
     })
-    if (eleccionMes === 'siempre') {
-      return {
-        cobros: cobrosDichos,
-        mes: 'siempre',
-        ciclo_tipo: 'dia_fijo',
-        ciclo_valor: String(mesDia),
-        ciclo_ajuste_direccion: null,
-      }
+    if (opcion === 'siempre') {
+      return { cobros: cobrosDichos, mes: 'siempre', ...diaElegido(data, eleccionMes) }
     }
     return {
       cobros: cobrosDichos,
-      mes: 'cuando_cobro',
+      mes: opcion === 'el_que_mas_paga' ? 'el_que_mas_paga' : 'cuando_cobro',
     }
-  }, [modalMes, cobros, opciones, eleccionMes, mesDia])
+  }, [modalMes, data, cobros, opciones, eleccionMes])
 
   if (backendViejo) {
     return (
@@ -846,6 +865,7 @@ export const CobrosCard: React.FC<CobrosCardProps> = ({
                 variant="primary"
                 fullWidth
                 loading={isSaving}
+                disabled={!eleccionMes.opcion}
                 onClick={() => void handleGuardarMes()}
               >
                 Guardar
@@ -857,60 +877,69 @@ export const CobrosCard: React.FC<CobrosCardProps> = ({
         <div data-modal-stack>
           <div data-modal-block>
             <div className={styles.mesOpciones} data-modal-options role="radiogroup" aria-label="Cuándo arranca tu mes">
-              {cobrosQueArrancan.map((c) => {
-                const activa = eleccionMes === c.id
-                return (
-                  <button
-                    key={c.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={activa}
-                    disabled={isSaving}
-                    className={[styles.mesOpcionFila, activa ? styles.mesOpcionActiva : ''].filter(Boolean).join(' ')}
-                    onClick={() => setEleccionMes(c.id)}
-                  >
-                    <span className={styles.radioCirculo} aria-hidden="true">
-                      {activa && <Check size={13} />}
-                    </span>
-                    <span className={styles.mesOpcionTextos}>
-                      <span className={styles.cobroNombre}>Cuando cobro {c.nombre}</span>
-                      <span className={styles.cobroTexto}>{c.texto}</span>
-                    </span>
-                  </button>
-                )
-              })}
-
-              <button
-                type="button"
-                role="radio"
-                aria-checked={eleccionMes === 'siempre'}
-                disabled={isSaving}
-                className={[styles.mesOpcionFila, eleccionMes === 'siempre' ? styles.mesOpcionActiva : ''].filter(Boolean).join(' ')}
-                onClick={() => setEleccionMes('siempre')}
-              >
-                <span className={styles.radioCirculo} aria-hidden="true">
-                  {eleccionMes === 'siempre' && <Check size={13} />}
-                </span>
-                <span className={styles.mesOpcionTextos}>
-                  <span className={styles.cobroNombre}>Siempre el mismo día</span>
-                </span>
-              </button>
-            </div>
-
-            {eleccionMes === 'siempre' && (
-              <div className={styles.ruedaWrap}>
-                <WheelPicker
-                  options={DIAS_MES_OPCIONES}
-                  value={mesDia}
-                  onChange={setMesDia}
-                  visibleRows={esCelular ? 3 : 5}
+              {cobrosQueArrancan.map((c) => (
+                <OpcionMesFila
+                  key={c.id}
+                  titulo={`Cuando cobro ${c.nombre}`}
+                  texto={c.texto}
+                  activa={eleccionMes.opcion === c.id}
                   disabled={isSaving}
-                  ariaLabel="Día del mes en que arranca tu mes"
-                  className={styles.rueda}
+                  onClick={() => setEleccionMes((e) => ({ ...e, opcion: c.id }))}
                 />
-              </div>
-            )}
+              ))}
+              {data && eleccionMesInicial(data).opcion === 'el_que_mas_paga' && (
+                <OpcionMesFila
+                  titulo="Con el que más me paga"
+                  activa={eleccionMes.opcion === 'el_que_mas_paga'}
+                  disabled={isSaving}
+                  onClick={() => setEleccionMes((e) => ({ ...e, opcion: 'el_que_mas_paga' }))}
+                />
+              )}
+              <OpcionMesFila
+                titulo="Siempre el mismo día"
+                activa={eleccionMes.opcion === 'siempre'}
+                disabled={isSaving}
+                onClick={() => setEleccionMes((e) => ({ ...e, opcion: 'siempre' }))}
+              />
+            </div>
           </div>
+
+          {data && eleccionMes.opcion === 'siempre' && (
+            <div data-modal-block>
+              {!esDiaDeRueda(data.dia_siempre) && (
+                <>
+                  <h3 data-modal-section-title>¿Qué día?</h3>
+                  <div className={styles.mesOpciones} data-modal-options role="radiogroup" aria-label="¿Qué día?">
+                    <OpcionMesFila
+                      titulo={data.dia_siempre.texto}
+                      activa={!eleccionMes.otroDia}
+                      disabled={isSaving}
+                      onClick={() => setEleccionMes((e) => ({ ...e, otroDia: false }))}
+                    />
+                    <OpcionMesFila
+                      titulo="Otro día"
+                      activa={eleccionMes.otroDia}
+                      disabled={isSaving}
+                      onClick={() => setEleccionMes((e) => ({ ...e, otroDia: true }))}
+                    />
+                  </div>
+                </>
+              )}
+              {eleccionMes.otroDia && (
+                <div className={styles.ruedaWrap}>
+                  <WheelPicker
+                    options={DIAS_MES_OPCIONES}
+                    value={eleccionMes.dia}
+                    onChange={(dia) => setEleccionMes((e) => ({ ...e, dia }))}
+                    visibleRows={esCelular ? 3 : 5}
+                    disabled={isSaving}
+                    ariaLabel="Día del mes en que arranca tu mes"
+                    className={styles.rueda}
+                  />
+                </div>
+              )}
+            </div>
+          )}
 
           <VistaPreviaMes pedido={pedidoVistaPreviaMes} />
         </div>

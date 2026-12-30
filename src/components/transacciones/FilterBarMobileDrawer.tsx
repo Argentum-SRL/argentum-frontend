@@ -582,8 +582,8 @@ export default function FilterBarMobileDrawer({
           
           <SegmentedControl<'ciclo' | 'ciclo_anterior' | 'ultimos_30d' | ''>
             options={[
-              { value: 'ciclo', label: 'Este ciclo' },
-              { value: 'ciclo_anterior', label: 'Ciclo anterior' },
+              { value: 'ciclo', label: 'Este mes' },
+              { value: 'ciclo_anterior', label: 'Mes anterior' },
               { value: 'ultimos_30d', label: 'Últimos 30 días' },
             ]}
             value={presetActual}

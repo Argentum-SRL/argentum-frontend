@@ -542,10 +542,10 @@ export default function FilterBar({
     <div className={styles.datePopoverContainer}>
       <div className={styles.desktopPresetsRow}>
         <button type="button" className={styles.desktopPresetBtn} onClick={() => handleApplyPreset('ciclo')}>
-          Este ciclo
+          Este mes
         </button>
         <button type="button" className={styles.desktopPresetBtn} onClick={() => handleApplyPreset('ciclo_anterior')}>
-          Ciclo anterior
+          Mes anterior
         </button>
         <button
           type="button"
@@ -809,7 +809,7 @@ export default function FilterBar({
                   e.stopPropagation()
                   handleResetDate()
                 }}
-                aria-label="Restablecer período al ciclo actual"
+                aria-label="Volver a este mes"
               >
                 <X size={13} aria-hidden="true" />
               </IconButton>
